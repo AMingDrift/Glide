@@ -4,10 +4,12 @@
 
 :root {
   --padding-content-full-width: 16px;
+  --padding-content-page-width: 16px;
 }
 
 @media (min-width: 768px) {
   :root {
     --padding-content-full-width: 32px;
+    --padding-content-page-width: 32px;
   }
 }
