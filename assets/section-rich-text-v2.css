@@ -1,0 +1,119 @@
+.rich-text-section {
+  padding-block: var(--section-padding-block, 2rem);
+}
+
+.rich-text-section--full_width {
+  padding-left: var(--padding-content-full-width);
+  padding-right: var(--padding-content-full-width);
+  max-width: 100vw;
+}
+
+.rich-text-section--page_width {
+  max-width: min(72rem, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.rich-text-section__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.rich-text-section__inner--align-left {
+  text-align: left;
+  align-items: flex-start;
+}
+
+.rich-text-section__inner--align-center {
+  text-align: center;
+  align-items: center;
+}
+
+.rich-text-section__inner--align-right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.rich-text-section__heading {
+  margin: 0;
+}
+
+.rich-text-section__heading--h0 {
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+
+.rich-text-section__heading--h1 {
+  font-size: clamp(2rem, 1.75rem + 1.5vw, 3rem);
+}
+
+.rich-text-section__heading--h2 {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+}
+
+.rich-text-section__heading--hxl {
+  font-size: clamp(1.25rem, 1rem + 0.75vw, 1.75rem);
+}
+
+.rich-text-section__heading--hxxl {
+  font-size: clamp(1rem, 0.875rem + 0.5vw, 1.25rem);
+}
+
+.rich-text-section__caption {
+  margin: 0;
+}
+
+.rich-text-section__caption--subtitle {
+  font-size: clamp(0.875rem, 0.75rem + 0.25vw, 1rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.rich-text-section__caption--caption-with-letter-spacing {
+  font-size: clamp(0.75rem, 0.675rem + 0.2vw, 0.875rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+.rich-text-section__caption--small {
+  font-size: 0.875rem;
+}
+
+.rich-text-section__caption--medium {
+  font-size: 1rem;
+}
+
+.rich-text-section__caption--large {
+  font-size: 1.125rem;
+}
+
+.rich-text-section__text {
+  margin: 0;
+}
+
+.rich-text-section__text.rte {
+  line-height: 1.7;
+}
+
+.rich-text-section__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: inherit;
+}
+
+.rich-text-section__buttons--stacked {
+  flex-direction: column;
+}
+
+.rich-text-section__inner--align-center .rich-text-section__buttons--stacked {
+  align-items: center;
+}
+
+.rich-text-section__inner--align-left .rich-text-section__buttons--stacked {
+  align-items: flex-start;
+}
+
+.rich-text-section__inner--align-right .rich-text-section__buttons--stacked {
+  align-items: flex-end;
+}
