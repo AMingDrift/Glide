@@ -1,0 +1,459 @@
+<!-- =========================================================================
+     Shopify Section 开发规范 - 快速参考模板
+     基于 Glide 主题的 rich-text-section 优化
+     ========================================================================= -->
+
+<!-- =========================================================================
+     一、Section 标签和基本结构
+========================================================================= -->
+
+<!-- ✅ DO: 使用 <section> 标签，直接应用 color 和 width modifier -->
+<section class="my-section color-{{ section.settings.color_scheme }} my-section--{{ section.settings.width }}" style="--section-padding-block: {{ section.settings.padding_block }}px">
+  <div class="my-section__inner my-section__inner--align-{{ section.settings.content_alignment }}">
+    <!-- content -->
+  </div>
+</section>
+
+<!-- ❌ DON'T: 嵌套太多 div，混杂多个职责 -->
+<div class="page-width">
+  <div class="my-section {% if section.settings.full_width %}my-section--full-width{% endif %} section-{{ section.id }}">
+    <div class="my-section__wrapper">
+      <!-- too many layers -->
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     二、Setting 值映射到 Class 的三种模式
+========================================================================= -->
+
+<!-- 模式 1: 枚举值 → Class Modifier
+     当一个 setting 有 2-5 个选项时，直接映射为 class 修饰符 -->
+
+{% schema %}
+{
+  "settings": [
+    {
+      "type": "select",
+      "id": "width",
+      "options": [
+        { "value": "page_width", "label": "页面宽度" },
+        { "value": "full_width", "label": "全宽" },
+        { "value": "narrow", "label": "窄宽" }
+      ],
+      "default": "page_width"
+    }
+  ]
+}
+{% endschema %}
+
+<!-- Liquid: 直接拼接 class -->
+<section class="my-section my-section--{{ section.settings.width }}">
+
+<!-- CSS: 为每个值定义样式 -->
+<style>
+  .my-section--page_width { max-width: 72rem; margin: auto; }
+  .my-section--full_width { width: 100%; }
+  .my-section--narrow { max-width: 48rem; margin: auto; }
+</style>
+
+<!-- =========================================================================
+     模式 2: 数值型 setting → CSS 变量
+     当一个 setting 是连续数值（range）时，用 CSS 变量注入
+========================================================================= -->
+
+{% schema %}
+{
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_block",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ]
+}
+{% endschema %}
+
+<!-- Liquid: 用 style 属性注入变量 -->
+<section style="--section-padding-block: {{ section.settings.padding_block }}px">
+
+<!-- CSS: 使用 var() 函数 -->
+<style>
+  .my-section {
+    padding-block: var(--section-padding-block, 2rem);
+  }
+</style>
+
+<!-- =========================================================================
+     模式 3: 字符串值（文本、链接等）→ 直接在 HTML 中输出
+     使用 escape 防止 XSS
+========================================================================= -->
+
+{% schema %}
+{
+  "settings": [
+    { "type": "text", "id": "button_label", "label": "按钮文字" }
+  ]
+}
+{% endschema %}
+
+<!-- Liquid: 使用 escape 过滤器 -->
+<a class="button">{{ section.settings.button_label | escape }}</a>
+
+<!-- richtext 类型则直接输出（已由 Shopify 过滤） -->
+<div class="rte">{{ section.settings.text }}</div>
+
+<!-- =========================================================================
+     三、Block 内元素的命名规范
+========================================================================= -->
+
+<!-- ✅ DO: 每个元素冠以 section 名前缀，修饰符分开写 -->
+{% for block in section.blocks %}
+  {% if block.type == 'heading' %}
+    <h2 class="my-section__heading my-section__heading--{{ block.settings.heading_size }}">
+      {{ block.settings.heading }}
+    </h2>
+  {% endif %}
+{% endfor %}
+
+<!-- ❌ DON'T: 修饰符混杂，缺少命名空间 -->
+<!-- <h2 class="heading {{ heading_size }}"> -->
+
+<!-- =========================================================================
+     四、对齐方式设置的最佳实践
+========================================================================= -->
+
+<!-- 使用 Shopify 的专用类型 text_alignment，自动在编辑器中渲染左中右按钮 -->
+{% schema %}
+{
+  "settings": [
+    {
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "label": "对齐方式",
+      "default": "center"
+    }
+  ]
+}
+{% endschema %}
+
+<!-- Liquid: 挂到内容容器上 -->
+<div class="my-section__inner my-section__inner--align-{{ section.settings.content_alignment }}">
+
+<!-- CSS: 分别处理 text-align 和 flex align-items -->
+<style>
+  .my-section__inner {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .my-section__inner--align-left {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .my-section__inner--align-center {
+    text-align: center;
+    align-items: center;
+  }
+
+  .my-section__inner--align-right {
+    text-align: right;
+    align-items: flex-end;
+  }
+</style>
+
+<!-- =========================================================================
+     五、色板使用规范
+========================================================================= -->
+
+<!-- Section 根节点直接应用 color-scheme class -->
+<section class="my-section color-{{ section.settings.color_scheme }}">
+
+<!-- 在全局样式或 config/settings_schema.json 中定义色板变量 -->
+<style>
+  .color-scheme-1 {
+    --color-bg: #ffffff;
+    --color-text: #000000;
+    --color-accent: #0000ff;
+  }
+  
+  .color-scheme-2 {
+    --color-bg: #000000;
+    --color-text: #ffffff;
+    --color-accent: #ffff00;
+  }
+</style>
+
+<!-- 在 section 中使用这些变量 -->
+<style>
+  .my-section {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+</style>
+
+<!-- =========================================================================
+     六、Settings 分组的结构
+========================================================================= -->
+
+{% schema %}
+{
+  "name": "My Section",
+  "settings": [
+    /* ===== 第一组：布局相关 ===== */
+    {
+      "type": "header",
+      "content": "t:sections.all.layout"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "宽度"
+    },
+    {
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "label": "对齐"
+    },
+    {
+      "type": "range",
+      "id": "padding_block",
+      "label": "上下间距"
+    },
+    
+    /* ===== 第二组：颜色相关 ===== */
+    {
+      "type": "header",
+      "content": "t:sections.all.colors.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "色板"
+    },
+    
+    /* ===== 第三组：内容相关（如有） ===== */
+    {
+      "type": "header",
+      "content": "t:sections.my_section.settings.header_content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "标题"
+    }
+  ],
+  "blocks": [...]
+}
+{% endschema %}
+
+<!-- =========================================================================
+     七、完整的 Section 骨架示例
+========================================================================= -->
+
+<section class="my-new-section color-{{ section.settings.color_scheme }} my-new-section--{{ section.settings.width }}" style="--section-padding-block: {{ section.settings.padding_block }}px">
+  <div class="my-new-section__inner my-new-section__inner--align-{{ section.settings.content_alignment }}">
+    {% if section.settings.title != blank %}
+      <h2 class="my-new-section__title">{{ section.settings.title | escape }}</h2>
+    {% endif %}
+
+    {% for block in section.blocks %}
+      {% case block.type %}
+        {% when 'text' %}
+          <div class="my-new-section__text rte">{{ block.settings.text }}</div>
+        {% when 'image' %}
+          <div class="my-new-section__image">
+            {% if block.settings.image %}
+              {{ block.settings.image | image_url: width: 400 | image_tag }}
+            {% endif %}
+          </div>
+      {% endcase %}
+    {% endfor %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .my-new-section {
+    padding-block: var(--section-padding-block, 2rem);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .my-new-section--page_width {
+    max-width: min(72rem, 100% - 2rem);
+    margin-inline: auto;
+  }
+
+  .my-new-section--full_width {
+    width: 100%;
+  }
+
+  .my-new-section__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .my-new-section__inner--align-left {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .my-new-section__inner--align-center {
+    text-align: center;
+    align-items: center;
+  }
+
+  .my-new-section__inner--align-right {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .my-new-section__title {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  }
+
+  .my-new-section__text {
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .my-new-section__image {
+    width: 100%;
+  }
+
+  .my-new-section__image img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.my_new_section.name",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.all.layout"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:sections.my_new_section.settings.width.label",
+      "options": [
+        { "value": "page_width", "label": "t:sections.my_new_section.settings.width.options.page_width" },
+        { "value": "full_width", "label": "t:sections.my_new_section.settings.width.options.full_width" }
+      ],
+      "default": "page_width"
+    },
+    {
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "label": "t:sections.my_new_section.settings.content_alignment.label",
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "padding_block",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.my_new_section.settings.padding_block.label",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.colors.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.my_new_section.settings.header_content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.my_new_section.settings.title.label",
+      "default": "Section Title"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "t:sections.my_new_section.blocks.text.name",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:sections.my_new_section.blocks.text.settings.text.label",
+          "default": "<p>Add text</p>"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "t:sections.my_new_section.blocks.image.name",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.my_new_section.blocks.image.settings.image.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.my_new_section.presets.name",
+      "blocks": [
+        { "type": "text" },
+        { "type": "image" }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<!-- =========================================================================
+     八、常见错误清单
+========================================================================= -->
+
+<!-- ❌ 错误 1: Class 名混杂多个维度 -->
+<!-- class="my-section my-section--page-width--center" -->
+<!-- ✅ 正确: 分开多个修饰符 -->
+<!-- class="my-section my-section--page_width my-section__inner--align-center" -->
+
+<!-- ❌ 错误 2: 在 Liquid 中重复计算 padding 值 -->
+<!-- style="padding: {{ padding_top | times: 0.75 }}px {{ padding_bottom }}px;" -->
+<!-- ✅ 正确: 用 CSS 变量 -->
+<!-- style="--padding-block: {{ padding_block }}px;" -->
+
+<!-- ❌ 错误 3: 没有用 | escape 过滤文本输入 -->
+<!-- <h2>{{ section.settings.title }}</h2> -->
+<!-- ✅ 正确: -->
+<!-- <h2>{{ section.settings.title | escape }}</h2> -->
+
+<!-- ❌ 错误 4: Section 根节点用 <div> -->
+<!-- <div class="my-section"> -->
+<!-- ✅ 正确: 用 <section> 标签 -->
+<!-- <section class="my-section"> -->
+
+<!-- ❌ 错误 5: Block 元素缺少命名空间 -->
+<!-- <p class="caption">Text</p> -->
+<!-- ✅ 正确: -->
+<!-- <p class="my-section__caption">Text</p> -->

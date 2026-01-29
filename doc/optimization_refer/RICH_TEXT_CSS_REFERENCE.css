@@ -1,0 +1,263 @@
+/* ====================================
+   Rich Text Section - CSS 样式参考
+   适用于其他 section 的复用
+==================================== */
+
+/* 基础 Section 样式 - 所有 section 应包含 */
+.rich-text-section {
+  /* 使用 CSS 变量处理数值型 setting */
+  padding-block: var(--section-padding-block, 2rem);
+}
+
+/* ============================================================
+   维度 1: 宽度设置
+   Setting: width (select)
+   Values: page_width | full_width
+   映射: rich-text-section--{{ value }}
+============================================================ */
+
+.rich-text-section--page_width {
+  /* 使用 min() 函数实现响应式最大宽度 */
+  max-width: min(72rem, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.rich-text-section--full_width {
+  width: 100%;
+}
+
+/* ============================================================
+   维度 2: 内容容器与对齐方式
+   Setting: content_alignment (text_alignment)
+   Values: left | center | right
+   映射: rich-text-section__inner--align-{{ value }}
+   说明: 对齐方式既影响 text-align，也影响 flex align-items
+============================================================ */
+
+.rich-text-section__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; /* 块级元素之间的间距 */
+}
+
+.rich-text-section__inner--align-left {
+  text-align: left;
+  align-items: flex-start;
+}
+
+.rich-text-section__inner--align-center {
+  text-align: center;
+  align-items: center;
+}
+
+.rich-text-section__inner--align-right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+/* ============================================================
+   维度 3: 标题元素
+   Block Type: heading
+   Setting: heading_size (select)
+   Values: h0 | h1 | h2 | hxl | hxxl
+   映射: rich-text-section__heading--{{ value }}
+   说明: 使用 clamp() 实现流体排版，在 mobile 和 desktop 间自动缩放
+============================================================ */
+
+.rich-text-section__heading {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* h0: 最大标题，用于主要标题 */
+.rich-text-section__heading--h0 {
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+
+/* h1: 大标题 */
+.rich-text-section__heading--h1 {
+  font-size: clamp(2rem, 1.75rem + 1.5vw, 3rem);
+}
+
+/* h2: 中等标题（默认） */
+.rich-text-section__heading--h2 {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+}
+
+/* hxl: 大副标题 */
+.rich-text-section__heading--hxl {
+  font-size: clamp(1.25rem, 1rem + 0.75vw, 1.75rem);
+}
+
+/* hxxl: 小副标题 */
+.rich-text-section__heading--hxxl {
+  font-size: clamp(1rem, 0.875rem + 0.5vw, 1.25rem);
+}
+
+/* ============================================================
+   维度 4: 说明文字（Caption）
+   Block Type: caption
+   Settings: text_style + text_size
+   Values: 
+     - text_style: subtitle | caption-with-letter-spacing
+     - text_size: small | medium | large
+   映射: rich-text-section__caption--{{ text_style }} rich-text-section__caption--{{ text_size }}
+============================================================ */
+
+.rich-text-section__caption {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* text_style: subtitle - 常规副标题 */
+.rich-text-section__caption--subtitle {
+  font-size: clamp(0.875rem, 0.75rem + 0.25vw, 1rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* text_style: caption-with-letter-spacing - 带字母间距的标签 */
+.rich-text-section__caption--caption-with-letter-spacing {
+  font-size: clamp(0.75rem, 0.675rem + 0.2vw, 0.875rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* text_size 修饰符 */
+.rich-text-section__caption--small {
+  font-size: 0.875rem;
+}
+
+.rich-text-section__caption--medium {
+  font-size: 1rem;
+}
+
+.rich-text-section__caption--large {
+  font-size: 1.125rem;
+}
+
+/* ============================================================
+   维度 5: 正文文本
+   Block Type: text
+   Class: rte (Rich Text Edit)
+============================================================ */
+
+.rich-text-section__text {
+  margin: 0;
+}
+
+.rich-text-section__text.rte {
+  line-height: 1.7;
+  color: inherit; /* 继承色板颜色 */
+}
+
+/* 保护 rte 内部元素默认样式 */
+.rich-text-section__text.rte p {
+  margin: 0 0 1em 0;
+}
+
+.rich-text-section__text.rte a {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   维度 6: 按钮组
+   Block Type: button
+   Setting: 是否为两个按钮（通过检查 button_label 和 button_label_2）
+   Modifier: --stacked (当有两个按钮时应用)
+   说明: 默认水平排列 flex-wrap，stacked 时改为纵向
+============================================================ */
+
+.rich-text-section__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: inherit; /* 继承父容器的对齐方式 */
+}
+
+/* 当有多个按钮时，改为纵向堆叠 */
+.rich-text-section__buttons--stacked {
+  flex-direction: column;
+}
+
+/* 根据对齐方式，调整按钮堆叠时的水平对齐 */
+.rich-text-section__inner--align-center .rich-text-section__buttons--stacked {
+  align-items: center;
+}
+
+.rich-text-section__inner--align-left .rich-text-section__buttons--stacked {
+  align-items: flex-start;
+}
+
+.rich-text-section__inner--align-right .rich-text-section__buttons--stacked {
+  align-items: flex-end;
+}
+
+/* ============================================================
+   维度 7: 色板
+   Setting: color_scheme (Shopify 内置类型)
+   映射: color-{{ section.settings.color_scheme }}
+   说明: 色板的具体颜色应在主题全局 CSS 中定义
+        例如在 assets/theme.css 或 layout/theme.liquid 中:
+        
+        .color-scheme-1 {
+          --color-bg: #ffffff;
+          --color-text: #000000;
+          --color-accent: #0000ff;
+        }
+        
+        然后在 section 中直接使用:
+        .rich-text-section {
+          background-color: var(--color-bg);
+          color: var(--color-text);
+        }
+============================================================ */
+
+/* 色板的实际应用例子（应在全局样式中定义） */
+/* .color-scheme-1 { --color-bg: #fff; --color-text: #000; } */
+/* .color-scheme-2 { --color-bg: #f5f5f5; --color-text: #222; } */
+
+.rich-text-section {
+  /* 从色板继承背景和文字颜色 */
+  background-color: var(--color-bg, #ffffff);
+  color: var(--color-text, #000000);
+}
+
+/* ============================================================
+   响应式设计建议
+============================================================ */
+
+@media (max-width: 749px) {
+  .rich-text-section {
+    /* mobile 时可减小 padding */
+    --section-padding-block: 1.5rem;
+  }
+  
+  .rich-text-section__inner {
+    gap: 1rem; /* 减小间距 */
+  }
+  
+  .rich-text-section__buttons {
+    flex-direction: column; /* 按钮总是纵向排列 */
+  }
+}
+
+/* ============================================================
+   实用工具类（可选）
+============================================================ */
+
+/* 隐藏内容但保留可访问性 */
+.rich-text-section__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* 用于 animation reveal on scroll */
+.rich-text-section__heading.scroll-trigger.animate--slide-in,
+.rich-text-section__caption.scroll-trigger.animate--slide-in,
+.rich-text-section__text.scroll-trigger.animate--slide-in {
+  /* 动画由 animations.js 处理 */
+}
