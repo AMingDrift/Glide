@@ -3001,36 +3001,24 @@
             "heading": {
               "label": "Heading",
               "default": "Talk about your brand"
+            },
+            "heading_size": {
+              "label": "Heading size"
             }
           }
         },
         "caption": {
           "name": "Caption",
           "settings": {
-            "text": {
+            "caption": {
               "label": "Text",
               "default": "Add a tagline"
             },
             "text_style": {
-              "label": "Style",
-              "options__1": {
-                "label": "Subtitle"
-              },
-              "options__2": {
-                "label": "Uppercase"
-              }
+              "label": "Text style"
             },
-            "caption_size": {
-              "label": "Size",
-              "options__1": {
-                "label": "Small"
-              },
-              "options__2": {
-                "label": "Medium"
-              },
-              "options__3": {
-                "label": "Large"
-              }
+            "text_size": {
+              "label": "Text size"
             }
           }
         },
