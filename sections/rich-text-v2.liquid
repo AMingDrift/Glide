@@ -28,8 +28,8 @@
   class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} rich-text-section--{{ section.settings.width }}"
   style="
     --section-padding-block: {{ section.settings.padding_block }}px;
-    --section-padding-inline: {{ section.settings.padding_inline }}px;
-    --section-padding-block-mobile: {{ section.settings.padding_block | times: 0.75 | round: 0 }}px;
+    --section-padding-top: {{ section.settings.padding_inline }}px;
+    --section-padding-bottom: {{ section.settings.padding_block | times: 0.75 | round: 0 }}px;
   "
 >
   <div class="rich-text-section__inner rich-text-section__inner--align-{{ section.settings.content_alignment }}">
