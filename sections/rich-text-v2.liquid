@@ -11,6 +11,19 @@
     }
   }
 
+  .rich-text__text {
+    font-size: 1.4rem;
+    letter-spacing: normal;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6; /* 统一行高比例 */
+    text-rendering: optimizeLegibility; /* 提升可读性，减少抖动 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+
   @media screen and (min-width: 768px) {
     .rich-text-section-{{ section.id }} {
         padding-top: var(--section-padding-top);
