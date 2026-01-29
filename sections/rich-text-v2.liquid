@@ -1,25 +1,27 @@
 {{ 'section-rich-text.css' | asset_url | stylesheet_tag }}
 
 {%- style -%}
-  .rich-text-section-{{ section.id }} {
-    --section-padding-block: {{ section.settings.padding_block | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 750px) {
     .rich-text-section-{{ section.id }} {
-      --section-padding-block: {{ section.settings.padding_block }}px;
+      --section-padding-block: {{ section.settings.padding_block | times: 0.75 | round: 0 }}px;
     }
+
+    @media screen and (min-width: 750px) {
+      .rich-text-section-{{ section.id }} {
+        --section-padding-block: {{ section.settings.padding_block }}px;
+      }
+    }
+
+    @media screen and (min-width: 768px) {
+      .rich-text-section-{{ section.id }} {
+          padding-top: 28px;
+          padding-bottom: 28px;
+      }
   }
 
-  @media screen and (min-width: 768px) {
-        padding-top: 28px;
-        padding-bottom: 28px;
-}
 
-
-  .rich-text-section__heading {
-    margin: 0 auto;
-  }
+    .rich-text-section__heading {
+      margin: 0 auto;
+    }
 {%- endstyle -%}
 
 <section
