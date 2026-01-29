@@ -1,3 +1,7 @@
-[environments.development]
+[environments.dev]
 store = "test-store-1100000000000000000000000000000002495.myshopify.com"
-theme = "glide/main"
+theme = "185927303460"
+
+[environments.main]
+store = "test-store-1100000000000000000000000000000002495.myshopify.com"
+theme = "185913704740"

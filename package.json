@@ -4,7 +4,7 @@
   "description": "Premium sports-focused Shopify theme based on Dawn",
   "main": "index.js",
   "scripts": {
-    "dev": "shopify theme dev -e development",
+    "dev": "shopify theme dev -e dev",
     "debug": "shopify theme console",
     "check": "shopify theme check",
     "test": "echo \"Error: no test specified\" && exit 1"
