@@ -2967,21 +2967,19 @@
       }
     },
     "rich-text-v2": {
-      "name": "Rich text-v2",
+      "name": "Rich text V2",
       "settings": {
-        "desktop_content_position": {
+        "width": {
+          "label": "Section width",
           "options__1": {
-            "label": "Left"
+            "label": "Page width"
           },
           "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Right"
-          },
-          "label": "Content position"
+            "label": "Full width"
+          }
         },
         "content_alignment": {
+          "label": "Content alignment",
           "options__1": {
             "label": "Left"
           },
@@ -2990,11 +2988,10 @@
           },
           "options__3": {
             "label": "Right"
-          },
-          "label": "Content alignment"
+          }
         },
-        "full_width": {
-          "label": "Full width"
+        "padding_block": {
+          "label": "Vertical padding"
         }
       },
       "blocks": {
