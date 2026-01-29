@@ -2967,19 +2967,9 @@
       }
     },
     "rich-text-v2": {
-      "name": "Rich text V2",
+      "name": "Rich text-v2",
       "settings": {
-        "width": {
-          "label": "Section width",
-          "options__1": {
-            "label": "Page width"
-          },
-          "options__2": {
-            "label": "Full width"
-          }
-        },
-        "content_alignment": {
-          "label": "Content alignment",
+        "desktop_content_position": {
           "options__1": {
             "label": "Left"
           },
@@ -2988,10 +2978,23 @@
           },
           "options__3": {
             "label": "Right"
-          }
+          },
+          "label": "Content position"
         },
-        "padding_block": {
-          "label": "Vertical padding"
+        "content_alignment": {
+          "options__1": {
+            "label": "Left"
+          },
+          "options__2": {
+            "label": "Center"
+          },
+          "options__3": {
+            "label": "Right"
+          },
+          "label": "Content alignment"
+        },
+        "full_width": {
+          "label": "Full width"
         }
       },
       "blocks": {
@@ -3001,24 +3004,36 @@
             "heading": {
               "label": "Heading",
               "default": "Talk about your brand"
-            },
-            "heading_size": {
-              "label": "Heading size"
             }
           }
         },
         "caption": {
           "name": "Caption",
           "settings": {
-            "caption": {
+            "text": {
               "label": "Text",
               "default": "Add a tagline"
             },
             "text_style": {
-              "label": "Text style"
+              "label": "Style",
+              "options__1": {
+                "label": "Subtitle"
+              },
+              "options__2": {
+                "label": "Uppercase"
+              }
             },
-            "text_size": {
-              "label": "Text size"
+            "caption_size": {
+              "label": "Size",
+              "options__1": {
+                "label": "Small"
+              },
+              "options__2": {
+                "label": "Medium"
+              },
+              "options__3": {
+                "label": "Large"
+              }
             }
           }
         },
@@ -3065,7 +3080,7 @@
         }
       },
       "presets": {
-        "name": "Rich text V2"
+        "name": "Rich text V2",
       }
     },
     "video": {
