@@ -1,16 +1,17 @@
 {
-  "name": "dawn-dev",
+  "name": "glide",
   "version": "1.0.0",
-  "description": "",
+  "description": "Premium sports-focused Shopify theme based on Dawn",
   "main": "index.js",
   "scripts": {
     "dev": "shopify theme dev -e development",
     "debug": "shopify theme console",
-    "pull": "shopify theme pull -e development",
+    "check": "shopify theme check",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["shopify", "theme", "dawn", "sports"],
+  "author": "AMingDrift Studio",
+  "license": "UNLICENSED",
+  "private": true,
   "packageManager": "pnpm@10.12.4"
 }
