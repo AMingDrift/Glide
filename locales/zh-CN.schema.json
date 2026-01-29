@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "settings_schema": {
     "colors": {
@@ -2421,6 +2430,108 @@
       },
       "presets": {
         "name": "富文本"
+      }
+    },
+    "rich-text-v2": {
+      "name": "富文本 V2",
+      "settings": {
+        "width": {
+          "label": "分区宽度",
+          "options__1": {
+            "label": "页面宽度"
+          },
+          "options__2": {
+            "label": "全宽"
+          }
+        },
+        "content_alignment": {
+          "label": "内容对齐方式",
+          "options__1": {
+            "label": "左"
+          },
+          "options__2": {
+            "label": "居中"
+          },
+          "options__3": {
+            "label": "右"
+          }
+        },
+        "padding_block": {
+          "label": "垂直填充"
+        }
+      },
+      "blocks": {
+        "heading": {
+          "name": "标题",
+          "settings": {
+            "heading": {
+              "label": "标题",
+              "default": "介绍您的品牌"
+            },
+            "heading_size": {
+              "label": "标题尺寸"
+            }
+          }
+        },
+        "caption": {
+          "name": "字幕",
+          "settings": {
+            "caption": {
+              "label": "文本",
+              "default": "添加标语"
+            },
+            "text_style": {
+              "label": "文本样式"
+            },
+            "text_size": {
+              "label": "文本大小"
+            }
+          }
+        },
+        "text": {
+          "name": "文本",
+          "settings": {
+            "text": {
+              "label": "文本",
+              "default": "<p>与客户分享有关您品牌的信息。描述产品、发布公告或欢迎客户访问您的商店。</p>"
+            }
+          }
+        },
+        "buttons": {
+          "name": "按钮",
+          "settings": {
+            "header_button1": {
+              "content": "按钮 1"
+            },
+            "button_label_1": {
+              "label": "标签",
+              "info": "留空以隐藏",
+              "default": "按钮标签"
+            },
+            "button_link_1": {
+              "label": "链接"
+            },
+            "button_style_secondary_1": {
+              "label": "轮廓样式"
+            },
+            "header_button2": {
+              "content": "按钮 2"
+            },
+            "button_label_2": {
+              "label": "标签",
+              "info": "将标签留空以隐藏"
+            },
+            "button_link_2": {
+              "label": "链接"
+            },
+            "button_style_secondary_2": {
+              "label": "轮廓样式"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "富文本 V2"
       }
     },
     "apps": {
