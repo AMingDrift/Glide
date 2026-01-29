@@ -96,7 +96,7 @@
           </h2>
         {%- when 'caption' -%}
           <p
-            class="rich-text-section__blocksrich-text-section__caption rich-text-section__caption--{{ block.settings.text_style }} rich-text-section__caption--{{ block.settings.text_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__blocks rich-text-section__caption rich-text-section__caption--{{ block.settings.text_style }} rich-text-section__caption--{{ block.settings.text_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -107,7 +107,7 @@
           </p>
         {%- when 'text' -%}
           <div
-            class="rich-text-section__text rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__blocks rich-text-section__text rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -118,7 +118,7 @@
           </div>
         {%- when 'button' -%}
           <div
-            class="rich-text-section__buttons{% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} rich-text-section__buttons--stacked{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__blocks rich-text-section__buttons{% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} rich-text-section__buttons--stacked{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
