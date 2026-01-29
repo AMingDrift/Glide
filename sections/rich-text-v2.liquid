@@ -1,3 +1,7 @@
+{% stylesheet %}
+  
+{% endstylesheet %}
+
 <section
   class="rich-text-section color-{{ section.settings.color_scheme }} rich-text-section--{{ section.settings.width }}"
   style="--section-padding-block: {{ section.settings.padding_block }}px"
@@ -72,10 +76,6 @@
     {%- endfor -%}
   </div>
 </section>
-
-{% stylesheet %}
-  
-{% endstylesheet %}
 
 {% schema %}
 {
