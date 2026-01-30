@@ -1,6 +1,10 @@
 {% comment %} {{ 'section-rich-text.css' | asset_url | stylesheet_tag }} {% endcomment %}
 
 {%- style -%}
+  :root {
+    --spacing-block-small: 12px;
+  }
+  
   @media screen and (min-width: 768px) {
     .rich-text-section-{{ section.id }} {
         padding-top: var(--section-padding-top);
@@ -29,8 +33,8 @@
 
   .rich-text-section__caption,
   .rich-text-section__text {
-    --block-margin-top: 12px;
-    --block-margin-bottom: 12px;
+    --block-margin-top: var(--spacing-block-small);
+    --block-margin-bottom: var(--spacing-block-small);
   }
 
   .rich-text-section__inner > *:first-child {
@@ -43,13 +47,13 @@
 
   .rich-text-section__caption:last-child,
   .rich-text-section__text:last-child {
-    --block-margin-bottom: var(--block-margin-bottom, 12px);
+    --block-margin-bottom: var(--block-margin-bottom, var(--spacing-block-small));
   }
 
   .rich-text-section__inner > * {
     text-align: {{ section.settings.content_alignment }};
-    margin-top: var(--block-margin-top, 12px);
-    margin-bottom: var(--block-margin-bottom, 12px);
+    margin-top: var(--block-margin-top, var(--spacing-block-small));
+    margin-bottom: var(--block-margin-bottom, var(--spacing-block-small));
   }
 
   .rich-text-section__text {
