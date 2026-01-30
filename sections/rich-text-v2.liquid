@@ -45,9 +45,12 @@
     margin-bottom: var(--block-margin-bottom, 12px);
   }
 
-  /* 第一个元素取消上边距 */
   .rich-text-section__blocks > :first-child {
     margin-top: 0;
+  }
+
+  .rich-text-section__blocks > :last-child {
+    margin-bottom: 0;
   }
 
   .rich-text-section__heading,
