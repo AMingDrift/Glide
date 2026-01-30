@@ -56,17 +56,6 @@
     --block-margin-top: 12px;
     --block-margin-bottom: 12px;
   }
-
-  .rich-text-section__text {
-    letter-spacing: normal;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 1.6; /* 统一行高比例 */
-    text-rendering: optimizeLegibility; /* 提升可读性，减少抖动 */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
   
   .rich-text-section__blocks > * {
     margin-top: var(--block-margin-top, 12px);
@@ -79,6 +68,17 @@
 
   .rich-text-section__blocks > :last-child {
     margin-bottom: 0;
+  }
+
+  .rich-text-section__text {
+    letter-spacing: normal;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6; /* 统一行高比例 */
+    text-rendering: optimizeLegibility; /* 提升可读性，减少抖动 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
 {%- endstyle -%}
