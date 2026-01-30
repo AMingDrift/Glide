@@ -122,7 +122,7 @@
           </div>
         {%- when 'button' -%}
           <div
-            class="rich-text-section__buttons{% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} rich-text-section__buttons--stacked{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__buttons rich-text-section__blocks{% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} rich-text-section__buttons--stacked{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
