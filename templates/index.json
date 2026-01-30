@@ -59,6 +59,14 @@
     "rich_text_amd_UhYWef": {
       "type": "rich-text-v2",
       "blocks": {
+        "caption_hAUHBA": {
+          "type": "caption",
+          "settings": {
+            "caption": "Add a tagline",
+            "text_style": "caption-with-letter-spacing",
+            "text_size": "medium"
+          }
+        },
         "heading_CREgWH": {
           "type": "heading",
           "settings": {
@@ -85,6 +93,7 @@
         }
       },
       "block_order": [
+        "caption_hAUHBA",
         "heading_CREgWH",
         "text_WgbgEn",
         "button_QfNBhK"
