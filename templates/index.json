@@ -59,19 +59,19 @@
     "rich_text_amd_UhYWef": {
       "type": "rich-text-v2",
       "blocks": {
+        "heading_CREgWH": {
+          "type": "heading",
+          "settings": {
+            "heading": "Talk about your brand",
+            "heading_size": "h2"
+          }
+        },
         "caption_hAUHBA": {
           "type": "caption",
           "settings": {
             "caption": "Add a tagline",
             "text_style": "caption-with-letter-spacing",
             "text_size": "medium"
-          }
-        },
-        "heading_CREgWH": {
-          "type": "heading",
-          "settings": {
-            "heading": "Talk about your brand",
-            "heading_size": "h2"
           }
         },
         "text_WgbgEn": {
@@ -93,8 +93,8 @@
         }
       },
       "block_order": [
-        "caption_hAUHBA",
         "heading_CREgWH",
+        "caption_hAUHBA",
         "text_WgbgEn",
         "button_QfNBhK"
       ],
