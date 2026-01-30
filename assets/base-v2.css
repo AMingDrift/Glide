@@ -19,7 +19,7 @@
     --padding-content-page-width: 32px;
     --spacing-between-heading-and-content: 26px;
     --heading-base-size: 2.5rem;
-    
+
     --heading-font-scale: 1;
     --heading-font-size-small: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.7);
     --heading-font-size-medium: calc(var(--heading-base-size) * var(--heading-font-scale));
@@ -28,15 +28,15 @@
   }
 }
 
-.heading-small {
+.heading--small {
   font-size: var(--heading-font-size-small);
 }
-.heading-medium {
+.heading--medium {
   font-size: var(--heading-font-size-medium);
 }
-.heading-large {
+.heading--large {
   font-size: var(--heading-font-size-large);
 }
-.heading-extra-large {
+.heading--extra-large {
   font-size: var(--heading-font-size-extra-large);
 }
