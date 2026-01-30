@@ -89,7 +89,7 @@
       {%- case block.type -%}
         {%- when 'heading' -%}
           <h2
-            class="rich-text-section__blocks rich-text-section__heading rich-text-section__heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__heading rich-text-section__blocks rich-text-section__heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -100,7 +100,7 @@
           </h2>
         {%- when 'caption' -%}
           <p
-            class="rich-text-section__blocks rich-text-section__caption rich-text-section__caption--{{ block.settings.text_style }} rich-text-section__caption--{{ block.settings.text_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__caption rich-text-section__blocks rich-text-section__caption--{{ block.settings.text_style }} rich-text-section__caption--{{ block.settings.text_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
