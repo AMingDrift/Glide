@@ -40,6 +40,11 @@
     text-align: {{ section.settings.content_alignment }};
   }
 
+  .rich-text-section__blocks > * {
+    margin-top: var(--block-margin-top, 12px);
+    margin-bottom: var(--block-margin-bottom, 12px);
+  }
+  
   .rich-text-section__heading,
   .rich-text-section__buttons {
     margin-top: var(--spacing-between-heading-and-content);
