@@ -1,16 +1,6 @@
 {{ 'section-rich-text.css' | asset_url | stylesheet_tag }}
 
 {%- style -%}
-  .rich-text-section-{{ section.id }} {
-    --section-padding-block: {{ section.settings.padding_block | times: 0.75 | round: 0 }}px;
-  }
-
-  @media screen and (min-width: 768px) {
-    .rich-text-section-{{ section.id }} {
-      --section-padding-block: {{ section.settings.padding_block }}px;
-    }
-  }
-
   .rich-text-section__text {
     letter-spacing: normal;
     font-family: 'DM Sans', sans-serif;
