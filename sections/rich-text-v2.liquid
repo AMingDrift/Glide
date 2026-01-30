@@ -44,7 +44,12 @@
     margin-top: var(--block-margin-top, 12px);
     margin-bottom: var(--block-margin-bottom, 12px);
   }
-  
+
+  /* 第一个元素取消上边距 */
+  .rich-text-section__blocks > :first-child {
+    margin-top: 0;
+  }
+
   .rich-text-section__heading,
   .rich-text-section__buttons {
     margin-top: var(--spacing-between-heading-and-content);
@@ -66,10 +71,6 @@
     text-rendering: optimizeLegibility; /* 提升可读性，减少抖动 */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  .rich-text-section__inner > :first-child {
-    margin-top: 0;
   }
 
   .rich-text-section__heading:last-child,
