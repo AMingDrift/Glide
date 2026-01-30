@@ -11,7 +11,10 @@
     --padding-content-full-width: 32px;
     --padding-content-page-width: 32px;
     --spacing-between-heading-and-content: 26px;
-    
+    --heading-font-size-small: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.7);
+    --heading-font-size-medium: calc(var(--heading-base-size) * var(--heading-font-scale));
+    --heading-font-size-large: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.2);
+    --heading-font-size-extra-large: calc(var(--heading-base-size) * var(--heading-font-scale) * 2.5);
   }
 }
 
