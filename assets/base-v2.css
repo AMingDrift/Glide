@@ -1,7 +1,6 @@
 /* assets/base-v2.css */
 @import url('component-button.css');
 
-
 :root {
   --padding-content-full-width: 16px;
   --padding-content-page-width: 16px;
@@ -13,4 +12,17 @@
     --padding-content-page-width: 32px;
     --spacing-between-heading-and-content: 26px;
   }
+}
+
+.heading-small {
+  font-size: var(--heading-font-size-small);
+}
+.heading-medium {
+  font-size: var(--heading-font-size-medium);
+}
+.heading-large {
+  font-size: var(--heading-font-size-large);
+}
+.heading-extra-large {
+  font-size: var(--heading-font-size-extra-large);
 }
