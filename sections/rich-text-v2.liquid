@@ -60,16 +60,16 @@
   }
 
   .rich-text-section__inner > *:first-child {
-    margin-top: 0;
+    --block-margin-top: 0;
   }
 
   .rich-text-section__inner > *:last-child {
-    margin-bottom: 0;
+    --block-margin-bottom: 0;
   }
 
   .rich-text-section__caption:last-child,
   .rich-text-section__text:last-child {
-    margin-bottom: var(--block-margin-bottom, 12px);
+    --block-margin-bottom: var(--block-margin-bottom, 12px);
   }
 
   .rich-text-section__text {
