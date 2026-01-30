@@ -44,13 +44,16 @@
   .rich-text-section__buttons {
     margin-top: var(--spacing-between-heading-and-content);
     margin-bottom: var(--spacing-between-heading-and-content);
+  }
 
-    &:first-child {
-      margin-top: 0;
-    }
-    &:last-child {
-      margin-bottom: 0;
-    }
+  .rich-text-section__heading:first-child,
+  .rich-text-section__buttons:first-child {
+    margin-top: 0;
+  }
+
+  .rich-text-section__heading:last-child,
+  .rich-text-section__buttons:last-child {
+    margin-bottom: 0;
   }
 
 
