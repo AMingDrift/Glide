@@ -82,7 +82,7 @@
       {%- case block.type -%}
         {%- when 'heading' -%}
           <h2
-            class="rich-text-section__heading rich-text-section__blocks rich-text-section__heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__heading rich-text-section__blocks heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
