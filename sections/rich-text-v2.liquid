@@ -99,7 +99,8 @@
           {% liquid
             assign leading_size_class = ''
             if block.settings.text_size == 'small'
-              assign leading_size_class = ' leading--snug'
+              assign leading_size_class = 'leading--tight'
+              
             endif
           %}
           <p
