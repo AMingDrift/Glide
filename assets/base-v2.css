@@ -34,6 +34,9 @@
     --padding-content-page-width: 32px;
     --spacing-between-heading-and-content: 26px;
   }
+  .block-text--max-width {
+    max-width: 1200px;
+  }
 }
 
 body {
