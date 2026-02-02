@@ -100,7 +100,8 @@
             assign leading_size_class = ''
             if block.settings.text_size == 'small'
               assign leading_size_class = 'leading--tight'
-              
+            elsif block.settings.text_size == 'medium'
+              assign leading_size_class = 'leading--snug'
             endif
           %}
           <p
