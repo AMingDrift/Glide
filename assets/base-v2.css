@@ -30,10 +30,6 @@
   --button-padding-x: 26px;
 }
 
-.button {
-  padding: var(--button-padding-y, 10px) var(--button-padding-x, 26px);
-}
-
 @media (min-width: 768px) {
   :root {
     --padding-content-full-width: 32px;
@@ -43,9 +39,6 @@
     --button-padding-y: 12px;
     --button-padding-x: 33px;
   }
-  .button {
-    padding: var(--button-padding-y, 12px) var(--button-padding-x, 33px);
-  }
 }
 
 body {
@@ -54,6 +47,10 @@ body {
   font-style: var(--body-font-style);
   font-weight: var(--body-font-weight);
   line-height: var(--line-height-body);
+}
+
+.button {
+  padding: var(--button-padding-y, 10px) var(--button-padding-x, 26px);
 }
 
 /* TODO: line-height */
