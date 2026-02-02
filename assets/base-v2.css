@@ -10,6 +10,9 @@
   --heading-font-scale: 1;
   --body-base-size: 0.875rem;
   --body-font-scale: 1;
+  --body-font-family: 'DM Sans', sans-serif;
+  --body-font-style: normal;
+  --body-font-weight: 400;
   --heading-font-size-small: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.7);
   --heading-font-size-medium: calc(var(--heading-base-size) * var(--heading-font-scale));
   --heading-font-size-large: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.2);
@@ -30,11 +33,11 @@
 }
 
 body {
-    font-family: var(--body-font-family);
-    font-size: var(--body-font-size);
-    font-style: var(--body-font-style);
-    font-weight: var(--body-font-weight);
-    line-height: var(--line-height-body);
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size);
+  font-style: var(--body-font-style);
+  font-weight: var(--body-font-weight);
+  line-height: var(--line-height-body);
 }
 
 /* TODO: line-height */
@@ -78,5 +81,5 @@ body {
   line-height: 2;
 }
 .uppercase {
-    text-transform: uppercase;
+  text-transform: uppercase;
 }
