@@ -102,11 +102,12 @@
               assign leading_size_class = 'leading--tight'
             elsif block.settings.text_size == 'medium'
               assign leading_size_class = 'leading--snug'
-            endif block.settings.text_size == 'medium'
+            elsif block.settings.text_size == 'medium'
               assign leading_size_class = 'leading--normal'
+            endif
           %}
           <p
-            class="rich-text-section__caption rich-text-section__caption--{{ block.settings.text_style }} text--{{ block.settings.text_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__caption rich-text-section__caption--{{ block.settings.text_style }} text--{{ block.settings.text_size }} {{ leading_size_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
