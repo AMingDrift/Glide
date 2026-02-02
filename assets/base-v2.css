@@ -30,6 +30,10 @@
   --button-padding-x: 26px;
 }
 
+.button {
+  padding: var(--button-padding-y, 12px) var(--button-padding-x, 33px);
+}
+
 @media (min-width: 768px) {
   :root {
     --padding-content-full-width: 32px;
@@ -40,7 +44,7 @@
     --button-padding-x: 33px;
   }
   .button {
-    padding: var(--button-padding-y-desktop, 12px) var(--button-padding-x-desktop, 33px);
+    padding: var(--button-padding-y, 12px) var(--button-padding-x, 33px);
   }
 }
 
