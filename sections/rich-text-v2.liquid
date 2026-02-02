@@ -113,8 +113,9 @@
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <div>
-            {{ block.settings.text }}
+            <div class="">
+              {{ block.settings.text }}
+            </div>
           </div>
         {%- when 'button' -%}
           <div
