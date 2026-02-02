@@ -81,10 +81,10 @@
     {%- for block in section.blocks -%}
       {%- case block.type -%}
         {%- when 'heading' -%}
-          {% comment %} 
-           TODO: 
-           max-width 950px
-           {% endcomment %}
+          {% comment %}
+            TODO:
+            max-width 950px
+          {% endcomment %}
           <h2
             class="rich-text-section__heading heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
@@ -96,6 +96,12 @@
             {{ block.settings.heading }}
           </h2>
         {%- when 'caption' -%}
+          {% liquid
+            assign caption_class = 'caption'
+            if block.settings.caption_size != blank
+              assign caption_class = caption_class | append: ' caption--' | append: block.settings.caption_size
+            endif
+          %}
           <p
             class="rich-text-section__caption rich-text-section__caption--{{ block.settings.text_style }} text--{{ block.settings.text_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
