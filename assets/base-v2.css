@@ -26,10 +26,8 @@
   --line-height-heading: 1.4;
   --line-height-body: 1.6;
   --line-height-button: 1.4;
-  --button-padding-y-mobile: 10px;
-  --button-padding-x-mobile: 26px;
-  --button-padding-y-desktop: 12px;
-  --button-padding-x-desktop: 33px;
+  --button-padding-y: 10px;
+  --button-padding-x: 26px;
 }
 
 @media (min-width: 768px) {
@@ -38,6 +36,8 @@
     --padding-content-page-width: 32px;
     --spacing-between-heading-and-content: 26px;
     --max-width-block-text: 950px;
+    --button-padding-y: 12px;
+    --button-padding-x: 33px;
   }
   .button {
     padding: var(--button-padding-y-desktop, 12px) var(--button-padding-x-desktop, 33px);
