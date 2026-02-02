@@ -98,8 +98,8 @@
         {%- when 'caption' -%}
           {% liquid
             assign leading_size_class = ''
-            if block.settings.text_size == blank
-              assign leading_size_class = ' leading--'
+            if block.settings.text_size == 'small'
+              assign leading_size_class = ' leading--snug'
             endif
           %}
           <p
