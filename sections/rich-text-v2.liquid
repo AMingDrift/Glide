@@ -59,9 +59,12 @@
   .rich-text-section__text {
     display: flex;
     justify-content: {{ section.settings.content_alignment }};
-    word-break: break-word;
     letter-spacing: normal;
     font-size: 14px;
+  }
+
+  .rich-text-section__text-inner {
+    word-break: break-word;
   }
 {%- endstyle -%}
 
