@@ -53,18 +53,18 @@
 .text--large {
   font-size: var(--body-font-size-large);
 }
-.leading-loose{
-  line-height: 2;
-}
-.leading-none{
-  line-height: 1;
-}
-.leading-normal{
-  line-height: 1.5;
+.leading-tight{
+  line-height: 1.25;
 }
 .leading-snug{
   line-height: 1.375;
 }
-.leading-tight{
-  line-height: 1.25;
+.leading-normal{
+  line-height: 1.5;
+}
+.leading-none{
+  line-height: 1;
+}
+.leading-loose{
+  line-height: 2;
 }
