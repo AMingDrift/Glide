@@ -35,6 +35,9 @@
     --spacing-between-heading-and-content: 26px;
     --max-width-block-text: 950px;
   }
+  .button {
+    padding: var(--button-padding-y-desktop, 12px) var(--button-padding-x-desktop, 33px);
+  }
 }
 
 body {
