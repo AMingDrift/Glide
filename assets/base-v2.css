@@ -12,6 +12,11 @@
   --heading-font-size-medium: calc(var(--heading-base-size) * var(--heading-font-scale));
   --heading-font-size-large: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.2);
   --heading-font-size-extra-large: calc(var(--heading-base-size) * var(--heading-font-scale) * 2.5);
+  --body-font-size: calc(var(--body-base-size) * var(--body-font-scale));
+  --body-font-size-small: calc(var(--body-base-size) * var(--body-font-scale) * 0.9);
+  --body-font-size-x-small: calc(var(--body-base-size) * var(--body-font-scale) * 0.8);
+  --body-font-size-xx-small: calc(var(--body-base-size) * var(--body-font-scale) * 0.7);
+  --body-font-size-large: calc(var(--body-base-size) * var(--body-font-scale) * 1.2);
 }
 
 @media (min-width: 768px) {
