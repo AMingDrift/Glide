@@ -30,13 +30,13 @@
 
 @media (min-width: 768px) {
   :root {
-    --max-width-block-text: 950px;
     --padding-content-full-width: 32px;
     --padding-content-page-width: 32px;
     --spacing-between-heading-and-content: 26px;
+    --max-width-block-text: 950px;
   }
   .block-text--max-width {
-    max-width: 1200px;
+    max-width: var(--max-width-block-text);
   }
 }
 
