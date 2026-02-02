@@ -9,7 +9,7 @@
   --heading-base-size: 2rem;
   --heading-font-scale: 1;
   --body-base-size: 0.875rem;
-  --body-font-scale: 1.0;
+  --body-font-scale: 1;
   --heading-font-size-small: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.7);
   --heading-font-size-medium: calc(var(--heading-base-size) * var(--heading-font-scale));
   --heading-font-size-large: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.2);
@@ -54,18 +54,18 @@
   font-size: var(--body-font-size-large);
 }
 
-.leading-none{
+.leading--none {
   line-height: 1;
 }
-.leading-tight{
+.leading--tight {
   line-height: 1.25;
 }
-.leading-snug{
+.leading--snug {
   line-height: 1.375;
 }
-.leading-normal{
+.leading--normal {
   line-height: 1.5;
 }
-.leading-loose{
+.leading--loose {
   line-height: 2;
 }
