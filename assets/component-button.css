@@ -24,6 +24,9 @@
   position: relative;
   overflow: hidden;
   padding: var(--button-padding-y, 10px) var(--button-padding-x, 26px);
+  line-height: var(--line-height-button);
+  text-align: center;
+  word-break: break-word;
 }
 
 button,
@@ -34,7 +37,6 @@ button,
   font-size: var(--button-font-size);
   border-radius: var(--button-border-radius);
 }
-
 
 /* ============================================
    Button Ripple Effect (Desktop Only)
@@ -52,7 +54,9 @@ button,
     background-color: rgba(var(--color-button-text), 0.3);
     filter: blur(5px);
     border-radius: 9999px;
-    transition: transform 0.25s ease, opacity 0.25s ease;
+    transition:
+      transform 0.25s ease,
+      opacity 0.25s ease;
     pointer-events: none;
     z-index: 2;
   }
@@ -84,12 +88,12 @@ button,
 
 /* 禁用状态 */
 .button.disabled,
-.button[aria-disabled="true"] {
+.button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 .button.disabled::before,
-.button[aria-disabled="true"]::before {
+.button[aria-disabled='true']::before {
   display: none; /* 禁用时不显示水波纹 */
 }
