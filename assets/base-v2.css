@@ -53,6 +53,15 @@ body {
   padding: var(--button-padding-y, 10px) var(--button-padding-x, 26px);
 }
 
+button,
+.button {
+  font-family: var(--button-font);
+  font-weight: var(--button-font-weight);
+  font-style: var(--button-font-style);
+  font-size: var(--button-font-size);
+  border-radius: var(--button-border-radius);
+}
+
 /* TODO: line-height */
 .heading--small {
   font-size: var(--heading-font-size-small);
