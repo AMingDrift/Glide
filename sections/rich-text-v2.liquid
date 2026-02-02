@@ -97,7 +97,7 @@
           </h2>
         {%- when 'caption' -%}
           {% liquid
-            assign caption_class = 'caption'
+            assign leading_size_class = ''
             if block.settings.caption_size != blank
               assign caption_class = caption_class | append: ' caption--' | append: block.settings.caption_size
             endif
