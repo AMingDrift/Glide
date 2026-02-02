@@ -29,6 +29,14 @@
   }
 }
 
+body {
+    font-family: var(--body-font-family);
+    font-size: var(--body-font-size);
+    font-style: var(--body-font-style);
+    font-weight: var(--body-font-weight);
+    line-height: var(--line-height-body);
+}
+
 /* TODO: line-height */
 .heading--small {
   font-size: var(--heading-font-size-small);
