@@ -59,6 +59,13 @@
     "rich_text_amd_UhYWef": {
       "type": "rich-text-v2",
       "blocks": {
+        "heading_CREgWH": {
+          "type": "heading",
+          "settings": {
+            "heading": "Talk about your brand",
+            "heading_size": "small"
+          }
+        },
         "media_mzehxY": {
           "type": "media",
           "settings": {
@@ -66,13 +73,6 @@
             "video_url": "",
             "alt_text": "",
             "media_width": 100
-          }
-        },
-        "heading_CREgWH": {
-          "type": "heading",
-          "settings": {
-            "heading": "Talk about your brand",
-            "heading_size": "small"
           }
         },
         "caption_hAUHBA": {
@@ -102,8 +102,8 @@
         }
       },
       "block_order": [
-        "media_mzehxY",
         "heading_CREgWH",
+        "media_mzehxY",
         "caption_hAUHBA",
         "text_WgbgEn",
         "button_QfNBhK"
