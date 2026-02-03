@@ -66,15 +66,6 @@
             "heading_size": "small"
           }
         },
-        "media_mzehxY": {
-          "type": "media",
-          "settings": {
-            "image": "shopify://shop_images/9022a705161ff42b7879d88f1fd6d0e8_87b445b9-4908-487a-8120-c28d0b06367a.png",
-            "video_url": "",
-            "alt_text": "",
-            "media_width": 100
-          }
-        },
         "caption_hAUHBA": {
           "type": "caption",
           "settings": {
@@ -99,14 +90,23 @@
             "button_link_2": "",
             "button_style_secondary_2": false
           }
+        },
+        "media_mzehxY": {
+          "type": "media",
+          "settings": {
+            "image": "shopify://shop_images/9022a705161ff42b7879d88f1fd6d0e8_87b445b9-4908-487a-8120-c28d0b06367a.png",
+            "video_url": "",
+            "alt_text": "",
+            "media_width": 100
+          }
         }
       },
       "block_order": [
         "heading_CREgWH",
-        "media_mzehxY",
         "caption_hAUHBA",
         "text_WgbgEn",
-        "button_QfNBhK"
+        "button_QfNBhK",
+        "media_mzehxY"
       ],
       "name": "t:sections.rich-text-v2.presets.name",
       "settings": {
