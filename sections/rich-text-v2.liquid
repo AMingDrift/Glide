@@ -66,8 +66,8 @@
     font-size: 14px;
   }
 
-  .rich-text-section__heading-content,
-  .rich-text-section__text-content {
+  .rich-text-section__heading,
+  .rich-text-section__text {
     word-break: break-word;
     letter-spacing: normal;
   }
@@ -112,14 +112,14 @@
       {%- case block.type -%}
         {%- when 'heading' -%}
           <div
-            class="rich-text-section__heading heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__heading-wrapper heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <h2 class="rich-text-section__heading-content block-text--max-width">
+            <h2 class="rich-text-section__heading block-text--max-width">
               {{ block.settings.heading }}
             </h2>
           </div>
@@ -136,14 +136,14 @@
           </p>
         {%- when 'text' -%}
           <div
-            class="rich-text-section__text rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__text-wrapper rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <div class="rich-text-section__text-content block-text--max-width">
+            <div class="rich-text-section__text block-text--max-width">
               {{ block.settings.text }}
             </div>
           </div>
