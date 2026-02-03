@@ -56,15 +56,13 @@
     margin-bottom: var(--block-margin-bottom, var(--spacing-block-small));
   }
 
-  .rich-text-section__heading,
-  .rich-text-section__text {
+  .rich-text-section__heading-wrapper,
+  .rich-text-section__text-wrapper {
     display: flex;
     justify-content: {{ section.settings.content_alignment }};
   }
 
-  .rich-text-section__text {
-    display: flex;
-    justify-content: {{ section.settings.content_alignment }};
+  .rich-text-section__text-wrapper {
     font-size: 14px;
   }
 
