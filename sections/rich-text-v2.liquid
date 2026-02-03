@@ -180,12 +180,10 @@
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
-              style="--animation-order: {{ forloop.index }}; --media-width: {{ block.settings.media_width }}%;"
-            {% else %}
-              style="--media-width: {{ block.settings.media_width }}%;"
+              style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <div class="rich-text-section__media-wrapper">
+            <div class="rich-text-section__media-wrapper" style="--media-width: {{ block.settings.media_width }}%;">
               {%- if block.settings.video != blank -%}
                 <video
                   class="rich-text-section__video"
