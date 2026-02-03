@@ -220,18 +220,12 @@
                 {%- liquid
                   assign video_alt = block.settings.alt_text | default: 'Video content'
                 -%}
-                {{
-                  block.settings.video_url
-                  | video_tag:
-                    image_size: '1100x',
-                    autoplay: false,
-                    loop: false,
-                    controls: true,
-                    muted: false,
-                    poster: block.settings.image,
-                    alt: video_alt,
-                    class: 'rich-text-section__video'
-                }}
+                <div class="rich-text-section__video-wrapper">
+                  {{
+                    block.settings.video_url
+                    | external_video_tag: class: 'rich-text-section__video', loading: 'lazy'
+                  }}
+                </div>
               {%- elsif block.settings.image != blank -%}
                 {%- liquid
                   assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
