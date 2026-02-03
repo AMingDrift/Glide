@@ -204,24 +204,23 @@
                 </video>
               {%- elsif block.settings.video_url != blank -%}
                 {%- liquid
-  assign video_url = block.settings.video_url
-  assign video_id = ''
-  assign embed_url = ''
+                  assign video_url = block.settings.video_url
+                  assign video_id = ''
+                  assign embed_url = ''
 
-  if video_url contains 'youtube.com/embed/' or video_url contains 'player.vimeo.com/video/'
-    assign embed_url = video_url
-  elsif video_url contains 'youtube.com/watch'
-    assign video_id = video_url | split: 'v=' | last | split: '&' | first
-    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
-  elsif video_url contains 'youtu.be/'
-    assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first
-    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
-  elsif video_url contains 'vimeo.com/'
-    assign video_id = video_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | last
-    assign embed_url = 'https://player.vimeo.com/video/' | append: video_id
-  endif
--%}
-
+                  if video_url contains 'youtube.com/embed/' or video_url contains 'player.vimeo.com/video/'
+                    assign embed_url = video_url
+                  elsif video_url contains 'youtube.com/watch'
+                    assign video_id = video_url | split: 'v=' | last | split: '&' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'youtu.be/'
+                    assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'vimeo.com/'
+                    assign video_id = video_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | last
+                    assign embed_url = 'https://player.vimeo.com/video/' | append: video_id
+                  endif
+                -%}
 
                 {%- if embed_url != blank -%}
                   <iframe
