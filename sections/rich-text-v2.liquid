@@ -1,10 +1,6 @@
 {% comment %} {{ 'section-rich-text.css' | asset_url | stylesheet_tag }} {% endcomment %}
 
 {%- style -%}
-  :root {
-    --spacing-block-small: 12px;
-  }
-
   @media screen and (min-width: 768px) {
     .rich-text-section-{{ section.id }} {
         padding-top: var(--section-padding-top);
@@ -25,46 +21,73 @@
     max-width: 100vw;
   }
 
-  .rich-text-section__heading,
+  .rich-text-section__heading-wrapper,
   .rich-text-section__buttons {
-    --block-margin-top: var(--spacing-between-heading-and-content);
-    --block-margin-bottom: var(--spacing-between-heading-and-content);
+    --block-margin: var(--spacing-between-heading-and-content);
   }
 
   .rich-text-section__caption,
-  .rich-text-section__text {
-    --block-margin-top: var(--spacing-block-small);
-    --block-margin-bottom: var(--spacing-block-small);
+  .rich-text-section__text-wrapper,
+  .rich-text-section__media {
+    --block-margin: var(--spacing-block-small);
   }
 
   .rich-text-section__inner > *:first-child {
-    --block-margin-top: 0;
+    margin-top: 0;
   }
 
   .rich-text-section__inner > *:last-child {
-    --block-margin-bottom: 0;
+    margin-bottom: 0;
   }
 
   .rich-text-section__caption:last-child,
-  .rich-text-section__text:last-child {
-    --block-margin-bottom: var(--block-margin-bottom, var(--spacing-block-small));
+  .rich-text-section__text-wrapper:last-child {
+    margin-bottom: var(--spacing-block-small);
   }
 
   .rich-text-section__inner > * {
     text-align: {{ section.settings.content_alignment }};
-    margin-top: var(--block-margin-top, var(--spacing-block-small));
-    margin-bottom: var(--block-margin-bottom, var(--spacing-block-small));
+    margin-block: var(--block-margin, var(--spacing-block-small));
   }
 
-  .rich-text-section__text {
-    letter-spacing: normal;
-    font-family: 'DM Sans', sans-serif;
+  .rich-text-section__heading-wrapper,
+  .rich-text-section__text-wrapper {
+    display: flex;
+    justify-content: {{ section.settings.content_alignment }};
+  }
+
+  .rich-text-section__text-wrapper {
     font-size: 14px;
-    font-weight: 400;
-    line-height: 1.6; /* 统一行高比例 */
-    text-rendering: optimizeLegibility; /* 提升可读性，减少抖动 */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .rich-text-section__heading,
+  .rich-text-section__text {
+    word-break: break-word;
+    letter-spacing: normal;
+  }
+
+  .rich-text-section__media {
+    width: 100%;
+    display: flex;
+    justify-content: {{ section.settings.content_alignment }};
+  }
+
+  .rich-text-section__media-wrapper {
+    width: var(--media-width, 100%);
+    max-width: 100%;
+  }
+
+  .rich-text-section__video,
+  .rich-text-section__image {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+  }
+
+  .rich-text-section__video {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
   }
 {%- endstyle -%}
 
@@ -81,21 +104,18 @@
     {%- for block in section.blocks -%}
       {%- case block.type -%}
         {%- when 'heading' -%}
-          {% comment %}
-            TODO:
-            max-width 950px
-            break-word
-          {% endcomment %}
-          <h2
-            class="rich-text-section__heading heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+          <div
+            class="rich-text-section__heading-wrapper heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            {{ block.settings.heading }}
-          </h2>
+            <h2 class="rich-text-section__heading block-text--max-width">
+              {{ block.settings.heading }}
+            </h2>
+          </div>
         {%- when 'caption' -%}
           <p
             class="rich-text-section__caption {{ block.settings.text_style }} text--{{ block.settings.text_size }} leading--tight{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
@@ -109,14 +129,16 @@
           </p>
         {%- when 'text' -%}
           <div
-            class="rich-text-section__text rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__text-wrapper rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            {{ block.settings.text }}
+            <div class="rich-text-section__text block-text--max-width">
+              {{ block.settings.text }}
+            </div>
           </div>
         {%- when 'button' -%}
           <div
@@ -151,6 +173,78 @@
                 {{- block.settings.button_label_2 | escape -}}
               </a>
             {%- endif -%}
+          </div>
+        {%- when 'media' -%}
+          <div
+            class="rich-text-section__media{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <div class="rich-text-section__media-wrapper" style="--media-width: {{ block.settings.media_width }}%;">
+              {%- if block.settings.video != blank -%}
+                <video
+                  class="rich-text-section__video"
+                  controls
+                  {% if block.settings.image != blank %}
+                    poster="{{ block.settings.image | image_url: width: 1500 }}"
+                  {% endif %}
+                  {% if block.settings.alt_text != blank %}
+                    aria-label="{{ block.settings.alt_text }}"
+                  {% endif %}
+                >
+                  {%- for source in block.settings.video.sources -%}
+                    <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                  {%- endfor -%}
+                  Your browser does not support the video tag.
+                </video>
+              {%- elsif block.settings.video_url != blank -%}
+                {%- liquid
+                  assign video_url = block.settings.video_url
+                  assign video_id = ''
+                  assign embed_url = ''
+
+                  if video_url contains 'youtube.com/embed/' or video_url contains 'player.vimeo.com/video/'
+                    assign embed_url = video_url
+                  elsif video_url contains 'youtube.com/watch'
+                    assign video_id = video_url | split: 'v=' | last | split: '&' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'youtu.be/'
+                    assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'vimeo.com/'
+                    assign video_id = video_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | last
+                    assign embed_url = 'https://player.vimeo.com/video/' | append: video_id
+                  endif
+                -%}
+
+                {%- if embed_url != blank -%}
+                  <iframe
+                    class="rich-text-section__video"
+                    src="{{ embed_url }}"
+                    frameborder="0"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    loading="lazy"
+                  ></iframe>
+                {%- endif -%}
+              {%- elsif block.settings.image != blank -%}
+                {%- liquid
+                  assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
+                -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1500
+                  | image_tag:
+                    loading: 'lazy',
+                    alt: image_alt,
+                    class: 'rich-text-section__image',
+                    widths: '375, 550, 750, 1100, 1500'
+                }}
+              {%- endif -%}
+            </div>
           </div>
       {%- endcase -%}
     {%- endfor -%}
@@ -370,6 +464,56 @@
           "id": "button_style_secondary_2",
           "default": false,
           "label": "t:sections.rich-text.blocks.buttons.settings.button_style_secondary_2.label"
+        }
+      ]
+    },
+    {
+      "type": "media",
+      "name": "Media",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Media Content"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Used as standalone image or video poster"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "YouTube 或 Vimeo 视频链接",
+          "info": "粘贴完整的 YouTube 或 Vimeo 视频链接",
+          "placeholder": "https://www.youtube.com/watch?v=..."
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Upload Video",
+          "info": "Upload your own video file (MP4, MOV, etc.)"
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "Alt Text",
+          "info": "Describe the media for accessibility"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "media_width",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "label": "Media Width",
+          "default": 100
         }
       ]
     }

@@ -1,10 +1,41 @@
 /* ============================================
    Button Base Styles
    ============================================ */
+
+:root {
+  --button-padding-y: 10px;
+  --button-padding-x: 26px;
+  --button-font: 'DM Sans', sans-serif;
+  --button-font-style: normal;
+  --button-font-weight: 500;
+  --button-font-size: 0.72rem;
+  --button-border-radius: 6px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --button-font-size: 0.9rem;
+    --button-padding-y: 12px;
+    --button-padding-x: 33px;
+  }
+}
+
 .button {
   position: relative;
   overflow: hidden;
-  /* 其他基础样式... */
+  padding: var(--button-padding-y, 10px) var(--button-padding-x, 26px);
+  line-height: var(--line-height-button);
+  text-align: center;
+  word-break: break-word;
+}
+
+button,
+.button {
+  font-family: var(--button-font);
+  font-weight: var(--button-font-weight);
+  font-style: var(--button-font-style);
+  font-size: var(--button-font-size);
+  border-radius: var(--button-border-radius);
 }
 
 /* ============================================
@@ -16,14 +47,16 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    height: 2.5rem;
-    width: 1.25rem;
+    width: 70%;
+    height: 100%;
     transform: translate(-50%, -50%) scaleX(0.1) scaleY(0.1);
     opacity: 0;
     background-color: rgba(var(--color-button-text), 0.3);
     filter: blur(5px);
     border-radius: 9999px;
-    transition: transform 0.4s ease, opacity 0.4s ease;
+    transition:
+      transform 0.25s ease,
+      opacity 0.25s ease;
     pointer-events: none;
     z-index: 2;
   }
@@ -55,12 +88,12 @@
 
 /* 禁用状态 */
 .button.disabled,
-.button[aria-disabled="true"] {
+.button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 .button.disabled::before,
-.button[aria-disabled="true"]::before {
+.button[aria-disabled='true']::before {
   display: none; /* 禁用时不显示水波纹 */
 }
