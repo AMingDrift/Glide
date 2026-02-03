@@ -37,6 +37,11 @@
   }
 }
 
+* {
+  margin: 0;
+  padding: 0;
+}
+
 body {
   font-family: var(--body-font-family);
   font-size: var(--body-font-size);
