@@ -203,11 +203,32 @@
                   Your browser does not support the video tag.
                 </video>
               {%- elsif block.settings.video_url != blank -%}
-                {{
-                  block.settings.video_url
-                  | external_video_url
-                  | external_video_tag: class: 'rich-text-section__video', loading: 'lazy'
-                }}
+                {%- liquid
+                  assign video_url = block.settings.video_url
+                  assign video_id = ''
+
+                  if video_url contains 'youtube.com/watch'
+                    assign video_id = video_url | split: 'v=' | last | split: '&' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'youtu.be/'
+                    assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'vimeo.com/'
+                    assign video_id = video_url | split: 'vimeo.com/' | last | split: '?' | first
+                    assign embed_url = 'https://player.vimeo.com/video/' | append: video_id
+                  endif
+                -%}
+
+                {%- if embed_url != blank -%}
+                  <iframe
+                    class="rich-text-section__video"
+                    src="{{ embed_url }}"
+                    frameborder="0"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    loading="lazy"
+                  ></iframe>
+                {%- endif -%}
               {%- elsif block.settings.image != blank -%}
                 {%- liquid
                   assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
@@ -460,7 +481,7 @@
           "label": "Image",
           "info": "Used as standalone image or video poster"
         },
-       {
+        {
           "type": "text",
           "id": "video_url",
           "label": "YouTube 或 Vimeo 视频链接",
