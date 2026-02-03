@@ -70,12 +70,10 @@
     width: 100%;
     display: flex;
     justify-content: {{ section.settings.content_alignment }};
-    
-              style="--media-width: %;
   }
 
   .rich-text-section__media-wrapper {
-    width: var(--media-width, 100%);
+    width: var({{ block.settings.media_width }}, 100%);
     max-width: 100%;
   }
 
