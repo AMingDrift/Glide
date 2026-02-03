@@ -70,7 +70,6 @@
 
   .rich-text-section__heading-content,
   .rich-text-section__text-content {
-    max-width: var(--max-width-block-text);
     word-break: break-word;
   }
 {%- endstyle -%}
@@ -96,7 +95,7 @@
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <h2 class="rich-text-section__heading-content">
+            <h2 class="rich-text-section__heading-content block-text--max-width">
               {{ block.settings.heading }}
             </h2>
           </div>
@@ -120,7 +119,7 @@
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <div class="rich-text-section__text-content">
+            <div class="rich-text-section__text-content block-text--max-width">
               {{ block.settings.text }}
             </div>
           </div>
