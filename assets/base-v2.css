@@ -33,6 +33,7 @@
     --padding-content-full-width: 32px;
     --padding-content-page-width: 32px;
     --spacing-between-heading-and-content: 26px;
+    --max-width-block-text: 950px;
   }
 }
 
@@ -45,7 +46,7 @@ body {
 }
 
 .block-text--max-width {
-  max-width: vare(--block-text-max-width);
+  max-width: var(--max-width-block-text);
 }
 
 /* TODO: line-height */
