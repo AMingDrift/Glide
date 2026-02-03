@@ -75,9 +75,21 @@ git checkout dev
 # 拉取最新代码
 git pull origin dev
 
-# 启动本地开发服务器
+# 启动本地开发服务器 (或使用 pnpm dev)
 shopify theme dev -e dev
+# 或者
+pnpm dev
 ```
+
+- **注意**：在 `dev` 分支运行 `pnpm dev`（或 `shopify theme dev -e dev`）会启动 Shopify 的主题开发模式。每次在编辑器保存时，Shopify CLI 可能会自动将更改推送到 GitHub 并生成自动提交（每次保存都会在仓库产生提交）。开发到一定阶段时，请对照 GitHub 仓库的现有代码：如果本地与远程一致并且你想放弃本地未保存或临时的更改，可执行：
+
+```bash
+# 放弃本地所有更改并同步到远程 dev 分支
+git fetch origin
+git reset --hard origin/dev
+```
+
+- 如果你想保留临时本地修改，可先使用 `git stash`，然后 `git pull origin dev`，再用 `git stash pop` 恢复并解决冲突。
 
 ### 2. 在 Theme Editor 测试
 
@@ -110,20 +122,24 @@ git push origin dev
 
 ### 功能完成后合并到 main
 
+建议使用 **GitHub Pull Request** 流程进行代码审查与合并：在 GitHub 上从 `dev` 分支发起一个 Pull Request 到 `main`，审查通过后在 PR 页面使用 **"Squash and merge"**（将 `dev` 的多个提交压缩成一个干净的提交）完成合并。合并后在本地执行以下命令同步分支：
+
 ```bash
-# 1. 切换到 main 分支
+# 本地同步 main 和 dev
 git checkout main
-
-# 2. 拉取最新代码
 git pull origin main
+git checkout dev
+git pull origin dev
+```
 
-# 3. 合并 dev 分支 (squash 成一个提交)
+- 可选（不推荐）：如果你偏好在本地合并并压缩提交，可执行以下操作（注意需确保与远程保持同步）：
+
+```bash
+# 本地 squash 合并（替代 GitHub PR）
+git checkout main
+git pull origin main
 git merge dev --squash
-
-# 4. 提交合并
-git commit -m "feat: complete rich-text-v2 section"
-
-# 5. 推送到 main
+git commit -m "feat: complete xyz"
 git push origin main
 ```
 
@@ -214,7 +230,7 @@ git push -f origin dev
 
 ### Q1: CLI 自动提交导致提交历史混乱?
 
-**A**: 这是正常的,dev 分支允许混乱的提交历史。合并到 main 时使用 `--squash` 会将所有提交压缩成一个干净的提交。
+**A**: 这是正常的,dev 分支允许混乱的提交历史。合并到 `main` 时建议通过 GitHub Pull Request 并在 PR 页面使用 **"Squash and merge"**，它会将所有提交压缩成一个干净的提交。
 
 ### Q2: 本地 pull 时提示 "divergent branches"?
 
@@ -290,10 +306,11 @@ shopify theme dev -e dev
 # 提交代码
 git add . && git commit -m "feat: xxx" && git push origin dev
 
-# 合并到 main
-git checkout main && git pull origin main
-git merge dev --squash && git commit -m "feat: xxx"
-git push origin main
+# 合并到 main（通过 GitHub Pull Request）
+# 1. 推送 dev
+git push origin dev
+# 2. 在 GitHub 上发起 Pull Request 从 `dev` 到 `main`
+# 3. 在 PR 页面使用 "Squash and merge"
 
 # 同步 main 到 dev
 git checkout dev && git merge main && git push origin dev
