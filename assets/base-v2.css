@@ -1,0 +1,89 @@
+/* assets/base-v2.css */
+@import url('component-button.css');
+
+:root {
+  font-size: 16px;
+  --padding-content-full-width: 16px;
+  --padding-content-page-width: 16px;
+  --spacing-between-heading-and-content: 12px;
+  --heading-base-size: 2rem;
+  --heading-font-scale: 1;
+  --body-base-size: 0.875rem;
+  --body-font-scale: 1;
+  /* TODO: use {{}} to get font-family from shopify theme.liquid */
+  --body-font-family: 'DM Sans', sans-serif;
+  --body-font-style: normal;
+  --body-font-weight: 400;
+  --heading-font-size-small: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.7);
+  --heading-font-size-medium: calc(var(--heading-base-size) * var(--heading-font-scale));
+  --heading-font-size-large: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.2);
+  --heading-font-size-extra-large: calc(var(--heading-base-size) * var(--heading-font-scale) * 2.5);
+  --body-font-size: calc(var(--body-base-size) * var(--body-font-scale));
+  --body-font-size-small: calc(var(--body-base-size) * var(--body-font-scale) * 0.9);
+  --body-font-size-x-small: calc(var(--body-base-size) * var(--body-font-scale) * 0.8);
+  --body-font-size-xx-small: calc(var(--body-base-size) * var(--body-font-scale) * 0.7);
+  --body-font-size-large: calc(var(--body-base-size) * var(--body-font-scale) * 1.2);
+  --line-height-heading: 1.4;
+  --line-height-body: 1.6;
+  --line-height-button: 1.4;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --padding-content-full-width: 32px;
+    --padding-content-page-width: 32px;
+    --spacing-between-heading-and-content: 26px;
+  }
+}
+
+body {
+  font-family: var(--body-font-family);
+  font-size: var(--body-font-size);
+  font-style: var(--body-font-style);
+  font-weight: var(--body-font-weight);
+  line-height: var(--line-height-body);
+}
+
+/* TODO: line-height */
+.heading--small {
+  font-size: var(--heading-font-size-small);
+}
+.heading--medium {
+  font-size: var(--heading-font-size-medium);
+}
+.heading--large {
+  font-size: var(--heading-font-size-large);
+}
+.heading--extra-large {
+  font-size: var(--heading-font-size-extra-large);
+}
+
+.text--small {
+  font-size: var(--body-font-size-small);
+}
+.text--medium {
+  font-size: var(--body-font-size);
+  line-height: 1.6;
+}
+.text--large {
+  font-size: var(--body-font-size-large);
+}
+
+.leading--none {
+  line-height: 1;
+}
+.leading--tight {
+  line-height: 1.25;
+}
+.leading--snug {
+  line-height: 1.375;
+}
+.leading--normal {
+  line-height: 1.5;
+}
+.leading--loose {
+  line-height: 2;
+}
+.uppercase {
+  text-transform: uppercase;
+}
