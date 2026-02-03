@@ -157,6 +157,57 @@
               </a>
             {%- endif -%}
           </div>
+        {%- when 'media' -%}
+          {%- liquid
+            assign media_class = 'rich-text-section__media'
+            if settings.animations_reveal_on_scroll
+              assign media_class = media_class | append: ' scroll-trigger animate--slide-in'
+            endif
+          -%}
+
+          <div
+            class="{{ media_class }}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }}; --media-width: {{ block.settings.media_width }}%;"
+            {% else %}
+              style="--media-width: {{ block.settings.media_width }}%;"
+            {% endif %}
+          >
+            <div class="rich-text-section__media-wrapper">
+              {%- if block.settings.video_url != blank -%}
+                {%- liquid
+                  assign video_alt = block.settings.alt_text | default: 'Video content'
+                -%}
+                {{
+                  block.settings.video_url
+                  | video_tag:
+                    image_size: '1100x',
+                    autoplay: false,
+                    loop: false,
+                    controls: true,
+                    muted: false,
+                    poster: block.settings.image,
+                    alt: video_alt,
+                    class: 'rich-text-section__video'
+                }}
+              {%- elsif block.settings.image != blank -%}
+                {%- liquid
+                  assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
+                -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1500
+                  | image_tag:
+                    loading: 'lazy',
+                    alt: image_alt,
+                    class: 'rich-text-section__image',
+                    widths: '375, 550, 750, 1100, 1500'
+                }}
+              {%- endif -%}
+            </div>
+          </div>
       {%- endcase -%}
     {%- endfor -%}
   </div>
