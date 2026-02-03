@@ -44,6 +44,10 @@ body {
   line-height: var(--line-height-body);
 }
 
+.block-text--max-width {
+  max-width: var;
+}
+
 /* TODO: line-height */
 .heading--small {
   font-size: var(--heading-font-size-small);
