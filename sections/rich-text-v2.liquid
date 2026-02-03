@@ -201,7 +201,6 @@
           >
             <div class="rich-text-section__media-wrapper">
               {%- if block.settings.video != blank -%}
-                {%- comment -%} 优先级1: 上传的视频文件 {%- endcomment -%}
                 <video
                   class="rich-text-section__video"
                   controls
@@ -218,7 +217,6 @@
                   Your browser does not support the video tag.
                 </video>
               {%- elsif block.settings.video_url != blank -%}
-                {%- comment -%} 优先级2: 外部视频链接 {%- endcomment -%}
                 {%- liquid
                   assign video_alt = block.settings.alt_text | default: 'Video content'
                 -%}
@@ -235,140 +233,17 @@
                     class: 'rich-text-section__video'
                 }}
               {%- elsif block.settings.image != blank -%}
-                {%- comment -%} 优先级3: 仅图片(无视频时才显示) {%- endcomment -%}
                 {%- liquid
                   assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
                 -%}
-                {{
-                  block.settings.image
-                  | image_url: width: 1500
-                  | image_tag:
-                    loading: 'lazy',
-                    alt: image_alt,
-                    class: 'rich-text-section__image',
-                    widths: '375, 550, 750, 1100, 1500'
-                }}
-              {%- endif -%}
-            </div>
-          </div>
-
-          {%- liquid
-            assign media_class = 'rich-text-section__media'
-            if settings.animations_reveal_on_scroll
-              assign media_class = media_class | append: ' scroll-trigger animate--slide-in'
-            endif
-          -%}
-
-          <div
-            class="{{ media_class }}"
-            {{ block.shopify_attributes }}
-            {% if settings.animations_reveal_on_scroll %}
-              data-cascade
-              style="--animation-order: {{ forloop.index }}; --media-width: {{ block.settings.media_width }}%;"
-            {% else %}
-              style="--media-width: {{ block.settings.media_width }}%;"
-            {% endif %}
-          >
-            <div class="rich-text-section__media-wrapper">
-              {%- if block.settings.video_url != blank -%}
-                {%- comment -%} 优先级1: 外部视频链接 {%- endcomment -%}
-                {%- liquid
-                  assign video_alt = block.settings.alt_text | default: 'Video content'
-                -%}
-                {{
-                  block.settings.video_url
-                  | video_tag:
-                    image_size: '1100x',
-                    autoplay: false,
-                    loop: false,
-                    controls: true,
-                    muted: false,
-                    poster: block.settings.image,
-                    alt: video_alt,
-                    class: 'rich-text-section__video'
-                }}
-              {%- elsif block.settings.video != blank -%}
-                {%- comment -%} 优先级2: 上传的视频文件 {%- endcomment -%}
-                <video
-                  class="rich-text-section__video"
-                  controls
-                  {% if block.settings.image != blank %}
-                    poster="{{ block.settings.image | image_url: width: 1500 }}"
-                  {% endif %}
-                  {% if block.settings.alt_text != blank %}
-                    aria-label="{{ block.settings.alt_text }}"
-                  {% endif %}
+                <img
+                  src="{{ block.settings.image | image_url: width: 1500 }}"
+                  alt="{{ image_alt }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                  class="rich-text-section__image"
                 >
-                  {%- for source in block.settings.video.sources -%}
-                    <source src="{{ source.url }}" type="{{ source.mime_type }}">
-                  {%- endfor -%}
-                  Your browser does not support the video tag.
-                </video>
-              {%- elsif block.settings.image != blank -%}
-                {%- comment -%} 优先级3: 图片 {%- endcomment -%}
-                {%- liquid
-                  assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
-                -%}
-                {{
-                  block.settings.image
-                  | image_url: width: 1500
-                  | image_tag:
-                    loading: 'lazy',
-                    alt: image_alt,
-                    class: 'rich-text-section__image',
-                    widths: '375, 550, 750, 1100, 1500'
-                }}
-              {%- endif -%}
-            </div>
-          </div>
-
-          {%- liquid
-            assign media_class = 'rich-text-section__media'
-            if settings.animations_reveal_on_scroll
-              assign media_class = media_class | append: ' scroll-trigger animate--slide-in'
-            endif
-          -%}
-
-          <div
-            class="{{ media_class }}"
-            {{ block.shopify_attributes }}
-            {% if settings.animations_reveal_on_scroll %}
-              data-cascade
-              style="--animation-order: {{ forloop.index }}; --media-width: {{ block.settings.media_width }}%;"
-            {% else %}
-              style="--media-width: {{ block.settings.media_width }}%;"
-            {% endif %}
-          >
-            <div class="rich-text-section__media-wrapper">
-              {%- if block.settings.video_url != blank -%}
-                {%- liquid
-                  assign video_alt = block.settings.alt_text | default: 'Video content'
-                -%}
-                {{
-                  block.settings.video_url
-                  | video_tag:
-                    image_size: '1100x',
-                    autoplay: false,
-                    loop: false,
-                    controls: true,
-                    muted: false,
-                    poster: block.settings.image,
-                    alt: video_alt,
-                    class: 'rich-text-section__video'
-                }}
-              {%- elsif block.settings.image != blank -%}
-                {%- liquid
-                  assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
-                -%}
-                {{
-                  block.settings.image
-                  | image_url: width: 1500
-                  | image_tag:
-                    loading: 'lazy',
-                    alt: image_alt,
-                    class: 'rich-text-section__image',
-                    widths: '375, 550, 750, 1100, 1500'
-                }}
               {%- endif -%}
             </div>
           </div>
