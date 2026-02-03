@@ -236,15 +236,14 @@
                 {%- liquid
                   assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
                 -%}
-                {{
-                  block.settings.image
-                  | image_url: width: 1500
-                  | image_tag:
-                    loading: 'lazy',
-                    alt: image_alt,
-                    class: 'rich-text-section__image',
-                    widths: '375, 550, 750, 1100, 1500'
-                }}
+                <img
+                  src="{{ block.settings.image | image_url: width: 1500 }}"
+                  alt="{{ image_alt }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                  class="rich-text-section__image"
+                >
               {%- endif -%}
             </div>
           </div>
