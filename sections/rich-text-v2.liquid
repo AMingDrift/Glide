@@ -217,15 +217,7 @@
                   Your browser does not support the video tag.
                 </video>
               {%- elsif block.settings.video_url != blank -%}
-                {%- liquid
-                  assign video_alt = block.settings.alt_text | default: 'Video content'
-                -%}
-                <div class="rich-text-section__video-wrapper">
-                  {{
-                    block.settings.video_url
-                    | external_video_tag: class: 'rich-text-section__video', loading: 'lazy'
-                  }}
-                </div>
+                {{ block.settings.video_url | external_video_tag: class: 'rich-text-section__video', loading: 'lazy' }}
               {%- elsif block.settings.image != blank -%}
                 {%- liquid
                   assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
