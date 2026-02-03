@@ -73,7 +73,7 @@
   }
 
   .rich-text-section__media-wrapper {
-    width: var({{ block.settings.media_width }}, 100%);
+    width: var(--media-width, 100%);
     max-width: 100%;
   }
 
@@ -180,7 +180,9 @@
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
-              style="--animation-order: {{ forloop.index }}"
+              style="--animation-order: {{ forloop.index }}; --media-width: {{ block.settings.media_width }}%;"
+            {% else %}
+              style="--media-width: {{ block.settings.media_width }}%;"
             {% endif %}
           >
             <div class="rich-text-section__media-wrapper">
