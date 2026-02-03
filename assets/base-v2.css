@@ -45,7 +45,7 @@ body {
 }
 
 .block-text--max-width {
-  max-width: var;
+  max-width: vare(--block-text-max-width);
 }
 
 /* TODO: line-height */
