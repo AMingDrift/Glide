@@ -176,15 +176,8 @@
             {%- endif -%}
           </div>
         {%- when 'media' -%}
-          {%- liquid
-            assign media_class = 'rich-text-section__media'
-            if settings.animations_reveal_on_scroll
-              assign media_class = media_class | append: ' scroll-trigger animate--slide-in'
-            endif
-          -%}
-
           <div
-            class="{{ media_class }}"
+            class="rich-text-section__media{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
