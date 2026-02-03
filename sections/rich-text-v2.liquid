@@ -61,9 +61,6 @@
     justify-content: {{ section.settings.content_alignment }};
   }
 
-  .rich-text-section__heading-content {
-  }
-
   .rich-text-section__text {
     display: flex;
     justify-content: {{ section.settings.content_alignment }};
@@ -71,6 +68,7 @@
     font-size: 14px;
   }
   
+  .rich-text-section__heading-content,
   .rich-text-section__text-content {
     max-width: var(--max-width-block-text);
     word-break: break-word;
