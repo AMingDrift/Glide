@@ -1,7 +1,6 @@
 {% comment %} {{ 'section-rich-text.css' | asset_url | stylesheet_tag }} {% endcomment %}
 
 {%- style -%}
-
   @media screen and (min-width: 768px) {
     .rich-text-section-{{ section.id }} {
         padding-top: var(--section-padding-top);
@@ -204,7 +203,11 @@
                   Your browser does not support the video tag.
                 </video>
               {%- elsif block.settings.video_url != blank -%}
-                 {{ block.settings.video_url | external_video_url | external_video_tag: class: 'rich-text-section__video', loading: 'lazy' }}
+                {{
+                  block.settings.video_url
+                  | external_video_url
+                  | external_video_tag: class: 'rich-text-section__video', loading: 'lazy'
+                }}
               {%- elsif block.settings.image != blank -%}
                 {%- liquid
                   assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
@@ -457,12 +460,12 @@
           "label": "Image",
           "info": "Used as standalone image or video poster"
         },
-        {
-          "type": "video_url",
+       {
+          "type": "text",
           "id": "video_url",
-          "label": "External Video URL",
-          "accept": ["youtube", "vimeo"],
-          "info": "YouTube or Vimeo video link"
+          "label": "YouTube 或 Vimeo 视频链接",
+          "info": "粘贴完整的 YouTube 或 Vimeo 视频链接",
+          "placeholder": "https://www.youtube.com/watch?v=..."
         },
         {
           "type": "video",
