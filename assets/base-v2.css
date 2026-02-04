@@ -3,11 +3,16 @@
 /* 仅在编辑器预览中隐藏 */
 /* 统一滚动条样式 - 包括编辑器预览 */
 html {
-  scrollbar-width: thin; /* Firefox */
+  scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
+  overflow-x: hidden; /* 防止横向滚动 */
 }
 
-/* Webkit 浏览器 (Chrome, Safari, Edge) */
+body {
+  overflow-x: hidden;
+}
+
+/* Webkit 浏览器 */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -26,10 +31,19 @@ html {
   background-color: rgba(0, 0, 0, 0.5);
 }
 
-/* 隐藏滚动条箭头 */
 ::-webkit-scrollbar-button {
   display: none;
 }
+
+::-webkit-scrollbar-corner {
+  display: none;
+}
+
+/* 隐藏横向滚动条 */
+::-webkit-scrollbar:horizontal {
+  display: none;
+}
+
 
 
 :root {
