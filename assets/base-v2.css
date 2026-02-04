@@ -8,11 +8,12 @@
   --scale-heading-font: 1;
 
   font-size: 16px;
+  --heading-base-size: 2rem;
+  --body-base-size: 0.875rem;
   --padding-content-full-width: 32px;
   --padding-content-page-width: 32px;
   --spacing-between-heading-and-content: 26px;
-  --heading-base-size: 2rem;
-  --body-base-size: 0.875rem;
+  --spacing-block-small: 12px;
   /* TODO: use {{}} to get font-family from shopify theme.liquid */
   --body-font-family: 'DM Sans', sans-serif;
   --body-font-style: normal;
