@@ -61,7 +61,7 @@ body {
   --mobile-scale-section-padding: 1;
   --mobile-scale-block-spacing: 1;
   --mobile-scale-body-font: 1;
-  --mobile-scale-heading-font: 1;
+  --scale-heading-font: 1;
 
   font-size: 16px;
   --heading-base-size: 2rem;
@@ -75,10 +75,10 @@ body {
   --body-font-family: 'DM Sans', sans-serif;
   --body-font-style: normal;
   --body-font-weight: 400;
-  --heading-font-size-small: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 0.7);
-  --heading-font-size-medium: calc(var(--heading-base-size) * var(--mobile-scale-heading-font));
-  --heading-font-size-large: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 1.2);
-  --heading-font-size-extra-large: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 2.5);
+  --heading-font-size-small: calc(var(--heading-base-size) * var(--scale-heading-font) * 0.7);
+  --heading-font-size-medium: calc(var(--heading-base-size) * var(--scale-heading-font));
+  --heading-font-size-large: calc(var(--heading-base-size) * var(--scale-heading-font) * 1.2);
+  --heading-font-size-extra-large: calc(var(--heading-base-size) * var(--scale-heading-font) * 2.5);
   --body-font-size: calc(var(--body-base-size) * var(--mobile-scale-body-font));
   --body-font-size-small: calc(var(--body-base-size) * var(--mobile-scale-body-font) * 0.9);
   --body-font-size-x-small: calc(var(--body-base-size) * var(--mobile-scale-body-font) * 0.8);
