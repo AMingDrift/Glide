@@ -1,20 +1,15 @@
 /* assets/base-v2.css */
 @import url('component-button.css');
-html,
+/* 仅在编辑器预览中隐藏 */
 body {
-  overflow-x: hidden;
-  scrollbar-width: thin;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
 }
 
-/* 移动端完全隐藏滚动条 */
-@media (max-width: 749px) {
-  body::-webkit-scrollbar {
-    display: none;
-  }
-  body {
-    scrollbar-width: none;
-  }
+body::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }
+
 
 :root {
   --scale-section-padding: 1;
