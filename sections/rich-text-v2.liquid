@@ -1,134 +1,88 @@
 {% comment %} {{ 'section-rich-text.css' | asset_url | stylesheet_tag }} {% endcomment %}
 
 {%- style -%}
-    .rich-text-section-{{ section.id }} {
-        padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
-        padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
-    }
-
-    .rich-text-section--page_width {
-      margin-left: auto;
-      margin-right: auto;
-      padding-left: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-      padding-right: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-      max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
-    }
-
-    .rich-text-section--full_width {
-      padding-left: var(--padding-content-full-width);
-      padding-right: var(--padding-content-full-width);
-      max-width: 100vw;
-    }
-
-    .rich-text-section__heading-wrapper,
-    .rich-text-section__buttons {
-      --block-margin: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
-    }
-
-    .rich-text-section__caption,
-    .rich-text-section__text-wrapper,
-    .rich-text-section__media {
-      --block-margin: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
-    }
-
-    .rich-text-section__inner > *:first-child {
-      margin-top: 0;
-    }
-
-    .rich-text-section__inner > *:last-child {
-      margin-bottom: 0;
-    }
-
-    .rich-text-section__caption:last-child,
-    .rich-text-section__text-wrapper:last-child {
-      margin-bottom: var(--spacing-block-small);
-    }
-
-    .rich-text-section__inner > * {
-      text-align: {{ section.settings.content_alignment }};
-      margin-block: calc(var(--block-margin, var(--spacing-block-small)) * var(--mobile-scale-block-spacing));
-    }
-
-    .rich-text-section__heading-wrapper,
-    .rich-text-section__text-wrapper {
-      display: flex;
-      justify-content: {{ section.settings.content_alignment }};
-    }
-
-    .rich-text-section__heading,
-    .rich-text-section__text {
-      word-break: break-word;
-      letter-spacing: normal;
-    }
-
-    .rich-text-section__media {
-      width: 100%;
-      display: flex;
-      justify-content: {{ section.settings.content_alignment }};
-    }
-
-    .rich-text-section__media-wrapper {
-      width: var(--media-width, 100%);
-      max-width: 100%;
-    }
-
-    .rich-text-section__video,
-    .rich-text-section__image {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 10px;
-    }
-
-    .rich-text-section__video {
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
-
-    .rich-text-section__video-container {
-    position: relative;
-    width: 100%;
-    padding-bottom: 56.25%; /* 16:9 比例 */
+  .rich-text-section-{{ section.id }} {
+      padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
+      padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
   }
 
-  .rich-text-section__video-poster {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: none;
-    background: none;
-    cursor: pointer;
+  .rich-text-section--page_width {
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
+    padding-right: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
+    max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
   }
 
-  .rich-text-section__poster-image {
+  .rich-text-section--full_width {
+    padding-left: var(--padding-content-full-width);
+    padding-right: var(--padding-content-full-width);
+    max-width: 100vw;
+  }
+
+  .rich-text-section__heading-wrapper,
+  .rich-text-section__buttons {
+    --block-margin: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
+  }
+
+  .rich-text-section__caption,
+  .rich-text-section__text-wrapper,
+  .rich-text-section__media {
+    --block-margin: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
+  }
+
+  .rich-text-section__inner > *:first-child {
+    margin-top: 0;
+  }
+
+  .rich-text-section__inner > *:last-child {
+    margin-bottom: 0;
+  }
+
+  .rich-text-section__caption:last-child,
+  .rich-text-section__text-wrapper:last-child {
+    margin-bottom: var(--spacing-block-small);
+  }
+
+  .rich-text-section__inner > * {
+    text-align: {{ section.settings.content_alignment }};
+    margin-block: calc(var(--block-margin, var(--spacing-block-small)) * var(--mobile-scale-block-spacing));
+  }
+
+  .rich-text-section__heading-wrapper,
+  .rich-text-section__text-wrapper {
+    display: flex;
+    justify-content: {{ section.settings.content_alignment }};
+  }
+
+  .rich-text-section__heading,
+  .rich-text-section__text {
+    word-break: break-word;
+    letter-spacing: normal;
+  }
+
+  .rich-text-section__media {
     width: 100%;
-    height: 100%;
+    display: flex;
+    justify-content: {{ section.settings.content_alignment }};
+  }
+
+  .rich-text-section__media-wrapper {
+    width: var(--media-width, 100%);
+    max-width: 100%;
+  }
+
+  .rich-text-section__video,
+  .rich-text-section__image {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+  }
+
+  .rich-text-section__video {
+    aspect-ratio: 16 / 9;
     object-fit: cover;
-  }
-
-  .rich-text-section__play-icon {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 68px;
-    height: 48px;
-    transition: transform 0.2s;
-  }
-
-  .rich-text-section__video-poster:hover .rich-text-section__play-icon {
-    transform: translate(-50%, -50%) scale(1.1);
-  }
-
-  .rich-text-section__video-container iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
   }
 {%- endstyle -%}
 
@@ -262,39 +216,14 @@
                 -%}
 
                 {%- if embed_url != blank -%}
-                  <div class="rich-text-section__video-container">
-                    {%- if block.settings.image != blank -%}
-                      <button class="rich-text-section__video-poster" type="button" aria-label="播放视频">
-                        {{
-                          block.settings.image
-                          | image_url: width: 1500
-                          | image_tag: loading: 'lazy', alt: block.settings.alt_text
-                          | default: '视频封面',
-                            class: 'rich-text-section__poster-image',
-                            widths: '375, 550, 750, 1100, 1500'
-                        }}
-                        <svg
-                          class="rich-text-section__play-icon"
-                          viewBox="0 0 68 48"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="red"/><path d="M45 24L27 14v20" fill="white"/>
-                        </svg>
-                      </button>
-                    {%- endif -%}
-                    <iframe
-                      class="rich-text-section__video"
-                      src="{{ embed_url }}"
-                      frameborder="0"
-                      allow="autoplay; fullscreen; picture-in-picture"
-                      allowfullscreen
-                      loading="lazy"
-                      {% if block.settings.image != blank %}
-                        style="display: none;"
-                      {% endif %}
-                    ></iframe>
-                  </div>
+                  <iframe
+                    class="rich-text-section__video"
+                    src="{{ embed_url }}"
+                    frameborder="0"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    loading="lazy"
+                  ></iframe>
                 {%- endif -%}
               {%- elsif block.settings.image != blank -%}
                 {%- liquid
@@ -316,20 +245,6 @@
     {%- endfor -%}
   </div>
 </section>
-<script>
-  document.querySelectorAll('.rich-text-section__video-poster').forEach((poster) => {
-    poster.addEventListener('click', function () {
-      const container = this.parentElement;
-      const iframe = container.querySelector('iframe');
-      const currentSrc = iframe.src;
-
-      // 添加 autoplay 参数
-      iframe.src = currentSrc + (currentSrc.includes('?') ? '&' : '?') + 'autoplay=1';
-      iframe.style.display = 'block';
-      this.style.display = 'none';
-    });
-  });
-</script>
 
 {% schema %}
 {
