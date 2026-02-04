@@ -14,6 +14,7 @@
   --padding-content-page-width: 32px;
   --spacing-between-heading-and-content: 26px;
   --spacing-block-small: 12px;
+  --max-width-block-text: 950px;
   /* TODO: use {{}} to get font-family from shopify theme.liquid */
   --body-font-family: 'DM Sans', sans-serif;
   --body-font-style: normal;
@@ -36,12 +37,6 @@
   :root {
     --scale-section-padding: 0.5;
     --scale-block-spacing: 0.6;
-
-  }
-}
-
-@media (min-width: 750px) {
-  :root {
   }
 }
 
