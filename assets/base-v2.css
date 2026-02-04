@@ -51,6 +51,8 @@ body {
   font-style: var(--body-font-style);
   font-weight: var(--body-font-weight);
   line-height: var(--line-height-body);
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 h1,
