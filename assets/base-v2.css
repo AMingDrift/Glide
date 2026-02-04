@@ -1,13 +1,34 @@
 /* assets/base-v2.css */
 @import url('component-button.css');
 /* 仅在编辑器预览中隐藏 */
-body {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+/* 统一滚动条样式 - 包括编辑器预览 */
+html {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
 }
 
-body::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
+/* Webkit 浏览器 (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* 隐藏滚动条箭头 */
+::-webkit-scrollbar-button {
+  display: none;
 }
 
 
