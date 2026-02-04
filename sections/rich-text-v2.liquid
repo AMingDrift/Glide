@@ -316,6 +316,20 @@
     {%- endfor -%}
   </div>
 </section>
+<script>
+  document.querySelectorAll('.rich-text-section__video-poster').forEach((poster) => {
+    poster.addEventListener('click', function () {
+      const container = this.parentElement;
+      const iframe = container.querySelector('iframe');
+      const currentSrc = iframe.src;
+
+      // 添加 autoplay 参数
+      iframe.src = currentSrc + (currentSrc.includes('?') ? '&' : '?') + 'autoplay=1';
+      iframe.style.display = 'block';
+      this.style.display = 'none';
+    });
+  });
+</script>
 
 {% schema %}
 {
