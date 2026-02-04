@@ -58,8 +58,8 @@ body {
 
 
 :root {
-  --scale-section-padding: 1;
-  --scale-block-spacing: 1;
+  --mobile-scale-section-padding: 1;
+  --mobile-scale-block-spacing: 1;
   --scale-body-font: 1;
   --scale-heading-font: 1;
 
@@ -91,8 +91,8 @@ body {
 
 @media screen and (max-width: 749px) {
   :root {
-    --scale-section-padding: 0.5;
-    --scale-block-spacing: 0.8;
+    --mobile-scale-section-padding: 0.5;
+    --mobile-scale-block-spacing: 0.8;
     --scale-body-font: 0.8;
   }
 }
