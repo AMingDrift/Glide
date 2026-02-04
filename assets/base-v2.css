@@ -8,8 +8,8 @@
   --scale-heading-font: 1;
 
   font-size: 16px;
-  --padding-content-full-width: 16px;
-  --padding-content-page-width: 16px;
+  --padding-content-full-width: 32px;
+  --padding-content-page-width: 32px;
   --spacing-between-heading-and-content: 12px;
   --heading-base-size: 2rem;
   --body-base-size: 0.875rem;
@@ -40,8 +40,6 @@
 
 @media (min-width: 750px) {
   :root {
-    --padding-content-full-width: 32px;
-    --padding-content-page-width: 32px;
     --spacing-between-heading-and-content: 26px;
     --spacing-block-small: 12px;
     --max-width-block-text: 950px;
