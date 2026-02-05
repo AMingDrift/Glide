@@ -9,6 +9,54 @@
  */
 {
   "sections": {
+    "image_banner_v2_iEj7fF": {
+      "type": "image-banner-v2",
+      "blocks": {
+        "heading_DjcLeN": {
+          "type": "heading",
+          "settings": {
+            "heading": "Image banner",
+            "heading_size": "h1"
+          }
+        },
+        "text_Nk6PiD": {
+          "type": "text",
+          "settings": {
+            "text": "Give customers details about the banner image(s) or content on the template.",
+            "text_style": "body"
+          }
+        },
+        "buttons_YahiQx": {
+          "type": "buttons",
+          "settings": {
+            "button_label_1": "Button label",
+            "button_link_1": "",
+            "button_style_secondary_1": false,
+            "button_label_2": "Button label",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_DjcLeN",
+        "text_Nk6PiD",
+        "buttons_YahiQx"
+      ],
+      "name": "t:sections.image-banner-v2.presets.name",
+      "settings": {
+        "image_overlay_opacity": 0,
+        "image_height": "medium",
+        "image_behavior": "none",
+        "desktop_content_position": "middle-center",
+        "desktop_content_alignment": "center",
+        "show_text_box": true,
+        "color_scheme": "",
+        "stack_images_on_mobile": true,
+        "mobile_content_alignment": "center",
+        "show_text_below": true
+      }
+    },
     "image_banner": {
       "type": "image-banner",
       "blocks": {
@@ -310,6 +358,7 @@
     }
   },
   "order": [
+    "image_banner_v2_iEj7fF",
     "image_banner",
     "rich_text_amd_UhYWef",
     "rich_text",
