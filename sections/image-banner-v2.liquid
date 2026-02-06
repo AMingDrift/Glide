@@ -51,7 +51,6 @@
 
   .image-banner-section__overlay {
     position: absolute;
-    display: block !important;
     inset: 0;
     background: #000;
     pointer-events: none;
@@ -129,6 +128,38 @@
     font-size: clamp(2.25rem, 4vw, 3.5rem);
   }
 
+  /* Content alignment inside content-inner */
+  .image-banner-section--content-align-center .image-banner-section__content-inner {
+    align-items: center;
+    text-align: center;
+  }
+
+  .image-banner-section--content-align-left .image-banner-section__content-inner {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .image-banner-section--content-align-right .image-banner-section__content-inner {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  /* 可选：让按钮容器跟随内容对齐 */
+  .image-banner-section--content-align-left .image-banner-section__buttons-wrapper,
+  .image-banner-section--content-align-left .image-banner-section__buttons {
+    justify-content: flex-start;
+  }
+
+  .image-banner-section--content-align-center .image-banner-section__buttons-wrapper,
+  .image-banner-section--content-align-center .image-banner-section__buttons {
+    justify-content: center;
+  }
+
+  .image-banner-section--content-align-right .image-banner-section__buttons-wrapper,
+  .image-banner-section--content-align-right .image-banner-section__buttons {
+    justify-content: flex-end;
+  }
+
   @media screen and (max-width: 749px) {
     .image-banner-section__content-inner {
       padding: 1.75rem 1.25rem;
@@ -155,7 +186,7 @@
 -%}
 
 <section
-  class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} image-banner-section--{{ section.settings.width }}"
+  class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} image-banner-section--{{ section.settings.width }} image-banner-section--content-align-{{ section.settings.content_alignment }}"
   style="    --banner-height: {{ banner_height }}px;"
 >
   <div
@@ -372,6 +403,12 @@
           "label": "Bottom"
         }
       ]
+    },
+    {
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "label": "Content alignment",
+      "default": "center"
     },
     {
       "type": "header",
