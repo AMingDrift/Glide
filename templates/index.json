@@ -16,7 +16,7 @@
           "type": "heading",
           "settings": {
             "heading": "Image banner",
-            "heading_size": "h1"
+            "heading_size": "large"
           }
         },
         "text_Nk6PiD": {
@@ -24,11 +24,23 @@
           "settings": {
             "text": "<p>Give customers details about the banner image(s) or content on the template.</p>"
           }
+        },
+        "button_xGkbJt": {
+          "type": "button",
+          "settings": {
+            "button_label": "Button label",
+            "button_link": "",
+            "button_style_secondary": false,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
         }
       },
       "block_order": [
         "heading_DjcLeN",
-        "text_Nk6PiD"
+        "text_Nk6PiD",
+        "button_xGkbJt"
       ],
       "name": "t:sections.image-banner-v2.presets.name",
       "settings": {
