@@ -10,7 +10,6 @@
     padding-left: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
     padding-right: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
     max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
-    border-radius: 10px;
   }
 
   .image-banner-section--full_width {
@@ -22,6 +21,12 @@
     overflow: hidden;
     border-radius: 10px;
   }
+
+  /* full-width 修饰符:移除圆角 */
+  .image-banner-section--full-width .image-banner-section__container {
+    border-radius: 0;
+  }
+
 
   .image-banner-section__media {
     width: 100%;
@@ -211,7 +216,6 @@
     </div>
   </div>
 </section>
-
 
 {% schema %}
 {
