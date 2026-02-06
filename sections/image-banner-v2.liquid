@@ -173,6 +173,7 @@
       style="--animation-order: 1;"
     {% endif %}
   >
+    {%- comment -%} 背景图片部分（仍然用 section.settings 管理） {%- endcomment -%}
     <div class="image-banner-section__media">
       <picture class="image-banner-section__image-wrapper">
         {%- if section.settings.image_mobile != blank -%}
@@ -204,57 +205,100 @@
       {%- endif -%}
     </div>
 
+    {%- comment -%} 内容块部分：caption/heading/text/buttons 全部来自 blocks {%- endcomment -%}
     <div
       class="image-banner-section__content-outer image-banner-section__content-outer--horizontal_{{ section.settings.horizontal_alignment }} image-banner-section__content-outer--vertical_{{ section.settings.vertical_alignment }}"
     >
       <div class="image-banner-section__content-inner">
-        {%- if section.settings.caption != blank -%}
-          <p class="image-banner-section__caption subtitle text--small">
-            {{ section.settings.caption | escape }}
-          </p>
-        {%- endif -%}
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'caption' -%}
+              {%- if block.settings.caption != blank -%}
+                <p
+                  class="image-banner-section__caption {{ block.settings.text_style }} text--{{ block.settings.text_size }} leading--tight{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                  {{ block.shopify_attributes }}
+                  {% if settings.animations_reveal_on_scroll %}
+                    data-cascade
+                    style="--animation-order: {{ forloop.index }};"
+                  {% endif %}
+                >
+                  {{ block.settings.caption | escape }}
+                </p>
+              {%- endif -%}
 
-        {%- if section.settings.heading != blank -%}
-          <h2 class="image-banner-section__heading heading--{{ section.settings.heading_size }} block-text--max-width">
-            {{ section.settings.heading }}
-          </h2>
-        {%- endif -%}
+            {%- when 'heading' -%}
+              {%- if block.settings.heading != blank -%}
+                <div
+                  class="image-banner-section__heading-wrapper heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                  {{ block.shopify_attributes }}
+                  {% if settings.animations_reveal_on_scroll %}
+                    data-cascade
+                    style="--animation-order: {{ forloop.index }};"
+                  {% endif %}
+                >
+                  <h2 class="image-banner-section__heading heading--{{ block.settings.heading_size }} block-text--max-width">
+                    {{ block.settings.heading }}
+                  </h2>
+                </div>
+              {%- endif -%}
 
-        {%- if section.settings.text != blank -%}
-          <div class="image-banner-section__text rte block-text--max-width">
-            {{ section.settings.text }}
-          </div>
-        {%- endif -%}
+            {%- when 'text' -%}
+              {%- if block.settings.text != blank -%}
+                <div
+                  class="image-banner-section__text-wrapper rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                  {{ block.shopify_attributes }}
+                  {% if settings.animations_reveal_on_scroll %}
+                    data-cascade
+                    style="--animation-order: {{ forloop.index }};"
+                  {% endif %}
+                >
+                  <div class="image-banner-section__text block-text--max-width">
+                    {{ block.settings.text }}
+                  </div>
+                </div>
+              {%- endif -%}
 
-        {%- if section.settings.button_label != blank or section.settings.button_label_2 != blank -%}
-          <div class="image-banner-section__buttons">
-            {%- if section.settings.button_label != blank -%}
-              <a
-                {% if section.settings.button_link == blank %}
-                  role="link" aria-disabled="true"
-                {% else %}
-                  href="{{ section.settings.button_link }}"
-                {% endif %}
-                class="button{% if section.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
-              >
-                {{- section.settings.button_label | escape -}}
-              </a>
-            {%- endif -%}
+            {%- when 'buttons' -%}
+              {%- if block.settings.button_label != blank or block.settings.button_label_2 != blank -%}
+                <div
+                  class="image-banner-section__buttons-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                  {{ block.shopify_attributes }}
+                  {% if settings.animations_reveal_on_scroll %}
+                    data-cascade
+                    style="--animation-order: {{ forloop.index }};"
+                  {% endif %}
+                >
+                  <div class="image-banner-section__buttons {% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} image-banner-section__buttons--stacked{% endif %}">
+                    {%- if block.settings.button_label != blank -%}
+                      <a
+                        {% if block.settings.button_link == blank %}
+                          role="link" aria-disabled="true"
+                        {% else %}
+                          href="{{ block.settings.button_link }}"
+                        {% endif %}
+                        class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
+                      >
+                        {{- block.settings.button_label | escape -}}
+                      </a>
+                    {%- endif -%}
 
-            {%- if section.settings.button_label_2 != blank -%}
-              <a
-                {% if section.settings.button_link_2 == blank %}
-                  role="link" aria-disabled="true"
-                {% else %}
-                  href="{{ section.settings.button_link_2 }}"
-                {% endif %}
-                class="button{% if section.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
-              >
-                {{- section.settings.button_label_2 | escape -}}
-              </a>
-            {%- endif -%}
-          </div>
-        {%- endif -%}
+                    {%- if block.settings.button_label_2 != blank -%}
+                      <a
+                        {% if block.settings.button_link_2 == blank %}
+                          role="link" aria-disabled="true"
+                        {% else %}
+                          href="{{ block.settings.button_link_2 }}"
+                        {% endif %}
+                        class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
+                      >
+                        {{- block.settings.button_label_2 | escape -}}
+                      </a>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
       </div>
     </div>
   </div>
@@ -361,90 +405,6 @@
     },
     {
       "type": "header",
-      "content": "Content"
-    },
-    {
-      "type": "text",
-      "id": "caption",
-      "label": "Caption",
-      "default": "Short subheading"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Image banner heading"
-    },
-    {
-      "type": "select",
-      "id": "heading_size",
-      "label": "Heading size",
-      "options": [
-        {
-          "value": "small",
-          "label": "Small"
-        },
-        {
-          "value": "medium",
-          "label": "Medium"
-        },
-        {
-          "value": "large",
-          "label": "Large"
-        },
-        {
-          "value": "extra-large",
-          "label": "Extra large"
-        }
-      ],
-      "default": "large"
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "Text",
-      "default": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>"
-    },
-    {
-      "type": "header",
-      "content": "Buttons"
-    },
-    {
-      "type": "text",
-      "id": "button_label",
-      "label": "Primary button label",
-      "default": "Shop now"
-    },
-    {
-      "type": "url",
-      "id": "button_link",
-      "label": "Primary button link"
-    },
-    {
-      "type": "checkbox",
-      "id": "button_style_secondary",
-      "label": "Use secondary style for primary button",
-      "default": false
-    },
-    {
-      "type": "text",
-      "id": "button_label_2",
-      "label": "Secondary button label",
-      "default": "Learn more"
-    },
-    {
-      "type": "url",
-      "id": "button_link_2",
-      "label": "Secondary button link"
-    },
-    {
-      "type": "checkbox",
-      "id": "button_style_secondary_2",
-      "label": "Use secondary style for secondary button",
-      "default": true
-    },
-    {
-      "type": "header",
       "content": "Images"
     },
     {
@@ -478,10 +438,173 @@
       "default": "scheme-1"
     }
   ],
-  "blocks": [],
+  "blocks": [
+    {
+      "type": "caption",
+      "name": "Caption",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption text",
+          "default": "Short subheading"
+        },
+        {
+          "type": "select",
+          "id": "text_style",
+          "options": [
+            {
+              "value": "subtitle",
+              "label": "Subtitle"
+            },
+            {
+              "value": "uppercase",
+              "label": "Uppercase"
+            }
+          ],
+          "default": "subtitle",
+          "label": "Text style"
+        },
+        {
+          "type": "select",
+          "id": "text_size",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "default": "medium",
+          "label": "Text size"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "Image banner heading",
+          "label": "Heading"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            },
+            {
+              "value": "extra-large",
+              "label": "Extra large"
+            }
+          ],
+          "default": "large",
+          "label": "Heading size"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "default": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>",
+          "label": "Text"
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Primary button"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "default": "Shop now",
+          "label": "Primary button label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Primary button link"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_style_secondary",
+          "default": false,
+          "label": "Use secondary style for primary button"
+        },
+        {
+          "type": "header",
+          "content": "Secondary button"
+        },
+        {
+          "type": "text",
+          "id": "button_label_2",
+          "label": "Secondary button label",
+          "default": "Learn more"
+        },
+        {
+          "type": "url",
+          "id": "button_link_2",
+          "label": "Secondary button link"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_style_secondary_2",
+          "default": true,
+          "label": "Use secondary style for secondary button"
+        }
+      ]
+    }
+  ],
   "presets": [
     {
-      "name": "Image banner v2"
+      "name": "Image banner v2",
+      "blocks": [
+        {
+          "type": "caption"
+        },
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "buttons"
+        }
+      ]
     }
   ]
 }
