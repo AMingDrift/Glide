@@ -37,7 +37,7 @@
           "type": "buttons",
           "settings": {
             "button_label": "Shop now",
-            "button_link": "",
+            "button_link": "shopify://collections/all",
             "button_style_secondary": false,
             "button_label_2": "Learn more",
             "button_link_2": "",
@@ -55,8 +55,9 @@
       "settings": {
         "width": "page_width",
         "banner_height": 600,
-        "horizontal_alignment": "center",
+        "horizontal_alignment": "left",
         "vertical_alignment": "center",
+        "content_alignment": "left",
         "image_desktop": "shopify://shop_images/person-standing-in-wavy-water-holding-a-surfboard.jpg",
         "overlay_opacity": 20,
         "color_scheme": "scheme-2"
