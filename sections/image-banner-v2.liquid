@@ -132,19 +132,25 @@
   .image-banner-section--content-align-center .image-banner-section__content-inner {
     align-items: center;
     text-align: center;
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .image-banner-section--content-align-left .image-banner-section__content-inner {
     align-items: flex-start;
     text-align: left;
+    margin-left: var(--image-banner-content-offset);
+    margin-right: 0;
   }
 
   .image-banner-section--content-align-right .image-banner-section__content-inner {
     align-items: flex-end;
     text-align: right;
+    margin-right: var(--image-banner-content-offset);
+    margin-left: 0;
   }
 
-  /* 可选：让按钮容器跟随内容对齐 */
+  /* 让按钮容器跟随内容对齐 */
   .image-banner-section--content-align-left .image-banner-section__buttons-wrapper,
   .image-banner-section--content-align-left .image-banner-section__buttons {
     justify-content: flex-start;
@@ -165,6 +171,8 @@
       padding: 1.75rem 1.25rem;
       align-items: center;
       text-align: center;
+      margin-left: 0;
+      margin-right: 0;
     }
 
     .image-banner-section__content-outer--horizontal_left,
@@ -187,7 +195,10 @@
 
 <section
   class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} image-banner-section--{{ section.settings.width }} image-banner-section--content-align-{{ section.settings.content_alignment }}"
-  style="    --banner-height: {{ banner_height }}px;"
+  style="
+    --banner-height: {{ banner_height }}px;
+    --image-banner-content-offset: {{ section.settings.content_horizontal_offset | default: 24 }}px;
+  "
 >
   <div
     class="image-banner-section__inner{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
@@ -409,6 +420,16 @@
       "id": "content_alignment",
       "label": "Content alignment",
       "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "content_horizontal_offset",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Content horizontal offset",
+      "default": 24
     },
     {
       "type": "header",
