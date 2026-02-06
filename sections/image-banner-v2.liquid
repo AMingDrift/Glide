@@ -2,8 +2,6 @@
   .image-banner-section-{{ section.id }} {
       padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
       padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
-      position: relative;
-      overflow: hidden;
   }
 
   .image-banner-section--page_width {
@@ -20,6 +18,9 @@
   }
 
   .image-banner-section__container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
   }
 
   .image-banner-section__media {
@@ -93,121 +94,124 @@
     --section-padding-bottom: {{ section.settings.padding_bottom }}px;
   "
 >
-  {%- comment -%} Background Media Layer {%- endcomment -%}
-  <div class="image-banner-section__media">
-    {%- if section.settings.video != blank -%}
-      <video
-        class="image-banner-section__video"
-        autoplay
-        muted
-        loop
-        playsinline
-        {% if section.settings.image != blank %}
-          poster="{{ section.settings.image | image_url: width: 1920 }}"
-        {% endif %}
-      >
-        {%- for source in section.settings.video.sources -%}
-          <source src="{{ source.url }}" type="{{ source.mime_type }}">
-        {%- endfor -%}
-      </video>
-    {%- elsif section.settings.image != blank -%}
-      {{
-        section.settings.image
-        | image_url: width: 1920
-        | image_tag:
-          loading: 'lazy',
-          alt: section.settings.image.alt,
-          class: 'image-banner-section__image',
-          widths: '375, 750, 1100, 1500, 1920'
-      }}
-    {%- else -%}
-      {{ 'hero-apparel-1' | placeholder_svg_tag: 'image-banner-section__image placeholder-svg' }}
-    {%- endif -%}
-  </div>
+  <div class="image-banner-section__container">
+    {%- comment -%} Background Media Layer {%- endcomment -%}
+    <div class="image-banner-section__media">
+      {%- if section.settings.video != blank -%}
+        <video
+          class="image-banner-section__video"
+          autoplay
+          muted
+          loop
+          playsinline
+          {% if section.settings.image != blank %}
+            poster="{{ section.settings.image | image_url: width: 1920 }}"
+          {% endif %}
+        >
+          {%- for source in section.settings.video.sources -%}
+            <source src="{{ source.url }}" type="{{ source.mime_type }}">
+          {%- endfor -%}
+        </video>
+      {%- elsif section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1920
+          | image_tag:
+            loading: 'lazy',
+            alt: section.settings.image.alt,
+            class: 'image-banner-section__image',
+            widths: '375, 750, 1100, 1500, 1920'
+        }}
+      {%- else -%}
+        {{ 'hero-apparel-1' | placeholder_svg_tag: 'image-banner-section__image placeholder-svg' }}
+      {%- endif -%}
+    </div>
 
-  {%- comment -%} Content Overlay Layer {%- endcomment -%}
-  <div class="image-banner-section__content">
-    <div class="image-banner-section__content-inner">
-      {%- for block in section.blocks -%}
-        {%- case block.type -%}
-          {%- when 'heading' -%}
-            <div
-              class="image-banner-section__heading-wrapper heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-              {{ block.shopify_attributes }}
-              {% if settings.animations_reveal_on_scroll %}
-                data-cascade
-                style="--animation-order: {{ forloop.index }};"
-              {% endif %}
-            >
-              <h2 class="image-banner-section__heading block-text--max-width">
-                {{ block.settings.heading }}
-              </h2>
-            </div>
-          {%- when 'caption' -%}
-            <p
-              class="image-banner-section__caption {{ block.settings.text_style }} text--{{ block.settings.text_size }} leading--tight{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-              {{ block.shopify_attributes }}
-              {% if settings.animations_reveal_on_scroll %}
-                data-cascade
-                style="--animation-order: {{ forloop.index }};"
-              {% endif %}
-            >
-              {{ block.settings.caption | escape }}
-            </p>
-          {%- when 'text' -%}
-            <div
-              class="image-banner-section__text-wrapper rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-              {{ block.shopify_attributes }}
-              {% if settings.animations_reveal_on_scroll %}
-                data-cascade
-                style="--animation-order: {{ forloop.index }};"
-              {% endif %}
-            >
-              <div class="image-banner-section__text block-text--max-width">
-                {{ block.settings.text }}
+    {%- comment -%} Content Overlay Layer {%- endcomment -%}
+    <div class="image-banner-section__content">
+      <div class="image-banner-section__content-inner">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'heading' -%}
+              <div
+                class="image-banner-section__heading-wrapper heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                {{ block.shopify_attributes }}
+                {% if settings.animations_reveal_on_scroll %}
+                  data-cascade
+                  style="--animation-order: {{ forloop.index }};"
+                {% endif %}
+              >
+                <h2 class="image-banner-section__heading block-text--max-width">
+                  {{ block.settings.heading }}
+                </h2>
               </div>
-            </div>
-          {%- when 'button' -%}
-            <div
-              class="image-banner-section__buttons-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-              {{ block.shopify_attributes }}
-              {% if settings.animations_reveal_on_scroll %}
-                data-cascade
-                style="--animation-order: {{ forloop.index }};"
-              {% endif %}
-            >
-              <div class="image-banner-section__buttons">
-                {%- if block.settings.button_label != blank -%}
-                  <a
-                    {% if block.settings.button_link == blank %}
-                      role="link" aria-disabled="true"
-                    {% else %}
-                      href="{{ block.settings.button_link }}"
-                    {% endif %}
-                    class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
-                  >
-                    {{- block.settings.button_label | escape -}}
-                  </a>
-                {%- endif -%}
-                {%- if block.settings.button_label_2 != blank -%}
-                  <a
-                    {% if block.settings.button_link_2 == blank %}
-                      role="link" aria-disabled="true"
-                    {% else %}
-                      href="{{ block.settings.button_link_2 }}"
-                    {% endif %}
-                    class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
-                  >
-                    {{- block.settings.button_label_2 | escape -}}
-                  </a>
-                {%- endif -%}
+            {%- when 'caption' -%}
+              <p
+                class="image-banner-section__caption {{ block.settings.text_style }} text--{{ block.settings.text_size }} leading--tight{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                {{ block.shopify_attributes }}
+                {% if settings.animations_reveal_on_scroll %}
+                  data-cascade
+                  style="--animation-order: {{ forloop.index }};"
+                {% endif %}
+              >
+                {{ block.settings.caption | escape }}
+              </p>
+            {%- when 'text' -%}
+              <div
+                class="image-banner-section__text-wrapper rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                {{ block.shopify_attributes }}
+                {% if settings.animations_reveal_on_scroll %}
+                  data-cascade
+                  style="--animation-order: {{ forloop.index }};"
+                {% endif %}
+              >
+                <div class="image-banner-section__text block-text--max-width">
+                  {{ block.settings.text }}
+                </div>
               </div>
-            </div>
-        {%- endcase -%}
-      {%- endfor -%}
+            {%- when 'button' -%}
+              <div
+                class="image-banner-section__buttons-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                {{ block.shopify_attributes }}
+                {% if settings.animations_reveal_on_scroll %}
+                  data-cascade
+                  style="--animation-order: {{ forloop.index }};"
+                {% endif %}
+              >
+                <div class="image-banner-section__buttons">
+                  {%- if block.settings.button_label != blank -%}
+                    <a
+                      {% if block.settings.button_link == blank %}
+                        role="link" aria-disabled="true"
+                      {% else %}
+                        href="{{ block.settings.button_link }}"
+                      {% endif %}
+                      class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
+                    >
+                      {{- block.settings.button_label | escape -}}
+                    </a>
+                  {%- endif -%}
+                  {%- if block.settings.button_label_2 != blank -%}
+                    <a
+                      {% if block.settings.button_link_2 == blank %}
+                        role="link" aria-disabled="true"
+                      {% else %}
+                        href="{{ block.settings.button_link_2 }}"
+                      {% endif %}
+                      class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
+                    >
+                      {{- block.settings.button_label_2 | escape -}}
+                    </a>
+                  {%- endif -%}
+                </div>
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
     </div>
   </div>
 </section>
+
 
 {% schema %}
 {
