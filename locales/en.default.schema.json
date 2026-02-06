@@ -1331,100 +1331,38 @@
       }
     },
     "image-banner-v2": {
-      "name": "Image banner-v2",
+      "name": "Image banner V2",
       "settings": {
+        "media": {
+          "content": "Media"
+        },
         "image": {
-          "label": "Image 1"
+          "label": "Image"
         },
-        "image_2": {
-          "label": "Image 2"
+        "video": {
+          "label": "Background video",
+          "info": "Autoplays on loop when added. Video is muted to allow autoplay."
         },
-        "image_overlay_opacity": {
-          "label": "Overlay opacity"
+        "layout": {
+          "content": "Layout"
         },
-        "image_height": {
-          "label": "Height",
+        "width": {
+          "label": "Width",
           "options__1": {
-            "label": "Adapt to first image"
+            "label": "Page width"
           },
           "options__2": {
-            "label": "Small"
-          },
-          "options__3": {
-            "label": "Medium"
-          },
-          "options__4": {
-            "label": "Large"
+            "label": "Full width"
           }
         },
-        "content": {
-          "content": "Content"
+        "content_alignment": {
+          "label": "Content alignment"
         },
-        "desktop_content_position": {
-          "options__1": {
-            "label": "Top Left"
-          },
-          "options__2": {
-            "label": "Top Center"
-          },
-          "options__3": {
-            "label": "Top Right"
-          },
-          "options__4": {
-            "label": "Middle Left"
-          },
-          "options__5": {
-            "label": "Middle Center"
-          },
-          "options__6": {
-            "label": "Middle Right"
-          },
-          "options__7": {
-            "label": "Bottom Left"
-          },
-          "options__8": {
-            "label": "Bottom Center"
-          },
-          "options__9": {
-            "label": "Bottom Right"
-          },
-          "label": "Position"
+        "padding_top": {
+          "label": "Top padding"
         },
-        "show_text_box": {
-          "label": "Container"
-        },
-        "desktop_content_alignment": {
-          "options__1": {
-            "label": "Left"
-          },
-          "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Right"
-          },
-          "label": "Alignment"
-        },
-        "mobile": {
-          "content": "Mobile layout"
-        },
-        "mobile_content_alignment": {
-          "options__1": {
-            "label": "Left"
-          },
-          "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Right"
-          },
-          "label": "Alignment"
-        },
-        "stack_images_on_mobile": {
-          "label": "Stack images"
-        },
-        "show_text_below": {
-          "label": "Container"
+        "padding_bottom": {
+          "label": "Bottom padding"
         }
       },
       "blocks": {
@@ -1434,6 +1372,39 @@
             "heading": {
               "label": "Heading",
               "default": "Image banner"
+            },
+            "heading_size": {
+              "label": "Heading size"
+            }
+          }
+        },
+        "caption": {
+          "name": "Caption",
+          "settings": {
+            "caption": {
+              "label": "Caption",
+              "default": "Add a tagline"
+            },
+            "text_style": {
+              "label": "Text style",
+              "options__1": {
+                "label": "Subtitle"
+              },
+              "options__2": {
+                "label": "Uppercase"
+              }
+            },
+            "text_size": {
+              "label": "Text size",
+              "options__1": {
+                "label": "Small"
+              },
+              "options__2": {
+                "label": "Medium"
+              },
+              "options__3": {
+                "label": "Large"
+              }
             }
           }
         },
@@ -1441,27 +1412,15 @@
           "name": "Text",
           "settings": {
             "text": {
-              "label": "Text",
+              "label": "Description",
               "default": "Give customers details about the banner image(s) or content on the template."
-            },
-            "text_style": {
-              "options__1": {
-                "label": "Body"
-              },
-              "options__2": {
-                "label": "Subtitle"
-              },
-              "options__3": {
-                "label": "Uppercase"
-              },
-              "label": "Style"
             }
           }
         },
         "buttons": {
           "name": "Buttons",
           "settings": {
-            "header_1": {
+            "header_button1": {
               "content": "Button 1"
             },
             "button_label_1": {
@@ -1475,13 +1434,12 @@
             "button_style_secondary_1": {
               "label": "Outline style"
             },
-            "header_2": {
+            "header_button2": {
               "content": "Button 2"
             },
             "button_label_2": {
               "label": "Label",
-              "info": "Leave blank to hide",
-              "default": "Button label"
+              "info": "Leave blank to hide"
             },
             "button_link_2": {
               "label": "Link"
@@ -1496,6 +1454,7 @@
         "name": "Image banner V2"
       }
     },
+
     "image-with-text": {
       "name": "Image with text",
       "settings": {
