@@ -60,44 +60,25 @@
   .image-banner-section__content-outer {
     position: relative;
     z-index: 2;
-    display: grid;
     min-height: var(--banner-height);
-    margin-left: 0;
-    margin-right: 0;
   }
 
   .image-banner-section__content-inner {
+    position: absolute;
+    max-width: 40rem;
     padding: 2rem 1.5rem;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-block-small);
-    max-width: 40rem;
-    margin-left: 0;
-    margin-right: 0;
-  }
 
-  .image-banner-section__content-outer--horizontal_left {
-    justify-content: flex-start;
-  }
-
-  .image-banner-section__content-outer--horizontal_center {
-    justify-content: center;
-  }
-
-  .image-banner-section__content-outer--horizontal_right {
-    justify-content: flex-end;
-  }
-
-  .image-banner-section__content-outer--vertical_top {
-    align-items: flex-start;
-  }
-
-  .image-banner-section__content-outer--vertical_center {
-    align-items: center;
-  }
-
-  .image-banner-section__content-outer--vertical_bottom {
-    align-items: flex-end;
+    top: var(--image-banner-content-top, 50%);
+    bottom: var(--image-banner-content-bottom, auto);
+    left: var(--image-banner-content-left, 50%);
+    right: var(--image-banner-content-right, auto);
+    transform: translate(
+      var(--image-banner-content-translate-x, -50%),
+      var(--image-banner-content-translate-y, -50%)
+    );
   }
 
   .image-banner-section__heading {
@@ -132,29 +113,67 @@
     font-size: clamp(2.25rem, 4vw, 3.5rem);
   }
 
-  /* Content alignment inside content-inner (desktop) + offset */
-  .image-banner-section--content-align-center .image-banner-section__content-inner {
-    align-items: center;
-    text-align: center;
-    margin-left: 0;
-    margin-right: 0;
+  /* 水平布局（desktop）：基于 horizontal_alignment + offset */
+  .image-banner-section__content-outer--horizontal_left .image-banner-section__content-inner {
+    --image-banner-content-left: var(--image-banner-content-offset);
+    --image-banner-content-right: auto;
+    --image-banner-content-translate-x: 0;
+    text-align: left;
+    align-items: flex-start;
   }
 
+  .image-banner-section__content-outer--horizontal_center .image-banner-section__content-inner {
+    --image-banner-content-left: 50%;
+    --image-banner-content-right: auto;
+    --image-banner-content-translate-x: -50%;
+    text-align: center;
+    align-items: center;
+  }
+
+  .image-banner-section__content-outer--horizontal_right .image-banner-section__content-inner {
+    --image-banner-content-left: auto;
+    --image-banner-content-right: var(--image-banner-content-offset);
+    --image-banner-content-translate-x: 0;
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  /* 垂直布局（desktop）：基于 vertical_alignment */
+  .image-banner-section__content-outer--vertical_top .image-banner-section__content-inner {
+    --image-banner-content-top: 2rem;
+    --image-banner-content-bottom: auto;
+    --image-banner-content-translate-y: 0;
+  }
+
+  .image-banner-section__content-outer--vertical_center .image-banner-section__content-inner {
+    --image-banner-content-top: 50%;
+    --image-banner-content-bottom: auto;
+    --image-banner-content-translate-y: -50%;
+  }
+
+  .image-banner-section__content-outer--vertical_bottom .image-banner-section__content-inner {
+    --image-banner-content-top: auto;
+    --image-banner-content-bottom: 2rem;
+    --image-banner-content-translate-y: 0;
+  }
+
+  /* content_alignment：只负责内部文字/按钮方向 */
   .image-banner-section--content-align-left .image-banner-section__content-inner {
-    align-items: flex-start;
     text-align: left;
-    margin-left: var(--image-banner-content-offset);
-    margin-right: 0;
+    align-items: flex-start;
+  }
+
+  .image-banner-section--content-align-center .image-banner-section__content-inner {
+    text-align: center;
+    align-items: center;
   }
 
   .image-banner-section--content-align-right .image-banner-section__content-inner {
-    align-items: flex-end;
     text-align: right;
-    margin-right: var(--image-banner-content-offset);
-    margin-left: 0;
+    align-items: flex-end;
   }
 
-  /* 让按钮容器跟随内容对齐（desktop） */
+  /* 按钮对齐跟随 content_alignment */
   .image-banner-section--content-align-left .image-banner-section__buttons-wrapper,
   .image-banner-section--content-align-left .image-banner-section__buttons {
     justify-content: flex-start;
@@ -172,26 +191,16 @@
 
   @media screen and (max-width: 749px) {
     .image-banner-section__content-outer {
-      margin-left: 0;
-      margin-right: 0;
+      min-height: var(--banner-height);
     }
 
     .image-banner-section__content-inner {
+      position: static;
+      transform: none;
+      max-width: 100%;
       padding: 1.75rem 1.25rem;
-      align-items: center;
+      margin: 0 auto;
       text-align: center;
-      margin-left: 0;
-      margin-right: 0;
-    }
-
-    /* Mobile: 强制水平/垂直居中 */
-    .image-banner-section__content-outer--horizontal_left,
-    .image-banner-section__content-outer--horizontal_right {
-      justify-content: center;
-    }
-
-    .image-banner-section__content-outer--vertical_top,
-    .image-banner-section__content-outer--vertical_bottom {
       align-items: center;
     }
   }
@@ -436,15 +445,15 @@
       ]
     },
     {
-  "type": "range",
-  "id": "content_horizontal_offset",
-  "min": -120,
-  "max": 120,
-  "step": 4,
-  "unit": "px",
-  "label": "Content horizontal offset (desktop)",
-  "default": 0
-},
+      "type": "range",
+      "id": "content_horizontal_offset",
+      "min": -120,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Content horizontal offset (desktop)",
+      "default": 0
+    },
     {
       "type": "header",
       "content": "Images"
