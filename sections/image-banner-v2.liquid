@@ -128,7 +128,7 @@
     font-size: clamp(2.25rem, 4vw, 3.5rem);
   }
 
-  /* Content alignment inside content-inner */
+  /* Content alignment inside content-inner (desktop) */
   .image-banner-section--content-align-center .image-banner-section__content-inner {
     align-items: center;
     text-align: center;
@@ -150,7 +150,7 @@
     margin-left: 0;
   }
 
-  /* 让按钮容器跟随内容对齐 */
+  /* 让按钮容器跟随内容对齐（desktop） */
   .image-banner-section--content-align-left .image-banner-section__buttons-wrapper,
   .image-banner-section--content-align-left .image-banner-section__buttons {
     justify-content: flex-start;
@@ -175,6 +175,7 @@
       margin-right: 0;
     }
 
+    /* 移动端：强制水平/垂直居中，忽略 desktop horizontal/vertical */
     .image-banner-section__content-outer--horizontal_left,
     .image-banner-section__content-outer--horizontal_right {
       justify-content: center;
@@ -376,9 +377,19 @@
       "default": 480
     },
     {
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "label": "Content alignment",
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Desktop layout"
+    },
+    {
       "type": "select",
       "id": "horizontal_alignment",
-      "label": "Horizontal alignment",
+      "label": "Horizontal alignment (desktop)",
       "default": "center",
       "options": [
         {
@@ -398,7 +409,7 @@
     {
       "type": "select",
       "id": "vertical_alignment",
-      "label": "Vertical alignment",
+      "label": "Vertical alignment (desktop)",
       "default": "center",
       "options": [
         {
@@ -416,19 +427,13 @@
       ]
     },
     {
-      "type": "text_alignment",
-      "id": "content_alignment",
-      "label": "Content alignment",
-      "default": "center"
-    },
-    {
       "type": "range",
       "id": "content_horizontal_offset",
       "min": -50,
       "max": 50,
       "step": 1,
       "unit": "%",
-      "label": "Content horizontal offset",
+      "label": "Content horizontal offset (desktop)",
       "default": 0
     },
     {
