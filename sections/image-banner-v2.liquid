@@ -1,4 +1,4 @@
-{% comment %} image-banner-v2.liquid {% endcomment %}
+{% comment %} image-banner-v2.liquid (non-absolute, no content offset) {% endcomment %}
 
 {%- style -%}
   .image-banner-section-{{ section.id }} {
@@ -60,28 +60,40 @@
   .image-banner-section__content-outer {
     position: relative;
     z-index: 2;
+    display: grid;
     min-height: var(--banner-height);
   }
 
   .image-banner-section__content-inner {
-    position: absolute;
-    max-width: 40rem;
     padding: 2rem 1.5rem;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-block-small);
+    max-width: 40rem;
+  }
 
-    /* 基础位置变量，默认居中 */
-    top: var(--image-banner-content-top, 50%);
-    bottom: var(--image-banner-content-bottom, auto);
-    left: var(--image-banner-content-left, 50%);
-    right: var(--image-banner-content-right, auto);
+  .image-banner-section__content-outer--horizontal_left {
+    justify-content: flex-start;
+  }
 
-    /* 水平位移 = 基础 translateX（根据 alignment 设置）+ offset(px) */
-    transform: translate(
-      calc(var(--image-banner-content-translate-x, -50%) + var(--image-banner-content-offset, 0px)),
-      var(--image-banner-content-translate-y, -50%)
-    );
+  .image-banner-section__content-outer--horizontal_center {
+    justify-content: center;
+  }
+
+  .image-banner-section__content-outer--horizontal_right {
+    justify-content: flex-end;
+  }
+
+  .image-banner-section__content-outer--vertical_top {
+    align-items: flex-start;
+  }
+
+  .image-banner-section__content-outer--vertical_center {
+    align-items: center;
+  }
+
+  .image-banner-section__content-outer--vertical_bottom {
+    align-items: flex-end;
   }
 
   .image-banner-section__heading {
@@ -116,67 +128,23 @@
     font-size: clamp(2.25rem, 4vw, 3.5rem);
   }
 
-  /* 水平布局（desktop）：只设置基础位置和基础 translateX，不管 offset */
-  .image-banner-section__content-outer--horizontal_left .image-banner-section__content-inner {
-    --image-banner-content-left: 2rem;
-    --image-banner-content-right: auto;
-    --image-banner-content-translate-x: 0;
-    text-align: left;
-    align-items: flex-start;
-  }
-
-  .image-banner-section__content-outer--horizontal_center .image-banner-section__content-inner {
-    --image-banner-content-left: 50%;
-    --image-banner-content-right: auto;
-    --image-banner-content-translate-x: -50%;
-    text-align: center;
-    align-items: center;
-  }
-
-  .image-banner-section__content-outer--horizontal_right .image-banner-section__content-inner {
-    --image-banner-content-left: auto;
-    --image-banner-content-right: 2rem;
-    --image-banner-content-translate-x: 0;
-    text-align: right;
-    align-items: flex-end;
-  }
-
-  /* 垂直布局（desktop）：只设置 top/bottom 和基础 translateY */
-  .image-banner-section__content-outer--vertical_top .image-banner-section__content-inner {
-    --image-banner-content-top: 2rem;
-    --image-banner-content-bottom: auto;
-    --image-banner-content-translate-y: 0;
-  }
-
-  .image-banner-section__content-outer--vertical_center .image-banner-section__content-inner {
-    --image-banner-content-top: 50%;
-    --image-banner-content-bottom: auto;
-    --image-banner-content-translate-y: -50%;
-  }
-
-  .image-banner-section__content-outer--vertical_bottom .image-banner-section__content-inner {
-    --image-banner-content-top: auto;
-    --image-banner-content-bottom: 2rem;
-    --image-banner-content-translate-y: 0;
-  }
-
-  /* content_alignment：只负责内部文字/按钮方向（覆盖 text-align/align-items） */
+  /* Content alignment inside content-inner (desktop & mobile) */
   .image-banner-section--content-align-left .image-banner-section__content-inner {
-    text-align: left;
     align-items: flex-start;
+    text-align: left;
   }
 
   .image-banner-section--content-align-center .image-banner-section__content-inner {
-    text-align: center;
     align-items: center;
+    text-align: center;
   }
 
   .image-banner-section--content-align-right .image-banner-section__content-inner {
-    text-align: right;
     align-items: flex-end;
+    text-align: right;
   }
 
-  /* 按钮对齐跟随 content_alignment */
+  /* Buttons alignment follows content alignment */
   .image-banner-section--content-align-left .image-banner-section__buttons-wrapper,
   .image-banner-section--content-align-left .image-banner-section__buttons {
     justify-content: flex-start;
@@ -193,19 +161,25 @@
   }
 
   @media screen and (max-width: 749px) {
-    .image-banner-section__content-outer {
-      min-height: var(--banner-height);
+    .image-banner-section__content-inner {
+      padding: 1.75rem 1.25rem;
+      max-width: 100%;
     }
 
-    .image-banner-section__content-inner {
-      position: static;
-      transform: none;
-      max-width: 100%;
-      padding: 1.75rem 1.25rem;
-      margin: 0 auto;
-      text-align: center;
+    /* Mobile: 水平/垂直统一居中，忽略 desktop horizontal/vertical */
+    .image-banner-section__content-outer--horizontal_left,
+    .image-banner-section__content-outer--horizontal_center,
+    .image-banner-section__content-outer--horizontal_right {
+      justify-content: center;
+    }
+
+    .image-banner-section__content-outer--vertical_top,
+    .image-banner-section__content-outer--vertical_center,
+    .image-banner-section__content-outer--vertical_bottom {
       align-items: center;
     }
+
+    /* Mobile: 内容对齐仍然可以通过 content_alignment 控制 text-align/align-items */
   }
 {%- endstyle -%}
 
@@ -219,7 +193,6 @@
   class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} image-banner-section--{{ section.settings.width }} image-banner-section--content-align-{{ section.settings.content_alignment }}"
   style="
     --banner-height: {{ banner_height }}px;
-    --image-banner-content-offset: {{ section.settings.content_horizontal_offset | default: 0 }}px;
   "
 >
   <div
@@ -446,16 +419,6 @@
           "label": "Bottom"
         }
       ]
-    },
-    {
-      "type": "range",
-      "id": "content_horizontal_offset",
-      "min": -120,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "label": "Content horizontal offset (desktop)",
-      "default": 0
     },
     {
       "type": "header",
