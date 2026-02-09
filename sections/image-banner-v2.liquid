@@ -71,12 +71,15 @@
     flex-direction: column;
     gap: var(--spacing-block-small);
 
+    /* 基础位置变量，默认居中 */
     top: var(--image-banner-content-top, 50%);
     bottom: var(--image-banner-content-bottom, auto);
     left: var(--image-banner-content-left, 50%);
     right: var(--image-banner-content-right, auto);
+
+    /* 水平位移 = 基础 translateX（根据 alignment 设置）+ offset(px) */
     transform: translate(
-      var(--image-banner-content-translate-x, -50%),
+      calc(var(--image-banner-content-translate-x, -50%) + var(--image-banner-content-offset, 0px)),
       var(--image-banner-content-translate-y, -50%)
     );
   }
@@ -113,9 +116,9 @@
     font-size: clamp(2.25rem, 4vw, 3.5rem);
   }
 
-  /* 水平布局（desktop）：基于 horizontal_alignment + offset */
+  /* 水平布局（desktop）：只设置基础位置和基础 translateX，不管 offset */
   .image-banner-section__content-outer--horizontal_left .image-banner-section__content-inner {
-    --image-banner-content-left: var(--image-banner-content-offset);
+    --image-banner-content-left: 2rem;
     --image-banner-content-right: auto;
     --image-banner-content-translate-x: 0;
     text-align: left;
@@ -132,13 +135,13 @@
 
   .image-banner-section__content-outer--horizontal_right .image-banner-section__content-inner {
     --image-banner-content-left: auto;
-    --image-banner-content-right: var(--image-banner-content-offset);
+    --image-banner-content-right: 2rem;
     --image-banner-content-translate-x: 0;
     text-align: right;
     align-items: flex-end;
   }
 
-  /* 垂直布局（desktop）：基于 vertical_alignment */
+  /* 垂直布局（desktop）：只设置 top/bottom 和基础 translateY */
   .image-banner-section__content-outer--vertical_top .image-banner-section__content-inner {
     --image-banner-content-top: 2rem;
     --image-banner-content-bottom: auto;
@@ -157,7 +160,7 @@
     --image-banner-content-translate-y: 0;
   }
 
-  /* content_alignment：只负责内部文字/按钮方向 */
+  /* content_alignment：只负责内部文字/按钮方向（覆盖 text-align/align-items） */
   .image-banner-section--content-align-left .image-banner-section__content-inner {
     text-align: left;
     align-items: flex-start;
