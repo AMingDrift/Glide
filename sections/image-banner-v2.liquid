@@ -62,6 +62,9 @@
     z-index: 2;
     display: grid;
     min-height: var(--banner-height);
+    /* 默认无额外左右间距，offset 只在 desktop + 对齐为左右时加在这里 */
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .image-banner-section__content-inner {
@@ -132,22 +135,25 @@
   .image-banner-section--content-align-center .image-banner-section__content-inner {
     align-items: center;
     text-align: center;
-    margin-left: 0;
-    margin-right: 0;
   }
 
   .image-banner-section--content-align-left .image-banner-section__content-inner {
     align-items: flex-start;
     text-align: left;
-    margin-left: var(--image-banner-content-offset);
-    margin-right: 0;
   }
 
   .image-banner-section--content-align-right .image-banner-section__content-inner {
     align-items: flex-end;
     text-align: right;
-    margin-right: var(--image-banner-content-offset);
-    margin-left: 0;
+  }
+
+  /* 基于容器宽度的额外水平 offset（只在 desktop 生效） */
+  .image-banner-section--content-align-left .image-banner-section__content-outer {
+    padding-left: var(--image-banner-content-offset);
+  }
+
+  .image-banner-section--content-align-right .image-banner-section__content-outer {
+    padding-right: var(--image-banner-content-offset);
   }
 
   /* 让按钮容器跟随内容对齐（desktop） */
@@ -167,12 +173,16 @@
   }
 
   @media screen and (max-width: 749px) {
+    .image-banner-section__content-outer {
+      /* 移动端：不受 desktop offset 影响 */
+      padding-left: 0;
+      padding-right: 0;
+    }
+
     .image-banner-section__content-inner {
       padding: 1.75rem 1.25rem;
       align-items: center;
       text-align: center;
-      margin-left: 0;
-      margin-right: 0;
     }
 
     /* 移动端：强制水平/垂直居中，忽略 desktop horizontal/vertical */
