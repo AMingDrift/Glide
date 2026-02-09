@@ -19,7 +19,6 @@
     position: relative;
     overflow: hidden;
     border-radius: var(--radius-corner-large, 16px);
-    letter-spacing: normal;
   }
 
   .image-banner-section--full_width .image-banner-section__inner {
@@ -198,7 +197,7 @@
   class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} image-banner-section--{{ section.settings.width }} image-banner-section--content-align-{{ section.settings.content_alignment }}"
   style="
     --banner-height: {{ banner_height }}px;
-    --image-banner-content-offset: {{ section.settings.content_horizontal_offset | default: 24 }}px;
+    --image-banner-content-offset: {{ section.settings.content_horizontal_offset | default: 0 }}%;
   "
 >
   <div
@@ -425,12 +424,12 @@
     {
       "type": "range",
       "id": "content_horizontal_offset",
-      "min": 0,
-      "max": 300,
-      "step": 4,
-      "unit": "px",
+      "min": -50,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
       "label": "Content horizontal offset",
-      "default": 24
+      "default": 0
     },
     {
       "type": "header",
