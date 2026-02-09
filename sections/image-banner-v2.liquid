@@ -62,9 +62,8 @@
     z-index: 2;
     display: grid;
     min-height: var(--banner-height);
-    /* 默认无额外左右间距，offset 只在 desktop + 对齐为左右时加在这里 */
-    padding-left: 0;
-    padding-right: 0;
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .image-banner-section__content-inner {
@@ -147,13 +146,15 @@
     text-align: right;
   }
 
-  /* 基于容器宽度的额外水平 offset（只在 desktop 生效） */
+  /* 水平 offset（desktop，用 px margin） */
   .image-banner-section--content-align-left .image-banner-section__content-outer {
-    padding-left: var(--image-banner-content-offset);
+    margin-left: var(--image-banner-content-offset);
+    margin-right: 0;
   }
 
   .image-banner-section--content-align-right .image-banner-section__content-outer {
-    padding-right: var(--image-banner-content-offset);
+    margin-right: var(--image-banner-content-offset);
+    margin-left: 0;
   }
 
   /* 让按钮容器跟随内容对齐（desktop） */
@@ -174,9 +175,9 @@
 
   @media screen and (max-width: 749px) {
     .image-banner-section__content-outer {
-      /* 移动端：不受 desktop offset 影响 */
-      padding-left: 0;
-      padding-right: 0;
+      /* Mobile: 忽略 desktop offset */
+      margin-left: 0;
+      margin-right: 0;
     }
 
     .image-banner-section__content-inner {
@@ -185,7 +186,7 @@
       text-align: center;
     }
 
-    /* 移动端：强制水平/垂直居中，忽略 desktop horizontal/vertical */
+    /* Mobile: 强制水平/垂直居中 */
     .image-banner-section__content-outer--horizontal_left,
     .image-banner-section__content-outer--horizontal_right {
       justify-content: center;
@@ -208,7 +209,7 @@
   class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} image-banner-section--{{ section.settings.width }} image-banner-section--content-align-{{ section.settings.content_alignment }}"
   style="
     --banner-height: {{ banner_height }}px;
-    --image-banner-content-offset: {{ section.settings.content_horizontal_offset | default: 0 }}%;
+    --image-banner-content-offset: {{ section.settings.content_horizontal_offset | default: 0 }}px;
   "
 >
   <div
@@ -439,12 +440,12 @@
     {
       "type": "range",
       "id": "content_horizontal_offset",
-      "min": -50,
-      "max": 50,
-      "step": 1,
-      "unit": "%",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
       "label": "Content horizontal offset (desktop)",
-      "default": 0
+      "default": 24
     },
     {
       "type": "header",
