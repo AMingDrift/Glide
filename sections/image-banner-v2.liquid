@@ -72,6 +72,8 @@
     flex-direction: column;
     gap: var(--spacing-block-small);
     max-width: 40rem;
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .image-banner-section__content-outer--horizontal_left {
@@ -130,29 +132,24 @@
     font-size: clamp(2.25rem, 4vw, 3.5rem);
   }
 
-  /* Content alignment inside content-inner (desktop) */
+  /* Content alignment inside content-inner (desktop) + offset */
   .image-banner-section--content-align-center .image-banner-section__content-inner {
     align-items: center;
     text-align: center;
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .image-banner-section--content-align-left .image-banner-section__content-inner {
     align-items: flex-start;
     text-align: left;
+    margin-left: var(--image-banner-content-offset);
+    margin-right: 0;
   }
 
   .image-banner-section--content-align-right .image-banner-section__content-inner {
     align-items: flex-end;
     text-align: right;
-  }
-
-  /* 水平 offset（desktop，用 px margin） */
-  .image-banner-section--content-align-left .image-banner-section__content-outer {
-    margin-left: var(--image-banner-content-offset);
-    margin-right: 0;
-  }
-
-  .image-banner-section--content-align-right .image-banner-section__content-outer {
     margin-right: var(--image-banner-content-offset);
     margin-left: 0;
   }
@@ -175,7 +172,6 @@
 
   @media screen and (max-width: 749px) {
     .image-banner-section__content-outer {
-      /* Mobile: 忽略 desktop offset */
       margin-left: 0;
       margin-right: 0;
     }
@@ -184,6 +180,8 @@
       padding: 1.75rem 1.25rem;
       align-items: center;
       text-align: center;
+      margin-left: 0;
+      margin-right: 0;
     }
 
     /* Mobile: 强制水平/垂直居中 */
