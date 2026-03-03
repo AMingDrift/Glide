@@ -396,7 +396,7 @@
         "section_padding_heading": "Padding",
         "padding_top": "Top padding",
         "padding_bottom": "Bottom padding",
-        "padding_block": "Block padding",
+        "padding_block": "Block padding"
       },
       "layout": "Section layout",
       "spacing": "Spacing",
@@ -448,7 +448,9 @@
           "label": "Round"
         },
         "label": "Image shape"
-      }
+      },
+      "media": "Media",
+      "media_info": "Media settings"
     },
     "announcement-bar": {
       "name": "Announcement bar",
@@ -1328,6 +1330,131 @@
         "name": "Image banner"
       }
     },
+    "image-banner-v2": {
+      "name": "Image banner V2",
+      "settings": {
+        "media": {
+          "content": "Media"
+        },
+        "image": {
+          "label": "Image"
+        },
+        "video": {
+          "label": "Background video",
+          "info": "Autoplays on loop when added. Video is muted to allow autoplay."
+        },
+        "layout": {
+          "content": "Layout"
+        },
+        "width": {
+          "label": "Width",
+          "options__1": {
+            "label": "Page width"
+          },
+          "options__2": {
+            "label": "Full width"
+          }
+        },
+        "content_alignment": {
+          "label": "Content alignment"
+        },
+        "padding_top": {
+          "label": "Top padding"
+        },
+        "padding_bottom": {
+          "label": "Bottom padding"
+        }
+      },
+      "blocks": {
+        "heading": {
+          "name": "Heading",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "default": "Image banner"
+            },
+            "heading_size": {
+              "label": "Heading size"
+            }
+          }
+        },
+        "caption": {
+          "name": "Caption",
+          "settings": {
+            "caption": {
+              "label": "Caption",
+              "default": "Add a tagline"
+            },
+            "text_style": {
+              "label": "Text style",
+              "options__1": {
+                "label": "Subtitle"
+              },
+              "options__2": {
+                "label": "Uppercase"
+              }
+            },
+            "text_size": {
+              "label": "Text size",
+              "options__1": {
+                "label": "Small"
+              },
+              "options__2": {
+                "label": "Medium"
+              },
+              "options__3": {
+                "label": "Large"
+              }
+            }
+          }
+        },
+        "text": {
+          "name": "Text",
+          "settings": {
+            "text": {
+              "label": "Description",
+              "default": "Give customers details about the banner image(s) or content on the template."
+            }
+          }
+        },
+        "buttons": {
+          "name": "Buttons",
+          "settings": {
+            "header_button1": {
+              "content": "Button 1"
+            },
+            "button_label_1": {
+              "label": "Label",
+              "info": "Leave blank to hide",
+              "default": "Button label"
+            },
+            "button_link_1": {
+              "label": "Link"
+            },
+            "button_style_secondary_1": {
+              "label": "Outline style"
+            },
+            "header_button2": {
+              "content": "Button 2"
+            },
+            "button_label_2": {
+              "label": "Label",
+              "info": "Leave blank to hide"
+            },
+            "button_link_2": {
+              "label": "Link"
+            },
+            "button_style_secondary_2": {
+              "label": "Outline style"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Image banner V2"
+      }
+    },
+    
     "image-with-text": {
       "name": "Image with text",
       "settings": {
@@ -3081,7 +3208,7 @@
         }
       },
       "presets": {
-        "name": "Rich text V2",
+        "name": "Rich text V2"
       }
     },
     "video": {

@@ -9,51 +9,59 @@
  */
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "image_banner_v2_AQ9cbt": {
+      "type": "image-banner-v2",
       "blocks": {
-        "heading": {
+        "caption_rmbQ6x": {
+          "type": "caption",
+          "settings": {
+            "caption": "Short subheading",
+            "text_style": "subtitle",
+            "text_size": "medium"
+          }
+        },
+        "heading_ip9LdW": {
           "type": "heading",
           "settings": {
-            "heading": "Image banner",
-            "heading_size": "h0"
+            "heading": "Image banner heading",
+            "heading_size": "large"
           }
         },
-        "text": {
+        "text_arKQTt": {
           "type": "text",
           "settings": {
-            "text": "Give customers details about the banner image(s) or content on the template.",
-            "text_style": "body"
+            "text": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>"
           }
         },
-        "button": {
+        "buttons_7kK6k4": {
           "type": "buttons",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
+            "button_label": "Shop now",
+            "button_link": "shopify://collections/all",
+            "button_style_secondary": false,
+            "button_label_2": "Learn more",
             "button_link_2": "",
-            "button_style_secondary_2": false
+            "button_style_secondary_2": true
           }
         }
       },
       "block_order": [
-        "heading",
-        "text",
-        "button"
+        "caption_rmbQ6x",
+        "heading_ip9LdW",
+        "text_arKQTt",
+        "buttons_7kK6k4"
       ],
+      "name": "Image banner v2",
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "image_behavior": "none",
-        "desktop_content_position": "bottom-center",
-        "desktop_content_alignment": "center",
-        "show_text_box": false,
-        "color_scheme": "scheme-3",
-        "stack_images_on_mobile": false,
-        "mobile_content_alignment": "center",
-        "show_text_below": false
+        "width": "page_width",
+        "banner_height": 640,
+        "content_alignment": "center",
+        "horizontal_alignment": "center",
+        "vertical_alignment": "center",
+        "image_desktop": "shopify://shop_images/person-standing-in-wavy-water-holding-a-surfboard.jpg",
+        "image_mobile": "shopify://shop_images/stylish-summer-necklace.jpg",
+        "overlay_opacity": 15,
+        "color_scheme": "scheme-2"
       }
     },
     "rich_text_amd_UhYWef": {
@@ -110,11 +118,58 @@
       ],
       "name": "t:sections.rich-text-v2.presets.name",
       "settings": {
-        "width": "page_width",
+        "width": "full_width",
         "content_alignment": "center",
         "padding_top": 28,
         "padding_bottom": 28,
         "color_scheme": "scheme-4"
+      }
+    },
+    "image_banner": {
+      "type": "image-banner",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Image banner",
+            "heading_size": "h0"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "Give customers details about the banner image(s) or content on the template.",
+            "text_style": "body"
+          }
+        },
+        "button": {
+          "type": "buttons",
+          "settings": {
+            "button_label_1": "Shop all",
+            "button_link_1": "shopify://collections/all",
+            "button_style_secondary_1": true,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text",
+        "button"
+      ],
+      "settings": {
+        "image_overlay_opacity": 40,
+        "image_height": "large",
+        "image_behavior": "none",
+        "desktop_content_position": "bottom-center",
+        "desktop_content_alignment": "center",
+        "show_text_box": false,
+        "color_scheme": "scheme-3",
+        "stack_images_on_mobile": false,
+        "mobile_content_alignment": "center",
+        "show_text_below": false
       }
     },
     "rich_text": {
@@ -310,8 +365,9 @@
     }
   },
   "order": [
-    "image_banner",
+    "image_banner_v2_AQ9cbt",
     "rich_text_amd_UhYWef",
+    "image_banner",
     "rich_text",
     "featured_collection",
     "collage",
