@@ -1,4 +1,4 @@
-{% comment %} image-banner-v2.liquid (non-absolute, no content offset) {% endcomment %}
+{% comment %} image-banner-v2.liquid (with horizontal + vertical content offset) {% endcomment %}
 
 {%- style -%}
   .image-banner-section-{{ section.id }} {
@@ -71,6 +71,11 @@
     flex-direction: column;
     gap: var(--spacing-block-small);
     max-width: 40rem;
+    /* 水平 + 垂直偏移 */
+    transform: translate(
+      var(--content-offset-x, 0px),
+      var(--content-offset-y, 0px)
+    );
   }
 
   .image-banner-section__content-outer--horizontal_left {
@@ -165,9 +170,15 @@
     .image-banner-section__content-inner {
       padding: 1.75rem 1.25rem;
       max-width: 100%;
+      /* 如后续要做 mobile 独立偏移，可改成
+         translate(
+           var(--content-offset-x-mobile, var(--content-offset-x, 0px)),
+           var(--content-offset-y-mobile, var(--content-offset-y, 0px))
+         );
+      */
     }
 
-    /* Mobile: 水平/垂直统一居中，忽略 desktop horizontal/vertical */
+    /* Mobile: 水平/垂直统一居中 */
     .image-banner-section__content-outer--horizontal_left,
     .image-banner-section__content-outer--horizontal_center,
     .image-banner-section__content-outer--horizontal_right {
@@ -180,7 +191,7 @@
       align-items: center;
     }
 
-    /* Mobile: 内容对齐仍然可以通过 content_alignment 控制 text-align/align-items */
+    /* Mobile: 内容对齐仍然由 content_alignment 控制 */
   }
 {%- endstyle -%}
 
@@ -188,12 +199,17 @@
   assign banner_height = section.settings.banner_height | default: 480
   assign overlay_opacity = section.settings.overlay_opacity | default: 20
   assign overlay_opacity_value = overlay_opacity | divided_by: 100.0
+
+  assign content_offset_x = section.settings.content_offset_x | default: 0
+  assign content_offset_y = section.settings.content_offset_y | default: 0
 -%}
 
 <section
   class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} image-banner-section--{{ section.settings.width }} image-banner-section--content-align-{{ section.settings.content_alignment }}"
   style="
     --banner-height: {{ banner_height }}px;
+    --content-offset-x: {{ content_offset_x }}px;
+    --content-offset-y: {{ content_offset_y }}px;
   "
 >
   <div
@@ -302,7 +318,7 @@
                         {% if block.settings.button_link == blank %}
                           role="link" aria-disabled="true"
                         {% else %}
-                          href="{{ block.settings.button_link }}"
+                          href="{{ block.settings.button_link }}
                         {% endif %}
                         class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
                       >
@@ -315,7 +331,7 @@
                         {% if block.settings.button_link_2 == blank %}
                           role="link" aria-disabled="true"
                         {% else %}
-                          href="{{ block.settings.button_link_2 }}"
+                          href="{{ block.settings.button_link_2 }}
                         {% endif %}
                         class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
                       >
@@ -420,6 +436,26 @@
           "label": "Bottom"
         }
       ]
+    },
+    {
+      "type": "range",
+      "id": "content_offset_x",
+      "label": "Content horizontal offset",
+      "min": -100,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "content_offset_y",
+      "label": "Content vertical offset",
+      "min": -100,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 0
     },
     {
       "type": "header",
