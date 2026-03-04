@@ -208,27 +208,30 @@
       this.isDown = false;
       this.startX = 0;
       this.scrollLeft = 0;
+      this.downX = 0;
+      this.downTime = 0;
+      this.hasDragged = false;
 
       this.bindEvents();
     }
 
     bindEvents() {
-      // 阻止所有子元素（特别是图片/链接）的原生拖拽行为
       this.track.addEventListener('dragstart', (event) => {
         event.preventDefault();
       });
 
       this.track.addEventListener('mousedown', (event) => {
-        // 只响应鼠标左键
         if (event.button !== 0) return;
 
-        // 防止图片/链接默认拖拽行为
         event.preventDefault();
 
         this.isDown = true;
+        this.hasDragged = false;
         this.track.classList.add('is-dragging');
         this.startX = event.pageX - this.track.offsetLeft;
         this.scrollLeft = this.track.scrollLeft;
+        this.downX = event.pageX;
+        this.downTime = performance.now();
       });
 
       this.track.addEventListener('mouseleave', () => {
@@ -247,6 +250,22 @@
         const x = event.pageX - this.track.offsetLeft;
         const walk = (x - this.startX) * 1.2;
         this.track.scrollLeft = this.scrollLeft - walk;
+
+        const deltaX = Math.abs(event.pageX - this.downX);
+        const dragThreshold = 5;
+        if (deltaX > dragThreshold) {
+          this.hasDragged = true;
+        }
+      });
+
+      this.track.addEventListener('click', (event) => {
+        if (!this.hasDragged) return;
+
+        const link = event.target.closest('a');
+        if (!link) return;
+
+        event.preventDefault();
+        event.stopPropagation();
       });
 
       if (this.prevButton) {
