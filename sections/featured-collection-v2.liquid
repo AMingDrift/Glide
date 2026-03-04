@@ -104,18 +104,22 @@
     gap: 1rem;
     overflow-x: auto;
     scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+
+    /* 隐藏滚动条：主流浏览器兼容 */
+    -ms-overflow-style: none; /* IE / 旧 Edge */
+    scrollbar-width: none; /* Firefox */
   }
 
   .featured-collection-v2__track::-webkit-scrollbar {
-    display: none;
+    display: none; /* Chrome / Safari / 新 Edge */
   }
 
   .featured-collection-v2__item {
     flex: 0 0 auto;
     width: min(260px, 70vw);
+    scroll-snap-align: start;
   }
 
   .featured-collection-v2__image {
@@ -184,17 +188,6 @@
     margin: 0;
   }
 
-  /* 仅在触屏设备上使用 scroll-snap，增强滑动体验，不影响鼠标拖拽的顺滑度 */
-  @media (pointer: coarse) {
-    .featured-collection-v2__track {
-      scroll-snap-type: x mandatory;
-    }
-
-    .featured-collection-v2__item {
-      scroll-snap-align: start;
-    }
-  }
-
   @media (min-width: 768px) {
     .featured-collection-v2 {
       padding-inline: 3rem;
@@ -227,13 +220,16 @@
     }
 
     bindEvents() {
+      // 禁止子元素（特别是图片/链接）的原生 drag 行为
       this.track.addEventListener('dragstart', (event) => {
         event.preventDefault();
       });
 
       this.track.addEventListener('mousedown', (event) => {
+        // 只响应鼠标左键
         if (event.button !== 0) return;
 
+        // 防止图片/链接默认拖拽
         event.preventDefault();
 
         this.isDown = true;
@@ -259,7 +255,7 @@
         if (!this.isDown) return;
         event.preventDefault();
         const x = event.pageX - this.track.offsetLeft;
-        const walk = (x - this.startX) * 1.2;
+        const walk = x - this.startX; // 不再放大位移，减轻“卡档感”
         this.track.scrollLeft = this.scrollLeft - walk;
 
         const deltaX = Math.abs(event.pageX - this.downX);
@@ -269,6 +265,7 @@
         }
       });
 
+      // 区分拖拽 vs 点击：拖过的点击不触发链接
       this.track.addEventListener('click', (event) => {
         if (!this.hasDragged) return;
 
@@ -298,6 +295,8 @@
       if (!item) return;
       const itemStyle = window.getComputedStyle(item);
       const itemWidth = item.offsetWidth + parseFloat(itemStyle.marginRight || '0');
+
+      // 一次移动大约一屏的宽度，结合 scroll-snap，会自动吸附到最近卡片
       const visibleCount = Math.floor(trackRect.width / itemWidth) || 1;
       const distance = itemWidth * visibleCount * direction;
       this.track.scrollBy({ left: distance, behavior: 'smooth' });
