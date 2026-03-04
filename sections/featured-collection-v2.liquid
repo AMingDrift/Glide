@@ -1,10 +1,10 @@
-<section class="featured-collection" id="featured-collection-{{ section.id }}">
-  <div class="featured-collection__header">
+<section class="featured-collection-v2" id="featured-collection-v2-{{ section.id }}">
+  <div class="featured-collection-v2__header">
     {% if section.settings.heading != blank %}
-      <h2 class="featured-collection__heading">{{ section.settings.heading | escape }}</h2>
+      <h2 class="featured-collection-v2__heading">{{ section.settings.heading | escape }}</h2>
     {% endif %}
     {% if section.settings.subheading != blank %}
-      <p class="featured-collection__subheading">{{ section.settings.subheading | escape }}</p>
+      <p class="featured-collection-v2__subheading">{{ section.settings.subheading | escape }}</p>
     {% endif %}
   </div>
 
@@ -12,44 +12,44 @@
 
   {% if collection and collection.products_count > 0 %}
     <div
-      class="featured-collection__carousel"
+      class="featured-collection-v2__carousel"
       data-section-id="{{ section.id }}"
       data-carousel
     >
       <button
-        class="featured-collection__arrow featured-collection__arrow--prev"
+        class="featured-collection-v2__arrow featured-collection-v2__arrow--prev"
         type="button"
         aria-label="Previous"
       >
         ‹
       </button>
 
-      <div class="featured-collection__track" data-carousel-track>
+      <div class="featured-collection-v2__track" data-carousel-track>
         {% for product in collection.products limit: section.settings.products_to_show %}
-          <article class="featured-collection__item" data-product-id="{{ product.id }}">
-            <a href="{{ product.url }}" class="featured-collection__image-link">
+          <article class="featured-collection-v2__item" data-product-id="{{ product.id }}">
+            <a href="{{ product.url }}" class="featured-collection-v2__image-link">
               {% if product.featured_image %}
                 {{
                   product.featured_image
                   | image_url: width: 600
-                  | image_tag: loading: 'lazy', class: 'featured-collection__image', draggable: 'false'
+                  | image_tag: loading: 'lazy', class: 'featured-collection-v2__image', draggable: 'false'
                 }}
               {% else %}
-                <div class="featured-collection__image featured-collection__image--placeholder">
+                <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
                   {{ 'product-1' | placeholder_svg_tag }}
                 </div>
               {% endif %}
             </a>
-            <div class="featured-collection__info">
-              <h3 class="featured-collection__title">
+            <div class="featured-collection-v2__info">
+              <h3 class="featured-collection-v2__title">
                 <a href="{{ product.url }}">{{ product.title | escape }}</a>
               </h3>
-              <div class="featured-collection__price">
+              <div class="featured-collection-v2__price">
                 {% if product.compare_at_price_max > product.price %}
-                  <span class="featured-collection__price--sale">{{ product.price | money }}</span>
-                  <span class="featured-collection__price--compare">{{ product.compare_at_price_max | money }}</span>
+                  <span class="featured-collection-v2__price--sale">{{ product.price | money }}</span>
+                  <span class="featured-collection-v2__price--compare">{{ product.compare_at_price_max | money }}</span>
                 {% else %}
-                  <span class="featured-collection__price--regular">{{ product.price | money }}</span>
+                  <span class="featured-collection-v2__price--regular">{{ product.price | money }}</span>
                 {% endif %}
               </div>
             </div>
@@ -58,7 +58,7 @@
       </div>
 
       <button
-        class="featured-collection__arrow featured-collection__arrow--next"
+        class="featured-collection-v2__arrow featured-collection-v2__arrow--next"
         type="button"
         aria-label="Next"
       >
@@ -66,59 +66,59 @@
       </button>
     </div>
   {% else %}
-    <p class="featured-collection__empty">No products found in this collection.</p>
+    <p class="featured-collection-v2__empty">No products found in this collection.</p>
   {% endif %}
 </section>
 
 {% stylesheet %}
-  .featured-collection {
+  .featured-collection-v2 {
     width: 100%;
     padding: 2rem 1.5rem;
   }
 
-  .featured-collection__header {
+  .featured-collection-v2__header {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     margin-bottom: 1.5rem;
   }
 
-  .featured-collection__heading {
+  .featured-collection-v2__heading {
     font-size: 1.5rem;
   }
 
-  .featured-collection__subheading {
+  .featured-collection-v2__subheading {
     color: rgba(0, 0, 0, 0.7);
     max-width: 40rem;
   }
 
-  .featured-collection__carousel {
+  .featured-collection-v2__carousel {
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .featured-collection__track {
+  .featured-collection-v2__track {
     display: flex;
     gap: 1rem;
     overflow-x: auto;
     scroll-behavior: smooth;
-    scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
-  .featured-collection__track::-webkit-scrollbar {
+  .featured-collection-v2__track::-webkit-scrollbar {
     display: none;
   }
 
-  .featured-collection__item {
+  .featured-collection-v2__item {
     flex: 0 0 auto;
     width: min(260px, 70vw);
-    scroll-snap-align: start;
   }
 
-  .featured-collection__image {
+  .featured-collection-v2__image {
     display: block;
     width: 100%;
     height: auto;
@@ -127,7 +127,7 @@
     user-select: none;
   }
 
-  .featured-collection__image--placeholder {
+  .featured-collection-v2__image--placeholder {
     background: rgba(0, 0, 0, 0.04);
     display: flex;
     align-items: center;
@@ -135,34 +135,34 @@
     aspect-ratio: 3 / 4;
   }
 
-  .featured-collection__info {
+  .featured-collection-v2__info {
     margin-top: 0.75rem;
   }
 
-  .featured-collection__title {
+  .featured-collection-v2__title {
     font-size: 0.95rem;
     margin: 0 0 0.25rem;
   }
 
-  .featured-collection__price {
+  .featured-collection-v2__price {
     font-size: 0.9rem;
     display: flex;
     gap: 0.35rem;
     align-items: baseline;
   }
 
-  .featured-collection__price--sale {
+  .featured-collection-v2__price--sale {
     color: #d72c0d;
     font-weight: 600;
   }
 
-  .featured-collection__price--compare {
+  .featured-collection-v2__price--compare {
     text-decoration: line-through;
     opacity: 0.7;
     font-size: 0.85em;
   }
 
-  .featured-collection__arrow {
+  .featured-collection-v2__arrow {
     border: none;
     background: rgba(0, 0, 0, 0.05);
     border-radius: 999px;
@@ -175,21 +175,32 @@
     flex-shrink: 0;
   }
 
-  .featured-collection__arrow:focus-visible {
+  .featured-collection-v2__arrow:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
 
-  .featured-collection__empty {
+  .featured-collection-v2__empty {
     margin: 0;
   }
 
+  /* 仅在触屏设备上使用 scroll-snap，增强滑动体验，不影响鼠标拖拽的顺滑度 */
+  @media (pointer: coarse) {
+    .featured-collection-v2__track {
+      scroll-snap-type: x mandatory;
+    }
+
+    .featured-collection-v2__item {
+      scroll-snap-align: start;
+    }
+  }
+
   @media (min-width: 768px) {
-    .featured-collection {
+    .featured-collection-v2 {
       padding-inline: 3rem;
     }
 
-    .featured-collection__item {
+    .featured-collection-v2__item {
       width: 280px;
     }
   }
@@ -200,8 +211,8 @@
     constructor(root) {
       this.root = root;
       this.track = root.querySelector('[data-carousel-track]');
-      this.prevButton = root.querySelector('.featured-collection__arrow--prev');
-      this.nextButton = root.querySelector('.featured-collection__arrow--next');
+      this.prevButton = root.querySelector('.featured-collection-v2__arrow--prev');
+      this.nextButton = root.querySelector('.featured-collection-v2__arrow--next');
 
       if (!this.track) return;
 
@@ -283,7 +294,7 @@
 
     scrollByAmount(direction) {
       const trackRect = this.track.getBoundingClientRect();
-      const item = this.track.querySelector('.featured-collection__item');
+      const item = this.track.querySelector('.featured-collection-v2__item');
       if (!item) return;
       const itemStyle = window.getComputedStyle(item);
       const itemWidth = item.offsetWidth + parseFloat(itemStyle.marginRight || '0');
