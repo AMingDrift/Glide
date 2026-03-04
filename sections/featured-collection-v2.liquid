@@ -24,37 +24,41 @@
         ‹
       </button>
 
-      <div class="featured-collection-v2__track" data-carousel-track>
-        {% for product in collection.products limit: section.settings.products_to_show %}
-          <article class="featured-collection-v2__item" data-product-id="{{ product.id }}">
-            <a href="{{ product.url }}" class="featured-collection-v2__image-link">
-              {% if product.featured_image %}
-                {{
-                  product.featured_image
-                  | image_url: width: 600
-                  | image_tag: loading: 'lazy', class: 'featured-collection-v2__image', draggable: 'false'
-                }}
-              {% else %}
-                <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
-                  {{ 'product-1' | placeholder_svg_tag }}
-                </div>
-              {% endif %}
-            </a>
-            <div class="featured-collection-v2__info">
-              <h3 class="featured-collection-v2__title">
-                <a href="{{ product.url }}">{{ product.title | escape }}</a>
-              </h3>
-              <div class="featured-collection-v2__price">
-                {% if product.compare_at_price_max > product.price %}
-                  <span class="featured-collection-v2__price--sale">{{ product.price | money }}</span>
-                  <span class="featured-collection-v2__price--compare">{{ product.compare_at_price_max | money }}</span>
+      <div class="featured-collection-v2__viewport">
+        <div class="featured-collection-v2__slider" data-carousel-track>
+          {% for product in collection.products limit: section.settings.products_to_show %}
+            <article class="featured-collection-v2__item" data-product-id="{{ product.id }}">
+              <a href="{{ product.url }}" class="featured-collection-v2__image-link">
+                {% if product.featured_image %}
+                  {{
+                    product.featured_image
+                    | image_url: width: 600
+                    | image_tag: loading: 'lazy', class: 'featured-collection-v2__image', draggable: 'false'
+                  }}
                 {% else %}
-                  <span class="featured-collection-v2__price--regular">{{ product.price | money }}</span>
+                  <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  </div>
                 {% endif %}
+              </a>
+              <div class="featured-collection-v2__info">
+                <h3 class="featured-collection-v2__title">
+                  <a href="{{ product.url }}">{{ product.title | escape }}</a>
+                </h3>
+                <div class="featured-collection-v2__price">
+                  {% if product.compare_at_price_max > product.price %}
+                    <span class="featured-collection-v2__price--sale">{{ product.price | money }}</span>
+                    <span class="featured-collection-v2__price--compare">
+                      {{- product.compare_at_price_max | money -}}
+                    </span>
+                  {% else %}
+                    <span class="featured-collection-v2__price--regular">{{ product.price | money }}</span>
+                  {% endif %}
+                </div>
               </div>
-            </div>
-          </article>
-        {% endfor %}
+            </article>
+          {% endfor %}
+        </div>
       </div>
 
       <button
@@ -99,27 +103,22 @@
     gap: 0.5rem;
   }
 
-  .featured-collection-v2__track {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-
-    /* 隐藏滚动条：主流浏览器兼容 */
-    -ms-overflow-style: none; /* IE / 旧 Edge */
-    scrollbar-width: none; /* Firefox */
+  .featured-collection-v2__viewport {
+    overflow: hidden;
+    width: 100%;
   }
 
-  .featured-collection-v2__track::-webkit-scrollbar {
-    display: none; /* Chrome / Safari / 新 Edge */
+  .featured-collection-v2__slider {
+    display: flex;
+    gap: 1rem;
+    will-change: transform;
+    transform: translateX(0);
+    transition: transform 300ms ease;
   }
 
   .featured-collection-v2__item {
     flex: 0 0 auto;
     width: min(260px, 70vw);
-    scroll-snap-align: start;
   }
 
   .featured-collection-v2__image {
@@ -203,113 +202,108 @@
   class FeaturedCollectionCarousel {
     constructor(root) {
       this.root = root;
-      this.track = root.querySelector('[data-carousel-track]');
+      this.slider = root.querySelector('[data-carousel-track]');
+      this.items = Array.from(root.querySelectorAll('.featured-collection-v2__item'));
       this.prevButton = root.querySelector('.featured-collection-v2__arrow--prev');
       this.nextButton = root.querySelector('.featured-collection-v2__arrow--next');
 
-      if (!this.track) return;
+      if (!this.slider || this.items.length === 0) return;
 
-      this.isDown = false;
+      this.currentIndex = 0;
+      this.isDragging = false;
       this.startX = 0;
-      this.scrollLeft = 0;
-      this.downX = 0;
+      this.currentTranslate = 0;
+      this.prevTranslate = 0;
+      this.dragThreshold = 10; // 像素，区分点击 vs 拖拽
       this.hasDragged = false;
-      this.originalSnapType = this.track.style.scrollSnapType || '';
 
+      this.updateItemWidth();
       this.bindEvents();
+      window.addEventListener('resize', () => this.updateItemWidth());
+    }
+
+    updateItemWidth() {
+      const firstItem = this.items[0];
+      const rect = firstItem.getBoundingClientRect();
+      const style = window.getComputedStyle(firstItem);
+      this.itemWidth = rect.width + parseFloat(style.marginRight || '0');
+      this.goToIndex(this.currentIndex, false);
     }
 
     bindEvents() {
-      // 禁止子元素（特别是图片/链接）的原生 drag 行为
-      this.track.addEventListener('dragstart', (event) => {
-        event.preventDefault();
-      });
+      const viewport = this.root.querySelector('.featured-collection-v2__viewport');
+      if (!viewport) return;
 
-      this.track.addEventListener('mousedown', (event) => {
-        // 只响应鼠标左键
+      const onMouseDown = (event) => {
         if (event.button !== 0) return;
-
-        // 防止图片/链接默认拖拽
         event.preventDefault();
-
-        this.isDown = true;
+        this.isDragging = true;
         this.hasDragged = false;
-        this.track.classList.add('is-dragging');
-        this.startX = event.pageX - this.track.offsetLeft;
-        this.scrollLeft = this.track.scrollLeft;
-        this.downX = event.pageX;
-
-        // 拖拽期间临时关闭 scroll-snap 提升丝滑度
-        this.track.dataset.snapTypeBackup = getComputedStyle(this.track).scrollSnapType || 'x mandatory';
-        this.track.style.scrollSnapType = 'none';
-      });
-
-      const endDrag = () => {
-        if (!this.isDown) return;
-        this.isDown = false;
-        this.track.classList.remove('is-dragging');
-
-        // 稍微延迟恢复 scroll-snap，让最后一次 scrollLeft 更新先完成
-        const snapTypeBackup = this.track.dataset.snapTypeBackup;
-        if (snapTypeBackup) {
-          setTimeout(() => {
-            this.track.style.scrollSnapType = snapTypeBackup;
-          }, 0);
-        }
+        this.startX = event.pageX;
+        this.prevTranslate = this.currentTranslate;
+        this.slider.style.transition = 'none';
       };
 
-      this.track.addEventListener('mouseleave', endDrag);
-      this.track.addEventListener('mouseup', endDrag);
-
-      this.track.addEventListener('mousemove', (event) => {
-        if (!this.isDown) return;
-        event.preventDefault();
-        const x = event.pageX - this.track.offsetLeft;
-        const walk = x - this.startX;
-        this.track.scrollLeft = this.scrollLeft - walk;
-
-        const deltaX = Math.abs(event.pageX - this.downX);
-        const dragThreshold = 4;
-        if (deltaX > dragThreshold) {
+      const onMouseMove = (event) => {
+        if (!this.isDragging) return;
+        const deltaX = event.pageX - this.startX;
+        if (Math.abs(deltaX) > this.dragThreshold) {
           this.hasDragged = true;
         }
-      });
+        this.currentTranslate = this.prevTranslate + deltaX;
+        this.slider.style.transform = `translateX(${this.currentTranslate * 1}px)`;
+      };
 
-      // 区分拖拽 vs 点击：拖过的点击不触发链接
-      this.track.addEventListener('click', (event) => {
+      const onMouseUp = () => {
+        if (!this.isDragging) return;
+        this.isDragging = false;
+        this.slider.style.transition = 'transform 300ms ease';
+
+        const movedBy = this.currentTranslate - this.prevTranslate;
+        const movedItems = movedBy / -this.itemWidth;
+        let targetIndex = this.currentIndex + Math.round(movedItems);
+
+        targetIndex = Math.max(0, Math.min(this.items.length - 1, targetIndex));
+        this.goToIndex(targetIndex, true);
+      };
+
+      viewport.addEventListener('mousedown', onMouseDown);
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+
+      viewport.addEventListener('click', (event) => {
         if (!this.hasDragged) return;
-
         const link = event.target.closest('a');
         if (!link) return;
-
         event.preventDefault();
         event.stopPropagation();
       });
 
+      viewport.addEventListener('dragstart', (event) => {
+        event.preventDefault();
+      });
+
       if (this.prevButton) {
         this.prevButton.addEventListener('click', () => {
-          this.scrollByAmount(-1);
+          this.goToIndex(this.currentIndex - 1, true);
         });
       }
 
       if (this.nextButton) {
         this.nextButton.addEventListener('click', () => {
-          this.scrollByAmount(1);
+          this.goToIndex(this.currentIndex + 1, true);
         });
       }
     }
 
-    scrollByAmount(direction) {
-      const trackRect = this.track.getBoundingClientRect();
-      const item = this.track.querySelector('.featured-collection-v2__item');
-      if (!item) return;
-      const itemStyle = window.getComputedStyle(item);
-      const itemWidth = item.offsetWidth + parseFloat(itemStyle.marginRight || '0');
-
-      // 一次移动大约一屏宽度，配合 scroll-snap，自动吸附到最近卡片
-      const visibleCount = Math.floor(trackRect.width / itemWidth) || 1;
-      const distance = itemWidth * visibleCount * direction;
-      this.track.scrollBy({ left: distance, behavior: 'smooth' });
+    goToIndex(index, clamp = true) {
+      if (clamp) {
+        index = Math.max(0, Math.min(this.items.length - 1, index));
+      }
+      this.currentIndex = index;
+      this.currentTranslate = -this.itemWidth * this.currentIndex;
+      this.prevTranslate = this.currentTranslate;
+      this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
     }
   }
 
