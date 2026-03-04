@@ -213,8 +213,8 @@
       this.startX = 0;
       this.scrollLeft = 0;
       this.downX = 0;
-      this.downTime = 0;
       this.hasDragged = false;
+      this.originalSnapType = this.track.style.scrollSnapType || '';
 
       this.bindEvents();
     }
@@ -238,28 +238,38 @@
         this.startX = event.pageX - this.track.offsetLeft;
         this.scrollLeft = this.track.scrollLeft;
         this.downX = event.pageX;
-        this.downTime = performance.now();
+
+        // 拖拽期间临时关闭 scroll-snap 提升丝滑度
+        this.track.dataset.snapTypeBackup = getComputedStyle(this.track).scrollSnapType || 'x mandatory';
+        this.track.style.scrollSnapType = 'none';
       });
 
-      this.track.addEventListener('mouseleave', () => {
+      const endDrag = () => {
+        if (!this.isDown) return;
         this.isDown = false;
         this.track.classList.remove('is-dragging');
-      });
 
-      this.track.addEventListener('mouseup', () => {
-        this.isDown = false;
-        this.track.classList.remove('is-dragging');
-      });
+        // 稍微延迟恢复 scroll-snap，让最后一次 scrollLeft 更新先完成
+        const snapTypeBackup = this.track.dataset.snapTypeBackup;
+        if (snapTypeBackup) {
+          setTimeout(() => {
+            this.track.style.scrollSnapType = snapTypeBackup;
+          }, 0);
+        }
+      };
+
+      this.track.addEventListener('mouseleave', endDrag);
+      this.track.addEventListener('mouseup', endDrag);
 
       this.track.addEventListener('mousemove', (event) => {
         if (!this.isDown) return;
         event.preventDefault();
         const x = event.pageX - this.track.offsetLeft;
-        const walk = x - this.startX; // 不再放大位移，减轻“卡档感”
+        const walk = x - this.startX;
         this.track.scrollLeft = this.scrollLeft - walk;
 
         const deltaX = Math.abs(event.pageX - this.downX);
-        const dragThreshold = 5;
+        const dragThreshold = 4;
         if (deltaX > dragThreshold) {
           this.hasDragged = true;
         }
@@ -296,7 +306,7 @@
       const itemStyle = window.getComputedStyle(item);
       const itemWidth = item.offsetWidth + parseFloat(itemStyle.marginRight || '0');
 
-      // 一次移动大约一屏的宽度，结合 scroll-snap，会自动吸附到最近卡片
+      // 一次移动大约一屏宽度，配合 scroll-snap，自动吸附到最近卡片
       const visibleCount = Math.floor(trackRect.width / itemWidth) || 1;
       const distance = itemWidth * visibleCount * direction;
       this.track.scrollBy({ left: distance, behavior: 'smooth' });
