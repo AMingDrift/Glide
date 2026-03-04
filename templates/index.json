@@ -58,6 +58,8 @@
         "content_alignment": "center",
         "horizontal_alignment": "center",
         "vertical_alignment": "center",
+        "content_offset_x": 0,
+        "content_offset_y": 0,
         "image_desktop": "shopify://shop_images/person-standing-in-wavy-water-holding-a-surfboard.jpg",
         "image_mobile": "shopify://shop_images/stylish-summer-necklace.jpg",
         "overlay_opacity": 15,
@@ -362,6 +364,16 @@
         "ai_gen_block_53ec596_hgenYQ"
       ],
       "settings": {}
+    },
+    "featured_collection_v2_qCN8EJ": {
+      "type": "featured-collection-v2",
+      "name": "Featured collection V2",
+      "settings": {
+        "heading": "Featured products",
+        "subheading": "Curated picks for your next session.",
+        "collection": "automated-collection",
+        "products_to_show": 8
+      }
     }
   },
   "order": [
@@ -373,6 +385,7 @@
     "collage",
     "video",
     "multicolumn",
-    "17684709426227eb22"
+    "17684709426227eb22",
+    "featured_collection_v2_qCN8EJ"
   ]
 }
