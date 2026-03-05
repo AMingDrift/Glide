@@ -217,6 +217,7 @@
       this.prevTranslate = 0;
       this.dragThreshold = 10; // 像素，区分点击 vs 拖拽
       this.hasDragged = false;
+      this.itemWidth = 0;
 
       this.updateItemWidth();
       this.bindEvents();
@@ -240,6 +241,18 @@
       this.goToIndex(this.currentIndex, false);
     }
 
+    getBounds() {
+      const viewportWidth = this.viewport.clientWidth;
+      const sliderWidth = this.slider.scrollWidth; // 不受 transform 影响的真实宽度
+
+      // slider 比视口宽：最左可以移动到 viewportWidth - sliderWidth（负数）
+      // slider 比视口窄：最左不移动，保持 0
+      const minTranslate = Math.min(0, viewportWidth - sliderWidth);
+      const maxTranslate = 0;
+
+      return { minTranslate, maxTranslate };
+    }
+
     bindEvents() {
       const viewport = this.viewport;
 
@@ -255,12 +268,21 @@
 
       const onMouseMove = (event) => {
         if (!this.isDragging) return;
+
+        const { minTranslate, maxTranslate } = this.getBounds();
         const deltaX = event.pageX - this.startX;
+
         if (Math.abs(deltaX) > this.dragThreshold) {
           this.hasDragged = true;
         }
 
-        this.currentTranslate = this.prevTranslate + deltaX;
+        let nextTranslate = this.prevTranslate + deltaX;
+
+        // 拖拽时就限制在边界内，避免把 slider 拖出一大片空白
+        if (nextTranslate > maxTranslate) nextTranslate = maxTranslate;
+        if (nextTranslate < minTranslate) nextTranslate = minTranslate;
+
+        this.currentTranslate = nextTranslate;
         this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
       };
 
@@ -269,11 +291,20 @@
         this.isDragging = false;
         this.slider.style.transition = 'transform 300ms ease';
 
-        const movedBy = this.currentTranslate - this.prevTranslate;
-        const movedItems = movedBy / -this.itemWidth;
-        let targetIndex = this.currentIndex + Math.round(movedItems);
+        const { minTranslate, maxTranslate } = this.getBounds();
 
-        this.goToIndex(targetIndex, true);
+        // 再次确保当前位移在允许范围内
+        let snappedTranslate = this.currentTranslate;
+        if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
+        if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
+
+        // 根据“当前位移”反推出 index，而不是用拖拽的 delta 反推
+        let indexFromTranslate = 0;
+        if (this.itemWidth > 0) {
+          indexFromTranslate = Math.round(-snappedTranslate / this.itemWidth);
+        }
+
+        this.goToIndex(indexFromTranslate, true);
       };
 
       viewport.addEventListener('mousedown', onMouseDown);
@@ -311,29 +342,27 @@
         index = Math.max(0, Math.min(this.items.length - 1, index));
       }
 
-      // 初步计算：按步长移动
+      const { minTranslate, maxTranslate } = this.getBounds();
+
+      // 理论位移：按步长移动
       let translate = -this.itemWidth * index;
 
-      // 计算 slider 总宽度 & 视口宽度，得到允许的最小 translate
-      const viewportRect = this.viewport.getBoundingClientRect();
-      const sliderRect = this.slider.getBoundingClientRect();
+      // 不能超过边界（防止最后一项滑到视口左侧导致右边大片空白）
+      if (translate > maxTranslate) translate = maxTranslate;
+      if (translate < minTranslate) translate = minTranslate;
 
-      const viewportWidth = viewportRect.width;
-      const sliderWidth = sliderRect.width;
-
-      // 当 slider 比视口宽时，最左可以移动到 “视口宽度 - slider 宽度”
-      // 当 slider 比视口窄时，最左就是 0（不左移）
-      const minTranslate = Math.min(0, viewportWidth - sliderWidth);
-
-      if (translate < minTranslate) {
-        translate = minTranslate;
+      // 从最终位移反推出真实 index（避免 index 跟视觉位置不同步）
+      let finalIndex = this.currentIndex;
+      if (this.itemWidth > 0) {
+        finalIndex = Math.round(-translate / this.itemWidth);
+        finalIndex = Math.max(0, Math.min(this.items.length - 1, finalIndex));
       }
 
-      // 记录当前 index 和位移
-      this.currentIndex = index;
+      this.currentIndex = finalIndex;
       this.currentTranslate = translate;
       this.prevTranslate = translate;
 
+      this.slider.style.transition = this.slider.style.transition || 'transform 300ms ease';
       this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
     }
   }
@@ -355,7 +384,6 @@
     initFeaturedCollectionCarousels(event.target);
   });
 {% endjavascript %}
-
 {% schema %}
 {
   "name": "Featured collection V2",
