@@ -411,6 +411,8 @@
           const epsilon = 1;
 
           // 如果已经在最右边（或非常接近最右边），再点 next 就回到第一项
+          console.log(this.currentTranslate);
+          console.log(minTranslate + epsilon);
           if (this.currentTranslate <= minTranslate + epsilon) {
             this.goToIndex(0, true);
           } else {
