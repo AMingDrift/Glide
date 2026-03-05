@@ -326,20 +326,24 @@
 
       if (this.prevButton) {
         this.prevButton.addEventListener('click', () => {
-          // 已经在第一项，再点 prev 就跳到最后一项
-          if (this.currentIndex === 0) {
+          const { maxTranslate } = this.getBounds();
+          const epsilon = 1;
+
+          // 如果已经在最左边，再点 prev 去到最后一项
+          if (this.currentTranslate >= maxTranslate - epsilon) {
             this.goToIndex(this.items.length - 1, true);
           } else {
             this.goToIndex(this.currentIndex - 1, true);
           }
         });
       }
-
       if (this.nextButton) {
         this.nextButton.addEventListener('click', () => {
-          // 已经是最后一项，再点 next 跳回第一项
-          if (this.currentIndex === this.items.length - 1) {
-            console.log('last');
+          const { minTranslate } = this.getBounds();
+          const epsilon = 1; // 容差，像素级
+
+          // 如果当前已经滑到最右边（或非常接近最右边），再点 next 就回到第一项
+          if (this.currentTranslate <= minTranslate + epsilon) {
             this.goToIndex(0, true);
           } else {
             this.goToIndex(this.currentIndex + 1, true);
