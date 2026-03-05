@@ -227,9 +227,6 @@
       const rect = firstItem.getBoundingClientRect();
       const style = window.getComputedStyle(firstItem);
       this.itemWidth = rect.width + parseFloat(style.marginRight || '0');
-      console.log('rect.width', rect.width);
-      console.log('marginRight', style.marginRight);
-      console.log('itemWidth', this.itemWidth);
       this.goToIndex(this.currentIndex, false);
     }
 
