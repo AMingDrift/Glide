@@ -275,12 +275,12 @@
         if (!this.hasDragged) return;
         const link = event.target.closest('a');
         if (!link) return;
-        event.preventDefault();
-        event.stopPropagation();
+        // event.preventDefault();
+        // event.stopPropagation();
       });
 
       viewport.addEventListener('dragstart', (event) => {
-        // event.preventDefault();
+        event.preventDefault();
       });
 
       if (this.prevButton) {
