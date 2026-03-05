@@ -224,9 +224,18 @@
 
     updateItemWidth() {
       const firstItem = this.items[0];
-      const rect = firstItem.getBoundingClientRect();
-      const style = window.getComputedStyle(firstItem);
-      this.itemWidth = rect.width + parseFloat(style.marginRight || '0');
+      const itemRect = firstItem.getBoundingClientRect();
+
+      const sliderStyle = window.getComputedStyle(this.slider);
+
+      // 在现代浏览器中，flex 的横向间距通常体现在 column-gap 上
+      // 有些场景只设置了 gap，所以两个都尝试一下
+      const gapValue = parseFloat(sliderStyle.columnGap || sliderStyle.gap || '0') || 0;
+
+      // 单个 item 占据的“步进宽度” = 自身宽度 + flex gap
+      this.itemWidth = itemRect.width + gapValue;
+
+      // 重新对齐到当前 index（比如 resize 后）
       this.goToIndex(this.currentIndex, false);
     }
 
