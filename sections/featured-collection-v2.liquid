@@ -1,3 +1,270 @@
+<section
+  class="featured-collection-v2 color-{{ section.settings.color_scheme }}"
+  id="featured-collection-v2-{{ section.id }}"
+>
+  <div class="featured-collection-v2__header">
+    {% if section.settings.heading != blank %}
+      <h2 class="featured-collection-v2__heading">{{ section.settings.heading | escape }}</h2>
+    {% endif %}
+    {% if section.settings.subheading != blank %}
+      <p class="featured-collection-v2__subheading">{{ section.settings.subheading | escape }}</p>
+    {% endif %}
+  </div>
+
+  {% assign collection = section.settings.collection %}
+
+  {% if collection and collection.products_count > 0 %}
+    <div
+      class="featured-collection-v2__carousel"
+      data-section-id="{{ section.id }}"
+      data-carousel
+    >
+      <div class="featured-collection-v2__viewport">
+        <div class="featured-collection-v2__slider" data-carousel-track>
+          {% for product in collection.products limit: section.settings.products_to_show %}
+            <article class="featured-collection-v2__item" data-product-id="{{ product.id }}">
+              <a href="{{ product.url }}" class="featured-collection-v2__image-link">
+                <div class="featured-collection-v2__image-wrapper">
+                  {% if product.featured_image %}
+                    {{
+                      product.featured_image
+                      | image_url: width: 600
+                      | image_tag: loading: 'lazy', class: 'featured-collection-v2__image', draggable: 'false'
+                    }}
+                  {% else %}
+                    <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                </div>
+              </a>
+
+              <div class="featured-collection-v2__info">
+                <h3 class="featured-collection-v2__title">
+                  <a href="{{ product.url }}">{{ product.title | escape }}</a>
+                </h3>
+                <div class="featured-collection-v2__price">
+                  {% if product.compare_at_price_max > product.price %}
+                    <span class="featured-collection-v2__price--sale">{{ product.price | money }}</span>
+                    <span class="featured-collection-v2__price--compare">
+                      {{- product.compare_at_price_max | money -}}
+                    </span>
+                  {% else %}
+                    <span class="featured-collection-v2__price--regular">{{ product.price | money }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        <button
+          class="featured-collection-v2__arrow featured-collection-v2__arrow--prev"
+          type="button"
+          aria-label="Previous"
+        >
+          ‹
+        </button>
+        <button
+          class="featured-collection-v2__arrow featured-collection-v2__arrow--next"
+          type="button"
+          aria-label="Next"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  {% else %}
+    <p class="featured-collection-v2__empty">No products found in this collection.</p>
+  {% endif %}
+</section>
+
+{% stylesheet %}
+  .featured-collection-v2 {
+    width: 100%;
+    padding: 2rem 1.5rem;
+  }
+
+  .featured-collection-v2__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .featured-collection-v2__heading {
+    font-size: 1.5rem;
+    color: inherit;
+  }
+
+  .featured-collection-v2__subheading {
+    color: inherit;
+    opacity: 0.8;
+    max-width: 40rem;
+  }
+
+  /* 轮播容器：relative，方便内部箭头绝对定位叠加在 slider 上 */
+  .featured-collection-v2__carousel {
+    position: relative;
+    width: 100%;
+  }
+
+  .featured-collection-v2__viewport {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .featured-collection-v2__slider {
+    display: flex;
+    gap: 1rem;
+    will-change: transform;
+    transform: translateX(0);
+    transition: transform 280ms ease-out;
+  }
+
+  /* 每个 item 宽度统一，高度由内容决定 */
+  .featured-collection-v2__item {
+    flex: 0 0 auto;
+    width: min(260px, 70vw);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 图片区域 wrapper：正方形 + 圆角 + 隐藏溢出 */
+  .featured-collection-v2__image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1; /* 正方形 */
+    overflow: hidden;
+    border-radius: 1rem; /* 更圆润 */
+    background: rgba(0, 0, 0, 0.04); /* 防止图片加载前是纯白 */
+  }
+
+  /* 真正的图片：铺满 wrapper，统一尺寸 */
+  .featured-collection-v2__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+
+  /* 占位图也在 wrapper 内，1:1 区域内居中 */
+  .featured-collection-v2__image--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .featured-collection-v2__image--placeholder svg {
+    max-width: 60%;
+    max-height: 60%;
+  }
+
+  .featured-collection-v2__info {
+    margin-top: 0.75rem;
+  }
+
+  .featured-collection-v2__title {
+    font-size: 0.95rem;
+    margin: 0 0 0.25rem;
+    color: inherit;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* 最多两行，超出省略 */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .featured-collection-v2__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .featured-collection-v2__title a:hover {
+    text-decoration: underline;
+  }
+
+  .featured-collection-v2__price {
+    font-size: 0.9rem;
+    display: flex;
+    gap: 0.35rem;
+    align-items: baseline;
+    color: inherit;
+  }
+
+  .featured-collection-v2__price--sale {
+    color: #d72c0d; /* 可后续接入全局强调色 */
+    font-weight: 600;
+  }
+
+  .featured-collection-v2__price--compare {
+    text-decoration: line-through;
+    opacity: 0.7;
+    font-size: 0.85em;
+  }
+
+  /* 箭头：叠加在 viewport 上，默认隐藏（淡出），hover 时淡入 */
+  .featured-collection-v2__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 999px;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: inherit;
+    background: rgba(0, 0, 0, 0.05);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, background-color 160ms ease-out;
+  }
+
+  .featured-collection-v2__arrow--prev {
+    left: 0.5rem;
+  }
+
+  .featured-collection-v2__arrow--next {
+    right: 0.5rem;
+  }
+
+  /* 鼠标进入 viewport 区域时，箭头淡入并可点击 */
+  .featured-collection-v2__viewport:hover .featured-collection-v2__arrow {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .featured-collection-v2__arrow:hover {
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  .featured-collection-v2__arrow:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .featured-collection-v2__empty {
+    margin: 0;
+    color: inherit;
+  }
+
+  @media (min-width: 768px) {
+    .featured-collection-v2 {
+      padding-inline: 3rem;
+    }
+
+    .featured-collection-v2__item {
+      width: 280px;
+    }
+  }
+{% endstylesheet %}
+
 {% javascript %}
   class FeaturedCollectionCarousel {
     constructor(root) {
@@ -126,8 +393,11 @@
 
       if (this.prevButton) {
         this.prevButton.addEventListener('click', () => {
-          // 已经在第一项，再点 prev 就跳到最后一项
-          if (this.currentIndex <= 0) {
+          const { maxTranslate } = this.getBounds();
+          const epsilon = 1;
+
+          // 如果已经在最左边，再点 prev 去到最后一项
+          if (this.currentTranslate >= maxTranslate - epsilon) {
             this.goToIndex(this.items.length - 1, true);
           } else {
             this.goToIndex(this.currentIndex - 1, true);
@@ -137,8 +407,13 @@
 
       if (this.nextButton) {
         this.nextButton.addEventListener('click', () => {
-          // 已经是最后一项，再点 next 跳回第一项
-          if (this.currentIndex >= this.items.length - 1) {
+          const { minTranslate } = this.getBounds();
+          const epsilon = 1;
+
+          // 如果已经在最右边（或非常接近最右边），再点 next 就回到第一项
+          console.log(this.currentTranslate);
+          console.log(minTranslate + epsilon);
+          if (this.currentTranslate <= minTranslate + epsilon) {
             this.goToIndex(0, true);
           } else {
             this.goToIndex(this.currentIndex + 1, true);
@@ -194,3 +469,50 @@
     initFeaturedCollectionCarousels(event.target);
   });
 {% endjavascript %}
+
+{% schema %}
+{
+  "name": "Featured collection V2",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured products"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Curated picks for your next session."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection V2",
+      "category": "Collection"
+    }
+  ]
+}
+{% endschema %}
