@@ -209,29 +209,39 @@
   /* 箭头：叠加在 viewport 上，默认隐藏（淡出），hover 时淡入 */
   .featured-collection-v2__arrow {
     position: absolute;
-    top: 50%;
+
+    /* 垂直位置：略高于整个卡片中点，更接近图片区域中部 */
+    top: 35%;
     transform: translateY(-50%);
+
     border: none;
     border-radius: 999px;
-    width: 2.5rem;
-    height: 2.5rem;
+
+    /* 尺寸更大一点 */
+    width: 3rem;
+    height: 3rem;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+
+    /* 颜色更深一点 */
     color: inherit;
-    background: rgba(0, 0, 0, 0.05);
+    background: rgba(0, 0, 0, 0.15);
+
     opacity: 0;
     pointer-events: none;
-    transition: opacity 160ms ease-out, background-color 160ms ease-out;
+    transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
   }
 
+  /* 水平位置：略向内收一点 */
   .featured-collection-v2__arrow--prev {
-    left: 0.5rem;
+    left: 0.75rem;
   }
 
   .featured-collection-v2__arrow--next {
-    right: 0.5rem;
+    right: 0.75rem;
   }
 
   /* 鼠标进入 viewport 区域时，箭头淡入并可点击 */
@@ -240,8 +250,10 @@
     pointer-events: auto;
   }
 
+  /* hover 时再稍微加深一点，并加一点阴影 */
   .featured-collection-v2__arrow:hover {
-    background: rgba(0, 0, 0, 0.1);
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
   }
 
   .featured-collection-v2__arrow:focus-visible {
