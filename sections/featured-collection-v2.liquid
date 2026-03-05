@@ -202,12 +202,13 @@
   class FeaturedCollectionCarousel {
     constructor(root) {
       this.root = root;
+      this.viewport = root.querySelector('.featured-collection-v2__viewport');
       this.slider = root.querySelector('[data-carousel-track]');
       this.items = Array.from(root.querySelectorAll('.featured-collection-v2__item'));
       this.prevButton = root.querySelector('.featured-collection-v2__arrow--prev');
       this.nextButton = root.querySelector('.featured-collection-v2__arrow--next');
 
-      if (!this.slider || this.items.length === 0) return;
+      if (!this.viewport || !this.slider || this.items.length === 0) return;
 
       this.currentIndex = 0;
       this.isDragging = false;
@@ -219,7 +220,10 @@
 
       this.updateItemWidth();
       this.bindEvents();
-      window.addEventListener('resize', () => this.updateItemWidth());
+
+      window.addEventListener('resize', () => {
+        this.updateItemWidth();
+      });
     }
 
     updateItemWidth() {
@@ -227,21 +231,17 @@
       const itemRect = firstItem.getBoundingClientRect();
 
       const sliderStyle = window.getComputedStyle(this.slider);
-
-      // 在现代浏览器中，flex 的横向间距通常体现在 column-gap 上
-      // 有些场景只设置了 gap，所以两个都尝试一下
       const gapValue = parseFloat(sliderStyle.columnGap || sliderStyle.gap || '0') || 0;
 
-      // 单个 item 占据的“步进宽度” = 自身宽度 + flex gap
+      // 单个“步长”：卡片宽度 + gap
       this.itemWidth = itemRect.width + gapValue;
 
-      // 重新对齐到当前 index（比如 resize 后）
+      // 重新对齐当前 index（例如 resize 后）
       this.goToIndex(this.currentIndex, false);
     }
 
     bindEvents() {
-      const viewport = this.root.querySelector('.featured-collection-v2__viewport');
-      if (!viewport) return;
+      const viewport = this.viewport;
 
       const onMouseDown = (event) => {
         if (event.button !== 0) return;
@@ -259,8 +259,9 @@
         if (Math.abs(deltaX) > this.dragThreshold) {
           this.hasDragged = true;
         }
+
         this.currentTranslate = this.prevTranslate + deltaX;
-        this.slider.style.transform = `translateX(${this.currentTranslate * 1}px)`;
+        this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
       };
 
       const onMouseUp = () => {
@@ -272,7 +273,6 @@
         const movedItems = movedBy / -this.itemWidth;
         let targetIndex = this.currentIndex + Math.round(movedItems);
 
-        targetIndex = Math.max(0, Math.min(this.items.length - 1, targetIndex));
         this.goToIndex(targetIndex, true);
       };
 
@@ -280,6 +280,7 @@
       window.addEventListener('mousemove', onMouseMove);
       window.addEventListener('mouseup', onMouseUp);
 
+      // 拖拽后点击不跳转
       viewport.addEventListener('click', (event) => {
         if (!this.hasDragged) return;
         const link = event.target.closest('a');
@@ -309,17 +310,49 @@
       if (clamp) {
         index = Math.max(0, Math.min(this.items.length - 1, index));
       }
+
+      // 初步计算：按步长移动
+      let translate = -this.itemWidth * index;
+
+      // 计算 slider 总宽度 & 视口宽度，得到允许的最小 translate
+      const viewportRect = this.viewport.getBoundingClientRect();
+      const sliderRect = this.slider.getBoundingClientRect();
+
+      const viewportWidth = viewportRect.width;
+      const sliderWidth = sliderRect.width;
+
+      // 当 slider 比视口宽时，最左可以移动到 “视口宽度 - slider 宽度”
+      // 当 slider 比视口窄时，最左就是 0（不左移）
+      const minTranslate = Math.min(0, viewportWidth - sliderWidth);
+
+      if (translate < minTranslate) {
+        translate = minTranslate;
+      }
+
+      // 记录当前 index 和位移
       this.currentIndex = index;
-      this.currentTranslate = -this.itemWidth * this.currentIndex;
-      this.prevTranslate = this.currentTranslate;
+      this.currentTranslate = translate;
+      this.prevTranslate = translate;
+
       this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-carousel]').forEach((root) => {
-      new FeaturedCollectionCarousel(root);
+  function initFeaturedCollectionCarousels(context = document) {
+    context.querySelectorAll('[data-carousel]').forEach((root) => {
+      if (!root.__featuredCollectionV2Initialized) {
+        root.__featuredCollectionV2Initialized = true;
+        new FeaturedCollectionCarousel(root);
+      }
     });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initFeaturedCollectionCarousels(document);
+  });
+
+  document.addEventListener('shopify:section:load', (event) => {
+    initFeaturedCollectionCarousels(event.target);
   });
 {% endjavascript %}
 
