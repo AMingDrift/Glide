@@ -29,18 +29,21 @@
           {% for product in collection.products limit: section.settings.products_to_show %}
             <article class="featured-collection-v2__item" data-product-id="{{ product.id }}">
               <a href="{{ product.url }}" class="featured-collection-v2__image-link">
-                {% if product.featured_image %}
-                  {{
-                    product.featured_image
-                    | image_url: width: 600
-                    | image_tag: loading: 'lazy', class: 'featured-collection-v2__image', draggable: 'false'
-                  }}
-                {% else %}
-                  <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
-                    {{ 'product-1' | placeholder_svg_tag }}
-                  </div>
-                {% endif %}
+                <div class="featured-collection-v2__image-wrapper">
+                  {% if product.featured_image %}
+                    {{
+                      product.featured_image
+                      | image_url: width: 600
+                      | image_tag: loading: 'lazy', class: 'featured-collection-v2__image', draggable: 'false'
+                    }}
+                  {% else %}
+                    <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                </div>
               </a>
+
               <div class="featured-collection-v2__info">
                 <h3 class="featured-collection-v2__title">
                   <a href="{{ product.url }}">{{ product.title | escape }}</a>
@@ -113,29 +116,48 @@
     gap: 1rem;
     will-change: transform;
     transform: translateX(0);
-    transition: transform 300ms ease;
+    transition: transform 280ms ease-out;
   }
 
+  /* 每个 item 宽度统一，高度由内容决定 */
   .featured-collection-v2__item {
     flex: 0 0 auto;
     width: min(260px, 70vw);
+    display: flex;
+    flex-direction: column;
   }
 
+  /* 图片区域 wrapper：正方形 + 圆角 + 隐藏溢出 */
+  .featured-collection-v2__image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1; /* 正方形 */
+    overflow: hidden;
+    border-radius: 1rem; /* 更圆润 */
+    background: rgba(0, 0, 0, 0.04); /* 防止图片加载前是纯白 */
+  }
+
+  /* 真正的图片：铺满 wrapper，统一尺寸 */
   .featured-collection-v2__image {
     display: block;
     width: 100%;
-    height: auto;
-    border-radius: 0.5rem;
+    height: 100%;
     object-fit: cover;
     user-select: none;
   }
 
+  /* 占位图也在 wrapper 内，1:1 区域内居中 */
   .featured-collection-v2__image--placeholder {
-    background: rgba(0, 0, 0, 0.04);
     display: flex;
     align-items: center;
     justify-content: center;
-    aspect-ratio: 3 / 4;
+    width: 100%;
+    height: 100%;
+  }
+
+  .featured-collection-v2__image--placeholder svg {
+    max-width: 60%;
+    max-height: 60%;
   }
 
   .featured-collection-v2__info {
@@ -145,6 +167,10 @@
   .featured-collection-v2__title {
     font-size: 0.95rem;
     margin: 0 0 0.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* 最多两行，超出省略 */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .featured-collection-v2__price {
@@ -278,7 +304,7 @@
 
         let nextTranslate = this.prevTranslate + deltaX;
 
-        // 拖拽时就限制在边界内，避免 slider 被拖出大块空白
+        // 拖拽时限制在边界内，避免 slider 被拖出大块空白
         if (nextTranslate > maxTranslate) nextTranslate = maxTranslate;
         if (nextTranslate < minTranslate) nextTranslate = minTranslate;
 
@@ -289,7 +315,7 @@
       const onMouseUp = () => {
         if (!this.isDragging) return;
         this.isDragging = false;
-        this.slider.style.transition = 'transform 300ms ease-out';
+        this.slider.style.transition = 'transform 280ms ease-out';
 
         const { minTranslate, maxTranslate } = this.getBounds();
 
@@ -298,7 +324,7 @@
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
-        // 根据“当前位移”反推出 index，而不是用拖拽的 delta 反推
+        // 根据“当前位移”反推出 index
         let indexFromTranslate = 0;
         if (this.itemWidth > 0) {
           indexFromTranslate = Math.round(-snappedTranslate / this.itemWidth);
@@ -337,12 +363,13 @@
           }
         });
       }
+
       if (this.nextButton) {
         this.nextButton.addEventListener('click', () => {
           const { minTranslate } = this.getBounds();
-          const epsilon = 1; // 容差，像素级
+          const epsilon = 1;
 
-          // 如果当前已经滑到最右边（或非常接近最右边），再点 next 就回到第一项
+          // 如果已经在最右边（或非常接近最右边），再点 next 就回到第一项
           if (this.currentTranslate <= minTranslate + epsilon) {
             this.goToIndex(0, true);
           } else {
@@ -362,7 +389,7 @@
       // 理论位移：按步长移动
       let translate = -this.itemWidth * index;
 
-      // 不能超过边界（防止最后一项滑到视口左侧导致右边大片空白）
+      // Clamp 到边界（防止最后一项滑到视口左侧导致右边大片空白）
       if (translate > maxTranslate) translate = maxTranslate;
       if (translate < minTranslate) translate = minTranslate;
 
@@ -377,7 +404,7 @@
       this.currentTranslate = translate;
       this.prevTranslate = translate;
 
-      this.slider.style.transition = this.slider.style.transition || 'transform 300ms ease-out';
+      this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
       this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
     }
   }
