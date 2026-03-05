@@ -405,6 +405,8 @@
       if (this.nextButton) {
         this.nextButton.addEventListener('click', () => {
           // 已经是最后一项，再点 next 跳回第一项
+          console.log(this.currentIndex);
+          console.log(this.items.length - 1);
           if (this.currentIndex >= this.items.length - 1) {
             this.goToIndex(0, true);
           } else {
