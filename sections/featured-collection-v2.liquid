@@ -1,10 +1,6 @@
 <section
-  class="featured-collection-v2"
+  class="featured-collection-v2 color-{{ section.settings.color_scheme }}"
   id="featured-collection-v2-{{ section.id }}"
-  style="
-    --fc-v2-bg: {{ section.settings.background_color | default: '#ffffff' }};
-    --fc-v2-text: {{ section.settings.text_color | default: '#000000' }};
-  "
 >
   <div class="featured-collection-v2__header">
     {% if section.settings.heading != blank %}
@@ -88,8 +84,6 @@
   .featured-collection-v2 {
     width: 100%;
     padding: 2rem 1.5rem;
-    background-color: var(--fc-v2-bg, #ffffff);
-    color: var(--fc-v2-text, #000000);
   }
 
   .featured-collection-v2__header {
@@ -105,7 +99,8 @@
   }
 
   .featured-collection-v2__subheading {
-    color: color-mix(in srgb, var(--fc-v2-text, #000000) 70%, transparent);
+    color: inherit;
+    opacity: 0.8;
     max-width: 40rem;
   }
 
@@ -202,7 +197,7 @@
   }
 
   .featured-collection-v2__price--sale {
-    color: #d72c0d; /* 可以考虑后面也用变量控制 */
+    color: #d72c0d; /* 可以在将来接入全局强调色 */
     font-weight: 600;
   }
 
@@ -214,8 +209,6 @@
 
   .featured-collection-v2__arrow {
     border: none;
-    background: color-mix(in srgb, var(--fc-v2-text, #000000) 6%, transparent);
-    color: var(--fc-v2-text, #000000);
     border-radius: 999px;
     width: 2.5rem;
     height: 2.5rem;
@@ -224,10 +217,12 @@
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
+    color: inherit;
+    background: rgba(0, 0, 0, 0.05);
   }
 
   .featured-collection-v2__arrow:hover {
-    background: color-mix(in srgb, var(--fc-v2-text, #000000) 12%, transparent);
+    background: rgba(0, 0, 0, 0.1);
   }
 
   .featured-collection-v2__arrow:focus-visible {
@@ -460,16 +455,10 @@
   "tag": "section",
   "settings": [
     {
-      "type": "color",
-      "id": "background_color",
-      "label": "Background color",
-      "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Text color",
-      "default": "#111827"
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "background-1"
     },
     {
       "type": "text",
