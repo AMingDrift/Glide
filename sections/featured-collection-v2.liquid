@@ -103,7 +103,6 @@
     max-width: 40rem;
   }
 
-  /* 轮播容器：relative，方便内部箭头绝对定位叠加在 slider 上 */
   .featured-collection-v2__carousel {
     position: relative;
     width: 100%;
@@ -113,6 +112,8 @@
     position: relative;
     overflow: hidden;
     width: 100%;
+    /* 允许垂直滚动，禁用默认的横向手势，方便 pointer 拖拽横滑 */
+    touch-action: pan-y;
   }
 
   .featured-collection-v2__slider {
@@ -123,7 +124,6 @@
     transition: transform 280ms ease-out;
   }
 
-  /* 每个 item 宽度统一，高度由内容决定 */
   .featured-collection-v2__item {
     flex: 0 0 auto;
     width: min(260px, 70vw);
@@ -131,17 +131,15 @@
     flex-direction: column;
   }
 
-  /* 图片区域 wrapper：正方形 + 圆角 + 隐藏溢出 */
   .featured-collection-v2__image-wrapper {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1; /* 正方形 */
+    aspect-ratio: 1 / 1;
     overflow: hidden;
-    border-radius: 1rem; /* 更圆润 */
-    background: rgba(0, 0, 0, 0.04); /* 防止图片加载前是纯白 */
+    border-radius: 1rem;
+    background: rgba(0, 0, 0, 0.04);
   }
 
-  /* 真正的图片：铺满 wrapper，统一尺寸 */
   .featured-collection-v2__image {
     display: block;
     width: 100%;
@@ -150,7 +148,6 @@
     user-select: none;
   }
 
-  /* 占位图也在 wrapper 内，1:1 区域内居中 */
   .featured-collection-v2__image--placeholder {
     display: flex;
     align-items: center;
@@ -173,7 +170,7 @@
     margin: 0 0 0.25rem;
     color: inherit;
     display: -webkit-box;
-    -webkit-line-clamp: 2; /* 最多两行，超出省略 */
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -196,7 +193,7 @@
   }
 
   .featured-collection-v2__price--sale {
-    color: #d72c0d; /* 可后续接入全局强调色 */
+    color: #d72c0d;
     font-weight: 600;
   }
 
@@ -206,36 +203,25 @@
     font-size: 0.85em;
   }
 
-  /* 箭头：叠加在 viewport 上，默认隐藏（淡出），hover 时淡入 */
   .featured-collection-v2__arrow {
     position: absolute;
-
-    /* 垂直位置：略高于整个卡片中点，更接近图片区域中部 */
     top: 40%;
     transform: translateY(-50%);
-
     border: none;
     border-radius: 999px;
-
-    /* 尺寸更大一点 */
     width: 3rem;
     height: 3rem;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-
-    /* 颜色更深一点 */
     color: inherit;
     background: rgba(0, 0, 0, 0.15);
-
     opacity: 0;
     pointer-events: none;
     transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
   }
 
-  /* 水平位置：略向内收一点 */
   .featured-collection-v2__arrow--prev {
     left: 0.75rem;
   }
@@ -244,13 +230,11 @@
     right: 0.75rem;
   }
 
-  /* 鼠标进入 viewport 区域时，箭头淡入并可点击 */
   .featured-collection-v2__viewport:hover .featured-collection-v2__arrow {
     opacity: 1;
     pointer-events: auto;
   }
 
-  /* hover 时再稍微加深一点，并加一点阴影 */
   .featured-collection-v2__arrow:hover {
     background: rgba(0, 0, 0, 0.25);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
