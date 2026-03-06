@@ -381,6 +381,7 @@
 
         // === 特殊情况 1：到达右边界（最后一屏） ===
         if (snappedTranslate <= minTranslate + epsilon) {
+          console.log('到达右边界', snappedTranslate, minTranslate);
           // 估算一屏能显示多少个卡片
           let visibleCount = 1;
           if (this.itemWidth > 0) {
@@ -400,6 +401,7 @@
 
         // === 特殊情况 2：到达左边界（可选，同样可以直接贴左，不必再 snap） ===
         if (snappedTranslate >= maxTranslate - epsilon) {
+          console.log('到达左边界', snappedTranslate, maxTranslate);
           this.currentIndex = 0;
           this.currentTranslate = maxTranslate;
           this.prevTranslate = maxTranslate;
@@ -408,6 +410,7 @@
         }
 
         // === 普通情况：在中间区域，按步长 snap 到最近卡片 ===
+        console.log('普通情况', snappedTranslate);
         let indexFromTranslate = 0;
         if (this.itemWidth > 0) {
           indexFromTranslate = Math.round(-snappedTranslate / this.itemWidth);
