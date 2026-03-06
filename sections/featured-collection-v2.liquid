@@ -377,7 +377,37 @@
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
-        // 根据“当前位移”反推出 index
+        const epsilon = 1; // 容差像素
+
+        // === 特殊情况 1：到达右边界（最后一屏） ===
+        if (snappedTranslate <= minTranslate + epsilon) {
+          // 估算一屏能显示多少个卡片
+          let visibleCount = 1;
+          if (this.itemWidth > 0) {
+            visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
+          }
+
+          // 最后一屏的起始索引（左边那张卡片的 index）
+          const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+          this.currentIndex = maxStartIndex;
+          this.currentTranslate = minTranslate;
+          this.prevTranslate = minTranslate;
+
+          this.slider.style.transform = `translateX(${minTranslate}px)`;
+          return; // 这里就结束，不再 goToIndex，避免再次 snap 改变对齐方式
+        }
+
+        // === 特殊情况 2：到达左边界（可选，同样可以直接贴左，不必再 snap） ===
+        if (snappedTranslate >= maxTranslate - epsilon) {
+          this.currentIndex = 0;
+          this.currentTranslate = maxTranslate;
+          this.prevTranslate = maxTranslate;
+          this.slider.style.transform = `translateX(${maxTranslate}px)`;
+          return;
+        }
+
+        // === 普通情况：在中间区域，按步长 snap 到最近卡片 ===
         let indexFromTranslate = 0;
         if (this.itemWidth > 0) {
           indexFromTranslate = Math.round(-snappedTranslate / this.itemWidth);
