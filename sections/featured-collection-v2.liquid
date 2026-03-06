@@ -462,8 +462,6 @@
           const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
           // 当前已经在“最后一屏”或之后（容差一点），再点 next 跳回第一项
-          console.log(this.currentIndex, maxStartIndex);
-
           if (this.currentIndex >= maxStartIndex) {
             this.goToIndex(0, true);
           } else {
