@@ -281,6 +281,7 @@
       this.dragThreshold = 10; // 像素，区分点击 vs 拖拽
       this.hasDragged = false;
       this.itemWidth = 0;
+      this.activePointerId = null;
 
       this.updateItemWidth();
       this.bindEvents();
@@ -297,19 +298,14 @@
       const sliderStyle = window.getComputedStyle(this.slider);
       const gapValue = parseFloat(sliderStyle.columnGap || sliderStyle.gap || '0') || 0;
 
-      // 单个“步长”：卡片宽度 + gap
       this.itemWidth = itemRect.width + gapValue;
-
-      // 重新对齐当前 index（例如 resize 后）
       this.goToIndex(this.currentIndex, false);
     }
 
     getBounds() {
       const viewportWidth = this.viewport.clientWidth;
-      const sliderWidth = this.slider.scrollWidth; // 不受 transform 影响的真实宽度
+      const sliderWidth = this.slider.scrollWidth;
 
-      // slider 比视口宽：最左可以移动到 viewportWidth - sliderWidth（负数）
-      // slider 比视口窄：最左不移动，保持 0
       const minTranslate = Math.min(0, viewportWidth - sliderWidth);
       const maxTranslate = 0;
 
@@ -319,21 +315,28 @@
     bindEvents() {
       const viewport = this.viewport;
 
-      const onMouseDown = (event) => {
-        if (event.button !== 0) return;
-        event.preventDefault();
+      const onPointerDown = (event) => {
+        // 只处理主指针（避免多指同时触发）
+        if (event.button !== 0 && event.pointerType === 'mouse') return;
+
         this.isDragging = true;
         this.hasDragged = false;
-        this.startX = event.pageX;
+        this.startX = event.clientX;
         this.prevTranslate = this.currentTranslate;
         this.slider.style.transition = 'none';
+        this.activePointerId = event.pointerId;
+
+        // 捕获后，后续的 pointermove/pointerup 都会派发到 viewport
+        viewport.setPointerCapture(this.activePointerId);
       };
 
-      const onMouseMove = (event) => {
+      const onPointerMove = (event) => {
         if (!this.isDragging) return;
+        // 只处理当前捕获的指针
+        if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
 
         const { minTranslate, maxTranslate } = this.getBounds();
-        const deltaX = event.pageX - this.startX;
+        const deltaX = event.clientX - this.startX;
 
         if (Math.abs(deltaX) > this.dragThreshold) {
           this.hasDragged = true;
@@ -341,7 +344,6 @@
 
         let nextTranslate = this.prevTranslate + deltaX;
 
-        // 拖拽时限制在边界内，避免 slider 被拖出大块空白
         if (nextTranslate > maxTranslate) nextTranslate = maxTranslate;
         if (nextTranslate < minTranslate) nextTranslate = minTranslate;
 
@@ -349,30 +351,37 @@
         this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
       };
 
-      const onMouseUp = () => {
+      const endDrag = (event) => {
         if (!this.isDragging) return;
+        if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
+
         this.isDragging = false;
         this.slider.style.transition = 'transform 280ms ease-out';
 
+        if (this.activePointerId !== null) {
+          try {
+            viewport.releasePointerCapture(this.activePointerId);
+          } catch (e) {
+            // 某些浏览器可能已经自动释放
+          }
+        }
+        this.activePointerId = null;
+
         const { minTranslate, maxTranslate } = this.getBounds();
 
-        // 再次确保当前位移在允许范围内
         let snappedTranslate = this.currentTranslate;
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
-        const epsilon = 1; // 容差像素
+        const epsilon = 1;
 
         // === 特殊情况 1：到达右边界（最后一屏） ===
         if (snappedTranslate <= minTranslate + epsilon) {
-          console.log('到达右边界', snappedTranslate, minTranslate);
-          // 估算一屏能显示多少个卡片
           let visibleCount = 1;
           if (this.itemWidth > 0) {
             visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
           }
 
-          // 最后一屏的起始索引（左边那张卡片的 index）
           const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
           this.currentIndex = maxStartIndex;
@@ -380,12 +389,11 @@
           this.prevTranslate = minTranslate;
 
           this.slider.style.transform = `translateX(${minTranslate}px)`;
-          return; // 这里就结束，不再 goToIndex，避免再次 snap 改变对齐方式
+          return;
         }
 
-        // === 特殊情况 2：到达左边界（可选，同样可以直接贴左，不必再 snap） ===
+        // === 特殊情况 2：到达左边界 ===
         if (snappedTranslate >= maxTranslate - epsilon) {
-          console.log('到达左边界', snappedTranslate, maxTranslate);
           this.currentIndex = 0;
           this.currentTranslate = maxTranslate;
           this.prevTranslate = maxTranslate;
@@ -393,8 +401,7 @@
           return;
         }
 
-        // === 普通情况：在中间区域，按步长 snap 到最近卡片 ===
-        console.log('普通情况', snappedTranslate);
+        // === 普通情况：按步长 snap 到最近卡片 ===
         let indexFromTranslate = 0;
         if (this.itemWidth > 0) {
           indexFromTranslate = Math.round(-snappedTranslate / this.itemWidth);
@@ -403,9 +410,16 @@
         this.goToIndex(indexFromTranslate, true);
       };
 
-      viewport.addEventListener('mousedown', onMouseDown);
-      window.addEventListener('mousemove', onMouseMove);
-      window.addEventListener('mouseup', onMouseUp);
+      viewport.addEventListener('pointerdown', onPointerDown);
+      viewport.addEventListener('pointermove', onPointerMove);
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+      viewport.addEventListener('pointerleave', (event) => {
+        // 对于触控，离开元素时也结束拖拽
+        if (this.isDragging) {
+          endDrag(event);
+        }
+      });
 
       // 拖拽后点击不跳转
       viewport.addEventListener('click', (event) => {
@@ -422,7 +436,6 @@
 
       if (this.prevButton) {
         this.prevButton.addEventListener('click', () => {
-          // 已经在第一项，再点 prev 就跳到最后一项
           if (this.currentIndex <= 0) {
             this.goToIndex(this.items.length - 1, true);
           } else {
@@ -433,22 +446,17 @@
 
       if (this.nextButton) {
         this.nextButton.addEventListener('click', () => {
-          // 一屏能显示多少个卡片（按 itemWidth 粗略计算）
           let visibleCount = 1;
           if (this.itemWidth > 0) {
             visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
           }
 
-          // 如果商品数不超过一屏，就不做首尾循环，直接保持原逻辑或直接 return
           if (this.items.length <= visibleCount) {
-            // 可选：保持不动
-            // this.goToIndex(0, true);
             return;
           }
 
           const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
-          // 当前已经在“最后一屏”或之后（容差一点），再点 next 跳回第一项
           if (this.currentIndex >= maxStartIndex) {
             this.goToIndex(0, true);
           } else {
@@ -465,14 +473,11 @@
 
       const { minTranslate, maxTranslate } = this.getBounds();
 
-      // 理论位移：按步长移动
       let translate = -this.itemWidth * index;
 
-      // Clamp 到边界（防止最后一项滑到视口左侧导致右边大片空白）
       if (translate > maxTranslate) translate = maxTranslate;
       if (translate < minTranslate) translate = minTranslate;
 
-      // 从最终位移反推出真实 index（避免 index 跟视觉位置不同步）
       let finalIndex = this.currentIndex;
       if (this.itemWidth > 0) {
         finalIndex = Math.round(-translate / this.itemWidth);
