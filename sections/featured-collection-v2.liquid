@@ -446,15 +446,32 @@
       });
 
       viewport.addEventListener('click', (event) => {
-        console.log('click');
-        const link = event.target.closest('a');
-        console.log('event.target', event.target);
-        console.log('link', link);
-        if (!link) return;
+        // 1. 优先使用 composedPath 拿最内层节点（某些浏览器里 event.target 被“抬高”到了 viewport）
+        let target = event.target;
+        if (event.composedPath) {
+          const path = event.composedPath();
+          if (Array.isArray(path) && path.length > 0) {
+            target = path[0];
+          }
+        }
+
+        // 2. 先尝试用 target.closest 找 a
+        let link = target && target.closest ? target.closest('a') : null;
+
+        // 3. 如果还没拿到，再用坐标做兜底：谁真的在这个点上，就用谁
+        if (!link) {
+          const hitEl = document.elementFromPoint(event.clientX, event.clientY);
+          if (hitEl && hitEl.closest) {
+            link = hitEl.closest('a');
+          }
+        }
+
+        if (!link) {
+          return;
+        }
 
         // 如果是拖拽之后的点击：拦截，防止误跳转
         if (this.hasDragged) {
-          console.log('dragged');
           event.preventDefault();
           event.stopPropagation();
           return;
@@ -466,9 +483,8 @@
         const hasModifier = event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
 
         if (isPrimaryClick && !hasModifier) {
-          console.log('[FeaturedCollectionV2] click', link.href);
-          // 不强制 preventDefault，避免和浏览器默认行为冲突；
-          // 即使浏览器已经会跳，这里再 assign 一次也只是重复导航到同一个 url
+          // 这里不强制 preventDefault，尽量让浏览器原生 click 行为先跑；
+          // 如果它什么都没做，这里 assign 也能保证能跳转
           window.location.assign(link.href);
         }
       });
