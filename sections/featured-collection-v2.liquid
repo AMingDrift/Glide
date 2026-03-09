@@ -491,6 +491,7 @@
 
           const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
+          console.log(this.currentIndex, maxStartIndex);
           if (this.currentIndex >= maxStartIndex) {
             this.goToIndex(0, true);
           } else {
