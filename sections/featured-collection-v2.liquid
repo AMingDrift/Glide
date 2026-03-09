@@ -448,6 +448,7 @@
       viewport.addEventListener('click', (event) => {
         console.log('click');
         const link = event.target.closest('a');
+        console.log('event.target', event.target);
         console.log('link', link);
         if (!link) return;
 
