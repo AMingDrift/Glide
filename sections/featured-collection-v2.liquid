@@ -462,6 +462,7 @@
         const hasModifier = event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
 
         if (isPrimaryClick && !hasModifier) {
+          console.log('[FeaturedCollectionV2] click', link.href);
           // 不强制 preventDefault，避免和浏览器默认行为冲突；
           // 即使浏览器已经会跳，这里再 assign 一次也只是重复导航到同一个 url
           window.location.assign(link.href);
