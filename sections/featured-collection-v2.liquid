@@ -446,7 +446,6 @@
       });
 
       viewport.addEventListener('click', (event) => {
-        console.log(!this.hasDragged);
         if (!this.hasDragged) return;
         const link = event.target.closest('a');
         if (!link) return;
