@@ -390,20 +390,41 @@
         if (this.activePointerId !== null) {
           try {
             viewport.releasePointerCapture(this.activePointerId);
-          } catch (e) {}
+          } catch (e) {
+            // 某些浏览器可能已经自动释放，忽略异常
+          }
         }
         this.activePointerId = null;
 
         const { minTranslate, maxTranslate } = this.getBounds();
+        const epsilon = 1; // 与 goToIndex 中的容差保持一致
 
+        // 将当前位移 clamp 在边界内
         let snappedTranslate = this.currentTranslate;
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
+        // 1️⃣ 如果已经明显到达右边界附近：让 goToIndex 走“最后一屏”的逻辑
+        if (snappedTranslate <= minTranslate + epsilon) {
+          // 这里随便给一个足够大的 index，goToIndex 会根据 minTranslate + visibleCount
+          // 自动把 currentIndex 修正为最后一屏的起始 maxStartIndex
+          this.goToIndex(this.items.length - 1, true);
+          return;
+        }
+
+        // 2️⃣ 如果已经明显到达左边界附近：让 goToIndex 走“第一屏”的逻辑
+        if (snappedTranslate >= maxTranslate - epsilon) {
+          this.goToIndex(0, true);
+          return;
+        }
+
+        // 3️⃣ 普通情况：在中间区域，按步长 snap 到最近卡片
         let indexFromTranslate = 0;
         if (this.itemWidth > 0) {
           indexFromTranslate = Math.round(-snappedTranslate / this.itemWidth);
         }
+        // 你之前的调试日志，如果还想看可以保留：
+        // console.log('indexFromTranslate', indexFromTranslate);
 
         this.goToIndex(indexFromTranslate, true);
       };
@@ -460,7 +481,7 @@
             this.goToIndex(0, true);
           } else {
             // 否则前进一步
-            console.log(this.currentIndex + 1)
+            console.log(this.currentIndex + 1);
             this.goToIndex(this.currentIndex + 1, true);
           }
         });
