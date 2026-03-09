@@ -491,6 +491,7 @@
 
       // === 情况 1：贴近右边界（最后一屏） ===
       if (translate <= minTranslate + epsilon) {
+        console.log('情况 1：贴近右边界（最后一屏）');
         // 用 visibleCount 计算最后一屏的起始索引
         let visibleCount = 1;
         if (this.itemWidth > 0) {
@@ -509,6 +510,7 @@
 
       // === 情况 2：贴近左边界（第一屏） ===
       if (translate >= maxTranslate - epsilon) {
+        console.log('情况 2：贴近左边界（第一屏）');
         this.currentIndex = 0;
         this.currentTranslate = maxTranslate;
         this.prevTranslate = maxTranslate;
@@ -517,8 +519,8 @@
         this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
         return;
       }
-
       // === 中间区域：按步长 snap 到最近卡片 ===
+      console.log('中间区域：按步长 snap 到最近卡片');
       let finalIndex = this.currentIndex;
       if (this.itemWidth > 0) {
         finalIndex = Math.round(-translate / this.itemWidth);
