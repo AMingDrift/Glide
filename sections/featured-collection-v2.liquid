@@ -446,6 +446,13 @@
       });
 
       viewport.addEventListener('click', (event) => {
+        // 如果是拖拽之后的点击：拦截，防止误跳转
+        if (this.hasDragged) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+
         // 1. 优先使用 composedPath 拿最内层节点（某些浏览器里 event.target 被“抬高”到了 viewport）
         let target = event.target;
         if (event.composedPath) {
@@ -467,13 +474,6 @@
         }
 
         if (!link) {
-          return;
-        }
-
-        // 如果是拖拽之后的点击：拦截，防止误跳转
-        if (this.hasDragged) {
-          event.preventDefault();
-          event.stopPropagation();
           return;
         }
 
