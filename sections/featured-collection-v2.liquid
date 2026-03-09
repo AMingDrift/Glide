@@ -451,6 +451,7 @@
 
         // 如果是拖拽之后的点击：拦截，防止误跳转
         if (this.hasDragged) {
+          console.log('dragged');
           event.preventDefault();
           event.stopPropagation();
           return;
