@@ -412,6 +412,7 @@
 
         // === 特殊情况 1：到达右边界（最后一屏） ===
         if (snappedTranslate <= minTranslate + epsilon) {
+          console.log('到达右边界');
           let visibleCount = 1;
           if (this.itemWidth > 0) {
             visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
@@ -429,6 +430,7 @@
 
         // === 特殊情况 2：到达左边界 ===
         if (snappedTranslate >= maxTranslate - epsilon) {
+          console.log('到达左边界');
           this.currentIndex = 0;
           this.currentTranslate = maxTranslate;
           this.prevTranslate = maxTranslate;
