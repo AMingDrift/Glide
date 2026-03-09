@@ -293,6 +293,19 @@
       width: 280px;
     }
   }
+
+  /* 移动端按列数设置卡片宽度 */
+  @media (max-width: 767px) {
+    /* 1 列：占满一行，左右留一点呼吸空间 */
+    .featured-collection-v2--mobile-cols-1 .featured-collection-v2__item {
+      width: min(100%, 90vw);
+    }
+
+    /* 2 列：一行两张卡，中间保留你 slider 上的 1rem gap */
+    .featured-collection-v2--mobile-cols-2 .featured-collection-v2__item {
+      width: calc((100% - 1rem) / 2);
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
