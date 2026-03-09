@@ -119,7 +119,8 @@
 
   .featured-collection-v2__slider {
     display: flex;
-    gap: 1rem;
+    /* 移动端默认更紧凑的间距 */
+    column-gap: 6px;
     will-change: transform;
     transform: translateX(0);
     transition: transform 280ms ease-out;
