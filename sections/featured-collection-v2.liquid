@@ -448,6 +448,7 @@
       viewport.addEventListener('click', (event) => {
         console.log('click');
         const link = event.target.closest('a');
+        console.log('link', link);
         if (!link) return;
 
         // 如果是拖拽之后的点击：拦截，防止误跳转
