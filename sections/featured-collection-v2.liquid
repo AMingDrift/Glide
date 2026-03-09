@@ -337,6 +337,8 @@
       const viewportWidth = this.viewport.clientWidth;
       const sliderWidth = this.slider.scrollWidth; // 不受 transform 影响的真实宽度
 
+      // slider 比视口宽：最左可以移动到 viewportWidth - sliderWidth（负数）
+      // slider 比视口窄：最左不移动，保持 0
       const minTranslate = Math.min(0, viewportWidth - sliderWidth);
       const maxTranslate = 0;
 
@@ -379,6 +381,7 @@
 
         let nextTranslate = this.prevTranslate + deltaX;
 
+        // 拖拽时限制在边界内，避免 slider 被拖出大块空白
         if (nextTranslate > maxTranslate) nextTranslate = maxTranslate;
         if (nextTranslate < minTranslate) nextTranslate = minTranslate;
 
@@ -404,47 +407,18 @@
 
         const { minTranslate, maxTranslate } = this.getBounds();
 
+        // 将当前位移 clamp 在边界内
         let snappedTranslate = this.currentTranslate;
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
-        const epsilon = 1;
-
-        // === 特殊情况 1：到达右边界（最后一屏） ===
-        if (snappedTranslate <= minTranslate + epsilon) {
-          console.log('到达右边界');
-          let visibleCount = 1;
-          if (this.itemWidth > 0) {
-            visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
-          }
-
-          const maxStartIndex = Math.max(0, this.items.length - visibleCount);
-
-          this.currentIndex = maxStartIndex;
-          this.currentTranslate = minTranslate;
-          this.prevTranslate = minTranslate;
-
-          this.slider.style.transform = `translateX(${minTranslate}px)`;
-          return;
-        }
-
-        // === 特殊情况 2：到达左边界 ===
-        if (snappedTranslate >= maxTranslate - epsilon) {
-          console.log('到达左边界');
-          this.currentIndex = 0;
-          this.currentTranslate = maxTranslate;
-          this.prevTranslate = maxTranslate;
-          this.slider.style.transform = `translateX(${maxTranslate}px)`;
-          return;
-        }
-
-        console.log('普通情况');
-        // === 普通情况：在中间区域，按步长 snap 到最近卡片 ===
+        // 从当前位移估算一个 index
         let indexFromTranslate = 0;
         if (this.itemWidth > 0) {
           indexFromTranslate = Math.round(-snappedTranslate / this.itemWidth);
         }
 
+        // 所有“对齐 + 边界特殊处理”统一交给 goToIndex
         this.goToIndex(indexFromTranslate, true);
       };
 
@@ -453,6 +427,7 @@
       viewport.addEventListener('pointerup', endDrag);
       viewport.addEventListener('pointercancel', endDrag);
       viewport.addEventListener('pointerleave', (event) => {
+        // 对于触控，离开元素时也结束拖拽
         if (this.isDragging) {
           endDrag(event);
         }
@@ -473,6 +448,7 @@
 
       if (this.prevButton) {
         this.prevButton.addEventListener('click', () => {
+          // 已经在第一项，再点 prev 就跳到最后一项
           if (this.currentIndex <= 0) {
             this.goToIndex(this.items.length - 1, true);
           } else {
@@ -483,39 +459,66 @@
 
       if (this.nextButton) {
         this.nextButton.addEventListener('click', () => {
+          // 1. 仍然保留「商品数不满一屏就不滚动」逻辑
           let visibleCount = 1;
           if (this.itemWidth > 0) {
             visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
           }
-
           if (this.items.length <= visibleCount) {
             return;
           }
 
-          const maxStartIndex = Math.max(0, this.items.length - visibleCount);
-          console.log(visibleCount);
-          console.log(this.currentIndex, maxStartIndex);
-          if (this.currentIndex >= maxStartIndex) {
-            this.goToIndex(0, true);
-          } else {
-            this.goToIndex(this.currentIndex + 1, true);
-          }
+          // 2. 直接尝试移动到 currentIndex + 1
+          this.goToIndex(this.currentIndex + 1, true);
         });
       }
     }
 
     goToIndex(index, clamp = true) {
+      const { minTranslate, maxTranslate } = this.getBounds();
+      const epsilon = 1; // 边界容差像素
+
       if (clamp) {
         index = Math.max(0, Math.min(this.items.length - 1, index));
       }
 
-      const { minTranslate, maxTranslate } = this.getBounds();
-
+      // 基于 index 的理论位移
       let translate = -this.itemWidth * index;
 
+      // clamp 到边界避免过度位移
       if (translate > maxTranslate) translate = maxTranslate;
       if (translate < minTranslate) translate = minTranslate;
 
+      // === 情况 1：贴近右边界（最后一屏） ===
+      if (translate <= minTranslate + epsilon) {
+        // 用 visibleCount 计算最后一屏的起始索引
+        let visibleCount = 1;
+        if (this.itemWidth > 0) {
+          visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
+        }
+        const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+        this.currentIndex = maxStartIndex;
+        this.currentTranslate = minTranslate;
+        this.prevTranslate = minTranslate;
+
+        this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
+        this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+        return;
+      }
+
+      // === 情况 2：贴近左边界（第一屏） ===
+      if (translate >= maxTranslate - epsilon) {
+        this.currentIndex = 0;
+        this.currentTranslate = maxTranslate;
+        this.prevTranslate = maxTranslate;
+
+        this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
+        this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+        return;
+      }
+
+      // === 中间区域：按步长 snap 到最近卡片 ===
       let finalIndex = this.currentIndex;
       if (this.itemWidth > 0) {
         finalIndex = Math.round(-translate / this.itemWidth);
@@ -523,8 +526,13 @@
       }
 
       this.currentIndex = finalIndex;
-      this.currentTranslate = translate;
-      this.prevTranslate = translate;
+      this.currentTranslate = -this.itemWidth * finalIndex;
+
+      // 再次确保在边界之内（浮点误差保护）
+      if (this.currentTranslate > maxTranslate) this.currentTranslate = maxTranslate;
+      if (this.currentTranslate < minTranslate) this.currentTranslate = minTranslate;
+
+      this.prevTranslate = this.currentTranslate;
 
       this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
       this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
