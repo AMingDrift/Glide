@@ -475,6 +475,7 @@
     }
 
     goToIndex(index, clamp = true) {
+      console.log('goToIndex', index);
       const { minTranslate, maxTranslate } = this.getBounds();
       const epsilon = 1; // 边界容差像素
 
