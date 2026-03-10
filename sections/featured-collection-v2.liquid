@@ -567,41 +567,54 @@
 
         const { minTranslate, maxTranslate } = this.getBounds();
 
-        // 把当前位移 clamp 在范围内，避免越界
+        // 1️⃣ clamp 到合法范围内
         let snappedTranslate = this.currentTranslate;
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
-        // 如果移动很小，就认为是误触，回到当前 index
+        // 2️⃣ 计算这次拖动的位移（方向 + 距离）
         const moveDelta = snappedTranslate - this.prevTranslate;
         const absDelta = Math.abs(moveDelta);
+
+        // 移动太小：认为是误触，回到当前 index
         if (absDelta < this.dragThreshold) {
           this.goToIndex(this.currentIndex, true);
           return;
         }
 
-        // 如果 itemWidth 异常（0 或未计算），就回到当前 index
+        // 3️⃣ item 宽度异常时的兜底
         if (this.itemWidth <= 0) {
           this.goToIndex(this.currentIndex, true);
           return;
         }
 
-        // 根据最终 translate 计算“已经滑过了多少卡片宽度”
+        // 4️⃣ 当前 index 和最终连续位置
+        const currentFloat = -this.prevTranslate / this.itemWidth;
+        const currentIndexApprox = Math.round(currentFloat);
         const rawIndex = -snappedTranslate / this.itemWidth;
-        let baseIndex = Math.floor(rawIndex);
-        if (baseIndex < 0) baseIndex = 0;
 
-        const frac = rawIndex - baseIndex; // 下一张露出的比例 0~1
-        const visibilityThreshold = 0.25; // 👈 露出超过 25% 就切到那一张
+        // 阈值：相对于当前卡片，偏移超过多少就切
+        const stepThreshold = 0.15; // 👈 你可以调到 0.1/0.2，根据手感微调
 
-        let targetIndex;
-        if (frac > visibilityThreshold) {
-          targetIndex = baseIndex + 1;
+        let targetIndex = this.currentIndex; // 默认回到当前
+
+        if (moveDelta < 0) {
+          // 👉 向左滑动：去“后面”的卡片
+          // 只要最终位置比当前 index 大了一点点，就往后切
+          if (rawIndex > currentIndexApprox + stepThreshold) {
+            // 可以一次跨多个卡片：取 rawIndex 向下取整作为目标
+            targetIndex = Math.floor(rawIndex + 1e-3);
+          }
         } else {
-          targetIndex = baseIndex;
+          // 👉 向右滑动：去“前面”的卡片
+          // 只要最终位置比当前 index 小了一点点，就往前切
+          if (rawIndex < currentIndexApprox - stepThreshold) {
+            // 可以一次跨多个卡片：取 rawIndex 向上取整作为目标
+            targetIndex = Math.ceil(rawIndex - 1e-3);
+          }
         }
 
-        // 边界保护
+        // 5️⃣ 边界保护
         if (targetIndex < 0) targetIndex = 0;
         if (targetIndex > this.items.length - 1) targetIndex = this.items.length - 1;
 
