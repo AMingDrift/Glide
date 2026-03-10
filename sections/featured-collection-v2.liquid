@@ -25,17 +25,55 @@
             <article class="featured-collection-v2__item" data-product-id="{{ product.id }}">
               <a href="{{ product.url }}" class="featured-collection-v2__image-link">
                 <div class="featured-collection-v2__image-wrapper">
-                  {% if product.featured_image %}
+                  {%- comment -%}
+                    角标逻辑：
+                    - 如果商品售罄：显示 SOLD OUT
+                    - 否则，如果有折扣：显示 SAVE X%
+                    - 否则：不显示角标
+                  {%- endcomment -%}
+                  {% assign is_sold_out = false %}
+                  {% if product.available == false %}
+                    {% assign is_sold_out = true %}
+                  {% endif %}
+                  {% assign has_compare_price = false %}
+                  {% if product.compare_at_price_max > product.price %}
+                    {% assign has_compare_price = true %}
+                  {% endif %}
+
+                  {%- if is_sold_out or has_compare_price -%}
+                    <div class="featured-collection-v2__badge-wrapper">
+                      {%- if is_sold_out -%}
+                        <span class="featured-collection-v2__badge featured-collection-v2__badge--sold-out">
+                          SOLD OUT
+                        </span>
+                      {%- elsif has_compare_price -%}
+                        {%- assign discount_raw = product.compare_at_price_max
+                          | minus: product.price
+                          | times: 100.0
+                          | divided_by: product.compare_at_price_max
+                        -%}
+                        {%- assign discount_percent = discount_raw | round -%}
+
+                        {%- if discount_percent > 0 -%}
+                          <span class="featured-collection-v2__badge featured-collection-v2__badge--discount">
+                            SAVE {{ discount_percent }}%
+                          </span>
+                        {%- endif -%}
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+
+                  {%- if product.featured_image -%}
                     {{
                       product.featured_image
                       | image_url: width: 600
                       | image_tag: loading: 'lazy', class: 'featured-collection-v2__image', draggable: 'false'
                     }}
-                  {% else %}
+                  {%- else -%}
                     <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
                       {{ 'product-1' | placeholder_svg_tag }}
                     </div>
-                  {% endif %}
+                  {%- endif -%}
                 </div>
               </a>
 
@@ -151,6 +189,63 @@
     height: 100%;
     object-fit: cover;
     user-select: none;
+  }
+
+  /* 角标容器：固定在图片左上角 */
+  .featured-collection-v2__badge-wrapper {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none; /* 不拦截点击，仍然可以点进产品 */
+  }
+
+  /* 通用角标样式：胶囊形、小号粗体、运动风 */
+  .featured-collection-v2__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    min-height: 22px;
+
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    color: #ffffff;
+    background-color: #111111;
+
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    pointer-events: auto; /* 如果以后你想让 badge 点击有行为，可以改回 auto */
+  }
+
+  /* 折扣角标：亮橙色，偏活力 */
+  .featured-collection-v2__badge--discount {
+    background: linear-gradient(135deg, #ff6b3d, #ff3b30);
+  }
+
+  /* 售罄角标：深色，强调状态 */
+  .featured-collection-v2__badge--sold-out {
+    background: rgba(0, 0, 0, 0.82);
+  }
+
+  /* 小屏时略微缩小角标，避免太抢画面 */
+  @media (max-width: 767px) {
+    .featured-collection-v2__badge-wrapper {
+      top: 6px;
+      left: 6px;
+    }
+
+    .featured-collection-v2__badge {
+      padding: 0 8px;
+      min-height: 20px;
+      font-size: 10px;
+    }
   }
 
   /* 占位图也在 wrapper 内，1:1 区域内居中 */
