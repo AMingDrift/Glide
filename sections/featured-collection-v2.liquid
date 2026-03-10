@@ -326,7 +326,7 @@
     }
     100% {
       opacity: 0;
-      transform: scale(2.0);
+      transform: scale(2);
     }
   }
 
@@ -568,26 +568,41 @@
         const { minTranslate, maxTranslate } = this.getBounds();
         const epsilon = 1;
 
+        // 将当前位移 clamp 在边界内
         let snappedTranslate = this.currentTranslate;
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
+        // 1️⃣ 靠近最右侧边界：走“最后一屏”的逻辑
         if (snappedTranslate <= minTranslate + epsilon) {
           this.goToIndex(this.items.length - 1, true);
           return;
         }
 
+        // 2️⃣ 靠近最左侧边界：走“第一屏”的逻辑
         if (snappedTranslate >= maxTranslate - epsilon) {
           this.goToIndex(0, true);
           return;
         }
 
-        let indexFromTranslate = 0;
-        if (this.itemWidth > 0) {
-          indexFromTranslate = Math.round(-snappedTranslate / this.itemWidth);
+        // 3️⃣ 中间区域：根据拖动方向来决定上一张/下一张（而不是根据拖动距离占比）
+        const moveDelta = snappedTranslate - this.prevTranslate;
+        const absDelta = Math.abs(moveDelta);
+
+        // 如果移动非常小，就认为是误触，直接回到当前 index
+        // 这里用 this.dragThreshold（你之前设为 10）作为判断阈值
+        if (absDelta < this.dragThreshold) {
+          this.goToIndex(this.currentIndex, true);
+          return;
         }
 
-        this.goToIndex(indexFromTranslate, true);
+        if (moveDelta < 0) {
+          // 向左拖：内容往左走，用户期望看到“下一张”
+          this.goToIndex(this.currentIndex + 1, true);
+        } else {
+          // 向右拖：内容往右走，用户期望看到“上一张”
+          this.goToIndex(this.currentIndex - 1, true);
+        }
       };
 
       viewport.addEventListener('pointerdown', onPointerDown);
