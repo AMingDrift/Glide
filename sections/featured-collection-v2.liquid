@@ -236,7 +236,6 @@
     background: rgba(0, 0, 0, 0.82);
   }
 
-  /* 小屏时略微缩小角标，避免太抢画面 */
   @media (max-width: 767px) {
     .featured-collection-v2__badge-wrapper {
       top: 6px;
@@ -244,9 +243,10 @@
     }
 
     .featured-collection-v2__badge {
-      padding: 0 8px;
-      min-height: 20px;
-      font-size: 10px;
+      /* 移动端略微缩小一点 padding 和字号 */
+      padding: 5px 8px;
+      font-size: 11.5px;
+      line-height: 1.1;
     }
   }
 
