@@ -287,11 +287,10 @@
     position: relative;
     z-index: 2; /* 👈 永远在波纹之上 */
     display: block; /* 👈 在 flex 容器中居中 */
-    width: 6px; /* 👈 点本身比容器略小，看起来更自然 */
-    height: 6px;
+    width: 10px; /* 👈 点本身比容器略小，看起来更自然 */
+    height: 10px;
     border-radius: 999px;
     background-color: #2ad179; /* 👈 更亮的绿 */
-    box-shadow: 0 0 0 1px rgba(33, 182, 111, 0.5), 0 0 6px rgba(33, 182, 111, 0.6); /* 轻微发光感 */
   }
 
   /* 外圈波纹：覆盖整个 indicator 盒子，从中心向外扩散 */
