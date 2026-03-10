@@ -568,39 +568,43 @@
         const { minTranslate, maxTranslate } = this.getBounds();
         const epsilon = 1;
 
-        // 将当前位移 clamp 在边界内
+        // 先 clamp 在可滚动范围内
         let snappedTranslate = this.currentTranslate;
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
-        // 1️⃣ 靠近最右侧边界：走“最后一屏”的逻辑
-        if (snappedTranslate <= minTranslate + epsilon) {
-          this.goToIndex(this.items.length - 1, true);
-          return;
-        }
-
-        // 2️⃣ 靠近最左侧边界：走“第一屏”的逻辑
-        if (snappedTranslate >= maxTranslate - epsilon) {
-          this.goToIndex(0, true);
-          return;
-        }
-
-        // 3️⃣ 中间区域：根据拖动方向来决定上一张/下一张（而不是根据拖动距离占比）
+        // 与拖拽开始时相比的位移（方向 + 距离）
         const moveDelta = snappedTranslate - this.prevTranslate;
         const absDelta = Math.abs(moveDelta);
 
         // 如果移动非常小，就认为是误触，直接回到当前 index
-        // 这里用 this.dragThreshold（你之前设为 10）作为判断阈值
         if (absDelta < this.dragThreshold) {
           this.goToIndex(this.currentIndex, true);
           return;
         }
 
+        // 1️⃣ 处理靠近最右侧边界（最后一屏）的情况
+        // 只有当用户继续往左拖（moveDelta < 0）时，才锁定在最后一屏；
+        // 如果是往右拖（moveDelta > 0），则说明在尝试回到前面的内容，不要立刻锁边界。
+        if (snappedTranslate <= minTranslate + epsilon && moveDelta < 0) {
+          this.goToIndex(this.items.length - 1, true);
+          return;
+        }
+
+        // 2️⃣ 处理靠近最左侧边界（第一屏）的情况
+        // 只有当用户继续往右推（moveDelta > 0）时，才锁定在第一屏；
+        // 如果是往左拖（moveDelta < 0），说明在往内部滑动，应该允许切到后面的卡片。
+        if (snappedTranslate >= maxTranslate - epsilon && moveDelta > 0) {
+          this.goToIndex(0, true);
+          return;
+        }
+
+        // 3️⃣ 中间区域：根据拖动方向决定上一张/下一张
         if (moveDelta < 0) {
-          // 向左拖：内容往左走，用户期望看到“下一张”
+          // 向左拖：内容往左，用户期望看到“下一张”
           this.goToIndex(this.currentIndex + 1, true);
         } else {
-          // 向右拖：内容往右走，用户期望看到“上一张”
+          // 向右拖：内容往右，用户期望看到“上一张”
           this.goToIndex(this.currentIndex - 1, true);
         }
       };
