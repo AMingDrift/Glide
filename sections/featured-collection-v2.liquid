@@ -566,47 +566,46 @@
         this.activePointerId = null;
 
         const { minTranslate, maxTranslate } = this.getBounds();
-        const epsilon = 1;
 
-        // 先 clamp 在可滚动范围内
+        // 把当前位移 clamp 在范围内，避免越界
         let snappedTranslate = this.currentTranslate;
         if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
         if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
 
-        // 与拖拽开始时相比的位移（方向 + 距离）
+        // 如果移动很小，就认为是误触，回到当前 index
         const moveDelta = snappedTranslate - this.prevTranslate;
         const absDelta = Math.abs(moveDelta);
-
-        // 如果移动非常小，就认为是误触，直接回到当前 index
         if (absDelta < this.dragThreshold) {
           this.goToIndex(this.currentIndex, true);
           return;
         }
 
-        // 1️⃣ 处理靠近最右侧边界（最后一屏）的情况
-        // 只有当用户继续往左拖（moveDelta < 0）时，才锁定在最后一屏；
-        // 如果是往右拖（moveDelta > 0），则说明在尝试回到前面的内容，不要立刻锁边界。
-        if (snappedTranslate <= minTranslate + epsilon && moveDelta < 0) {
-          this.goToIndex(this.items.length - 1, true);
+        // 如果 itemWidth 异常（0 或未计算），就回到当前 index
+        if (this.itemWidth <= 0) {
+          this.goToIndex(this.currentIndex, true);
           return;
         }
 
-        // 2️⃣ 处理靠近最左侧边界（第一屏）的情况
-        // 只有当用户继续往右推（moveDelta > 0）时，才锁定在第一屏；
-        // 如果是往左拖（moveDelta < 0），说明在往内部滑动，应该允许切到后面的卡片。
-        if (snappedTranslate >= maxTranslate - epsilon && moveDelta > 0) {
-          this.goToIndex(0, true);
-          return;
-        }
+        // 根据最终 translate 计算“已经滑过了多少卡片宽度”
+        const rawIndex = -snappedTranslate / this.itemWidth;
+        let baseIndex = Math.floor(rawIndex);
+        if (baseIndex < 0) baseIndex = 0;
 
-        // 3️⃣ 中间区域：根据拖动方向决定上一张/下一张
-        if (moveDelta < 0) {
-          // 向左拖：内容往左，用户期望看到“下一张”
-          this.goToIndex(this.currentIndex + 1, true);
+        const frac = rawIndex - baseIndex; // 下一张露出的比例 0~1
+        const visibilityThreshold = 0.25; // 👈 露出超过 25% 就切到那一张
+
+        let targetIndex;
+        if (frac > visibilityThreshold) {
+          targetIndex = baseIndex + 1;
         } else {
-          // 向右拖：内容往右，用户期望看到“上一张”
-          this.goToIndex(this.currentIndex - 1, true);
+          targetIndex = baseIndex;
         }
+
+        // 边界保护
+        if (targetIndex < 0) targetIndex = 0;
+        if (targetIndex > this.items.length - 1) targetIndex = this.items.length - 1;
+
+        this.goToIndex(targetIndex, true);
       };
 
       viewport.addEventListener('pointerdown', onPointerDown);
