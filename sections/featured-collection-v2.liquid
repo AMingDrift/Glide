@@ -83,6 +83,16 @@
                 <h3 class="featured-collection-v2__title">
                   <a href="{{ product.url }}">{{ product.title | escape }}</a>
                 </h3>
+
+                {% if product.available %}
+                  <p class="featured-collection-v2__stock">
+                    <span class="featured-collection-v2__stock-indicator">
+                      <span class="featured-collection-v2__stock-dot"></span>
+                    </span>
+                    <span class="featured-collection-v2__stock-text">In stock</span>
+                  </p>
+                {% endif %}
+
                 <div class="featured-collection-v2__price">
                   {% if product.compare_at_price_max > product.price %}
                     <span class="featured-collection-v2__price--sale">{{ product.price | money }}</span>
@@ -251,6 +261,67 @@
 
   .featured-collection-v2__info {
     margin-top: 0.75rem;
+  }
+
+  .featured-collection-v2__stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #138a36;
+  }
+
+  .featured-collection-v2__stock-indicator {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+  }
+
+  .featured-collection-v2__stock-dot {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background-color: #21b66f;
+  }
+
+  .featured-collection-v2__stock-indicator::before,
+  .featured-collection-v2__stock-indicator::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background-color: #21b66f;
+    opacity: 0.35;
+    transform: scale(1);
+    animation: featured-collection-v2-stock-pulse 1.6s ease-out infinite;
+  }
+
+  .featured-collection-v2__stock-indicator::after {
+    animation-delay: 0.8s;
+  }
+
+  .featured-collection-v2__stock-text {
+    white-space: nowrap;
+  }
+
+  @keyframes featured-collection-v2-stock-pulse {
+    0% {
+      opacity: 0.35;
+      transform: scale(1);
+    }
+    70% {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2.4);
+    }
   }
 
   .featured-collection-v2__title {
