@@ -118,15 +118,71 @@
 </section>
 
 {% stylesheet %}
+  .featured-collection-v2 {
+    width: 100%;
+    padding: 32px 16px;
+  }
+
+  .featured-collection-v2__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .featured-collection-v2__heading {
+    font-size: 1.5rem;
+    color: inherit;
+  }
+
+  .featured-collection-v2__subheading {
+    color: inherit;
+    opacity: 0.8;
+    max-width: 40rem;
+  }
+
+  /* 轮播容器：relative，方便内部箭头绝对定位叠加在 slider 上 */
+  .featured-collection-v2__carousel {
+    position: relative;
+    width: 100%;
+  }
+
+  .featured-collection-v2__viewport {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    /* 允许垂直滚动，禁用默认的横向手势，方便 pointer 拖拽横滑 */
+    touch-action: pan-y;
+  }
+
+  .featured-collection-v2__slider {
+    display: flex;
+    /* 移动端默认更紧凑的间距 */
+    column-gap: 6px;
+    will-change: transform;
+    transform: translateX(0);
+    transition: transform 280ms ease-out;
+  }
+
+  /* 每个 item 宽度统一，高度由内容决定 */
+  .featured-collection-v2__item {
+    flex: 0 0 auto;
+    width: min(260px, 70vw);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 图片区域 wrapper：正方形 + 圆角 + 隐藏溢出 */
   .featured-collection-v2__image-wrapper {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 1 / 1; /* 正方形 */
     overflow: hidden;
     border-radius: 10px;
-    background: rgba(0, 0, 0, 0.04);
+    background: rgba(0, 0, 0, 0.04); /* 防止图片加载前是纯白 */
   }
 
+  /* 真正的图片：铺满 wrapper，统一尺寸 */
   .featured-collection-v2__image {
     display: block;
     width: 100%;
@@ -135,6 +191,7 @@
     user-select: none;
   }
 
+  /* 角标容器：固定在图片左上角 */
   .featured-collection-v2__badge-wrapper {
     position: absolute;
     top: 8px;
@@ -143,7 +200,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    pointer-events: none;
+    pointer-events: none; /* 不拦截点击，仍然可以点进产品 */
   }
 
   .featured-collection-v2__badge {
@@ -151,7 +208,7 @@
     align-items: center;
     justify-content: center;
 
-    /* 桌面端尺寸（用你选的数值） */
+    /* 你选的尺寸：高度更饱满一点 */
     padding: 7px 10px;
 
     border-radius: 999px;
@@ -169,10 +226,12 @@
     pointer-events: auto;
   }
 
+  /* 折扣角标：调暗一点的橙红渐变 */
   .featured-collection-v2__badge--discount {
     background: linear-gradient(135deg, #e34f2c, #d72c0d);
   }
 
+  /* 售罄角标：深色，强调状态 */
   .featured-collection-v2__badge--sold-out {
     background: rgba(0, 0, 0, 0.82);
   }
@@ -184,10 +243,171 @@
     }
 
     .featured-collection-v2__badge {
-      /* 移动端：略缩尺寸，并用非对称 padding 做“视觉居中” */
-      padding: 4px 8px 6px;
+      /* 移动端略微缩小一点 padding 和字号 */
+      padding: 5px 8px;
       font-size: 11.5px;
       line-height: 1.1;
+    }
+  }
+
+  /* 占位图也在 wrapper 内，1:1 区域内居中 */
+  .featured-collection-v2__image--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .featured-collection-v2__image--placeholder svg {
+    max-width: 60%;
+    max-height: 60%;
+  }
+
+  .featured-collection-v2__info {
+    margin-top: 0.75rem;
+  }
+
+  .featured-collection-v2__title {
+    font-size: 0.95rem;
+    margin: 0 0 0.25rem;
+    color: inherit;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* 最多两行，超出省略 */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .featured-collection-v2__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .featured-collection-v2__title a:hover {
+    text-decoration: underline;
+  }
+
+  .featured-collection-v2__price {
+    font-size: 0.9rem;
+    display: flex;
+    gap: 0.35rem;
+    align-items: baseline;
+    color: inherit;
+  }
+
+  .featured-collection-v2__price--sale {
+    color: #d72c0d; /* 可后续接入全局强调色 */
+    font-weight: 600;
+  }
+
+  .featured-collection-v2__price--compare {
+    text-decoration: line-through;
+    opacity: 0.7;
+    font-size: 0.85em;
+  }
+
+  /* 箭头：叠加在 viewport 上，默认隐藏（淡出） */
+  .featured-collection-v2__arrow {
+    position: absolute;
+
+    /* 垂直位置：略高于整个卡片中点，更接近图片区域中部 */
+    top: 40%;
+    transform: translateY(-50%);
+
+    border: none;
+    border-radius: 999px;
+
+    /* 尺寸更大一点 */
+    width: 3rem;
+    height: 3rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    /* 颜色更深一点 */
+    color: inherit;
+    background: rgba(0, 0, 0, 0.15);
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  /* 水平位置：略向内收一点 */
+  .featured-collection-v2__arrow--prev {
+    left: 0.75rem;
+  }
+
+  .featured-collection-v2__arrow--next {
+    right: 0.75rem;
+  }
+
+  /* 桌面端：鼠标进入 viewport 区域时，箭头淡入并可点击 */
+  @media (hover: hover) and (pointer: fine) {
+    .featured-collection-v2__viewport:hover .featured-collection-v2__arrow {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .featured-collection-v2__item,
+    .featured-collection-v2__item * {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  }
+
+  /* 移动端 / 无 hover 设备：箭头始终可见且可点击 */
+  @media (hover: none), (pointer: coarse) {
+    .featured-collection-v2__arrow {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  /* hover 时再稍微加深一点，并加一点阴影（主要作用于桌面） */
+  .featured-collection-v2__arrow:hover {
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .featured-collection-v2__arrow:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .featured-collection-v2__empty {
+    margin: 0;
+    color: inherit;
+  }
+
+  @media (min-width: 768px) {
+    .featured-collection-v2 {
+      padding-inline: 3rem;
+      padding: 64px 32px;
+    }
+
+    .featured-collection-v2__item {
+      width: 280px;
+    }
+
+    /* 桌面端更宽松一点的间距 */
+    .featured-collection-v2__slider {
+      column-gap: 12px;
+    }
+  }
+
+  /* 移动端按列数设置卡片宽度 */
+  @media (max-width: 767px) {
+    /* 1 列：占满一行，左右留一点呼吸空间 */
+    .featured-collection-v2--mobile-cols-1 .featured-collection-v2__item {
+      width: min(100%, 90vw);
+    }
+
+    /* 2 列：一行两张卡，中间保留你 slider 上的 1rem gap */
+    .featured-collection-v2--mobile-cols-2 .featured-collection-v2__item {
+      width: calc((100% - 6px) / 2);
     }
   }
 {% endstylesheet %}
