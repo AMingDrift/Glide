@@ -40,12 +40,6 @@
                 {% assign secondary_image = product.images[1] %}
 
                 <div class="featured-collection-v2__image-wrapper{% if secondary_image %} featured-collection-v2__image-wrapper--has-secondary{% endif %}">
-                  {%- comment -%}
-                    角标逻辑：
-                    - 如果商品售罄：显示 SOLD OUT
-                    - 否则，如果有折扣：显示 SAVE X%
-                    - 否则：不显示角标
-                  {%- endcomment -%}
                   {% if is_sold_out or has_compare_price %}
                     <div class="featured-collection-v2__badge-wrapper">
                       {% if is_sold_out %}
@@ -142,6 +136,15 @@
         </button>
       </div>
     </div>
+
+    {% assign products_to_show = section.settings.products_to_show %}
+    {% assign total_products = collection.all_products_count | default: collection.products_count %}
+
+    {% if section.settings.show_view_all and total_products > products_to_show %}
+      <div class="featured-collection-v2__view-all">
+        <a href="{{ collection.url }}" class="featured-collection-v2__view-all-link"> View all products </a>
+      </div>
+    {% endif %}
   {% else %}
     <p class="featured-collection-v2__empty">No products found in this collection.</p>
   {% endif %}
@@ -215,7 +218,6 @@
     user-select: none;
   }
 
-  /* 叠放主图和第二张图，做淡入淡出 + 轻微 scale 动效 */
   .featured-collection-v2__image-layer {
     position: absolute;
     inset: 0;
@@ -233,10 +235,9 @@
 
   .featured-collection-v2__image--secondary {
     opacity: 0;
-    transform: scale(1.02); /* 略微大一点点，几乎察觉不到的 scale */
+    transform: scale(1.02);
   }
 
-  /* 只在有第二张图的 wrapper 上，hover 时才触发切换 */
   .featured-collection-v2__item:hover
     .featured-collection-v2__image-wrapper--has-secondary
     .featured-collection-v2__image--primary {
@@ -340,7 +341,7 @@
     align-items: center;
     gap: 0.4rem;
     margin: 0 0 0.3rem;
-    padding-left: 3px; /* 避免第一张卡片的波纹贴住左边界 */
+    padding-left: 3px;
     font-size: 0.8rem;
     font-weight: 500;
     color: #138a36;
@@ -488,6 +489,17 @@
     color: inherit;
   }
 
+  .featured-collection-v2__view-all {
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  .featured-collection-v2__view-all-link {
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: underline;
+  }
+
   @media (min-width: 768px) {
     .featured-collection-v2 {
       padding-block: 64px;
@@ -536,9 +548,8 @@
       this.itemWidth = 0;
       this.activePointerId = null;
 
-      // Auto-play 配置
       this.autoplayEnabled = root.dataset.autoplay === 'true';
-      this.autoplayInterval = Number(root.dataset.autoplayInterval || 4); // 秒
+      this.autoplayInterval = Number(root.dataset.autoplayInterval || 4);
       this.autoplayTimer = null;
       this.autoplayPausedByInteraction = false;
       this._autoplayResumeTimeout = null;
@@ -583,7 +594,6 @@
 
       this.autoplayTimer = window.setInterval(() => {
         if (this.autoplayPausedByInteraction) return;
-
         const nextIndex = this.currentIndex + 1;
         this.goToIndex(nextIndex, true);
       }, intervalMs);
@@ -664,9 +674,7 @@
         if (this.activePointerId !== null) {
           try {
             viewport.releasePointerCapture(this.activePointerId);
-          } catch (e) {
-            // 某些浏览器可能已经自动释放，忽略异常
-          }
+          } catch (e) {}
         }
         this.activePointerId = null;
 
@@ -698,14 +706,12 @@
         let targetIndex = this.currentIndex;
 
         if (moveDelta < 0) {
-          // 向左拖动：看后面的卡片
           if (approxIndex <= this.currentIndex) {
             targetIndex = this.currentIndex + 1;
           } else {
             targetIndex = approxIndex;
           }
         } else {
-          // 向右拖动：看前面的卡片
           if (approxIndex >= this.currentIndex) {
             targetIndex = this.currentIndex - 1;
           } else {
@@ -804,7 +810,6 @@
         });
       }
 
-      // 可选：桌面端 hover 时也暂时暂停 auto-play，减少干扰
       this.viewport.addEventListener('mouseenter', () => {
         this.pauseAutoplayTemporarily();
       });
@@ -947,6 +952,12 @@
       "max": 10,
       "step": 1,
       "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show “View all” link",
+      "default": true
     }
   ],
   "presets": [
