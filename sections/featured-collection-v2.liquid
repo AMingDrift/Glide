@@ -928,10 +928,18 @@
 
   function initFeaturedCollectionCarousels(context = document) {
     context.querySelectorAll('[data-carousel]').forEach((root) => {
-      if (!root.__featuredCollectionV2Initialized) {
-        root.__featuredCollectionV2Initialized = true;
-        new FeaturedCollectionCarousel(root);
+      if (root.__featuredCollectionV2Initialized) return;
+
+      const layout = root.dataset.layout || 'carousel';
+      const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+
+      // 如果是桌面端 + grid 布局，则不初始化轮播（保持网格）
+      if (layout === 'grid' && isDesktop) {
+        return;
       }
+
+      root.__featuredCollectionV2Initialized = true;
+      new FeaturedCollectionCarousel(root);
     });
   }
 
