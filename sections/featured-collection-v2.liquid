@@ -2,16 +2,31 @@
   class="featured-collection-v2 color-{{ section.settings.color_scheme }} featured-collection-v2--mobile-cols-{{ section.settings.columns_mobile }}"
   id="featured-collection-v2-{{ section.id }}"
 >
+  {% assign collection = section.settings.collection %}
+  {% assign products_to_show = section.settings.products_to_show %}
+  {% if collection %}
+    {% assign total_products = collection.all_products_count | default: collection.products_count %}
+  {% endif %}
+
   <div class="featured-collection-v2__header">
-    {% if section.settings.heading != blank %}
-      <h2 class="featured-collection-v2__heading">{{ section.settings.heading | escape }}</h2>
-    {% endif %}
-    {% if section.settings.subheading != blank %}
-      <p class="featured-collection-v2__subheading">{{ section.settings.subheading | escape }}</p>
+    <div class="featured-collection-v2__header-text">
+      {% if section.settings.heading != blank %}
+        <h2 class="featured-collection-v2__heading">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+      {% if section.settings.subheading != blank %}
+        <p class="featured-collection-v2__subheading">{{ section.settings.subheading | escape }}</p>
+      {% endif %}
+    </div>
+
+    {% if collection and section.settings.show_view_all and total_products > products_to_show %}
+      <a
+        href="{{ collection.url }}"
+        class="button button--secondary featured-collection-v2__view-all-button"
+      >
+        View all products
+      </a>
     {% endif %}
   </div>
-
-  {% assign collection = section.settings.collection %}
 
   {% if collection and collection.products_count > 0 %}
     <div
@@ -136,15 +151,6 @@
         </button>
       </div>
     </div>
-
-    {% assign products_to_show = section.settings.products_to_show %}
-    {% assign total_products = collection.all_products_count | default: collection.products_count %}
-
-    {% if section.settings.show_view_all and total_products > products_to_show %}
-      <div class="featured-collection-v2__view-all">
-        <a href="{{ collection.url }}" class="featured-collection-v2__view-all-link"> View all products </a>
-      </div>
-    {% endif %}
   {% else %}
     <p class="featured-collection-v2__empty">No products found in this collection.</p>
   {% endif %}
@@ -158,20 +164,33 @@
 
   .featured-collection-v2__header {
     display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
     margin-bottom: 1.5rem;
+  }
+
+  .featured-collection-v2__header-text {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .featured-collection-v2__heading {
     font-size: 1.5rem;
     color: inherit;
+    margin: 0 0 0.35rem;
   }
 
   .featured-collection-v2__subheading {
     color: inherit;
     opacity: 0.8;
     max-width: 40rem;
+    margin: 0;
+  }
+
+  .featured-collection-v2__view-all-button {
+    align-self: flex-start;
+    white-space: nowrap;
   }
 
   .featured-collection-v2__carousel {
@@ -489,17 +508,6 @@
     color: inherit;
   }
 
-  .featured-collection-v2__view-all {
-    margin-top: 1.5rem;
-    text-align: center;
-  }
-
-  .featured-collection-v2__view-all-link {
-    font-size: 0.9rem;
-    font-weight: 500;
-    text-decoration: underline;
-  }
-
   @media (min-width: 768px) {
     .featured-collection-v2 {
       padding-block: 64px;
@@ -516,6 +524,20 @@
   }
 
   @media (max-width: 767px) {
+    .featured-collection-v2 {
+      padding: 32px 16px;
+    }
+
+    .featured-collection-v2__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .featured-collection-v2__view-all-button {
+      align-self: flex-start;
+      margin-top: 0.75rem;
+    }
+
     .featured-collection-v2--mobile-cols-1 .featured-collection-v2__item {
       width: min(100%, 90vw);
     }
