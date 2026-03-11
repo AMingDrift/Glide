@@ -745,8 +745,14 @@
         event.preventDefault();
       });
 
+      viewport.addEventListener('mouseenter', () => {
+        this.pauseAutoplayTemporarily();
+      });
+
       if (this.prevButton) {
         this.prevButton.addEventListener('click', () => {
+          this.pauseAutoplayTemporarily();
+
           if (this.currentIndex <= 0) {
             this.goToIndex(this.items.length - 1, true);
           } else {
@@ -757,6 +763,8 @@
 
       if (this.nextButton) {
         this.nextButton.addEventListener('click', () => {
+          this.pauseAutoplayTemporarily();
+
           let visibleCount = 1;
           if (this.itemWidth > 0) {
             visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
