@@ -18,6 +18,8 @@
       class="featured-collection-v2__carousel"
       data-section-id="{{ section.id }}"
       data-carousel
+      data-autoplay="{{ section.settings.enable_autoplay }}"
+      data-autoplay-interval="{{ section.settings.autoplay_interval }}"
     >
       <div class="featured-collection-v2__viewport">
         <div class="featured-collection-v2__slider" data-carousel-track>
@@ -537,12 +539,23 @@
       this.itemWidth = 0;
       this.activePointerId = null;
 
+      // Auto-play 配置（从 data 属性读取）
+      this.autoplayEnabled = root.dataset.autoplay === 'true';
+      this.autoplayInterval = Number(root.dataset.autoplayInterval || 5); // 秒
+      this.autoplayTimer = null;
+      this.autoplayPausedByInteraction = false;
+
       this.updateItemWidth();
       this.bindEvents();
 
       window.addEventListener('resize', () => {
         this.updateItemWidth();
       });
+
+      // 初始化时根据配置启动 auto-play
+      if (this.autoplayEnabled) {
+        this.startAutoplay();
+      }
     }
 
     updateItemWidth() {
@@ -584,6 +597,8 @@
         this.activePointerId = event.pointerId;
 
         viewport.setPointerCapture(this.activePointerId);
+
+        this.pauseAutoplayTemporarily();
       };
 
       const onPointerMove = (event) => {
@@ -818,6 +833,45 @@
       this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
       this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
     }
+
+    startAutoplay() {
+      // 如果本身没开启 auto-play 或已经有 timer，就不重复启动
+      if (!this.autoplayEnabled || this.autoplayTimer) return;
+
+      const intervalMs = Math.max(1000, this.autoplayInterval * 1000);
+
+      this.autoplayTimer = window.setInterval(() => {
+        // 如果用户最近有交互暂停了 auto-play，就不执行切换
+        if (this.autoplayPausedByInteraction) return;
+
+        // 使用 goToIndex 切换到下一张（循环）
+        const nextIndex = this.currentIndex + 1;
+        this.goToIndex(nextIndex, true);
+      }, intervalMs);
+    }
+
+    stopAutoplay() {
+      if (this.autoplayTimer) {
+        window.clearInterval(this.autoplayTimer);
+        this.autoplayTimer = null;
+      }
+    }
+
+    // 手动暂停一段时间（用户交互后用）
+    pauseAutoplayTemporarily(timeoutMs = 8000) {
+      if (!this.autoplayEnabled) return;
+
+      this.autoplayPausedByInteraction = true;
+
+      // 停止现有 timer，等会再恢复
+      this.stopAutoplay();
+
+      window.clearTimeout(this._autoplayResumeTimeout);
+      this._autoplayResumeTimeout = window.setTimeout(() => {
+        this.autoplayPausedByInteraction = false;
+        this.startAutoplay();
+      }, timeoutMs);
+    }
   }
 
   function initFeaturedCollectionCarousels(context = document) {
@@ -884,6 +938,21 @@
         { "value": "2", "label": "2" }
       ],
       "default": "1"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_autoplay",
+      "label": "Enable auto-play",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "label": "Auto-play interval (seconds)",
+      "min": 3,
+      "max": 15,
+      "step": 1,
+      "default": 5
     }
   ],
   "presets": [
