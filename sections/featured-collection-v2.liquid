@@ -34,7 +34,9 @@
 
             <article class="featured-collection-v2__item" data-product-id="{{ product.id }}">
               <a href="{{ product.url }}" class="featured-collection-v2__image-link">
-                <div class="featured-collection-v2__image-wrapper">
+                {%- assign primary_image = product.featured_image -%}
+                {%- assign secondary_image = product.images[1] -%}
+                <div class="featured-collection-v2__image-wrapper{% if secondary_image %} featured-collection-v2__image-wrapper--has-secondary{% endif %}">
                   {%- comment -%}
                     角标逻辑：
                     - 如果商品售罄：显示 SOLD OUT
@@ -64,9 +66,6 @@
                       {%- endif -%}
                     </div>
                   {%- endif -%}
-
-                  {%- assign primary_image = product.featured_image -%}
-                  {%- assign secondary_image = product.images[1] -%}
 
                   {%- if primary_image -%}
                     {%- comment -%}
@@ -241,12 +240,16 @@
     transform: scale(1.02); /* 略微大一点点，几乎察觉不到的 scale */
   }
 
-  /* Hover 时：第一张只淡出，第二张轻微缩回到 scale(1) 并淡入 */
-  .featured-collection-v2__item:hover .featured-collection-v2__image--primary {
+  /* 只在有第二张图的 wrapper 上，hover 时才切图 */
+  .featured-collection-v2__item:hover
+    .featured-collection-v2__image-wrapper--has-secondary
+    .featured-collection-v2__image--primary {
     opacity: 0;
   }
 
-  .featured-collection-v2__item:hover .featured-collection-v2__image--secondary {
+  .featured-collection-v2__item:hover
+    .featured-collection-v2__image-wrapper--has-secondary
+    .featured-collection-v2__image--secondary {
     opacity: 1;
     transform: scale(1);
   }
