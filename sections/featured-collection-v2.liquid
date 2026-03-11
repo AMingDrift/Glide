@@ -1,5 +1,5 @@
 <section
-  class="featured-collection-v2 color-{{ section.settings.color_scheme }} featured-collection-v2--mobile-cols-{{ section.settings.columns_mobile }}"
+  class="featured-collection-v2 color-{{ section.settings.color_scheme }} featured-collection-v2--mobile-cols-{{ section.settings.columns_mobile }} featured-collection-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
   id="featured-collection-v2-{{ section.id }}"
 >
   {% assign collection = section.settings.collection %}
@@ -33,6 +33,7 @@
       class="featured-collection-v2__carousel"
       data-section-id="{{ section.id }}"
       data-carousel
+      data-layout="{{ section.settings.desktop_layout | default: 'carousel' }}"
       data-autoplay="{{ section.settings.enable_autoplay }}"
       data-autoplay-interval="{{ section.settings.autoplay_interval }}"
     >
@@ -544,6 +545,36 @@
 
     .featured-collection-v2--mobile-cols-2 .featured-collection-v2__item {
       width: calc((100% - 6px) / 2);
+    }
+  }
+
+  /* ==== 新增：桌面端 grid 布局支持 ==== */
+  @media (min-width: 768px) {
+    /* 当桌面端选择 grid 时，slider 改为 grid 布局，不再用横向位移 */
+    .featured-collection-v2--desktop-grid .featured-collection-v2__slider {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      column-gap: 16px;
+      row-gap: 24px;
+      transform: none !important;
+      transition: none !important;
+      will-change: auto;
+    }
+
+    .featured-collection-v2--desktop-grid .featured-collection-v2__item {
+      width: auto; /* 让 grid 决定宽度 */
+      flex: 0 0 auto;
+    }
+
+    /* grid 模式下隐藏左右箭头 */
+    .featured-collection-v2--desktop-grid .featured-collection-v2__arrow {
+      display: none;
+    }
+
+    /* grid 模式下 viewport 不需要特殊 hover 行为 */
+    .featured-collection-v2--desktop-grid .featured-collection-v2__viewport {
+      overflow: visible;
+      touch-action: auto;
     }
   }
 {% endstylesheet %}
