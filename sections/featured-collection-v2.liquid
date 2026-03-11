@@ -65,12 +65,35 @@
                     </div>
                   {%- endif -%}
 
-                  {%- if product.featured_image -%}
+                  {%- assign primary_image = product.featured_image -%}
+                  {%- assign secondary_image = product.images[1] -%}
+
+                  {%- if primary_image -%}
+                    {%- comment -%}
+                      主图：永远存在时的一层
+                    {%- endcomment -%}
                     {{
-                      product.featured_image
+                      primary_image
                       | image_url: width: 600
-                      | image_tag: loading: 'lazy', class: 'featured-collection-v2__image', draggable: 'false'
+                      | image_tag:
+                        loading: 'lazy',
+                        class: 'featured-collection-v2__image featured-collection-v2__image-layer featured-collection-v2__image--primary',
+                        draggable: 'false'
                     }}
+
+                    {%- comment -%}
+                      第二张图：仅当商品有至少两张图片时才输出
+                    {%- endcomment -%}
+                    {%- if secondary_image -%}
+                      {{
+                        secondary_image
+                        | image_url: width: 600
+                        | image_tag:
+                          loading: 'lazy',
+                          class: 'featured-collection-v2__image featured-collection-v2__image-layer featured-collection-v2__image--secondary',
+                          draggable: 'false'
+                      }}
+                    {%- endif -%}
                   {%- else -%}
                     <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
                       {{ 'product-1' | placeholder_svg_tag }}
@@ -195,6 +218,37 @@
     height: 100%;
     object-fit: cover;
     user-select: none;
+  }
+
+  /* 叠放主图和第二张图，做淡入淡出 + 轻微 scale 动效 */
+  .featured-collection-v2__image-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 260ms ease-out, transform 260ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .featured-collection-v2__image--primary {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .featured-collection-v2__image--secondary {
+    opacity: 0;
+    transform: scale(1.02); /* 略微大一点点，几乎察觉不到的 scale */
+  }
+
+  /* Hover 时：第一张只淡出，第二张轻微缩回到 scale(1) 并淡入 */
+  .featured-collection-v2__item:hover .featured-collection-v2__image--primary {
+    opacity: 0;
+  }
+
+  .featured-collection-v2__item:hover .featured-collection-v2__image--secondary {
+    opacity: 1;
+    transform: scale(1);
   }
 
   .featured-collection-v2__badge-wrapper {
