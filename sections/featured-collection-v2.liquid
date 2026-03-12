@@ -197,28 +197,21 @@
     white-space: nowrap;
   }
 
+  /* section 自己的 carousel 容器额外样式（位置/间距等） */
   .featured-collection-v2__carousel {
-    position: relative;
     width: 100%;
   }
 
   .featured-collection-v2__viewport {
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-    touch-action: pan-y;
+    /* 行为型的 overflow/touch 已由 .carousel-core__viewport 统一处理 */
   }
 
   .featured-collection-v2__slider {
-    display: flex;
+    /* 行为型的 transform/transition 已由 .carousel-core__track 统一处理 */
     column-gap: 6px;
-    will-change: transform;
-    transform: translateX(0);
-    transition: transform 280ms ease-out;
   }
 
   .featured-collection-v2__item {
-    flex: 0 0 auto;
     width: min(260px, 70vw);
     display: flex;
     flex-direction: column;
@@ -449,64 +442,6 @@
     color: inherit;
   }
 
-  .carousel-core__arrow {
-    position: absolute;
-    top: 40%;
-    transform: translateY(-50%);
-    border: none;
-    border-radius: 999px;
-    width: 3rem;
-    height: 3rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: inherit;
-    background: rgba(0, 0, 0, 0.15);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
-  }
-
-  .carousel-core__arrow--prev {
-    left: 0.75rem;
-  }
-
-  .carousel-core__arrow--next {
-    right: 0.75rem;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .carousel-core__viewport:hover .carousel-core__arrow {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .carousel-core__track,
-    .carousel-core__image-wrapper,
-    .carousel-core__image-wrapper * {
-      user-select: none;
-      -webkit-user-select: none;
-    }
-  }
-
-  @media (hover: none), (pointer: coarse) {
-    .carousel-core__arrow {
-      opacity: 1;
-      pointer-events: auto;
-    }
-  }
-
-  .carousel-core__arrow:hover {
-    background: rgba(0, 0, 0, 0.25);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-  }
-
-  .carousel-core__arrow:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
   .featured-collection-v2__empty {
     margin: 0;
     color: inherit;
@@ -518,11 +453,12 @@
       padding-inline: 3rem;
     }
 
-    .carousel-core__item {
+    /* 桌面下，该 section 的 item 大小和轨道间距 */
+    .featured-collection-v2__item {
       width: 280px;
     }
 
-    .carousel-core__track {
+    .featured-collection-v2__slider {
       column-gap: 12px;
     }
   }
@@ -551,9 +487,8 @@
     }
   }
 
-  /* ==== 新增：桌面端 grid 布局支持 ==== */
+  /* ==== 桌面端 grid 布局支持（本 section 特有） ==== */
   @media (min-width: 768px) {
-    /* 当桌面端选择 grid 时，slider 改为 grid 布局，不再用横向位移 */
     .featured-collection-v2--desktop-grid .featured-collection-v2__slider {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -565,16 +500,14 @@
     }
 
     .featured-collection-v2--desktop-grid .featured-collection-v2__item {
-      width: auto; /* 让 grid 决定宽度 */
+      width: auto;
       flex: 0 0 auto;
     }
 
-    /* grid 模式下隐藏左右箭头 */
     .featured-collection-v2--desktop-grid .featured-collection-v2__arrow {
       display: none;
     }
 
-    /* grid 模式下 viewport 不需要特殊 hover 行为 */
     .featured-collection-v2--desktop-grid .featured-collection-v2__viewport {
       overflow: visible;
       touch-action: auto;
