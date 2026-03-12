@@ -49,6 +49,99 @@
   </div>
 {% enddoc %}
 
+{%- stylesheet -%}
+  /**
+   * 通用 Carousel 样式
+   * 任意 section 只要使用 carousel-core 这套 class 和 data- 属性，
+   * 就可以获得一致的基础行为（滚动、按钮、拖拽体验）。
+   *
+   * Section 自己的文件只需要负责：
+   * - 宽度、间距、排版
+   * - item 内容的视觉样式
+   * - 特殊布局（如 desktop grid）
+   */
+
+  .carousel-core {
+    position: relative;
+    width: 100%;
+  }
+
+  .carousel-core__viewport {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    touch-action: pan-y;
+  }
+
+  .carousel-core__track {
+    display: flex;
+    will-change: transform;
+    transform: translateX(0);
+    transition: transform 280ms ease-out;
+  }
+
+  .carousel-core__item {
+    flex: 0 0 auto;
+  }
+
+  .carousel-core__arrow {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 999px;
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: inherit;
+    background: rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  .carousel-core__arrow--prev {
+    left: 0.75rem;
+  }
+
+  .carousel-core__arrow--next {
+    right: 0.75rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .carousel-core__viewport:hover .carousel-core__arrow {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .carousel-core__track,
+    .carousel-core__track * {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .carousel-core__arrow {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .carousel-core__arrow:hover {
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .carousel-core__arrow:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+{%- endstylesheet -%}
+
 {% javascript %}
   if (!window.ShopifyCarouselCoreInitialized) {
     window.ShopifyCarouselCoreInitialized = true;
