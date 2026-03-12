@@ -1,0 +1,377 @@
+{% javascript %}
+  // 防止在一个页面中多次引入 snippet 时重复注册
+  if (!window.ShopifyCarouselCoreInitialized) {
+    window.ShopifyCarouselCoreInitialized = true;
+
+    class FeaturedCollectionCarousel {
+      constructor(root) {
+        this.root = root;
+        this.viewport = root.querySelector('.featured-collection-v2__viewport');
+        this.slider = root.querySelector('[data-carousel-track]');
+        this.items = Array.from(root.querySelectorAll('.featured-collection-v2__item'));
+        this.prevButton = root.querySelector('.featured-collection-v2__arrow--prev');
+        this.nextButton = root.querySelector('.featured-collection-v2__arrow--next');
+
+        if (!this.viewport || !this.slider || this.items.length === 0) return;
+
+        this.currentIndex = 0;
+        this.isDragging = false;
+        this.startX = 0;
+        this.currentTranslate = 0;
+        this.prevTranslate = 0;
+        this.dragThreshold = 10;
+        this.hasDragged = false;
+        this.itemWidth = 0;
+        this.activePointerId = null;
+
+        this.autoplayEnabled = root.dataset.autoplay === 'true';
+        this.autoplayInterval = Number(root.dataset.autoplayInterval || 4);
+        this.autoplayTimer = null;
+        this.autoplayPausedByInteraction = false;
+        this._autoplayResumeTimeout = null;
+
+        this.updateItemWidth();
+        this.bindEvents();
+
+        window.addEventListener('resize', () => {
+          this.updateItemWidth();
+        });
+
+        if (this.autoplayEnabled) {
+          this.startAutoplay();
+        }
+      }
+
+      updateItemWidth() {
+        const firstItem = this.items[0];
+        const itemRect = firstItem.getBoundingClientRect();
+
+        const sliderStyle = window.getComputedStyle(this.slider);
+        const gapValue = parseFloat(sliderStyle.columnGap || sliderStyle.gap || '0') || 0;
+
+        this.itemWidth = itemRect.width + gapValue;
+        this.goToIndex(this.currentIndex, false);
+      }
+
+      getBounds() {
+        const viewportWidth = this.viewport.clientWidth;
+        const sliderWidth = this.slider.scrollWidth;
+
+        const minTranslate = Math.min(0, viewportWidth - sliderWidth);
+        const maxTranslate = 0;
+
+        return { minTranslate, maxTranslate };
+      }
+
+      startAutoplay() {
+        if (!this.autoplayEnabled || this.autoplayTimer) return;
+
+        const intervalMs = Math.max(1000, this.autoplayInterval * 1000);
+
+        this.autoplayTimer = window.setInterval(() => {
+          if (this.autoplayPausedByInteraction) return;
+          const nextIndex = this.currentIndex + 1;
+          this.goToIndex(nextIndex, true);
+        }, intervalMs);
+      }
+
+      stopAutoplay() {
+        if (this.autoplayTimer) {
+          window.clearInterval(this.autoplayTimer);
+          this.autoplayTimer = null;
+        }
+      }
+
+      pauseAutoplayTemporarily(timeoutMs = 8000) {
+        if (!this.autoplayEnabled) return;
+
+        this.autoplayPausedByInteraction = true;
+        this.stopAutoplay();
+
+        if (this._autoplayResumeTimeout) {
+          window.clearTimeout(this._autoplayResumeTimeout);
+        }
+
+        this._autoplayResumeTimeout = window.setTimeout(() => {
+          this.autoplayPausedByInteraction = false;
+          this.startAutoplay();
+        }, timeoutMs);
+      }
+
+      bindEvents() {
+        const viewport = this.viewport;
+
+        const onPointerDown = (event) => {
+          if (event.target.closest('.featured-collection-v2__arrow')) {
+            return;
+          }
+
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+          this.isDragging = true;
+          this.hasDragged = false;
+          this.startX = event.clientX;
+          this.prevTranslate = this.currentTranslate;
+          this.slider.style.transition = 'none';
+          this.activePointerId = event.pointerId;
+
+          viewport.setPointerCapture(this.activePointerId);
+
+          this.pauseAutoplayTemporarily();
+        };
+
+        const onPointerMove = (event) => {
+          if (!this.isDragging) return;
+          if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
+
+          const { minTranslate, maxTranslate } = this.getBounds();
+          const deltaX = event.clientX - this.startX;
+
+          if (Math.abs(deltaX) > this.dragThreshold) {
+            this.hasDragged = true;
+          }
+
+          let nextTranslate = this.prevTranslate + deltaX;
+
+          if (nextTranslate > maxTranslate) nextTranslate = maxTranslate;
+          if (nextTranslate < minTranslate) nextTranslate = minTranslate;
+
+          this.currentTranslate = nextTranslate;
+          this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+        };
+
+        const endDrag = (event) => {
+          if (!this.isDragging) return;
+          if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
+
+          this.isDragging = false;
+          this.slider.style.transition = 'transform 280ms ease-out';
+
+          if (this.activePointerId !== null) {
+            try {
+              viewport.releasePointerCapture(this.activePointerId);
+            } catch (e) {}
+          }
+          this.activePointerId = null;
+
+          const { minTranslate, maxTranslate } = this.getBounds();
+
+          let snappedTranslate = this.currentTranslate;
+          if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
+          if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
+
+          const moveDelta = snappedTranslate - this.prevTranslate;
+          const absDelta = Math.abs(moveDelta);
+
+          if (absDelta < this.dragThreshold) {
+            this.goToIndex(this.currentIndex, true);
+            return;
+          }
+
+          if (this.itemWidth <= 0) {
+            this.goToIndex(this.currentIndex, true);
+            return;
+          }
+
+          const rawIndex = -snappedTranslate / this.itemWidth;
+          let approxIndex = Math.round(rawIndex);
+
+          if (approxIndex < 0) approxIndex = 0;
+          if (approxIndex > this.items.length - 1) approxIndex = this.items.length - 1;
+
+          let targetIndex = this.currentIndex;
+
+          if (moveDelta < 0) {
+            if (approxIndex <= this.currentIndex) {
+              targetIndex = this.currentIndex + 1;
+            } else {
+              targetIndex = approxIndex;
+            }
+          } else {
+            if (approxIndex >= this.currentIndex) {
+              targetIndex = this.currentIndex - 1;
+            } else {
+              targetIndex = approxIndex;
+            }
+          }
+
+          if (targetIndex < 0) targetIndex = 0;
+          if (targetIndex > this.items.length - 1) targetIndex = this.items.length - 1;
+
+          this.goToIndex(targetIndex, true);
+        };
+
+        viewport.addEventListener('pointerdown', onPointerDown);
+        viewport.addEventListener('pointermove', onPointerMove);
+        viewport.addEventListener('pointerup', endDrag);
+        viewport.addEventListener('pointercancel', endDrag);
+        viewport.addEventListener('pointerleave', (event) => {
+          if (this.isDragging) {
+            endDrag(event);
+          }
+        });
+
+        viewport.addEventListener('click', (event) => {
+          if (this.hasDragged) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+
+          let target = event.target;
+          if (event.composedPath) {
+            const path = event.composedPath();
+            if (Array.isArray(path) && path.length > 0) {
+              target = path[0];
+            }
+          }
+
+          let link = target && target.closest ? target.closest('a') : null;
+
+          if (!link) {
+            const hitEl = document.elementFromPoint(event.clientX, event.clientY);
+            if (hitEl && hitEl.closest) {
+              link = hitEl.closest('a');
+            }
+          }
+
+          if (!link) {
+            return;
+          }
+
+          const isPrimaryClick = event.button === 0;
+          const hasModifier = event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
+
+          if (isPrimaryClick && !hasModifier) {
+            window.location.assign(link.href);
+          }
+        });
+
+        viewport.addEventListener('dragstart', (event) => {
+          event.preventDefault();
+        });
+
+        if (this.prevButton) {
+          this.prevButton.addEventListener('click', () => {
+            this.pauseAutoplayTemporarily();
+
+            if (this.currentIndex <= 0) {
+              this.goToIndex(this.items.length - 1, true);
+            } else {
+              this.goToIndex(this.currentIndex - 1, true);
+            }
+          });
+        }
+
+        if (this.nextButton) {
+          this.nextButton.addEventListener('click', () => {
+            this.pauseAutoplayTemporarily();
+
+            let visibleCount = 1;
+            if (this.itemWidth > 0) {
+              visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
+            }
+
+            if (this.items.length <= visibleCount) {
+              return;
+            }
+
+            const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+            if (this.currentIndex >= maxStartIndex) {
+              this.goToIndex(0, true);
+            } else {
+              this.goToIndex(this.currentIndex + 1, true);
+            }
+          });
+        }
+
+        this.viewport.addEventListener('mouseenter', () => {
+          this.pauseAutoplayTemporarily();
+        });
+      }
+
+      goToIndex(index, clamp = true) {
+        const { minTranslate, maxTranslate } = this.getBounds();
+        const epsilon = 1;
+
+        if (clamp) {
+          index = Math.max(0, Math.min(this.items.length - 1, index));
+        }
+
+        let translate = -this.itemWidth * index;
+
+        if (translate > maxTranslate) translate = maxTranslate;
+        if (translate < minTranslate) translate = minTranslate;
+
+        if (translate <= minTranslate + epsilon) {
+          let visibleCount = 1;
+          if (this.itemWidth > 0) {
+            visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
+          }
+          const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+          this.currentIndex = maxStartIndex;
+          this.currentTranslate = minTranslate;
+          this.prevTranslate = minTranslate;
+
+          this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
+          this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+          return;
+        }
+
+        if (translate >= maxTranslate - epsilon) {
+          this.currentIndex = 0;
+          this.currentTranslate = maxTranslate;
+          this.prevTranslate = maxTranslate;
+
+          this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
+          this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+          return;
+        }
+
+        let finalIndex = this.currentIndex;
+        if (this.itemWidth > 0) {
+          finalIndex = Math.round(-translate / this.itemWidth);
+          finalIndex = Math.max(0, Math.min(this.items.length - 1, finalIndex));
+        }
+
+        this.currentIndex = finalIndex;
+        this.currentTranslate = -this.itemWidth * finalIndex;
+
+        if (this.currentTranslate > maxTranslate) this.currentTranslate = maxTranslate;
+        if (this.currentTranslate < minTranslate) this.currentTranslate = minTranslate;
+
+        this.prevTranslate = this.currentTranslate;
+
+        this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
+        this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+      }
+    }
+
+    function initFeaturedCollectionCarousels(context = document) {
+      context.querySelectorAll('[data-carousel]').forEach((root) => {
+        if (root.__featuredCollectionV2Initialized) return;
+
+        const layout = root.dataset.layout || 'carousel';
+        const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+
+        // 桌面端 + grid 布局时不初始化轮播（保持网格）
+        if (layout === 'grid' && isDesktop) {
+          return;
+        }
+
+        root.__featuredCollectionV2Initialized = true;
+        new FeaturedCollectionCarousel(root);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initFeaturedCollectionCarousels(document);
+    });
+
+    document.addEventListener('shopify:section:load', (event) => {
+      initFeaturedCollectionCarousels(event.target);
+    });
+  }
+{% endjavascript %}
