@@ -12,7 +12,11 @@
       {% endif %}
     </div>
 
-    {% if section.blocks.size > 0 and section.settings.show_view_all and section.settings.view_all_link != blank %}
+    {% assign selected_collections = section.settings.collections %}
+    {% if selected_collections.size > 0
+      and section.settings.show_view_all
+      and section.settings.view_all_link != blank
+    %}
       <a
         href="{{ section.settings.view_all_link }}"
         class="button button--secondary collection-list-v2__view-all-button"
@@ -22,7 +26,7 @@
     {% endif %}
   </div>
 
-  {% if section.blocks.size > 0 %}
+  {% if selected_collections.size > 0 %}
     <div
       class="collection-list-v2__carousel carousel-core"
       data-section-id="{{ section.id }}"
@@ -33,17 +37,13 @@
     >
       <div class="collection-list-v2__viewport carousel-core__viewport">
         <div class="collection-list-v2__slider carousel-core__track" data-carousel-track>
-          {% for block in section.blocks %}
-            {% assign block_collection = block.settings.collection %}
-            {% if block_collection %}
+          {% for collection in selected_collections %}
+            {% if collection %}
               <article
                 class="collection-list-v2__item carousel-core__item"
-                {{ block.shopify_attributes }}
               >
-                <a href="{{ block_collection.url }}" class="collection-list-v2__image-link">
-                  {% assign collection_image = block_collection.image
-                    | default: block_collection.products.first.featured_image
-                  %}
+                <a href="{{ collection.url }}" class="collection-list-v2__image-link">
+                  {% assign collection_image = collection.image | default: collection.products.first.featured_image %}
 
                   <div class="collection-list-v2__image-wrapper">
                     {% if collection_image %}
@@ -62,15 +62,15 @@
 
                 <div class="collection-list-v2__info">
                   <h3 class="collection-list-v2__title">
-                    <a href="{{ block_collection.url }}">
-                      {{ block_collection.title | escape }}
+                    <a href="{{ collection.url }}">
+                      {{ collection.title | escape }}
                     </a>
                   </h3>
 
-                  {% if block_collection.all_products_count > 0 %}
+                  {% if collection.all_products_count > 0 %}
                     <p class="collection-list-v2__product-count">
-                      {{ block_collection.all_products_count }}
-                      {{ block_collection.all_products_count | pluralize: 'product', 'products' }}
+                      {{ collection.all_products_count }}
+                      {{ collection.all_products_count | pluralize: 'product', 'products' }}
                     </p>
                   {% endif %}
                 </div>
@@ -96,7 +96,7 @@
       </div>
     </div>
   {% else %}
-    <p class="collection-list-v2__empty">No collections added yet.</p>
+    <p class="collection-list-v2__empty">No collections selected.</p>
   {% endif %}
 </section>
 
@@ -142,9 +142,11 @@
   }
 
   .collection-list-v2__viewport {
+    /* 行为型 overflow/touch 已由 .carousel-core__viewport 统一处理 */
   }
 
   .collection-list-v2__slider {
+    /* 行为型 transform/transition 已由 .carousel-core__track 统一处理 */
     column-gap: 6px;
   }
 
@@ -251,6 +253,7 @@
     }
   }
 
+  /* ==== 桌面端 grid 布局支持（本 section 特有） ==== */
   @media (min-width: 768px) {
     .collection-list-v2--desktop-grid .collection-list-v2__slider {
       display: grid;
@@ -302,6 +305,11 @@
       "id": "subheading",
       "label": "Subheading",
       "default": "Explore our curated collections."
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "Collections"
     },
     {
       "type": "select",
@@ -356,35 +364,11 @@
       "label": "View all collections link"
     }
   ],
-  "blocks": [
-    {
-      "type": "collection",
-      "name": "Collection",
-      "settings": [
-        {
-          "type": "collection",
-          "id": "collection",
-          "label": "Collection"
-        }
-      ]
-    }
-  ],
-  "max_blocks": 12,
+  "blocks": [],
   "presets": [
     {
       "name": "Collection list V2",
-      "category": "Collection",
-      "blocks": [
-        {
-          "type": "collection"
-        },
-        {
-          "type": "collection"
-        },
-        {
-          "type": "collection"
-        }
-      ]
+      "category": "Collection"
     }
   ]
 }
