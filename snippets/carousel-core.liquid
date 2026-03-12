@@ -1,16 +1,66 @@
+{% doc %}
+  Core carousel behavior shared across different sections.
+
+  This snippet wires up drag, arrow navigation, and autoplay
+  for any carousel markup that follows the expected DOM
+  structure:
+
+  - Root element: [data-carousel]
+  - Viewport: .carousel-core__viewport
+  - Track: [data-carousel-track]
+  - Item(s): .carousel-core__item
+  - Prev button: .carousel-core__arrow--prev (optional)
+  - Next button: .carousel-core__arrow--next (optional)
+
+  Each root element can provide:
+  - data-layout="carousel" | "grid" (grid will skip JS on desktop)
+  - data-autoplay="true" | "false"
+  - data-autoplay-interval="4" (seconds)
+
+  @example
+  <div
+    class="my-carousel carousel-core"
+    data-carousel
+    data-layout="carousel"
+    data-autoplay="true"
+    data-autoplay-interval="4"
+  >
+    <div class="carousel-core__viewport">
+      <div class="carousel-core__track" data-carousel-track>
+        <article class="carousel-core__item">...</article>
+        <article class="carousel-core__item">...</article>
+      </div>
+
+      <button
+        class="carousel-core__arrow carousel-core__arrow--prev"
+        type="button"
+        aria-label="Previous"
+      >
+        ‹
+      </button>
+      <button
+        class="carousel-core__arrow carousel-core__arrow--next"
+        type="button"
+        aria-label="Next"
+      >
+        ›
+      </button>
+    </div>
+  </div>
+{% enddoc %}
+
 {% javascript %}
-  // 防止在一个页面中多次引入 snippet 时重复注册
   if (!window.ShopifyCarouselCoreInitialized) {
     window.ShopifyCarouselCoreInitialized = true;
 
-    class FeaturedCollectionCarousel {
+    class ShopifyCarouselCore {
       constructor(root) {
         this.root = root;
-        this.viewport = root.querySelector('.featured-collection-v2__viewport');
+        this.viewport = root.querySelector('.carousel-core__viewport');
         this.slider = root.querySelector('[data-carousel-track]');
-        this.items = Array.from(root.querySelectorAll('.featured-collection-v2__item'));
-        this.prevButton = root.querySelector('.featured-collection-v2__arrow--prev');
-        this.nextButton = root.querySelector('.featured-collection-v2__arrow--next');
+        this.items = Array.from(root.querySelectorAll('.carousel-core__item'));
+        this.prevButton = root.querySelector('.carousel-core__arrow--prev');
+        this.nextButton = root.querySelector('.carousel-core__arrow--next');
 
         if (!this.viewport || !this.slider || this.items.length === 0) return;
 
@@ -102,7 +152,7 @@
         const viewport = this.viewport;
 
         const onPointerDown = (event) => {
-          if (event.target.closest('.featured-collection-v2__arrow')) {
+          if (event.target.closest('.carousel-core__arrow')) {
             return;
           }
 
@@ -349,29 +399,28 @@
       }
     }
 
-    function initFeaturedCollectionCarousels(context = document) {
+    function initShopifyCarouselCore(context = document) {
       context.querySelectorAll('[data-carousel]').forEach((root) => {
-        if (root.__featuredCollectionV2Initialized) return;
+        if (root.__shopifyCarouselCoreInitialized) return;
 
         const layout = root.dataset.layout || 'carousel';
         const isDesktop = window.matchMedia('(min-width: 768px)').matches;
 
-        // 桌面端 + grid 布局时不初始化轮播（保持网格）
         if (layout === 'grid' && isDesktop) {
           return;
         }
 
-        root.__featuredCollectionV2Initialized = true;
-        new FeaturedCollectionCarousel(root);
+        root.__shopifyCarouselCoreInitialized = true;
+        new ShopifyCarouselCore(root);
       });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      initFeaturedCollectionCarousels(document);
+      initShopifyCarouselCore(document);
     });
 
     document.addEventListener('shopify:section:load', (event) => {
-      initFeaturedCollectionCarousels(event.target);
+      initShopifyCarouselCore(event.target);
     });
   }
 {% endjavascript %}
