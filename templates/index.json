@@ -146,6 +146,24 @@
     "collection_list_v2_9mhR73": {
       "type": "collection-list-v2",
       "blocks": {
+        "collection_MnL84j": {
+          "type": "collection",
+          "settings": {
+            "collection": "featured-products"
+          }
+        },
+        "collection_HJrKpw": {
+          "type": "collection",
+          "settings": {
+            "collection": "much-collection"
+          }
+        },
+        "collection_ziEqpb": {
+          "type": "collection",
+          "settings": {
+            "collection": "automated-collection"
+          }
+        },
         "collection_reeLHG": {
           "type": "collection",
           "settings": {
@@ -166,6 +184,9 @@
         }
       },
       "block_order": [
+        "collection_MnL84j",
+        "collection_HJrKpw",
+        "collection_ziEqpb",
         "collection_reeLHG",
         "collection_x3rGGE",
         "collection_UXi4A4"
