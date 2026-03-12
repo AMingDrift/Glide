@@ -1,10 +1,12 @@
 {% doc %}
-  Renders a product card used in featured collection and collection pages.
+  Renders a reusable product card component.
 
   @param {product} product - The product to display
+  @param {string} [wrapper_class] - Optional extra wrapper classes (for carousels or grids)
 
   @example
-  {% render 'featured-product-card', product: product %}
+  {% render 'product-card', product: product %}
+  {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
 {% enddoc %}
 
 {% if product %}
@@ -19,18 +21,18 @@
   {% endif %}
 
   <article
-    class="featured-collection-v2__item carousel-core__item"
+    class="product-card{% if wrapper_class %} {{ wrapper_class }}{% endif %}"
     data-product-id="{{ product.id }}"
   >
-    <a href="{{ product.url }}" class="featured-collection-v2__image-link">
+    <a href="{{ product.url }}" class="product-card__image-link">
       {% assign primary_image = product.featured_image %}
       {% assign secondary_image = product.images[1] %}
 
-      <div class="featured-collection-v2__image-wrapper{% if secondary_image %} featured-collection-v2__image-wrapper--has-secondary{% endif %}">
+      <div class="product-card__media{% if secondary_image %} product-card__media--has-secondary{% endif %}">
         {% if is_sold_out or has_compare_price %}
-          <div class="featured-collection-v2__badge-wrapper">
+          <div class="product-card__badge-wrapper">
             {% if is_sold_out %}
-              <span class="featured-collection-v2__badge featured-collection-v2__badge--sold-out"> SOLD OUT </span>
+              <span class="product-card__badge product-card__badge--sold-out"> SOLD OUT </span>
             {% elsif has_compare_price %}
               {% assign discount_raw = product.compare_at_price_max
                 | minus: product.price
@@ -40,9 +42,7 @@
               {% assign discount_percent = discount_raw | round %}
 
               {% if discount_percent > 0 %}
-                <span class="featured-collection-v2__badge featured-collection-v2__badge--discount">
-                  SAVE {{ discount_percent }}%
-                </span>
+                <span class="product-card__badge product-card__badge--discount"> SAVE {{ discount_percent }}% </span>
               {% endif %}
             {% endif %}
           </div>
@@ -54,7 +54,7 @@
             | image_url: width: 600
             | image_tag:
               loading: 'lazy',
-              class: 'featured-collection-v2__image featured-collection-v2__image-layer featured-collection-v2__image--primary',
+              class: 'product-card__image product-card__image-layer product-card__image--primary',
               draggable: 'false'
           }}
 
@@ -64,42 +64,283 @@
               | image_url: width: 600
               | image_tag:
                 loading: 'lazy',
-                class: 'featured-collection-v2__image featured-collection-v2__image-layer featured-collection-v2__image--secondary',
+                class: 'product-card__image product-card__image-layer product-card__image--secondary',
                 draggable: 'false'
             }}
           {% endif %}
         {% else %}
-          <div class="featured-collection-v2__image featured-collection-v2__image--placeholder">
+          <div class="product-card__image product-card__image--placeholder">
             {{ 'product-1' | placeholder_svg_tag }}
           </div>
         {% endif %}
       </div>
     </a>
 
-    <div class="featured-collection-v2__info">
-      <h3 class="featured-collection-v2__title">
+    <div class="product-card__info">
+      <h3 class="product-card__title">
         <a href="{{ product.url }}">{{ product.title | escape }}</a>
       </h3>
 
       {% if product.available %}
-        <p class="featured-collection-v2__stock">
-          <span class="featured-collection-v2__stock-indicator">
-            <span class="featured-collection-v2__stock-dot"></span>
+        <p class="product-card__stock">
+          <span class="product-card__stock-indicator">
+            <span class="product-card__stock-dot"></span>
           </span>
-          <span class="featured-collection-v2__stock-text">In stock</span>
+          <span class="product-card__stock-text">In stock</span>
         </p>
       {% endif %}
 
-      <div class="featured-collection-v2__price">
+      <div class="product-card__price">
         {% if product.compare_at_price_max > product.price %}
-          <span class="featured-collection-v2__price--sale">{{ product.price | money }}</span>
-          <span class="featured-collection-v2__price--compare">
+          <span class="product-card__price--sale">{{ product.price | money }}</span>
+          <span class="product-card__price--compare">
             {{- product.compare_at_price_max | money -}}
           </span>
         {% else %}
-          <span class="featured-collection-v2__price--regular">{{ product.price | money }}</span>
+          <span class="product-card__price--regular">{{ product.price | money }}</span>
         {% endif %}
       </div>
     </div>
   </article>
 {% endif %}
+
+{% stylesheet %}
+  .product-card {
+    width: min(260px, 70vw);
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 768px) {
+    .product-card {
+      width: 280px;
+    }
+  }
+
+  .product-card__image-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .product-card__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .product-card__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+
+  .product-card__image-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 260ms ease-out, transform 260ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .product-card__image--primary {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .product-card__image--secondary {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+
+  .product-card:hover .product-card__media--has-secondary .product-card__image--primary {
+    opacity: 0;
+  }
+
+  .product-card:hover .product-card__media--has-secondary .product-card__image--secondary {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .product-card__badge-wrapper {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .product-card__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-size: 12.8px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background-color: #111111;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    pointer-events: auto;
+  }
+
+  .product-card__badge--discount {
+    background: linear-gradient(135deg, #e34f2c, #d72c0d);
+  }
+
+  .product-card__badge--sold-out {
+    background: rgba(0, 0, 0, 0.82);
+  }
+
+  @media (max-width: 767px) {
+    .product-card__badge-wrapper {
+      top: 6px;
+      left: 6px;
+    }
+
+    .product-card__badge {
+      padding: 6px 8px 4px;
+      font-size: 11.5px;
+      line-height: 1.1;
+    }
+  }
+
+  .product-card__image--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-card__image--placeholder svg {
+    max-width: 60%;
+    max-height: 60%;
+  }
+
+  .product-card__info {
+    margin-top: 0.75rem;
+  }
+
+  .product-card__title {
+    font-size: 0.95rem;
+    margin: 0 0 0.25rem;
+    color: inherit;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .product-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .product-card__title a:hover {
+    text-decoration: underline;
+  }
+
+  .product-card__stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.3rem;
+    padding-left: 3px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #138a36;
+  }
+
+  .product-card__stock-indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+  }
+
+  .product-card__stock-dot {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: #2ad179;
+  }
+
+  .product-card__stock-indicator::before,
+  .product-card__stock-indicator::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background-color: #21b66f;
+    opacity: 0.35;
+    transform: scale(1);
+    animation: product-card-stock-pulse 1.6s ease-out infinite;
+    z-index: 1;
+  }
+
+  .product-card__stock-indicator::after {
+    animation-delay: 0.8s;
+  }
+
+  .product-card__stock-text {
+    white-space: nowrap;
+  }
+
+  @keyframes product-card-stock-pulse {
+    0% {
+      opacity: 0.35;
+      transform: scale(1);
+    }
+    70% {
+      opacity: 0;
+      transform: scale(1.8);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+
+  .product-card__price {
+    font-size: 0.9rem;
+    display: flex;
+    gap: 0.35rem;
+    align-items: baseline;
+    color: inherit;
+  }
+
+  .product-card__price--sale {
+    color: #d72c0d;
+    font-weight: 600;
+  }
+
+  .product-card__price--compare {
+    text-decoration: line-through;
+    opacity: 0.7;
+    font-size: 0.85em;
+  }
+
+  .product-card__price--regular {
+    color: inherit;
+  }
+{% endstylesheet %}
