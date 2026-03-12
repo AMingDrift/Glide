@@ -1,0 +1,519 @@
+{% doc %}
+  Core carousel behavior shared across different sections.
+
+  This snippet wires up drag, arrow navigation, and autoplay
+  for any carousel markup that follows the expected DOM
+  structure:
+
+  - Root element: [data-carousel]
+  - Viewport: .carousel-core__viewport
+  - Track: [data-carousel-track]
+  - Item(s): .carousel-core__item
+  - Prev button: .carousel-core__arrow--prev (optional)
+  - Next button: .carousel-core__arrow--next (optional)
+
+  Each root element can provide:
+  - data-layout="carousel" | "grid" (grid will skip JS on desktop)
+  - data-autoplay="true" | "false"
+  - data-autoplay-interval="4" (seconds)
+
+  @example
+  <div
+    class="my-carousel carousel-core"
+    data-carousel
+    data-layout="carousel"
+    data-autoplay="true"
+    data-autoplay-interval="4"
+  >
+    <div class="carousel-core__viewport">
+      <div class="carousel-core__track" data-carousel-track>
+        <article class="carousel-core__item">...</article>
+        <article class="carousel-core__item">...</article>
+      </div>
+
+      <button
+        class="carousel-core__arrow carousel-core__arrow--prev"
+        type="button"
+        aria-label="Previous"
+      >
+        ‹
+      </button>
+      <button
+        class="carousel-core__arrow carousel-core__arrow--next"
+        type="button"
+        aria-label="Next"
+      >
+        ›
+      </button>
+    </div>
+  </div>
+{% enddoc %}
+
+{%- stylesheet -%}
+  /**
+   * 通用 Carousel 样式
+   * 任意 section 只要使用 carousel-core 这套 class 和 data- 属性，
+   * 就可以获得一致的基础行为（滚动、按钮、拖拽体验）。
+   *
+   * Section 自己的文件只需要负责：
+   * - 宽度、间距、排版
+   * - item 内容的视觉样式
+   * - 特殊布局（如 desktop grid）
+   */
+
+  .carousel-core {
+    position: relative;
+    width: 100%;
+  }
+
+  .carousel-core__viewport {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    touch-action: pan-y;
+  }
+
+  .carousel-core__track {
+    display: flex;
+    will-change: transform;
+    transform: translateX(0);
+    transition: transform 280ms ease-out;
+  }
+
+  .carousel-core__item {
+    flex: 0 0 auto;
+  }
+
+  .carousel-core__arrow {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 999px;
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: inherit;
+    background: rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  .carousel-core__arrow--prev {
+    left: 0.75rem;
+  }
+
+  .carousel-core__arrow--next {
+    right: 0.75rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .carousel-core__viewport:hover .carousel-core__arrow {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .carousel-core__track,
+    .carousel-core__track * {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .carousel-core__arrow {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .carousel-core__arrow:hover {
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .carousel-core__arrow:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+{%- endstylesheet -%}
+
+{% javascript %}
+  if (!window.ShopifyCarouselCoreInitialized) {
+    window.ShopifyCarouselCoreInitialized = true;
+
+    class ShopifyCarouselCore {
+      constructor(root) {
+        this.root = root;
+        this.viewport = root.querySelector('.carousel-core__viewport');
+        this.slider = root.querySelector('[data-carousel-track]');
+        this.items = Array.from(root.querySelectorAll('.carousel-core__item'));
+        this.prevButton = root.querySelector('.carousel-core__arrow--prev');
+        this.nextButton = root.querySelector('.carousel-core__arrow--next');
+
+        if (!this.viewport || !this.slider || this.items.length === 0) return;
+
+        this.currentIndex = 0;
+        this.isDragging = false;
+        this.startX = 0;
+        this.currentTranslate = 0;
+        this.prevTranslate = 0;
+        this.dragThreshold = 10;
+        this.hasDragged = false;
+        this.itemWidth = 0;
+        this.activePointerId = null;
+
+        this.autoplayEnabled = root.dataset.autoplay === 'true';
+        this.autoplayInterval = Number(root.dataset.autoplayInterval || 4);
+        this.autoplayTimer = null;
+        this.autoplayPausedByInteraction = false;
+        this._autoplayResumeTimeout = null;
+
+        this.updateItemWidth();
+        this.bindEvents();
+
+        window.addEventListener('resize', () => {
+          this.updateItemWidth();
+        });
+
+        if (this.autoplayEnabled) {
+          this.startAutoplay();
+        }
+      }
+
+      updateItemWidth() {
+        const firstItem = this.items[0];
+        const itemRect = firstItem.getBoundingClientRect();
+
+        const sliderStyle = window.getComputedStyle(this.slider);
+        const gapValue = parseFloat(sliderStyle.columnGap || sliderStyle.gap || '0') || 0;
+
+        this.itemWidth = itemRect.width + gapValue;
+        this.goToIndex(this.currentIndex, false);
+      }
+
+      getBounds() {
+        const viewportWidth = this.viewport.clientWidth;
+        const sliderWidth = this.slider.scrollWidth;
+
+        const minTranslate = Math.min(0, viewportWidth - sliderWidth);
+        const maxTranslate = 0;
+
+        return { minTranslate, maxTranslate };
+      }
+
+      startAutoplay() {
+        if (!this.autoplayEnabled || this.autoplayTimer) return;
+
+        const intervalMs = Math.max(1000, this.autoplayInterval * 1000);
+
+        this.autoplayTimer = window.setInterval(() => {
+          if (this.autoplayPausedByInteraction) return;
+          const nextIndex = this.currentIndex + 1;
+          this.goToIndex(nextIndex, true);
+        }, intervalMs);
+      }
+
+      stopAutoplay() {
+        if (this.autoplayTimer) {
+          window.clearInterval(this.autoplayTimer);
+          this.autoplayTimer = null;
+        }
+      }
+
+      pauseAutoplayTemporarily(timeoutMs = 8000) {
+        if (!this.autoplayEnabled) return;
+
+        this.autoplayPausedByInteraction = true;
+        this.stopAutoplay();
+
+        if (this._autoplayResumeTimeout) {
+          window.clearTimeout(this._autoplayResumeTimeout);
+        }
+
+        this._autoplayResumeTimeout = window.setTimeout(() => {
+          this.autoplayPausedByInteraction = false;
+          this.startAutoplay();
+        }, timeoutMs);
+      }
+
+      bindEvents() {
+        const viewport = this.viewport;
+
+        const onPointerDown = (event) => {
+          if (event.target.closest('.carousel-core__arrow')) {
+            return;
+          }
+
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+          this.isDragging = true;
+          this.hasDragged = false;
+          this.startX = event.clientX;
+          this.prevTranslate = this.currentTranslate;
+          this.slider.style.transition = 'none';
+          this.activePointerId = event.pointerId;
+
+          viewport.setPointerCapture(this.activePointerId);
+
+          this.pauseAutoplayTemporarily();
+        };
+
+        const onPointerMove = (event) => {
+          if (!this.isDragging) return;
+          if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
+
+          const { minTranslate, maxTranslate } = this.getBounds();
+          const deltaX = event.clientX - this.startX;
+
+          if (Math.abs(deltaX) > this.dragThreshold) {
+            this.hasDragged = true;
+          }
+
+          let nextTranslate = this.prevTranslate + deltaX;
+
+          if (nextTranslate > maxTranslate) nextTranslate = maxTranslate;
+          if (nextTranslate < minTranslate) nextTranslate = minTranslate;
+
+          this.currentTranslate = nextTranslate;
+          this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+        };
+
+        const endDrag = (event) => {
+          if (!this.isDragging) return;
+          if (this.activePointerId !== null && event.pointerId !== this.activePointerId) return;
+
+          this.isDragging = false;
+          this.slider.style.transition = 'transform 280ms ease-out';
+
+          if (this.activePointerId !== null) {
+            try {
+              viewport.releasePointerCapture(this.activePointerId);
+            } catch (e) {}
+          }
+          this.activePointerId = null;
+
+          const { minTranslate, maxTranslate } = this.getBounds();
+
+          let snappedTranslate = this.currentTranslate;
+          if (snappedTranslate > maxTranslate) snappedTranslate = maxTranslate;
+          if (snappedTranslate < minTranslate) snappedTranslate = minTranslate;
+
+          const moveDelta = snappedTranslate - this.prevTranslate;
+          const absDelta = Math.abs(moveDelta);
+
+          if (absDelta < this.dragThreshold) {
+            this.goToIndex(this.currentIndex, true);
+            return;
+          }
+
+          if (this.itemWidth <= 0) {
+            this.goToIndex(this.currentIndex, true);
+            return;
+          }
+
+          const rawIndex = -snappedTranslate / this.itemWidth;
+          let approxIndex = Math.round(rawIndex);
+
+          if (approxIndex < 0) approxIndex = 0;
+          if (approxIndex > this.items.length - 1) approxIndex = this.items.length - 1;
+
+          let targetIndex = this.currentIndex;
+
+          if (moveDelta < 0) {
+            if (approxIndex <= this.currentIndex) {
+              targetIndex = this.currentIndex + 1;
+            } else {
+              targetIndex = approxIndex;
+            }
+          } else {
+            if (approxIndex >= this.currentIndex) {
+              targetIndex = this.currentIndex - 1;
+            } else {
+              targetIndex = approxIndex;
+            }
+          }
+
+          if (targetIndex < 0) targetIndex = 0;
+          if (targetIndex > this.items.length - 1) targetIndex = this.items.length - 1;
+
+          this.goToIndex(targetIndex, true);
+        };
+
+        viewport.addEventListener('pointerdown', onPointerDown);
+        viewport.addEventListener('pointermove', onPointerMove);
+        viewport.addEventListener('pointerup', endDrag);
+        viewport.addEventListener('pointercancel', endDrag);
+        viewport.addEventListener('pointerleave', (event) => {
+          if (this.isDragging) {
+            endDrag(event);
+          }
+        });
+
+        viewport.addEventListener('click', (event) => {
+          if (this.hasDragged) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+
+          let target = event.target;
+          if (event.composedPath) {
+            const path = event.composedPath();
+            if (Array.isArray(path) && path.length > 0) {
+              target = path[0];
+            }
+          }
+
+          let link = target && target.closest ? target.closest('a') : null;
+
+          if (!link) {
+            const hitEl = document.elementFromPoint(event.clientX, event.clientY);
+            if (hitEl && hitEl.closest) {
+              link = hitEl.closest('a');
+            }
+          }
+
+          if (!link) {
+            return;
+          }
+
+          const isPrimaryClick = event.button === 0;
+          const hasModifier = event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
+
+          if (isPrimaryClick && !hasModifier) {
+            window.location.assign(link.href);
+          }
+        });
+
+        viewport.addEventListener('dragstart', (event) => {
+          event.preventDefault();
+        });
+
+        if (this.prevButton) {
+          this.prevButton.addEventListener('click', () => {
+            this.pauseAutoplayTemporarily();
+
+            if (this.currentIndex <= 0) {
+              this.goToIndex(this.items.length - 1, true);
+            } else {
+              this.goToIndex(this.currentIndex - 1, true);
+            }
+          });
+        }
+
+        if (this.nextButton) {
+          this.nextButton.addEventListener('click', () => {
+            this.pauseAutoplayTemporarily();
+
+            let visibleCount = 1;
+            if (this.itemWidth > 0) {
+              visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
+            }
+
+            if (this.items.length <= visibleCount) {
+              return;
+            }
+
+            const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+            if (this.currentIndex >= maxStartIndex) {
+              this.goToIndex(0, true);
+            } else {
+              this.goToIndex(this.currentIndex + 1, true);
+            }
+          });
+        }
+
+        this.viewport.addEventListener('mouseenter', () => {
+          this.pauseAutoplayTemporarily();
+        });
+      }
+
+      goToIndex(index, clamp = true) {
+        const { minTranslate, maxTranslate } = this.getBounds();
+        const epsilon = 1;
+
+        if (clamp) {
+          index = Math.max(0, Math.min(this.items.length - 1, index));
+        }
+
+        let translate = -this.itemWidth * index;
+
+        if (translate > maxTranslate) translate = maxTranslate;
+        if (translate < minTranslate) translate = minTranslate;
+
+        if (translate <= minTranslate + epsilon) {
+          let visibleCount = 1;
+          if (this.itemWidth > 0) {
+            visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
+          }
+          const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+          this.currentIndex = maxStartIndex;
+          this.currentTranslate = minTranslate;
+          this.prevTranslate = minTranslate;
+
+          this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
+          this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+          return;
+        }
+
+        if (translate >= maxTranslate - epsilon) {
+          this.currentIndex = 0;
+          this.currentTranslate = maxTranslate;
+          this.prevTranslate = maxTranslate;
+
+          this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
+          this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+          return;
+        }
+
+        let finalIndex = this.currentIndex;
+        if (this.itemWidth > 0) {
+          finalIndex = Math.round(-translate / this.itemWidth);
+          finalIndex = Math.max(0, Math.min(this.items.length - 1, finalIndex));
+        }
+
+        this.currentIndex = finalIndex;
+        this.currentTranslate = -this.itemWidth * finalIndex;
+
+        if (this.currentTranslate > maxTranslate) this.currentTranslate = maxTranslate;
+        if (this.currentTranslate < minTranslate) this.currentTranslate = minTranslate;
+
+        this.prevTranslate = this.currentTranslate;
+
+        this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
+        this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+      }
+    }
+
+    function initShopifyCarouselCore(context = document) {
+      context.querySelectorAll('[data-carousel]').forEach((root) => {
+        if (root.__shopifyCarouselCoreInitialized) return;
+
+        const layout = root.dataset.layout || 'carousel';
+        const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+
+        if (layout === 'grid' && isDesktop) {
+          return;
+        }
+
+        root.__shopifyCarouselCoreInitialized = true;
+        new ShopifyCarouselCore(root);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initShopifyCarouselCore(document);
+    });
+
+    document.addEventListener('shopify:section:load', (event) => {
+      initShopifyCarouselCore(event.target);
+    });
+  }
+{% endjavascript %}
