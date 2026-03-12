@@ -11,6 +11,15 @@
         <p class="collection-list-v2__subheading">{{ section.settings.subheading | escape }}</p>
       {% endif %}
     </div>
+
+    {% if section.blocks.size > 0 and section.settings.show_view_all and section.settings.view_all_link != blank %}
+      <a
+        href="{{ section.settings.view_all_link }}"
+        class="button button--secondary collection-list-v2__view-all-button"
+      >
+        View all collections
+      </a>
+    {% endif %}
   </div>
 
   {% if section.blocks.size > 0 %}
@@ -123,17 +132,19 @@
     margin: 0;
   }
 
-  /* section 自己的 carousel 容器额外样式（位置/间距等） */
+  .collection-list-v2__view-all-button {
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+
   .collection-list-v2__carousel {
     width: 100%;
   }
 
   .collection-list-v2__viewport {
-    /* 行为型 overflow/touch 已由 .carousel-core__viewport 统一处理 */
   }
 
   .collection-list-v2__slider {
-    /* 行为型 transform/transition 已由 .carousel-core__track 统一处理 */
     column-gap: 6px;
   }
 
@@ -146,7 +157,7 @@
   .collection-list-v2__image-wrapper {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1 / 1;
     overflow: hidden;
     border-radius: 10px;
     background: rgba(0, 0, 0, 0.04);
@@ -207,7 +218,6 @@
       padding-inline: 3rem;
     }
 
-    /* 桌面下，该 section 的 item 大小和轨道间距 */
     .collection-list-v2__item {
       width: 260px;
     }
@@ -227,6 +237,11 @@
       align-items: stretch;
     }
 
+    .collection-list-v2__view-all-button {
+      align-self: flex-start;
+      margin-top: 0.75rem;
+    }
+
     .collection-list-v2--mobile-cols-1 .collection-list-v2__item {
       width: min(100%, 90vw);
     }
@@ -236,7 +251,6 @@
     }
   }
 
-  /* ==== 桌面端 grid 布局支持（本 section 特有） ==== */
   @media (min-width: 768px) {
     .collection-list-v2--desktop-grid .collection-list-v2__slider {
       display: grid;
@@ -329,6 +343,17 @@
       "max": 10,
       "step": 1,
       "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show “View all collections” link",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all collections link"
     }
   ],
   "blocks": [
