@@ -18,10 +18,17 @@
           "type": "announcement",
           "settings": {
             "text": "Welcome to our store 23333",
-            "link": ""
+            "link": "shopify://collections"
           }
         },
         "announcement-1": {
+          "type": "announcement",
+          "settings": {
+            "text": "Welcome to our store",
+            "link": ""
+          }
+        },
+        "announcement_3r6hUx": {
           "type": "announcement",
           "settings": {
             "text": "Welcome to our store",
@@ -31,10 +38,11 @@
       },
       "block_order": [
         "announcement_Lg8cGW",
-        "announcement-1"
+        "announcement-1",
+        "announcement_3r6hUx"
       ],
       "settings": {
-        "animation_type": "slide",
+        "animation_type": "scroll",
         "auto_rotate": true,
         "change_slides_speed": 3,
         "color_scheme": "scheme-4",
