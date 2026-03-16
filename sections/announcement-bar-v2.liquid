@@ -1,19 +1,19 @@
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
-{%- liquid
-  assign social_icons = true
-  if settings.social_facebook_link == blank and settings.social_instagram_link == blank and settings.social_youtube_link == blank and settings.social_tiktok_link == blank and settings.social_twitter_link == blank and settings.social_pinterest_link == blank and settings.social_snapchat_link == blank and settings.social_tumblr_link == blank and settings.social_vimeo_link == blank
-    assign social_icons = false
-  endif
-  if section.settings.enable_country_selector or section.settings.enable_language_selector
-    assign language_country_selector = true
-  endif
-  if section.blocks.size > 0
-    assign announcement_bar = true
-  endif
+{%- assign social_icons = true -%}
+{%- if settings.social_facebook_link == blank
+  and settings.social_instagram_link == blank
+  and settings.social_youtube_link == blank
+  and settings.social_tiktok_link == blank
+  and settings.social_twitter_link == blank
+  and settings.social_pinterest_link == blank
+  and settings.social_snapchat_link == blank
+  and settings.social_tumblr_link == blank
+  and settings.social_vimeo_link == blank
 -%}
-
-{% if social_icons %}
+  {%- assign social_icons = false -%}
+{%- endif -%}
+{%- if social_icons -%}
   {{ 'component-list-social.css' | asset_url | stylesheet_tag }}
 {% endif %}
 
@@ -40,6 +40,16 @@
         data-carousel-drag="{{ section.settings.enable_drag }}"
       >
         <div class="carousel-core__viewport" aria-live="polite" aria-atomic="true">
+          {% if section.settings.show_arrows %}
+            <button
+              type="button"
+              class="carousel-core__arrow carousel-core__arrow--prev"
+              aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
+            >
+              ‹
+            </button>
+          {% endif %}
+
           <div class="carousel-core__track" data-carousel-track>
             {%- for block in section.blocks -%}
               <div
@@ -71,13 +81,6 @@
           </div>
 
           {% if section.settings.show_arrows %}
-            <button
-              type="button"
-              class="carousel-core__arrow carousel-core__arrow--prev"
-              aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
-            >
-              ‹
-            </button>
             <button
               type="button"
               class="carousel-core__arrow carousel-core__arrow--next"
@@ -134,28 +137,45 @@
     width: 100%;
   }
 
+  /* 整个导航栏一行：左边社交图标，中间公告轮播，右边语言/国家选择 */
   .announcement-bar-v2__inner {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 1rem;
   }
 
   .announcement-bar-v2__inner--align-left {
     text-align: left;
-    align-items: flex-start;
   }
 
   .announcement-bar-v2__inner--align-center {
     text-align: center;
-    align-items: center;
   }
 
   .announcement-bar-v2__inner--align-right {
     text-align: right;
-    align-items: flex-end;
   }
 
-  /* 自定义箭头样式：固定显示，只显示箭头，不覆盖文字 */
+  /* 中间的公告轮播占据可伸缩空间 */
+  .announcement-bar {
+    flex: 1 1 auto;
+  }
+
+  /* 让箭头和文字在同一行：viewport 内用 flex 布局 */
+  .carousel-core__viewport {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* track 占主要宽度，左右是按钮 */
+  .carousel-core__track {
+    flex: 1 1 auto;
+  }
+
+  /* 自定义箭头样式：在文字左右，不覆盖文字 */
   .announcement-bar .carousel-core__arrow {
     opacity: 1 !important;
     pointer-events: auto !important;
@@ -165,12 +185,10 @@
     width: auto;
     height: auto;
     padding: 0;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     color: inherit;
-    top: 50%;
-    transform: translateY(-50%);
-    left: 0.5rem;
-    right: 0.5rem;
+    position: static;
+    transform: none;
   }
 
   .announcement-bar .carousel-core__arrow:hover {
@@ -178,14 +196,15 @@
     box-shadow: none !important;
   }
 
-  /* 确保箭头不覆盖文字：调整 z-index 或位置 */
   .announcement-bar .carousel-core__viewport {
-    position: relative;
-    z-index: 1;
+    position: static;
   }
 
-  .announcement-bar .carousel-core__arrow {
-    z-index: 2;
+  .localization-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
   }
 {% endstylesheet %}
 
