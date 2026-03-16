@@ -137,7 +137,7 @@
     width: 100%;
   }
 
-  /* 整个导航栏一行：左边社交图标，中间公告轮播，右边语言/国家选择 */
+  /* 整条导航一行 */
   .announcement-bar-v2__inner {
     display: flex;
     flex-direction: row;
@@ -158,25 +158,37 @@
     text-align: right;
   }
 
-  /* 中间的公告轮播占据可伸缩空间 */
+  /* 中间轮播占据弹性宽度 */
   .announcement-bar {
     flex: 1 1 auto;
   }
 
-  /* 让箭头和文字在同一行：viewport 内用 flex 布局 */
-  .carousel-core__viewport {
+  /* ========= 关键修正：viewport 和 arrows 的布局 ========= */
+
+  /* 让 viewport 内部用 flex 布局，箭头 + track 一行 */
+  .announcement-bar.carousel-core .carousel-core__viewport {
+    position: static !important; /* 防止外部样式把它绝对定位 */
     display: flex;
     align-items: center;
     gap: 0.75rem;
   }
 
-  /* track 占主要宽度，左右是按钮 */
-  .carousel-core__track {
+  /* track 占据中间的主要宽度，不盖住左右箭头 */
+  .announcement-bar.carousel-core .carousel-core__track {
+    position: static !important;
     flex: 1 1 auto;
+    overflow: hidden; /* 防止内容溢出到箭头区域 */
+    z-index: auto !important;
   }
 
-  /* 自定义箭头样式：在文字左右，不覆盖文字 */
-  .announcement-bar .carousel-core__arrow {
+  /* 箭头作为普通 flex 子元素，完全不绝对定位、不叠层 */
+  .announcement-bar.carousel-core .carousel-core__arrow {
+    position: static !important; /* 取消原始 absolute 定位 */
+    inset: auto !important; /* 清掉 top/right/bottom/left */
+    transform: none !important;
+    z-index: auto !important;
+
+    flex: 0 0 auto; /* 固定宽度，小图标列 */
     opacity: 1 !important;
     pointer-events: auto !important;
     background: transparent !important;
@@ -187,19 +199,20 @@
     padding: 0;
     font-size: 1.25rem;
     color: inherit;
-    position: static;
-    transform: none;
+    cursor: pointer;
   }
 
-  .announcement-bar .carousel-core__arrow:hover {
+  .announcement-bar.carousel-core .carousel-core__arrow:hover {
     background: transparent !important;
     box-shadow: none !important;
   }
 
-  .announcement-bar .carousel-core__viewport {
-    position: static;
+  /* 避免有 overlay 盖在上面（如果主题有这类元素的话，可根据实际类名再加） */
+  .announcement-bar.carousel-core * {
+    pointer-events: auto;
   }
 
+  /* 右侧本地化区域一行 */
   .localization-wrapper {
     display: flex;
     align-items: center;
@@ -207,7 +220,6 @@
     flex: 0 0 auto;
   }
 {% endstylesheet %}
-
 {% schema %}
 {
   "name": "t:sections.announcement-bar.name",
