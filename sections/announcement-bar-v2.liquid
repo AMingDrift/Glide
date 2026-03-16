@@ -115,6 +115,79 @@
   </div>
 </section>
 
+{% render 'carousel-core' %}
+
+{% stylesheet %}
+  .announcement-bar-v2 {
+    padding-block: var(--section-padding-block, 0);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .announcement-bar-v2--page_width {
+    max-width: min(72rem, 100% - 2rem);
+    margin-inline: auto;
+  }
+
+  .announcement-bar-v2--full_width {
+    width: 100%;
+  }
+
+  .announcement-bar-v2__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .announcement-bar-v2__inner--align-left {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .announcement-bar-v2__inner--align-center {
+    text-align: center;
+    align-items: center;
+  }
+
+  .announcement-bar-v2__inner--align-right {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  /* 自定义箭头样式：固定显示，只显示箭头，不覆盖文字 */
+  .announcement-bar .carousel-core__arrow {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: auto;
+    height: auto;
+    padding: 0;
+    font-size: 1.5rem;
+    color: inherit;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 0.5rem;
+    right: 0.5rem;
+  }
+
+  .announcement-bar .carousel-core__arrow:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* 确保箭头不覆盖文字：调整 z-index 或位置 */
+  .announcement-bar .carousel-core__viewport {
+    position: relative;
+    z-index: 1;
+  }
+
+  .announcement-bar .carousel-core__arrow {
+    z-index: 2;
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "t:sections.announcement-bar.name",
