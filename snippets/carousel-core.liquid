@@ -16,6 +16,9 @@
   - data-layout="carousel" | "grid" (grid will skip JS on desktop)
   - data-autoplay="true" | "false"
   - data-autoplay-interval="4" (seconds)
+  - data-carousel-loop="true" | "false" (wraps around when reaching the end)
+  - data-carousel-show-arrows="true" | "false" (hides arrow controls)
+  - data-carousel-drag="true" | "false" (enables pointer drag/swipe)
 
   @example
   <div
@@ -140,6 +143,11 @@
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
+
+  /* Optionally hide the arrows via data attribute */
+  [data-carousel][data-carousel-show-arrows='false'] .carousel-core__arrow {
+    display: none !important;
+  }
 {%- endstylesheet -%}
 
 {% javascript %}
@@ -152,8 +160,21 @@
         this.viewport = root.querySelector('.carousel-core__viewport');
         this.slider = root.querySelector('[data-carousel-track]');
         this.items = Array.from(root.querySelectorAll('.carousel-core__item'));
+
+        // Optional per-carousel configuration
+        this.loop = root.dataset.carouselLoop === 'true';
+        this.dragEnabled = root.dataset.carouselDrag !== 'false';
+        this.showArrows = root.dataset.carouselShowArrows !== 'false';
+
         this.prevButton = root.querySelector('.carousel-core__arrow--prev');
         this.nextButton = root.querySelector('.carousel-core__arrow--next');
+
+        if (!this.showArrows) {
+          if (this.prevButton) this.prevButton.style.display = 'none';
+          if (this.nextButton) this.nextButton.style.display = 'none';
+          this.prevButton = null;
+          this.nextButton = null;
+        }
 
         if (!this.viewport || !this.slider || this.items.length === 0) return;
 
@@ -213,7 +234,16 @@
 
         this.autoplayTimer = window.setInterval(() => {
           if (this.autoplayPausedByInteraction) return;
-          const nextIndex = this.currentIndex + 1;
+
+          const visibleCount =
+            this.itemWidth > 0 ? Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth)) : 1;
+          const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+          let nextIndex = this.currentIndex + 1;
+          if (this.loop && nextIndex > maxStartIndex) {
+            nextIndex = 0;
+          }
+
           this.goToIndex(nextIndex, true);
         }, intervalMs);
       }
@@ -344,15 +374,21 @@
           this.goToIndex(targetIndex, true);
         };
 
-        viewport.addEventListener('pointerdown', onPointerDown);
-        viewport.addEventListener('pointermove', onPointerMove);
-        viewport.addEventListener('pointerup', endDrag);
-        viewport.addEventListener('pointercancel', endDrag);
-        viewport.addEventListener('pointerleave', (event) => {
-          if (this.isDragging) {
-            endDrag(event);
-          }
-        });
+        if (this.dragEnabled) {
+          viewport.addEventListener('pointerdown', onPointerDown);
+          viewport.addEventListener('pointermove', onPointerMove);
+          viewport.addEventListener('pointerup', endDrag);
+          viewport.addEventListener('pointercancel', endDrag);
+          viewport.addEventListener('pointerleave', (event) => {
+            if (this.isDragging) {
+              endDrag(event);
+            }
+          });
+
+          viewport.addEventListener('dragstart', (event) => {
+            event.preventDefault();
+          });
+        }
 
         viewport.addEventListener('click', (event) => {
           if (this.hasDragged) {
@@ -388,10 +424,6 @@
           if (isPrimaryClick && !hasModifier) {
             window.location.assign(link.href);
           }
-        });
-
-        viewport.addEventListener('dragstart', (event) => {
-          event.preventDefault();
         });
 
         if (this.prevButton) {
@@ -438,8 +470,17 @@
         const { minTranslate, maxTranslate } = this.getBounds();
         const epsilon = 1;
 
+        const visibleCount =
+          this.itemWidth > 0 ? Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth)) : 1;
+        const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+        if (this.loop) {
+          if (index > maxStartIndex) index = 0;
+          if (index < 0) index = maxStartIndex;
+        }
+
         if (clamp) {
-          index = Math.max(0, Math.min(this.items.length - 1, index));
+          index = Math.max(0, Math.min(maxStartIndex, index));
         }
 
         let translate = -this.itemWidth * index;
@@ -448,12 +489,6 @@
         if (translate < minTranslate) translate = minTranslate;
 
         if (translate <= minTranslate + epsilon) {
-          let visibleCount = 1;
-          if (this.itemWidth > 0) {
-            visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
-          }
-          const maxStartIndex = Math.max(0, this.items.length - visibleCount);
-
           this.currentIndex = maxStartIndex;
           this.currentTranslate = minTranslate;
           this.prevTranslate = minTranslate;
@@ -476,7 +511,7 @@
         let finalIndex = this.currentIndex;
         if (this.itemWidth > 0) {
           finalIndex = Math.round(-translate / this.itemWidth);
-          finalIndex = Math.max(0, Math.min(this.items.length - 1, finalIndex));
+          finalIndex = Math.max(0, Math.min(maxStartIndex, finalIndex));
         }
 
         this.currentIndex = finalIndex;

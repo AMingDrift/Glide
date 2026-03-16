@@ -11,24 +11,21 @@
   "type": "header",
   "name": "Header group v2",
   "sections": {
-    "announcement-bar": {
-      "type": "announcement-bar",
+    "announcement-bar-v2": {
+      "type": "announcement-bar-v2",
+      "settings": {
+        "auto_rotate": true,
+        "change_slides_speed": 3,
+        "show_arrows": true,
+        "loop": true,
+        "color_scheme": "scheme-4",
+        "show_line_separator": true,
+        "show_social": true,
+        "enable_country_selector": true,
+        "enable_language_selector": true
+      },
       "blocks": {
-        "announcement_Lg8cGW": {
-          "type": "announcement",
-          "settings": {
-            "text": "Welcome to our store 23333",
-            "link": "shopify://collections"
-          }
-        },
         "announcement-1": {
-          "type": "announcement",
-          "settings": {
-            "text": "Welcome to our store",
-            "link": ""
-          }
-        },
-        "announcement_3r6hUx": {
           "type": "announcement",
           "settings": {
             "text": "Welcome to our store",
@@ -36,21 +33,7 @@
           }
         }
       },
-      "block_order": [
-        "announcement_Lg8cGW",
-        "announcement-1",
-        "announcement_3r6hUx"
-      ],
-      "settings": {
-        "animation_type": "scroll",
-        "auto_rotate": true,
-        "change_slides_speed": 3,
-        "color_scheme": "scheme-4",
-        "show_line_separator": true,
-        "show_social": true,
-        "enable_country_selector": true,
-        "enable_language_selector": true
-      }
+      "block_order": ["announcement-1"]
     },
     "header": {
       "type": "header",
@@ -72,8 +55,5 @@
       }
     }
   },
-  "order": [
-    "announcement-bar",
-    "header"
-  ]
+  "order": ["announcement-bar-v2", "header"]
 }
