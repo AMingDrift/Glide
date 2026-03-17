@@ -156,14 +156,6 @@
     flex: 1 1 auto;
   }
 
-  .announcement-bar-snaps__track {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-  }
-
   .announcement-bar-snaps__track::-webkit-scrollbar {
     display: none;
   }
@@ -218,11 +210,7 @@
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
-    cursor: grab;
-  }
-
-  .announcement-bar-snaps__track--dragging {
-    cursor: grabbing;
+    cursor: pointer;
   }
 
   .announcement-bar-snaps__item {
@@ -233,6 +221,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .announcement-bar-snaps__item * {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .localization-wrapper {
@@ -260,16 +255,8 @@
       const autoplayEnabled = root.dataset.autoplay === 'true';
       const autoplayInterval = Number(root.dataset.autoplayInterval || 4);
       const loop = root.dataset.loop === 'true';
-      const dragEnabled = root.dataset.drag !== 'false';
 
       let autoplayTimer = null;
-
-      const computedSnapType = window.getComputedStyle(track).scrollSnapType || 'x mandatory';
-      const defaultSnapType = computedSnapType === 'none' ? 'x mandatory' : computedSnapType;
-
-      function setSnapEnabled(enabled) {
-        track.style.scrollSnapType = enabled ? defaultSnapType : 'none';
-      }
 
       function scrollToIndex(index) {
         if (!loop) {
@@ -321,94 +308,7 @@
         });
       }
 
-      function snapToNearest() {
-        const center = track.scrollLeft + track.clientWidth / 2;
-        let closestIndex = 0;
-        let closestDistance = Infinity;
-
-        items.forEach((item, index) => {
-          const itemCenter = item.offsetLeft + item.clientWidth / 2;
-          const distance = Math.abs(itemCenter - center);
-          if (distance < closestDistance) {
-            closestDistance = distance;
-            closestIndex = index;
-          }
-        });
-
-        scrollToIndex(closestIndex);
-      }
-
-      if (dragEnabled) {
-        let isDragging = false;
-        let startX = 0;
-        let startScrollLeft = 0;
-
-        const onMouseDown = (event) => {
-          if (event.button !== 0) return;
-          isDragging = true;
-          startX = event.clientX;
-          startScrollLeft = track.scrollLeft;
-          track.classList.add('announcement-bar-snaps__track--dragging');
-          setSnapEnabled(false);
-          stopAutoplay();
-        };
-
-        const onMouseMove = (event) => {
-          if (!isDragging) return;
-          const deltaX = event.clientX - startX;
-          track.scrollLeft = startScrollLeft - deltaX;
-          event.preventDefault();
-        };
-
-        const endMouseDrag = () => {
-          if (!isDragging) return;
-          isDragging = false;
-          track.classList.remove('announcement-bar-snaps__track--dragging');
-          setSnapEnabled(true);
-          snapToNearest();
-          if (autoplayEnabled) {
-            startAutoplay();
-          }
-        };
-
-        track.addEventListener('mousedown', onMouseDown);
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', endMouseDrag);
-        window.addEventListener('mouseleave', endMouseDrag);
-
-        const onTouchStart = (event) => {
-          if (event.touches.length !== 1) return;
-          isDragging = true;
-          startX = event.touches[0].clientX;
-          startScrollLeft = track.scrollLeft;
-          track.classList.add('announcement-bar-snaps__track--dragging');
-          setSnapEnabled(false);
-          stopAutoplay();
-        };
-
-        const onTouchMove = (event) => {
-          if (!isDragging || event.touches.length !== 1) return;
-          const deltaX = event.touches[0].clientX - startX;
-          track.scrollLeft = startScrollLeft - deltaX;
-        };
-
-        const endTouchDrag = () => {
-          if (!isDragging) return;
-          isDragging = false;
-          track.classList.remove('announcement-bar-snaps__track--dragging');
-          setSnapEnabled(true);
-          snapToNearest();
-          if (autoplayEnabled) {
-            startAutoplay();
-          }
-        };
-
-        track.addEventListener('touchstart', onTouchStart, { passive: true });
-        track.addEventListener('touchmove', onTouchMove, { passive: true });
-        track.addEventListener('touchend', endTouchDrag);
-        track.addEventListener('touchcancel', endTouchDrag);
-      }
-
+      // 根据滚动位置更新 currentIndex，保证 autoplay/箭头从当前可见项继续
       track.addEventListener('scroll', () => {
         const center = track.scrollLeft + track.clientWidth / 2;
         let closestIndex = 0;
@@ -436,6 +336,7 @@
         }
       });
 
+      // 初始化到第一个
       scrollToIndex(0);
       if (autoplayEnabled) {
         startAutoplay();
