@@ -239,9 +239,6 @@
       const dragEnabled = root.dataset.drag !== 'false';
 
       let autoplayTimer = null;
-      let isPointerDown = false;
-      let startX = 0;
-      let startScrollLeft = 0;
 
       function scrollToIndex(index) {
         if (!loop) {
@@ -293,43 +290,44 @@
         });
       }
 
+      // 拖拽实现（不使用 pointer capture，兼容性更好）
       if (dragEnabled) {
-        track.addEventListener('pointerdown', (event) => {
+        let isDragging = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+
+        const onPointerDown = (event) => {
           if (event.pointerType === 'mouse' && event.button !== 0) return;
-          isPointerDown = true;
+          isDragging = true;
           startX = event.clientX;
           startScrollLeft = track.scrollLeft;
-          track.setPointerCapture(event.pointerId);
+          track.classList.add('announcement-bar-snaps__track--dragging');
           stopAutoplay();
-        });
+        };
 
-        track.addEventListener('pointermove', (event) => {
-          if (!isPointerDown) return;
+        const onPointerMove = (event) => {
+          if (!isDragging) return;
           const deltaX = event.clientX - startX;
           track.scrollLeft = startScrollLeft - deltaX;
-        });
+        };
 
-        track.addEventListener('pointerup', (event) => {
-          if (!isPointerDown) return;
-          isPointerDown = false;
-          track.releasePointerCapture(event.pointerId);
+        const endDrag = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          track.classList.remove('announcement-bar-snaps__track--dragging');
           if (autoplayEnabled) {
             startAutoplay();
           }
-        });
+        };
 
-        track.addEventListener('pointercancel', (event) => {
-          if (!isPointerDown) return;
-          isPointerDown = false;
-          try {
-            track.releasePointerCapture(event.pointerId);
-          } catch (e) {}
-          if (autoplayEnabled) {
-            startAutoplay();
-          }
-        });
+        track.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+        window.addEventListener('pointerleave', endDrag);
       }
 
+      // 滚动时，根据中心点更新 currentIndex
       track.addEventListener('scroll', () => {
         const center = track.scrollLeft + track.clientWidth / 2;
         let closestIndex = 0;
