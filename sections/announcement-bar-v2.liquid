@@ -273,11 +273,14 @@
         dragEnabled: dragEnabled,
       });
 
-      track.style.display = 'flex';
-      track.style.overflowX = 'auto';
-      track.style.scrollBehavior = 'smooth';
-      track.style.webkitOverflowScrolling = 'touch';
-      track.style.scrollSnapType = 'x mandatory';
+      track.style.setProperty('display', 'flex', 'important');
+      track.style.setProperty('overflow-x', 'auto', 'important');
+      track.style.setProperty('overflow-y', 'hidden', 'important');
+      track.style.setProperty('scroll-behavior', 'smooth', 'important');
+      track.style.setProperty('scroll-snap-type', 'x mandatory', 'important');
+
+      const cs = window.getComputedStyle(track);
+      console.log('[announcement-snaps] computed overflowX', cs.overflowX);
 
       items.forEach((item, idx) => {
         item.style.flex = '0 0 auto';
@@ -381,11 +384,13 @@
         const onMouseMove = (event) => {
           if (!isDragging) return;
           const deltaX = event.clientX - startX;
-          track.scrollLeft = startScrollLeft - deltaX;
+          const targetScrollLeft = startScrollLeft - deltaX;
+          track.scrollLeft = targetScrollLeft;
           console.log('[announcement-snaps] mousemove dragging', {
             clientX: event.clientX,
             deltaX: deltaX,
-            scrollLeft: track.scrollLeft,
+            assignedScrollLeft: targetScrollLeft,
+            realScrollLeft: track.scrollLeft,
           });
           event.preventDefault();
         };
@@ -421,11 +426,13 @@
         const onTouchMove = (event) => {
           if (!isDragging || event.touches.length !== 1) return;
           const deltaX = event.touches[0].clientX - startX;
-          track.scrollLeft = startScrollLeft - deltaX;
+          const targetScrollLeft = startScrollLeft - deltaX;
+          track.scrollLeft = targetScrollLeft;
           console.log('[announcement-snaps] touchmove dragging', {
             clientX: event.touches[0].clientX,
             deltaX: deltaX,
-            scrollLeft: track.scrollLeft,
+            assignedScrollLeft: targetScrollLeft,
+            realScrollLeft: track.scrollLeft,
           });
         };
 
