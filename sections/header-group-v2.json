@@ -14,6 +14,13 @@
     "announcement-bar-v2": {
       "type": "announcement-bar-v2",
       "blocks": {
+        "announcement_wPHG8Y": {
+          "type": "announcement",
+          "settings": {
+            "text": "Welcome to our store",
+            "link": ""
+          }
+        },
         "announcement_njt3Pn": {
           "type": "announcement",
           "settings": {
@@ -37,6 +44,7 @@
         }
       },
       "block_order": [
+        "announcement_wPHG8Y",
         "announcement_njt3Pn",
         "announcement_334LQp",
         "announcement-1"
