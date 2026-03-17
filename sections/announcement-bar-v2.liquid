@@ -235,15 +235,29 @@
 
 {% javascript %}
   (function () {
+    console.log('[announcement-snaps] init script');
     const carousels = document.querySelectorAll('[data-announcement-snaps]');
+    console.log('[announcement-snaps] found carousels:', carousels.length);
 
-    carousels.forEach((root) => {
+    carousels.forEach((root, carouselIndex) => {
+      console.log('[announcement-snaps] init carousel index', carouselIndex, root);
+
       const track = root.querySelector('[data-snaps-track]');
       const items = Array.from(root.querySelectorAll('.announcement-bar-snaps__item'));
       const prevBtn = root.querySelector('.announcement-bar-snaps__arrow--prev');
       const nextBtn = root.querySelector('.announcement-bar-snaps__arrow--next');
 
-      if (!track || items.length === 0) return;
+      console.log('[announcement-snaps] elements', {
+        hasTrack: !!track,
+        itemCount: items.length,
+        hasPrev: !!prevBtn,
+        hasNext: !!nextBtn,
+      });
+
+      if (!track || items.length === 0) {
+        console.log('[announcement-snaps] missing track or items, abort carousel', carouselIndex);
+        return;
+      }
 
       let currentIndex = 0;
 
@@ -252,9 +266,18 @@
       const loop = root.dataset.loop === 'true';
       const dragEnabled = root.dataset.drag !== 'false';
 
+      console.log('[announcement-snaps] config', {
+        autoplayEnabled: autoplayEnabled,
+        autoplayInterval: autoplayInterval,
+        loop: loop,
+        dragEnabled: dragEnabled,
+      });
+
       let autoplayTimer = null;
 
       function scrollToIndex(index) {
+        console.log('[announcement-snaps] scrollToIndex called', { from: currentIndex, to: index });
+
         if (!loop) {
           if (index < 0) index = 0;
           if (index > items.length - 1) index = items.length - 1;
@@ -268,6 +291,13 @@
         const item = items[index];
         const offsetLeft = item.offsetLeft - (track.clientWidth - item.clientWidth) / 2;
 
+        console.log('[announcement-snaps] scrolling to', {
+          index: index,
+          offsetLeft: offsetLeft,
+          trackWidth: track.clientWidth,
+          itemWidth: item.clientWidth,
+        });
+
         track.scrollTo({
           left: offsetLeft,
           behavior: 'smooth',
@@ -277,14 +307,17 @@
       function startAutoplay() {
         if (!autoplayEnabled || autoplayTimer) return;
         const intervalMs = Math.max(1000, autoplayInterval * 1000);
+        console.log('[announcement-snaps] startAutoplay', { intervalMs: intervalMs });
 
         autoplayTimer = window.setInterval(() => {
+          console.log('[announcement-snaps] autoplay tick, currentIndex', currentIndex);
           scrollToIndex(currentIndex + 1);
         }, intervalMs);
       }
 
       function stopAutoplay() {
         if (autoplayTimer) {
+          console.log('[announcement-snaps] stopAutoplay');
           window.clearInterval(autoplayTimer);
           autoplayTimer = null;
         }
@@ -292,6 +325,7 @@
 
       if (prevBtn) {
         prevBtn.addEventListener('click', () => {
+          console.log('[announcement-snaps] prev button click, currentIndex', currentIndex);
           stopAutoplay();
           scrollToIndex(currentIndex - 1);
         });
@@ -299,12 +333,14 @@
 
       if (nextBtn) {
         nextBtn.addEventListener('click', () => {
+          console.log('[announcement-snaps] next button click, currentIndex', currentIndex);
           stopAutoplay();
           scrollToIndex(currentIndex + 1);
         });
       }
 
       if (dragEnabled) {
+        console.log('[announcement-snaps] binding drag events');
         let isDragging = false;
         let startX = 0;
         let startScrollLeft = 0;
@@ -315,6 +351,10 @@
           startX = event.clientX;
           startScrollLeft = track.scrollLeft;
           track.classList.add('announcement-bar-snaps__track--dragging');
+          console.log('[announcement-snaps] mousedown', {
+            x: startX,
+            scrollLeft: startScrollLeft,
+          });
           stopAutoplay();
         };
 
@@ -322,13 +362,19 @@
           if (!isDragging) return;
           const deltaX = event.clientX - startX;
           track.scrollLeft = startScrollLeft - deltaX;
+          console.log('[announcement-snaps] mousemove dragging', {
+            clientX: event.clientX,
+            deltaX: deltaX,
+            scrollLeft: track.scrollLeft,
+          });
           event.preventDefault();
         };
 
-        const endMouseDrag = () => {
+        const endMouseDrag = (source) => {
           if (!isDragging) return;
           isDragging = false;
           track.classList.remove('announcement-bar-snaps__track--dragging');
+          console.log('[announcement-snaps] endMouseDrag', { source: source, finalScrollLeft: track.scrollLeft });
           if (autoplayEnabled) {
             startAutoplay();
           }
@@ -336,8 +382,8 @@
 
         track.addEventListener('mousedown', onMouseDown);
         window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', endMouseDrag);
-        window.addEventListener('mouseleave', endMouseDrag);
+        window.addEventListener('mouseup', () => endMouseDrag('mouseup'));
+        window.addEventListener('mouseleave', () => endMouseDrag('mouseleave'));
 
         const onTouchStart = (event) => {
           if (event.touches.length !== 1) return;
@@ -345,6 +391,10 @@
           startX = event.touches[0].clientX;
           startScrollLeft = track.scrollLeft;
           track.classList.add('announcement-bar-snaps__track--dragging');
+          console.log('[announcement-snaps] touchstart', {
+            x: startX,
+            scrollLeft: startScrollLeft,
+          });
           stopAutoplay();
         };
 
@@ -352,21 +402,29 @@
           if (!isDragging || event.touches.length !== 1) return;
           const deltaX = event.touches[0].clientX - startX;
           track.scrollLeft = startScrollLeft - deltaX;
+          console.log('[announcement-snaps] touchmove dragging', {
+            clientX: event.touches[0].clientX,
+            deltaX: deltaX,
+            scrollLeft: track.scrollLeft,
+          });
         };
 
-        const endTouchDrag = () => {
+        const endTouchDrag = (source) => {
           if (!isDragging) return;
           isDragging = false;
           track.classList.remove('announcement-bar-snaps__track--dragging');
+          console.log('[announcement-snaps] endTouchDrag', { source: source, finalScrollLeft: track.scrollLeft });
           if (autoplayEnabled) {
             startAutoplay();
           }
         };
 
-        track.addEventListener('touchstart', onTouchStart);
-        track.addEventListener('touchmove', onTouchMove);
-        track.addEventListener('touchend', endTouchDrag);
-        track.addEventListener('touchcancel', endTouchDrag);
+        track.addEventListener('touchstart', onTouchStart, { passive: true });
+        track.addEventListener('touchmove', onTouchMove, { passive: true });
+        track.addEventListener('touchend', () => endTouchDrag('touchend'));
+        track.addEventListener('touchcancel', () => endTouchDrag('touchcancel'));
+      } else {
+        console.log('[announcement-snaps] drag disabled via setting');
       }
 
       track.addEventListener('scroll', () => {
@@ -383,19 +441,32 @@
           }
         });
 
+        if (closestIndex !== currentIndex) {
+          console.log('[announcement-snaps] scroll update currentIndex', {
+            oldIndex: currentIndex,
+            newIndex: closestIndex,
+            scrollLeft: track.scrollLeft,
+          });
+        }
+
         currentIndex = closestIndex;
       });
 
       root.addEventListener('mouseenter', () => {
+        console.log('[announcement-snaps] mouseenter root, pause autoplay');
         stopAutoplay();
       });
 
       root.addEventListener('mouseleave', () => {
+        console.log('[announcement-snaps] mouseleave root, maybe resume autoplay', {
+          autoplayEnabled: autoplayEnabled,
+        });
         if (autoplayEnabled) {
           startAutoplay();
         }
       });
 
+      console.log('[announcement-snaps] initial scrollToIndex(0)');
       scrollToIndex(0);
       if (autoplayEnabled) {
         startAutoplay();
