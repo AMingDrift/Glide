@@ -211,6 +211,20 @@
     background: rgba(0, 0, 0, 0.25);
   }
 
+  .announcement-bar-snaps__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y; /* 允许纵向滚动，横向我们自己处理 */
+    cursor: grab;
+  }
+
+  .announcement-bar-snaps__track--dragging {
+    cursor: grabbing;
+  }
+
   .localization-wrapper {
     display: flex;
     align-items: center;
