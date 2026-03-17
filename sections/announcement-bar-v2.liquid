@@ -139,7 +139,7 @@
     width: 100%;
   }
 
-  /* 整条导航条一行：左社交，中间公告轮播，右本地化 */
+  /* 整个 announcement bar：左社交，中间 slider，右本地化 */
   .announcement-bar-v2__inner {
     display: flex;
     flex-direction: row;
@@ -160,85 +160,80 @@
     text-align: right;
   }
 
-  /* 中间轮播占据可伸缩空间 */
   .announcement-bar {
     flex: 1 1 auto;
   }
 
-  /* =========================
-   * 只在公告条里重写 carousel-core
-   * ========================= */
-
-  /* viewport 变成 flex 容器：箭头 + 文字一行 */
-  .announcement-bar.carousel-core .carousel-core__viewport {
-    position: static !important; /* 覆盖公共样式里的 relative */
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    overflow: hidden; /* 仍然裁剪多余内容 */
-    width: 100%;
-    touch-action: pan-y;
-  }
-
-  /* 中间 track 占主宽度，不盖住左右箭头 */
-  .announcement-bar.carousel-core .carousel-core__track {
-    position: static !important;
-    flex: 1 1 auto;
-    display: flex;
-    will-change: transform;
-    transform: translateX(0);
-    transition: transform 280ms ease-out;
-    z-index: auto !important;
-  }
-
-  /* 每个 item 正常横向排列 */
-  .announcement-bar.carousel-core .carousel-core__item {
-    flex: 0 0 auto;
-  }
-
-  /* 箭头作为普通 flex 子项，不再 absolute，不和文字重叠 */
-  .announcement-bar.carousel-core .carousel-core__arrow {
-    position: static !important; /* 关键：取消 absolute */
-    top: auto !important;
-    right: auto !important;
-    left: auto !important;
-    transform: none !important;
-    z-index: auto !important;
-
-    flex: 0 0 auto;
-    border-radius: 999px;
-    width: auto;
-    height: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: inherit;
-    background: transparent !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    box-shadow: none !important;
-    padding: 0;
-    font-size: 1.25rem;
-  }
-
-  /* 公共样式里的 hover 变暗 / box-shadow 这里可以弱化 */
-  .announcement-bar.carousel-core .carousel-core__arrow:hover {
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-
-  /* 避免有 overlay 抢占点击（根据你后面实际情况可删） */
-  .announcement-bar.carousel-core * {
-    pointer-events: auto;
-  }
-
-  /* 右侧本地化区域一行 */
   .localization-wrapper {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     flex: 0 0 auto;
+  }
+
+  /* ============= 只在公告条里重写 carousel-core ============= */
+
+  /* viewport 变成 flex 容器：prev 按钮 + slider-container + next 按钮 */
+  .announcement-bar.carousel-core .carousel-core__viewport {
+    position: static !important; /* 覆盖公共 relative */
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  /* 中间的 slider-container 负责隐藏溢出内容，不压到两侧按钮 */
+  .announcement-bar__slider-container {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .announcement-bar.carousel-core .carousel-core__track {
+    display: flex;
+    will-change: transform;
+    transform: translateX(0);
+    transition: transform 280ms ease-out;
+  }
+
+  .announcement-bar.carousel-core .carousel-core__item {
+    flex: 0 0 auto;
+  }
+
+  /* 箭头改为普通 flex 子项，不再 absolute 浮在上面 */
+  .announcement-bar.carousel-core .carousel-core__arrow {
+    position: relative !important; /* 覆盖公共 absolute */
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    transform: none !important;
+
+    z-index: 12; /* 适度提高，但不用 999 */
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    border-radius: 999px;
+    background: transparent !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    box-shadow: none !important;
+    padding: 0;
+    color: inherit;
+    font-size: 1.25rem;
+  }
+
+  .announcement-bar.carousel-core .carousel-core__arrow:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* 防止有 overlay 抢占点击（根据实际需要可留可删） */
+  .announcement-bar.carousel-core * {
+    pointer-events: auto;
   }
 {% endstylesheet %}
 
