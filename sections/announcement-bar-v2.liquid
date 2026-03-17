@@ -156,17 +156,34 @@
     flex: 1 1 auto;
   }
 
+  .announcement-bar-snaps__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
   .announcement-bar-snaps__track::-webkit-scrollbar {
     display: none;
   }
 
   .announcement-bar-snaps__item {
-    flex: 0 0 100%;
+    flex: 0 0 auto;
+    min-width: 100%;
     scroll-snap-align: center;
     padding-inline: 2.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .announcement-bar-snaps__item * {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .announcement-bar__message {
@@ -201,33 +218,6 @@
 
   .announcement-bar-snaps__arrow:hover {
     background: rgba(0, 0, 0, 0.25);
-  }
-
-  .announcement-bar-snaps__track {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
-    cursor: pointer;
-  }
-
-  .announcement-bar-snaps__item {
-    flex: 0 0 auto;
-    min-width: 100%;
-    scroll-snap-align: center;
-    padding-inline: 2.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  .announcement-bar-snaps__item * {
-    user-select: none;
-    -webkit-user-select: none;
   }
 
   .localization-wrapper {
@@ -308,7 +298,6 @@
         });
       }
 
-      // 根据滚动位置更新 currentIndex，保证 autoplay/箭头从当前可见项继续
       track.addEventListener('scroll', () => {
         const center = track.scrollLeft + track.clientWidth / 2;
         let closestIndex = 0;
@@ -336,7 +325,6 @@
         }
       });
 
-      // 初始化到第一个
       scrollToIndex(0);
       if (autoplayEnabled) {
         startAutoplay();
