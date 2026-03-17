@@ -273,6 +273,26 @@
         dragEnabled: dragEnabled,
       });
 
+      track.style.display = 'flex';
+      track.style.overflowX = 'auto';
+      track.style.scrollBehavior = 'smooth';
+      track.style.webkitOverflowScrolling = 'touch';
+      track.style.scrollSnapType = 'x mandatory';
+
+      items.forEach((item, idx) => {
+        item.style.flex = '0 0 auto';
+        item.style.minWidth = '100%';
+        item.style.scrollSnapAlign = 'center';
+        console.log('[announcement-snaps] item layout', idx, {
+          offsetWidth: item.offsetWidth,
+        });
+      });
+
+      console.log('[announcement-snaps] dimensions at init', {
+        scrollWidth: track.scrollWidth,
+        clientWidth: track.clientWidth,
+      });
+
       let autoplayTimer = null;
 
       function scrollToIndex(index) {
@@ -294,8 +314,8 @@
         console.log('[announcement-snaps] scrolling to', {
           index: index,
           offsetLeft: offsetLeft,
-          trackWidth: track.clientWidth,
-          itemWidth: item.clientWidth,
+          scrollWidth: track.scrollWidth,
+          clientWidth: track.clientWidth,
         });
 
         track.scrollTo({
@@ -428,6 +448,12 @@
       }
 
       track.addEventListener('scroll', () => {
+        console.log('[announcement-snaps] track scroll', {
+          scrollLeft: track.scrollLeft,
+          scrollWidth: track.scrollWidth,
+          clientWidth: track.clientWidth,
+        });
+
         const center = track.scrollLeft + track.clientWidth / 2;
         let closestIndex = 0;
         let closestDistance = Infinity;
@@ -445,7 +471,6 @@
           console.log('[announcement-snaps] scroll update currentIndex', {
             oldIndex: currentIndex,
             newIndex: closestIndex,
-            scrollLeft: track.scrollLeft,
           });
         }
 
