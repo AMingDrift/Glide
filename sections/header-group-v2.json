@@ -14,33 +14,23 @@
     "announcement-bar-v2": {
       "type": "announcement-bar-v2",
       "blocks": {
-        "announcement_FNf87E": {
+        "announcement-1": {
           "type": "announcement",
           "settings": {
             "text": "Welcome to our store",
             "link": ""
           }
-        },
-        "announcement-1": {
-          "type": "announcement",
-          "settings": {
-            "text": "Welcome to our store 23333",
-            "link": ""
-          }
         }
       },
       "block_order": [
-        "announcement_FNf87E",
         "announcement-1"
       ],
       "settings": {
-        "animation_type": "fade",
+        "color_scheme": "scheme-4",
         "auto_rotate": true,
         "change_slides_speed": 3,
         "show_arrows": true,
         "loop": true,
-        "color_scheme": "scheme-4",
-        "show_line_separator": true,
         "show_social": true,
         "enable_country_selector": true,
         "enable_language_selector": true
