@@ -13,7 +13,8 @@
 -%}
   {%- assign social_icons = false -%}
 {%- endif -%}
-{%- if social_icons -%}
+
+{% if social_icons %}
   {{ 'component-list-social.css' | asset_url | stylesheet_tag }}
 {% endif %}
 
@@ -28,70 +29,63 @@
 
     {%- if section.blocks.size > 0 -%}
       <div
-        class="announcement-bar carousel-core"
+        class="announcement-bar-snaps"
         role="region"
-        aria-roledescription="{{ 'sections.announcements.carousel' | t }}"
         aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
-        data-carousel
+        data-announcement-snaps
         data-autoplay="{{ section.settings.auto_rotate }}"
         data-autoplay-interval="{{ section.settings.change_slides_speed }}"
-        data-carousel-loop="{{ section.settings.loop }}"
-        data-carousel-show-arrows="{{ section.settings.show_arrows }}"
-        data-carousel-drag="{{ section.settings.enable_drag }}"
+        data-loop="{{ section.settings.loop }}"
+        data-drag="{{ section.settings.enable_drag }}"
       >
-        <div class="carousel-core__viewport" aria-live="polite" aria-atomic="true">
-          {% if section.settings.show_arrows %}
-            <button
-              type="button"
-              class="carousel-core__arrow carousel-core__arrow--prev"
-              aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
-            >
-              ‹
-            </button>
-          {% endif %}
+        {% if section.settings.show_arrows %}
+          <button
+            type="button"
+            class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--prev"
+            aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
+          >
+            ‹
+          </button>
+        {% endif %}
 
-          <div class="announcement-bar__slider-container">
-            <div class="carousel-core__track" data-carousel-track>
-              {%- for block in section.blocks -%}
-                <div
-                  class="carousel-core__item announcement-bar__announcement"
-                  role="group"
-                  aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
-                  aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
-                  tabindex="-1"
-                >
-                  {%- if block.settings.text != blank -%}
-                    {%- if block.settings.link != blank -%}
-                      <a
-                        href="{{ block.settings.link }}"
-                        class="announcement-bar__link link link--text focus-inset animate-arrow"
-                      >
-                    {%- endif -%}
-                    <p class="announcement-bar__message h5">
-                      <span>{{ block.settings.text | escape }}</span>
-                      {%- if block.settings.link != blank -%}
-                        {{- 'icon-arrow.svg' | inline_asset_content -}}
-                      {%- endif -%}
-                    </p>
-                    {%- if block.settings.link != blank -%}
-                      </a>
-                    {%- endif -%}
+        <div class="announcement-bar-snaps__track" data-snaps-track>
+          {%- for block in section.blocks -%}
+            <div
+              class="announcement-bar-snaps__item"
+              role="group"
+              aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
+              aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+            >
+              {%- if block.settings.text != blank -%}
+                {%- if block.settings.link != blank -%}
+                  <a
+                    href="{{ block.settings.link }}"
+                    class="announcement-bar__link link link--text focus-inset animate-arrow"
+                  >
+                {%- endif -%}
+                <p class="announcement-bar__message h5">
+                  <span>{{ block.settings.text | escape }}</span>
+                  {%- if block.settings.link != blank -%}
+                    {{- 'icon-arrow.svg' | inline_asset_content -}}
                   {%- endif -%}
-                </div>
-              {%- endfor -%}
+                </p>
+                {%- if block.settings.link != blank -%}
+                  </a>
+                {%- endif -%}
+              {%- endif -%}
             </div>
-          </div>
-
-          {% if section.settings.show_arrows %}
-            <button
-              type="button"
-              class="carousel-core__arrow carousel-core__arrow--next"
-              aria-label="{{ 'sections.announcements.next_announcement' | t }}"
-            >
-              ›
-            </button>
-          {% endif %}
+          {%- endfor -%}
         </div>
+
+        {% if section.settings.show_arrows %}
+          <button
+            type="button"
+            class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--next"
+            aria-label="{{ 'sections.announcements.next_announcement' | t }}"
+          >
+            ›
+          </button>
+        {% endif %}
       </div>
     {%- endif -%}
 
@@ -121,8 +115,6 @@
   </div>
 </section>
 
-{% render 'carousel-core' %}
-
 {% stylesheet %}
   .announcement-bar-v2 {
     padding-block: var(--section-padding-block, 0);
@@ -139,7 +131,6 @@
     width: 100%;
   }
 
-  /* 整个 announcement bar：左社交，中间 slider，右本地化 */
   .announcement-bar-v2__inner {
     display: flex;
     flex-direction: row;
@@ -160,8 +151,64 @@
     text-align: right;
   }
 
-  .announcement-bar {
+  .announcement-bar-snaps {
+    position: relative;
     flex: 1 1 auto;
+  }
+
+  .announcement-bar-snaps__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .announcement-bar-snaps__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .announcement-bar-snaps__item {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    padding-inline: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .announcement-bar__message {
+    text-align: center;
+    margin: 0;
+  }
+
+  .announcement-bar-snaps__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 999px;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: inherit;
+    background: rgba(0, 0, 0, 0.15);
+    z-index: 12;
+  }
+
+  .announcement-bar-snaps__arrow--prev {
+    left: 0.5rem;
+  }
+
+  .announcement-bar-snaps__arrow--next {
+    right: 0.5rem;
+  }
+
+  .announcement-bar-snaps__arrow:hover {
+    background: rgba(0, 0, 0, 0.25);
   }
 
   .localization-wrapper {
@@ -170,72 +217,153 @@
     gap: 0.5rem;
     flex: 0 0 auto;
   }
-
-  /* ============= 只在公告条里重写 carousel-core ============= */
-
-  /* viewport 变成 flex 容器：prev 按钮 + slider-container + next 按钮 */
-  .announcement-bar.carousel-core .carousel-core__viewport {
-    position: static !important; /* 覆盖公共 relative */
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-  }
-
-  /* 中间的 slider-container 负责隐藏溢出内容，不压到两侧按钮 */
-  .announcement-bar__slider-container {
-    flex: 1 1 auto;
-    overflow: hidden;
-  }
-
-  .announcement-bar.carousel-core .carousel-core__track {
-    display: flex;
-    will-change: transform;
-    transform: translateX(0);
-    transition: transform 280ms ease-out;
-  }
-
-  .announcement-bar.carousel-core .carousel-core__item {
-    flex: 0 0 auto;
-  }
-
-  /* 箭头改为普通 flex 子项，不再 absolute 浮在上面 */
-  .announcement-bar.carousel-core .carousel-core__arrow {
-    position: relative !important; /* 覆盖公共 absolute */
-    top: auto !important;
-    right: auto !important;
-    left: auto !important;
-    transform: none !important;
-
-    z-index: 12; /* 适度提高，但不用 999 */
-    flex: 0 0 auto;
-    width: 2rem;
-    height: 2rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-
-    border-radius: 999px;
-    background: transparent !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    box-shadow: none !important;
-    padding: 0;
-    color: inherit;
-    font-size: 1.25rem;
-  }
-
-  .announcement-bar.carousel-core .carousel-core__arrow:hover {
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-
-  /* 防止有 overlay 抢占点击（根据实际需要可留可删） */
-  .announcement-bar.carousel-core * {
-    pointer-events: auto;
-  }
 {% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    const carousels = document.querySelectorAll('[data-announcement-snaps]');
+
+    carousels.forEach((root) => {
+      const track = root.querySelector('[data-snaps-track]');
+      const items = Array.from(root.querySelectorAll('.announcement-bar-snaps__item'));
+      const prevBtn = root.querySelector('.announcement-bar-snaps__arrow--prev');
+      const nextBtn = root.querySelector('.announcement-bar-snaps__arrow--next');
+
+      if (!track || items.length === 0) return;
+
+      let currentIndex = 0;
+
+      const autoplayEnabled = root.dataset.autoplay === 'true';
+      const autoplayInterval = Number(root.dataset.autoplayInterval || 4);
+      const loop = root.dataset.loop === 'true';
+      const dragEnabled = root.dataset.drag !== 'false';
+
+      let autoplayTimer = null;
+      let isPointerDown = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+
+      function scrollToIndex(index) {
+        if (!loop) {
+          if (index < 0) index = 0;
+          if (index > items.length - 1) index = items.length - 1;
+        } else {
+          if (index < 0) index = items.length - 1;
+          if (index > items.length - 1) index = 0;
+        }
+
+        currentIndex = index;
+
+        const item = items[index];
+        const offsetLeft = item.offsetLeft - (track.clientWidth - item.clientWidth) / 2;
+
+        track.scrollTo({
+          left: offsetLeft,
+          behavior: 'smooth',
+        });
+      }
+
+      function startAutoplay() {
+        if (!autoplayEnabled || autoplayTimer) return;
+        const intervalMs = Math.max(1000, autoplayInterval * 1000);
+
+        autoplayTimer = window.setInterval(() => {
+          scrollToIndex(currentIndex + 1);
+        }, intervalMs);
+      }
+
+      function stopAutoplay() {
+        if (autoplayTimer) {
+          window.clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          stopAutoplay();
+          scrollToIndex(currentIndex - 1);
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          stopAutoplay();
+          scrollToIndex(currentIndex + 1);
+        });
+      }
+
+      if (dragEnabled) {
+        track.addEventListener('pointerdown', (event) => {
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          isPointerDown = true;
+          startX = event.clientX;
+          startScrollLeft = track.scrollLeft;
+          track.setPointerCapture(event.pointerId);
+          stopAutoplay();
+        });
+
+        track.addEventListener('pointermove', (event) => {
+          if (!isPointerDown) return;
+          const deltaX = event.clientX - startX;
+          track.scrollLeft = startScrollLeft - deltaX;
+        });
+
+        track.addEventListener('pointerup', (event) => {
+          if (!isPointerDown) return;
+          isPointerDown = false;
+          track.releasePointerCapture(event.pointerId);
+          if (autoplayEnabled) {
+            startAutoplay();
+          }
+        });
+
+        track.addEventListener('pointercancel', (event) => {
+          if (!isPointerDown) return;
+          isPointerDown = false;
+          try {
+            track.releasePointerCapture(event.pointerId);
+          } catch (e) {}
+          if (autoplayEnabled) {
+            startAutoplay();
+          }
+        });
+      }
+
+      track.addEventListener('scroll', () => {
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let closestIndex = 0;
+        let closestDistance = Infinity;
+
+        items.forEach((item, index) => {
+          const itemCenter = item.offsetLeft + item.clientWidth / 2;
+          const distance = Math.abs(itemCenter - center);
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestIndex = index;
+          }
+        });
+
+        currentIndex = closestIndex;
+      });
+
+      root.addEventListener('mouseenter', () => {
+        stopAutoplay();
+      });
+
+      root.addEventListener('mouseleave', () => {
+        if (autoplayEnabled) {
+          startAutoplay();
+        }
+      });
+
+      scrollToIndex(0);
+      if (autoplayEnabled) {
+        startAutoplay();
+      }
+    });
+  })();
+{% endjavascript %}
 
 {% schema %}
 {
@@ -253,7 +381,7 @@
     {
       "type": "select",
       "id": "width",
-      "label": "宽度",
+      "label": "t:sections.all.width",
       "options": [
         { "value": "page_width", "label": "页面宽度" },
         { "value": "full_width", "label": "全宽" }
