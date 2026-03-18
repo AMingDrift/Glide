@@ -290,6 +290,8 @@
       const loop = root.dataset.loop === 'true';
 
       let autoplayTimer = null;
+      let autoplayResumeTimeout = null;
+      let isProgrammaticScroll = false;
 
       function scrollToIndex(index) {
         if (!loop) {
@@ -305,6 +307,7 @@
         const item = items[index];
         const offsetLeft = item.offsetLeft - (track.clientWidth - item.clientWidth) / 2;
 
+        isProgrammaticScroll = true;
         track.scrollTo({
           left: offsetLeft,
           behavior: 'smooth',
@@ -327,19 +330,39 @@
         }
       }
 
+      function pauseAutoplayTemporarily(timeoutMs = 8000) {
+        if (!autoplayEnabled) return;
+        stopAutoplay();
+        if (autoplayResumeTimeout) {
+          window.clearTimeout(autoplayResumeTimeout);
+        }
+        autoplayResumeTimeout = window.setTimeout(() => {
+          startAutoplay();
+        }, timeoutMs);
+      }
+
       if (prevBtn) {
         prevBtn.addEventListener('click', () => {
-          stopAutoplay();
+          pauseAutoplayTemporarily();
           scrollToIndex(currentIndex - 1);
         });
       }
 
       if (nextBtn) {
         nextBtn.addEventListener('click', () => {
-          stopAutoplay();
+          pauseAutoplayTemporarily();
           scrollToIndex(currentIndex + 1);
         });
       }
+
+      // 手机端手指滑动时，暂停自动轮播一段时间
+      track.addEventListener(
+        'touchstart',
+        () => {
+          pauseAutoplayTemporarily();
+        },
+        { passive: true }
+      );
 
       track.addEventListener('scroll', () => {
         const center = track.scrollLeft + track.clientWidth / 2;
@@ -356,10 +379,21 @@
         });
 
         currentIndex = closestIndex;
+
+        // 如果是用户滚动（非程序触发），也暂时暂停自动轮播
+        if (isProgrammaticScroll) {
+          isProgrammaticScroll = false;
+        } else {
+          pauseAutoplayTemporarily();
+        }
       });
 
       root.addEventListener('mouseenter', () => {
         stopAutoplay();
+        if (autoplayResumeTimeout) {
+          window.clearTimeout(autoplayResumeTimeout);
+          autoplayResumeTimeout = null;
+        }
       });
 
       root.addEventListener('mouseleave', () => {
