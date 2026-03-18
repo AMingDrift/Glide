@@ -19,7 +19,11 @@
 {% endif %}
 
 <section
-  class="announcement-bar-v2 color-{{ section.settings.color_scheme }} announcement-bar-v2--{{ section.settings.width | default: 'full_width' }}"
+  class="
+    announcement-bar-v2
+    color-{{ section.settings.color_scheme }}
+    announcement-bar-v2--{{ section.settings.width | default: 'full_width' }}
+  "
   style="--section-padding-block: {{ section.settings.padding_block | default: 0 }}px"
 >
   <div class="announcement-bar-v2__inner announcement-bar-v2__inner--align-{{ section.settings.content_alignment | default: 'center' }}">
@@ -78,7 +82,7 @@
                       class="announcement-bar__link link link--text focus-inset animate-arrow"
                     >
                   {%- endif -%}
-                  <p class="announcement-bar__message h5">
+                  <p class="announcement-bar__message text--{{ section.settings.text_size | default: 'medium' }} leading--tight">
                     <span>{{ block.settings.text | escape }}</span>
                     {%- if block.settings.link != blank -%}
                       {{- 'icon-arrow.svg' | inline_asset_content -}}
@@ -475,6 +479,21 @@
       "id": "color_scheme",
       "label": "Color scheme",
       "default": "scheme-4"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium"
     },
     {
       "type": "header",
