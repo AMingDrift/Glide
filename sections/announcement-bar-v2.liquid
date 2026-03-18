@@ -37,7 +37,7 @@
         data-autoplay-interval="{{ section.settings.change_slides_speed }}"
         data-loop="{{ section.settings.loop }}"
       >
-        {% if section.settings.show_arrows %}
+        {% if section.settings.show_arrows and section.blocks.size > 1 %}
           <button
             type="button"
             class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--prev"
@@ -93,7 +93,7 @@
           </div>
         </div>
 
-        {% if section.settings.show_arrows %}
+        {% if section.settings.show_arrows and section.blocks.size > 1 %}
           <button
             type="button"
             class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--next"
@@ -283,17 +283,24 @@
 
       if (!track || items.length === 0) return;
 
+      const hasMultipleItems = items.length > 1;
+
       let currentIndex = 0;
 
-      const autoplayEnabled = root.dataset.autoplay === 'true';
-      const autoplayInterval = Number(root.dataset.autoplayInterval || 4);
       const loop = root.dataset.loop === 'true';
+      const autoplayIntervalSetting = Number(root.dataset.autoplayInterval || 4);
+      const autoplayEnabled = hasMultipleItems && root.dataset.autoplay === 'true';
 
       let autoplayTimer = null;
       let autoplayResumeTimeout = null;
       let isProgrammaticScroll = false;
 
       function scrollToIndex(index) {
+        if (!hasMultipleItems) {
+          currentIndex = 0;
+          return;
+        }
+
         if (!loop) {
           if (index < 0) index = 0;
           if (index > items.length - 1) index = items.length - 1;
@@ -315,8 +322,8 @@
       }
 
       function startAutoplay() {
-        if (!autoplayEnabled || autoplayTimer) return;
-        const intervalMs = Math.max(1000, autoplayInterval * 1000);
+        if (!autoplayEnabled || autoplayTimer || !hasMultipleItems) return;
+        const intervalMs = Math.max(1000, autoplayIntervalSetting * 1000);
 
         autoplayTimer = window.setInterval(() => {
           scrollToIndex(currentIndex + 1);
@@ -330,32 +337,37 @@
         }
       }
 
-      function pauseAutoplayTemporarily(timeoutMs = 8000) {
+      function pauseAutoplayTemporarily() {
         if (!autoplayEnabled) return;
+
         stopAutoplay();
+
         if (autoplayResumeTimeout) {
           window.clearTimeout(autoplayResumeTimeout);
         }
+
+        const baseIntervalMs = Math.max(1000, autoplayIntervalSetting * 1000);
+        const timeoutMs = Math.max(baseIntervalMs * 2, 4000);
+
         autoplayResumeTimeout = window.setTimeout(() => {
           startAutoplay();
         }, timeoutMs);
       }
 
-      if (prevBtn) {
+      if (hasMultipleItems && prevBtn) {
         prevBtn.addEventListener('click', () => {
           pauseAutoplayTemporarily();
           scrollToIndex(currentIndex - 1);
         });
       }
 
-      if (nextBtn) {
+      if (hasMultipleItems && nextBtn) {
         nextBtn.addEventListener('click', () => {
           pauseAutoplayTemporarily();
           scrollToIndex(currentIndex + 1);
         });
       }
 
-      // 手机端手指滑动时，暂停自动轮播一段时间
       track.addEventListener(
         'touchstart',
         () => {
@@ -365,6 +377,11 @@
       );
 
       track.addEventListener('scroll', () => {
+        if (!hasMultipleItems) {
+          currentIndex = 0;
+          return;
+        }
+
         const center = track.scrollLeft + track.clientWidth / 2;
         let closestIndex = 0;
         let closestDistance = Infinity;
@@ -380,7 +397,6 @@
 
         currentIndex = closestIndex;
 
-        // 如果是用户滚动（非程序触发），也暂时暂停自动轮播
         if (isProgrammaticScroll) {
           isProgrammaticScroll = false;
         } else {
@@ -397,13 +413,14 @@
       });
 
       root.addEventListener('mouseleave', () => {
-        if (autoplayEnabled) {
+        if (autoplayEnabled && hasMultipleItems) {
           startAutoplay();
         }
       });
 
       scrollToIndex(0);
-      if (autoplayEnabled) {
+
+      if (autoplayEnabled && hasMultipleItems) {
         startAutoplay();
       }
     });
