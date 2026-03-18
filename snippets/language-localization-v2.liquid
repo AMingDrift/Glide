@@ -74,20 +74,16 @@
   .lan-local-form {
     display: flex;
     align-items: center;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .lan-local-form__inner {
+    color: inherit;
   }
 
   .lan-local {
     position: relative;
     display: inline-block;
-  }
-
-  /* 让这个组件内部统一使用当前 color_scheme 的前景色 */
-  .lan-local-form,
-  .lan-local-form__inner,
-  .lan-local__summary,
-  .lan-local__list,
-  .lan-local__option {
-    color: rgb(var(--color-foreground));
   }
 
   .lan-local__summary {
@@ -99,7 +95,7 @@
     border-radius: 999px;
     cursor: pointer;
     list-style: none;
-    /* 根据 color_scheme，可选：给 summary 一个轻微背景 */
+    color: inherit;
     background-color: transparent;
   }
 
@@ -115,16 +111,14 @@
   .lan-local__icon-svg {
     width: 1rem;
     height: 1rem;
-    /* svg 里 stroke="currentColor"，这里用 color 控制线条颜色 */
-    color: rgb(var(--color-foreground));
+    color: inherit;
   }
 
   .lan-local__chevron-svg {
     width: 0.625rem;
     height: 0.625rem;
     transition: transform 150ms ease-out;
-    /* same: 由 currentColor 控制箭头颜色 */
-    color: rgb(var(--color-foreground));
+    color: inherit;
   }
 
   .lan-local[open] .lan-local__chevron-svg {
@@ -145,12 +139,9 @@
     max-height: 12rem;
     overflow-y: auto;
     border-radius: 0.5rem;
-
-    /* 关键部分：下拉面板背景和边框跟着 color_scheme 变 */
-    border: 1px solid rgba(var(--color-foreground), 0.12);
     background-color: rgb(var(--color-background));
-    /* 文本颜色已经在上面统一设为 foreground 了 */
-
+    border: 1px solid rgba(var(--color-foreground), 0.16);
+    color: rgba(var(--color-foreground), 1);
     z-index: 10;
   }
 
@@ -170,16 +161,15 @@
     background: transparent;
     border: 0;
     cursor: pointer;
+    color: inherit;
   }
 
-  /* hover 时的背景色：用前景色的轻透明度，跟随 color_scheme 变化 */
   .lan-local__option:hover {
-    background-color: rgba(var(--color-foreground), 0.04);
+    background-color: rgba(var(--color-foreground), 0.06);
   }
 
-  /* 当前语言项：稍微更明显一点的背景 */
   .lan-local__option--active {
     font-weight: 600;
-    background-color: rgba(var(--color-foreground), 0.06);
+    background-color: rgba(var(--color-foreground), 0.1);
   }
 {% endstylesheet %}
