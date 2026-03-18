@@ -167,7 +167,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0;
   }
 
   .announcement-bar-v2__inner--align-left {
@@ -185,14 +185,15 @@
   .announcement-bar-snaps {
     position: relative;
     flex: 1 1 auto;
+    width: 100%;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem;
   }
 
   .announcement-bar-snaps__viewport {
     flex: 1 1 auto;
-    overflow: hidden; /* 关键：裁掉左右两侧，避免文字滑到按钮下面 */
+    overflow: hidden;
   }
 
   .announcement-bar-snaps__track {
@@ -201,7 +202,7 @@
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
+    touch-action: auto;
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
@@ -233,7 +234,7 @@
   }
 
   .announcement-bar-snaps__arrow {
-    position: static; /* 静态定位：与 viewport 并排 */
+    position: static;
     border: none;
     border-radius: 0;
     padding: 0.5rem;
@@ -245,7 +246,7 @@
     cursor: pointer;
     color: inherit;
     background: transparent;
-    z-index: 1; /* 只是正常层级，不再浮在内容上 */
+    z-index: 1;
   }
 
   .announcement-bar-snaps__arrow:hover {
