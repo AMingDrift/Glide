@@ -62,33 +62,35 @@
           </button>
         {% endif %}
 
-        <div class="announcement-bar-snaps__track" data-snaps-track>
-          {%- for block in section.blocks -%}
-            <div
-              class="announcement-bar-snaps__item"
-              role="group"
-              aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
-              aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
-            >
-              {%- if block.settings.text != blank -%}
-                {%- if block.settings.link != blank -%}
-                  <a
-                    href="{{ block.settings.link }}"
-                    class="announcement-bar__link link link--text focus-inset animate-arrow"
-                  >
-                {%- endif -%}
-                <p class="announcement-bar__message h5">
-                  <span>{{ block.settings.text | escape }}</span>
+        <div class="announcement-bar-snaps__viewport">
+          <div class="announcement-bar-snaps__track" data-snaps-track>
+            {%- for block in section.blocks -%}
+              <div
+                class="announcement-bar-snaps__item"
+                role="group"
+                aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
+                aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+              >
+                {%- if block.settings.text != blank -%}
                   {%- if block.settings.link != blank -%}
-                    {{- 'icon-arrow.svg' | inline_asset_content -}}
+                    <a
+                      href="{{ block.settings.link }}"
+                      class="announcement-bar__link link link--text focus-inset animate-arrow"
+                    >
                   {%- endif -%}
-                </p>
-                {%- if block.settings.link != blank -%}
-                  </a>
+                  <p class="announcement-bar__message h5">
+                    <span>{{ block.settings.text | escape }}</span>
+                    {%- if block.settings.link != blank -%}
+                      {{- 'icon-arrow.svg' | inline_asset_content -}}
+                    {%- endif -%}
+                  </p>
+                  {%- if block.settings.link != blank -%}
+                    </a>
+                  {%- endif -%}
                 {%- endif -%}
-              {%- endif -%}
-            </div>
-          {%- endfor -%}
+              </div>
+            {%- endfor -%}
+          </div>
         </div>
 
         {% if section.settings.show_arrows %}
@@ -183,6 +185,14 @@
   .announcement-bar-snaps {
     position: relative;
     flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .announcement-bar-snaps__viewport {
+    flex: 1 1 auto;
+    overflow: hidden; /* 关键：裁掉左右两侧，避免文字滑到按钮下面 */
   }
 
   .announcement-bar-snaps__track {
@@ -223,9 +233,7 @@
   }
 
   .announcement-bar-snaps__arrow {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
+    position: static; /* 静态定位：与 viewport 并排 */
     border: none;
     border-radius: 0;
     padding: 0.5rem;
@@ -237,15 +245,7 @@
     cursor: pointer;
     color: inherit;
     background: transparent;
-    z-index: 12;
-  }
-
-  .announcement-bar-snaps__arrow--prev {
-    left: 0.5rem;
-  }
-
-  .announcement-bar-snaps__arrow--next {
-    right: 0.5rem;
+    z-index: 1; /* 只是正常层级，不再浮在内容上 */
   }
 
   .announcement-bar-snaps__arrow:hover {
