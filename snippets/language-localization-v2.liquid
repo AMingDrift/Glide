@@ -103,22 +103,29 @@
     display: none;
   }
 
+  /* 关键：图标容器的背景使用当前 color scheme 的背景色 */
   .lan-local__icon {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: rgb(var(--color-background));
   }
 
+  /* svg 自己的“颜色”跟随前景色，用来控制 stroke 线条颜色 */
   .lan-local__icon-svg {
     width: 1rem;
     height: 1rem;
-    color: inherit;
+    color: rgba(var(--color-foreground), 1);
   }
 
   .lan-local__chevron-svg {
     width: 0.625rem;
     height: 0.625rem;
     transition: transform 150ms ease-out;
-    color: inherit;
+    color: rgba(var(--color-foreground), 1);
   }
 
   .lan-local[open] .lan-local__chevron-svg {
