@@ -172,6 +172,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0;
+    /* 上 8px / 下 8px / 左右 32px */
+    padding: 0.5rem 2rem;
   }
 
   .announcement-bar-v2__inner--align-left {
@@ -235,17 +237,18 @@
   .announcement-bar__message {
     text-align: center;
     margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .announcement-bar-snaps__arrow {
     position: static;
     border: none;
     border-radius: 0;
-    /* 按钮整体大小：32x32 像素（在 16px 根字号下） */
+    padding: 0.5rem;
     width: 2rem;
     height: 2rem;
-    /* 内边距：8 像素 */
-    padding: 0.5rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -259,7 +262,6 @@
     background: transparent;
   }
 
-  /* SVG 图标大小：16x16 像素 */
   .announcement-bar-snaps__arrow-icon {
     display: block;
     width: 1rem;
