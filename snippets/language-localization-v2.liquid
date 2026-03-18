@@ -1,28 +1,31 @@
 {% doc %}
-  Renders a custom language selector for the announcement bar
-  using the Shopify localization form.
+  Renders a reusable language selector using the Shopify localization form.
 
   This snippet is self-contained: it includes <localization-form> and the
-  {% form 'localization' %} tag, so you can render it directly in a section.
+  {% form 'localization' %} tag, so you can render it directly in any section
+  (announcement bar, footer, header drawer, etc.).
 
-  @param {string} [id] - Optional id for the localization form. Defaults to "AnnouncementLanguageForm".
+  Visibility (e.g. hide on small/medium screens) should be handled by the
+  outer container, not inside this snippet.
+
+  @param {string} [id] - Optional id for the localization form. Defaults to "LanguageFormDefault".
 
   @example
   {% render 'language-localization-v2', id: 'AnnouncementLanguageForm' %}
 {% enddoc %}
 
 {% liquid
-  assign form_id = id | default: 'AnnouncementLanguageForm'
+  assign form_id = id | default: 'LanguageFormDefault'
 %}
 
 {%- if localization.available_languages.size > 1 -%}
-  <localization-form class="announcement-localization small-hide medium-hide">
-    {%- form 'localization', id: form_id, class: 'announcement-localization-form' -%}
-      <details class="announcement-language" data-language-selector>
-        <summary class="announcement-language__summary" aria-label="{{ 'localization.language_label' | t }}">
-          <span class="announcement-language__icon" aria-hidden="true">
-            <svg class="announcement-language__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-              <g clip-path="url(#announcement-language-globe-clip)">
+  <localization-form class="lan-local-form">
+    {%- form 'localization', id: form_id, class: 'lan-local-form__inner' -%}
+      <details class="lan-local" data-language-selector>
+        <summary class="lan-local__summary" aria-label="{{ 'localization.language_label' | t }}">
+          <span class="lan-local__icon" aria-hidden="true">
+            <svg class="lan-local__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+              <g clip-path="url(#lan-local-globe-clip)">
                 <path d="M2 18C2 26.8365 9.16344 34 18 34C26.8365 34 34 26.8365 34 18C34 9.16344 26.8365 2 18 2C9.16344 2 2 9.16344 2 18Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
                 <path d="M19.6 2.08C19.6 2.08 24.4 8.4 24.4 18C24.4 27.6 19.6 33.92 19.6 33.92" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
                 <path d="M16.4 33.92C16.4 33.92 11.6 27.6 11.6 18C11.6 8.4 16.4 2.08 16.4 2.08" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -30,30 +33,30 @@
                 <path d="M3 12.4H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
               </g>
               <defs>
-                <clipPath id="announcement-language-globe-clip">
+                <clipPath id="lan-local-globe-clip">
                   <rect width="36" height="36" fill="none" />
                 </clipPath>
               </defs>
             </svg>
           </span>
-          <span class="announcement-language__current">
+          <span class="lan-local__current">
             {{ localization.language.endonym_name | capitalize }}
           </span>
-          <span class="announcement-language__chevron" aria-hidden="true">
-            <svg class="announcement-language__chevron-svg" viewBox="0 0 9 7" aria-hidden="true" focusable="false">
+          <span class="lan-local__chevron" aria-hidden="true">
+            <svg class="lan-local__chevron-svg" viewBox="0 0 9 7" aria-hidden="true" focusable="false">
               <path d="M0.75 1.625L4.5 5.375L8.25 1.625" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </span>
         </summary>
 
-        <ul class="announcement-language__list" role="listbox" aria-label="{{ 'localization.language_label' | t }}">
+        <ul class="lan-local__list" role="listbox" aria-label="{{ 'localization.language_label' | t }}">
           {% for language in localization.available_languages %}
-            <li class="announcement-language__item" role="none">
+            <li class="lan-local__item" role="none">
               <button
                 type="submit"
                 name="language_code"
                 value="{{ language.iso_code }}"
-                class="announcement-language__option{% if language.iso_code == localization.language.iso_code %} announcement-language__option--active{% endif %}"
+                class="lan-local__option{% if language.iso_code == localization.language.iso_code %} lan-local__option--active{% endif %}"
                 role="option"
                 aria-selected="{% if language.iso_code == localization.language.iso_code %}true{% else %}false{% endif %}"
               >
@@ -68,17 +71,17 @@
 {%- endif -%}
 
 {% stylesheet %}
-  .announcement-localization {
+  .lan-local-form {
     display: flex;
     align-items: center;
   }
 
-  .announcement-language {
+  .lan-local {
     position: relative;
     display: inline-block;
   }
 
-  .announcement-language__summary {
+  .lan-local__summary {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -89,31 +92,31 @@
     list-style: none;
   }
 
-  .announcement-language__summary::-webkit-details-marker {
+  .lan-local__summary::-webkit-details-marker {
     display: none;
   }
 
-  .announcement-language__icon-svg {
+  .lan-local__icon-svg {
     width: 1rem;
     height: 1rem;
   }
 
-  .announcement-language__chevron-svg {
+  .lan-local__chevron-svg {
     width: 0.625rem;
     height: 0.625rem;
     transition: transform 150ms ease-out;
   }
 
-  .announcement-language[open] .announcement-language__chevron-svg {
+  .lan-local[open] .lan-local__chevron-svg {
     transform: rotate(180deg);
   }
 
-  .announcement-language__current {
+  .lan-local__current {
     font-size: 0.8125rem;
     line-height: 1.25;
   }
 
-  .announcement-language__list {
+  .lan-local__list {
     position: absolute;
     inset-inline-start: 0;
     margin: 0.375rem 0 0;
@@ -125,11 +128,11 @@
     z-index: 10;
   }
 
-  .announcement-language__item {
+  .lan-local__item {
     list-style: none;
   }
 
-  .announcement-language__option {
+  .lan-local__option {
     display: block;
     width: 100%;
     padding-inline: 0.5rem;
@@ -143,7 +146,7 @@
     cursor: pointer;
   }
 
-  .announcement-language__option--active {
+  .lan-local__option--active {
     font-weight: 600;
   }
 {% endstylesheet %}
