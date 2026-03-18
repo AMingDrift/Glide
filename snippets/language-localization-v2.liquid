@@ -96,6 +96,11 @@
     display: none;
   }
 
+  .lan-local__icon {
+    display: flex;
+    align-items: center;
+  }
+
   .lan-local__icon-svg {
     width: 1rem;
     height: 1rem;
@@ -125,6 +130,8 @@
     max-height: 12rem;
     overflow-y: auto;
     border-radius: 0.5rem;
+    border: 1px solid rgba(var(--color-foreground), 0.12);
+    background-color: rgb(var(--color-background));
     z-index: 10;
   }
 
@@ -146,7 +153,12 @@
     cursor: pointer;
   }
 
+  .lan-local__option:hover {
+    background-color: rgba(var(--color-foreground), 0.04);
+  }
+
   .lan-local__option--active {
     font-weight: 600;
+    background-color: rgba(var(--color-foreground), 0.06);
   }
 {% endstylesheet %}
