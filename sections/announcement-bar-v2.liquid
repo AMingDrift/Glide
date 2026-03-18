@@ -241,9 +241,11 @@
     position: static;
     border: none;
     border-radius: 0;
+    /* 按钮整体大小：32x32 像素（在 16px 根字号下） */
+    width: 2rem;
+    height: 2rem;
+    /* 内边距：8 像素 */
     padding: 0.5rem;
-    width: auto;
-    height: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -257,10 +259,11 @@
     background: transparent;
   }
 
+  /* SVG 图标大小：16x16 像素 */
   .announcement-bar-snaps__arrow-icon {
     display: block;
-    width: 0.75rem;
-    height: 1.5rem;
+    width: 1rem;
+    height: 1rem;
   }
 
   .announcement-bar-snaps__arrow-icon--prev {
