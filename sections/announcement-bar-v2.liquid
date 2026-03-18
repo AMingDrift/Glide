@@ -43,7 +43,22 @@
             class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--prev"
             aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
           >
-            ‹
+            <svg
+              class="announcement-bar-snaps__arrow-icon announcement-bar-snaps__arrow-icon--prev"
+              width="100%"
+              height="100%"
+              viewBox="0 0 6 14"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
           </button>
         {% endif %}
 
@@ -82,7 +97,22 @@
             class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--next"
             aria-label="{{ 'sections.announcements.next_announcement' | t }}"
           >
-            ›
+            <svg
+              class="announcement-bar-snaps__arrow-icon announcement-bar-snaps__arrow-icon--next"
+              width="100%"
+              height="100%"
+              viewBox="0 0 6 14"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
           </button>
         {% endif %}
       </div>
@@ -197,15 +227,16 @@
     top: 50%;
     transform: translateY(-50%);
     border: none;
-    border-radius: 999px;
-    width: 2.5rem;
-    height: 2.5rem;
+    border-radius: 0;
+    padding: 0.5rem;
+    width: auto;
+    height: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     color: inherit;
-    background: rgba(0, 0, 0, 0.15);
+    background: transparent;
     z-index: 12;
   }
 
@@ -218,7 +249,17 @@
   }
 
   .announcement-bar-snaps__arrow:hover {
-    background: rgba(0, 0, 0, 0.25);
+    background: transparent;
+  }
+
+  .announcement-bar-snaps__arrow-icon {
+    display: block;
+    width: 0.75rem;
+    height: 1.5rem;
+  }
+
+  .announcement-bar-snaps__arrow-icon--prev {
+    transform: rotate(180deg);
   }
 
   .localization-wrapper {
