@@ -146,8 +146,8 @@
 {% stylesheet %}
   .announcement-bar-v2 {
     padding-block: var(--section-padding-block, 0);
-    background-color: var(--color-bg);
-    color: var(--color-text);
+    background-color: rgb(var(--color-background));
+    color: rgba(var(--color-foreground), 1);
   }
 
   .announcement-bar-v2--page_width {
@@ -165,7 +165,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 0;
-    /* 上 8px / 下 8px / 左右 32px */
     padding: 0.5rem 2rem;
   }
 
