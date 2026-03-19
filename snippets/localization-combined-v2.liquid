@@ -89,7 +89,8 @@
                       role="option"
                       aria-selected="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
                     >
-                      {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                      {{ country.name }} ({{ country.currency.iso_code }}
+                      {{ country.currency.symbol }})
                     </button>
                   </li>
                 {% endfor %}
