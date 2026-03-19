@@ -162,6 +162,10 @@
     list-style: none;
   }
 
+  .lan-local__item + .lan-local__item {
+    margin-top: 0.125rem;
+  }
+
   .lan-local__option {
     display: block;
     width: 100%;
@@ -186,3 +190,15 @@
     background-color: rgba(var(--color-foreground), 0.1);
   }
 {% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('click', function (event) {
+    var openLanguageDetails = document.querySelectorAll('details.lan-local[open]');
+
+    openLanguageDetails.forEach(function (details) {
+      if (!details.contains(event.target)) {
+        details.open = false;
+      }
+    });
+  });
+{% endjavascript %}
