@@ -51,7 +51,6 @@
         </summary>
 
         <div class="lan-local__popup" role="dialog" aria-label="{{ 'localization.language_region_label' | t }}">
-          <p class="lan-local__popup-title">{{ 'localization.language_region_label' | t }}</p>
 
           {% if localization.available_languages.size > 1 %}
             <div class="lan-local__popup-section">
@@ -97,10 +96,6 @@
               </ul>
             </div>
           {% endif %}
-
-          <div class="lan-local__actions">
-            <button type="submit" class="lan-local__save button button--secondary">Save</button>
-          </div>
         </div>
       </details>
     {%- endform -%}
@@ -197,16 +192,6 @@
   .lan-local[open] .lan-local__popup {
     opacity: 1;
     transform: translateY(0);
-  }
-
-  .lan-local__popup-title {
-    margin: 0 0 0.375rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-    color: rgba(var(--color-foreground), 0.6);
-    text-align: center;
   }
 
   .lan-local__popup-section {
