@@ -41,7 +41,8 @@
           </span>
           <span class="lan-local__current">
             {{ localization.country.name }}
-            ({{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol }})
+            ({{ localization.country.currency.iso_code }}
+            {{ localization.country.currency.symbol }})
           </span>
           <span class="lan-local__chevron" aria-hidden="true">
             <svg class="lan-local__chevron-svg" viewBox="0 0 9 7" aria-hidden="true" focusable="false">
@@ -61,7 +62,8 @@
                 role="option"
                 aria-selected="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
               >
-                {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                {{ country.name }} ({{ country.currency.iso_code }}
+                {{ country.currency.symbol }})
               </button>
             </li>
           {% endfor %}
