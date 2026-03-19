@@ -40,7 +40,8 @@
             </svg>
           </span>
           <span class="lan-local__current">
-            {{ localization.country.name }} ({{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol }})
+            {{ localization.country.name }} ({{ localization.country.currency.iso_code }}
+            {{ localization.country.currency.symbol }})
           </span>
           <span class="lan-local__chevron" aria-hidden="true">
             <svg class="lan-local__chevron-svg" viewBox="0 0 9 7" aria-hidden="true" focusable="false">
@@ -108,9 +109,7 @@
           {% endif %}
 
           <div class="lan-local__actions">
-            <button type="submit" class="lan-local__save button button--secondary">
-              Save
-            </button>
+            <button type="submit" class="lan-local__save button button--secondary">Save</button>
           </div>
         </div>
       </details>
