@@ -54,57 +54,46 @@
           <p class="lan-local__popup-title">{{ 'localization.language_region_label' | t }}</p>
 
           {% if localization.available_languages.size > 1 %}
-            <div class="lan-local__row">
-              <span class="lan-local__row-icon" aria-hidden="true">
-                {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
-              </span>
-              <label class="visually-hidden" for="language-select-{{ form_id }}">
-                {{- 'localization.language_label' | t -}}
-              </label>
-              <select
-                id="language-select-{{ form_id }}"
-                name="language_code"
-                class="lan-local__select"
-              >
+            <div class="lan-local__popup-section">
+              <h3 class="lan-local__popup-label">{{ 'localization.language_label' | t }}</h3>
+              <ul class="lan-local__popup-list" role="listbox" aria-label="{{ 'localization.language_label' | t }}">
                 {% for language in localization.available_languages %}
-                  <option
-                    value="{{ language.iso_code }}"
-                    {% if language.iso_code == localization.language.iso_code %}
-                      selected
-                    {% endif %}
-                  >
-                    {{ language.endonym_name | capitalize }}
-                  </option>
+                  <li class="lan-local__popup-item" role="none">
+                    <button
+                      type="submit"
+                      name="language_code"
+                      value="{{ language.iso_code }}"
+                      class="lan-local__popup-option{% if language.iso_code == localization.language.iso_code %} lan-local__popup-option--active{% endif %}"
+                      role="option"
+                      aria-selected="{% if language.iso_code == localization.language.iso_code %}true{% else %}false{% endif %}"
+                    >
+                      {{ language.endonym_name | capitalize }}
+                    </button>
+                  </li>
                 {% endfor %}
-              </select>
+              </ul>
             </div>
           {% endif %}
 
           {% if localization.available_countries.size > 1 %}
-            <div class="lan-local__row">
-              <span class="lan-local__row-icon" aria-hidden="true">
-                {{- 'icon-price-tag.svg' | inline_asset_content -}}
-              </span>
-              <label class="visually-hidden" for="country-select-{{ form_id }}">
-                {{- 'localization.country_label' | t -}}
-              </label>
-              <select
-                id="country-select-{{ form_id }}"
-                name="country_code"
-                class="lan-local__select"
-              >
+            <div class="lan-local__popup-section">
+              <h3 class="lan-local__popup-label">{{ 'localization.country_label' | t }}</h3>
+              <ul class="lan-local__popup-list" role="listbox" aria-label="{{ 'localization.country_label' | t }}">
                 {% for country in localization.available_countries %}
-                  <option
-                    value="{{ country.iso_code }}"
-                    {% if country.iso_code == localization.country.iso_code %}
-                      selected
-                    {% endif %}
-                  >
-                    {{ country.name }} ({{ country.currency.iso_code }}
-                    {{ country.currency.symbol }})
-                  </option>
+                  <li class="lan-local__popup-item" role="none">
+                    <button
+                      type="submit"
+                      name="country_code"
+                      value="{{ country.iso_code }}"
+                      class="lan-local__popup-option{% if country.iso_code == localization.country.iso_code %} lan-local__popup-option--active{% endif %}"
+                      role="option"
+                      aria-selected="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
+                    >
+                      {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                    </button>
+                  </li>
                 {% endfor %}
-              </select>
+              </ul>
             </div>
           {% endif %}
 
