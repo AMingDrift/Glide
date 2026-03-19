@@ -126,15 +126,10 @@
 
     <div class="localization-wrapper">
       {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
-        <localization-form class="small-hide medium-hide">
-          {%- form 'localization', id: 'AnnouncementCountryForm', class: 'localization-form' -%}
-            <div>
-              <h2 class="visually-hidden" id="AnnouncementCountryLabel">{{ 'localization.country_label' | t }}</h2>
-              {%- render 'country-localization', localPosition: 'AnnouncementCountry' -%}
-            </div>
-          {%- endform -%}
-        </localization-form>
-      {% endif %}
+        <div class="small-hide medium-hide">
+          {% render 'country-localization-v2', id: 'AnnouncementCountryForm' %}
+        </div>
+      {%- endif -%}
 
       <div class="small-hide medium-hide">
         {% render 'language-localization-v2', id: 'AnnouncementLanguageForm' %}
