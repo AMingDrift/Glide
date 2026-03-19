@@ -85,9 +85,13 @@
             </div>
           {% endif %}
 
+          {% assign save_label = 'general.save' | t %}
+          {% if save_label == 'general.save' %}
+            {% assign save_label = 'Save' %}
+          {% endif %}
           <div class="lan-local__actions">
             <button type="submit" class="lan-local__save button button--secondary">
-              {{ 'general.save' | t | default: 'Save' }}
+              {{ save_label }}
             </button>
           </div>
         </div>
