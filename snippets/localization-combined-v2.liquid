@@ -22,12 +22,25 @@
   <localization-form class="lan-local-form">
     {%- form 'localization', id: form_id, class: 'lan-local-form__inner' -%}
       <details class="lan-local lan-local--popover" data-localization-selector>
-        <summary class="lan-local__summary" aria-label="{{ 'localization.language_region_label' | t }}">
+        <summary class="lan-local__summary" aria-label="{{ 'localization.country_label' | t }}">
           <span class="lan-local__icon" aria-hidden="true">
-            {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
+            <svg class="lan-local__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+              <g clip-path="url(#lan-local-globe-clip)">
+                <path d="M2 18C2 26.8365 9.16344 34 18 34C26.8365 34 34 26.8365 34 18C34 9.16344 26.8365 2 18 2C9.16344 2 2 9.16344 2 18Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M19.6 2.08C19.6 2.08 24.4 8.4 24.4 18C24.4 27.6 19.6 33.92 19.6 33.92" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M16.4 33.92C16.4 33.92 11.6 27.6 11.6 18C11.6 8.4 16.4 2.08 16.4 2.08" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M3 23.6H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M3 12.4H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <defs>
+                <clipPath id="lan-local-globe-clip">
+                  <rect width="36" height="36" fill="none" />
+                </clipPath>
+              </defs>
+            </svg>
           </span>
           <span class="lan-local__current">
-            {{ 'localization.language_region_label' | t }}
+            {{ localization.country.name }} ({{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol }})
           </span>
           <span class="lan-local__chevron" aria-hidden="true">
             <svg class="lan-local__chevron-svg" viewBox="0 0 9 7" aria-hidden="true" focusable="false">
@@ -94,13 +107,9 @@
             </div>
           {% endif %}
 
-          {% assign save_label = 'general.save' | t %}
-          {% if save_label == 'general.save' %}
-            {% assign save_label = 'Save' %}
-          {% endif %}
           <div class="lan-local__actions">
             <button type="submit" class="lan-local__save button button--secondary">
-              {{ save_label }}
+              Save
             </button>
           </div>
         </div>
