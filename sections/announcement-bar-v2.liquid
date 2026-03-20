@@ -24,6 +24,8 @@
     color-{{ section.settings.color_scheme }}
     announcement-bar-v2--{{ section.settings.width | default: 'full_width' }}
   "
+  role="region"
+  aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
   style="--section-padding-block: {{ section.settings.padding_block | default: 0 }}px"
 >
   <div class="announcement-bar-v2__inner announcement-bar-v2__inner--align-{{ section.settings.content_alignment | default: 'center' }}">
@@ -170,20 +172,24 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 0;
+    justify-content: flex-start;
+    gap: 0.75rem;
     padding: 0.5rem 2rem;
+    flex-wrap: wrap;
   }
 
   .announcement-bar-v2__inner--align-left {
+    justify-content: flex-start;
     text-align: left;
   }
 
   .announcement-bar-v2__inner--align-center {
+    justify-content: center;
     text-align: center;
   }
 
   .announcement-bar-v2__inner--align-right {
+    justify-content: flex-end;
     text-align: right;
   }
 
@@ -282,9 +288,11 @@
 
 {% javascript %}
   (function () {
-    const carousels = document.querySelectorAll('[data-announcement-snaps]');
+    const SECTION_SELECTOR = '.announcement-bar-v2';
 
-    carousels.forEach((root) => {
+    function initAnnouncementBarCarousel(root) {
+      if (!root || root.dataset.announcementSnapsInit === 'true') return;
+
       const track = root.querySelector('[data-snaps-track]');
       const items = Array.from(root.querySelectorAll('.announcement-bar-snaps__item'));
       const prevBtn = root.querySelector('.announcement-bar-snaps__arrow--prev');
@@ -292,10 +300,8 @@
 
       if (!track || items.length === 0) return;
 
-      const hasMultipleItems = items.length > 1;
-
       let currentIndex = 0;
-
+      const hasMultipleItems = items.length > 1;
       const loop = root.dataset.loop === 'true';
       const autoplayIntervalSetting = Number(root.dataset.autoplayInterval || 4);
       const autoplayEnabled = hasMultipleItems && root.dataset.autoplay === 'true';
@@ -304,18 +310,35 @@
       let autoplayResumeTimeout = null;
       let isProgrammaticScroll = false;
 
-      function scrollToIndex(index) {
+      root.setAttribute('role', 'region');
+      if (autoplayEnabled) {
+        root.setAttribute('aria-live', 'off');
+      } else {
+        root.setAttribute('aria-live', 'polite');
+      }
+      root.setAttribute('tabindex', '0');
+
+      function updateAria() {
+        items.forEach((item, index) => {
+          const active = index === currentIndex;
+          item.setAttribute('aria-hidden', String(!active));
+          const label = `${index + 1} of ${items.length}`;
+          item.setAttribute('aria-label', label);
+        });
+      }
+
+      function scrollToIndex(index, smooth = true) {
         if (!hasMultipleItems) {
           currentIndex = 0;
+          updateAria();
           return;
         }
 
         if (!loop) {
-          if (index < 0) index = 0;
-          if (index > items.length - 1) index = items.length - 1;
+          index = Math.max(0, Math.min(index, items.length - 1));
         } else {
           if (index < 0) index = items.length - 1;
-          if (index > items.length - 1) index = 0;
+          if (index >= items.length) index = 0;
         }
 
         currentIndex = index;
@@ -326,17 +349,10 @@
         isProgrammaticScroll = true;
         track.scrollTo({
           left: offsetLeft,
-          behavior: 'smooth',
+          behavior: smooth ? 'smooth' : 'auto',
         });
-      }
 
-      function startAutoplay() {
-        if (!autoplayEnabled || autoplayTimer || !hasMultipleItems) return;
-        const intervalMs = Math.max(1000, autoplayIntervalSetting * 1000);
-
-        autoplayTimer = window.setInterval(() => {
-          scrollToIndex(currentIndex + 1);
-        }, intervalMs);
+        updateAria();
       }
 
       function stopAutoplay() {
@@ -346,48 +362,39 @@
         }
       }
 
+      function startAutoplay() {
+        if (!autoplayEnabled || autoplayTimer || !hasMultipleItems) return;
+        const intervalMs = Math.max(1000, autoplayIntervalSetting * 1000);
+        autoplayTimer = window.setInterval(() => {
+          scrollToIndex(currentIndex + 1);
+        }, intervalMs);
+      }
+
       function pauseAutoplayTemporarily() {
         if (!autoplayEnabled) return;
-
         stopAutoplay();
-
         if (autoplayResumeTimeout) {
           window.clearTimeout(autoplayResumeTimeout);
         }
-
         const baseIntervalMs = Math.max(1000, autoplayIntervalSetting * 1000);
         const timeoutMs = Math.max(baseIntervalMs * 2, 4000);
-
-        autoplayResumeTimeout = window.setTimeout(() => {
-          startAutoplay();
-        }, timeoutMs);
+        autoplayResumeTimeout = window.setTimeout(startAutoplay, timeoutMs);
       }
 
-      if (hasMultipleItems && prevBtn) {
-        prevBtn.addEventListener('click', () => {
-          pauseAutoplayTemporarily();
-          scrollToIndex(currentIndex - 1);
-        });
-      }
+      const handlePrevClick = () => {
+        pauseAutoplayTemporarily();
+        scrollToIndex(currentIndex - 1);
+      };
 
-      if (hasMultipleItems && nextBtn) {
-        nextBtn.addEventListener('click', () => {
-          pauseAutoplayTemporarily();
-          scrollToIndex(currentIndex + 1);
-        });
-      }
+      const handleNextClick = () => {
+        pauseAutoplayTemporarily();
+        scrollToIndex(currentIndex + 1);
+      };
 
-      track.addEventListener(
-        'touchstart',
-        () => {
-          pauseAutoplayTemporarily();
-        },
-        { passive: true }
-      );
-
-      track.addEventListener('scroll', () => {
+      const handleScroll = () => {
         if (!hasMultipleItems) {
           currentIndex = 0;
+          updateAria();
           return;
         }
 
@@ -405,34 +412,157 @@
         });
 
         currentIndex = closestIndex;
+        updateAria();
 
-        if (isProgrammaticScroll) {
-          isProgrammaticScroll = false;
-        } else {
+        if (!isProgrammaticScroll) {
           pauseAutoplayTemporarily();
         }
-      });
+        isProgrammaticScroll = false;
+      };
 
-      root.addEventListener('mouseenter', () => {
+      const handleKeydown = (event) => {
+        if (!hasMultipleItems) return;
+
+        switch (event.key) {
+          case 'ArrowLeft':
+            event.preventDefault();
+            scrollToIndex(currentIndex - 1);
+            pauseAutoplayTemporarily();
+            break;
+          case 'ArrowRight':
+            event.preventDefault();
+            scrollToIndex(currentIndex + 1);
+            pauseAutoplayTemporarily();
+            break;
+          case 'Home':
+            event.preventDefault();
+            scrollToIndex(0);
+            pauseAutoplayTemporarily();
+            break;
+          case 'End':
+            event.preventDefault();
+            scrollToIndex(items.length - 1);
+            pauseAutoplayTemporarily();
+            break;
+          case 'Enter':
+          case ' ': {
+            const activeItem = items[currentIndex];
+            const link = activeItem.querySelector('a');
+            if (link) {
+              event.preventDefault();
+              link.click();
+            }
+            break;
+          }
+          default:
+            break;
+        }
+      };
+
+      if (hasMultipleItems && prevBtn) {
+        prevBtn.addEventListener('click', handlePrevClick);
+        prevBtn.setAttribute('aria-label', 'Previous announcement');
+        prevBtn.setAttribute('tabindex', '0');
+        prevBtn.setAttribute('role', 'button');
+      }
+
+      if (hasMultipleItems && nextBtn) {
+        nextBtn.addEventListener('click', handleNextClick);
+        nextBtn.setAttribute('aria-label', 'Next announcement');
+        nextBtn.setAttribute('tabindex', '0');
+        nextBtn.setAttribute('role', 'button');
+      }
+
+      track.addEventListener('touchstart', pauseAutoplayTemporarily, { passive: true });
+      track.addEventListener('scroll', handleScroll, { passive: true });
+
+      const handleMouseLeave = () => {
+        if (autoplayEnabled && hasMultipleItems) {
+          startAutoplay();
+        }
+      };
+
+      const handleFocusOut = () => {
+        if (autoplayEnabled && hasMultipleItems) {
+          startAutoplay();
+        }
+      };
+
+      root.addEventListener('mouseenter', stopAutoplay);
+      root.addEventListener('mouseleave', handleMouseLeave);
+
+      root.addEventListener('focusin', stopAutoplay);
+      root.addEventListener('focusout', handleFocusOut);
+
+      root.addEventListener('keydown', handleKeydown);
+
+      root.dataset.announcementSnapsInit = 'true';
+      scrollToIndex(0, false);
+
+      if (autoplayEnabled && hasMultipleItems) {
+        startAutoplay();
+      }
+
+      root.announcementCarouselCleanup = () => {
         stopAutoplay();
         if (autoplayResumeTimeout) {
           window.clearTimeout(autoplayResumeTimeout);
           autoplayResumeTimeout = null;
         }
-      });
 
-      root.addEventListener('mouseleave', () => {
-        if (autoplayEnabled && hasMultipleItems) {
-          startAutoplay();
+        if (hasMultipleItems && prevBtn) {
+          prevBtn.removeEventListener('click', handlePrevClick);
         }
+
+        if (hasMultipleItems && nextBtn) {
+          nextBtn.removeEventListener('click', handleNextClick);
+        }
+
+        track.removeEventListener('touchstart', pauseAutoplayTemporarily);
+        track.removeEventListener('scroll', handleScroll);
+
+        root.removeEventListener('mouseenter', stopAutoplay);
+        root.removeEventListener('mouseleave', handleMouseLeave);
+
+        root.removeEventListener('focusin', stopAutoplay);
+        root.removeEventListener('focusout', handleFocusOut);
+
+        root.removeEventListener('keydown', handleKeydown);
+
+        root.removeAttribute('tabindex');
+        root.removeAttribute('role');
+        root.removeAttribute('aria-live');
+        root.dataset.announcementSnapsInit = 'false';
+      };
+    }
+
+    function disconnectAnnouncementBarCarousel(root) {
+      if (!root || typeof root.announcementCarouselCleanup !== 'function') return;
+      root.announcementCarouselCleanup();
+      delete root.announcementCarouselCleanup;
+    }
+
+    function initAllCarousels() {
+      document.querySelectorAll(`${SECTION_SELECTOR} [data-announcement-snaps]`).forEach((carouselRoot) => {
+        const sectionRoot = carouselRoot.closest(SECTION_SELECTOR) || carouselRoot;
+        initAnnouncementBarCarousel(sectionRoot);
       });
+    }
 
-      scrollToIndex(0);
+    initAllCarousels();
 
-      if (autoplayEnabled && hasMultipleItems) {
-        startAutoplay();
-      }
+    document.addEventListener('shopify:section:load', (event) => {
+      const sectionRoot = event.target?.closest ? event.target.closest(SECTION_SELECTOR) : null;
+      if (sectionRoot) initAnnouncementBarCarousel(sectionRoot);
     });
+
+    document.addEventListener('shopify:section:unload', (event) => {
+      const sectionRoot = event.target?.closest ? event.target.closest(SECTION_SELECTOR) : null;
+      if (sectionRoot) disconnectAnnouncementBarCarousel(sectionRoot);
+    });
+
+    document.addEventListener('shopify:section:reorder', initAllCarousels);
+    document.addEventListener('shopify:block:select', initAllCarousels);
   })();
 {% endjavascript %}
 
