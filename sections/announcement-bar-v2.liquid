@@ -289,7 +289,7 @@
       let currentIndex = 0;
       const hasMultipleItems = items.length > 1;
       const loop = snaps.dataset.loop === 'true';
-      const autoplayIntervalSetting = Number(root.dataset.autoplayInterval || 4);
+      const autoplayIntervalSetting = Number(snaps.dataset.autoplayInterval || 4);
       const autoplayEnabled = hasMultipleItems && snaps.dataset.autoplay === 'true';
 
       let autoplayTimer = null;
