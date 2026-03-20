@@ -320,7 +320,6 @@
           return;
         }
 
-        console.log(loop, index);
         if (!loop) {
           index = Math.max(0, Math.min(index, items.length - 1));
         } else {
@@ -374,7 +373,6 @@
       };
 
       const handleNextClick = () => {
-        console.log('handleNextClick');
         pauseAutoplayTemporarily();
         scrollToIndex(currentIndex + 1);
       };
