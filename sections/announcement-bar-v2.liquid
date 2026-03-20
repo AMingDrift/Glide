@@ -36,8 +36,6 @@
     {%- if section.blocks.size > 0 -%}
       <div
         class="announcement-bar-snaps"
-        role="region"
-        aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
         data-announcement-snaps
         data-autoplay="{{ section.settings.auto_rotate }}"
         data-autoplay-interval="{{ section.settings.change_slides_speed }}"
@@ -447,16 +445,10 @@
 
       if (hasMultipleItems && prevBtn) {
         prevBtn.addEventListener('click', handlePrevClick);
-        prevBtn.setAttribute('aria-label', 'Previous announcement');
-        prevBtn.setAttribute('tabindex', '0');
-        prevBtn.setAttribute('role', 'button');
       }
 
       if (hasMultipleItems && nextBtn) {
         nextBtn.addEventListener('click', handleNextClick);
-        nextBtn.setAttribute('aria-label', 'Next announcement');
-        nextBtn.setAttribute('tabindex', '0');
-        nextBtn.setAttribute('role', 'button');
       }
 
       track.addEventListener('touchstart', pauseAutoplayTemporarily, { passive: true });
