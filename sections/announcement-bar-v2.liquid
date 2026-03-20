@@ -1,23 +1,5 @@
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
-{%- assign social_icons = true -%}
-{%- if settings.social_facebook_link == blank
-  and settings.social_instagram_link == blank
-  and settings.social_youtube_link == blank
-  and settings.social_tiktok_link == blank
-  and settings.social_twitter_link == blank
-  and settings.social_pinterest_link == blank
-  and settings.social_snapchat_link == blank
-  and settings.social_tumblr_link == blank
-  and settings.social_vimeo_link == blank
--%}
-  {%- assign social_icons = false -%}
-{%- endif -%}
-
-{% if social_icons %}
-  {{ 'component-list-social.css' | asset_url | stylesheet_tag }}
-{% endif %}
-
 <section
   class="
     announcement-bar-v2
@@ -29,13 +11,11 @@
   style="--section-padding-block: {{ section.settings.padding_block | default: 0 }}px"
 >
   <div class="announcement-bar-v2__inner">
-    {%- if section.settings.show_social and social_icons -%}
-      {%- render 'social-icons' -%}
-    {%- endif -%}
-
     {%- if section.blocks.size > 0 -%}
       <div
         class="announcement-bar-snaps"
+        role="region"
+        aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
         data-announcement-snaps
         data-autoplay="{{ section.settings.auto_rotate }}"
         data-autoplay-interval="{{ section.settings.change_slides_speed }}"
@@ -636,18 +616,11 @@
     },
     {
       "type": "header",
-      "content": "Utilities"
+      "content": "Localization"
     },
     {
       "type": "paragraph",
-      "content": "Configure social icons and localization for the announcement bar."
-    },
-    {
-      "type": "checkbox",
-      "id": "show_social",
-      "default": false,
-      "label": "Show social icons",
-      "info": "Show social media icons to the left of the announcements."
+      "content": "Configure country and language selectors for the announcement bar."
     },
     {
       "type": "checkbox",
