@@ -28,7 +28,7 @@
   aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
   style="--section-padding-block: {{ section.settings.padding_block | default: 0 }}px"
 >
-  <div class="announcement-bar-v2__inner announcement-bar-v2__inner--align-{{ section.settings.content_alignment | default: 'center' }}">
+  <div class="announcement-bar-v2__inner">
     {%- if section.settings.show_social and social_icons -%}
       {%- render 'social-icons' -%}
     {%- endif -%}
@@ -582,12 +582,6 @@
         { "value": "full_width", "label": "Full width" }
       ],
       "default": "full_width"
-    },
-    {
-      "type": "text_alignment",
-      "id": "content_alignment",
-      "label": "Content alignment",
-      "default": "center"
     },
     {
       "type": "range",
