@@ -319,13 +319,13 @@
       }
 
       function scrollToIndex(index, smooth = true) {
-        console.log('scrollToIndex', index);
         if (!hasMultipleItems) {
           currentIndex = 0;
           updateAria();
           return;
         }
 
+        console.log(loop, index);
         if (!loop) {
           index = Math.max(0, Math.min(index, items.length - 1));
         } else {
