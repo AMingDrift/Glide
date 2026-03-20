@@ -285,6 +285,7 @@
       if (!root || root.dataset.announcementSnapsInit === 'true') return;
 
       const track = root.querySelector('[data-snaps-track]');
+      const snaps = root.querySelector('[data-announcement-snaps]');
       const items = Array.from(root.querySelectorAll('.announcement-bar-snaps__item'));
       const prevBtn = root.querySelector('.announcement-bar-snaps__arrow--prev');
       const nextBtn = root.querySelector('.announcement-bar-snaps__arrow--next');
@@ -293,7 +294,7 @@
 
       let currentIndex = 0;
       const hasMultipleItems = items.length > 1;
-      const loop = root.dataset.loop === 'true';
+      const loop = snaps.dataset.loop === 'true';
       const autoplayIntervalSetting = Number(root.dataset.autoplayInterval || 4);
       const autoplayEnabled = hasMultipleItems && root.dataset.autoplay === 'true';
 
