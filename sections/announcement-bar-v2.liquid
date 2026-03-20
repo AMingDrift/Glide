@@ -330,7 +330,7 @@
         } else {
           if (index < 0) index = items.length - 1;
           if (index >= items.length) index = 0;
-          debugger;
+          console.log(index);
         }
 
         currentIndex = index;
@@ -339,6 +339,7 @@
         const offsetLeft = item.offsetLeft - (track.clientWidth - item.clientWidth) / 2;
 
         isProgrammaticScroll = true;
+        console.log(offsetLeft);
         track.scrollTo({
           left: offsetLeft,
           behavior: smooth ? 'smooth' : 'auto',
