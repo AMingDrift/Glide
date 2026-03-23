@@ -1,0 +1,666 @@
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+
+<section
+  class="
+    announcement-bar-v2
+    color-{{ section.settings.color_scheme }}
+    announcement-bar-v2--{{ section.settings.width | default: 'full_width' }}
+  "
+  role="region"
+  aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
+  style="--section-padding-block: {{ section.settings.padding_block | default: 0 }}px"
+>
+  <div class="announcement-bar-v2__inner">
+    {%- if section.blocks.size > 0 -%}
+      <div
+        class="announcement-bar-snaps"
+        role="region"
+        aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
+        data-announcement-snaps
+        data-autoplay="{{ section.settings.auto_rotate }}"
+        data-autoplay-interval="{{ section.settings.change_slides_speed }}"
+        data-loop="{{ section.settings.loop }}"
+      >
+        {% if section.settings.show_arrows and section.blocks.size > 1 %}
+          <button
+            type="button"
+            class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--prev"
+            aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
+          >
+            <svg
+              class="announcement-bar-snaps__arrow-icon announcement-bar-snaps__arrow-icon--prev"
+              width="100%"
+              height="100%"
+              viewBox="0 0 6 14"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+        {% endif %}
+
+        <div class="announcement-bar-snaps__viewport">
+          <div class="announcement-bar-snaps__track" data-snaps-track>
+            {%- for block in section.blocks -%}
+              <div
+                class="announcement-bar-snaps__item"
+                role="group"
+                aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
+                aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+              >
+                {%- if block.settings.text != blank -%}
+                  {%- if block.settings.link != blank -%}
+                    <a
+                      href="{{ block.settings.link }}"
+                      class="announcement-bar__link link link--text focus-inset animate-arrow"
+                    >
+                  {%- endif -%}
+                  <p class="announcement-bar__message text--{{ section.settings.text_size | default: 'medium' }} leading--tight">
+                    <span>{{ block.settings.text | escape }}</span>
+                    {%- if block.settings.link != blank -%}
+                      {{- 'icon-arrow.svg' | inline_asset_content -}}
+                    {%- endif -%}
+                  </p>
+                  {%- if block.settings.link != blank -%}
+                    </a>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        {% if section.settings.show_arrows and section.blocks.size > 1 %}
+          <button
+            type="button"
+            class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--next"
+            aria-label="{{ 'sections.announcements.next_announcement' | t }}"
+          >
+            <svg
+              class="announcement-bar-snaps__arrow-icon announcement-bar-snaps__arrow-icon--next"
+              width="100%"
+              height="100%"
+              viewBox="0 0 6 14"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+        {% endif %}
+      </div>
+    {%- endif -%}
+
+    <div class="localization-wrapper">
+      {%- if section.settings.enable_country_selector
+        and localization.available_countries.size > 1
+        and section.settings.enable_language_selector
+        and localization.available_languages.size > 1
+      -%}
+        <div class="small-hide medium-hide">
+          {% render 'localization-combined-v2', id: 'AnnouncementLocalizationForm' %}
+        </div>
+      {%- else -%}
+        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
+          <div class="small-hide medium-hide">
+            {% render 'country-localization-v2', id: 'AnnouncementCountryForm' %}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+          <div class="small-hide medium-hide">
+            {% render 'language-localization-v2', id: 'AnnouncementLanguageForm' %}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .announcement-bar-v2 {
+    padding-block: var(--section-padding-block, 0);
+    background-color: rgb(var(--color-background));
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .announcement-bar-v2--page_width {
+    max-width: min(72rem, 100% - 2rem);
+    margin-inline: auto;
+  }
+
+  .announcement-bar-v2--full_width {
+    width: 100%;
+  }
+
+  .announcement-bar-v2__inner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.75rem;
+    padding: 0.5rem 2rem;
+  }
+
+  .announcement-bar-snaps {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+  }
+
+  .announcement-bar-snaps__viewport {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .announcement-bar-snaps__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    touch-action: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .announcement-bar-snaps__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .announcement-bar-snaps__item {
+    flex: 0 0 auto;
+    min-width: 100%;
+    scroll-snap-align: center;
+    padding-inline: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .announcement-bar-snaps__item * {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .announcement-bar__message {
+    text-align: center;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .announcement-bar-snaps__arrow {
+    position: static;
+    border: none;
+    border-radius: 0;
+    padding: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    z-index: 1;
+  }
+
+  .announcement-bar-snaps__arrow:hover {
+    background: transparent;
+  }
+
+  .announcement-bar-snaps__arrow-icon {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .announcement-bar-snaps__arrow-icon--prev {
+    transform: rotate(180deg);
+  }
+
+  .localization-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    const SECTION_SELECTOR = '.announcement-bar-v2';
+
+    function initAnnouncementBarCarousel(root) {
+      if (!root || root.dataset.announcementSnapsInit === 'true') return;
+
+      const track = root.querySelector('[data-snaps-track]');
+      const snaps = root.querySelector('[data-announcement-snaps]');
+      const items = Array.from(root.querySelectorAll('.announcement-bar-snaps__item'));
+      const prevBtn = root.querySelector('.announcement-bar-snaps__arrow--prev');
+      const nextBtn = root.querySelector('.announcement-bar-snaps__arrow--next');
+
+      if (!track || items.length === 0) return;
+
+      let currentIndex = 0;
+      const hasMultipleItems = items.length > 1;
+      const loop = snaps.dataset.loop === 'true';
+      const autoplayIntervalSetting = Number(snaps.dataset.autoplayInterval || 4);
+      const autoplayEnabled = hasMultipleItems && snaps.dataset.autoplay === 'true';
+
+      let autoplayTimer = null;
+      let autoplayResumeTimeout = null;
+      let isProgrammaticScroll = false;
+
+      root.setAttribute('role', 'region');
+      if (autoplayEnabled) {
+        root.setAttribute('aria-live', 'off');
+      } else {
+        root.setAttribute('aria-live', 'polite');
+      }
+      root.setAttribute('tabindex', '0');
+
+      function updateAria() {
+        items.forEach((item, index) => {
+          const active = index === currentIndex;
+          item.setAttribute('aria-hidden', String(!active));
+          const label = `${index + 1} of ${items.length}`;
+          item.setAttribute('aria-label', label);
+        });
+      }
+
+      function scrollToIndex(index, smooth = true) {
+        if (!hasMultipleItems) {
+          currentIndex = 0;
+          updateAria();
+          return;
+        }
+
+        if (!loop) {
+          index = Math.max(0, Math.min(index, items.length - 1));
+        } else {
+          if (index < 0) index = items.length - 1;
+          if (index >= items.length) index = 0;
+        }
+
+        currentIndex = index;
+
+        const item = items[index];
+        const offsetLeft = item.offsetLeft - (track.clientWidth - item.clientWidth) / 2;
+
+        isProgrammaticScroll = true;
+        track.scrollTo({
+          left: offsetLeft,
+          behavior: smooth ? 'smooth' : 'auto',
+        });
+
+        updateAria();
+      }
+
+      function stopAutoplay() {
+        if (autoplayTimer) {
+          window.clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+      }
+
+      function startAutoplay() {
+        if (!autoplayEnabled || autoplayTimer || !hasMultipleItems) return;
+        const intervalMs = Math.max(1000, autoplayIntervalSetting * 1000);
+        autoplayTimer = window.setInterval(() => {
+          scrollToIndex(currentIndex + 1);
+        }, intervalMs);
+      }
+
+      function pauseAutoplayTemporarily() {
+        if (!autoplayEnabled) return;
+        stopAutoplay();
+        if (autoplayResumeTimeout) {
+          window.clearTimeout(autoplayResumeTimeout);
+        }
+        const baseIntervalMs = Math.max(1000, autoplayIntervalSetting * 1000);
+        const timeoutMs = Math.max(baseIntervalMs * 2, 4000);
+        autoplayResumeTimeout = window.setTimeout(startAutoplay, timeoutMs);
+      }
+
+      const handlePrevClick = () => {
+        pauseAutoplayTemporarily();
+        scrollToIndex(currentIndex - 1);
+      };
+
+      const handleNextClick = () => {
+        pauseAutoplayTemporarily();
+        scrollToIndex(currentIndex + 1);
+      };
+
+      const handleScroll = () => {
+        if (!hasMultipleItems) {
+          currentIndex = 0;
+          updateAria();
+          return;
+        }
+
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let closestIndex = 0;
+        let closestDistance = Infinity;
+
+        items.forEach((item, index) => {
+          const itemCenter = item.offsetLeft + item.clientWidth / 2;
+          const distance = Math.abs(itemCenter - center);
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestIndex = index;
+          }
+        });
+
+        currentIndex = closestIndex;
+        updateAria();
+
+        if (!isProgrammaticScroll) {
+          pauseAutoplayTemporarily();
+        }
+        isProgrammaticScroll = false;
+      };
+
+      const handleKeydown = (event) => {
+        if (!hasMultipleItems) return;
+
+        switch (event.key) {
+          case 'ArrowLeft':
+            event.preventDefault();
+            scrollToIndex(currentIndex - 1);
+            pauseAutoplayTemporarily();
+            break;
+          case 'ArrowRight':
+            event.preventDefault();
+            scrollToIndex(currentIndex + 1);
+            pauseAutoplayTemporarily();
+            break;
+          case 'Home':
+            event.preventDefault();
+            scrollToIndex(0);
+            pauseAutoplayTemporarily();
+            break;
+          case 'End':
+            event.preventDefault();
+            scrollToIndex(items.length - 1);
+            pauseAutoplayTemporarily();
+            break;
+          case 'Enter':
+          case ' ': {
+            const activeItem = items[currentIndex];
+            const link = activeItem.querySelector('a');
+            if (link) {
+              event.preventDefault();
+              link.click();
+            }
+            break;
+          }
+          default:
+            break;
+        }
+      };
+
+      if (hasMultipleItems && prevBtn) {
+        prevBtn.addEventListener('click', handlePrevClick);
+      }
+
+      if (hasMultipleItems && nextBtn) {
+        nextBtn.addEventListener('click', handleNextClick);
+      }
+
+      track.addEventListener('touchstart', pauseAutoplayTemporarily, { passive: true });
+      track.addEventListener('scroll', handleScroll, { passive: true });
+
+      const handleMouseLeave = () => {
+        if (autoplayEnabled && hasMultipleItems) {
+          startAutoplay();
+        }
+      };
+
+      const handleFocusOut = () => {
+        if (autoplayEnabled && hasMultipleItems) {
+          startAutoplay();
+        }
+      };
+
+      root.addEventListener('mouseenter', stopAutoplay);
+      root.addEventListener('mouseleave', handleMouseLeave);
+
+      root.addEventListener('focusin', stopAutoplay);
+      root.addEventListener('focusout', handleFocusOut);
+
+      root.addEventListener('keydown', handleKeydown);
+
+      root.dataset.announcementSnapsInit = 'true';
+      scrollToIndex(0, false);
+
+      if (autoplayEnabled && hasMultipleItems) {
+        startAutoplay();
+      }
+
+      root.announcementCarouselCleanup = () => {
+        stopAutoplay();
+        if (autoplayResumeTimeout) {
+          window.clearTimeout(autoplayResumeTimeout);
+          autoplayResumeTimeout = null;
+        }
+
+        if (hasMultipleItems && prevBtn) {
+          prevBtn.removeEventListener('click', handlePrevClick);
+        }
+
+        if (hasMultipleItems && nextBtn) {
+          nextBtn.removeEventListener('click', handleNextClick);
+        }
+
+        track.removeEventListener('touchstart', pauseAutoplayTemporarily);
+        track.removeEventListener('scroll', handleScroll);
+
+        root.removeEventListener('mouseenter', stopAutoplay);
+        root.removeEventListener('mouseleave', handleMouseLeave);
+
+        root.removeEventListener('focusin', stopAutoplay);
+        root.removeEventListener('focusout', handleFocusOut);
+
+        root.removeEventListener('keydown', handleKeydown);
+
+        root.removeAttribute('tabindex');
+        root.removeAttribute('role');
+        root.removeAttribute('aria-live');
+        root.dataset.announcementSnapsInit = 'false';
+      };
+    }
+
+    function disconnectAnnouncementBarCarousel(root) {
+      if (!root || typeof root.announcementCarouselCleanup !== 'function') return;
+      root.announcementCarouselCleanup();
+      delete root.announcementCarouselCleanup;
+    }
+
+    function initAllCarousels() {
+      document.querySelectorAll(`${SECTION_SELECTOR} [data-announcement-snaps]`).forEach((carouselRoot) => {
+        const sectionRoot = carouselRoot.closest(SECTION_SELECTOR) || carouselRoot;
+        initAnnouncementBarCarousel(sectionRoot);
+      });
+    }
+
+    initAllCarousels();
+
+    document.addEventListener('shopify:section:load', (event) => {
+      const sectionRoot = event.target?.closest ? event.target.closest(SECTION_SELECTOR) : null;
+      if (sectionRoot) initAnnouncementBarCarousel(sectionRoot);
+    });
+
+    document.addEventListener('shopify:section:unload', (event) => {
+      const sectionRoot = event.target?.closest ? event.target.closest(SECTION_SELECTOR) : null;
+      if (sectionRoot) disconnectAnnouncementBarCarousel(sectionRoot);
+    });
+
+    document.addEventListener('shopify:section:reorder', initAllCarousels);
+    document.addEventListener('shopify:block:select', initAllCarousels);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "max_blocks": 12,
+  "class": "announcement-bar-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "options": [
+        { "value": "page_width", "label": "Page width" },
+        { "value": "full_width", "label": "Full width" }
+      ],
+      "default": "full_width"
+    },
+    {
+      "type": "range",
+      "id": "padding_block",
+      "label": "Vertical padding",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-4"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "header",
+      "content": "Carousel settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "Auto-rotate announcements",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "change_slides_speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Change announcements every",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Loop announcements",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Localization"
+    },
+    {
+      "type": "paragraph",
+      "content": "Configure country and language selectors for the announcement bar."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_selector",
+      "default": false,
+      "label": "Enable country selector",
+      "info": "Show a country selector on the right side of the announcement bar."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "default": false,
+      "label": "Enable language selector",
+      "info": "Show a language selector on the right side of the announcement bar."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Welcome to our store"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "category": "Header"
+    }
+  ]
+}
+{% endschema %}

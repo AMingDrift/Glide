@@ -64,15 +64,13 @@
 .localization-form__select {
   border-radius: var(--inputs-radius-outset);
   position: relative;
-  margin-bottom: 1.5rem;
-  padding-left: 1rem;
+  margin-bottom: 0.75rem;
+  padding-left: 0.75rem;
   text-align: left;
-  min-height: calc(4rem + var(--inputs-border-width) * 2);
-  min-width: calc(7rem + var(--inputs-border-width) * 2);
 }
 
 .disclosure__button.localization-form__select {
-  padding: calc(2rem + var(--inputs-border-width));
+  /* padding: calc(2rem + var(--inputs-border-width)); */
   background: rgb(var(--color-background));
 }
 
