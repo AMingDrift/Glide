@@ -1,5 +1,7 @@
 {%- comment -%}
-  main-product-v2（响应式图片 + 多图叠加版，主图切换：新图 0.4→1，旧图动画完再从1→0.4）
+  main-product-v2（响应式图片 + 多图叠加版
+  新图从 0.4→1，旧图在动画期间保持 1，动画结束再降到 0.4
+  只允许 active / previous 两张图片具有正 z-index，其它一律 z-index: -1，防止“乱冒头”
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -45,13 +47,10 @@
 
           {%- comment -%}
             主图区域：
-            - 一次性渲染所有媒体的大图 <img>（不重复发请求）
+            - 一次性渲染所有媒体的大图 <img>
             - 使用 image_tag 生成 srcset + sizes（响应式图片）
-            - 通过数组顺序与缩略图一一对应
-            - 通过 .is-active / .is-previous 控制显示 & 动画：
-              - 默认：opacity 0.4
-              - is-active：opacity 1（最上层）
-              - is-previous：切换后短时间内保持 1，再降为 0.4
+            - 数组顺序与缩略图一一对应
+            - 通过 .is-active / .is-previous 控制显示层级 & 动画
           {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- for media in product.media -%}
@@ -215,7 +214,7 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    max-width: 100%; /* 不允许超出右侧这列 */
+    max-width: 100%;
     box-sizing: border-box;
   }
 
@@ -225,41 +224,43 @@
     width: 100%;
     max-width: 100%;
     aspect-ratio: 4 / 3;
-    overflow: hidden; /* 裁掉超出部分，确保不视觉溢出 */
+    overflow: hidden;
     box-sizing: border-box;
   }
 
   /* 主图层：
-     - 默认状态（无任何类）：opacity 0.4，略微放大，位于下层
-     - is-active：opacity 1，scale 1，位于最上层
-     - is-previous：在动画期间保持 opacity 1，位于中间层；动画结束后移除 is-previous，回到 0.4 */
+     - 默认（无类）：opacity 0.4，z-index: -1（在容器背景下，不可见）
+     - is-previous：opacity 1，z-index: 1（中间层，退场中）
+     - is-active：opacity 1，z-index: 2（最上层，进场中或当前展示）
+  */
   .main-product-v2__image {
     position: absolute;
-    inset: 0; /* top:0; right:0; bottom:0; left:0; */
+    inset: 0;
     width: 100%;
     height: 100%;
     max-width: 100%;
     max-height: 100%;
     object-fit: cover;
     display: block;
-    opacity: 0.4; /* 默认非激活状态：略暗 */
-    transform: scale(1.02); /* 略微放大一点，类似 product-card secondary 图 */
-    z-index: 0;
+
+    opacity: 0.4; /* 默认略暗 */
+    transform: scale(1.02);
+    z-index: -1; /* 默认在容器背景之下，完全不会被看到 */
+
     transition: opacity 520ms ease-out, transform 520ms ease-out;
     will-change: opacity, transform;
   }
 
-  .main-product-v2__image.is-active {
-    opacity: 1; /* 当前激活图：完全不透明 */
-    transform: scale(1); /* 缩放回 1，形成轻微 zoom-in 效果 */
-    z-index: 2; /* 最上层 */
+  .main-product-v2__image.is-previous {
+    opacity: 1; /* 退场的上一张：在动画期间保持 1，不立刻变暗 */
+    transform: scale(1.02);
+    z-index: 1; /* 中间层，仅次于 is-active */
   }
 
-  .main-product-v2__image.is-previous {
-    opacity: 1; /* 退场图在动画期间保持 1，不立即变暗 */
-    /* transform 保持 1.02，与基础状态一致，去掉 is-previous 后不会有额外的缩放动画 */
-    transform: scale(1.02);
-    z-index: 1; /* 在 is-active 下方，在普通图上方 */
+  .main-product-v2__image.is-active {
+    opacity: 1; /* 当前展示图：完全不透明 */
+    transform: scale(1); /* 稍微从 1.02 缩到 1，zoom-in 效果 */
+    z-index: 2; /* 最上层 */
   }
 
   .main-product-v2__nav {
@@ -338,12 +339,12 @@
 
     if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length) return;
 
-    var currentIndex = 0; // 初始就是第 1 张（Liquid 已经加了 is-active）
-    var transitionDuration = 520; // 与 CSS 中的 transition 时长保持一致（毫秒）
+    var currentIndex = 0; // 初始就是第一张（Liquid 已经加 is-active）
+    var transitionDuration = 520; // 与 CSS transition 时间保持一致（毫秒）
 
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
-      if (index === currentIndex) return; // 同一张就不切换
+      if (index === currentIndex) return; // 切到同一张，不做任何事
 
       var previousIndex = currentIndex;
       currentIndex = index;
@@ -353,7 +354,7 @@
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 2) 先移除所有图片上的 is-previous 标记（上一次动画的残留）
+      // 2) 先清理所有图片上的 is-previous 标记（上一个动画的残留）
       mainImages.forEach(function (img) {
         img.classList.remove('is-previous');
       });
@@ -361,13 +362,12 @@
       var oldImage = mainImages[previousIndex];
       var newImage = mainImages[index];
 
-      // 3) 如果有旧图，并且不是切换回自己，就把旧图标记为 is-previous
-      //    - 这时旧图仍然 opacity:1（通过 is-previous）
+      // 3) 旧图：在动画期间标记为 is-previous，保持 opacity:1，z-index:1
       if (oldImage && oldImage !== newImage) {
         oldImage.classList.add('is-previous');
       }
 
-      // 4) 把所有图片的 is-active 清掉，然后给新图加 is-active
+      // 4) 清理所有 is-active，再给新图加 is-active（opacity 从 0.4 → 1，z-index:2）
       mainImages.forEach(function (img) {
         img.classList.remove('is-active');
       });
@@ -375,7 +375,7 @@
         newImage.classList.add('is-active');
       }
 
-      // 5) 在动画结束后，把旧图的 is-previous 移除，让它从 1 渐变回 0.4
+      // 5) 动画结束后，把旧图的 is-previous 移除，让它从 1 → 0.4，z-index 回到 -1
       if (oldImage && oldImage !== newImage) {
         setTimeout(function () {
           oldImage.classList.remove('is-previous');
@@ -383,7 +383,7 @@
       }
     }
 
-    // 不调用 setActive(0)，直接用 Liquid 初始的 is-active 状态作为初始状态
+    // 初始化：不调用 setActive(0)，直接使用 Liquid 渲染时的 is-active 状态
 
     // 缩略图点击
     thumbs.forEach(function (btn, index) {
