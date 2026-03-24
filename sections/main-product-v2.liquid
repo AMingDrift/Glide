@@ -179,7 +179,7 @@
   /* 左侧媒体区域：缩略图 + 主图 viewer */
   .main-product-v2__media {
     display: grid;
-    grid-template-columns: 80px minmax(0, 1fr); /* 左侧固定 80px，右侧列可收缩，防止溢出 */
+    grid-template-columns: 80px minmax(0, 1fr); /* 左侧固定宽度，右侧列不会被内容硬撑爆 */
     column-gap: 16px;
   }
 
