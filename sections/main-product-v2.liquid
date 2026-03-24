@@ -28,8 +28,8 @@
         <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
           {%- for media in product.media -%}
             {%- comment -%}
-              thumb_url：小尺寸缩略图（例如宽 160px）
-              main_url：大尺寸主图（例如宽 1600px），供右侧主图区域使用
+              thumb_url：小尺寸缩略图
+              main_url：大尺寸主图（供右侧主图区域和预加载使用）
             {%- endcomment -%}
             {%- assign thumb_url = media | image_url: width: 160 -%}
             {%- assign main_url = media | image_url: width: 1600 -%}
@@ -69,7 +69,8 @@
               <img
                 src="{{ initial_main_url }}"
                 alt="{{ initial_media.alt | default: product.title | escape }}"
-                loading="lazy"
+                loading="eager"
+                decoding="async"
               >
             {%- endif -%}
           </div>
@@ -133,6 +134,23 @@
     </div>
   </div>
 </section>
+
+{%- comment -%}
+  预加载所有大尺寸主图：
+  - 进页面时就请求所有 main_url，切换时几乎无等待
+  - 注意：会增加首屏加载时间和流量消耗
+{%- endcomment -%}
+<div class="main-product-v2__preload" aria-hidden="true">
+  {%- for media in product.media -%}
+    {%- assign preload_url = media | image_url: width: 1600 -%}
+    <img
+      src="{{ preload_url }}"
+      alt=""
+      loading="eager"
+      decoding="async"
+    >
+  {%- endfor -%}
+</div>
 
 {%- comment -%}
   基础样式：实际项目建议抽到单独 CSS 文件
@@ -302,11 +320,22 @@
     background: #111;
     color: #fff;
   }
+
+  /* 隐藏预加载容器，但仍让其中的 <img> 正常加载 */
+  .main-product-v2__preload {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
 </style>
 
 {%- comment -%}
   基础交互脚本：根据缩略图 & prev/next 切换主图
-  实际项目建议抽到单独 JS 文件并做事件命名空间管理
+  - 复用一个 <img> 元素，避免白屏
+  - 利用 data-main-src 直接切换大图 URL
 {%- endcomment -%}
 <script>
   document.addEventListener('DOMContentLoaded', function () {
@@ -322,15 +351,11 @@
 
     var currentIndex = 0;
 
-    /**
-     * 从某个缩略图按钮中拿到对应的大图地址
-     */
     function getMainSrcFromThumb(thumbButton) {
       if (!thumbButton) return null;
       var thumbImg = thumbButton.querySelector('img');
       if (!thumbImg) return null;
 
-      // 我们之前在 Liquid 里给 thumb 图片加了 data-main-src
       var mainSrc = thumbImg.getAttribute('data-main-src');
       if (!mainSrc) {
         mainSrc = thumbImg.currentSrc || thumbImg.src;
@@ -338,11 +363,6 @@
       return mainSrc;
     }
 
-    /**
-     * 确保主图容器中有一个可复用的 <img> 元素
-     * - 如果已经有，就复用
-     * - 如果没有，就创建一个
-     */
     function ensureMainImgElement(fallbackAlt) {
       var mainImg = mainWrapper.querySelector('img');
 
@@ -355,27 +375,21 @@
         mainImg.alt = fallbackAlt;
       }
 
-      // 使用 eager 加载，避免切换时再触发懒加载延迟
       mainImg.loading = 'eager';
       mainImg.decoding = 'async';
 
       return mainImg;
     }
 
-    /**
-     * 切换当前激活缩略图 + 更新主图
-     */
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
 
       currentIndex = index;
 
-      // 1) 更新激活样式
       thumbs.forEach(function (btn, i) {
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 2) 计算这张图对应的大图地址
       var thumbButton = thumbs[index];
       var thumbImg = thumbButton.querySelector('img');
       if (!thumbImg) return;
@@ -383,37 +397,20 @@
       var mainSrc = getMainSrcFromThumb(thumbButton);
       if (!mainSrc) return;
 
-      // 3) 复用同一个 <img>，只改 src，避免先清空造成白屏
       var mainImg = ensureMainImgElement(thumbImg.alt || '');
 
-      // 简单淡入过渡，避免闪烁太明显（可选）
       mainImg.style.transition = 'opacity 0.2s ease';
       mainImg.style.opacity = '0.2';
 
-      // 修改 src，浏览器会马上开始加载新图
-      mainImg.src = mainSrc;
+      if (mainImg.src !== mainSrc) {
+        mainImg.src = mainSrc;
+      }
 
       mainImg.onload = function () {
         mainImg.style.opacity = '1';
       };
     }
 
-    /**
-     * 预加载所有大图，后续切换基本都走缓存
-     */
-    function preloadMainImages() {
-      thumbs.forEach(function (btn) {
-        var thumbImg = btn.querySelector('img');
-        if (!thumbImg) return;
-        var mainSrc = thumbImg.getAttribute('data-main-src');
-        if (!mainSrc) return;
-
-        var img = new Image();
-        img.src = mainSrc;
-      });
-    }
-
-    // 初始化：如果 mainWrapper 里已经有一张初始图，就尝试同步到对应的缩略图
     (function initActiveState() {
       var initialMainImg = mainWrapper.querySelector('img');
       if (initialMainImg) {
@@ -433,19 +430,16 @@
           btn.classList.toggle('is-active', i === currentIndex);
         });
       } else {
-        // 如果没有初始主图，就用第一个缩略图
         setActive(0);
       }
     })();
 
-    // 绑定缩略图点击事件
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
         setActive(index);
       });
     });
 
-    // 上一张 / 下一张
     if (prevBtn) {
       prevBtn.addEventListener('click', function () {
         var nextIndex = currentIndex - 1;
@@ -461,9 +455,6 @@
         setActive(nextIndex);
       });
     }
-
-    // 页面加载完成后，后台预加载所有大图，减少后续切换延迟
-    preloadMainImages();
   });
 </script>
 
