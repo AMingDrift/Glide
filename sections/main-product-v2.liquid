@@ -176,9 +176,10 @@
     }
   }
 
+  /* 左侧媒体区域：缩略图 + 主图 viewer */
   .main-product-v2__media {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 80px minmax(0, 1fr); /* 左侧固定 80px，右侧列可收缩，防止溢出 */
     column-gap: 16px;
   }
 
@@ -194,7 +195,7 @@
     background: none;
     cursor: pointer;
     opacity: 0.6;
-    width: 80px;
+    width: 80px; /* 跟 grid 的左列保持一致 */
   }
 
   .main-product-v2__thumb.is-active {
@@ -221,8 +222,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
+  /* 主图容器：固定 4:3 比例 */
   .main-product-v2__image-wrapper {
     position: relative;
     width: 100%;
@@ -230,6 +235,7 @@
     overflow: hidden;
   }
 
+  /* 所有主图叠在同一个容器里，通过 .is-active 控制显示哪一张 */
   .main-product-v2__image {
     position: absolute;
     inset: 0;
