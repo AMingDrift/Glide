@@ -336,29 +336,31 @@
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
 
-      var previousIndex = currentIndex;
       currentIndex = index;
 
-      // 更新缩略图激活状态
+      // 1) 更新缩略图激活状态
       thumbs.forEach(function (btn, i) {
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 清理所有主图上的 is-entering，避免残留
-      mainImages.forEach(function (img, i) {
+      // 2) 先清理所有主图上的 is-entering 和 is-active
+      mainImages.forEach(function (img) {
         img.classList.remove('is-entering');
-        img.classList.toggle('is-active', i === index);
+        img.classList.remove('is-active');
       });
 
-      // 为新进场的这一张添加半透明进场动画
+      // 3) 取出本次要进场的图片
       var enteringImage = mainImages[index];
       if (!enteringImage) return;
 
-      // 先加上 is-entering，使它从半透明开始
+      // 4) 先给它 is-active + is-entering，
+      //    这样“起始状态”就是半透明（0.4），并且在最上层
+      enteringImage.classList.add('is-active');
       enteringImage.classList.add('is-entering');
 
-      // 下一帧再移除 is-entering，触发 CSS transition 到 opacity:1、scale:1
+      // 5) 下一帧把 is-entering 移除，触发 CSS 的 0.4 -> 1 + scale 的动画
       requestAnimationFrame(function () {
+        // 再套一层 requestAnimationFrame 可以更稳地确保浏览器先应用初始样式
         requestAnimationFrame(function () {
           enteringImage.classList.remove('is-entering');
         });
