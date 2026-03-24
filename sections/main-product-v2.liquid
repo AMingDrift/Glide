@@ -227,21 +227,25 @@
     box-sizing: border-box;
   }
 
-  /* 主图容器：固定 4:3 比例 */
+  /* 主图容器：固定 4:3 比例，宽度受父元素约束 */
   .main-product-v2__image-wrapper {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
+    max-width: 100%; /* 防止超出 grid 列 */
+    aspect-ratio: 4 / 3; /* 固定 4:3 比例 */
+    overflow: hidden; /* 超出部分裁掉 */
+    box-sizing: border-box;
   }
 
   /* 所有主图叠在同一个容器里，通过 .is-active 控制显示哪一张 */
   .main-product-v2__image {
     position: absolute;
-    inset: 0;
+    inset: 0; /* top:0; right:0; bottom:0; left:0; */
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    max-width: 100%; /* 兜底：即使有 width/height 属性，也不会超出容器 */
+    max-height: 100%;
+    object-fit: cover; /* 按比例裁切，铺满容器 */
     display: block;
     opacity: 0;
     visibility: hidden;
