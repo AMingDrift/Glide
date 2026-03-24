@@ -132,43 +132,6 @@
   基础样式：实际项目建议抽到单独 CSS 文件
 {%- endcomment -%}
 <style>
-  .main-product-v2 {
-    margin-block: 40px;
-  }
-
-  .main-product-v2__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 左右 2:1 */
-    column-gap: 40px;
-  }
-
-  .main-product-v2__left,
-  .main-product-v2__right {
-    align-self: flex-start;
-  }
-
-  /* 桌面端 sticky 行为 */
-  @media screen and (min-width: 1024px) {
-    .main-product-v2__media--sticky,
-    .main-product-v2__info--sticky {
-      position: sticky;
-      top: 80px; /* 可根据实际 header 高度调整 */
-    }
-  }
-
-  /* 移动端退回普通纵向布局，关闭 sticky */
-  @media screen and (max-width: 1023px) {
-    .main-product-v2__inner {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 32px;
-    }
-
-    .main-product-v2__media--sticky,
-    .main-product-v2__info--sticky {
-      position: static;
-    }
-  }
-
   /* 左侧媒体区域：缩略图 + 主图 viewer */
   .main-product-v2__media {
     display: grid;
@@ -202,9 +165,19 @@
     justify-content: center;
   }
 
+  /* 新增：主图容器固定 4:3 比例 */
+  .main-product-v2__image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3; /* 主图区域固定为 4:3 */
+    overflow: hidden; /* 裁掉超出区域 */
+  }
+
+  /* 修改：图片填满容器 */
   .main-product-v2__image-wrapper img {
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover; /* 按比例裁剪铺满，而不是变形 */
     display: block;
   }
 
@@ -230,44 +203,6 @@
 
   .main-product-v2__nav--next {
     right: 8px;
-  }
-
-  /* 右侧基础样式 */
-  .main-product-v2__title {
-    margin: 0 0 12px;
-    font-size: 1.8rem;
-  }
-
-  .main-product-v2__price {
-    margin-bottom: 16px;
-    font-size: 1.2rem;
-  }
-
-  .main-product-v2__price-current {
-    font-weight: 600;
-    margin-right: 8px;
-  }
-
-  .main-product-v2__price-compare {
-    text-decoration: line-through;
-    opacity: 0.7;
-    font-size: 0.9em;
-  }
-
-  .main-product-v2__buy {
-    margin-top: 24px;
-  }
-
-  .main-product-v2__add-to-cart {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 24px;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-    background: #111;
-    color: #fff;
   }
 </style>
 
