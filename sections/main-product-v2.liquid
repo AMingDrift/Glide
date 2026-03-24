@@ -1,5 +1,5 @@
 {%- comment -%}
-  main-product-v2（响应式图片 + 多图叠加版，带丝滑切换动效）
+  main-product-v2（响应式图片 + 多图叠加版，主图切换 1↔0.4 透明度过渡）
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -48,7 +48,7 @@
             - 一次性渲染所有媒体的大图 <img>
             - 使用 image_tag 生成 srcset + sizes（响应式图片）
             - 通过数组顺序与缩略图一一对应
-            - 通过 .is-active 控制当前显示图片
+            - 通过 .is-active 控制当前显示图片（opacity: 1），其他为 0.4
           {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- for media in product.media -%}
@@ -226,7 +226,10 @@
     box-sizing: border-box;
   }
 
-  /* 主图层：基础状态（所有图片都不透明，在下层，略微放大） */
+  /* 主图层：
+     - 默认状态：不透明度 0.4，略微放大，位于下层
+     - 激活状态：不透明度 1，scale 1，位于上层
+     切换时：旧图 1 → 0.4，新图 0.4 → 1，背景不会露出来。 */
   .main-product-v2__image {
     position: absolute;
     inset: 0; /* top:0; right:0; bottom:0; left:0; */
@@ -236,23 +239,17 @@
     max-height: 100%;
     object-fit: cover;
     display: block;
-    opacity: 1; /* 始终不透明，不再用它做“旧图淡出” */
-    transform: scale(1.02); /* 底层略微放大一点，类似你 product-card 的 secondary 层 */
+    opacity: 0.4; /* 默认 0.4：非激活状态 */
+    transform: scale(1.02); /* 稍微放大一点，类似 product-card secondary 图 */
     z-index: 0;
     transition: opacity 520ms ease-out, transform 520ms ease-out;
     will-change: opacity, transform;
   }
 
-  /* 当前激活的图：只负责层级和最终 scale=1，opacity 仍然由基础规则提供 */
   .main-product-v2__image.is-active {
-    z-index: 1;
-    transform: scale(1);
-  }
-
-  /* 新进场的那一张：从半透明开始 → 过渡到完全不透明 */
-  .main-product-v2__image.is-entering {
-    opacity: 0.4; /* 初始半透明，叠在上一张图上，看不到白底 */
-    transform: scale(1.02); /* 起始略微放大，和基础状态一致，之后再缩回 1 */
+    opacity: 1; /* 激活图：完全不透明 */
+    transform: scale(1); /* 缩放回 1，形成轻微 zoom-in 效果 */
+    z-index: 1; /* 叠在最上面，覆盖下面的 0.4 图 */
   }
 
   .main-product-v2__nav {
@@ -332,62 +329,30 @@
     if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length) return;
 
     var currentIndex = 0;
-    var initialized = false; // 用来区分“首次进场”和后续切换
 
-    function setActive(index, options) {
+    function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
-
-      var animate = !(options && options.noAnimate);
 
       currentIndex = index;
 
-      // 1) 更新缩略图激活状态
+      // 缩略图激活状态
       thumbs.forEach(function (btn, i) {
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 2) 清理所有主图上的 is-active
-      mainImages.forEach(function (img) {
-        img.classList.remove('is-active');
-        // 顺便把可能残留的 inline 样式清空，避免叠加
-        img.style.opacity = '';
-        img.style.transform = '';
-      });
-
-      // 3) 取出本次要进场的图片
-      var enteringImage = mainImages[index];
-      if (!enteringImage) return;
-
-      // 标记为激活（放到最上层，并最终按 CSS 变为 scale(1)、opacity:1）
-      enteringImage.classList.add('is-active');
-
-      // 如果不需要动画（比如首次进场），直接返回
-      if (!animate) return;
-
-      // 4) 设置“起始状态”：半透明 + 略微放大
-      //    用 inline style，确保起点就是我们设定的 0.4 / 1.02
-      enteringImage.style.opacity = '0.4';
-      enteringImage.style.transform = 'scale(1.02)';
-
-      // 5) 强制触发一次重绘，让浏览器应用上面的起始状态
-      //    这样接下来清掉 inline style 时，才会从 0.4 -> 1 做动画
-      void enteringImage.offsetWidth;
-
-      // 6) 清除 inline style，让它过渡到 CSS 里的最终状态（opacity:1, transform:scale(1)）
-      requestAnimationFrame(function () {
-        enteringImage.style.opacity = '';
-        enteringImage.style.transform = '';
+      // 主图激活状态（只切 .is-active，CSS 负责 0.4 ↔ 1 的补间）
+      mainImages.forEach(function (img, i) {
+        img.classList.toggle('is-active', i === index);
       });
     }
 
-    // 初始化：第一次显示第一张图，可以不要动画，避免一进页面就“闪一下”
-    setActive(0, { noAnimate: true });
-    initialized = true;
+    // 初始化：默认第一个为激活（opacity: 1），其它都是 0.4
+    setActive(0);
 
     // 缩略图点击
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
-        setActive(index, { noAnimate: !initialized ? true : false });
+        setActive(index);
       });
     });
 
