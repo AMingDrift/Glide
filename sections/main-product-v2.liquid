@@ -332,9 +332,12 @@
     if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length) return;
 
     var currentIndex = 0;
+    var initialized = false; // 用来区分“首次进场”和后续切换
 
-    function setActive(index) {
+    function setActive(index, options) {
       if (index < 0 || index >= thumbs.length) return;
+
+      var animate = !(options && options.noAnimate);
 
       currentIndex = index;
 
@@ -343,37 +346,48 @@
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 2) 先清理所有主图上的 is-entering 和 is-active
+      // 2) 清理所有主图上的 is-active
       mainImages.forEach(function (img) {
-        img.classList.remove('is-entering');
         img.classList.remove('is-active');
+        // 顺便把可能残留的 inline 样式清空，避免叠加
+        img.style.opacity = '';
+        img.style.transform = '';
       });
 
       // 3) 取出本次要进场的图片
       var enteringImage = mainImages[index];
       if (!enteringImage) return;
 
-      // 4) 先给它 is-active + is-entering，
-      //    这样“起始状态”就是半透明（0.4），并且在最上层
+      // 标记为激活（放到最上层，并最终按 CSS 变为 scale(1)、opacity:1）
       enteringImage.classList.add('is-active');
-      enteringImage.classList.add('is-entering');
 
-      // 5) 下一帧把 is-entering 移除，触发 CSS 的 0.4 -> 1 + scale 的动画
+      // 如果不需要动画（比如首次进场），直接返回
+      if (!animate) return;
+
+      // 4) 设置“起始状态”：半透明 + 略微放大
+      //    用 inline style，确保起点就是我们设定的 0.4 / 1.02
+      enteringImage.style.opacity = '0.4';
+      enteringImage.style.transform = 'scale(1.02)';
+
+      // 5) 强制触发一次重绘，让浏览器应用上面的起始状态
+      //    这样接下来清掉 inline style 时，才会从 0.4 -> 1 做动画
+      void enteringImage.offsetWidth;
+
+      // 6) 清除 inline style，让它过渡到 CSS 里的最终状态（opacity:1, transform:scale(1)）
       requestAnimationFrame(function () {
-        // 再套一层 requestAnimationFrame 可以更稳地确保浏览器先应用初始样式
-        requestAnimationFrame(function () {
-          enteringImage.classList.remove('is-entering');
-        });
+        enteringImage.style.opacity = '';
+        enteringImage.style.transform = '';
       });
     }
 
-    // 初始化：默认第一个为激活
-    setActive(0);
+    // 初始化：第一次显示第一张图，可以不要动画，避免一进页面就“闪一下”
+    setActive(0, { noAnimate: true });
+    initialized = true;
 
     // 缩略图点击
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
-        setActive(index);
+        setActive(index, { noAnimate: !initialized ? true : false });
       });
     });
 
