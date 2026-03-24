@@ -1,5 +1,12 @@
 {%- comment -%}
-  main-product-v2（响应式图片版）
+  main-product-v2（响应式图片 + 多图叠加版）
+  - 左右两列布局，左侧为图片画廊，右侧为基础信息
+  - 桌面端左右比例约 2:1
+  - 左右两侧在桌面端均为 sticky
+  - 左侧支持缩略图 + prev/next 切换主图
+  - 主图和缩略图均固定为 4:3 比例
+  - 主图使用 image_tag 的 srcset + sizes 做响应式加载
+  - 所有主图一次性渲染，切换不再触发新的图片请求
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -10,7 +17,7 @@
   <div class="main-product-v2__inner">
     <div class="main-product-v2__left">
       <div class="main-product-v2__media main-product-v2__media--sticky">
-        {%- comment -%} 左侧：竖直缩略图 + 主图区域 {%- endcomment -%}
+        {%- comment -%} 左侧：竖直缩略图 {%- endcomment -%}
         <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
           {%- for media in product.media -%}
             {%- assign thumb_url = media | image_url: width: 160 -%}
@@ -32,6 +39,7 @@
           {%- endfor -%}
         </div>
 
+        {%- comment -%} 右侧：主图 viewer {%- endcomment -%}
         <div class="main-product-v2__viewer">
           <button
             type="button"
@@ -43,43 +51,29 @@
           </button>
 
           {%- comment -%}
-            主图区域：一次性渲染所有大图（响应式 srcset + sizes）
+            主图区域：
+            - 一次性渲染所有媒体的大图 <img>
+            - 使用 image_tag 生成 srcset + sizes
+            - 通过 data-media-index 与缩略图一一对应
+            - 通过 .is-active 控制当前显示图片
           {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- for media in product.media -%}
-              {%- assign is_first = forloop.first -%}
-              {%- capture main_image -%}
-                {{
-                  media
-                  | image_url: width: 1600
-                  | image_tag:
-                    alt: media.alt | default: product.title,
-                    loading: 'eager',
-                    decoding: 'async',
-                    widths: '400, 800, 1200, 1600',
-                    sizes: '(min-width: 1024px) 66vw, 100vw'
-                }}
-              {%- endcapture -%}
-
-              {%- comment -%}
-                我们需要往 <img> 里加：
-                - class="main-product-v2__image [is-active]"
-                - data-media-index="{{ forloop.index0 }}"
-              {%- endcomment -%}
-              {%- assign active_class = '' -%}
-              {%- if is_first -%}
-                {%- assign active_class = ' is-active' -%}
+              {%- assign classes = 'main-product-v2__image' -%}
+              {%- if forloop.first -%}
+                {%- assign classes = classes | append: ' is-active' -%}
               {%- endif -%}
 
-              {%- assign data_attr = ' data-media-index=\"' | append: forloop.index0 | append: '\"' -%}
-
               {{
-                main_image
-                | replace: '<img ', '<img class="main-product-v2__image'
-                | append: active_class
-                | append: '" '
-                | append: data_attr
-                | append: ' '
+                media
+                | image_url: width: 1600
+                | image_tag: class: classes, alt: media.alt
+                | default: product.title,
+                  loading: 'eager',
+                  decoding: 'async',
+                  widths: '400, 800, 1200, 1600',
+                  sizes: '(min-width: 1024px) 66vw, 100vw',
+                  data-media-index: forloop.index0
               }}
             {%- endfor -%}
           </div>
@@ -147,7 +141,7 @@
 
   .main-product-v2__inner {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 左右 2:1 */
     column-gap: 40px;
   }
 
@@ -156,14 +150,16 @@
     align-self: flex-start;
   }
 
+  /* 桌面端 sticky 行为 */
   @media screen and (min-width: 1024px) {
     .main-product-v2__media--sticky,
     .main-product-v2__info--sticky {
       position: sticky;
-      top: 80px;
+      top: 80px; /* 可根据实际 header 高度调整 */
     }
   }
 
+  /* 移动端：单列布局，取消 sticky */
   @media screen and (max-width: 1023px) {
     .main-product-v2__inner {
       grid-template-columns: minmax(0, 1fr);
@@ -179,7 +175,7 @@
   /* 左侧媒体区域：缩略图 + 主图 viewer */
   .main-product-v2__media {
     display: grid;
-    grid-template-columns: 80px minmax(0, 1fr); /* 左侧固定宽度，右侧列不会被内容硬撑爆 */
+    grid-template-columns: 80px minmax(0, 1fr); /* 左列缩略图固定 80px，右列可收缩，防止内容撑爆 */
     column-gap: 16px;
   }
 
@@ -195,7 +191,7 @@
     background: none;
     cursor: pointer;
     opacity: 0.6;
-    width: 80px; /* 跟 grid 的左列保持一致 */
+    width: 80px; /* 与 grid 左列保持一致 */
   }
 
   .main-product-v2__thumb.is-active {
@@ -203,6 +199,7 @@
     outline: 2px solid currentColor;
   }
 
+  /* 缩略图：固定 4:3 比例 */
   .main-product-v2__thumb-inner {
     display: block;
     width: 100%;
@@ -223,7 +220,7 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    max-width: 100%;
+    max-width: 100%; /* 不允许超出右侧这列 */
     box-sizing: border-box;
   }
 
@@ -231,9 +228,9 @@
   .main-product-v2__image-wrapper {
     position: relative;
     width: 100%;
-    max-width: 100%; /* 防止超出 grid 列 */
-    aspect-ratio: 4 / 3; /* 固定 4:3 比例 */
-    overflow: hidden; /* 超出部分裁掉 */
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden; /* 裁掉超出部分，确保不视觉溢出 */
     box-sizing: border-box;
   }
 
@@ -243,7 +240,7 @@
     inset: 0; /* top:0; right:0; bottom:0; left:0; */
     width: 100%;
     height: 100%;
-    max-width: 100%; /* 兜底：即使有 width/height 属性，也不会超出容器 */
+    max-width: 100%; /* 即使 image_tag 有 width=1600，也不会渲染超出 wrapper */
     max-height: 100%;
     object-fit: cover; /* 按比例裁切，铺满容器 */
     display: block;
@@ -281,6 +278,7 @@
     right: 8px;
   }
 
+  /* 右侧基础样式 */
   .main-product-v2__title {
     margin: 0 0 12px;
     font-size: 1.8rem;
@@ -338,24 +336,29 @@
       if (index < 0 || index >= thumbs.length) return;
       currentIndex = index;
 
+      // 更新缩略图激活状态
       thumbs.forEach(function (btn, i) {
         btn.classList.toggle('is-active', i === index);
       });
 
+      // 更新主图激活状态（不修改 src，只切换 class）
       mainImages.forEach(function (img) {
         var imgIndex = parseInt(img.getAttribute('data-media-index'), 10);
         img.classList.toggle('is-active', imgIndex === index);
       });
     }
 
+    // 初始化：默认第一个为激活
     setActive(0);
 
+    // 缩略图点击
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
         setActive(index);
       });
     });
 
+    // 上一张 / 下一张
     if (prevBtn) {
       prevBtn.addEventListener('click', function () {
         var nextIndex = currentIndex - 1;
@@ -379,11 +382,27 @@
   "name": "主产品 v2（左右 sticky）",
   "settings": [],
   "blocks": [
-    { "type": "title", "name": "标题", "limit": 1 },
-    { "type": "price", "name": "价格", "limit": 1 },
-    { "type": "buy_buttons", "name": "购买按钮", "limit": 1 }
+    {
+      "type": "title",
+      "name": "标题",
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "价格",
+      "limit": 1
+    },
+    {
+      "type": "buy_buttons",
+      "name": "购买按钮",
+      "limit": 1
+    }
   ],
   "max_blocks": 10,
-  "presets": [{ "name": "主产品 v2（左右 sticky）" }]
+  "presets": [
+    {
+      "name": "主产品 v2（左右 sticky）"
+    }
+  ]
 }
 {% endschema %}
