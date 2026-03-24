@@ -11,8 +11,26 @@
   "sections": {
     "main": {
       "type": "main-product-v2",
-      "settings": {
-      }
+      "blocks": {
+        "title_DeYhEn": {
+          "type": "title",
+          "settings": {}
+        },
+        "price_CPgVw3": {
+          "type": "price",
+          "settings": {}
+        },
+        "buy_buttons_REf7qR": {
+          "type": "buy_buttons",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "title_DeYhEn",
+        "price_CPgVw3",
+        "buy_buttons_REf7qR"
+      ],
+      "settings": {}
     }
   },
   "order": [
