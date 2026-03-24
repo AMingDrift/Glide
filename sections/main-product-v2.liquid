@@ -1,5 +1,5 @@
 {%- comment -%}
-  main-product-v2（响应式图片 + 多图叠加版）
+  main-product-v2（响应式图片 + 多图叠加版，使用索引匹配缩略图和主图）
   - 左右两列布局，左侧为图片画廊，右侧为基础信息
   - 桌面端左右比例约 2:1
   - 左右两侧在桌面端均为 sticky
@@ -54,7 +54,7 @@
             主图区域：
             - 一次性渲染所有媒体的大图 <img>
             - 使用 image_tag 生成 srcset + sizes
-            - 通过 data-media-index 与缩略图一一对应
+            - 通过数组顺序与缩略图一一对应
             - 通过 .is-active 控制当前显示图片
           {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
@@ -72,8 +72,7 @@
                   loading: 'eager',
                   decoding: 'async',
                   widths: '400, 800, 1200, 1600',
-                  sizes: '(min-width: 1024px) 66vw, 100vw',
-                  data-media-index: forloop.index0
+                  sizes: '(min-width: 1024px) 66vw, 100vw'
               }}
             {%- endfor -%}
           </div>
@@ -341,10 +340,9 @@
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 更新主图激活状态（不修改 src，只切换 class）
-      mainImages.forEach(function (img) {
-        var imgIndex = parseInt(img.getAttribute('data-media-index'), 10);
-        img.classList.toggle('is-active', imgIndex === index);
+      // 更新主图激活状态（通过数组索引匹配，不再依赖 data-media-index）
+      mainImages.forEach(function (img, i) {
+        img.classList.toggle('is-active', i === index);
       });
     }
 
