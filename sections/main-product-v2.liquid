@@ -1,5 +1,5 @@
 {%- comment -%}
-  main-product-v2（响应式图片 + 多图叠加版，使用索引匹配缩略图和主图）
+  main-product-v2（响应式图片 + 多图叠加版，带切换动效）
   - 左右两列布局，左侧为图片画廊，右侧为基础信息
   - 桌面端左右比例约 2:1
   - 左右两侧在桌面端均为 sticky
@@ -7,6 +7,7 @@
   - 主图和缩略图均固定为 4:3 比例
   - 主图使用 image_tag 的 srcset + sizes 做响应式加载
   - 所有主图一次性渲染，切换不再触发新的图片请求
+  - 切换时主图有类似 product-card hover 的淡入 + 轻微缩放动效
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -233,24 +234,27 @@
     box-sizing: border-box;
   }
 
-  /* 所有主图叠在同一个容器里，通过 .is-active 控制显示哪一张 */
+  /* 主图层：参考 product-card 的 image-layer 动画思路 */
   .main-product-v2__image {
     position: absolute;
     inset: 0; /* top:0; right:0; bottom:0; left:0; */
     width: 100%;
     height: 100%;
-    max-width: 100%; /* 即使 image_tag 有 width=1600，也不会渲染超出 wrapper */
+    max-width: 100%;
     max-height: 100%;
-    object-fit: cover; /* 按比例裁切，铺满容器 */
+    object-fit: cover;
     display: block;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.2s ease;
+    transform: scale(1.02); /* 初始稍微放大一点，类似 secondary 图的状态 */
+    transition: opacity 260ms ease-out, transform 260ms ease-out;
+    will-change: opacity, transform;
   }
 
   .main-product-v2__image.is-active {
     opacity: 1;
     visibility: visible;
+    transform: scale(1); /* 激活图片缩放回 1，形成轻微 zoom-in 效果 */
   }
 
   .main-product-v2__nav {
