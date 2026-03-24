@@ -1,13 +1,5 @@
 {%- comment -%}
-  main-product-v2（响应式图片 + 多图叠加版，带切换动效）
-  - 左右两列布局，左侧为图片画廊，右侧为基础信息
-  - 桌面端左右比例约 2:1
-  - 左右两侧在桌面端均为 sticky
-  - 左侧支持缩略图 + prev/next 切换主图
-  - 主图和缩略图均固定为 4:3 比例
-  - 主图使用 image_tag 的 srcset + sizes 做响应式加载
-  - 所有主图一次性渲染，切换不再触发新的图片请求
-  - 切换时主图有类似 product-card hover 的淡入 + 轻微缩放动效
+  main-product-v2（响应式图片 + 多图叠加版，带丝滑切换动效）
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -54,7 +46,7 @@
           {%- comment -%}
             主图区域：
             - 一次性渲染所有媒体的大图 <img>
-            - 使用 image_tag 生成 srcset + sizes
+            - 使用 image_tag 生成 srcset + sizes（响应式图片）
             - 通过数组顺序与缩略图一一对应
             - 通过 .is-active 控制当前显示图片
           {%- endcomment -%}
@@ -234,7 +226,7 @@
     box-sizing: border-box;
   }
 
-  /* 主图层：只做缩放动画，不再改 opacity，避免闪白 */
+  /* 主图层：基础状态（所有图片都可见、完全不透明），只通过层级 + 进场动画控制 */
   .main-product-v2__image {
     position: absolute;
     inset: 0; /* top:0; right:0; bottom:0; left:0; */
@@ -244,20 +236,23 @@
     max-height: 100%;
     object-fit: cover;
     display: block;
-    /* 所有图片始终不透明，不再用 opacity/visibility 控制显隐 */
-    opacity: 1;
-    /* 非激活状态：略微放大，类似 product-card 的 secondary 图 */
-    transform: scale(1.02);
+    opacity: 1; /* 始终不透明，不再对旧图做淡出，避免闪白 */
+    transform: scale(1.02); /* 底层略微放大，类似 secondary 层 */
     z-index: 0;
-    transition: transform 260ms ease-out; /* 只动画缩放 */
-    will-change: transform;
+    transition: opacity 480ms ease-out, transform 480ms ease-out;
+    will-change: opacity, transform;
   }
 
+  /* 当前激活的图层：放在最上面，最终尺寸稍微小一点（1.0） */
   .main-product-v2__image.is-active {
-    /* 激活图层放在最上面 */
     z-index: 1;
-    /* 从 1.02 缩放回 1，形成轻微 zoom-in 进场效果 */
     transform: scale(1);
+  }
+
+  /* 新进场的那一张：从半透明开始 → 过渡到完全不透明 */
+  .main-product-v2__image.is-entering {
+    opacity: 0.4; /* 初始半透明，叠在上一张图上，看不到白底 */
+    transform: scale(1.02); /* 起始略微放大，和基础状态一致，之后再缩回 1 */
   }
 
   .main-product-v2__nav {
@@ -340,6 +335,8 @@
 
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
+
+      var previousIndex = currentIndex;
       currentIndex = index;
 
       // 更新缩略图激活状态
@@ -347,9 +344,24 @@
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 更新主图激活状态（通过数组索引匹配，不再依赖 data-media-index）
+      // 清理所有主图上的 is-entering，避免残留
       mainImages.forEach(function (img, i) {
+        img.classList.remove('is-entering');
         img.classList.toggle('is-active', i === index);
+      });
+
+      // 为新进场的这一张添加半透明进场动画
+      var enteringImage = mainImages[index];
+      if (!enteringImage) return;
+
+      // 先加上 is-entering，使它从半透明开始
+      enteringImage.classList.add('is-entering');
+
+      // 下一帧再移除 is-entering，触发 CSS transition 到 opacity:1、scale:1
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          enteringImage.classList.remove('is-entering');
+        });
       });
     }
 
