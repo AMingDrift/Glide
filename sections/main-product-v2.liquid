@@ -234,26 +234,29 @@
     box-sizing: border-box;
   }
 
-  /* 主图层：参考 product-card 的 image-layer 动画思路 */
+  /* 主图层：只做缩放动画，不再改 opacity，避免闪白 */
   .main-product-v2__image {
     position: absolute;
-    inset: 0;
+    inset: 0; /* top:0; right:0; bottom:0; left:0; */
     width: 100%;
     height: 100%;
     max-width: 100%;
     max-height: 100%;
     object-fit: cover;
     display: block;
-    opacity: 0;
-    visibility: hidden;
+    /* 所有图片始终不透明，不再用 opacity/visibility 控制显隐 */
+    opacity: 1;
+    /* 非激活状态：略微放大，类似 product-card 的 secondary 图 */
     transform: scale(1.02);
-    transition: opacity 260ms ease-out, transform 260ms ease-out;
-    will-change: opacity, transform;
+    z-index: 0;
+    transition: transform 260ms ease-out; /* 只动画缩放 */
+    will-change: transform;
   }
 
   .main-product-v2__image.is-active {
-    opacity: 1;
-    visibility: visible;
+    /* 激活图层放在最上面 */
+    z-index: 1;
+    /* 从 1.02 缩放回 1，形成轻微 zoom-in 进场效果 */
     transform: scale(1);
   }
 
