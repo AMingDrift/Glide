@@ -27,12 +27,7 @@
         {%- comment -%} 左侧：竖直缩略图 + 主图区域 {%- endcomment -%}
         <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
           {%- for media in product.media -%}
-            {%- comment -%}
-              thumb_url：小尺寸缩略图
-              main_url：大尺寸主图（供右侧主图区域和预加载使用）
-            {%- endcomment -%}
             {%- assign thumb_url = media | image_url: width: 160 -%}
-            {%- assign main_url = media | image_url: width: 1600 -%}
 
             <button
               type="button"
@@ -43,7 +38,6 @@
               <span class="main-product-v2__thumb-inner">
                 <img
                   src="{{ thumb_url }}"
-                  data-main-src="{{ main_url }}"
                   alt="{{ media.alt | default: product.title | escape }}"
                   loading="lazy"
                 >
@@ -62,17 +56,24 @@
             &#8249;
           </button>
 
+          {%- comment -%}
+            主图区域：一次性渲染所有大图
+            - 每个 media 一张大图 <img>
+            - 通过 data-media-index 对应到缩略图
+            - 用 CSS 叠在同一个 4:3 容器里，通过 .is-active 控制显示哪一张
+          {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
-            {%- assign initial_media = product.featured_media | default: product.media.first -%}
-            {%- if initial_media -%}
-              {%- assign initial_main_url = initial_media | image_url: width: 1600 -%}
+            {%- for media in product.media -%}
+              {%- assign main_url = media | image_url: width: 1600 -%}
               <img
-                src="{{ initial_main_url }}"
-                alt="{{ initial_media.alt | default: product.title | escape }}"
+                src="{{ main_url }}"
+                alt="{{ media.alt | default: product.title | escape }}"
+                class="main-product-v2__image{% if forloop.first %} is-active{% endif %}"
+                data-media-index="{{ forloop.index0 }}"
                 loading="eager"
                 decoding="async"
               >
-            {%- endif -%}
+            {%- endfor -%}
           </div>
 
           <button
@@ -134,23 +135,6 @@
     </div>
   </div>
 </section>
-
-{%- comment -%}
-  预加载所有大尺寸主图：
-  - 进页面时就请求所有 main_url，切换时几乎无等待
-  - 注意：会增加首屏加载时间和流量消耗
-{%- endcomment -%}
-<div class="main-product-v2__preload" aria-hidden="true">
-  {%- for media in product.media -%}
-    {%- assign preload_url = media | image_url: width: 1600 -%}
-    <img
-      src="{{ preload_url }}"
-      alt=""
-      loading="eager"
-      decoding="async"
-    >
-  {%- endfor -%}
-</div>
 
 {%- comment -%}
   基础样式：实际项目建议抽到单独 CSS 文件
@@ -251,12 +235,22 @@
     overflow: hidden; /* 裁掉超出部分 */
   }
 
-  /* 主图图片铺满容器并裁切 */
-  .main-product-v2__image-wrapper img {
+  /* 所有主图叠在同一个容器里，通过 .is-active 控制显示哪一张 */
+  .main-product-v2__image {
+    position: absolute;
+    inset: 0; /* top:0; right:0; bottom:0; left:0; */
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease;
+  }
+
+  .main-product-v2__image.is-active {
+    opacity: 1;
+    visibility: visible;
   }
 
   .main-product-v2__nav {
@@ -320,22 +314,12 @@
     background: #111;
     color: #fff;
   }
-
-  /* 隐藏预加载容器，但仍让其中的 <img> 正常加载 */
-  .main-product-v2__preload {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    opacity: 0;
-    pointer-events: none;
-  }
 </style>
 
 {%- comment -%}
   基础交互脚本：根据缩略图 & prev/next 切换主图
-  - 复用一个 <img> 元素，避免白屏
-  - 利用 data-main-src 直接切换大图 URL
+  - 不再修改 <img> 的 src
+  - 只切换 .is-active class，显示 / 隐藏对应主图
 {%- endcomment -%}
 <script>
   document.addEventListener('DOMContentLoaded', function () {
@@ -344,102 +328,41 @@
 
     var thumbs = section.querySelectorAll('.main-product-v2__thumb');
     var mainWrapper = section.querySelector('[data-main-product-v2-main-media]');
+    var mainImages = mainWrapper ? mainWrapper.querySelectorAll('.main-product-v2__image') : null;
     var prevBtn = section.querySelector('[data-main-product-v2-prev]');
     var nextBtn = section.querySelector('[data-main-product-v2-next]');
 
-    if (!thumbs.length || !mainWrapper) return;
+    if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length) return;
 
     var currentIndex = 0;
 
-    function getMainSrcFromThumb(thumbButton) {
-      if (!thumbButton) return null;
-      var thumbImg = thumbButton.querySelector('img');
-      if (!thumbImg) return null;
-
-      var mainSrc = thumbImg.getAttribute('data-main-src');
-      if (!mainSrc) {
-        mainSrc = thumbImg.currentSrc || thumbImg.src;
-      }
-      return mainSrc;
-    }
-
-    function ensureMainImgElement(fallbackAlt) {
-      var mainImg = mainWrapper.querySelector('img');
-
-      if (!mainImg) {
-        mainImg = document.createElement('img');
-        mainWrapper.appendChild(mainImg);
-      }
-
-      if (fallbackAlt) {
-        mainImg.alt = fallbackAlt;
-      }
-
-      mainImg.loading = 'eager';
-      mainImg.decoding = 'async';
-
-      return mainImg;
-    }
-
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
-
       currentIndex = index;
 
+      // 更新缩略图激活状态
       thumbs.forEach(function (btn, i) {
         btn.classList.toggle('is-active', i === index);
       });
 
-      var thumbButton = thumbs[index];
-      var thumbImg = thumbButton.querySelector('img');
-      if (!thumbImg) return;
-
-      var mainSrc = getMainSrcFromThumb(thumbButton);
-      if (!mainSrc) return;
-
-      var mainImg = ensureMainImgElement(thumbImg.alt || '');
-
-      mainImg.style.transition = 'opacity 0.2s ease';
-      mainImg.style.opacity = '0.2';
-
-      if (mainImg.src !== mainSrc) {
-        mainImg.src = mainSrc;
-      }
-
-      mainImg.onload = function () {
-        mainImg.style.opacity = '1';
-      };
+      // 更新主图激活状态（不修改 src）
+      mainImages.forEach(function (img) {
+        var imgIndex = parseInt(img.getAttribute('data-media-index'), 10);
+        img.classList.toggle('is-active', imgIndex === index);
+      });
     }
 
-    (function initActiveState() {
-      var initialMainImg = mainWrapper.querySelector('img');
-      if (initialMainImg) {
-        var initialSrc = initialMainImg.currentSrc || initialMainImg.src;
+    // 初始化：默认第一个为激活
+    setActive(0);
 
-        thumbs.forEach(function (btn, idx) {
-          var thumbImg = btn.querySelector('img');
-          if (!thumbImg) return;
-          var thumbMainSrc = thumbImg.getAttribute('data-main-src') || thumbImg.currentSrc || thumbImg.src;
-
-          if (thumbMainSrc === initialSrc) {
-            currentIndex = idx;
-          }
-        });
-
-        thumbs.forEach(function (btn, i) {
-          btn.classList.toggle('is-active', i === currentIndex);
-        });
-      } else {
-        setActive(0);
-      }
-    })();
-
+    // 缩略图点击
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
         setActive(index);
       });
     });
 
+    // 上一张 / 下一张
     if (prevBtn) {
       prevBtn.addEventListener('click', function () {
         var nextIndex = currentIndex - 1;
