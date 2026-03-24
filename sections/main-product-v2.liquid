@@ -226,7 +226,7 @@
     box-sizing: border-box;
   }
 
-  /* 主图层：基础状态（所有图片都可见、完全不透明），只通过层级 + 进场动画控制 */
+  /* 主图层：基础状态（所有图片都不透明，在下层，略微放大） */
   .main-product-v2__image {
     position: absolute;
     inset: 0; /* top:0; right:0; bottom:0; left:0; */
@@ -236,14 +236,14 @@
     max-height: 100%;
     object-fit: cover;
     display: block;
-    opacity: 1; /* 始终不透明，不再对旧图做淡出，避免闪白 */
-    transform: scale(1.02); /* 底层略微放大，类似 secondary 层 */
+    opacity: 1; /* 始终不透明，不再用它做“旧图淡出” */
+    transform: scale(1.02); /* 底层略微放大一点，类似你 product-card 的 secondary 层 */
     z-index: 0;
-    transition: opacity 480ms ease-out, transform 480ms ease-out;
+    transition: opacity 520ms ease-out, transform 520ms ease-out;
     will-change: opacity, transform;
   }
 
-  /* 当前激活的图层：放在最上面，最终尺寸稍微小一点（1.0） */
+  /* 当前激活的图：只负责层级和最终 scale=1，opacity 仍然由基础规则提供 */
   .main-product-v2__image.is-active {
     z-index: 1;
     transform: scale(1);
