@@ -1,5 +1,5 @@
 {%- comment -%}
-  main-product-v2（响应式图片 + 多图叠加版，主图切换 1↔0.4 透明度过渡）
+  main-product-v2（响应式图片 + 多图叠加版，主图切换：新图 0.4→1，旧图动画完再从1→0.4）
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -45,10 +45,13 @@
 
           {%- comment -%}
             主图区域：
-            - 一次性渲染所有媒体的大图 <img>
+            - 一次性渲染所有媒体的大图 <img>（不重复发请求）
             - 使用 image_tag 生成 srcset + sizes（响应式图片）
             - 通过数组顺序与缩略图一一对应
-            - 通过 .is-active 控制当前显示图片（opacity: 1），其他为 0.4
+            - 通过 .is-active / .is-previous 控制显示 & 动画：
+              - 默认：opacity 0.4
+              - is-active：opacity 1（最上层）
+              - is-previous：切换后短时间内保持 1，再降为 0.4
           {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- for media in product.media -%}
@@ -227,9 +230,9 @@
   }
 
   /* 主图层：
-     - 默认状态：不透明度 0.4，略微放大，位于下层
-     - 激活状态：不透明度 1，scale 1，位于上层
-     切换时：旧图 1 → 0.4，新图 0.4 → 1，背景不会露出来。 */
+     - 默认状态（无任何类）：opacity 0.4，略微放大，位于下层
+     - is-active：opacity 1，scale 1，位于最上层
+     - is-previous：在动画期间保持 opacity 1，位于中间层；动画结束后移除 is-previous，回到 0.4 */
   .main-product-v2__image {
     position: absolute;
     inset: 0; /* top:0; right:0; bottom:0; left:0; */
@@ -239,17 +242,24 @@
     max-height: 100%;
     object-fit: cover;
     display: block;
-    opacity: 0.4; /* 默认 0.4：非激活状态 */
-    transform: scale(1.02); /* 稍微放大一点，类似 product-card secondary 图 */
+    opacity: 0.4; /* 默认非激活状态：略暗 */
+    transform: scale(1.02); /* 略微放大一点，类似 product-card secondary 图 */
     z-index: 0;
     transition: opacity 520ms ease-out, transform 520ms ease-out;
     will-change: opacity, transform;
   }
 
   .main-product-v2__image.is-active {
-    opacity: 1; /* 激活图：完全不透明 */
+    opacity: 1; /* 当前激活图：完全不透明 */
     transform: scale(1); /* 缩放回 1，形成轻微 zoom-in 效果 */
-    z-index: 1; /* 叠在最上面，覆盖下面的 0.4 图 */
+    z-index: 2; /* 最上层 */
+  }
+
+  .main-product-v2__image.is-previous {
+    opacity: 1; /* 退场图在动画期间保持 1，不立即变暗 */
+    /* transform 保持 1.02，与基础状态一致，去掉 is-previous 后不会有额外的缩放动画 */
+    transform: scale(1.02);
+    z-index: 1; /* 在 is-active 下方，在普通图上方 */
   }
 
   .main-product-v2__nav {
@@ -328,26 +338,52 @@
 
     if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length) return;
 
-    var currentIndex = 0;
+    var currentIndex = 0; // 初始就是第 1 张（Liquid 已经加了 is-active）
+    var transitionDuration = 520; // 与 CSS 中的 transition 时长保持一致（毫秒）
 
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
+      if (index === currentIndex) return; // 同一张就不切换
 
+      var previousIndex = currentIndex;
       currentIndex = index;
 
-      // 缩略图激活状态
+      // 1) 更新缩略图激活状态
       thumbs.forEach(function (btn, i) {
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 主图激活状态（只切 .is-active，CSS 负责 0.4 ↔ 1 的补间）
-      mainImages.forEach(function (img, i) {
-        img.classList.toggle('is-active', i === index);
+      // 2) 先移除所有图片上的 is-previous 标记（上一次动画的残留）
+      mainImages.forEach(function (img) {
+        img.classList.remove('is-previous');
       });
+
+      var oldImage = mainImages[previousIndex];
+      var newImage = mainImages[index];
+
+      // 3) 如果有旧图，并且不是切换回自己，就把旧图标记为 is-previous
+      //    - 这时旧图仍然 opacity:1（通过 is-previous）
+      if (oldImage && oldImage !== newImage) {
+        oldImage.classList.add('is-previous');
+      }
+
+      // 4) 把所有图片的 is-active 清掉，然后给新图加 is-active
+      mainImages.forEach(function (img) {
+        img.classList.remove('is-active');
+      });
+      if (newImage) {
+        newImage.classList.add('is-active');
+      }
+
+      // 5) 在动画结束后，把旧图的 is-previous 移除，让它从 1 渐变回 0.4
+      if (oldImage && oldImage !== newImage) {
+        setTimeout(function () {
+          oldImage.classList.remove('is-previous');
+        }, transitionDuration);
+      }
     }
 
-    // 初始化：默认第一个为激活（opacity: 1），其它都是 0.4
-    setActive(0);
+    // 不调用 setActive(0)，直接用 Liquid 初始的 is-active 状态作为初始状态
 
     // 缩略图点击
     thumbs.forEach(function (btn, index) {
