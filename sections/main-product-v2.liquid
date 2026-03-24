@@ -1,0 +1,361 @@
+{%- comment -%}
+  main-product-v2
+  - 左右两列布局，左侧为图片画廊，右侧为基础信息
+  - 桌面端左右比例约 2:1
+  - 左右两侧在桌面端均为 sticky
+  - 左侧支持缩略图 + prev/next 切换主图
+
+  注意：
+  - 为了示例简单，价格直接用 product.selected_or_first_available_variant.price 输出，
+    你可以后续改为使用自己的 price snippet。
+  - 同理，按钮文案写死为“加入购物车”，后续可以接入翻译 key。
+  - 实际项目建议把 <style> 和 <script> 抽到 assets 中。
+{%- endcomment -%}
+
+{%- if product == blank -%}
+  {%- comment -%}
+    如果 section 没有 product 上下文，可以考虑在 schema 里加一个 product 选择器，
+    然后用 section.settings.product。这里假设此 section 始终在 product 模板中使用。
+  {%- endcomment -%}
+  {%- assign product = section.settings.product -%}
+{%- endif -%}
+
+<section class="main-product-v2" id="MainProductV2-{{ section.id }}">
+  <div class="main-product-v2__inner">
+    <div class="main-product-v2__left">
+      <div class="main-product-v2__media main-product-v2__media--sticky">
+        {%- comment -%} 左侧：竖直缩略图 + 主图区域 {%- endcomment -%}
+        <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
+          {%- for media in product.media -%}
+            <button
+              type="button"
+              class="main-product-v2__thumb{% if forloop.first %} is-active{% endif %}"
+              data-media-index="{{ forloop.index0 }}"
+              aria-label="{{ media.alt | default: product.title | escape }}"
+            >
+              {{
+                media
+                | image_url: width: 80
+                | image_tag: loading: 'lazy', alt: media.alt
+                | default: product.title
+                | escape
+              }}
+            </button>
+          {%- endfor -%}
+        </div>
+
+        <div class="main-product-v2__viewer">
+          <button
+            type="button"
+            class="main-product-v2__nav main-product-v2__nav--prev"
+            aria-label="Previous image"
+            data-main-product-v2-prev
+          >
+            &#8249;
+          </button>
+
+          <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
+            {%- assign initial_media = product.featured_media | default: product.media.first -%}
+            {%- if initial_media -%}
+              {{
+                initial_media
+                | image_url: width: 1200
+                | image_tag: loading: 'lazy', alt: initial_media.alt
+                | default: product.title
+                | escape
+              }}
+            {%- endif -%}
+          </div>
+
+          <button
+            type="button"
+            class="main-product-v2__nav main-product-v2__nav--next"
+            aria-label="Next image"
+            data-main-product-v2-next
+          >
+            &#8250;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-product-v2__right">
+      <div class="main-product-v2__info main-product-v2__info--sticky">
+        {%- comment -%} 右侧：基础 blocks（标题 / 价格 / 按钮） {%- endcomment -%}
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'title' -%}
+              <h1 class="main-product-v2__title" {{ block.shopify_attributes }}>
+                {{ product.title }}
+              </h1>
+
+            {%- when 'price' -%}
+              <div class="main-product-v2__price" {{ block.shopify_attributes }}>
+                {%- assign current_variant = product.selected_or_first_available_variant -%}
+                {%- if current_variant.compare_at_price > current_variant.price -%}
+                  <span class="main-product-v2__price-current">
+                    {{ current_variant.price | money }}
+                  </span>
+                  <span class="main-product-v2__price-compare">
+                    {{ current_variant.compare_at_price | money }}
+                  </span>
+                {%- else -%}
+                  <span class="main-product-v2__price-current">
+                    {{ current_variant.price | money }}
+                  </span>
+                {%- endif -%}
+              </div>
+
+            {%- when 'buy_buttons' -%}
+              <div class="main-product-v2__buy" {{ block.shopify_attributes }}>
+                {%- form 'product', product, class: 'main-product-v2__form' -%}
+                  <input
+                    type="hidden"
+                    name="id"
+                    value="{{ product.selected_or_first_available_variant.id }}"
+                  >
+                  <button type="submit" class="main-product-v2__add-to-cart">加入购物车</button>
+                {%- endform -%}
+              </div>
+
+            {%- else -%}
+              {%- comment -%} 预留未来更多 block 类型 {%- endcomment -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- comment -%}
+  基础样式：实际项目建议抽到单独 CSS 文件
+{%- endcomment -%}
+<style>
+  .main-product-v2 {
+    margin-block: 40px;
+  }
+
+  .main-product-v2__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 左右 2:1 */
+    column-gap: 40px;
+  }
+
+  .main-product-v2__left,
+  .main-product-v2__right {
+    align-self: flex-start;
+  }
+
+  /* 桌面端 sticky 行为 */
+  @media screen and (min-width: 1024px) {
+    .main-product-v2__media--sticky,
+    .main-product-v2__info--sticky {
+      position: sticky;
+      top: 80px; /* 可根据实际 header 高度调整 */
+    }
+  }
+
+  /* 移动端退回普通纵向布局，关闭 sticky */
+  @media screen and (max-width: 1023px) {
+    .main-product-v2__inner {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 32px;
+    }
+
+    .main-product-v2__media--sticky,
+    .main-product-v2__info--sticky {
+      position: static;
+    }
+  }
+
+  /* 左侧媒体区域：缩略图 + 主图 viewer */
+  .main-product-v2__media {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 16px;
+  }
+
+  .main-product-v2__thumbs {
+    display: flex;
+    flex-direction: column;
+    row-gap: 8px;
+  }
+
+  .main-product-v2__thumb {
+    border: none;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    opacity: 0.6;
+  }
+
+  .main-product-v2__thumb.is-active {
+    opacity: 1;
+    outline: 2px solid currentColor;
+  }
+
+  .main-product-v2__viewer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-product-v2__image-wrapper img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .main-product-v2__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .main-product-v2__nav--prev {
+    left: 8px;
+  }
+
+  .main-product-v2__nav--next {
+    right: 8px;
+  }
+
+  /* 右侧基础样式 */
+  .main-product-v2__title {
+    margin: 0 0 12px;
+    font-size: 1.8rem;
+  }
+
+  .main-product-v2__price {
+    margin-bottom: 16px;
+    font-size: 1.2rem;
+  }
+
+  .main-product-v2__price-current {
+    font-weight: 600;
+    margin-right: 8px;
+  }
+
+  .main-product-v2__price-compare {
+    text-decoration: line-through;
+    opacity: 0.7;
+    font-size: 0.9em;
+  }
+
+  .main-product-v2__buy {
+    margin-top: 24px;
+  }
+
+  .main-product-v2__add-to-cart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    background: #111;
+    color: #fff;
+  }
+</style>
+
+{%- comment -%}
+  基础交互脚本：根据缩略图 & prev/next 切换主图
+  实际项目建议抽到单独 JS 文件并做事件命名空间管理
+{%- endcomment -%}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var section = document.getElementById('MainProductV2-{{ section.id }}');
+    if (!section) return;
+
+    var thumbs = section.querySelectorAll('.main-product-v2__thumb');
+    var mainWrapper = section.querySelector('[data-main-product-v2-main-media]');
+    var prevBtn = section.querySelector('[data-main-product-v2-prev]');
+    var nextBtn = section.querySelector('[data-main-product-v2-next]');
+
+    if (!thumbs.length || !mainWrapper) return;
+
+    var currentIndex = 0;
+
+    function setActive(index) {
+      if (index < 0 || index >= thumbs.length) return;
+      currentIndex = index;
+
+      thumbs.forEach(function (btn, i) {
+        btn.classList.toggle('is-active', i === index);
+      });
+
+      var img = thumbs[index].querySelector('img');
+      if (!img) return;
+
+      mainWrapper.innerHTML = '';
+      var clone = img.cloneNode(true);
+      clone.removeAttribute('width');
+      clone.removeAttribute('height');
+      mainWrapper.appendChild(clone);
+    }
+
+    thumbs.forEach(function (btn, index) {
+      btn.addEventListener('click', function () {
+        setActive(index);
+      });
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        var nextIndex = currentIndex - 1;
+        if (nextIndex < 0) nextIndex = thumbs.length - 1;
+        setActive(nextIndex);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        var nextIndex = currentIndex + 1;
+        if (nextIndex >= thumbs.length) nextIndex = 0;
+        setActive(nextIndex);
+      });
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "主产品 v2（左右 sticky）",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "标题",
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "价格",
+      "limit": 1
+    },
+    {
+      "type": "buy_buttons",
+      "name": "购买按钮",
+      "limit": 1
+    }
+  ],
+  "max_blocks": 10,
+  "presets": [
+    {
+      "name": "主产品 v2（左右 sticky）"
+    }
+  ]
+}
+{% endschema %}
