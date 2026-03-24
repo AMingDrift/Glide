@@ -27,6 +27,13 @@
         {%- comment -%} 左侧：竖直缩略图 + 主图区域 {%- endcomment -%}
         <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
           {%- for media in product.media -%}
+            {%- comment -%}
+              thumb_url：小尺寸缩略图（例如宽 160px）
+              main_url：大尺寸主图（例如宽 1600px），供右侧主图区域使用
+            {%- endcomment -%}
+            {%- assign thumb_url = media | image_url: width: 160 -%}
+            {%- assign main_url = media | image_url: width: 1600 -%}
+
             <button
               type="button"
               class="main-product-v2__thumb{% if forloop.first %} is-active{% endif %}"
@@ -34,7 +41,12 @@
               aria-label="{{ media.alt | default: product.title | escape }}"
             >
               <span class="main-product-v2__thumb-inner">
-                {{ media | image_url: width: 80 | image_tag: loading: 'lazy', alt: media.alt }}
+                <img
+                  src="{{ thumb_url }}"
+                  data-main-src="{{ main_url }}"
+                  alt="{{ media.alt | default: product.title | escape }}"
+                  loading="lazy"
+                >
               </span>
             </button>
           {%- endfor -%}
@@ -53,7 +65,12 @@
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- assign initial_media = product.featured_media | default: product.media.first -%}
             {%- if initial_media -%}
-              {{ initial_media | image_url: width: 1200 | image_tag: loading: 'lazy', alt: initial_media.alt }}
+              {%- assign initial_main_url = initial_media | image_url: width: 1600 -%}
+              <img
+                src="{{ initial_main_url }}"
+                alt="{{ initial_media.alt | default: product.title | escape }}"
+                loading="lazy"
+              >
             {%- endif -%}
           </div>
 
@@ -305,6 +322,25 @@
 
     var currentIndex = 0;
 
+    function renderMainImageFromThumb(thumbButton) {
+      if (!thumbButton) return;
+
+      var thumbImg = thumbButton.querySelector('img');
+      if (!thumbImg) return;
+
+      var mainSrc = thumbImg.getAttribute('data-main-src') || thumbImg.currentSrc || thumbImg.src;
+      if (!mainSrc) return;
+
+      mainWrapper.innerHTML = '';
+
+      var mainImg = document.createElement('img');
+      mainImg.src = mainSrc;
+      mainImg.alt = thumbImg.alt || '';
+      mainImg.loading = 'lazy';
+
+      mainWrapper.appendChild(mainImg);
+    }
+
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
       currentIndex = index;
@@ -313,15 +349,11 @@
         btn.classList.toggle('is-active', i === index);
       });
 
-      var img = thumbs[index].querySelector('img');
-      if (!img) return;
-
-      mainWrapper.innerHTML = '';
-      var clone = img.cloneNode(true);
-      clone.removeAttribute('width');
-      clone.removeAttribute('height');
-      mainWrapper.appendChild(clone);
+      renderMainImageFromThumb(thumbs[index]);
     }
+
+    // 初始化时，如果 mainWrapper 里没有图片，或者你想强制与第一个 thumb 同步，可以解除下面注释：
+    // setActive(0);
 
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
