@@ -41,16 +41,7 @@
         <p>Design mode: {{ request.design_mode }}</p>
         <div class="featured-collection-v2__slider carousel-core__track" data-carousel-track>
           {% for product in collection.products limit: section.settings.products_to_show %}
-            <div class="debug-availability">
-              <strong>{{ product.title }}</strong><br>
-              product.available: {{ product.available -}}
-              <br>
-              {% for v in product.variants %}
-                - {{ v.title }} | available: {{ v.available }} | qty: {{ v.inventory_quantity }} | policy:
-                {{ v.inventory_policy }} | mgmt: {{ v.inventory_management -}}
-                <br>
-              {% endfor %}
-            </div>
+            {{ product.available }}
             {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
           {% endfor %}
         </div>
