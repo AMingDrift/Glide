@@ -333,94 +333,106 @@
 
     if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length) return;
 
-    var currentIndex = 0; // 默认第一张
-    var transitionToken = 0; // 用来防抖，保证只响应最后一次切换
+    var currentIndex = 0; // 默认第一张（Liquid 已加 is-active）
+    var transitionToken = 0; // 防抖 token，保证只响应最后一次切换
 
     /**
-     * 让指定图片从 0.4 → 1 / 1.02 → 1 平滑进场
-     * 通过 inline style 强制起点，再交给 CSS transition 补间到最终样式
+     * 让 newImage 从 0.4 / scale(1.02) → 1 / scale(1) 平滑进场。
+     * previousImage 在整段动画期间保持 1，不变暗。
+     * 动画结束后，我们会瞬间把 previousImage 拉回到 0.4（关闭 transition 再改）。
      */
-    function animateIn(image, token) {
-      if (!image) return;
+    function animateIn(newImage, previousImage, token) {
+      if (!newImage) return;
 
-      // 确保目标类就位（is-active：最终状态）
-      image.classList.add('is-active');
-      image.classList.remove('is-previous');
+      // 确保最终类名就位
+      newImage.classList.add('is-active');
+      newImage.classList.remove('is-previous');
 
-      // 暂时禁用过渡，写入起始状态：0.4 + 1.02
-      image.style.transition = 'none';
-      image.style.opacity = '0.4';
-      image.style.transform = 'scale(1.02)';
+      // ---- 1. 设定 newImage 的动画起点：0.4 + 1.02（无动画） ----
+      newImage.style.transition = 'none';
+      newImage.style.opacity = '0.4';
+      newImage.style.transform = 'scale(1.02)';
 
-      // 强制重绘，让起始状态生效
-      void image.offsetWidth;
+      // 触发一次重绘，让上面的起点真正生效
+      void newImage.offsetWidth;
 
-      // 恢复 CSS 过渡，并清除 inline 样式
-      image.style.transition = '';
-      image.style.opacity = '';
-      image.style.transform = '';
+      // ---- 2. 恢复 CSS 过渡，让它从 0.4 → 1 / 1.02 → 1 ----
+      newImage.style.transition = '';
+      newImage.style.opacity = '';
+      newImage.style.transform = '';
 
-      // 监听这一次动画的结束事件，只响应当前 token 对应的那次切换
+      // ---- 3. 用 transitionend 精确等到这次动画真正结束 ----
       function handleTransitionEnd(event) {
+        // 只关心 opacity 的动画结束
         if (event.propertyName !== 'opacity') return;
+
+        // 如果这已经不是最新一次切换（token 不匹配），直接无视
         if (token !== transitionToken) {
-          image.removeEventListener('transitionend', handleTransitionEnd);
+          newImage.removeEventListener('transitionend', handleTransitionEnd);
           return;
         }
 
-        // 当前这一轮动画结束时，移除所有 is-previous，让旧图从 1 → 0.4
-        mainImages.forEach(function (img) {
-          img.classList.remove('is-previous');
-        });
+        // 动画结束，该旧图退场为 0.4，但「不动画」，直接瞬间跳变
+        if (previousImage && previousImage !== newImage) {
+          // 暂时关掉过渡
+          previousImage.style.transition = 'none';
+          // 移除 is-previous，使其状态回到默认（opacity:0.4, z-index:-1）
+          previousImage.classList.remove('is-previous');
+          // 强制重绘应用这个状态
+          void previousImage.offsetWidth;
+          // 再恢复 transition，方便它下次如果被设为 is-active / is-previous 时需要动画
+          previousImage.style.transition = '';
+        }
 
-        image.removeEventListener('transitionend', handleTransitionEnd);
+        newImage.removeEventListener('transitionend', handleTransitionEnd);
       }
 
-      image.addEventListener('transitionend', handleTransitionEnd);
+      newImage.addEventListener('transitionend', handleTransitionEnd);
     }
 
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
-      if (index === currentIndex) return; // 切到同一张，不处理
+      if (index === currentIndex) return; // 同一张，不处理
 
       var previousIndex = currentIndex;
       currentIndex = index;
 
-      var token = ++transitionToken; // 每次切换生成一个新的 token
+      var token = ++transitionToken; // 更新本次切换的 token
 
-      // 1) 更新缩略图激活状态
+      // 1) 缩略图激活状态
       thumbs.forEach(function (btn, i) {
         btn.classList.toggle('is-active', i === index);
       });
 
-      // 2) 清掉所有 is-previous（上一轮切换残留）
+      var previousImage = mainImages[previousIndex];
+      var newImage = mainImages[index];
+
+      // 2) 清理所有 is-previous（上一次残留）
       mainImages.forEach(function (img) {
         img.classList.remove('is-previous');
       });
 
-      var oldImage = mainImages[previousIndex];
-      var newImage = mainImages[index];
-
-      // 3) 标记旧图为 is-previous：在新图动画期间保持不透明，层级在中间
-      if (oldImage && oldImage !== newImage) {
-        oldImage.classList.add('is-previous');
-        oldImage.classList.remove('is-active');
+      // 3) 旧图：标记为 is-previous
+      //    - 在新图动画期间保持 opacity:1, z-index:1，不变暗
+      if (previousImage && previousImage !== newImage) {
+        previousImage.classList.add('is-previous');
+        previousImage.classList.remove('is-active');
       }
 
-      // 4) 清理其它图片上的 is-active，只保留新图的 is-active
+      // 4) 清理其它图片上的 is-active，只保留 newImage 这一张
       mainImages.forEach(function (img) {
         if (img !== newImage) {
           img.classList.remove('is-active');
         }
       });
 
-      // 5) 让新图从 0.4 → 1 平滑进场
+      // 5) 让 newImage 做从 0.4 → 1 的进场动画
       if (newImage) {
-        animateIn(newImage, token);
+        animateIn(newImage, previousImage, token);
       }
     }
 
-    // 初始化：使用 Liquid 初始 is-active（第 1 张），不额外触发动画
+    // 初始化：采用 Liquid 初始 is-active（第一张），不额外触发动画
 
     // 缩略图点击
     thumbs.forEach(function (btn, index) {
