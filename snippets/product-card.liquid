@@ -81,12 +81,6 @@
         <a href="{{ product.url }}">{{ product.title | escape }}</a>
       </h3>
 
-      {% for variant in product.variants %}
-        {{ variant.title }}: available={{ variant.available }} inventory_quantity=
-        {{- variant.inventory_quantity }}
-        inventory_policy={{ variant.inventory_policy }} inventory_management={{ variant.inventory_management }}
-        <br>
-      {% endfor %}
       {% if product.available %}
         <p class="product-card__stock">
           <span class="product-card__stock-indicator">
