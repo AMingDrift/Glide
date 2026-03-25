@@ -1,14 +1,16 @@
 {%- comment -%}
-  main-product-v2（响应式图片 + 多图叠加 + 稳定切换动效 + 覆盖式缩略图 + 大图 modal + 复用 carousel-core__arrow）
-  - 左右两列布局，左侧图片 viewer，右侧基础信息
+  main-product-v2
+  - 左右两列布局，左侧为图片 viewer，右侧为基础信息
   - 主图 & 缩略图 4:3 比例，圆角 10px
-  - 缩略图：60×45，覆盖在主图左上角（绝对定位）
-  - 主图：一次性渲染所有大图，image_tag + srcset + sizes，切换不再请求图片
-  - 交互：
-    - 主图左侧 15%：点击上一张，覆盖有 carousel-core__arrow--prev 样式的圆形箭头
-    - 主图右侧 15%：点击下一张，覆盖有 carousel-core__arrow--next 样式的圆形箭头
-    - 主图中间 70%：鼠标 zoom-in，点击弹大图 modal，可 prev/next
-    - 切换动效：新图从 0.4 / scale(1.1) 平滑到 1 / scale(1)，旧图在动画期间保持 1/scale(1)，动画结束瞬间退到 0/scale(1.1)
+  - 缩略图：60×45，覆盖在主图左上角
+  - 主图使用 image_tag + srcset + sizes，响应式加载
+  - 主图交互：
+    - 左侧 15%：自定义鼠标灰色圆形 + 左箭头（复用 carousel-core__arrow 样式），点击上一张
+    - 右侧 15%：自定义鼠标灰色圆形 + 右箭头，点击下一张
+    - 中间 70%：zoom-in 光标，点击弹 modal，可翻页
+  - 切换动效：
+    - 新图从 0.4 / scale(1.1) → 1 / scale(1)
+    - 旧图在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -41,7 +43,7 @@
             {%- endfor -%}
           </div>
 
-          {%- comment -%} 主图区域 {%- endcomment -%}
+          {%- comment -%} 主图区域：一次性渲染所有媒体 {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- for media in product.media -%}
               {%- assign classes = 'main-product-v2__image' -%}
@@ -74,24 +76,10 @@
           <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--next" data-main-product-v2-next-area></div>
 
-          {%- comment -%}
-            可视箭头按钮：复用 featured-collection-v2 的 carousel-core__arrow 样式
-            注意：pointer-events 为 none，点击事件落在 hotspot 上
-          {%- endcomment -%}
-          <button
-            class="main-product-v2__arrow carousel-core__arrow carousel-core__arrow--prev"
-            type="button"
-            aria-label="Previous"
-          >
-            ‹
-          </button>
-          <button
-            class="main-product-v2__arrow carousel-core__arrow carousel-core__arrow--next"
-            type="button"
-            aria-label="Next"
-          >
-            ›
-          </button>
+          {%- comment -%} 自定义鼠标：复用 carousel-core__arrow 样式 {%- endcomment -%}
+          <div class="main-product-v2__cursor carousel-core__arrow" aria-hidden="true">
+            <span class="main-product-v2__cursor-icon">‹</span>
+          </div>
         </div>
       </div>
     </div>
@@ -186,7 +174,7 @@
 
   .main-product-v2__inner {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); /* 左右 2:1 */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     column-gap: 40px;
   }
 
@@ -237,7 +225,7 @@
     display: flex;
     flex-direction: column;
     row-gap: 6px;
-    z-index: 3; /* 高于主图和热点区域 */
+    z-index: 3;
   }
 
   .main-product-v2__thumb {
@@ -246,7 +234,7 @@
     background: none;
     cursor: pointer;
     opacity: 0.6;
-    width: 60px; /* 宽 60，高由 4:3 算出 45 */
+    width: 60px;
   }
 
   .main-product-v2__thumb.is-active {
@@ -324,7 +312,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    z-index: 2; /* 在主图上方，在缩略图下方 */
+    z-index: 2;
     cursor: pointer;
   }
 
@@ -347,11 +335,11 @@
     cursor: zoom-in;
   }
 
-  /* 局部定义 carousel-core__arrow 样式，复用到主图箭头按钮 */
+  /* 复用 featured-collection-v2 的 carousel-core__arrow 样式，作用域限定在本 section */
   #MainProductV2-{{ section.id }} .carousel-core__arrow {
     position: absolute;
     top: 40%;
-    transform: translateY(-50%);
+    transform: translate(-50%, -50%);
     border: none;
     border-radius: 999px;
     width: 3rem;
@@ -362,22 +350,15 @@
     cursor: pointer;
     color: inherit;
     background: rgba(0, 0, 0, 0.15);
-    opacity: 1;
-    pointer-events: none;
+    opacity: 0; /* 默认隐藏，由 JS 控制显示 */
+    pointer-events: none; /* 不抢占点击 */
     transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+    z-index: 3; /* 在 hotspot 上方，在缩略图下方 */
   }
 
-  /* 复用箭头：位置微调 */
-  .main-product-v2__arrow.carousel-core__arrow {
-    z-index: 3; /* 在热点区域之上，在缩略图之下 */
-  }
-
-  #MainProductV2-{{ section.id }} .main-product-v2__arrow.carousel-core__arrow--prev {
-    left: 16px;
-  }
-
-  #MainProductV2-{{ section.id }} .main-product-v2__arrow.carousel-core__arrow--next {
-    right: 16px;
+  .main-product-v2__cursor-icon {
+    font-size: 1.5rem;
+    line-height: 1;
   }
 
   /* 右侧基础样式 */
@@ -498,9 +479,10 @@
     right: -48px;
   }
 
-  /* 覆盖 Dawn base.css 对空 div:empty 的隐藏，确保热点、modal 背景可见 */
+  /* 覆盖 Dawn 对空元素 display:none 的规则，确保热点、modal 背景、自定义光标可见 */
   #MainProductV2-{{ section.id }} .main-product-v2__hotspot,
-  #MainProductV2-{{ section.id }} .main-product-v2__modal-backdrop {
+  #MainProductV2-{{ section.id }} .main-product-v2__modal-backdrop,
+  #MainProductV2-{{ section.id }} .main-product-v2__cursor {
     display: block;
   }
 </style>
@@ -519,6 +501,9 @@
     var nextArea = section.querySelector('[data-main-product-v2-next-area]');
     var zoomArea = section.querySelector('[data-main-product-v2-zoom-area]');
 
+    var customCursor = section.querySelector('.main-product-v2__cursor');
+    var cursorIcon = customCursor ? customCursor.querySelector('.main-product-v2__cursor-icon') : null;
+
     // Modal 元素
     var modal = section.querySelector('.main-product-v2__modal');
     var modalImage = section.querySelector('[data-main-product-v2-modal-image]');
@@ -526,7 +511,8 @@
     var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
     var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
 
-    if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length || !viewer) return;
+    if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length || !viewer || !customCursor || !cursorIcon)
+      return;
 
     var currentIndex = 0;
     var transitionToken = 0;
@@ -664,6 +650,62 @@
     if (zoomArea) {
       zoomArea.addEventListener('click', function () {
         openModal();
+      });
+    }
+
+    // 自定义鼠标：跟随 mousemove，只在左右 15% 区域显示
+    viewer.addEventListener('mousemove', function (event) {
+      var rect = viewer.getBoundingClientRect();
+      var x = event.clientX - rect.left;
+      var y = event.clientY - rect.top;
+      customCursor.style.left = x + 'px';
+      customCursor.style.top = y + 'px';
+    });
+
+    function showCustomCursor(type) {
+      if (!customCursor || !cursorIcon) return;
+
+      if (type === 'prev') {
+        cursorIcon.textContent = '‹';
+      } else if (type === 'next') {
+        cursorIcon.textContent = '›';
+      }
+
+      customCursor.style.opacity = '1';
+      viewer.style.cursor = 'none'; // 隐藏系统光标
+    }
+
+    function hideCustomCursor() {
+      if (!customCursor) return;
+      customCursor.style.opacity = '0';
+      viewer.style.cursor = '';
+    }
+
+    if (prevArea) {
+      prevArea.addEventListener('mouseenter', function () {
+        showCustomCursor('prev');
+      });
+      prevArea.addEventListener('mouseleave', function () {
+        hideCustomCursor();
+      });
+    }
+
+    if (nextArea) {
+      nextArea.addEventListener('mouseenter', function () {
+        showCustomCursor('next');
+      });
+      nextArea.addEventListener('mouseleave', function () {
+        hideCustomCursor();
+      });
+    }
+
+    if (zoomArea) {
+      zoomArea.addEventListener('mouseenter', function () {
+        hideCustomCursor();
+        viewer.style.cursor = 'zoom-in';
+      });
+      zoomArea.addEventListener('mouseleave', function () {
+        viewer.style.cursor = '';
       });
     }
 
