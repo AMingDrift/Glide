@@ -3,14 +3,16 @@
   - 左右两列布局，左侧为图片 viewer，右侧为基础信息
   - 主图 & 缩略图 4:3 比例，圆角 10px
   - 缩略图：60×45，覆盖在主图左上角
-  - 主图使用 image_tag + srcset + sizes，响应式加载
+  - 支持 product.media：image / video / external_video / model 等
+  - 图片使用 image_tag + widths + sizes，响应式加载
+  - 视频使用 media_tag 输出 <video>，切到该媒体时自动播放
   - 主图交互：
     - 左侧 15%：自定义鼠标（灰色圆形 + 左箭头，复用 carousel-core__arrow 样式），点击上一张
     - 右侧 15%：自定义鼠标（灰色圆形 + 右箭头），点击下一张
     - 中间 70%：zoom-in 光标，点击弹 modal，可翻页
   - 切换动效：
-    - 新图从 0.4 / scale(1.1) → 1 / scale(1)
-    - 旧图在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
+    - 新媒体从 0.4 / scale(1.1) → 1 / scale(1)
+    - 旧媒体在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -32,12 +34,22 @@
                 aria-label="{{ media.alt | default: product.title | escape }}"
               >
                 <span class="main-product-v2__thumb-inner">
-                  {{
-                    media
-                    | image_url: width: 160
-                    | image_tag: loading: 'lazy', alt: media.alt
-                    | default: product.title, class: 'main-product-v2__thumb-image'
-                  }}
+                  {%- comment -%} 缩略图统一用 preview_image / image 渲染为 60x45（4:3） {%- endcomment -%}
+                  {% if media.media_type == 'image' %}
+                    {{
+                      media
+                      | image_url: width: 160
+                      | image_tag: loading: 'lazy', alt: media.alt
+                      | default: product.title, class: 'main-product-v2__thumb-image'
+                    }}
+                  {% else %}
+                    {{
+                      media.preview_image
+                      | image_url: width: 160
+                      | image_tag: loading: 'lazy', alt: media.alt
+                      | default: product.title, class: 'main-product-v2__thumb-image'
+                    }}
+                  {% endif %}
                 </span>
               </button>
             {%- endfor -%}
@@ -50,19 +62,34 @@
               {%- if forloop.first -%}
                 {%- assign classes = classes | append: ' is-active' -%}
               {%- endif -%}
-              {%- assign large_url = media | image_url: width: 2000 -%}
 
-              {{
-                media
-                | image_url: width: 1600
-                | image_tag: class: classes, alt: media.alt
-                | default: product.title,
-                  loading: 'eager',
-                  decoding: 'async',
-                  widths: '400, 800, 1200, 1600',
-                  sizes: '(min-width: 1024px) 66vw, 100vw',
-                  data-large-src: large_url
-              }}
+              {%- if media.media_type == 'image' -%}
+                {%- assign large_url = media | image_url: width: 2000 -%}
+                {{
+                  media
+                  | image_url: width: 1600
+                  | image_tag: class: classes, alt: media.alt
+                  | default: product.title,
+                    loading: 'eager',
+                    decoding: 'async',
+                    widths: '400, 800, 1200, 1600',
+                    sizes: '(min-width: 1024px) 66vw, 100vw',
+                    data-large-src: large_url
+                }}
+              {%- else -%}
+                {%- assign large_url = media.preview_image | image_url: width: 2000 -%}
+                {{-
+                  media
+                  | media_tag:
+                    class: classes,
+                    autoplay: false,
+                    loop: false,
+                    controls: true,
+                    muted: true,
+                    playsinline: true,
+                    data-large-src: large_url
+                -}}
+              {%- endif -%}
             {%- endfor -%}
           </div>
 
@@ -76,7 +103,7 @@
           <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--next" data-main-product-v2-next-area></div>
 
-          {%- comment -%} 自定义鼠标：复用 carousel-core__arrow 样式 {%- endcomment -%}
+          {%- comment -%} 自定义鼠标：复用 carousel-core__arrow 圆形箭头样式 {%- endcomment -%}
           <div class="main-product-v2__cursor carousel-core__arrow" aria-hidden="true">
             <span class="main-product-v2__cursor-icon">‹</span>
           </div>
@@ -127,7 +154,7 @@
     </div>
   </div>
 
-  {%- comment -%} 大图 modal {%- endcomment -%}
+  {%- comment -%} 大图 modal：使用 data-large-src 图片做预览 {%- endcomment -%}
   <div class="main-product-v2__modal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="main-product-v2__modal-backdrop" data-main-product-v2-modal-close></div>
     <div class="main-product-v2__modal-dialog">
@@ -275,7 +302,7 @@
     border-radius: 10px;
   }
 
-  /* 主图层 */
+  /* 主图层（图片 / 视频 / 模型容器） */
   .main-product-v2__image {
     position: absolute;
     inset: 0;
@@ -307,6 +334,17 @@
     z-index: 2;
   }
 
+  /* 如果 media_tag 输出的元素不是 img（video / iframe），也继承圆角约束 */
+  .main-product-v2__image video,
+  .main-product-v2__image iframe,
+  .main-product-v2__image model-viewer {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    object-fit: cover;
+    display: block;
+  }
+
   /* 点击热点区域：覆盖在主图上 */
   .main-product-v2__hotspot {
     position: absolute;
@@ -318,28 +356,28 @@
   /* 左 15%：上一张 */
   .main-product-v2__hotspot--prev {
     left: 0;
-    width: 10%;
+    width: 15%;
     cursor: none; /* 隐藏原生鼠标 */
   }
 
   /* 右 15%：下一张 */
   .main-product-v2__hotspot--next {
     right: 0;
-    width: 10%;
+    width: 15%;
     cursor: none; /* 隐藏原生鼠标 */
   }
 
   /* 中间 70%：放大镜 */
   .main-product-v2__hotspot--zoom {
-    left: 10%;
-    right: 10%;
+    left: 15%;
+    right: 15%;
     cursor: zoom-in;
   }
 
   /* 复用 featured-collection-v2 的 carousel-core__arrow 样式，作用域限定在本 section */
   #MainProductV2-{{ section.id }} .carousel-core__arrow {
     position: absolute;
-    /* top/left 由 JS 控制，transform 负责以圆心对齐鼠标 */
+    /* 位置由 JS 控制 left/top，这里 transform 让圆心对齐鼠标 */
     transform: translate(-50%, -50%);
     border: none;
     border-radius: 999px;
@@ -481,7 +519,7 @@
     right: -48px;
   }
 
-  /* 覆盖 Dawn 对空元素 display:none 的规则，确保热点、modal 背景、自定义光标可见 */
+  /* 覆盖 Dawn 对空元素 display:none 的规则，确保热点、modal 背景可见 */
   #MainProductV2-{{ section.id }} .main-product-v2__hotspot,
   #MainProductV2-{{ section.id }} .main-product-v2__modal-backdrop {
     display: block;
@@ -553,29 +591,26 @@
       newImage.addEventListener('transitionend', handleTransitionEnd);
     }
 
-    // 根据当前索引控制视频播放/暂停
+    // 切换时控制视频播放/暂停
     function handleMediaPlayback(prevIdx, currIdx) {
       mainImages.forEach(function (mediaEl, index) {
-        // 如果你之后用 media_tag 渲染视频，这里会找到<video>。没有视频时这一步直接跳过。
         var video = mediaEl.querySelector('video');
         if (!video) return;
 
         try {
           if (index === currIdx) {
-            // 当前这一张是视频：自动播放
-            video.muted = true; // 避免自动播放被浏览器拦截
+            video.muted = true;
             video.playsInline = true;
             video.autoplay = true;
             video.play().catch(function () {
-              // 某些浏览器会因为策略拒绝自动播放，这里忽略错误即可
+              // 某些浏览器出于策略阻止自动播放，可忽略
             });
           } else {
-            // 非当前的视频一律暂停并重置进度
             video.pause();
             video.currentTime = 0;
           }
         } catch (e) {
-          // 防御性处理，避免个别浏览器报错影响其它逻辑
+          // 防御性处理，避免个别浏览器实现差异导致报错
         }
       });
     }
@@ -614,10 +649,10 @@
         animateIn(newImage, previousImage, token);
       }
 
-      // 切换完主图后，处理视频媒体的播放/暂停
+      // 控制视频播放/暂停
       handleMediaPlayback(previousIndex, currentIndex);
 
-      // 如果此时 modal 打开，同步更新大图
+      // 如果 modal 打开，同步大图
       if (modal && modal.classList.contains('main-product-v2__modal--open')) {
         updateModalImage();
       }
@@ -653,10 +688,10 @@
 
     function updateModalImage() {
       if (!modalImage || !mainImages[currentIndex]) return;
-      var img = mainImages[currentIndex];
-      var largeSrc = img.getAttribute('data-large-src') || img.currentSrc || img.src;
+      var mediaEl = mainImages[currentIndex];
+      var largeSrc = mediaEl.getAttribute('data-large-src') || mediaEl.currentSrc || mediaEl.src;
       modalImage.src = largeSrc;
-      modalImage.alt = img.alt || '';
+      modalImage.alt = mediaEl.alt || '';
     }
 
     // 缩略图点击
