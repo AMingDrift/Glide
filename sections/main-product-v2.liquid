@@ -1,15 +1,14 @@
 {%- comment -%}
-  main-product-v2（响应式图片 + 多图叠加 + 稳定切换动效）
-  - 左右两列布局，左侧为图片 viewer，右侧为基础信息
-  - 主图和缩略图均固定为 4:3 比例
-  - 主图使用 image_tag 的 srcset + sizes 做响应式加载
-  - 一次性渲染所有大图，切换不再触发新的图片请求
-  - 缩略图放在 viewer 内部左上角 absolute 定位，视觉上覆盖在主图上
-  - 所有图片统一圆角 10px
-  - 切换时：
-    - 新图每次都从 0.4 / scale(1.1) → 1 / scale(1) 平滑进场
-    - 旧图在新图动画期间保持 1 / scale(1)，动画结束后瞬间回到 0 / scale(1.1)
-    - 只有 active / previous 两张图片在上层，其它都 opacity 0 + z-index:-1，不会乱冒头
+  main-product-v2（响应式图片 + 多图叠加 + 稳定切换动效 + 覆盖式缩略图 + 大图 modal）
+  - 左右两列布局，左侧图片 viewer，右侧基础信息
+  - 主图 & 缩略图 4:3 比例，圆角 10px
+  - 缩略图：60×45，覆盖在主图左上角（绝对定位）
+  - 主图：一次性渲染所有大图，image_tag + srcset + sizes，切换不再请求图片
+  - 交互：
+    - 主图左 1/3 区域：鼠标为向左（w-resize），点击 prev
+    - 主图右 1/3 区域：鼠标为向右（e-resize），点击 next
+    - 主图中间 1/3 区域：鼠标为 zoom-in，点击弹大图 modal，可 prev/next
+    - 切换动效：新图从 0.4 / scale(1.1) 平滑到 1 / scale(1)，旧图在动画期间保持 1/scale(1)，动画结束瞬间退到 0/scale(1.1)
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -21,7 +20,7 @@
     <div class="main-product-v2__left">
       <div class="main-product-v2__media main-product-v2__media--sticky">
         <div class="main-product-v2__viewer">
-          {%- comment -%} 竖排缩略图：放在 viewer 内部，absolute 左上角，覆盖在主图上 {%- endcomment -%}
+          {%- comment -%} 竖排缩略图：viewer 内部左上角覆盖主图 {%- endcomment -%}
           <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
             {%- for media in product.media -%}
               <button
@@ -43,21 +42,13 @@
           </div>
 
           {%- comment -%} 主图区域 {%- endcomment -%}
-          <button
-            type="button"
-            class="main-product-v2__nav main-product-v2__nav--prev"
-            aria-label="Previous image"
-            data-main-product-v2-prev
-          >
-            &#8249;
-          </button>
-
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- for media in product.media -%}
               {%- assign classes = 'main-product-v2__image' -%}
               {%- if forloop.first -%}
                 {%- assign classes = classes | append: ' is-active' -%}
               {%- endif -%}
+              {%- assign large_url = media | image_url: width: 2000 -%}
 
               {{
                 media
@@ -67,19 +58,21 @@
                   loading: 'eager',
                   decoding: 'async',
                   widths: '400, 800, 1200, 1600',
-                  sizes: '(min-width: 1024px) 66vw, 100vw'
+                  sizes: '(min-width: 1024px) 66vw, 100vw',
+                  data-large-src: large_url
               }}
             {%- endfor -%}
           </div>
 
-          <button
-            type="button"
-            class="main-product-v2__nav main-product-v2__nav--next"
-            aria-label="Next image"
-            data-main-product-v2-next
-          >
-            &#8250;
-          </button>
+          {%- comment -%}
+            主图点击区域：
+            - 左 1/3：prev（光标 w-resize）
+            - 中间 1/3：zoom（光标 zoom-in）
+            - 右 1/3：next（光标 e-resize）
+          {%- endcomment -%}
+          <div class="main-product-v2__hotspot main-product-v2__hotspot--prev" data-main-product-v2-prev-area></div>
+          <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
+          <div class="main-product-v2__hotspot main-product-v2__hotspot--next" data-main-product-v2-next-area></div>
         </div>
       </div>
     </div>
@@ -126,6 +119,45 @@
       </div>
     </div>
   </div>
+
+  {%- comment -%} 大图 modal {%- endcomment -%}
+  <div class="main-product-v2__modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="main-product-v2__modal-backdrop" data-main-product-v2-modal-close></div>
+    <div class="main-product-v2__modal-dialog">
+      <button
+        type="button"
+        class="main-product-v2__modal-close"
+        aria-label="Close"
+        data-main-product-v2-modal-close
+      >
+        &times;
+      </button>
+      <div class="main-product-v2__modal-image-wrapper">
+        <img
+          src=""
+          alt=""
+          class="main-product-v2__modal-image"
+          data-main-product-v2-modal-image
+        >
+        <button
+          type="button"
+          class="main-product-v2__modal-nav main-product-v2__modal-nav--prev"
+          aria-label="Previous image"
+          data-main-product-v2-modal-prev
+        >
+          &#8249;
+        </button>
+        <button
+          type="button"
+          class="main-product-v2__modal-nav main-product-v2__modal-nav--next"
+          aria-label="Next image"
+          data-main-product-v2-modal-next
+        >
+          &#8250;
+        </button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -144,7 +176,6 @@
     align-self: flex-start;
   }
 
-  /* 桌面端 sticky 行为 */
   @media screen and (min-width: 1024px) {
     .main-product-v2__media--sticky,
     .main-product-v2__info--sticky {
@@ -153,7 +184,6 @@
     }
   }
 
-  /* 移动端：单列布局，取消 sticky */
   @media screen and (max-width: 1023px) {
     .main-product-v2__inner {
       grid-template-columns: minmax(0, 1fr);
@@ -166,12 +196,11 @@
     }
   }
 
-  /* 媒体区域：包裹层 */
   .main-product-v2__media {
     position: relative;
   }
 
-  /* viewer：内部包含缩略图 + 主图，去掉 padding-left，让缩略图覆盖在主图上 */
+  /* viewer：包含缩略图 + 主图 + click 区域 */
   .main-product-v2__viewer {
     position: relative;
     display: flex;
@@ -180,10 +209,9 @@
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-    /* 不再预留左侧空间，缩略图直接覆盖主图左上角 */
   }
 
-  /* 竖排缩略图：absolute 左上角，覆盖在主图上 */
+  /* 缩略图：左上角覆盖主图，60×45，4:3 */
   .main-product-v2__thumbs {
     position: absolute;
     top: 8px;
@@ -191,7 +219,7 @@
     display: flex;
     flex-direction: column;
     row-gap: 6px;
-    z-index: 3; /* 在主图和左右箭头之上 */
+    z-index: 3; /* 高于主图和点击区域 */
   }
 
   .main-product-v2__thumb {
@@ -200,7 +228,7 @@
     background: none;
     cursor: pointer;
     opacity: 0.6;
-    width: 60px;
+    width: 60px; /* 缩略图宽度 60 -> 高度 45（由 4:3 计算） */
   }
 
   .main-product-v2__thumb.is-active {
@@ -212,9 +240,8 @@
     width: 100%;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: 10px; /* 缩略图容器圆角 */
+    border-radius: 10px; /* 缩略图圆角 */
 
-    /* 选中边框用 box-shadow 画，初始为无 */
     box-shadow: 0 0 0 0 transparent;
     transition: box-shadow 160ms ease-out, opacity 160ms ease-out;
   }
@@ -227,12 +254,12 @@
     border-radius: 10px; /* 双保险：图片也圆角 */
   }
 
-  /* 选中状态：在内层加一圈黑色描边，严格贴合圆角轮廓 */
+  /* 选中态在内层画黑色边框，贴合圆角 */
   .main-product-v2__thumb.is-active .main-product-v2__thumb-inner {
-    box-shadow: 0 0 0 2px #000; /* 相当于 2px 黑色 border，但跟着 border-radius 走 */
+    box-shadow: 0 0 0 2px #000;
   }
 
-  /* 主图容器：固定 4:3 比例，圆角 10px */
+  /* 主图容器：4:3 圆角 10px */
   .main-product-v2__image-wrapper {
     position: relative;
     width: 100%;
@@ -240,13 +267,13 @@
     aspect-ratio: 4 / 3;
     overflow: hidden;
     box-sizing: border-box;
-    border-radius: 10px; /* 主图容器圆角 */
+    border-radius: 10px;
   }
 
-  /* 主图层：
-     - 默认（无类）：opacity 0, scale 1.1, z-index:-1（完全不可见）
-     - is-previous：opacity 1, scale 1, z-index:1（中间层，退场中）
-     - is-active：opacity 1, scale 1, z-index:2（最上层，进场/当前展示）
+  /* 主图：
+     - 默认：透明 + scale 1.1 + z-index:-1（不可见）
+     - is-previous：1 + scale 1 + z-index:1（退场中，保持不变）
+     - is-active：1 + scale 1 + z-index:2（进场/当前展示）
   */
   .main-product-v2__image {
     position: absolute;
@@ -258,50 +285,51 @@
     object-fit: cover;
     display: block;
 
-    opacity: 0; /* 默认完全透明 */
-    transform: scale(1.1); /* 默认略微放大，增强 zoom 效果 */
-    z-index: -1; /* 压在容器背景下 */
-    border-radius: 10px; /* 主图图片圆角 */
+    opacity: 0;
+    transform: scale(1.1);
+    z-index: -1;
+    border-radius: 10px;
 
     transition: opacity 520ms ease-out, transform 520ms ease-out;
     will-change: opacity, transform;
   }
 
   .main-product-v2__image.is-previous {
-    opacity: 1; /* 旧图在动画期间保持 1 */
-    transform: scale(1); /* 正常大小 */
-    z-index: 1; /* 中间层 */
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
   }
 
   .main-product-v2__image.is-active {
-    opacity: 1; /* 新图最终状态 */
-    transform: scale(1); /* 从 1.1 缩到 1，zoom-in */
-    z-index: 2; /* 最上层 */
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
   }
 
-  .main-product-v2__nav {
+  /* 点击区域：覆盖在主图之上，控制 prev / zoom / next */
+  .main-product-v2__hotspot {
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    border: none;
-    background: rgba(0, 0, 0, 0.4);
-    color: #fff;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 2; /* 在主图之上，但在缩略图之下 */
+    top: 0;
+    bottom: 0;
+    z-index: 2; /* 在主图上方，但在缩略图下方 */
   }
 
-  .main-product-v2__nav--prev {
-    left: 8px;
+  .main-product-v2__hotspot--prev {
+    left: 0;
+    width: 33.3333%;
+    cursor: w-resize; /* 向左箭头 */
   }
 
-  .main-product-v2__nav--next {
-    right: 8px;
+  .main-product-v2__hotspot--next {
+    right: 0;
+    width: 33.3333%;
+    cursor: e-resize; /* 向右箭头 */
+  }
+
+  .main-product-v2__hotspot--zoom {
+    left: 33.3333%;
+    right: 33.3333%;
+    cursor: zoom-in; /* 放大镜 */
   }
 
   /* 右侧基础样式 */
@@ -341,6 +369,86 @@
     background: #111;
     color: #fff;
   }
+
+  /* Modal 样式 */
+  .main-product-v2__modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-product-v2__modal--open {
+    display: flex;
+  }
+
+  .main-product-v2__modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .main-product-v2__modal-dialog {
+    position: relative;
+    z-index: 1;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-product-v2__modal-image-wrapper {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .main-product-v2__modal-image {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .main-product-v2__modal-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    border: none;
+    background: none;
+    color: #fff;
+    font-size: 28px;
+    cursor: pointer;
+  }
+
+  .main-product-v2__modal-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .main-product-v2__modal-nav--prev {
+    left: -48px;
+  }
+
+  .main-product-v2__modal-nav--next {
+    right: -48px;
+  }
 </style>
 
 <script>
@@ -351,50 +459,48 @@
     var thumbs = section.querySelectorAll('.main-product-v2__thumb');
     var mainWrapper = section.querySelector('[data-main-product-v2-main-media]');
     var mainImages = mainWrapper ? mainWrapper.querySelectorAll('.main-product-v2__image') : null;
-    var prevBtn = section.querySelector('[data-main-product-v2-prev]');
-    var nextBtn = section.querySelector('[data-main-product-v2-next]');
+
+    var prevArea = section.querySelector('[data-main-product-v2-prev-area]');
+    var nextArea = section.querySelector('[data-main-product-v2-next-area]');
+    var zoomArea = section.querySelector('[data-main-product-v2-zoom-area]');
+
+    // Modal 元素
+    var modal = section.querySelector('.main-product-v2__modal');
+    var modalImage = section.querySelector('[data-main-product-v2-modal-image]');
+    var modalCloseEls = section.querySelectorAll('[data-main-product-v2-modal-close]');
+    var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
+    var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
 
     if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length) return;
 
-    var currentIndex = 0; // 默认第一张（Liquid 已加 is-active）
-    var transitionToken = 0; // 防抖 token，保证只响应最后一次切换
+    var currentIndex = 0;
+    var transitionToken = 0;
 
-    /**
-     * 让 newImage 从 0.4 / scale(1.1) → 1 / scale(1) 平滑进场。
-     * previousImage 在整段动画期间保持 1 / scale(1) 不变。
-     * 动画结束后，previousImage 将瞬间回到默认状态（0 / scale(1.1), z-index:-1）。
-     */
     function animateIn(newImage, previousImage, token) {
       if (!newImage) return;
 
-      // 确保目标类到位
       newImage.classList.add('is-active');
       newImage.classList.remove('is-previous');
 
-      // 1) 设定 newImage 的起点：0.4 + scale(1.1)，无动画
+      // 起点：0.4 + scale(1.1)，无动画
       newImage.style.transition = 'none';
       newImage.style.opacity = '0.4';
       newImage.style.transform = 'scale(1.1)';
+      void newImage.offsetWidth; // 强制重绘
 
-      // 强制重绘，让起点生效
-      void newImage.offsetWidth;
-
-      // 2) 恢复 CSS 过渡，清除 inline 样式，让它从 0.4→1, 1.1→1 动画到最终状态
+      // 恢复过渡，清除 inline，让它从 0.4→1, 1.1→1 动画到最终状态
       newImage.style.transition = '';
       newImage.style.opacity = '';
       newImage.style.transform = '';
 
-      // 3) 等这次动画真正结束后，处理旧图退场
       function handleTransitionEnd(event) {
         if (event.propertyName !== 'opacity') return;
-
-        // 如果这不是最新一次切换，对应的 token 已经过期，则忽略
         if (token !== transitionToken) {
           newImage.removeEventListener('transitionend', handleTransitionEnd);
           return;
         }
 
-        // 动画结束：旧图瞬间退回默认状态（opacity:0, scale:1.1, z-index:-1），不做退场动画
+        // 动画结束：旧图瞬间退回默认状态（opacity 0, scale 1.1, z-index -1）
         if (previousImage && previousImage !== newImage) {
           previousImage.style.transition = 'none';
           previousImage.classList.remove('is-previous');
@@ -410,14 +516,13 @@
 
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
-      if (index === currentIndex) return; // 切到同一张，不处理
+      if (index === currentIndex) return;
 
       var previousIndex = currentIndex;
       currentIndex = index;
-
       var token = ++transitionToken;
 
-      // 1) 缩略图激活状态
+      // 缩略图激活状态
       thumbs.forEach(function (btn, i) {
         btn.classList.toggle('is-active', i === index);
       });
@@ -425,31 +530,72 @@
       var previousImage = mainImages[previousIndex];
       var newImage = mainImages[index];
 
-      // 2) 清理所有 is-previous（上一轮残留）
+      // 清理旧的 is-previous
       mainImages.forEach(function (img) {
         img.classList.remove('is-previous');
       });
 
-      // 3) 旧图：标记为 is-previous，在新图动画期间保持 1 / scale(1) / z-index:1
+      // 旧图标记为 is-previous（保持 1 / scale 1，z-index 1）
       if (previousImage && previousImage !== newImage) {
         previousImage.classList.add('is-previous');
         previousImage.classList.remove('is-active');
       }
 
-      // 4) 清理其它图片上的 is-active，只保留 newImage 的 is-active
+      // 其他图片移除 is-active
       mainImages.forEach(function (img) {
         if (img !== newImage) {
           img.classList.remove('is-active');
         }
       });
 
-      // 5) 让 newImage 从 0.4 / scale(1.1) 平滑进场
+      // 新图进场动画
       if (newImage) {
         animateIn(newImage, previousImage, token);
       }
+
+      // 如果 modal 打开时翻页，也要同步更新大图
+      if (modal && modal.classList.contains('main-product-v2__modal--open')) {
+        updateModalImage();
+      }
     }
 
-    // 初始化：使用 Liquid 初始 is-active（第一张），不额外触发动画
+    function nextIndex() {
+      var next = currentIndex + 1;
+      if (next >= thumbs.length) next = 0;
+      return next;
+    }
+
+    function prevIndex() {
+      var prev = currentIndex - 1;
+      if (prev < 0) prev = thumbs.length - 1;
+      return prev;
+    }
+
+    // Modal 相关
+    function openModal() {
+      if (!modal || !modalImage) return;
+      updateModalImage();
+      modal.classList.add('main-product-v2__modal--open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      if (!modal || !modalImage) return;
+      modal.classList.remove('main-product-v2__modal--open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+    }
+
+    function updateModalImage() {
+      if (!modalImage || !mainImages[currentIndex]) return;
+      var img = mainImages[currentIndex];
+      var largeSrc = img.getAttribute('data-large-src') || img.currentSrc || img.src;
+      modalImage.src = largeSrc;
+      modalImage.alt = img.alt || '';
+    }
+
+    // 初始化：使用 Liquid 初始 is-active（第一张）
 
     // 缩略图点击
     thumbs.forEach(function (btn, index) {
@@ -458,22 +604,52 @@
       });
     });
 
-    // 上一张 / 下一张
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function () {
-        var nextIndex = currentIndex - 1;
-        if (nextIndex < 0) nextIndex = thumbs.length - 1;
-        setActive(nextIndex);
+    // 主图左右区域点击
+    if (prevArea) {
+      prevArea.addEventListener('click', function () {
+        setActive(prevIndex());
+      });
+    }
+    if (nextArea) {
+      nextArea.addEventListener('click', function () {
+        setActive(nextIndex());
       });
     }
 
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function () {
-        var nextIndex = currentIndex + 1;
-        if (nextIndex >= thumbs.length) nextIndex = 0;
-        setActive(nextIndex);
+    // 中间 zoom 区域点击
+    if (zoomArea) {
+      zoomArea.addEventListener('click', function () {
+        openModal();
       });
     }
+
+    // Modal 关闭
+    if (modalCloseEls) {
+      modalCloseEls.forEach(function (el) {
+        el.addEventListener('click', closeModal);
+      });
+    }
+
+    // Modal prev/next
+    if (modalPrev) {
+      modalPrev.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setActive(prevIndex());
+      });
+    }
+    if (modalNext) {
+      modalNext.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setActive(nextIndex());
+      });
+    }
+
+    // ESC 关闭 modal
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modal && modal.classList.contains('main-product-v2__modal--open')) {
+        closeModal();
+      }
+    });
   });
 </script>
 
