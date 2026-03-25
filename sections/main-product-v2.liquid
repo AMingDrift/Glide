@@ -30,11 +30,12 @@
               aria-label="{{ media.alt | default: product.title | escape }}"
             >
               <span class="main-product-v2__thumb-inner">
-                <img
-                  src="{{ thumb_url }}"
-                  alt="{{ media.alt | default: product.title | escape }}"
-                  loading="lazy"
-                >
+                {{
+                  media
+                  | image_url: width: 160
+                  | image_tag: loading: 'lazy', alt: media.alt
+                  | default: product.title, class: 'main-product-v2__thumb-image'
+                }}
               </span>
             </button>
           {%- endfor -%}
