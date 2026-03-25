@@ -76,7 +76,7 @@
 
           {%- comment -%}
             可视箭头按钮：复用 featured-collection-v2 的 carousel-core__arrow 样式
-            注意：pointer-events 由全局 .carousel-core__arrow 控制为 none，点击事件落在 hotspot 上
+            注意：pointer-events 为 none，点击事件落在 hotspot 上
           {%- endcomment -%}
           <button
             class="main-product-v2__arrow carousel-core__arrow carousel-core__arrow--prev"
@@ -347,12 +347,31 @@
     cursor: zoom-in;
   }
 
-  /* 复用 carousel-core__arrow 样式的箭头按钮 */
+  /* 局部定义 carousel-core__arrow 样式，复用到主图箭头按钮 */
+  #MainProductV2-{{ section.id }} .carousel-core__arrow {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 999px;
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: inherit;
+    background: rgba(0, 0, 0, 0.15);
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+
+  /* 复用箭头：位置微调 */
   .main-product-v2__arrow.carousel-core__arrow {
     z-index: 3; /* 在热点区域之上，在缩略图之下 */
   }
 
-  /* 确保在本 section 内箭头正确定位（如果全局没有设置，可以用这些） */
   #MainProductV2-{{ section.id }} .main-product-v2__arrow.carousel-core__arrow--prev {
     left: 16px;
   }
