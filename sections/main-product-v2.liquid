@@ -1,9 +1,21 @@
 {%- comment -%}
   main-product-v2
-  - 支持图片 / 视频 media
-  - 视频：切换到该 media 时自动播放（muted + playsinline），只保留一个播放/暂停按钮
-  - 左右 15%：自定义灰色圆箭头光标切换上一张/下一张
-  - 中间 70%：zoom-in 光标，点击弹 modal
+  - 左右两列布局，左侧为图片 viewer，右侧为基础信息
+  - 主图 & 缩略图 4:3 比例，圆角 10px
+  - 缩略图：60×45，覆盖在主图左上角
+  - 支持 product.media：image / video / external_video / model 等
+  - 图片使用 image_tag + widths + sizes，响应式加载
+  - 视频使用自定义 <video> 标签（muted + playsinline + loop）：
+    - 切到该媒体时自动播放
+    - 自动循环播放
+    - 仅保留一个自定义播放/暂停按钮
+  - 主图交互：
+    - 左侧 15%：自定义鼠标（灰色圆形 + 左箭头，复用 carousel-core__arrow 样式），点击上一张
+    - 右侧 15%：自定义鼠标（灰色圆形 + 右箭头），点击下一张
+    - 中间 70%：zoom-in 光标，点击弹 modal，可翻页
+  - 切换动效：
+    - 新媒体从 0.4 / scale(1.1) → 1 / scale(1)
+    - 旧媒体在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -80,6 +92,7 @@
                     src="{{ video_source.url }}"
                     muted
                     playsinline
+                    loop
                     preload="metadata"
                   ></video>
                   <button
@@ -107,9 +120,9 @@
 
           {%- comment -%}
             主图点击热点区域：
-            - 左 15%：上一张（prev）
+            - 左 15%：上一张
             - 中间 70%：zoom（弹 modal）
-            - 右 15%：下一张（next）
+            - 右 15%：下一张
           {%- endcomment -%}
           <div class="main-product-v2__hotspot main-product-v2__hotspot--prev" data-main-product-v2-prev-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
@@ -618,7 +631,7 @@
       newContainer.addEventListener('transitionend', handleTransitionEnd);
     }
 
-    // 切换时控制视频播放/暂停 & 按钮图标
+    // 切换时控制视频播放/暂停 & 循环 & 按钮图标
     function handleMediaPlayback(prevIdx, currIdx) {
       mediaContainers.forEach(function (container, index) {
         var video = container.querySelector('.main-product-v2__video');
@@ -630,10 +643,12 @@
           if (index === currIdx) {
             video.muted = true;
             video.playsInline = true;
+            video.loop = true;
             video.autoplay = true;
             video.play().catch(function () {});
             if (toggleBtn) toggleBtn.textContent = '❚❚';
           } else {
+            video.loop = true;
             video.pause();
             video.currentTime = 0;
             if (toggleBtn) toggleBtn.textContent = '▶';
@@ -676,7 +691,7 @@
         animateIn(newContainer, previousContainer, token);
       }
 
-      // 控制视频自动播放/停止
+      // 控制视频自动播放/停止（循环）
       handleMediaPlayback(previousIndex, currentIndex);
 
       // modal 打开时同步大图
@@ -812,7 +827,7 @@
       });
     }
 
-    // 视频播放/暂停按钮点击
+    // 视频播放/暂停按钮点击（仍然只保留一个按钮）
     var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
     videoToggles.forEach(function (btn) {
       btn.addEventListener('click', function (event) {
@@ -822,6 +837,8 @@
         if (!container) return;
         var video = container.querySelector('.main-product-v2__video');
         if (!video) return;
+
+        video.loop = true;
 
         if (video.paused) {
           video.muted = true;
@@ -863,7 +880,7 @@
       }
     });
 
-    // 初始媒体如果是视频，也触发一次播放逻辑
+    // 初始媒体如果是视频，也触发一次播放逻辑（循环）
     handleMediaPlayback(-1, currentIndex);
   });
 </script>
