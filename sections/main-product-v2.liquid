@@ -213,6 +213,10 @@
     aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: 10px; /* 缩略图容器圆角 */
+
+    /* 选中边框用 box-shadow 画，初始为无 */
+    box-shadow: 0 0 0 0 transparent;
+    transition: box-shadow 160ms ease-out, opacity 160ms ease-out;
   }
 
   .main-product-v2__thumb-inner img {
@@ -220,7 +224,12 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 10px; /* 缩略图图片圆角（双保险） */
+    border-radius: 10px; /* 双保险：图片也圆角 */
+  }
+
+  /* 选中状态：在内层加一圈黑色描边，严格贴合圆角轮廓 */
+  .main-product-v2__thumb.is-active .main-product-v2__thumb-inner {
+    box-shadow: 0 0 0 2px #000; /* 相当于 2px 黑色 border，但跟着 border-radius 走 */
   }
 
   /* 主图容器：固定 4:3 比例，圆角 10px */
