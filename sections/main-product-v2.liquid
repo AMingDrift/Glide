@@ -239,7 +239,7 @@
     display: block;
 
     opacity: 0.4;
-    transform: scale(1.02);
+    transform: scale(1.2);
     z-index: -1;
 
     transition: opacity 520ms ease-out, transform 520ms ease-out;
@@ -337,7 +337,7 @@
     var transitionToken = 0; // 防抖 token，保证只响应最后一次切换
 
     /**
-     * 让 newImage 从 0.4 / scale(1.02) → 1 / scale(1) 平滑进场。
+     * 让 newImage 从 0.4 / scale(1.2) → 1 / scale(1) 平滑进场。
      * previousImage 在整段动画期间保持 1，不变暗。
      * 动画结束后，我们会瞬间把 previousImage 拉回到 0.4（关闭 transition 再改）。
      */
@@ -348,15 +348,15 @@
       newImage.classList.add('is-active');
       newImage.classList.remove('is-previous');
 
-      // ---- 1. 设定 newImage 的动画起点：0.4 + 1.02（无动画） ----
+      // ---- 1. 设定 newImage 的动画起点：0.4 + 1.2（无动画） ----
       newImage.style.transition = 'none';
       newImage.style.opacity = '0.4';
-      newImage.style.transform = 'scale(1.02)';
+      newImage.style.transform = 'scale(1.2)';
 
       // 触发一次重绘，让上面的起点真正生效
       void newImage.offsetWidth;
 
-      // ---- 2. 恢复 CSS 过渡，让它从 0.4 → 1 / 1.02 → 1 ----
+      // ---- 2. 恢复 CSS 过渡，让它从 0.4 → 1 / 1.2 → 1 ----
       newImage.style.transition = '';
       newImage.style.opacity = '';
       newImage.style.transform = '';
