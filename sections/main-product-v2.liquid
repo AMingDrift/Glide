@@ -10,11 +10,11 @@
     - 自动循环播放
     - 仅保留一个自定义播放/暂停按钮
   - 主图交互：
-    - 左侧半球热区：直径为图片高度 1/3，中线贴合左边界，垂直居中，点击上一张
-    - 右侧半球热区：同样尺寸，中线贴合右边界，垂直居中，点击下一张
+    - 左侧半圆热区：直径为图片高度 1/3，只保留右半圆在图片内可点击，垂直居中，点击上一张
+    - 右侧半圆热区：直径为图片高度 1/3，只保留左半圆在图片内可点击，垂直居中，点击下一张
     - 中间 70%：zoom-in 光标，点击弹 modal，可翻页
   - 自定义鼠标：
-    - 鼠标进入左右半球时隐藏系统光标，显示灰色圆形箭头（复用 carousel-core__arrow 样式）
+    - 鼠标进入左右半圆时隐藏系统光标，显示灰色圆形箭头（复用 carousel-core__arrow 样式）
   - 切换动效：
     - 新媒体从 0.4 / scale(1.1) → 1 / scale(1)
     - 旧媒体在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
@@ -122,9 +122,9 @@
 
           {%- comment -%}
             主图点击热点区域：
-            - 左半球：上一张
+            - 左半圆：上一张
             - 中间：zoom（弹 modal）
-            - 右半球：下一张
+            - 右半圆：下一张
           {%- endcomment -%}
           <div class="main-product-v2__hotspot main-product-v2__hotspot--prev" data-main-product-v2-prev-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
@@ -389,35 +389,35 @@
     z-index: 4;
   }
 
-  /* 点击热点区域：左右为半球，中间为矩形 */
+  /* 点击热点区域：左右为半圆，中间为矩形 */
   .main-product-v2__hotspot {
     position: absolute;
     z-index: 2;
   }
 
-  /* 左侧半球：直径为图片高度 1/3，中线贴合左边界，垂直居中 */
+  /* 左侧半圆：直径为图片高度 1/3，只保留右半圆在图片内，垂直居中 */
   .main-product-v2__hotspot--prev {
     top: 50%;
     left: 0;
     height: 33.3333%;       /* 直径占高度的 1/3 */
-    aspect-ratio: 1 / 1;    /* 圆 */
-    transform: translate(-50%, -50%); /* 圆心在左边界外 50%，右半球在图内 */
-    border-radius: 999px;
+    width: 16.6667%;        /* 半径约等于高度的一半 */
+    transform: translateY(-50%);
+    border-radius: 999px 0 0 999px; /* 右侧为弧线，左侧为直线贴边 */
     cursor: none;           /* 隐藏系统光标 */
   }
 
-  /* 右侧半球：同理，圆心在右外侧，左半球在图内 */
+  /* 右侧半圆：同理，只保留左半圆在图片内 */
   .main-product-v2__hotspot--next {
     top: 50%;
     right: 0;
     height: 33.3333%;
-    aspect-ratio: 1 / 1;
-    transform: translate(50%, -50%);
-    border-radius: 999px;
+    width: 16.6667%;
+    transform: translateY(-50%);
+    border-radius: 0 999px 999px 0; /* 左侧弧线，右侧直线贴边 */
     cursor: none;
   }
 
-  /* 中间 70%：zoom 热区 */
+  /* 中间 70%：zoom 热区（保持原矩形） */
   .main-product-v2__hotspot--zoom {
     top: 0;
     bottom: 0;
@@ -763,7 +763,7 @@
       });
     });
 
-    // 主图左右半球点击
+    // 主图左右半圆点击
     if (prevArea) {
       prevArea.addEventListener('click', function () {
         setActive(prevIndex());
@@ -782,7 +782,7 @@
       });
     }
 
-    // 自定义鼠标：跟随 mousemove，只在左右半球区域显示
+    // 自定义鼠标：跟随 mousemove，只在左右半圆区域显示
     viewer.addEventListener('mousemove', function (event) {
       var rect = viewer.getBoundingClientRect();
       var x = event.clientX - rect.left;
