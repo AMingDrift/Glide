@@ -1,18 +1,9 @@
 {%- comment -%}
   main-product-v2
-  - 左右两列布局，左侧为图片 viewer，右侧为基础信息
-  - 主图 & 缩略图 4:3 比例，圆角 10px
-  - 缩略图：60×45，覆盖在主图左上角
-  - 支持 product.media：image / video / external_video / model 等
-  - 图片使用 image_tag + widths + sizes，响应式加载
-  - 视频使用 media_tag 输出 <video>，切到该媒体时自动播放
-  - 主图交互：
-    - 左侧 15%：自定义鼠标（灰色圆形 + 左箭头，复用 carousel-core__arrow 样式），点击上一张
-    - 右侧 15%：自定义鼠标（灰色圆形 + 右箭头），点击下一张
-    - 中间 70%：zoom-in 光标，点击弹 modal，可翻页
-  - 切换动效：
-    - 新媒体从 0.4 / scale(1.1) → 1 / scale(1)
-    - 旧媒体在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
+  - 支持图片 / 视频 media
+  - 视频：切换到该 media 时自动播放（muted + playsinline），只保留一个播放/暂停按钮
+  - 左右 15%：自定义灰色圆箭头光标切换上一张/下一张
+  - 中间 70%：zoom-in 光标，点击弹 modal
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -24,7 +15,7 @@
     <div class="main-product-v2__left">
       <div class="main-product-v2__media main-product-v2__media--sticky">
         <div class="main-product-v2__viewer">
-          {%- comment -%} 竖排缩略图：viewer 内部左上角覆盖主图 {%- endcomment -%}
+          {%- comment -%} 左上角竖排缩略图 {%- endcomment -%}
           <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
             {%- for media in product.media -%}
               <button
@@ -34,7 +25,6 @@
                 aria-label="{{ media.alt | default: product.title | escape }}"
               >
                 <span class="main-product-v2__thumb-inner">
-                  {%- comment -%} 缩略图统一用 preview_image / image 渲染为 60x45（4:3） {%- endcomment -%}
                   {% if media.media_type == 'image' %}
                     {{
                       media
@@ -55,55 +45,77 @@
             {%- endfor -%}
           </div>
 
-          {%- comment -%} 主图区域：一次性渲染所有媒体 {%- endcomment -%}
+          {%- comment -%} 主图区域：每个 media 一个容器 {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- for media in product.media -%}
-              {%- assign classes = 'main-product-v2__image' -%}
-              {%- if forloop.first -%}
-                {%- assign classes = classes | append: ' is-active' -%}
-              {%- endif -%}
+              {%- assign is_active = forloop.first -%}
 
-              {%- if media.media_type == 'image' -%}
+              {%- comment -%} modal 预览用的大图地址 {%- endcomment -%}
+              {% if media.media_type == 'image' %}
                 {%- assign large_url = media | image_url: width: 2000 -%}
-                {{
-                  media
-                  | image_url: width: 1600
-                  | image_tag: class: classes, alt: media.alt
-                  | default: product.title,
-                    loading: 'eager',
-                    decoding: 'async',
-                    widths: '400, 800, 1200, 1600',
-                    sizes: '(min-width: 1024px) 66vw, 100vw',
-                    data-large-src: large_url
-                }}
-              {%- else -%}
+              {% else %}
                 {%- assign large_url = media.preview_image | image_url: width: 2000 -%}
-                {{-
-                  media
-                  | media_tag:
-                    class: classes,
-                    autoplay: false,
-                    loop: false,
-                    controls: true,
-                    muted: true,
-                    playsinline: true,
-                    data-large-src: large_url
-                -}}
-              {%- endif -%}
+              {% endif %}
+
+              <div
+                class="main-product-v2__image{% if is_active %} is-active{% endif %}"
+                data-media-index="{{ forloop.index0 }}"
+                data-large-src="{{ large_url }}"
+              >
+                {% if media.media_type == 'image' %}
+                  {{
+                    media
+                    | image_url: width: 1600
+                    | image_tag: class: 'main-product-v2__image-inner', alt: media.alt
+                    | default: product.title,
+                      loading: 'eager',
+                      decoding: 'async',
+                      widths: '400, 800, 1200, 1600',
+                      sizes: '(min-width: 1024px) 66vw, 100vw'
+                  }}
+                {% elsif media.media_type == 'video' %}
+                  {%- assign video_source = media.sources | first -%}
+                  <video
+                    class="main-product-v2__image-inner main-product-v2__video"
+                    src="{{ video_source.url }}"
+                    muted
+                    playsinline
+                    preload="metadata"
+                  ></video>
+                  <button
+                    type="button"
+                    class="main-product-v2__video-toggle"
+                    data-media-index="{{ forloop.index0 }}"
+                    aria-label="Play/Pause video"
+                  >
+                    ▶
+                  </button>
+                {% else %}
+                  {{
+                    media
+                    | media_tag:
+                      class: 'main-product-v2__image-inner',
+                      autoplay: false,
+                      controls: false,
+                      muted: true,
+                      playsinline: true
+                  }}
+                {% endif %}
+              </div>
             {%- endfor -%}
           </div>
 
           {%- comment -%}
-            主图点击区域：
-            - 左 15%：prev
-            - 中间 70%：zoom
-            - 右 15%：next
+            主图点击热点区域：
+            - 左 15%：上一张（prev）
+            - 中间 70%：zoom（弹 modal）
+            - 右 15%：下一张（next）
           {%- endcomment -%}
           <div class="main-product-v2__hotspot main-product-v2__hotspot--prev" data-main-product-v2-prev-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--next" data-main-product-v2-next-area></div>
 
-          {%- comment -%} 自定义鼠标：复用 carousel-core__arrow 圆形箭头样式 {%- endcomment -%}
+          {%- comment -%} 自定义鼠标：灰色圆形箭头（复用 carousel-core__arrow 样式） {%- endcomment -%}
           <div class="main-product-v2__cursor carousel-core__arrow" aria-hidden="true">
             <span class="main-product-v2__cursor-icon">‹</span>
           </div>
@@ -154,7 +166,7 @@
     </div>
   </div>
 
-  {%- comment -%} 大图 modal：使用 data-large-src 图片做预览 {%- endcomment -%}
+  {%- comment -%} 大图 modal：使用 data-large-src 的大图 {%- endcomment -%}
   <div class="main-product-v2__modal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="main-product-v2__modal-backdrop" data-main-product-v2-modal-close></div>
     <div class="main-product-v2__modal-dialog">
@@ -244,7 +256,7 @@
     box-sizing: border-box;
   }
 
-  /* 缩略图：左上角覆盖主图，60×45，4:3 */
+  /* 缩略图：左上角覆盖主图，60×45，4:3，圆角 10px */
   .main-product-v2__thumbs {
     position: absolute;
     top: 8px;
@@ -302,21 +314,17 @@
     border-radius: 10px;
   }
 
-  /* 主图层（图片 / 视频 / 模型容器） */
+  /* 每个媒体容器一层 */
   .main-product-v2__image {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: cover;
     display: block;
 
-    opacity: 0;              /* 默认不可见 */
-    transform: scale(1.1);   /* 默认略放大 */
-    z-index: -1;             /* 默认在背景下 */
-    border-radius: 10px;
+    opacity: 0;
+    transform: scale(1.1);
+    z-index: -1;
 
     transition: opacity 520ms ease-out, transform 520ms ease-out;
     will-change: opacity, transform;
@@ -334,15 +342,35 @@
     z-index: 2;
   }
 
-  /* 如果 media_tag 输出的元素不是 img（video / iframe），也继承圆角约束 */
-  .main-product-v2__image video,
-  .main-product-v2__image iframe,
-  .main-product-v2__image model-viewer {
+  /* 内部 img / video 填充容器并圆角 */
+  .main-product-v2__image-inner,
+  .main-product-v2__image img,
+  .main-product-v2__image video {
     width: 100%;
     height: 100%;
+    display: block;
     border-radius: 10px;
     object-fit: cover;
-    display: block;
+  }
+
+  /* 视频播放/暂停按钮：右下角圆形，仅一个按钮 */
+  .main-product-v2__video-toggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
   }
 
   /* 点击热点区域：覆盖在主图上 */
@@ -374,26 +402,25 @@
     cursor: zoom-in;
   }
 
-  /* 复用 featured-collection-v2 的 carousel-core__arrow 样式，作用域限定在本 section */
+  /* 复用 carousel-core__arrow 样式作为自定义鼠标 */
   #MainProductV2-{{ section.id }} .carousel-core__arrow {
     position: absolute;
-    /* 位置由 JS 控制 left/top，这里 transform 让圆心对齐鼠标 */
     transform: translate(-50%, -50%);
     border: none;
     border-radius: 999px;
     width: 3rem;
     height: 3rem;
-    display: flex;               /* 居中箭头 */
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
     cursor: pointer;
     color: inherit;
     background: rgba(0, 0, 0, 0.15);
-    opacity: 0;                  /* 默认隐藏，由 JS 控制显示 */
-    pointer-events: none;        /* 不抢占点击 */
+    opacity: 0; /* 默认隐藏，由 JS 控制显示 */
+    pointer-events: none;
     transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
-    z-index: 3;                  /* 在 hotspot 上方，在缩略图下方 */
+    z-index: 3;
   }
 
   .main-product-v2__cursor-icon {
@@ -534,7 +561,7 @@
     var viewer = section.querySelector('.main-product-v2__viewer');
     var thumbs = section.querySelectorAll('.main-product-v2__thumb');
     var mainWrapper = section.querySelector('[data-main-product-v2-main-media]');
-    var mainImages = mainWrapper ? mainWrapper.querySelectorAll('.main-product-v2__image') : null;
+    var mediaContainers = mainWrapper ? mainWrapper.querySelectorAll('.main-product-v2__image') : null;
 
     var prevArea = section.querySelector('[data-main-product-v2-prev-area]');
     var nextArea = section.querySelector('[data-main-product-v2-next-area]');
@@ -550,68 +577,68 @@
     var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
     var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
 
-    if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length || !viewer || !customCursor || !cursorIcon)
+    if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer || !customCursor || !cursorIcon)
       return;
 
     var currentIndex = 0;
     var transitionToken = 0;
 
-    function animateIn(newImage, previousImage, token) {
-      if (!newImage) return;
+    function animateIn(newContainer, previousContainer, token) {
+      if (!newContainer) return;
 
-      newImage.classList.add('is-active');
-      newImage.classList.remove('is-previous');
+      newContainer.classList.add('is-active');
+      newContainer.classList.remove('is-previous');
 
-      newImage.style.transition = 'none';
-      newImage.style.opacity = '0.4';
-      newImage.style.transform = 'scale(1.1)';
-      void newImage.offsetWidth;
+      newContainer.style.transition = 'none';
+      newContainer.style.opacity = '0.4';
+      newContainer.style.transform = 'scale(1.1)';
+      void newContainer.offsetWidth;
 
-      newImage.style.transition = '';
-      newImage.style.opacity = '';
-      newImage.style.transform = '';
+      newContainer.style.transition = '';
+      newContainer.style.opacity = '';
+      newContainer.style.transform = '';
 
       function handleTransitionEnd(event) {
         if (event.propertyName !== 'opacity') return;
         if (token !== transitionToken) {
-          newImage.removeEventListener('transitionend', handleTransitionEnd);
+          newContainer.removeEventListener('transitionend', handleTransitionEnd);
           return;
         }
 
-        if (previousImage && previousImage !== newImage) {
-          previousImage.style.transition = 'none';
-          previousImage.classList.remove('is-previous');
-          void previousImage.offsetWidth;
-          previousImage.style.transition = '';
+        if (previousContainer && previousContainer !== newContainer) {
+          previousContainer.style.transition = 'none';
+          previousContainer.classList.remove('is-previous');
+          void previousContainer.offsetWidth;
+          previousContainer.style.transition = '';
         }
 
-        newImage.removeEventListener('transitionend', handleTransitionEnd);
+        newContainer.removeEventListener('transitionend', handleTransitionEnd);
       }
 
-      newImage.addEventListener('transitionend', handleTransitionEnd);
+      newContainer.addEventListener('transitionend', handleTransitionEnd);
     }
 
-    // 切换时控制视频播放/暂停
+    // 切换时控制视频播放/暂停 & 按钮图标
     function handleMediaPlayback(prevIdx, currIdx) {
-      mainImages.forEach(function (mediaEl, index) {
-        var video = mediaEl.querySelector('video');
+      mediaContainers.forEach(function (container, index) {
+        var video = container.querySelector('.main-product-v2__video');
         if (!video) return;
+
+        var toggleBtn = section.querySelector('.main-product-v2__video-toggle[data-media-index="' + index + '"]');
 
         try {
           if (index === currIdx) {
             video.muted = true;
             video.playsInline = true;
             video.autoplay = true;
-            video.play().catch(function () {
-              // 某些浏览器出于策略阻止自动播放，可忽略
-            });
+            video.play().catch(function () {});
+            if (toggleBtn) toggleBtn.textContent = '❚❚';
           } else {
             video.pause();
             video.currentTime = 0;
+            if (toggleBtn) toggleBtn.textContent = '▶';
           }
-        } catch (e) {
-          // 防御性处理，避免个别浏览器实现差异导致报错
-        }
+        } catch (e) {}
       });
     }
 
@@ -627,32 +654,32 @@
         btn.classList.toggle('is-active', i === index);
       });
 
-      var previousImage = mainImages[previousIndex];
-      var newImage = mainImages[index];
+      var previousContainer = mediaContainers[previousIndex];
+      var newContainer = mediaContainers[index];
 
-      mainImages.forEach(function (img) {
-        img.classList.remove('is-previous');
+      mediaContainers.forEach(function (el) {
+        el.classList.remove('is-previous');
       });
 
-      if (previousImage && previousImage !== newImage) {
-        previousImage.classList.add('is-previous');
-        previousImage.classList.remove('is-active');
+      if (previousContainer && previousContainer !== newContainer) {
+        previousContainer.classList.add('is-previous');
+        previousContainer.classList.remove('is-active');
       }
 
-      mainImages.forEach(function (img) {
-        if (img !== newImage) {
-          img.classList.remove('is-active');
+      mediaContainers.forEach(function (el) {
+        if (el !== newContainer) {
+          el.classList.remove('is-active');
         }
       });
 
-      if (newImage) {
-        animateIn(newImage, previousImage, token);
+      if (newContainer) {
+        animateIn(newContainer, previousContainer, token);
       }
 
-      // 控制视频播放/暂停
+      // 控制视频自动播放/停止
       handleMediaPlayback(previousIndex, currentIndex);
 
-      // 如果 modal 打开，同步大图
+      // modal 打开时同步大图
       if (modal && modal.classList.contains('main-product-v2__modal--open')) {
         updateModalImage();
       }
@@ -687,11 +714,20 @@
     }
 
     function updateModalImage() {
-      if (!modalImage || !mainImages[currentIndex]) return;
-      var mediaEl = mainImages[currentIndex];
-      var largeSrc = mediaEl.getAttribute('data-large-src') || mediaEl.currentSrc || mediaEl.src;
+      if (!modalImage || !mediaContainers[currentIndex]) return;
+      var container = mediaContainers[currentIndex];
+      var largeSrc = container.getAttribute('data-large-src') || '';
+
+      if (!largeSrc) {
+        var innerImg = container.querySelector('img');
+        if (innerImg) {
+          largeSrc = innerImg.currentSrc || innerImg.src;
+        }
+      }
+
       modalImage.src = largeSrc;
-      modalImage.alt = mediaEl.alt || '';
+      var innerImg2 = container.querySelector('img');
+      modalImage.alt = innerImg2 ? innerImg2.alt || '' : '';
     }
 
     // 缩略图点击
@@ -776,6 +812,29 @@
       });
     }
 
+    // 视频播放/暂停按钮点击
+    var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
+    videoToggles.forEach(function (btn) {
+      btn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var mediaIndex = parseInt(btn.getAttribute('data-media-index'), 10);
+        var container = mainWrapper.querySelector('.main-product-v2__image[data-media-index="' + mediaIndex + '"]');
+        if (!container) return;
+        var video = container.querySelector('.main-product-v2__video');
+        if (!video) return;
+
+        if (video.paused) {
+          video.muted = true;
+          video.playsInline = true;
+          video.play().catch(function () {});
+          btn.textContent = '❚❚';
+        } else {
+          video.pause();
+          btn.textContent = '▶';
+        }
+      });
+    });
+
     // Modal 关闭
     if (modalCloseEls) {
       modalCloseEls.forEach(function (el) {
@@ -803,6 +862,9 @@
         closeModal();
       }
     });
+
+    // 初始媒体如果是视频，也触发一次播放逻辑
+    handleMediaPlayback(-1, currentIndex);
   });
 </script>
 
