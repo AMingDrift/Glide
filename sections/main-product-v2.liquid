@@ -1,11 +1,11 @@
 {%- comment -%}
   main-product-v2（响应式图片 + 多图叠加 + 稳定切换动效）
   - 左右两列布局，左侧为图片 viewer，右侧为基础信息
-  - 桌面端左右比例约 2:1，左右 sticky
   - 主图和缩略图均固定为 4:3 比例
   - 主图使用 image_tag 的 srcset + sizes 做响应式加载
   - 一次性渲染所有大图，切换不再触发新的图片请求
-  - 缩略图放在 viewer 内部左上角 absolute 定位，viewer 左侧通过 padding 预留空间
+  - 缩略图放在 viewer 内部左上角 absolute 定位，视觉上覆盖在主图上
+  - 所有图片统一圆角 10px
   - 切换时：
     - 新图每次都从 0.4 / scale(1.1) → 1 / scale(1) 平滑进场
     - 旧图在新图动画期间保持 1 / scale(1)，动画结束后瞬间回到 0 / scale(1.1)
@@ -21,7 +21,7 @@
     <div class="main-product-v2__left">
       <div class="main-product-v2__media main-product-v2__media--sticky">
         <div class="main-product-v2__viewer">
-          {%- comment -%} 竖排缩略图：放在 viewer 内部，absolute 左上角 {%- endcomment -%}
+          {%- comment -%} 竖排缩略图：放在 viewer 内部，absolute 左上角，覆盖在主图上 {%- endcomment -%}
           <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
             {%- for media in product.media -%}
               <button
@@ -149,7 +149,7 @@
     .main-product-v2__media--sticky,
     .main-product-v2__info--sticky {
       position: sticky;
-      top: 80px; /* 可根据实际 header 高度调整 */
+      top: 80px;
     }
   }
 
@@ -166,12 +166,12 @@
     }
   }
 
-  /* 媒体区域：只作为包裹层 */
+  /* 媒体区域：包裹层 */
   .main-product-v2__media {
     position: relative;
   }
 
-  /* viewer：内部包含缩略图 + 主图，左侧给缩略图预留空间 */
+  /* viewer：内部包含缩略图 + 主图，去掉 padding-left，让缩略图覆盖在主图上 */
   .main-product-v2__viewer {
     position: relative;
     display: flex;
@@ -180,20 +180,18 @@
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-
-    /* 左侧预留：缩略图宽度 80 + 间距 16 = 96 */
-    padding-left: 96px;
+    /* 不再预留左侧空间，缩略图直接覆盖主图左上角 */
   }
 
-  /* 竖排缩略图：absolute 固定在 viewer 左上角 */
+  /* 竖排缩略图：absolute 左上角，覆盖在主图上 */
   .main-product-v2__thumbs {
     position: absolute;
-    top: 0;
-    left: 0;
+    top: 8px;
+    left: 8px;
     display: flex;
     flex-direction: column;
     row-gap: 8px;
-    z-index: 3; /* 在主图之上，方便点击 */
+    z-index: 3; /* 在主图和左右箭头之上 */
   }
 
   .main-product-v2__thumb {
@@ -215,6 +213,7 @@
     width: 100%;
     aspect-ratio: 4 / 3;
     overflow: hidden;
+    border-radius: 10px; /* 缩略图容器圆角 */
   }
 
   .main-product-v2__thumb-inner img {
@@ -222,9 +221,10 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: 10px; /* 缩略图图片圆角（双保险） */
   }
 
-  /* 主图容器：固定 4:3 比例 */
+  /* 主图容器：固定 4:3 比例，圆角 10px */
   .main-product-v2__image-wrapper {
     position: relative;
     width: 100%;
@@ -232,12 +232,13 @@
     aspect-ratio: 4 / 3;
     overflow: hidden;
     box-sizing: border-box;
+    border-radius: 10px; /* 主图容器圆角 */
   }
 
   /* 主图层：
-     - 默认（无类）：opacity 0, scale 1.1, z-index -1（完全不可见）
-     - is-previous：opacity 1, scale 1, z-index 1（中间层，退场中）
-     - is-active：opacity 1, scale 1, z-index 2（最上层，进场/当前展示）
+     - 默认（无类）：opacity 0, scale 1.1, z-index:-1（完全不可见）
+     - is-previous：opacity 1, scale 1, z-index:1（中间层，退场中）
+     - is-active：opacity 1, scale 1, z-index:2（最上层，进场/当前展示）
   */
   .main-product-v2__image {
     position: absolute;
@@ -249,17 +250,18 @@
     object-fit: cover;
     display: block;
 
-    opacity: 0; /* 非当前/上一张：完全透明 */
-    transform: scale(1.1); /* 默认略微放大，zoom 幅度大一点 */
+    opacity: 0; /* 默认完全透明 */
+    transform: scale(1.1); /* 默认略微放大，增强 zoom 效果 */
     z-index: -1; /* 压在容器背景下 */
+    border-radius: 10px; /* 主图图片圆角 */
 
     transition: opacity 520ms ease-out, transform 520ms ease-out;
     will-change: opacity, transform;
   }
 
   .main-product-v2__image.is-previous {
-    opacity: 1; /* 旧图在动画期间保持 1，不变暗 */
-    transform: scale(1); /* 保持正常尺寸 */
+    opacity: 1; /* 旧图在动画期间保持 1 */
+    transform: scale(1); /* 正常大小 */
     z-index: 1; /* 中间层 */
   }
 
@@ -283,7 +285,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: 2; /* 在主图上方，但在缩略图之下 */
+    z-index: 2; /* 在主图之上，但在缩略图之下 */
   }
 
   .main-product-v2__nav--prev {
@@ -331,28 +333,6 @@
     background: #111;
     color: #fff;
   }
-
-  /* 可选：移动端可以让缩略图横排显示
-  @media screen and (max-width: 767px) {
-    .main-product-v2__viewer {
-      padding-left: 0;
-      flex-direction: column;
-    }
-
-    .main-product-v2__thumbs {
-      position: static;
-      flex-direction: row;
-      column-gap: 8px;
-      row-gap: 0;
-      margin-top: 12px;
-      justify-content: center;
-    }
-
-    .main-product-v2__thumb {
-      width: 64px;
-    }
-  }
-  */
 </style>
 
 <script>
@@ -368,7 +348,7 @@
 
     if (!thumbs.length || !mainWrapper || !mainImages || !mainImages.length) return;
 
-    var currentIndex = 0; // 与 Liquid 默认 is-active 保持一致：第 0 张激活
+    var currentIndex = 0; // 默认第一张（Liquid 已加 is-active）
     var transitionToken = 0; // 防抖 token，保证只响应最后一次切换
 
     /**
