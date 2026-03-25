@@ -38,10 +38,8 @@
       data-autoplay-interval="{{ section.settings.autoplay_interval }}"
     >
       <div class="featured-collection-v2__viewport carousel-core__viewport">
-        <p>Design mode: {{ request.design_mode }}</p>
         <div class="featured-collection-v2__slider carousel-core__track" data-carousel-track>
           {% for product in collection.products limit: section.settings.products_to_show %}
-            {{ product.available }}
             {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
           {% endfor %}
         </div>
