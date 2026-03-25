@@ -9,6 +9,7 @@
     - 切到该媒体时自动播放
     - 自动循环播放
     - 仅保留一个自定义播放/暂停按钮
+    - 使用 object-fit: contain，让视频完整显示更清晰
   - 主图交互：
     - 左侧半圆热区：直径为图片高度 1/3，只保留右半圆在图片内，垂直居中，点击上一张
     - 右侧半圆热区：直径为图片高度 1/3，只保留左半圆在图片内，垂直居中，点击下一张
@@ -80,7 +81,9 @@
                   {{
                     media
                     | image_url: width: 1600
-                    | image_tag: class: 'main-product-v2__image-inner', alt: media.alt
+                    | image_tag:
+                      class: 'main-product-v2__image-inner main-product-v2__image-inner--image',
+                      alt: media.alt
                     | default: product.title,
                       loading: 'eager',
                       decoding: 'async',
@@ -109,7 +112,7 @@
                   {{
                     media
                     | media_tag:
-                      class: 'main-product-v2__image-inner',
+                      class: 'main-product-v2__image-inner main-product-v2__image-inner--other',
                       autoplay: false,
                       controls: false,
                       muted: true,
@@ -357,10 +360,26 @@
     z-index: 2;
   }
 
-  /* 内部 img / video 填充容器并圆角 */
-  .main-product-v2__image-inner,
-  .main-product-v2__image img,
-  .main-product-v2__image video {
+  /* 图片内部：使用 cover；视频内部：使用 contain，避免被过度放大裁剪 */
+  .main-product-v2__image-inner--image,
+  .main-product-v2__image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .main-product-v2__video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    object-fit: contain;      /* 视频使用 contain，保持完整比例显示 */
+    background: #000;         /* 背景填黑，避免空白 */
+  }
+
+  .main-product-v2__image-inner--other {
     width: 100%;
     height: 100%;
     display: block;
@@ -400,7 +419,7 @@
     top: 50%;
     left: 0;
     height: 33.3333%;       /* 直径占高度的 1/3 */
-    width: 16.6667%;        /* 半径近似为高度的一半（略偏大一点也可） */
+    width: 16.6667%;        /* 半径近似为高度的一半 */
     transform: translateY(-50%);
     border-radius: 0 999px 999px 0; /* 右侧弧线，左侧直线贴边 */
     cursor: none;           /* 桌面端由自定义鼠标控制 */
@@ -665,9 +684,8 @@
     function handleMediaPlayback(prevIdx, currIdx) {
       mediaContainers.forEach(function (container, index) {
         var video = container.querySelector('.main-product-v2__video');
-        if (!video) return;
-
         var toggleBtn = section.querySelector('.main-product-v2__video-toggle[data-media-index="' + index + '"]');
+        if (!video) return;
 
         try {
           if (index === currIdx) {
