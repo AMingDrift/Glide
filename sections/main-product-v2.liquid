@@ -5,8 +5,8 @@
   - 缩略图：60×45，覆盖在主图左上角
   - 主图使用 image_tag + srcset + sizes，响应式加载
   - 主图交互：
-    - 左侧 15%：自定义鼠标灰色圆形 + 左箭头（复用 carousel-core__arrow 样式），点击上一张
-    - 右侧 15%：自定义鼠标灰色圆形 + 右箭头，点击下一张
+    - 左侧 15%：自定义鼠标（灰色圆形 + 左箭头，复用 carousel-core__arrow 样式），点击上一张
+    - 右侧 15%：自定义鼠标（灰色圆形 + 右箭头），点击下一张
     - 中间 70%：zoom-in 光标，点击弹 modal，可翻页
   - 切换动效：
     - 新图从 0.4 / scale(1.1) → 1 / scale(1)
@@ -313,19 +313,20 @@
     top: 0;
     bottom: 0;
     z-index: 2;
-    cursor: pointer;
   }
 
   /* 左 15%：上一张 */
   .main-product-v2__hotspot--prev {
     left: 0;
     width: 15%;
+    cursor: none; /* 隐藏原生鼠标 */
   }
 
   /* 右 15%：下一张 */
   .main-product-v2__hotspot--next {
     right: 0;
     width: 15%;
+    cursor: none; /* 隐藏原生鼠标 */
   }
 
   /* 中间 70%：放大镜 */
@@ -338,22 +339,23 @@
   /* 复用 featured-collection-v2 的 carousel-core__arrow 样式，作用域限定在本 section */
   #MainProductV2-{{ section.id }} .carousel-core__arrow {
     position: absolute;
-    top: 40%;
+    /* top/left 由 JS 控制，transform 负责以圆心对齐鼠标 */
     transform: translate(-50%, -50%);
     border: none;
     border-radius: 999px;
     width: 3rem;
     height: 3rem;
-    display: inline-flex;
+    display: flex;               /* 居中箭头 */
     align-items: center;
     justify-content: center;
+    padding: 0;
     cursor: pointer;
     color: inherit;
     background: rgba(0, 0, 0, 0.15);
-    opacity: 0; /* 默认隐藏，由 JS 控制显示 */
-    pointer-events: none; /* 不抢占点击 */
+    opacity: 0;                  /* 默认隐藏，由 JS 控制显示 */
+    pointer-events: none;        /* 不抢占点击 */
     transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
-    z-index: 3; /* 在 hotspot 上方，在缩略图下方 */
+    z-index: 3;                  /* 在 hotspot 上方，在缩略图下方 */
   }
 
   .main-product-v2__cursor-icon {
@@ -678,7 +680,7 @@
     function hideCustomCursor() {
       if (!customCursor) return;
       customCursor.style.opacity = '0';
-      viewer.style.cursor = '';
+      viewer.style.cursor = ''; // 恢复系统光标
     }
 
     if (prevArea) {
