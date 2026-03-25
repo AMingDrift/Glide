@@ -553,6 +553,33 @@
       newImage.addEventListener('transitionend', handleTransitionEnd);
     }
 
+    // 根据当前索引控制视频播放/暂停
+    function handleMediaPlayback(prevIdx, currIdx) {
+      mainImages.forEach(function (mediaEl, index) {
+        // 如果你之后用 media_tag 渲染视频，这里会找到<video>。没有视频时这一步直接跳过。
+        var video = mediaEl.querySelector('video');
+        if (!video) return;
+
+        try {
+          if (index === currIdx) {
+            // 当前这一张是视频：自动播放
+            video.muted = true; // 避免自动播放被浏览器拦截
+            video.playsInline = true;
+            video.autoplay = true;
+            video.play().catch(function () {
+              // 某些浏览器会因为策略拒绝自动播放，这里忽略错误即可
+            });
+          } else {
+            // 非当前的视频一律暂停并重置进度
+            video.pause();
+            video.currentTime = 0;
+          }
+        } catch (e) {
+          // 防御性处理，避免个别浏览器报错影响其它逻辑
+        }
+      });
+    }
+
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
       if (index === currentIndex) return;
@@ -587,6 +614,10 @@
         animateIn(newImage, previousImage, token);
       }
 
+      // 切换完主图后，处理视频媒体的播放/暂停
+      handleMediaPlayback(previousIndex, currentIndex);
+
+      // 如果此时 modal 打开，同步更新大图
       if (modal && modal.classList.contains('main-product-v2__modal--open')) {
         updateModalImage();
       }
