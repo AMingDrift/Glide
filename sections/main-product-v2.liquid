@@ -10,9 +10,11 @@
     - 自动循环播放
     - 仅保留一个自定义播放/暂停按钮
   - 主图交互：
-    - 左侧 15%：自定义鼠标（灰色圆形 + 左箭头，复用 carousel-core__arrow 样式），点击上一张
-    - 右侧 15%：自定义鼠标（灰色圆形 + 右箭头），点击下一张
+    - 左侧半球热区：直径为图片高度 1/3，中线贴合左边界，垂直居中，点击上一张
+    - 右侧半球热区：同样尺寸，中线贴合右边界，垂直居中，点击下一张
     - 中间 70%：zoom-in 光标，点击弹 modal，可翻页
+  - 自定义鼠标：
+    - 鼠标进入左右半球时隐藏系统光标，显示灰色圆形箭头（复用 carousel-core__arrow 样式）
   - 切换动效：
     - 新媒体从 0.4 / scale(1.1) → 1 / scale(1)
     - 旧媒体在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
@@ -120,9 +122,9 @@
 
           {%- comment -%}
             主图点击热点区域：
-            - 左 15%：上一张
-            - 中间 70%：zoom（弹 modal）
-            - 右 15%：下一张
+            - 左半球：上一张
+            - 中间：zoom（弹 modal）
+            - 右半球：下一张
           {%- endcomment -%}
           <div class="main-product-v2__hotspot main-product-v2__hotspot--prev" data-main-product-v2-prev-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
@@ -366,7 +368,7 @@
     object-fit: cover;
   }
 
-  /* 视频播放/暂停按钮：右下角圆形，仅一个按钮 */
+  /* 视频播放/暂停按钮：右下角圆形，仅一个按钮，z-index 高于热点 */
   .main-product-v2__video-toggle {
     position: absolute;
     right: 12px;
@@ -384,32 +386,41 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    z-index: 4;
   }
 
-  /* 点击热点区域：覆盖在主图上 */
+  /* 点击热点区域：左右为半球，中间为矩形 */
   .main-product-v2__hotspot {
     position: absolute;
-    top: 0;
-    bottom: 0;
     z-index: 2;
   }
 
-  /* 左 15%：上一张 */
+  /* 左侧半球：直径为图片高度 1/3，中线贴合左边界，垂直居中 */
   .main-product-v2__hotspot--prev {
+    top: 50%;
     left: 0;
-    width: 15%;
-    cursor: none; /* 隐藏原生鼠标 */
+    height: 33.3333%;       /* 直径占高度的 1/3 */
+    aspect-ratio: 1 / 1;    /* 圆 */
+    transform: translate(-50%, -50%); /* 圆心在左边界外 50%，右半球在图内 */
+    border-radius: 999px;
+    cursor: none;           /* 隐藏系统光标 */
   }
 
-  /* 右 15%：下一张 */
+  /* 右侧半球：同理，圆心在右外侧，左半球在图内 */
   .main-product-v2__hotspot--next {
+    top: 50%;
     right: 0;
-    width: 15%;
-    cursor: none; /* 隐藏原生鼠标 */
+    height: 33.3333%;
+    aspect-ratio: 1 / 1;
+    transform: translate(50%, -50%);
+    border-radius: 999px;
+    cursor: none;
   }
 
-  /* 中间 70%：放大镜 */
+  /* 中间 70%：zoom 热区 */
   .main-product-v2__hotspot--zoom {
+    top: 0;
+    bottom: 0;
     left: 15%;
     right: 15%;
     cursor: zoom-in;
@@ -752,7 +763,7 @@
       });
     });
 
-    // 主图左右区域点击
+    // 主图左右半球点击
     if (prevArea) {
       prevArea.addEventListener('click', function () {
         setActive(prevIndex());
@@ -771,7 +782,7 @@
       });
     }
 
-    // 自定义鼠标：跟随 mousemove，只在左右 15% 区域显示
+    // 自定义鼠标：跟随 mousemove，只在左右半球区域显示
     viewer.addEventListener('mousemove', function (event) {
       var rect = viewer.getBoundingClientRect();
       var x = event.clientX - rect.left;
@@ -827,7 +838,7 @@
       });
     }
 
-    // 视频播放/暂停按钮点击（仍然只保留一个按钮）
+    // 视频播放/暂停按钮点击（只保留一个按钮）
     var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
     videoToggles.forEach(function (btn) {
       btn.addEventListener('click', function (event) {
