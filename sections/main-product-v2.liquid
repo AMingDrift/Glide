@@ -449,6 +449,12 @@
   .main-product-v2__modal-nav--next {
     right: -48px;
   }
+
+  /* 覆盖 Dawn 的 div:empty { display: none } 对本 section 关键空元素的影响 */
+  #MainProductV2-{{ section.id }} .main-product-v2__hotspot,
+  #MainProductV2-{{ section.id }} .main-product-v2__modal-backdrop {
+    display: block;
+  }
 </style>
 
 <script>
