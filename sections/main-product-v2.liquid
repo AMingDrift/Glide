@@ -751,7 +751,7 @@
     function initThumbCarousel() {
       if (!thumbsViewport || !thumbsArrowUp || !thumbsArrowDown) return;
 
-      // 尝试根据第一张缩略图的高度估算滚动步长，使每次大致滚动一张图
+      // 虽然现在不再直接用到 scrollBy，但保留步长计算以备后续需要
       if (thumbs.length) {
         var firstThumbRect = thumbs[0].getBoundingClientRect();
         if (firstThumbRect.height) {
@@ -759,22 +759,19 @@
         }
       }
 
+      // 上箭头：切换到上一张媒体
       thumbsArrowUp.addEventListener('click', function () {
         if (thumbsArrowUp.classList.contains('is-disabled')) return;
-        thumbsViewport.scrollBy({
-          top: -thumbScrollStep,
-          behavior: 'smooth',
-        });
+        setActive(prevIndex());
       });
 
+      // 下箭头：切换到下一张媒体
       thumbsArrowDown.addEventListener('click', function () {
         if (thumbsArrowDown.classList.contains('is-disabled')) return;
-        thumbsViewport.scrollBy({
-          top: thumbScrollStep,
-          behavior: 'smooth',
-        });
+        setActive(nextIndex());
       });
 
+      // 仍然监听滚动和 resize，只是 updateThumbArrows 现在只根据缩略图数量决定禁用状态
       thumbsViewport.addEventListener('scroll', updateThumbArrows);
       window.addEventListener('resize', updateThumbArrows);
 
