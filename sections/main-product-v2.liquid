@@ -613,7 +613,7 @@
 
 {% javascript %}
   document.addEventListener('DOMContentLoaded', function () {
-    var section = document.getElementById('MainProductV2-{{ section.id }}');
+    var section = document.querySelector('.main-product-v2');
     if (!section) return;
 
     var viewer = section.querySelector('.main-product-v2__viewer');
