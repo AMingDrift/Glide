@@ -634,11 +634,13 @@
   /* Modal：全屏 + 从下往上淡入 */
   .main-product-v2__modal {
     position: fixed;
-    inset: 0;
+    inset: 0; /* 覆盖整个视窗 */
     z-index: 999;
     display: none;
-    align-items: center;
-    justify-content: center;
+    /* 让子元素撑满整个容器，而不是居中留空 */
+    align-items: stretch;
+    justify-content: stretch;
+
     opacity: 0;
     pointer-events: none;
     transition: opacity 240ms ease-out;
