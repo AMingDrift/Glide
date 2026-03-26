@@ -661,15 +661,15 @@
   .main-product-v2__modal-dialog {
     position: relative;
     z-index: 1;
-    width: 100vw;
-    height: 100vh;
+    width: 100%; /* 填满 .main-product-v2__modal */
+    height: 100%; /* 填满 .main-product-v2__modal */
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 0; /* 移除外层 padding，不再留出“边框”空隙 */
     box-sizing: border-box;
     opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(40px); /* 仍然保留从下往上的入场动画 */
     transition: opacity 240ms ease-out, transform 240ms ease-out;
   }
 
