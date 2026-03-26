@@ -754,23 +754,22 @@
     var customCursor = section.querySelector('.main-product-v2__cursor');
     var cursorIcon = customCursor ? customCursor.querySelector('.main-product-v2__cursor-icon') : null;
 
-    // Modal 元素
     var modal = section.querySelector('.main-product-v2__modal');
     var modalImage = section.querySelector('[data-main-product-v2-modal-image]');
     var modalCloseEls = section.querySelectorAll('[data-main-product-v2-modal-close]');
     var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
     var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
 
-    // 缩略图竖向 carousel
     var thumbsViewport = section.querySelector('[data-main-product-v2-thumbs-viewport]');
     var thumbsArrowUp = section.querySelector('[data-main-product-v2-thumbs-arrow-up]');
     var thumbsArrowDown = section.querySelector('[data-main-product-v2-thumbs-arrow-down]');
 
-    if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer || !customCursor || !cursorIcon)
+    if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer || !customCursor || !cursorIcon) {
       return;
+    }
 
-    var currentIndex = 0; // 主图当前索引
-    var modalIndex = 0; // Modal 内部使用的索引（与主图解耦）
+    var currentIndex = 0;
+    var modalIndex = 0;
     var transitionToken = 0;
 
     var isDesktopPointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
@@ -799,13 +798,11 @@
         }
       }
 
-      // 上箭头：上一张主图
       thumbsArrowUp.addEventListener('click', function () {
         if (thumbsArrowUp.classList.contains('is-disabled')) return;
         setActive(prevIndex());
       });
 
-      // 下箭头：下一张主图
       thumbsArrowDown.addEventListener('click', function () {
         if (thumbsArrowDown.classList.contains('is-disabled')) return;
         setActive(nextIndex());
@@ -852,7 +849,6 @@
       newContainer.addEventListener('transitionend', handleTransitionEnd);
     }
 
-    // 切换时控制视频播放/暂停 & 循环 & 按钮图标
     function handleMediaPlayback(prevIdx, currIdx) {
       mediaContainers.forEach(function (container, index) {
         var video = container.querySelector('.main-product-v2__video');
@@ -911,14 +907,12 @@
         animateIn(newContainer, previousContainer, token);
       }
 
-      // 主图视频切换
       handleMediaPlayback(previousIndex, currentIndex);
 
-      // 确保当前缩略图（含 2px 边框）完整可见
       if (thumbsViewport && thumbs[currentIndex]) {
         var thumbRect = thumbs[currentIndex].getBoundingClientRect();
         var viewportRect = thumbsViewport.getBoundingClientRect();
-        var margin = 4; // 2px 边框 + 2px 预留
+        var margin = 4;
 
         if (thumbRect.top < viewportRect.top + margin) {
           var deltaTop = thumbRect.top - (viewportRect.top + margin);
@@ -935,7 +929,11 @@
         }
       }
 
-      // 不再自动同步 Modal（Modal 有独立索引）
+      if (!modal || !modal.classList.contains('main-product-v2__modal--open')) {
+        modalIndex = currentIndex;
+        updateModalImage();
+      }
+
       updateThumbArrows();
     }
 
@@ -951,11 +949,9 @@
       return prev;
     }
 
-    // Modal 相关：使用独立的 modalIndex，不影响主图 currentIndex
     function openModal() {
       if (!modal || !modalImage) return;
-      // 打开时同步一次：Modal 初始显示当前主图对应的图片
-      modalIndex = currentIndex;
+
       updateModalImage();
       modal.classList.add('main-product-v2__modal--open');
       modal.setAttribute('aria-hidden', 'false');
@@ -992,14 +988,12 @@
       modalImage.alt = innerImg2 ? innerImg2.alt || '' : '';
     }
 
-    // 缩略图点击：切换主图
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
         setActive(index);
       });
     });
 
-    // 主图左右半圆点击：切换主图
     if (prevArea) {
       prevArea.addEventListener('click', function () {
         setActive(prevIndex());
@@ -1011,14 +1005,12 @@
       });
     }
 
-    // 中间 zoom 区域点击：仅打开 Modal，不改变主图
     if (zoomArea) {
       zoomArea.addEventListener('click', function () {
         openModal();
       });
     }
 
-    // 自定义鼠标：只在桌面 pointer:fine 上启用
     if (isDesktopPointer) {
       viewer.addEventListener('mousemove', function (event) {
         var rect = viewer.getBoundingClientRect();
@@ -1076,7 +1068,6 @@
       }
     }
 
-    // 视频播放/暂停按钮点击
     var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
     videoToggles.forEach(function (btn) {
       btn.addEventListener('click', function (event) {
@@ -1101,14 +1092,12 @@
       });
     });
 
-    // Modal 关闭
     if (modalCloseEls) {
       modalCloseEls.forEach(function (el) {
         el.addEventListener('click', closeModal);
       });
     }
 
-    // Modal 内 prev/next：只切 Modal 自己的图片，不调用 setActive
     if (modalPrev) {
       modalPrev.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -1128,7 +1117,6 @@
       });
     }
 
-    // ESC 关闭 modal
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && modal && modal.classList.contains('main-product-v2__modal--open')) {
         closeModal();
