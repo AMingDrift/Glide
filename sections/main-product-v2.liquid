@@ -735,28 +735,14 @@
 
     // 根据滚动位置更新上下箭头的启用/禁用状态
     function updateThumbArrows() {
-      if (!thumbsViewport || !thumbsArrowUp || !thumbsArrowDown) return;
+      if (!thumbsArrowUp || !thumbsArrowDown) return;
 
-      var maxScroll = thumbsViewport.scrollHeight - thumbsViewport.clientHeight;
-
-      // 没有溢出，不需要滚动，两个箭头都禁用
-      if (maxScroll <= 0) {
+      // 只有 0 或 1 张媒体时，禁用上下箭头；否则都可用
+      if (!thumbs.length || thumbs.length === 1) {
         thumbsArrowUp.classList.add('is-disabled');
         thumbsArrowDown.classList.add('is-disabled');
-        return;
-      }
-
-      // 顶部
-      if (thumbsViewport.scrollTop <= 0) {
-        thumbsArrowUp.classList.add('is-disabled');
       } else {
         thumbsArrowUp.classList.remove('is-disabled');
-      }
-
-      // 底部
-      if (thumbsViewport.scrollTop >= maxScroll - 1) {
-        thumbsArrowDown.classList.add('is-disabled');
-      } else {
         thumbsArrowDown.classList.remove('is-disabled');
       }
     }
