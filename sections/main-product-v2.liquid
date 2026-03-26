@@ -22,9 +22,6 @@
     - 旧媒体在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
 {%- endcomment -%}
 
-{{ 'main-product-v2.css' | asset_url | stylesheet_tag }}
-{{ 'main-product-v2.js' | asset_url | script_tag }}
-
 {%- if product == blank -%}
   {%- assign product = section.settings.product -%}
 {%- endif -%}
@@ -227,6 +224,696 @@
     </div>
   </div>
 </section>
+
+<style>
+  .main-product-v2 {
+    margin-block: 40px;
+  }
+
+  .main-product-v2__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .main-product-v2__left,
+  .main-product-v2__right {
+    align-self: flex-start;
+  }
+
+  @media screen and (min-width: 1024px) {
+    .main-product-v2__media--sticky,
+    .main-product-v2__info--sticky {
+      position: sticky;
+      top: 80px;
+    }
+  }
+
+  @media screen and (max-width: 1023px) {
+    .main-product-v2__inner {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 32px;
+    }
+
+    .main-product-v2__media--sticky,
+    .main-product-v2__info--sticky {
+      position: static;
+    }
+  }
+
+  .main-product-v2__media {
+    position: relative;
+  }
+
+  .main-product-v2__viewer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* 缩略图：左上角覆盖主图，60×45，4:3，圆角 10px */
+  .main-product-v2__thumbs {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 6px;
+    z-index: 3;
+  }
+
+  .main-product-v2__thumb {
+    border: none;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    opacity: 0.6;
+    width: 60px;
+  }
+
+  .main-product-v2__thumb.is-active {
+    opacity: 1;
+  }
+
+  .main-product-v2__thumb-inner {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 10px;
+
+    box-shadow: 0 0 0 0 transparent;
+    transition: box-shadow 160ms ease-out, opacity 160ms ease-out;
+  }
+
+  .main-product-v2__thumb-inner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  .main-product-v2__thumb.is-active .main-product-v2__thumb-inner {
+    box-shadow: 0 0 0 2px #000;
+  }
+
+  /* 主图容器：4:3 圆角 10px */
+  .main-product-v2__image-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    box-sizing: border-box;
+    border-radius: 10px;
+  }
+
+  /* 每个媒体容器一层 */
+  .main-product-v2__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+
+    opacity: 0;
+    transform: scale(1.1);
+    z-index: -1;
+
+    transition: opacity 520ms ease-out, transform 520ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .main-product-v2__image.is-previous {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+  }
+
+  .main-product-v2__image.is-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+  }
+
+  /* 图片内部：cover；视频：contain；其它：cover */
+  .main-product-v2__image-inner--image,
+  .main-product-v2__image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .main-product-v2__video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .main-product-v2__image-inner--other {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  /* 视频播放/暂停按钮：右下角圆形，仅一个按钮，z-index 高于热点 */
+  .main-product-v2__video-toggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 4;
+  }
+
+  /* 点击热点区域：左右为半圆，中间为矩形 */
+  .main-product-v2__hotspot {
+    position: absolute;
+    z-index: 2;
+  }
+
+  /* 左侧半圆：直径为图片高度 1/3，只保留右半圆在图片内，垂直居中 */
+  .main-product-v2__hotspot--prev {
+    top: 50%;
+    left: 0;
+    height: 33.3333%;       /* 直径占高度的 1/3 */
+    width: 16.6667%;        /* 半径近似为高度的一半 */
+    transform: translateY(-50%);
+    border-radius: 0 999px 999px 0; /* 右侧弧线，左侧直线贴边 */
+    cursor: none;           /* 桌面端由自定义鼠标控制 */
+  }
+
+  /* 右侧半圆：同理，只保留左半圆在图片内 */
+  .main-product-v2__hotspot--next {
+    top: 50%;
+    right: 0;
+    height: 33.3333%;
+    width: 16.6667%;
+    transform: translateY(-50%);
+    border-radius: 999px 0 0 999px; /* 左侧弧线，右侧直线贴边 */
+    cursor: none;
+  }
+
+  /* 中间 70%：zoom 热区 */
+  .main-product-v2__hotspot--zoom {
+    top: 0;
+    bottom: 0;
+    left: 15%;
+    right: 15%;
+    cursor: zoom-in;
+  }
+
+  .main-product-v2__cursor-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  /* 移动端禁用自定义鼠标，只保留点击区域 */
+  @media screen and (max-width: 767px) {
+    #MainProductV2-{{ section.id }} .main-product-v2__cursor {
+      display: none;
+    }
+
+    .main-product-v2__hotspot--prev,
+    .main-product-v2__hotspot--next {
+      cursor: pointer; /* 移动端显示正常点击手势（或触摸点击） */
+    }
+
+    .main-product-v2__viewer {
+      cursor: auto;
+    }
+  }
+
+  /* 右侧基础样式 */
+  .main-product-v2__title {
+    margin: 0 0 12px;
+    font-size: 1.8rem;
+  }
+
+  .main-product-v2__price {
+    margin-bottom: 16px;
+    font-size: 1.2rem;
+  }
+
+  .main-product-v2__price-current {
+    font-weight: 600;
+    margin-right: 8px;
+  }
+
+  .main-product-v2__price-compare {
+    text-decoration: line-through;
+    opacity: 0.7;
+    font-size: 0.9em;
+  }
+
+  .main-product-v2__buy {
+    margin-top: 24px;
+  }
+
+  .main-product-v2__add-to-cart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    background: #111;
+    color: #fff;
+  }
+
+  /* Modal 样式 */
+  .main-product-v2__modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-product-v2__modal--open {
+    display: flex;
+  }
+
+  .main-product-v2__modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .main-product-v2__modal-dialog {
+    position: relative;
+    z-index: 1;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-product-v2__modal-image-wrapper {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .main-product-v2__modal-image {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .main-product-v2__modal-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    border: none;
+    background: none;
+    color: #fff;
+    font-size: 28px;
+    cursor: pointer;
+  }
+
+  .main-product-v2__modal-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .main-product-v2__modal-nav--prev {
+    left: -48px;
+  }
+
+  .main-product-v2__modal-nav--next {
+    right: -48px;
+  }
+
+  /* 覆盖 Dawn 对空元素 display:none 的规则，确保热点、modal 背景可见 */
+  #MainProductV2-{{ section.id }} .main-product-v2__hotspot,
+  #MainProductV2-{{ section.id }} .main-product-v2__modal-backdrop {
+    display: block;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var section = document.getElementById('MainProductV2-{{ section.id }}');
+    if (!section) return;
+
+    var viewer = section.querySelector('.main-product-v2__viewer');
+    var thumbs = section.querySelectorAll('.main-product-v2__thumb');
+    var mainWrapper = section.querySelector('[data-main-product-v2-main-media]');
+    var mediaContainers = mainWrapper ? mainWrapper.querySelectorAll('.main-product-v2__image') : null;
+
+    var prevArea = section.querySelector('[data-main-product-v2-prev-area]');
+    var nextArea = section.querySelector('[data-main-product-v2-next-area]');
+    var zoomArea = section.querySelector('[data-main-product-v2-zoom-area]');
+
+    var customCursor = section.querySelector('.main-product-v2__cursor');
+    var cursorIcon = customCursor ? customCursor.querySelector('.main-product-v2__cursor-icon') : null;
+
+    // Modal 元素
+    var modal = section.querySelector('.main-product-v2__modal');
+    var modalImage = section.querySelector('[data-main-product-v2-modal-image]');
+    var modalCloseEls = section.querySelectorAll('[data-main-product-v2-modal-close]');
+    var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
+    var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
+
+    if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer || !customCursor || !cursorIcon)
+      return;
+
+    var currentIndex = 0;
+    var transitionToken = 0;
+
+    // 是否为桌面精细指针设备（只在这种设备上启用自定义鼠标）
+    var isDesktopPointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
+    function animateIn(newContainer, previousContainer, token) {
+      if (!newContainer) return;
+
+      newContainer.classList.add('is-active');
+      newContainer.classList.remove('is-previous');
+
+      newContainer.style.transition = 'none';
+      newContainer.style.opacity = '0.4';
+      newContainer.style.transform = 'scale(1.1)';
+      void newContainer.offsetWidth;
+
+      newContainer.style.transition = '';
+      newContainer.style.opacity = '';
+      newContainer.style.transform = '';
+
+      function handleTransitionEnd(event) {
+        if (event.propertyName !== 'opacity') return;
+        if (token !== transitionToken) {
+          newContainer.removeEventListener('transitionend', handleTransitionEnd);
+          return;
+        }
+
+        if (previousContainer && previousContainer !== newContainer) {
+          previousContainer.style.transition = 'none';
+          previousContainer.classList.remove('is-previous');
+          void previousContainer.offsetWidth;
+          previousContainer.style.transition = '';
+        }
+
+        newContainer.removeEventListener('transitionend', handleTransitionEnd);
+      }
+
+      newContainer.addEventListener('transitionend', handleTransitionEnd);
+    }
+
+    // 切换时控制视频播放/暂停 & 循环 & 按钮图标
+    function handleMediaPlayback(prevIdx, currIdx) {
+      mediaContainers.forEach(function (container, index) {
+        var video = container.querySelector('.main-product-v2__video');
+        var toggleBtn = section.querySelector('.main-product-v2__video-toggle[data-media-index="' + index + '"]');
+        if (!video) return;
+
+        try {
+          if (index === currIdx) {
+            video.muted = true;
+            video.playsInline = true;
+            video.loop = true;
+            video.autoplay = true;
+            video.play().catch(function () {});
+            if (toggleBtn) toggleBtn.textContent = '❚❚';
+          } else {
+            video.loop = true;
+            video.pause();
+            video.currentTime = 0;
+            if (toggleBtn) toggleBtn.textContent = '▶';
+          }
+        } catch (e) {}
+      });
+    }
+
+    function setActive(index) {
+      if (index < 0 || index >= thumbs.length) return;
+      if (index === currentIndex) return;
+
+      var previousIndex = currentIndex;
+      currentIndex = index;
+      var token = ++transitionToken;
+
+      thumbs.forEach(function (btn, i) {
+        btn.classList.toggle('is-active', i === index);
+      });
+
+      var previousContainer = mediaContainers[previousIndex];
+      var newContainer = mediaContainers[index];
+
+      mediaContainers.forEach(function (el) {
+        el.classList.remove('is-previous');
+      });
+
+      if (previousContainer && previousContainer !== newContainer) {
+        previousContainer.classList.add('is-previous');
+        previousContainer.classList.remove('is-active');
+      }
+
+      mediaContainers.forEach(function (el) {
+        if (el !== newContainer) {
+          el.classList.remove('is-active');
+        }
+      });
+
+      if (newContainer) {
+        animateIn(newContainer, previousContainer, token);
+      }
+
+      // 控制视频自动播放/停止（循环）
+      handleMediaPlayback(previousIndex, currentIndex);
+
+      // modal 打开时同步大图
+      if (modal && modal.classList.contains('main-product-v2__modal--open')) {
+        updateModalImage();
+      }
+    }
+
+    function nextIndex() {
+      var next = currentIndex + 1;
+      if (next >= thumbs.length) next = 0;
+      return next;
+    }
+
+    function prevIndex() {
+      var prev = currentIndex - 1;
+      if (prev < 0) prev = thumbs.length - 1;
+      return prev;
+    }
+
+    // Modal 相关
+    function openModal() {
+      if (!modal || !modalImage) return;
+      updateModalImage();
+      modal.classList.add('main-product-v2__modal--open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      if (!modal || !modalImage) return;
+      modal.classList.remove('main-product-v2__modal--open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+    }
+
+    function updateModalImage() {
+      if (!modalImage || !mediaContainers[currentIndex]) return;
+      var container = mediaContainers[currentIndex];
+      var largeSrc = container.getAttribute('data-large-src') || '';
+
+      if (!largeSrc) {
+        var innerImg = container.querySelector('img');
+        if (innerImg) {
+          largeSrc = innerImg.currentSrc || innerImg.src;
+        }
+      }
+
+      modalImage.src = largeSrc;
+      var innerImg2 = container.querySelector('img');
+      modalImage.alt = innerImg2 ? innerImg2.alt || '' : '';
+    }
+
+    // 缩略图点击
+    thumbs.forEach(function (btn, index) {
+      btn.addEventListener('click', function () {
+        setActive(index);
+      });
+    });
+
+    // 主图左右半圆点击
+    if (prevArea) {
+      prevArea.addEventListener('click', function () {
+        setActive(prevIndex());
+      });
+    }
+    if (nextArea) {
+      nextArea.addEventListener('click', function () {
+        setActive(nextIndex());
+      });
+    }
+
+    // 中间 zoom 区域点击
+    if (zoomArea) {
+      zoomArea.addEventListener('click', function () {
+        openModal();
+      });
+    }
+
+    // 自定义鼠标：只在桌面 pointer:fine 上启用
+    if (isDesktopPointer) {
+      viewer.addEventListener('mousemove', function (event) {
+        var rect = viewer.getBoundingClientRect();
+        var x = event.clientX - rect.left;
+        var y = event.clientY - rect.top;
+        customCursor.style.left = x + 'px';
+        customCursor.style.top = y + 'px';
+      });
+
+      function showCustomCursor(type) {
+        if (!customCursor || !cursorIcon) return;
+
+        if (type === 'prev') {
+          cursorIcon.textContent = '‹';
+        } else if (type === 'next') {
+          cursorIcon.textContent = '›';
+        }
+
+        customCursor.style.opacity = '1';
+        viewer.style.cursor = 'none'; // 隐藏系统光标
+      }
+
+      function hideCustomCursor() {
+        if (!customCursor) return;
+        customCursor.style.opacity = '0';
+        viewer.style.cursor = ''; // 恢复系统光标
+      }
+
+      if (prevArea) {
+        prevArea.addEventListener('mouseenter', function () {
+          showCustomCursor('prev');
+        });
+        prevArea.addEventListener('mouseleave', function () {
+          hideCustomCursor();
+        });
+      }
+
+      if (nextArea) {
+        nextArea.addEventListener('mouseenter', function () {
+          showCustomCursor('next');
+        });
+        nextArea.addEventListener('mouseleave', function () {
+          hideCustomCursor();
+        });
+      }
+
+      if (zoomArea) {
+        zoomArea.addEventListener('mouseenter', function () {
+          hideCustomCursor();
+          viewer.style.cursor = 'zoom-in';
+        });
+        zoomArea.addEventListener('mouseleave', function () {
+          viewer.style.cursor = '';
+        });
+      }
+    }
+
+    // 视频播放/暂停按钮点击（只保留一个按钮）
+    var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
+    videoToggles.forEach(function (btn) {
+      btn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var mediaIndex = parseInt(btn.getAttribute('data-media-index'), 10);
+        var container = mainWrapper.querySelector('.main-product-v2__image[data-media-index="' + mediaIndex + '"]');
+        if (!container) return;
+        var video = container.querySelector('.main-product-v2__video');
+        if (!video) return;
+
+        video.loop = true;
+
+        if (video.paused) {
+          video.muted = true;
+          video.playsInline = true;
+          video.play().catch(function () {});
+          btn.textContent = '❚❚';
+        } else {
+          video.pause();
+          btn.textContent = '▶';
+        }
+      });
+    });
+
+    // Modal 关闭
+    if (modalCloseEls) {
+      modalCloseEls.forEach(function (el) {
+        el.addEventListener('click', closeModal);
+      });
+    }
+
+    // Modal prev/next
+    if (modalPrev) {
+      modalPrev.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setActive(prevIndex());
+      });
+    }
+    if (modalNext) {
+      modalNext.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setActive(nextIndex());
+      });
+    }
+
+    // ESC 关闭 modal
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modal && modal.classList.contains('main-product-v2__modal--open')) {
+        closeModal();
+      }
+    });
+
+    // 初始媒体如果是视频，也触发一次播放逻辑（循环）
+    handleMediaPlayback(-1, currentIndex);
+  });
+</script>
 
 {% schema %}
 {
