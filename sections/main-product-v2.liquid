@@ -770,6 +770,27 @@
     right: -48px;
   }
 
+  /* Modal 左右切换按钮：hover 深灰加深 */
+  .main-product-v2__modal-nav:hover {
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  /* Modal 内箭头图标尺寸 + 方向 */
+  .main-product-v2__modal-nav-icon {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+
+  /* path 默认是“向右”的形状，这里通过旋转实现左右 */
+  .main-product-v2__modal-nav-icon--prev {
+    transform: rotate(180deg); /* 向左 */
+  }
+
+  .main-product-v2__modal-nav-icon--next {
+    /* 不旋转，保持向右 */
+  }
+
   .main-product-v2 .main-product-v2__hotspot,
   .main-product-v2 .main-product-v2__modal-backdrop {
     display: block;
