@@ -21,8 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
   var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
 
-  if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer || !customCursor || !cursorIcon)
-    return;
+  if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer || !customCursor || !cursorIcon) return;
 
   var currentIndex = 0;
   var transitionToken = 0;
