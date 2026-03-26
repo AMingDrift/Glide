@@ -30,19 +30,31 @@
     <div class="main-product-v2__left">
       <div class="main-product-v2__media main-product-v2__media--sticky">
         <div class="main-product-v2__viewer">
-          {%- comment -%} 左上角竖排缩略图（竖向 carousel） {%- endcomment -%}
           <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
-            {%- comment -%} 向上滚动箭头 {%- endcomment -%}
             <button
               type="button"
               class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--up"
               data-main-product-v2-thumbs-arrow-up
               aria-label="Scroll thumbnails up"
             >
-              ▲
+              <svg
+                class="main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--up"
+                width="100%"
+                height="100%"
+                viewBox="0 0 6 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
             </button>
 
-            {%- comment -%} 可滚动视窗，里面是实际滚动的轨道 {%- endcomment -%}
             <div
               class="main-product-v2__thumbs-viewport"
               data-main-product-v2-thumbs-viewport
@@ -77,23 +89,35 @@
               </div>
             </div>
 
-            {%- comment -%} 向下滚动箭头 {%- endcomment -%}
             <button
               type="button"
               class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--down"
               data-main-product-v2-thumbs-arrow-down
               aria-label="Scroll thumbnails down"
             >
-              ▼
+              <svg
+                class="main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--down"
+                width="100%"
+                height="100%"
+                viewBox="0 0 6 14"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
             </button>
           </div>
 
-          {%- comment -%} 主图区域：每个 media 一个容器 {%- endcomment -%}
           <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
             {%- for media in product.media -%}
               {%- assign is_active = forloop.first -%}
 
-              {%- comment -%} modal 预览用的大图地址 {%- endcomment -%}
               {% if media.media_type == 'image' %}
                 {%- assign large_url = media | image_url: width: 2000 -%}
               {% else %}
@@ -151,17 +175,10 @@
             {%- endfor -%}
           </div>
 
-          {%- comment -%}
-            主图点击热点区域：
-            - 左半圆：上一张
-            - 中间：zoom（弹 modal）
-            - 右半圆：下一张
-          {%- endcomment -%}
           <div class="main-product-v2__hotspot main-product-v2__hotspot--prev" data-main-product-v2-prev-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
           <div class="main-product-v2__hotspot main-product-v2__hotspot--next" data-main-product-v2-next-area></div>
 
-          {%- comment -%} 自定义鼠标：灰色圆形箭头（复用 carousel-core__arrow 样式） {%- endcomment -%}
           <div class="main-product-v2__cursor carousel-core__arrow" aria-hidden="true">
             <span class="main-product-v2__cursor-icon">‹</span>
           </div>
@@ -212,7 +229,6 @@
     </div>
   </div>
 
-  {%- comment -%} 大图 modal：使用 data-large-src 的大图 {%- endcomment -%}
   <div class="main-product-v2__modal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="main-product-v2__modal-backdrop" data-main-product-v2-modal-close></div>
     <div class="main-product-v2__modal-dialog">
@@ -304,7 +320,6 @@
     box-sizing: border-box;
   }
 
-  /* 缩略图：左上角覆盖主图，竖向 carousel，整体高度不超过主图高的 1/2 */
   .main-product-v2__thumbs {
     position: absolute;
     top: 8px;
@@ -312,27 +327,25 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    row-gap: 6px; /* 上箭头 / 列表 / 下箭头之间的间距 */
+    row-gap: 6px;
     z-index: 3;
-    max-height: 50%; /* 竖向长度不超过主图高度的一半（相对 viewer 高度） */
+    max-height: 50%;
   }
 
-  /* 缩略图滚动视窗：裁剪超出部分 */
   .main-product-v2__thumbs-viewport {
-    overflow: hidden; /* 不显示超出缩略图 */
-    max-height: 100%; /* 最多占满父级 .main-product-v2__thumbs 的高度 */
+    overflow: hidden;
+    max-height: 100%;
   }
 
-  /* 实际垂直滚动的轨道 */
   .main-product-v2__thumbs-track {
     display: flex;
     flex-direction: column;
-    row-gap: 6px; /* 缩略图之间的间距 */
+    row-gap: 6px;
     padding: 2px;
   }
 
-  /* 上下圆形箭头 */
   .main-product-v2__thumbs-arrow {
+    flex: 0 0 auto;
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -356,7 +369,20 @@
     cursor: default;
   }
 
-  /* 单个缩略图按钮 */
+  .main-product-v2__thumbs-arrow-icon {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+
+  .main-product-v2__thumbs-arrow-icon--up {
+    transform: rotate(-90deg);
+  }
+
+  .main-product-v2__thumbs-arrow-icon--down {
+    transform: rotate(90deg);
+  }
+
   .main-product-v2__thumb {
     border: none;
     padding: 0;
@@ -376,7 +402,6 @@
     aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: 10px;
-
     box-shadow: 0 0 0 0 transparent;
     transition: box-shadow 160ms ease-out, opacity 160ms ease-out;
   }
@@ -393,7 +418,6 @@
     box-shadow: 0 0 0 2px #000;
   }
 
-  /* 主图容器：4:3 圆角 10px */
   .main-product-v2__image-wrapper {
     position: relative;
     width: 100%;
@@ -404,18 +428,15 @@
     border-radius: 10px;
   }
 
-  /* 每个媒体容器一层 */
   .main-product-v2__image {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
-
     opacity: 0;
     transform: scale(1.1);
     z-index: -1;
-
     transition: opacity 520ms ease-out, transform 520ms ease-out;
     will-change: opacity, transform;
   }
@@ -432,7 +453,6 @@
     z-index: 2;
   }
 
-  /* 图片内部：使用 cover；视频内部：使用 contain，避免被过度放大裁剪 */
   .main-product-v2__image-inner--image,
   .main-product-v2__image img {
     width: 100%;
@@ -447,8 +467,8 @@
     height: 100%;
     display: block;
     border-radius: 10px;
-    object-fit: contain; /* 视频使用 contain，保持完整比例显示 */
-    background: #000; /* 背景填黑，避免空白 */
+    object-fit: contain;
+    background: #000;
   }
 
   .main-product-v2__image-inner--other {
@@ -459,7 +479,6 @@
     object-fit: cover;
   }
 
-  /* 视频播放/暂停按钮：右下角圆形，仅一个按钮，z-index 高于热点 */
   .main-product-v2__video-toggle {
     position: absolute;
     right: 12px;
@@ -480,35 +499,31 @@
     z-index: 4;
   }
 
-  /* 点击热点区域：左右为半圆，中间为矩形 */
   .main-product-v2__hotspot {
     position: absolute;
     z-index: 2;
   }
 
-  /* 左侧半圆：直径为图片高度 1/3，只保留右半圆在图片内，垂直居中 */
   .main-product-v2__hotspot--prev {
     top: 50%;
     left: 0;
-    height: 33.3333%; /* 直径占高度的 1/3 */
-    width: 16.6667%; /* 半径近似为高度的一半 */
+    height: 33.3333%;
+    width: 16.6667%;
     transform: translateY(-50%);
-    border-radius: 0 999px 999px 0; /* 右侧弧线，左侧直线贴边 */
-    cursor: none; /* 桌面端由自定义鼠标控制 */
+    border-radius: 0 999px 999px 0;
+    cursor: none;
   }
 
-  /* 右侧半圆：同理，只保留左半圆在图片内 */
   .main-product-v2__hotspot--next {
     top: 50%;
     right: 0;
     height: 33.3333%;
     width: 16.6667%;
     transform: translateY(-50%);
-    border-radius: 999px 0 0 999px; /* 左侧弧线，右侧直线贴边 */
+    border-radius: 999px 0 0 999px;
     cursor: none;
   }
 
-  /* 中间 70%：zoom 热区 */
   .main-product-v2__hotspot--zoom {
     top: 0;
     bottom: 0;
@@ -517,7 +532,6 @@
     cursor: zoom-in;
   }
 
-  /* 复用 carousel-core__arrow 样式作为自定义鼠标 */
   .main-product-v2 .carousel-core__arrow {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -532,7 +546,7 @@
     cursor: pointer;
     color: inherit;
     background: rgba(0, 0, 0, 0.15);
-    opacity: 0; /* 默认隐藏，由 JS 控制显示 */
+    opacity: 0;
     pointer-events: none;
     transition: opacity 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
     z-index: 3;
@@ -543,7 +557,6 @@
     line-height: 1;
   }
 
-  /* 移动端禁用自定义鼠标，只保留点击区域；如果希望隐藏缩略图箭头，也可以一起隐藏 */
   @media screen and (max-width: 767px) {
     .main-product-v2 .main-product-v2__cursor {
       display: none;
@@ -551,14 +564,13 @@
 
     .main-product-v2__hotspot--prev,
     .main-product-v2__hotspot--next {
-      cursor: pointer; /* 移动端显示正常点击手势（或触摸点击） */
+      cursor: pointer;
     }
 
     .main-product-v2__viewer {
       cursor: auto;
     }
 
-    /* 如需在移动端隐藏缩略图上下箭头，可保留以下样式 */
     .main-product-v2__thumbs-arrow {
       display: none;
     }
@@ -568,7 +580,6 @@
     }
   }
 
-  /* 右侧基础样式 */
   .main-product-v2__title {
     margin: 0 0 12px;
     font-size: 1.8rem;
@@ -606,7 +617,6 @@
     color: #fff;
   }
 
-  /* Modal 样式 */
   .main-product-v2__modal {
     position: fixed;
     inset: 0;
@@ -709,14 +719,12 @@
     var customCursor = section.querySelector('.main-product-v2__cursor');
     var cursorIcon = customCursor ? customCursor.querySelector('.main-product-v2__cursor-icon') : null;
 
-    // Modal 元素
     var modal = section.querySelector('.main-product-v2__modal');
     var modalImage = section.querySelector('[data-main-product-v2-modal-image]');
     var modalCloseEls = section.querySelectorAll('[data-main-product-v2-modal-close]');
     var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
     var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
 
-    // 新增：缩略图竖向 carousel 相关元素
     var thumbsViewport = section.querySelector('[data-main-product-v2-thumbs-viewport]');
     var thumbsArrowUp = section.querySelector('[data-main-product-v2-thumbs-arrow-up]');
     var thumbsArrowDown = section.querySelector('[data-main-product-v2-thumbs-arrow-down]');
@@ -727,17 +735,13 @@
     var currentIndex = 0;
     var transitionToken = 0;
 
-    // 是否为桌面精细指针设备（只在这种设备上启用自定义鼠标）
     var isDesktopPointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
-    // 缩略图滚动步长（后面会根据实际高度微调）
     var thumbScrollStep = 60;
 
-    // 根据滚动位置更新上下箭头的启用/禁用状态
     function updateThumbArrows() {
       if (!thumbsArrowUp || !thumbsArrowDown) return;
 
-      // 只有 0 或 1 张媒体时，禁用上下箭头；否则都可用
       if (!thumbs.length || thumbs.length === 1) {
         thumbsArrowUp.classList.add('is-disabled');
         thumbsArrowDown.classList.add('is-disabled');
@@ -747,31 +751,26 @@
       }
     }
 
-    // 初始化竖向缩略图 carousel
     function initThumbCarousel() {
       if (!thumbsViewport || !thumbsArrowUp || !thumbsArrowDown) return;
 
-      // 虽然现在不再直接用到 scrollBy，但保留步长计算以备后续需要
       if (thumbs.length) {
         var firstThumbRect = thumbs[0].getBoundingClientRect();
         if (firstThumbRect.height) {
-          thumbScrollStep = firstThumbRect.height + 6; // 6px 约等于 row-gap
+          thumbScrollStep = firstThumbRect.height + 6;
         }
       }
 
-      // 上箭头：切换到上一张媒体
       thumbsArrowUp.addEventListener('click', function () {
         if (thumbsArrowUp.classList.contains('is-disabled')) return;
         setActive(prevIndex());
       });
 
-      // 下箭头：切换到下一张媒体
       thumbsArrowDown.addEventListener('click', function () {
         if (thumbsArrowDown.classList.contains('is-disabled')) return;
         setActive(nextIndex());
       });
 
-      // 仍然监听滚动和 resize，只是 updateThumbArrows 现在只根据缩略图数量决定禁用状态
       thumbsViewport.addEventListener('scroll', updateThumbArrows);
       window.addEventListener('resize', updateThumbArrows);
 
@@ -813,7 +812,6 @@
       newContainer.addEventListener('transitionend', handleTransitionEnd);
     }
 
-    // 切换时控制视频播放/暂停 & 循环 & 按钮图标
     function handleMediaPlayback(prevIdx, currIdx) {
       mediaContainers.forEach(function (container, index) {
         var video = container.querySelector('.main-product-v2__video');
@@ -872,10 +870,8 @@
         animateIn(newContainer, previousContainer, token);
       }
 
-      // 控制视频自动播放/停止（循环）
       handleMediaPlayback(previousIndex, currentIndex);
 
-      // 如果当前缩略图不在可视区域内，自动滚动到可视区域
       if (thumbsViewport && thumbs[currentIndex] && thumbs[currentIndex].scrollIntoView) {
         var thumbRect = thumbs[currentIndex].getBoundingClientRect();
         var viewportRect = thumbsViewport.getBoundingClientRect();
@@ -888,12 +884,10 @@
         }
       }
 
-      // modal 打开时同步大图
       if (modal && modal.classList.contains('main-product-v2__modal--open')) {
         updateModalImage();
       }
 
-      // 缩略图位置变化后，更新箭头状态
       updateThumbArrows();
     }
 
@@ -909,7 +903,6 @@
       return prev;
     }
 
-    // Modal 相关
     function openModal() {
       if (!modal || !modalImage) return;
       updateModalImage();
@@ -942,14 +935,12 @@
       modalImage.alt = innerImg2 ? innerImg2.alt || '' : '';
     }
 
-    // 缩略图点击
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
         setActive(index);
       });
     });
 
-    // 主图左右半圆点击
     if (prevArea) {
       prevArea.addEventListener('click', function () {
         setActive(prevIndex());
@@ -961,14 +952,12 @@
       });
     }
 
-    // 中间 zoom 区域点击
     if (zoomArea) {
       zoomArea.addEventListener('click', function () {
         openModal();
       });
     }
 
-    // 自定义鼠标：只在桌面 pointer:fine 上启用
     if (isDesktopPointer) {
       viewer.addEventListener('mousemove', function (event) {
         var rect = viewer.getBoundingClientRect();
@@ -988,13 +977,13 @@
         }
 
         customCursor.style.opacity = '1';
-        viewer.style.cursor = 'none'; // 隐藏系统光标
+        viewer.style.cursor = 'none';
       }
 
       function hideCustomCursor() {
         if (!customCursor) return;
         customCursor.style.opacity = '0';
-        viewer.style.cursor = ''; // 恢复系统光标
+        viewer.style.cursor = '';
       }
 
       if (prevArea) {
@@ -1026,7 +1015,6 @@
       }
     }
 
-    // 视频播放/暂停按钮点击（只保留一个按钮）
     var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
     videoToggles.forEach(function (btn) {
       btn.addEventListener('click', function (event) {
@@ -1051,14 +1039,12 @@
       });
     });
 
-    // Modal 关闭
     if (modalCloseEls) {
       modalCloseEls.forEach(function (el) {
         el.addEventListener('click', closeModal);
       });
     }
 
-    // Modal prev/next
     if (modalPrev) {
       modalPrev.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -1072,17 +1058,13 @@
       });
     }
 
-    // ESC 关闭 modal
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && modal && modal.classList.contains('main-product-v2__modal--open')) {
         closeModal();
       }
     });
 
-    // 初始化竖向缩略图 carousel（箭头状态）
     initThumbCarousel();
-
-    // 初始媒体如果是视频，也触发一次播放逻辑（循环）
     handleMediaPlayback(-1, currentIndex);
   });
 {% endjavascript %}
