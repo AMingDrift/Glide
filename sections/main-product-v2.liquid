@@ -22,6 +22,9 @@
     - 旧媒体在动画期间保持 1 / scale(1)，动画结束瞬间退到 0 / scale(1.1)
 {%- endcomment -%}
 
+{{ 'main-product-v2.css' | asset_url | stylesheet_tag }}
+{{ 'main-product-v2.js' | asset_url | script_tag }}
+
 {%- if product == blank -%}
   {%- assign product = section.settings.product -%}
 {%- endif -%}
