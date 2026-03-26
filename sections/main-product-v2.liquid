@@ -612,7 +612,7 @@
   }
 </style>
 
-<script>
+{% javascript %}
   document.addEventListener('DOMContentLoaded', function () {
     var section = document.getElementById('MainProductV2-{{ section.id }}');
     if (!section) return;
@@ -933,7 +933,7 @@
     // 初始媒体如果是视频，也触发一次播放逻辑（循环）
     handleMediaPlayback(-1, currentIndex);
   });
-</script>
+{% endjavascript %}
 
 {% schema %}
 {
