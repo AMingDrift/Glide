@@ -25,7 +25,7 @@
   {%- assign product = section.settings.product -%}
 {%- endif -%}
 
-<section class="main-product-v2" id="MainProductV2-{{ section.id }}">
+<section class="main-product-v2">
   <div class="main-product-v2__inner">
     <div class="main-product-v2__left">
       <div class="main-product-v2__media main-product-v2__media--sticky">
@@ -375,8 +375,8 @@
     height: 100%;
     display: block;
     border-radius: 10px;
-    object-fit: contain;      /* 视频使用 contain，保持完整比例显示 */
-    background: #000;         /* 背景填黑，避免空白 */
+    object-fit: contain; /* 视频使用 contain，保持完整比例显示 */
+    background: #000; /* 背景填黑，避免空白 */
   }
 
   .main-product-v2__image-inner--other {
@@ -418,11 +418,11 @@
   .main-product-v2__hotspot--prev {
     top: 50%;
     left: 0;
-    height: 33.3333%;       /* 直径占高度的 1/3 */
-    width: 16.6667%;        /* 半径近似为高度的一半 */
+    height: 33.3333%; /* 直径占高度的 1/3 */
+    width: 16.6667%; /* 半径近似为高度的一半 */
     transform: translateY(-50%);
     border-radius: 0 999px 999px 0; /* 右侧弧线，左侧直线贴边 */
-    cursor: none;           /* 桌面端由自定义鼠标控制 */
+    cursor: none; /* 桌面端由自定义鼠标控制 */
   }
 
   /* 右侧半圆：同理，只保留左半圆在图片内 */
@@ -446,7 +446,7 @@
   }
 
   /* 复用 carousel-core__arrow 样式作为自定义鼠标 */
-  #MainProductV2-{{ section.id }} .carousel-core__arrow {
+  .main-product-v2 .carousel-core__arrow {
     position: absolute;
     transform: translate(-50%, -50%);
     border: none;
