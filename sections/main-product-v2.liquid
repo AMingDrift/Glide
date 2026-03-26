@@ -870,24 +870,36 @@
         animateIn(newContainer, previousContainer, token);
       }
 
+      // 控制视频自动播放/停止（循环）
       handleMediaPlayback(previousIndex, currentIndex);
 
-      if (thumbsViewport && thumbs[currentIndex] && thumbs[currentIndex].scrollIntoView) {
+      // 保证当前缩略图完整可见（考虑 2px 边框 + 轨道 padding）
+      if (thumbsViewport && thumbs[currentIndex]) {
         var thumbRect = thumbs[currentIndex].getBoundingClientRect();
         var viewportRect = thumbsViewport.getBoundingClientRect();
+        var margin = 4; // 2px 边框 + 2px 预留
 
-        if (thumbRect.top < viewportRect.top || thumbRect.bottom > viewportRect.bottom) {
-          thumbs[currentIndex].scrollIntoView({
-            block: 'nearest',
+        if (thumbRect.top < viewportRect.top + margin) {
+          var deltaTop = thumbRect.top - (viewportRect.top + margin);
+          thumbsViewport.scrollBy({
+            top: deltaTop,
+            behavior: 'smooth',
+          });
+        } else if (thumbRect.bottom > viewportRect.bottom - margin) {
+          var deltaBottom = thumbRect.bottom - (viewportRect.bottom - margin);
+          thumbsViewport.scrollBy({
+            top: deltaBottom,
             behavior: 'smooth',
           });
         }
       }
 
+      // modal 打开时同步大图
       if (modal && modal.classList.contains('main-product-v2__modal--open')) {
         updateModalImage();
       }
 
+      // 缩略图位置变化后，更新箭头状态
       updateThumbArrows();
     }
 
