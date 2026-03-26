@@ -1003,33 +1003,51 @@
       var el;
 
       if (videoEl) {
-        // 视频：在 modal 中创建一个新的 video 元素，自动播放，静音，loop，无 controls
+        // ========= 视频分支：在 modal 中创建一个新的 video 元素 =========
+        // 从主图 video 上取 src（兼容一下当前 src / source[src]）
         var videoSrc = videoEl.getAttribute('src');
+        if (!videoSrc) {
+          var sourceEl = videoEl.querySelector('source');
+          if (sourceEl) {
+            videoSrc = sourceEl.getAttribute('src') || sourceEl.src;
+          }
+        }
 
         el = document.createElement('video');
         el.className = 'main-product-v2__modal-image main-product-v2__modal-video';
-        el.src = videoSrc;
+        if (videoSrc) {
+          el.src = videoSrc;
+        }
+
+        // 自动播放相关属性：静音 + 内联 + 循环 + 无控制条
         el.muted = true;
         el.playsInline = true;
         el.loop = true;
-        el.autoplay = true;
         el.controls = false;
         el.preload = 'metadata';
 
-        // 某些浏览器需要显式设置属性
         el.setAttribute('muted', '');
         el.setAttribute('playsinline', '');
         el.setAttribute('loop', '');
         el.removeAttribute('controls');
 
-        el.addEventListener('canplay', function () {
-          el.classList.add('main-product-v2__modal-image--loaded');
-          el.play().catch(function () {});
-        });
-
+        // 先插入 DOM，再在“同一个点击事件”的同步流程里尝试 play()
         modalMediaContainer.appendChild(el);
+
+        // 在用户点击事件的同步调用链里直接调用 play，增加自动播放成功率
+        var playPromise = el.play();
+        if (playPromise && playPromise.catch) {
+          playPromise.catch(function () {
+            // 某些浏览器仍可能拦截，这里静默失败即可
+          });
+        }
+
+        // 视频数据加载完后，再给它加上 loaded class 做淡入效果
+        el.addEventListener('loadeddata', function () {
+          el.classList.add('main-product-v2__modal-image--loaded');
+        });
       } else {
-        // 非视频：按图片处理（使用 data-large-src 或内部 img 的 src）
+        // ========= 非视频分支：按图片处理 =========
         var largeSrc = container.getAttribute('data-large-src') || '';
 
         if (!largeSrc) {
