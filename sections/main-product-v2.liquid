@@ -631,23 +631,22 @@
     color: #fff;
   }
 
-  /* Modal：全屏 + 从下往上淡入 */
+  /* Modal：全屏 + 从下往上淡入/从上往下淡出 */
   .main-product-v2__modal {
     position: fixed;
     inset: 0; /* 覆盖整个视窗 */
     z-index: 999;
-    display: none;
-    /* 让子元素撑满整个容器，而不是居中留空 */
-    align-items: stretch;
+    display: flex; /* 一直是 flex 容器，不再用 display 来控制显隐 */
+    align-items: stretch; /* 让子元素填满整个容器 */
     justify-content: stretch;
 
     opacity: 0;
-    pointer-events: none;
+    pointer-events: none; /* 默认不拦截点击，让背后页面可用 */
     transition: opacity 240ms ease-out;
   }
 
+  /* 打开时：开启 pointer-events + 淡入 */
   .main-product-v2__modal--open {
-    display: flex;
     opacity: 1;
     pointer-events: auto;
   }
@@ -666,13 +665,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0; /* 移除外层 padding，不再留出“边框”空隙 */
+    padding: 0; /* 移除 padding，避免四周空隙 */
     box-sizing: border-box;
+
+    /* 初始状态：在底部 & 透明，用于关闭时的淡出动画 */
     opacity: 0;
-    transform: translateY(40px); /* 仍然保留从下往上的入场动画 */
+    transform: translateY(40px);
     transition: opacity 240ms ease-out, transform 240ms ease-out;
   }
 
+  /* 打开状态：从下往上、同时淡入 */
   .main-product-v2__modal--open .main-product-v2__modal-dialog {
     opacity: 1;
     transform: translateY(0);
