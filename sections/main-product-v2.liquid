@@ -31,33 +31,51 @@
       <div class="main-product-v2__media main-product-v2__media--sticky">
         <div class="main-product-v2__viewer">
           {%- comment -%} 左上角竖排缩略图 {%- endcomment -%}
-          <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
-            {%- for media in product.media -%}
-              <button
-                type="button"
-                class="main-product-v2__thumb{% if forloop.first %} is-active{% endif %}"
-                data-media-index="{{ forloop.index0 }}"
-                aria-label="{{ media.alt | default: product.title | escape }}"
-              >
-                <span class="main-product-v2__thumb-inner">
-                  {% if media.media_type == 'image' %}
-                    {{
-                      media
-                      | image_url: width: 160
-                      | image_tag: loading: 'lazy', alt: media.alt
-                      | default: product.title, class: 'main-product-v2__thumb-image'
-                    }}
-                  {% else %}
-                    {{
-                      media.preview_image
-                      | image_url: width: 160
-                      | image_tag: loading: 'lazy', alt: media.alt
-                      | default: product.title, class: 'main-product-v2__thumb-image'
-                    }}
-                  {% endif %}
-                </span>
-              </button>
-            {%- endfor -%}
+          <div class="main-product-v2__thumbs" aria-label="Product media thumbnails" data-main-product-v2-thumbs-carousel>
+            <button
+              type="button"
+              class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--up"
+              aria-label="Previous thumbnail"
+              data-main-product-v2-thumbs-prev
+            >&#8249;</button>
+
+            <div class="main-product-v2__thumbs-viewport">
+              <div class="main-product-v2__thumbs-track" data-main-product-v2-thumbs-track>
+                {%- for media in product.media -%}
+                  <button
+                    type="button"
+                    class="main-product-v2__thumb{% if forloop.first %} is-active{% endif %}"
+                    data-media-index="{{ forloop.index0 }}"
+                    aria-label="{{ media.alt | default: product.title | escape }}"
+                  >
+                    <span class="main-product-v2__thumb-inner">
+                      {% if media.media_type == 'image' %}
+                        {{
+                          media
+                          | image_url: width: 160
+                          | image_tag: loading: 'lazy', alt: media.alt
+                          | default: product.title, class: 'main-product-v2__thumb-image'
+                        }}
+                      {% else %}
+                        {{
+                          media.preview_image
+                          | image_url: width: 160
+                          | image_tag: loading: 'lazy', alt: media.alt
+                          | default: product.title, class: 'main-product-v2__thumb-image'
+                        }}
+                      {% endif %}
+                    </span>
+                  </button>
+                {%- endfor -%}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--down"
+              aria-label="Next thumbnail"
+              data-main-product-v2-thumbs-next
+            >&#8250;</button>
           </div>
 
           {%- comment -%} 主图区域：每个 media 一个容器 {%- endcomment -%}
@@ -200,8 +218,6 @@
         <img
           src=""
           alt=""
-          width="2000"
-          height="1500"
           class="main-product-v2__modal-image"
           data-main-product-v2-modal-image
         >
@@ -276,24 +292,77 @@
     box-sizing: border-box;
   }
 
-  /* 缩略图：左上角覆盖主图，60×45，4:3，圆角 10px */
+  /* 缩略图竖向 carousel：左上角覆盖主图，宽 60px，高度不超过主图 50% */
   .main-product-v2__thumbs {
     position: absolute;
     top: 8px;
     left: 8px;
     display: flex;
     flex-direction: column;
-    row-gap: 6px;
+    align-items: center;
+    width: 60px;
+    max-height: 50%;
     z-index: 3;
+    gap: 4px;
+  }
+
+  /* 上下箭头 */
+  .main-product-v2__thumbs-arrow {
+    flex-shrink: 0;
+    width: 100%;
+    height: 20px;
+    border: none;
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 0;
+    transition: background 160ms ease-out, opacity 160ms ease-out;
+    opacity: 0.7;
+  }
+
+  .main-product-v2__thumbs-arrow:hover {
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 1;
+  }
+
+  .main-product-v2__thumbs-arrow[disabled] {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  /* viewport：撑满剩余空间，超出隐藏 */
+  .main-product-v2__thumbs-viewport {
+    flex: 1 1 0;
+    width: 100%;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* track：竖向排列，translateY 驱动滑动 */
+  .main-product-v2__thumbs-track {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transform: translateY(0);
+    transition: transform 280ms ease-out;
+    will-change: transform;
   }
 
   .main-product-v2__thumb {
+    flex-shrink: 0;
     border: none;
     padding: 0;
     background: none;
     cursor: pointer;
     opacity: 0.6;
     width: 60px;
+    transition: opacity 160ms ease-out;
   }
 
   .main-product-v2__thumb.is-active {
@@ -306,9 +375,8 @@
     aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: 10px;
-
     box-shadow: 0 0 0 0 transparent;
-    transition: box-shadow 160ms ease-out, opacity 160ms ease-out;
+    transition: box-shadow 160ms ease-out;
   }
 
   .main-product-v2__thumb-inner img {
@@ -630,6 +698,13 @@
     var customCursor = section.querySelector('.main-product-v2__cursor');
     var cursorIcon = customCursor ? customCursor.querySelector('.main-product-v2__cursor-icon') : null;
 
+    // Thumbs 竖向 carousel 元素
+    var thumbsTrack = section.querySelector('[data-main-product-v2-thumbs-track]');
+    var thumbsViewport = thumbsTrack ? thumbsTrack.closest('.main-product-v2__thumbs-viewport') : null;
+    var thumbsPrevBtn = section.querySelector('[data-main-product-v2-thumbs-prev]');
+    var thumbsNextBtn = section.querySelector('[data-main-product-v2-thumbs-next]');
+    var thumbsCurrentOffset = 0; // 当前 translateY 偏移（px，负值向上）
+
     // Modal 元素
     var modal = section.querySelector('.main-product-v2__modal');
     var modalImage = section.querySelector('[data-main-product-v2-modal-image]');
@@ -747,6 +822,9 @@
       if (modal && modal.classList.contains('main-product-v2__modal--open')) {
         updateModalImage();
       }
+
+      // 确保激活的缩略图在 thumbs carousel 可视区内
+      ensureThumbVisible(index);
     }
 
     function nextIndex() {
@@ -800,6 +878,71 @@
         setActive(index);
       });
     });
+
+    // ── Thumbs 竖向 Carousel ──────────────────────────────────────────────
+    function getThumbItemHeight() {
+      var first = thumbs[0];
+      if (!first) return 0;
+      var style = window.getComputedStyle(thumbsTrack);
+      var gap = parseFloat(style.rowGap || style.gap || '0') || 0;
+      return first.getBoundingClientRect().height + gap;
+    }
+
+    function getThumbsMaxOffset() {
+      if (!thumbsViewport || !thumbsTrack) return 0;
+      var trackH = thumbsTrack.scrollHeight;
+      var viewH = thumbsViewport.clientHeight;
+      return Math.max(0, trackH - viewH);
+    }
+
+    function updateThumbsArrows() {
+      if (thumbsPrevBtn) thumbsPrevBtn.disabled = thumbsCurrentOffset <= 0;
+      if (thumbsNextBtn) thumbsNextBtn.disabled = thumbsCurrentOffset >= getThumbsMaxOffset();
+    }
+
+    function scrollThumbsTo(offset, animate) {
+      var max = getThumbsMaxOffset();
+      offset = Math.max(0, Math.min(max, offset));
+      thumbsCurrentOffset = offset;
+      if (thumbsTrack) {
+        thumbsTrack.style.transition = animate ? 'transform 280ms ease-out' : 'none';
+        thumbsTrack.style.transform = 'translateY(-' + offset + 'px)';
+      }
+      updateThumbsArrows();
+    }
+
+    // 当激活某个缩略图时，确保它滚入可视区
+    function ensureThumbVisible(index) {
+      if (!thumbsViewport || !thumbsTrack || !thumbs[index]) return;
+      var itemH = getThumbItemHeight();
+      if (itemH <= 0) return;
+      var viewH = thumbsViewport.clientHeight;
+      var itemTop = index * itemH;
+      var itemBottom = itemTop + thumbs[index].getBoundingClientRect().height;
+      if (itemTop < thumbsCurrentOffset) {
+        scrollThumbsTo(itemTop, true);
+      } else if (itemBottom > thumbsCurrentOffset + viewH) {
+        scrollThumbsTo(itemBottom - viewH, true);
+      }
+    }
+
+    if (thumbsPrevBtn) {
+      thumbsPrevBtn.addEventListener('click', function () {
+        var step = getThumbItemHeight();
+        scrollThumbsTo(thumbsCurrentOffset - step, true);
+      });
+    }
+
+    if (thumbsNextBtn) {
+      thumbsNextBtn.addEventListener('click', function () {
+        var step = getThumbItemHeight();
+        scrollThumbsTo(thumbsCurrentOffset + step, true);
+      });
+    }
+
+    // 初始化箭头状态
+    updateThumbsArrows();
+    // ── End Thumbs Carousel ───────────────────────────────────────────────
 
     // 主图左右半圆点击
     if (prevArea) {
