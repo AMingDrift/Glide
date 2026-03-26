@@ -693,6 +693,12 @@
     border-radius: 10px;
     object-fit: contain;
     background: #000;
+    opacity: 0; /* 默认透明，等图片加载完成后再显示 */
+    transition: opacity 200ms ease-out;
+  }
+
+  .main-product-v2__modal-image--loaded {
+    opacity: 1;
   }
 
   .main-product-v2__modal-close {
