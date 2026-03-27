@@ -28,6 +28,11 @@
   {%- assign product = section.settings.product -%}
 {%- endif -%}
 
+{%- assign main_product_v2_scheme = section.settings.color_scheme
+  | default: settings.default_color_scheme
+  | default: 'background-1'
+-%}
+
 <section class="main-product-v2">
   <div class="main-product-v2__inner">
     <div class="main-product-v2__left">
