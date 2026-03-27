@@ -246,7 +246,12 @@
   </div>
 
   {%- comment -%} 大图 modal：使用 data-large-src 的大图 {%- endcomment -%}
-  <div class="main-product-v2__modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div
+    class="main-product-v2__modal color-scheme-{{ main_product_v2_scheme }}"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+  >
     <div class="main-product-v2__modal-backdrop" data-main-product-v2-modal-close></div>
     <div class="main-product-v2__modal-dialog">
       <button
