@@ -735,6 +735,7 @@
     z-index: 2;
   }
 
+  /* 默认样式（可以作为 background-1 情况的基础） */
   .main-product-v2__modal-nav {
     position: absolute;
     top: 50%;
@@ -749,6 +750,42 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: background-color 200ms ease-out, transform 200ms ease-out;
+  }
+
+  .main-product-v2__modal-nav:hover {
+    background: rgba(0, 0, 0, 0.6);
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  /* scheme: background-1 —— 假设整体较浅，可以使用深色箭头+浅背景 */
+  .main-product-v2__modal.color-scheme-background-1 .main-product-v2__modal-nav {
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+  }
+
+  .main-product-v2__modal.color-scheme-background-1 .main-product-v2__modal-nav:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  /* scheme: background-2 —— 偏中灰，可以让按钮更亮一点 */
+  .main-product-v2__modal.color-scheme-background-2 .main-product-v2__modal-nav {
+    background: rgba(255, 255, 255, 0.85);
+    color: #000;
+  }
+
+  .main-product-v2__modal.color-scheme-background-2 .main-product-v2__modal-nav:hover {
+    background: rgba(255, 255, 255, 0.95);
+  }
+
+  /* scheme: inverse —— 深色背景（你现在 modal 背景接近黑色），按钮用亮底+深箭头 */
+  .main-product-v2__modal.color-scheme-inverse .main-product-v2__modal-nav {
+    background: rgba(255, 255, 255, 0.85);
+    color: #000;
+  }
+
+  .main-product-v2__modal.color-scheme-inverse .main-product-v2__modal-nav:hover {
+    background: rgba(255, 255, 255, 0.95);
   }
 
   .main-product-v2__modal-nav--prev {
