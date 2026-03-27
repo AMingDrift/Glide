@@ -28,11 +28,32 @@
   {%- assign product = section.settings.product -%}
 {%- endif -%}
 
-{%- assign section_scheme_handle = section.settings.color_scheme
-  | default: settings.default_color_scheme
-  | default: 'scheme-1'
--%}
+{%- assign raw_section_scheme = blank -%}
+{%- if section.settings.use_custom_color_scheme and section.settings.color_scheme != blank -%}
+  {%- assign raw_section_scheme = section.settings.color_scheme -%}
+{%- endif -%}
+
+{%- assign raw_global_scheme = settings.default_color_scheme -%}
+
+{%- if raw_section_scheme != blank -%}
+  {%- assign section_scheme_handle = raw_section_scheme -%}
+{%- elsif raw_global_scheme != blank -%}
+  {%- assign section_scheme_handle = raw_global_scheme -%}
+{%- else -%}
+  {%- assign section_scheme_handle = 'scheme-1' -%}
+{%- endif -%}
+
 {%- assign section_scheme_id = section_scheme_handle | remove: 'scheme-' -%}
+
+<!--
+  DEBUG main-product-v2
+  section.id = {{ section.id }}
+  use_custom_color_scheme = {{ section.settings.use_custom_color_scheme }}
+  section.color_scheme (raw) = {{ section.settings.color_scheme }}
+  global default_color_scheme = {{ settings.default_color_scheme }}
+  final section_scheme_handle = {{ section_scheme_handle }}
+  final section_scheme_id = {{ section_scheme_id }}
+-->
 
 <section class="main-product-v2 color-scheme-{{ section_scheme_id }}">
   <div class="main-product-v2__inner">
