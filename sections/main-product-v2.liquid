@@ -317,12 +317,12 @@
 {% stylesheet %}
   .main-product-v2 {
     margin-block: 40px;
-    min-height: 75vw;
+    min-height: clamp(480px, 75vw, 900px);
   }
 
   @media screen and (min-width: 1024px) {
     .main-product-v2 {
-      min-height: 50vw;
+      min-height: clamp(480px, 50vw, 900px);
     }
   }
 
