@@ -775,6 +775,14 @@
     pointer-events: auto;
   }
 
+  .main-product-v2__modal-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    /* 不要在这里再写 background / color，交给 ui-circle-arrow-button 控制 */
+  }
+
   .main-product-v2__modal-nav:hover {
     background-color: rgba(var(--color-foreground), 0.28);
     transform: translateY(-50%) scale(1.05);
