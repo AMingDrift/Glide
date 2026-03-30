@@ -1,0 +1,82 @@
+{%- liquid
+  assign direction = direction | default: 'next'
+  assign extra_classes = extra_classes | default: ''
+-%}
+
+<button
+  type="button"
+  class="ui-circle-arrow-button {{ extra_classes }}"
+  aria-label="{{ aria_label }}"
+>
+  <span class="ui-circle-arrow-button__icon" aria-hidden="true">
+    {% if direction == 'prev' %}
+      {# 左箭头 SVG #}
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M11.8719 4.13518C12.0427 4.31542 12.0427 4.60765 11.8719 4.78789L6.93478 10L11.8719 15.2121C12.0427 15.3923 12.0427 15.6846 11.8719 15.8648C11.7012 16.0451 11.4244 16.0451 11.2537 15.8648L6.21339 10.5439C5.9289 10.2435 5.9289 9.75647 6.21339 9.45607L11.2537 4.13518C11.4244 3.95494 11.7012 3.95494 11.8719 4.13518Z"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    {% else %}
+      {# 右箭头 SVG #}
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M8.12805 15.8648C7.95732 15.6846 7.95732 15.3923 8.12805 15.2121L13.0652 10L8.12805 4.78789C7.95732 4.60765 7.95732 4.31542 8.12805 4.13518C8.29879 3.95494 8.5756 3.95494 8.74634 4.13518L13.7866 9.45607C14.0711 9.75647 14.0711 10.2435 13.7866 10.5439L8.74634 15.8648C8.5756 16.0451 8.29879 16.0451 8.12805 15.8648Z"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    {% endif %}
+  </span>
+</button>
+
+{% stylesheet %}
+  /**
+   * 通用圆形箭头按钮样式
+   * - 只负责「按钮本身」：尺寸、圆角、背景、阴影、对齐、cursor 等
+   * - 不处理 position / top / left / right / transform（这些由父级决定）
+   */
+
+  .ui-circle-arrow-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    border-radius: 24px;
+
+    background: var(--bg1_float);
+    border: 1px solid var(--line_light);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    color: var(--text1);
+    opacity: 0.95;
+
+    cursor: pointer;
+
+    transition: box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+
+  .ui-circle-arrow-button:hover,
+  .ui-circle-arrow-button:focus-visible {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    opacity: 1;
+    outline: none;
+  }
+
+  .ui-circle-arrow-button__icon {
+    display: inline-flex;
+  }
+
+  .ui-circle-arrow-button svg {
+    width: 20px;
+    height: 20px;
+  }
+{% endstylesheet %}
