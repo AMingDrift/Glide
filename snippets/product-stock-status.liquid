@@ -1,0 +1,86 @@
+{% doc %}
+  Renders a reusable stock status indicator for a product.
+
+  @param {product} product - The product whose availability is being displayed
+
+  @example
+  {% render 'product-stock-status', product: product %}
+{% enddoc %}
+
+{% if product and product.available %}
+  <p class="product-stock-status" data-product-stock>
+    <span class="product-stock-status__indicator" aria-hidden="true">
+      <span class="product-stock-status__dot"></span>
+    </span>
+    <span class="product-stock-status__text">In stock</span>
+  </p>
+{% endif %}
+
+{% stylesheet %}
+  .product-stock-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.3rem;
+    padding-left: 3px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #138a36;
+  }
+
+  .product-stock-status__indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+  }
+
+  .product-stock-status__dot {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: #2ad179;
+  }
+
+  .product-stock-status__indicator::before,
+  .product-stock-status__indicator::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background-color: #21b66f;
+    opacity: 0.35;
+    transform: scale(1);
+    animation: product-stock-status-pulse 1.6s ease-out infinite;
+    z-index: 1;
+  }
+
+  .product-stock-status__indicator::after {
+    animation-delay: 0.8s;
+  }
+
+  .product-stock-status__text {
+    white-space: nowrap;
+  }
+
+  @keyframes product-stock-status-pulse {
+    0% {
+      opacity: 0.35;
+      transform: scale(1);
+    }
+    70% {
+      opacity: 0;
+      transform: scale(1.8);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+{% endstylesheet %}
