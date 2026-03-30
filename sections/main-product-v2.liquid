@@ -764,14 +764,12 @@
 
     var zoomArea = section.querySelector('[data-main-product-v2-zoom-area]');
 
-    // Modal 元素
     var modal = section.querySelector('.main-product-v2__modal');
     var modalMediaContainer = section.querySelector('[data-main-product-v2-modal-media-container]');
     var modalCloseEls = section.querySelectorAll('[data-main-product-v2-modal-close]');
     var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
     var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
 
-    // 缩略图竖向 carousel
     var thumbsViewport = section.querySelector('[data-main-product-v2-thumbs-viewport]');
     var thumbsArrowUp = section.querySelector('[data-main-product-v2-thumbs-arrow-up]');
     var thumbsArrowDown = section.querySelector('[data-main-product-v2-thumbs-arrow-down]');
@@ -784,11 +782,9 @@
     var modalIndex = 0; // Modal 内部使用的独立索引
     var transitionToken = 0;
 
-    var isDesktopPointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-
     var thumbScrollStep = 60;
 
-    // ---- 缩略图上下箭头禁用/启用 ----
+    // 缩略图上下箭头启用/禁用状态
     function updateThumbArrows() {
       if (!thumbsArrowUp || !thumbsArrowDown) return;
 
@@ -801,6 +797,7 @@
       }
     }
 
+    // 初始化竖向缩略图 carousel
     function initThumbCarousel() {
       if (!thumbsViewport || !thumbsArrowUp || !thumbsArrowDown) return;
 
@@ -829,7 +826,7 @@
       updateThumbArrows();
     }
 
-    // ---- 主图切换动画 ----
+    // 主图切换动画
     function animateIn(newContainer, previousContainer, token) {
       if (!newContainer) return;
 
@@ -865,7 +862,7 @@
       newContainer.addEventListener('transitionend', handleTransitionEnd);
     }
 
-    // ---- 主图切换时控制视频播放/暂停 & 循环 & 按钮图标 ----
+    // 主图切换时控制视频播放/暂停 & 循环 & 按钮图标
     function handleMediaPlayback(prevIdx, currIdx) {
       mediaContainers.forEach(function (container, index) {
         var video = container.querySelector('.main-product-v2__video');
@@ -890,7 +887,7 @@
       });
     }
 
-    // ---- 切换主图（不影响 Modal 内独立浏览的逻辑）----
+    // 切换主图（不影响 Modal 内独立浏览的逻辑）
     function setActive(index) {
       if (index < 0 || index >= thumbs.length) return;
       if (index === currentIndex) return;
@@ -964,7 +961,7 @@
       return prev;
     }
 
-    // ---- Modal 内媒体更新：根据当前 media 判定是图片还是视频 ----
+    // Modal 内媒体更新：根据当前 media 判定是图片还是视频
     function updateModalImage() {
       if (!modalMediaContainer || !mediaContainers || !mediaContainers.length) return;
 
@@ -983,8 +980,7 @@
       var el;
 
       if (videoEl) {
-        // ========= 视频分支：在 modal 中创建一个新的 video 元素 =========
-        // 从主图 video 上取 src（兼容一下当前 src / source[src]）
+        // 视频：在 modal 中创建一个新的 video 元素，自动播放，静音，loop，无 controls
         var videoSrc = videoEl.getAttribute('src');
         if (!videoSrc) {
           var sourceEl = videoEl.querySelector('source');
@@ -999,7 +995,6 @@
           el.src = videoSrc;
         }
 
-        // 自动播放相关属性：静音 + 内联 + 循环 + 无控制条
         el.muted = true;
         el.playsInline = true;
         el.loop = true;
@@ -1011,23 +1006,18 @@
         el.setAttribute('loop', '');
         el.removeAttribute('controls');
 
-        // 先插入 DOM，再在“同一个点击事件”的同步流程里尝试 play()
         modalMediaContainer.appendChild(el);
 
-        // 在用户点击事件的同步调用链里直接调用 play，增加自动播放成功率
         var playPromise = el.play();
         if (playPromise && playPromise.catch) {
-          playPromise.catch(function () {
-            // 某些浏览器仍可能拦截，这里静默失败即可
-          });
+          playPromise.catch(function () {});
         }
 
-        // 视频数据加载完后，再给它加上 loaded class 做淡入效果
         el.addEventListener('loadeddata', function () {
           el.classList.add('main-product-v2__modal-image--loaded');
         });
       } else {
-        // ========= 非视频分支：按图片处理 =========
+        // 非视频：按图片处理
         var largeSrc = container.getAttribute('data-large-src') || '';
 
         if (!largeSrc) {
@@ -1052,7 +1042,6 @@
       }
     }
 
-    // ---- Modal 打开/关闭（与主图区 currentIndex 解耦）----
     function openModal() {
       if (!modal || !modalMediaContainer) return;
 
@@ -1072,8 +1061,6 @@
       document.documentElement.style.overflow = '';
     }
 
-    // ---- 事件绑定 ----
-
     // 缩略图点击：切换主图（不动 Modal）
     thumbs.forEach(function (btn, index) {
       btn.addEventListener('click', function () {
@@ -1081,81 +1068,11 @@
       });
     });
 
-    // 主图左右半圆点击：切换主图（不动 Modal）
-    if (prevArea) {
-      prevArea.addEventListener('click', function () {
-        setActive(prevIndex());
-      });
-    }
-    if (nextArea) {
-      nextArea.addEventListener('click', function () {
-        setActive(nextIndex());
-      });
-    }
-
-    // 中间 zoom 区域点击：打开 Modal（从当前主图对应的那张开始）
+    // 整个主图区域点击：打开 Modal
     if (zoomArea) {
       zoomArea.addEventListener('click', function () {
         openModal();
       });
-    }
-
-    // 自定义鼠标：只在桌面 pointer:fine 上启用
-    if (isDesktopPointer) {
-      viewer.addEventListener('mousemove', function (event) {
-        var rect = viewer.getBoundingClientRect();
-        var x = event.clientX - rect.left;
-        var y = event.clientY - rect.top;
-        customCursor.style.left = x + 'px';
-        customCursor.style.top = y + 'px';
-      });
-
-      function showCustomCursor(type) {
-        if (!customCursor || !cursorIcon) return;
-
-        if (type === 'prev') {
-          cursorIcon.textContent = '‹';
-        } else if (type === 'next') {
-          cursorIcon.textContent = '›';
-        }
-
-        customCursor.style.opacity = '1';
-        viewer.style.cursor = 'none';
-      }
-
-      function hideCustomCursor() {
-        if (!customCursor) return;
-        customCursor.style.opacity = '0';
-        viewer.style.cursor = '';
-      }
-
-      if (prevArea) {
-        prevArea.addEventListener('mouseenter', function () {
-          showCustomCursor('prev');
-        });
-        prevArea.addEventListener('mouseleave', function () {
-          hideCustomCursor();
-        });
-      }
-
-      if (nextArea) {
-        nextArea.addEventListener('mouseenter', function () {
-          showCustomCursor('next');
-        });
-        nextArea.addEventListener('mouseleave', function () {
-          hideCustomCursor();
-        });
-      }
-
-      if (zoomArea) {
-        zoomArea.addEventListener('mouseenter', function () {
-          hideCustomCursor();
-          viewer.style.cursor = 'zoom-in';
-        });
-        zoomArea.addEventListener('mouseleave', function () {
-          viewer.style.cursor = '';
-        });
-      }
     }
 
     // 视频播放/暂停按钮点击（主图区右下角的小圆按钮）
