@@ -548,34 +548,15 @@
     z-index: 4;
   }
 
+  /* 点击热点区域：整块主图都是 zoom 区域 */
   .main-product-v2__hotspot {
     position: absolute;
+    inset: 0; /* top:0; right:0; bottom:0; left:0; */
     z-index: 2;
   }
 
-  .main-product-v2__hotspot--prev {
-    top: 50%;
-    left: 0;
-    height: 33.3333%;
-    width: 16.6667%;
-    border-radius: 0 999px 999px 0;
-    cursor: none;
-  }
-
-  .main-product-v2__hotspot--next {
-    top: 50%;
-    right: 0;
-    height: 33.3333%;
-    width: 16.6667%;
-    border-radius: 999px 0 0 999px;
-    cursor: none;
-  }
-
+  /* 整个主图：点击 zoom 打开 modal */
   .main-product-v2__hotspot--zoom {
-    top: 0;
-    bottom: 0;
-    left: 15%;
-    right: 15%;
     cursor: zoom-in;
   }
 
