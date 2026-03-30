@@ -561,7 +561,6 @@
   }
 
   @media screen and (max-width: 767px) {
-
     .main-product-v2__viewer {
       cursor: auto;
     }
@@ -763,12 +762,7 @@
     var mainWrapper = section.querySelector('[data-main-product-v2-main-media]');
     var mediaContainers = mainWrapper ? mainWrapper.querySelectorAll('.main-product-v2__image') : null;
 
-    var prevArea = section.querySelector('[data-main-product-v2-prev-area]');
-    var nextArea = section.querySelector('[data-main-product-v2-next-area]');
     var zoomArea = section.querySelector('[data-main-product-v2-zoom-area]');
-
-    var customCursor = section.querySelector('.main-product-v2__cursor');
-    var cursorIcon = customCursor ? customCursor.querySelector('.main-product-v2__cursor-icon') : null;
 
     // Modal 元素
     var modal = section.querySelector('.main-product-v2__modal');
