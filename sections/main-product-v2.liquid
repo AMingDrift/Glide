@@ -298,22 +298,29 @@
           data-main-product-v2-modal-media-container
         ></div>
 
-        <button
-          type="button"
-          class="main-product-v2__modal-nav main-product-v2__modal-nav--prev"
-          aria-label="Previous image"
+        {%- comment -%} 左侧：上一张 {%- endcomment -%}
+        <div
+          class="main-product-v2__modal-nav-wrapper main-product-v2__modal-nav-wrapper--prev"
           data-main-product-v2-modal-prev
         >
-          <!-- 你的 SVG 左箭头 -->
-        </button>
-        <button
-          type="button"
-          class="main-product-v2__modal-nav main-product-v2__modal-nav--next"
-          aria-label="Next image"
+          {% render 'ui-circle-arrow-button',
+            direction: 'prev',
+            aria_label: 'Previous image',
+            extra_classes: 'main-product-v2__modal-nav'
+          %}
+        </div>
+
+        {%- comment -%} 右侧：下一张 {%- endcomment -%}
+        <div
+          class="main-product-v2__modal-nav-wrapper main-product-v2__modal-nav-wrapper--next"
           data-main-product-v2-modal-next
         >
-          <!-- 你的 SVG 右箭头 -->
-        </button>
+          {% render 'ui-circle-arrow-button',
+            direction: 'next',
+            aria_label: 'Next image',
+            extra_classes: 'main-product-v2__modal-nav'
+          %}
+        </div>
       </div>
     </div>
   </div>
