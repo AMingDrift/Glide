@@ -44,20 +44,19 @@
           {% endfor %}
         </div>
 
-        <button
-          class="featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--prev"
-          type="button"
-          aria-label="Previous"
-        >
-          ‹
-        </button>
-        <button
-          class="featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--next"
-          type="button"
-          aria-label="Next"
-        >
-          ›
-        </button>
+        {%
+          render 'ui-circle-arrow-button',
+          direction: 'prev',
+          aria_label: 'sections.featured_collection_v2.previous' | t,
+          extra_classes: 'featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--prev'
+        %}
+
+        {%
+          render 'ui-circle-arrow-button',
+          direction: 'next',
+          aria_label: 'sections.featured_collection_v2.next' | t,
+          extra_classes: 'featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--next'
+        %}
       </div>
     </div>
   {% else %}
