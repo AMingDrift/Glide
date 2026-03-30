@@ -9,35 +9,13 @@
  */
 {
   "sections": {
-    "main_product_v2_8LYe7A": {
+    "main": {
       "type": "main-product-v2",
-      "blocks": {
-        "title_7mgwPR": {
-          "type": "title",
-          "settings": {}
-        },
-        "price_ic8kki": {
-          "type": "price",
-          "settings": {}
-        },
-        "buy_buttons_9xeLAQ": {
-          "type": "buy_buttons",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "title_7mgwPR",
-        "price_ic8kki",
-        "buy_buttons_9xeLAQ"
-      ],
-      "name": "主产品 v2（左右 sticky）",
       "settings": {
-        "use_custom_color_scheme": false,
-        "color_scheme": ""
       }
     }
   },
   "order": [
-    "main_product_v2_8LYe7A"
+    "main"
   ]
 }
