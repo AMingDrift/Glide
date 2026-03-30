@@ -8,20 +8,33 @@
 {% enddoc %}
 
 {% if product %}
-  {% if product.available %}
-    <p class="product-stock-status product-stock-status--in" data-product-stock>
-      <span class="product-stock-status__indicator" aria-hidden="true">
-        <span class="product-stock-status__dot"></span>
-      </span>
-      <span class="product-stock-status__text">In stock</span>
-    </p>
-  {% else %}
+  {% assign variant = product.selected_or_first_available_variant %}
+  {% assign low_threshold = settings.low_stock_threshold | default: 5 %}
+  {% assign inventory_qty = variant.inventory_quantity %}
+
+  {% if product.available == false %}
     <p class="product-stock-status product-stock-status--out" data-product-stock>
       <span class="product-stock-status__indicator" aria-hidden="true">
         <span class="product-stock-status__dot"></span>
       </span>
       <span class="product-stock-status__text">Out of stock</span>
     </p>
+  {% else %}
+    {% if inventory_qty and inventory_qty > 0 and inventory_qty <= low_threshold %}
+      <p class="product-stock-status product-stock-status--low" data-product-stock>
+        <span class="product-stock-status__indicator" aria-hidden="true">
+          <span class="product-stock-status__dot"></span>
+        </span>
+        <span class="product-stock-status__text">Low in stock</span>
+      </p>
+    {% else %}
+      <p class="product-stock-status product-stock-status--in" data-product-stock>
+        <span class="product-stock-status__indicator" aria-hidden="true">
+          <span class="product-stock-status__dot"></span>
+        </span>
+        <span class="product-stock-status__text">In stock</span>
+      </p>
+    {% endif %}
   {% endif %}
 {% endif %}
 
@@ -38,6 +51,10 @@
 
   .product-stock-status--in {
     color: #138a36;
+  }
+
+  .product-stock-status--low {
+    color: rgba(255 81 81 / 1);
   }
 
   .product-stock-status--out {
@@ -67,6 +84,10 @@
     background-color: #2ad179;
   }
 
+  .product-stock-status--low .product-stock-status__dot {
+    background-color: rgba(255 81 81 / 1);
+  }
+
   .product-stock-status--out .product-stock-status__dot {
     background-color: rgba(174 180 187 / 1);
   }
@@ -86,6 +107,11 @@
   .product-stock-status--in .product-stock-status__indicator::before,
   .product-stock-status--in .product-stock-status__indicator::after {
     background-color: #21b66f;
+  }
+
+  .product-stock-status--low .product-stock-status__indicator::before,
+  .product-stock-status--low .product-stock-status__indicator::after {
+    background-color: rgba(255 81 81 / 1);
   }
 
   .product-stock-status--out .product-stock-status__indicator::before,
