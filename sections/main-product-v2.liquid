@@ -250,6 +250,10 @@
                 {%- endif -%}
               </div>
 
+            {%- when 'stock_status' -%}
+              <div class="main-product-v2__stock-status" {{ block.shopify_attributes }}>
+                {% render 'product-stock-status', product: product %}
+              </div>
             {%- when 'buy_buttons' -%}
               <div class="main-product-v2__buy" {{ block.shopify_attributes }}>
                 {%- form 'product', product, class: 'main-product-v2__form' -%}
