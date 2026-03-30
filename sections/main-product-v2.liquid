@@ -300,26 +300,18 @@
 
         {%- comment -%} 左侧：上一张 {%- endcomment -%}
         <div
-          class="main-product-v2__modal-nav-wrapper main-product-v2__modal-nav-wrapper--prev"
+          class="main-product-v2__modal-nav main-product-v2__modal-nav--prev"
           data-main-product-v2-modal-prev
         >
-          {% render 'ui-circle-arrow-button',
-            direction: 'prev',
-            aria_label: 'Previous image',
-            extra_classes: 'main-product-v2__modal-nav'
-          %}
+          {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous image' %}
         </div>
 
         {%- comment -%} 右侧：下一张 {%- endcomment -%}
         <div
-          class="main-product-v2__modal-nav-wrapper main-product-v2__modal-nav-wrapper--next"
+          class="main-product-v2__modal-nav main-product-v2__modal-nav--next"
           data-main-product-v2-modal-next
         >
-          {% render 'ui-circle-arrow-button',
-            direction: 'next',
-            aria_label: 'Next image',
-            extra_classes: 'main-product-v2__modal-nav'
-          %}
+          {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next image' %}
         </div>
       </div>
     </div>
