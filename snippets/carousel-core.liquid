@@ -91,7 +91,7 @@
     cursor: pointer;
     color: inherit;
 
-    opacity: 0;
+    opacity: 0 !important;
     pointer-events: none;
 
     transition: opacity 160ms ease-out;
@@ -102,7 +102,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     .carousel-core__viewport:hover .carousel-core__arrow {
-      opacity: 0.95;
+      opacity: 0.95 !important;
       pointer-events: auto;
     }
 
@@ -115,7 +115,7 @@
 
   @media (hover: none), (pointer: coarse) {
     .carousel-core__arrow {
-      opacity: 0.95;
+      opacity: 0.95 !important;
       pointer-events: auto;
     }
   }
