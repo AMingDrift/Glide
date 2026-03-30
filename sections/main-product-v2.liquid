@@ -254,6 +254,7 @@
               <div class="main-product-v2__stock-status" {{ block.shopify_attributes }}>
                 {% render 'product-stock-status', product: product %}
               </div>
+
             {%- when 'buy_buttons' -%}
               <div class="main-product-v2__buy" {{ block.shopify_attributes }}>
                 {%- form 'product', product, class: 'main-product-v2__form' -%}
@@ -1332,6 +1333,11 @@
       "limit": 1
     },
     {
+      "type": "stock_status",
+      "name": "库存状态",
+      "limit": 1
+    },
+    {
       "type": "buy_buttons",
       "name": "购买按钮",
       "limit": 1
@@ -1341,7 +1347,7 @@
   "presets": [
     {
       "name": "主产品 v2（左右 sticky）",
-      "blocks": [{ "type": "title" }, { "type": "price" }, { "type": "buy_buttons" }]
+      "blocks": [{ "type": "title" }, { "type": "price" }, { "type": "stock_status" }, { "type": "buy_buttons" }]
     }
   ]
 }
