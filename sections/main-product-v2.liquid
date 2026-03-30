@@ -566,7 +566,6 @@
     left: 0;
     height: 33.3333%;
     width: 16.6667%;
-    transform: translateY(-50%);
     border-radius: 0 999px 999px 0;
     cursor: none;
   }
@@ -576,7 +575,6 @@
     right: 0;
     height: 33.3333%;
     width: 16.6667%;
-    transform: translateY(-50%);
     border-radius: 999px 0 0 999px;
     cursor: none;
   }
@@ -770,7 +768,6 @@
   .main-product-v2__modal-nav-wrapper {
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
     z-index: 2;
     pointer-events: auto;
   }
@@ -778,13 +775,12 @@
   .main-product-v2__modal-nav {
     position: absolute;
     top: 50%;
-    transform: translateY(-50%);
     z-index: 2;
     /* 不要在这里再写 background / color，交给 ui-circle-arrow-button 控制 */
   }
 
   .main-product-v2__modal-nav:hover {
-    transform: translateY(-50%) scale(1.05);
+    transform: scale(1.05);
   }
 
   .main-product-v2__modal-nav--prev {
