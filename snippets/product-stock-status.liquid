@@ -7,13 +7,22 @@
   {% render 'product-stock-status', product: product %}
 {% enddoc %}
 
-{% if product and product.available %}
-  <p class="product-stock-status" data-product-stock>
-    <span class="product-stock-status__indicator" aria-hidden="true">
-      <span class="product-stock-status__dot"></span>
-    </span>
-    <span class="product-stock-status__text">In stock</span>
-  </p>
+{% if product %}
+  {% if product.available %}
+    <p class="product-stock-status product-stock-status--in" data-product-stock>
+      <span class="product-stock-status__indicator" aria-hidden="true">
+        <span class="product-stock-status__dot"></span>
+      </span>
+      <span class="product-stock-status__text">In stock</span>
+    </p>
+  {% else %}
+    <p class="product-stock-status product-stock-status--out" data-product-stock>
+      <span class="product-stock-status__indicator" aria-hidden="true">
+        <span class="product-stock-status__dot"></span>
+      </span>
+      <span class="product-stock-status__text">Out of stock</span>
+    </p>
+  {% endif %}
 {% endif %}
 
 {% stylesheet %}
@@ -25,7 +34,14 @@
     padding-left: 3px;
     font-size: 0.8rem;
     font-weight: 500;
+  }
+
+  .product-stock-status--in {
     color: #138a36;
+  }
+
+  .product-stock-status--out {
+    color: rgba(174 180 187 / 1);
   }
 
   .product-stock-status__indicator {
@@ -45,7 +61,14 @@
     width: 10px;
     height: 10px;
     border-radius: 999px;
+  }
+
+  .product-stock-status--in .product-stock-status__dot {
     background-color: #2ad179;
+  }
+
+  .product-stock-status--out .product-stock-status__dot {
+    background-color: rgba(174 180 187 / 1);
   }
 
   .product-stock-status__indicator::before,
@@ -54,11 +77,20 @@
     position: absolute;
     inset: 0;
     border-radius: 999px;
-    background-color: #21b66f;
     opacity: 0.35;
     transform: scale(1);
     animation: product-stock-status-pulse 1.6s ease-out infinite;
     z-index: 1;
+  }
+
+  .product-stock-status--in .product-stock-status__indicator::before,
+  .product-stock-status--in .product-stock-status__indicator::after {
+    background-color: #21b66f;
+  }
+
+  .product-stock-status--out .product-stock-status__indicator::before,
+  .product-stock-status--out .product-stock-status__indicator::after {
+    background-color: rgba(174 180 187 / 1);
   }
 
   .product-stock-status__indicator::after {
