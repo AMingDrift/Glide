@@ -1,7 +1,18 @@
-{%- liquid
+{% doc %}
+  Reusable circular arrow button.
+
+  @param {string} direction - "prev" for left arrow, any other value for right arrow
+  @param {string} aria_label - Accessible label for the button
+  @param {string} [extra_classes] - Extra CSS classes applied to the button
+
+  @example
+  {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: 'my-arrow' %}
+{% enddoc %}
+
+{% liquid
   assign direction = direction | default: 'next'
   assign extra_classes = extra_classes | default: ''
--%}
+%}
 
 <button
   type="button"
@@ -36,29 +47,19 @@
 </button>
 
 {% stylesheet %}
-  /**
-   * 通用圆形箭头按钮样式
-   * - 只负责「按钮本身」：尺寸、圆角、背景、阴影、对齐、cursor 等
-   * - 不处理 position / top / left / right / transform（这些由父级决定）
-   */
-
   .ui-circle-arrow-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     width: 48px;
     height: 48px;
     border-radius: 24px;
-
-    background: var(--bg1_float);
-    border: 1px solid var(--line_light);
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    color: var(--text1);
+    color: #111827;
     opacity: 0.95;
-
     cursor: pointer;
-
     transition: box-shadow 0.2s ease, opacity 0.2s ease;
   }
 
