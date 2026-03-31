@@ -862,40 +862,8 @@
       });
     });
 
-    // Modal 关闭
-    if (modalCloseEls) {
-      modalCloseEls.forEach(function (el) {
-        el.addEventListener('click', closeModal);
-      });
-    }
-
-    // Modal 内 prev/next：只切 Modal 自己的媒体，不调用 setActive，不影响主图
-    if (modalPrev) {
-      modalPrev.addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (!mediaContainers || !mediaContainers.length) return;
-        modalIndex = modalIndex - 1;
-        if (modalIndex < 0) modalIndex = mediaContainers.length - 1;
-        updateModalImage();
-      });
-    }
-    if (modalNext) {
-      modalNext.addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (!mediaContainers || !mediaContainers.length) return;
-        modalIndex = modalIndex + 1;
-        if (modalIndex >= mediaContainers.length) modalIndex = 0;
-        updateModalImage();
-      });
-    }
-
-    // ESC 关闭 modal - <dialog> 元素原生支持 ESC 关闭，无需额外处理
-    // 但为了降级处理，保留此逻辑
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && modal && (modal.open || modal.classList.contains('main-product-v2__modal--open'))) {
-        closeModal();
-      }
-    });
+    // Modal 相关事件（关闭、prev/next、ESC）已迁移到 snippet/main-product-v2-modal.liquid 的 JS。
+    // 本脚本中不再处理。
 
     // 初始化
     initThumbCarousel();
