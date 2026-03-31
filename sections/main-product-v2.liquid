@@ -1360,7 +1360,9 @@
         modal.removeAttribute('open');
       }
 
+      // 恢复背景滚动
       document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
     }
 
     // 缩略图点击：切换主图（不动 Modal）
