@@ -970,21 +970,26 @@
     }
 
     // 在 modal 中给当前媒体元素加上拖拽滑动逻辑
-    function initModalDrag(mediaEl) {
+    function initModalDrag(currentEl, nextEl) {
       // 只有超过 1 个媒体时才启用拖拽
-      if (!mediaEl || mediaContainers.length <= 1) return;
+      if (!currentEl || !nextEl || mediaContainers.length <= 1) return;
 
       var isDragging = false;
       var startX = 0;
       var currentX = 0;
+      var dragDirection = 0; // -1: left (next), 1: right (prev)
 
       function onMouseDown(event) {
         if (event.button !== 0) return; // 只响应左键
         isDragging = true;
         startX = event.clientX;
         currentX = 0;
-        mediaEl.style.transition = 'none';
-        mediaEl.style.transform = 'translateX(0px)';
+        dragDirection = 0;
+
+        currentEl.style.transition = 'none';
+        nextEl.style.transition = 'none';
+        nextEl.style.opacity = '0';
+        nextEl.style.transform = 'translateX(100%)';
 
         window.addEventListener('mousemove', onMouseMove);
         window.addEventListener('mouseup', onMouseUp);
@@ -1008,7 +1013,70 @@
         }
 
         currentX = deltaX * resistance;
-        mediaEl.style.transform = 'translateX(' + currentX + 'px)';
+
+        // 确定方向
+        if (currentX < 0 && !atLast) {
+          dragDirection = -1; // 向左，下一张
+        } else if (currentX > 0 && !atFirst) {
+          dragDirection = 1; // 向右，上一张
+        } else {
+          dragDirection = 0;
+        }
+
+        // 如果有方向，设置next
+        if (dragDirection !== 0) {
+          var nextIndex = dragDirection === -1 ? modalIndex + 1 : modalIndex - 1;
+          var nextContainer = mediaContainers[nextIndex];
+          if (nextContainer) {
+            // 更新next的内容
+            var videoEl = nextContainer.querySelector('.main-product-v2__video');
+            if (videoEl) {
+              var videoSrc = videoEl.getAttribute('src');
+              if (!videoSrc) {
+                var sourceEl = videoEl.querySelector('source');
+                if (sourceEl) {
+                  videoSrc = sourceEl.getAttribute('src') || sourceEl.src;
+                }
+              }
+              nextEl.innerHTML = '';
+              var vid = document.createElement('video');
+              vid.className = 'main-product-v2__modal-image';
+              vid.src = videoSrc;
+              vid.muted = true;
+              vid.playsInline = true;
+              vid.loop = true;
+              vid.controls = false;
+              vid.preload = 'metadata';
+              nextEl.appendChild(vid);
+              vid.play().catch(function () {});
+            } else {
+              var largeSrc = nextContainer.getAttribute('data-large-src') || '';
+              if (!largeSrc) {
+                var innerImg = nextContainer.querySelector('img');
+                if (innerImg) {
+                  largeSrc = innerImg.currentSrc || innerImg.src;
+                }
+              }
+              nextEl.innerHTML = '';
+              var img = document.createElement('img');
+              img.className = 'main-product-v2__modal-image';
+              img.src = largeSrc;
+              img.alt = nextContainer.querySelector('img') ? nextContainer.querySelector('img').alt || '' : '';
+              nextEl.appendChild(img);
+            }
+            nextEl.style.opacity = '1';
+          }
+        } else {
+          nextEl.style.opacity = '0';
+        }
+
+        // 移动元素
+        currentEl.style.transform = 'translateX(' + currentX + 'px)';
+        if (dragDirection === -1) {
+          nextEl.style.transform = 'translateX(calc(100% + ' + currentX + 'px))';
+        } else if (dragDirection === 1) {
+          nextEl.style.transform = 'translateX(calc(-100% + ' + currentX + 'px))';
+        }
       }
 
       function onMouseUp(event) {
@@ -1019,36 +1087,43 @@
         window.removeEventListener('mouseup', onMouseUp);
 
         var threshold = 80; // 超过这个距离就触发切换
-        mediaEl.style.transition = 'transform 180ms ease-out';
+        currentEl.style.transition = 'transform 180ms ease-out';
+        nextEl.style.transition = 'transform 180ms ease-out, opacity 180ms ease-out';
 
         var maxIndex = mediaContainers.length - 1;
         var atFirst = modalIndex === 0;
         var atLast = modalIndex === maxIndex;
 
-        if (Math.abs(currentX) > threshold) {
-          var movedLeft = currentX < 0;
+        if (Math.abs(currentX) > threshold && dragDirection !== 0) {
+          // 切换
+          modalIndex += dragDirection;
+          if (modalIndex < 0) modalIndex = maxIndex;
+          if (modalIndex > maxIndex) modalIndex = 0;
 
-          if (movedLeft && !atLast) {
-            // 向左拖动且不是最后一张：下一张
-            modalIndex = modalIndex + 1;
-            updateModalImage();
-            return;
-          } else if (!movedLeft && !atFirst) {
-            // 向右拖动且不是第一张：上一张
-            modalIndex = modalIndex - 1;
-            updateModalImage();
-            return;
+          // 动画到新位置
+          if (dragDirection === -1) {
+            currentEl.style.transform = 'translateX(-100%)';
+            nextEl.style.transform = 'translateX(0%)';
+          } else {
+            currentEl.style.transform = 'translateX(100%)';
+            nextEl.style.transform = 'translateX(0%)';
           }
-          // 如果在边缘，超阈值也只是回弹
-        }
 
-        // 回弹到原位
-        mediaEl.style.transform = 'translateX(0px)';
+          // 动画结束后更新
+          setTimeout(function () {
+            updateModalImage();
+          }, 180);
+        } else {
+          // 回弹
+          currentEl.style.transform = 'translateX(0px)';
+          nextEl.style.transform = 'translateX(100%)';
+          nextEl.style.opacity = '0';
+        }
       }
 
-      mediaEl.addEventListener('mousedown', onMouseDown);
+      currentEl.addEventListener('mousedown', onMouseDown);
       // 避免默认 drag 事件（尤其是 img）
-      mediaEl.addEventListener('dragstart', function (event) {
+      currentEl.addEventListener('dragstart', function (event) {
         event.preventDefault();
       });
     }
