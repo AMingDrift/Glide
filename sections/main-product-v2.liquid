@@ -603,16 +603,19 @@
     color: #fff;
   }
 
-  /* Modal：<dialog> 元素默认无样式，需手动设置 */
-  .main-product-v2__modal {
+  /* Modal：使用 <dialog> 元素，更语义化 */
+  dialog.main-product-v2__modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
     border: none;
+    background: transparent;
     padding: 0;
     margin: 0;
     max-width: none;
     max-height: none;
     width: 100vw;
     height: 100vh;
-    background: transparent;
     color: inherit;
 
     /* 初始状态：隐藏且无交互 */
@@ -627,13 +630,13 @@
   }
 
   /* 打开状态：通过 [open] 属性控制可见性 */
-  .main-product-v2__modal[open] {
+  dialog.main-product-v2__modal[open] {
     opacity: 1;
     pointer-events: auto;
   }
 
   /* 使用 ::backdrop 伪元素作为遮罩层（原生支持） */
-  .main-product-v2__modal::backdrop {
+  dialog.main-product-v2__modal::backdrop {
     background: rgba(0, 0, 0, 0.6);
   }
 
