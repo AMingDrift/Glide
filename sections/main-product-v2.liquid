@@ -178,14 +178,6 @@
                     loop
                     preload="metadata"
                   ></video>
-                  <button
-                    type="button"
-                    class="main-product-v2__video-toggle"
-                    data-media-index="{{ forloop.index0 }}"
-                    aria-label="Play/Pause video"
-                  >
-                    ▶
-                  </button>
                 {% else %}
                   {{
                     media
@@ -198,6 +190,22 @@
                   }}
                 {% endif %}
               </div>
+            {%- endfor -%}
+          </div>
+
+          {%- comment -%} 视频播放/暂停按钮（移到外层，与 hotspot 同级） {%- endcomment -%}
+          <div class="main-product-v2__video-controls">
+            {%- for media in product.media -%}
+              {% if media.media_type == 'video' %}
+                <button
+                  type="button"
+                  class="main-product-v2__video-toggle"
+                  data-media-index="{{ forloop.index0 }}"
+                  aria-label="Play/Pause video"
+                >
+                  ▶
+                </button>
+              {% endif %}
             {%- endfor -%}
           </div>
 
