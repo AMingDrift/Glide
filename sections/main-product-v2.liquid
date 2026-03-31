@@ -1339,7 +1339,6 @@
       } else {
         // 降级处理：对于不支持 showModal 的浏览器
         modal.setAttribute('open', '');
-        modal.classList.add('main-product-v2__modal--open');
       }
 
       document.documentElement.style.overflow = 'hidden';
@@ -1354,7 +1353,6 @@
       } else {
         // 降级处理
         modal.removeAttribute('open');
-        modal.classList.remove('main-product-v2__modal--open');
       }
 
       document.documentElement.style.overflow = '';
@@ -1428,7 +1426,7 @@
 
     // ESC 关闭 modal
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && modal && modal.classList.contains('main-product-v2__modal--open')) {
+      if (event.key === 'Escape' && modal && modal.open) {
         closeModal();
       }
     });
