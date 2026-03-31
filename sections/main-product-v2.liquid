@@ -567,6 +567,15 @@
     cursor: pointer;
     pointer-events: auto; /* 恢复按钮自身的点击事件 */
     z-index: 10; /* 确保可点击 */
+    opacity: 0; /* 默认隐藏 */
+    visibility: hidden; /* 默认不可见 */
+    transition: opacity 0.2s ease-out, visibility 0.2s ease-out;
+  }
+
+  /* 只有当前激活的视频对应的按钮才显示 */
+  .main-product-v2__video-toggle.is-active {
+    opacity: 1;
+    visibility: visible;
   }
 
   /* 点击热点区域：整块主图都是 zoom 区域 */
