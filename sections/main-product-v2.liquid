@@ -1336,6 +1336,10 @@
       modalIndex = currentIndex;
       updateModalImage();
 
+      // 先禁用背景滚动，再打开 modal，避免滚动条闪烁
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
       // 使用原生 <dialog> API
       if (typeof modal.showModal === 'function') {
         modal.showModal();
@@ -1343,8 +1347,6 @@
         // 降级处理：对于不支持 showModal 的浏览器
         modal.setAttribute('open', '');
       }
-
-      document.documentElement.style.overflow = 'hidden';
     }
 
     function closeModal() {
