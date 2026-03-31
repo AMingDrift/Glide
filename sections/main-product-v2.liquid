@@ -631,7 +631,6 @@
     }
 
     var currentIndex = 0; // 主图区当前索引
-    var modalIndex = 0; // Modal 内部使用的独立索引
     var transitionToken = 0;
 
     var thumbScrollStep = 60;
@@ -835,12 +834,8 @@
       });
     });
 
-    // 整个主图区域点击：打开 Modal
-    if (zoomArea) {
-      zoomArea.addEventListener('click', function () {
-        openModal();
-      });
-    }
+    // 整个主图区域点击：打开 Modal 由 snippet/main-product-v2-modal.liquid 的 JS 负责
+    // （本节仅保留主图、thumb 切换，modal 逻辑已转移）
 
     // 视频播放/暂停按钮点击（主图区右下角的小圆按钮）
     var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
