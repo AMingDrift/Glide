@@ -615,11 +615,12 @@
 
     var zoomArea = section.querySelector('[data-main-product-v2-zoom-area]');
 
-    var modal = section.querySelector('dialog[data-main-product-v2-modal]');
-    var modalMediaContainer = section.querySelector('[data-main-product-v2-modal-media-container]');
-    var modalCloseEls = section.querySelectorAll('[data-main-product-v2-modal-close]');
-    var modalPrev = section.querySelector('[data-main-product-v2-modal-prev]');
-    var modalNext = section.querySelector('[data-main-product-v2-modal-next]');
+    // Modal 逻辑已迁移到 snippet/main-product-v2-modal.liquid 的独立 JS，以下变量无需在本脚本中定义
+    // var modal = ...
+    // var modalMediaContainer = ...
+    // var modalCloseEls = ...
+    // var modalPrev = ...
+    // var modalNext = ...
 
     var thumbsViewport = section.querySelector('[data-main-product-v2-thumbs-viewport]');
     var thumbsArrowUp = section.querySelector('[data-main-product-v2-thumbs-arrow-up]');
