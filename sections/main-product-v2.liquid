@@ -92,20 +92,24 @@
                     data-media-index='{{ forloop.index0 }}'
                     aria-label='{{ media.alt | default: product.title | escape }}'
                   >
-                    <span class='main-product-v2__thumb-inner'>
+                    <span class="main-product-v2__thumb-inner">
                       {% if media.media_type == 'image' %}
                         {{
                           media
                           | image_url: width: 160
-                          | image_tag: loading: 'lazy', alt: media.alt
-                          | default: product.title, class: 'main-product-v2__thumb-image'
+                          | image_tag:
+                            loading: 'lazy',
+                            alt: media.alt | default: product.title,
+                            class: 'main-product-v2__thumb-image'
                         }}
                       {% else %}
                         {{
                           media.preview_image
                           | image_url: width: 160
-                          | image_tag: loading: 'lazy', alt: media.alt
-                          | default: product.title, class: 'main-product-v2__thumb-image'
+                          | image_tag:
+                            loading: 'lazy',
+                            alt: media.alt | default: product.title,
+                            class: 'main-product-v2__thumb-image'
                         }}
                       {% endif %}
                     </span>
