@@ -549,7 +549,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: 4;
+    z-index: 10; /* 高于 hotspot，确保可点击 */
   }
 
   /* 点击热点区域：整块主图都是 zoom 区域 */
@@ -557,11 +557,13 @@
     position: absolute;
     inset: 0; /* top:0; right:0; bottom:0; left:0; */
     z-index: 2;
+    pointer-events: none; /* 让点击事件穿透到下层元素 */
   }
 
   /* 整个主图：点击 zoom 打开 modal */
   .main-product-v2__hotspot--zoom {
     cursor: zoom-in;
+    pointer-events: auto; /* 恢复 zoom 区域的点击事件 */
   }
 
   @media screen and (max-width: 767px) {
