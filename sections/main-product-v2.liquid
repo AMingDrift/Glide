@@ -1424,9 +1424,10 @@
       });
     }
 
-    // ESC 关闭 modal
+    // ESC 关闭 modal - <dialog> 元素原生支持 ESC 关闭，无需额外处理
+    // 但为了降级处理，保留此逻辑
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && modal && modal.open) {
+      if (event.key === 'Escape' && modal && (modal.open || modal.classList.contains('main-product-v2__modal--open'))) {
         closeModal();
       }
     });
