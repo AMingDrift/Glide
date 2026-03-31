@@ -942,7 +942,7 @@
       mediaContainers.forEach(function (container, index) {
         var video = container.querySelector('.main-product-v2__video');
         var toggleBtn = section.querySelector('.main-product-v2__video-toggle[data-media-index="' + index + '"]');
-        
+
         // 控制按钮的显示/隐藏（只有视频类型的媒体才显示对应的按钮）
         if (toggleBtn) {
           if (index === currIdx && video) {
@@ -1063,11 +1063,11 @@
         isDragging = true;
         startX = event.clientX;
         currentX = 0;
-        
+
         // 移除过渡动画，让拖拽更跟手
         mediaEl.style.transition = 'none';
         mediaEl.style.transform = 'translateX(0px)';
-        
+
         // 创建前一张媒体元素（用于向左拖拽时显示）
         if (modalIndex > 0) {
           previousMediaEl = createModalMedia(modalIndex - 1);
@@ -1103,10 +1103,10 @@
         }
 
         var adjustedX = currentX * resistance;
-        
+
         // 当前媒体跟随手指移动
         mediaEl.style.transform = 'translateX(' + adjustedX + 'px)';
-        
+
         // 如果有前一张媒体，且向右拖拽，让它跟随移动
         if (previousMediaEl && deltaX > 0) {
           previousMediaEl.style.transform = 'translateX(' + (adjustedX - previousMediaEl.offsetWidth) + 'px)';
@@ -1132,7 +1132,7 @@
             // 向左拖动：下一张
             var nextIndex = modalIndex + 1;
             var nextMediaEl = createModalMedia(nextIndex);
-            
+
             // 设置下一张媒体的初始位置（在右侧）
             nextMediaEl.style.position = 'absolute';
             nextMediaEl.style.left = '100%';
@@ -1141,43 +1141,43 @@
             nextMediaEl.style.height = '100%';
             nextMediaEl.style.transform = 'translateX(0px)';
             modalMediaContainer.appendChild(nextMediaEl);
-            
+
             // 强制重排
             void nextMediaEl.offsetWidth;
-            
+
             // 平滑滑动到中央
             mediaEl.style.transition = 'transform 300ms ease-out';
             mediaEl.style.transform = 'translateX(-' + mediaEl.offsetWidth + 'px)';
             nextMediaEl.style.transition = 'transform 300ms ease-out';
             nextMediaEl.style.transform = 'translateX(-' + mediaEl.offsetWidth + 'px)';
-            
+
             // 动画结束后清理旧元素
-            setTimeout(function() {
+            setTimeout(function () {
               if (modalMediaContainer.contains(mediaEl)) {
                 modalMediaContainer.removeChild(mediaEl);
               }
               if (previousMediaEl && modalMediaContainer.contains(previousMediaEl)) {
                 modalMediaContainer.removeChild(previousMediaEl);
               }
-              
+
               // 更新索引
               modalIndex = nextIndex;
-              
+
               // 将新元素设为静态定位，作为当前显示的主图
               nextMediaEl.style.position = 'static';
               nextMediaEl.style.transform = 'translateX(0px)';
               nextMediaEl.style.transition = 'none';
-              
+
               // 重新绑定拖拽事件到新元素
               initModalDrag(nextMediaEl);
             }, 300);
-            
+
             return;
           } else if (!movedLeft && !atFirst) {
             // 向右拖动：上一张
             var prevIndex = modalIndex - 1;
             var prevMediaEl = createModalMedia(prevIndex);
-            
+
             // 设置上一张媒体的初始位置（在左侧）
             prevMediaEl.style.position = 'absolute';
             prevMediaEl.style.left = '-100%';
@@ -1186,37 +1186,37 @@
             prevMediaEl.style.height = '100%';
             prevMediaEl.style.transform = 'translateX(0px)';
             modalMediaContainer.appendChild(prevMediaEl);
-            
+
             // 强制重排
             void prevMediaEl.offsetWidth;
-            
+
             // 平滑滑动到中央
             mediaEl.style.transition = 'transform 300ms ease-out';
             mediaEl.style.transform = 'translateX(' + mediaEl.offsetWidth + 'px)';
             prevMediaEl.style.transition = 'transform 300ms ease-out';
             prevMediaEl.style.transform = 'translateX(' + mediaEl.offsetWidth + 'px)';
-            
+
             // 动画结束后清理旧元素
-            setTimeout(function() {
+            setTimeout(function () {
               if (modalMediaContainer.contains(mediaEl)) {
                 modalMediaContainer.removeChild(mediaEl);
               }
               if (previousMediaEl && modalMediaContainer.contains(previousMediaEl)) {
                 modalMediaContainer.removeChild(previousMediaEl);
               }
-              
+
               // 更新索引
               modalIndex = prevIndex;
-              
+
               // 将新元素设为静态定位，作为当前显示的主图
               prevMediaEl.style.position = 'static';
               prevMediaEl.style.transform = 'translateX(0px)';
               prevMediaEl.style.transition = 'none';
-              
+
               // 重新绑定拖拽事件到新元素
               initModalDrag(prevMediaEl);
             }, 300);
-            
+
             return;
           }
           // 如果在边缘，超阈值也只是回弹
@@ -1225,11 +1225,11 @@
         // 回弹到原位
         mediaEl.style.transition = 'transform 180ms ease-out';
         mediaEl.style.transform = 'translateX(0px)';
-        
+
         if (previousMediaEl && modalMediaContainer.contains(previousMediaEl)) {
           previousMediaEl.style.transition = 'transform 180ms ease-out';
           previousMediaEl.style.transform = 'translateX(-' + previousMediaEl.offsetWidth + 'px)';
-          setTimeout(function() {
+          setTimeout(function () {
             if (modalMediaContainer.contains(previousMediaEl)) {
               modalMediaContainer.removeChild(previousMediaEl);
             }
