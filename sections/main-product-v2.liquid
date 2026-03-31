@@ -540,6 +540,13 @@
     object-fit: cover;
   }
 
+  .main-product-v2__video-controls {
+    position: absolute;
+    inset: 0;
+    pointer-events: none; /* 让点击事件穿透到下层 */
+    z-index: 10; /* 高于 hotspot */
+  }
+
   .main-product-v2__video-toggle {
     position: absolute;
     right: 12px;
@@ -557,7 +564,8 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: 10; /* 高于 hotspot，确保可点击 */
+    pointer-events: auto; /* 恢复按钮自身的点击事件 */
+    z-index: 10; /* 确保可点击 */
   }
 
   /* 点击热点区域：整块主图都是 zoom 区域 */
