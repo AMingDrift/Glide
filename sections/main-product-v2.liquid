@@ -750,6 +750,12 @@
     background: transparent; /* 或者干脆删掉这一行，看你是否还需要底色 */
     opacity: 1; /* 不再从 0 → 1 */
     transition: none; /* 不要过渡动画 */
+    touch-action: none; /* 禁用浏览器默认touch行为，让拖拽事件正常工作 */
+    cursor: grab;
+  }
+
+  .main-product-v2__modal-image:active {
+    cursor: grabbing;
   }
 
   .main-product-v2__modal-close {
