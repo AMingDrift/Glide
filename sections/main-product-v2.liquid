@@ -1077,6 +1077,9 @@
               nextMediaEl.style.position = 'static';
               nextMediaEl.style.transform = 'translateX(0px)';
               nextMediaEl.style.transition = 'none';
+              
+              // 重新绑定拖拽事件到新元素
+              initModalDrag(nextMediaEl);
             }, 300);
             
             return;
