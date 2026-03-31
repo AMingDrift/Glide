@@ -435,7 +435,8 @@
 
             setTimeout(function () {
               if (modalMediaContainer.contains(mediaEl)) modalMediaContainer.removeChild(mediaEl);
-              if (previousMediaEl && modalMediaContainer.contains(previousMediaEl)) modalMediaContainer.removeChild(previousMediaEl);
+              if (previousMediaEl && modalMediaContainer.contains(previousMediaEl))
+                modalMediaContainer.removeChild(previousMediaEl);
 
               modalIndex = nextIdx;
               nextMediaEl.style.position = 'static';
@@ -467,7 +468,8 @@
 
             setTimeout(function () {
               if (modalMediaContainer.contains(mediaEl)) modalMediaContainer.removeChild(mediaEl);
-              if (previousMediaEl && modalMediaContainer.contains(previousMediaEl)) modalMediaContainer.removeChild(previousMediaEl);
+              if (previousMediaEl && modalMediaContainer.contains(previousMediaEl))
+                modalMediaContainer.removeChild(previousMediaEl);
 
               modalIndex = prevIdx;
               prevMediaEl.style.position = 'static';
