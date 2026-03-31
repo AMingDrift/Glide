@@ -49,26 +49,26 @@
   final section_scheme_id = {{ section_scheme_id }}
 -->
 
-<section class="main-product-v2 color-scheme-{{ section_scheme_id }}">
-  <div class="main-product-v2__inner">
-    <div class="main-product-v2__left">
-      <div class="main-product-v2__media main-product-v2__media--sticky">
-        <div class="main-product-v2__viewer">
+<section class='main-product-v2 color-scheme-{{ section_scheme_id }}'>
+  <div class='main-product-v2__inner'>
+    <div class='main-product-v2__left'>
+      <div class='main-product-v2__media main-product-v2__media--sticky'>
+        <div class='main-product-v2__viewer'>
           {%- comment -%} 左上角竖排缩略图（竖向 carousel） {%- endcomment -%}
-          <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
+          <div class='main-product-v2__thumbs' aria-label='Product media thumbnails'>
             <button
-              type="button"
-              class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--up"
+              type='button'
+              class='main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--up'
               data-main-product-v2-thumbs-arrow-up
-              aria-label="Scroll thumbnails up"
+              aria-label='Scroll thumbnails up'
             >
               <svg
-                class="main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--up"
-                width="100%"
-                height="100%"
-                viewBox="0 0 6 14"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+                class='main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--up'
+                width='100%'
+                height='100%'
+                viewBox='0 0 6 14'
+                fill='none'
+                xmlns='http://www.w3.org/2000/svg'
               >
                 <path
                   d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
@@ -81,18 +81,18 @@
             </button>
 
             <div
-              class="main-product-v2__thumbs-viewport"
+              class='main-product-v2__thumbs-viewport'
               data-main-product-v2-thumbs-viewport
             >
-              <div class="main-product-v2__thumbs-track">
+              <div class='main-product-v2__thumbs-track'>
                 {%- for media in product.media -%}
                   <button
-                    type="button"
-                    class="main-product-v2__thumb{% if forloop.first %} is-active{% endif %}"
-                    data-media-index="{{ forloop.index0 }}"
-                    aria-label="{{ media.alt | default: product.title | escape }}"
+                    type='button'
+                    class='main-product-v2__thumb{% if forloop.first %} is-active{% endif %}'
+                    data-media-index='{{ forloop.index0 }}'
+                    aria-label='{{ media.alt | default: product.title | escape }}'
                   >
-                    <span class="main-product-v2__thumb-inner">
+                    <span class='main-product-v2__thumb-inner'>
                       {% if media.media_type == 'image' %}
                         {{
                           media
@@ -115,18 +115,18 @@
             </div>
 
             <button
-              type="button"
-              class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--down"
+              type='button'
+              class='main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--down'
               data-main-product-v2-thumbs-arrow-down
-              aria-label="Scroll thumbnails down"
+              aria-label='Scroll thumbnails down'
             >
               <svg
-                class="main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--down"
-                width="100%"
-                height="100%"
-                viewBox="0 0 6 14"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+                class='main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--down'
+                width='100%'
+                height='100%'
+                viewBox='0 0 6 14'
+                fill='none'
+                xmlns='http://www.w3.org/2000/svg'
               >
                 <path
                   d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
@@ -140,7 +140,7 @@
           </div>
 
           {%- comment -%} 主图区域：每个 media 一个容器 {%- endcomment -%}
-          <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
+          <div class='main-product-v2__image-wrapper' data-main-product-v2-main-media>
             {%- for media in product.media -%}
               {%- assign is_active = forloop.first -%}
 
@@ -151,9 +151,9 @@
               {% endif %}
 
               <div
-                class="main-product-v2__image{% if is_active %} is-active{% endif %}"
-                data-media-index="{{ forloop.index0 }}"
-                data-large-src="{{ large_url }}"
+                class='main-product-v2__image{% if is_active %} is-active{% endif %}'
+                data-media-index='{{ forloop.index0 }}'
+                data-large-src='{{ large_url }}'
               >
                 {% if media.media_type == 'image' %}
                   {{
@@ -171,12 +171,12 @@
                 {% elsif media.media_type == 'video' %}
                   {%- assign video_source = media.sources | first -%}
                   <video
-                    class="main-product-v2__image-inner main-product-v2__video"
-                    src="{{ video_source.url }}"
+                    class='main-product-v2__image-inner main-product-v2__video'
+                    src='{{ video_source.url }}'
                     muted
                     playsinline
                     loop
-                    preload="metadata"
+                    preload='metadata'
                   ></video>
                 {% else %}
                   {{
@@ -194,15 +194,15 @@
           </div>
 
           {%- comment -%} 视频播放/暂停按钮（移到外层，与 hotspot 同级） {%- endcomment -%}
-          <div class="main-product-v2__video-controls">
+          <div class='main-product-v2__video-controls'>
             {%- for media in product.media -%}
               {% if media.media_type == 'video' %}
                 <button
-                  type="button"
-                  class="main-product-v2__video-toggle"
-                  data-media-index="{{ forloop.index0 }}"
+                  type='button'
+                  class='main-product-v2__video-toggle'
+                  data-media-index='{{ forloop.index0 }}'
                   data-video-toggle
-                  aria-label="Play/Pause video"
+                  aria-label='Play/Pause video'
                 >
                   ▶
                 </button>
@@ -214,51 +214,51 @@
             主图点击热点区域：
             - 整个主图区域：点击 zoom（弹 modal）
           {%- endcomment -%}
-          <div class="main-product-v2__hotspot main-product-v2__hotspot--zoom" data-main-product-v2-zoom-area></div>
+          <div class='main-product-v2__hotspot main-product-v2__hotspot--zoom' data-main-product-v2-zoom-area></div>
         </div>
       </div>
     </div>
 
-    <div class="main-product-v2__right">
-      <div class="main-product-v2__info main-product-v2__info--sticky">
+    <div class='main-product-v2__right'>
+      <div class='main-product-v2__info main-product-v2__info--sticky'>
         {%- for block in section.blocks -%}
           {%- case block.type -%}
             {%- when 'title' -%}
-              <h1 class="main-product-v2__title" {{ block.shopify_attributes }}>
+              <h1 class='main-product-v2__title' {{ block.shopify_attributes }}>
                 {{ product.title }}
               </h1>
 
             {%- when 'price' -%}
-              <div class="main-product-v2__price" {{ block.shopify_attributes }}>
+              <div class='main-product-v2__price' {{ block.shopify_attributes }}>
                 {%- assign current_variant = product.selected_or_first_available_variant -%}
                 {%- if current_variant.compare_at_price > current_variant.price -%}
-                  <span class="main-product-v2__price-current">
+                  <span class='main-product-v2__price-current'>
                     {{ current_variant.price | money }}
                   </span>
-                  <span class="main-product-v2__price-compare">
+                  <span class='main-product-v2__price-compare'>
                     {{ current_variant.compare_at_price | money }}
                   </span>
                 {%- else -%}
-                  <span class="main-product-v2__price-current">
+                  <span class='main-product-v2__price-current'>
                     {{ current_variant.price | money }}
                   </span>
                 {%- endif -%}
               </div>
 
             {%- when 'stock_status' -%}
-              <div class="main-product-v2__stock-status" {{ block.shopify_attributes }}>
+              <div class='main-product-v2__stock-status' {{ block.shopify_attributes }}>
                 {% render 'product-stock-status', product: product %}
               </div>
 
             {%- when 'buy_buttons' -%}
-              <div class="main-product-v2__buy" {{ block.shopify_attributes }}>
+              <div class='main-product-v2__buy' {{ block.shopify_attributes }}>
                 {%- form 'product', product, class: 'main-product-v2__form' -%}
                   <input
-                    type="hidden"
-                    name="id"
-                    value="{{ product.selected_or_first_available_variant.id }}"
+                    type='hidden'
+                    name='id'
+                    value='{{ product.selected_or_first_available_variant.id }}'
                   >
-                  <button type="submit" class="main-product-v2__add-to-cart">加入购物车</button>
+                  <button type='submit' class='main-product-v2__add-to-cart'>加入购物车</button>
                 {%- endform -%}
               </div>
           {%- endcase -%}
@@ -269,24 +269,24 @@
 
   {%- comment -%} 大图 modal：使用 <dialog> 元素，更语义化 {%- endcomment -%}
   <dialog
-    class="main-product-v2__modal color-scheme-{{ section_scheme_id }}"
+    class='main-product-v2__modal color-scheme-{{ section_scheme_id }}'
     data-main-product-v2-modal
   >
-    <div class="main-product-v2__modal-backdrop" data-main-product-v2-modal-close></div>
-    <div class="main-product-v2__modal-dialog">
+    <div class='main-product-v2__modal-backdrop' data-main-product-v2-modal-close></div>
+    <div class='main-product-v2__modal-dialog'>
       <button
-        type="button"
-        class="main-product-v2__modal-close"
-        aria-label="Close"
+        type='button'
+        class='main-product-v2__modal-close'
+        aria-label='Close'
         data-main-product-v2-modal-close
       >
         <svg
-          class="main-product-v2__modal-close-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          xmlns:xlink="http://www.w3.org/1999/xlink"
-          width="20"
-          height="20"
-          viewBox="0 0 20 20"
+          class='main-product-v2__modal-close-icon'
+          xmlns='http://www.w3.org/2000/svg'
+          xmlns:xlink='http://www.w3.org/1999/xlink'
+          width='20'
+          height='20'
+          viewBox='0 0 20 20'
         >
           <path
             d="M4.106275 4.108583333333334C4.350341666666667 3.8645000000000005 4.746083333333333 3.8645000000000005 4.9901583333333335 4.108583333333334L9.998666666666667 9.117125L15.008583333333334 4.107216666666667C15.252625 3.8631333333333338 15.648375000000001 3.8631333333333338 15.892458333333334 4.107216666666667C16.136541666666666 4.351291666666667 16.136541666666666 4.747025000000001 15.892458333333334 4.9911L10.882541666666667 10.001000000000001L15.891375 15.009791666666667C16.135458333333332 15.253874999999999 16.135458333333332 15.649625 15.891375 15.893708333333334C15.647291666666668 16.13775 15.251541666666668 16.13775 15.0075 15.893708333333333L9.998666666666667 10.884875000000001L4.991233333333334 15.892333333333333C4.747158333333333 16.13641666666667 4.351425 16.13641666666667 4.10735 15.892333333333333C3.8632750000000002 15.648249999999999 3.8632750000000002 15.252541666666666 4.10735 15.008458333333333L9.114791666666667 10.001000000000001L4.106275 4.992466666666667C3.8621916666666665 4.7483916666666675 3.8621916666666665 4.352658333333333 4.106275 4.108583333333334z"
@@ -295,17 +295,17 @@
         </svg>
       </button>
       <div
-        class="main-product-v2__modal-image-wrapper"
+        class='main-product-v2__modal-image-wrapper'
         data-main-product-v2-modal-media-wrapper
       >
         <div
-          class="main-product-v2__modal-media-container"
+          class='main-product-v2__modal-media-container'
           data-main-product-v2-modal-media-container
         ></div>
 
         {%- comment -%} 左侧：上一张 {%- endcomment -%}
         <div
-          class="main-product-v2__modal-nav main-product-v2__modal-nav--prev"
+          class='main-product-v2__modal-nav main-product-v2__modal-nav--prev'
           data-main-product-v2-modal-prev
         >
           {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous image' %}
@@ -313,7 +313,7 @@
 
         {%- comment -%} 右侧：下一张 {%- endcomment -%}
         <div
-          class="main-product-v2__modal-nav main-product-v2__modal-nav--next"
+          class='main-product-v2__modal-nav main-product-v2__modal-nav--next'
           data-main-product-v2-modal-next
         >
           {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next image' %}
