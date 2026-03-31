@@ -1413,6 +1413,10 @@
       modalIndex = currentIndex;
       updateModalImage();
 
+      // 先禁用背景滚动，再打开 modal，避免滚动条闪烁
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
       // 使用原生 <dialog> API
       if (typeof modal.showModal === 'function') {
         modal.showModal();
@@ -1432,6 +1436,10 @@
         // 降级处理
         modal.removeAttribute('open');
       }
+
+      // 恢复背景滚动
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
     }
 
     // 缩略图点击：切换主图（不动 Modal）
