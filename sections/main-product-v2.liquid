@@ -106,7 +106,6 @@
                           | image_url: width: 160
                           | image_tag: class: 'main-product-v2__thumb-image', loading: 'lazy', alt: media.alt
                           | default: product.title
-                          | escape
                         }}
                       {% endif %}
                     </span>
@@ -1052,7 +1051,7 @@
       return prev;
     }
 
-    // 在 modal 中给当前媒体元素加上拖拽滑动逻辑
+    // 使用 Pointer Events 的拖拽逻辑
     function initModalDrag(mediaEl) {
       // 只有超过 1 个媒体时才启用拖拽
       if (!mediaEl || mediaContainers.length <= 1) return;
@@ -1061,18 +1060,29 @@
       var startX = 0;
       var currentX = 0;
       var previousMediaEl = null;
+      var activePointerId = null;
 
-      function onMouseDown(event) {
-        if (event.button !== 0) return; // 只响应左键
+      function startDrag(event) {
+        // 只响应主指针：
+        // - 鼠标：只接受左键（button === 0）
+        // - 触摸 / 笔：不限制
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+
         isDragging = true;
+        activePointerId = event.pointerId;
         startX = event.clientX;
         currentX = 0;
 
-        // 移除过渡动画，让拖拽更跟手
+        // 捕获这个 pointer，让 move/up 都交给当前元素处理
+        if (mediaEl.setPointerCapture) {
+          mediaEl.setPointerCapture(activePointerId);
+        }
+
+        // 移除过渡动画，让拖拽跟手
         mediaEl.style.transition = 'none';
         mediaEl.style.transform = 'translateX(0px)';
 
-        // 创建前一张媒体元素（用于向左拖拽时显示）
+        // 创建前一张媒体元素（用于向右拖拽时显示）
         if (modalIndex > 0) {
           previousMediaEl = createModalMedia(modalIndex - 1);
           previousMediaEl.style.position = 'absolute';
@@ -1084,15 +1094,20 @@
           modalMediaContainer.appendChild(previousMediaEl);
         }
 
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', onMouseUp);
-
-        // 禁止默认拖拽图片
-        event.preventDefault();
+        // 阻止浏览器默认行为（包括触摸滚动等）
+        if (event.cancelable) {
+          event.preventDefault();
+        }
       }
 
-      function onMouseMove(event) {
+      function onMove(event) {
         if (!isDragging) return;
+        if (event.pointerId !== activePointerId) return;
+
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+
         var deltaX = event.clientX - startX;
         currentX = deltaX;
 
@@ -1100,15 +1115,15 @@
         var atFirst = modalIndex === 0;
         var atLast = modalIndex === maxIndex;
 
-        // 在边缘时加阻尼，产生回弹手感
+        // 边缘时加阻尼
         var resistance = 1;
         if ((atFirst && deltaX > 0) || (atLast && deltaX < 0)) {
-          resistance = 0.35; // 边缘时手感更"重"
+          resistance = 0.35;
         }
 
         var adjustedX = currentX * resistance;
 
-        // 当前媒体跟随手指移动
+        // 当前媒体跟随移动
         mediaEl.style.transform = 'translateX(' + adjustedX + 'px)';
 
         // 如果有前一张媒体，且向右拖拽，让它跟随移动
@@ -1117,12 +1132,19 @@
         }
       }
 
-      function onMouseUp(event) {
+      function endDrag(event) {
         if (!isDragging) return;
+        if (event.pointerId !== activePointerId) return;
+
         isDragging = false;
 
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('mouseup', onMouseUp);
+        // 释放 pointer 捕获
+        if (mediaEl.releasePointerCapture && activePointerId != null) {
+          try {
+            mediaEl.releasePointerCapture(activePointerId);
+          } catch (e) {}
+        }
+        activePointerId = null;
 
         var threshold = 80; // 超过这个距离就触发切换
         var maxIndex = mediaContainers.length - 1;
@@ -1134,10 +1156,9 @@
 
           if (movedLeft && !atLast) {
             // 向左拖动：下一张
-            var nextIndex = modalIndex + 1;
-            var nextMediaEl = createModalMedia(nextIndex);
+            var nextIdx = modalIndex + 1;
+            var nextMediaEl = createModalMedia(nextIdx);
 
-            // 设置下一张媒体的初始位置（在右侧）
             nextMediaEl.style.position = 'absolute';
             nextMediaEl.style.left = '100%';
             nextMediaEl.style.top = '0';
@@ -1165,7 +1186,7 @@
               }
 
               // 更新索引
-              modalIndex = nextIndex;
+              modalIndex = nextIdx;
 
               // 将新元素设为静态定位，作为当前显示的主图
               nextMediaEl.style.position = 'static';
@@ -1179,10 +1200,9 @@
             return;
           } else if (!movedLeft && !atFirst) {
             // 向右拖动：上一张
-            var prevIndex = modalIndex - 1;
-            var prevMediaEl = createModalMedia(prevIndex);
+            var prevIdx = modalIndex - 1;
+            var prevMediaEl = createModalMedia(prevIdx);
 
-            // 设置上一张媒体的初始位置（在左侧）
             prevMediaEl.style.position = 'absolute';
             prevMediaEl.style.left = '-100%';
             prevMediaEl.style.top = '0';
@@ -1210,23 +1230,23 @@
               }
 
               // 更新索引
-              modalIndex = prevIndex;
+              modalIndex = prevIdx;
 
-              // 将新元素设为静态定位，作为当前显示的主图
+              // 将新元素设为静态定位
               prevMediaEl.style.position = 'static';
               prevMediaEl.style.transform = 'translateX(0px)';
               prevMediaEl.style.transition = 'none';
 
-              // 重新绑定拖拽事件到新元素
+              // 重新绑定拖拽
               initModalDrag(prevMediaEl);
             }, 300);
 
             return;
           }
-          // 如果在边缘，超阈值也只是回弹
+          // 边缘超阈值：只回弹
         }
 
-        // 回弹到原位
+        // 不触发切换：回弹到原位
         mediaEl.style.transition = 'transform 180ms ease-out';
         mediaEl.style.transform = 'translateX(0px)';
 
@@ -1241,7 +1261,12 @@
         }
       }
 
-      mediaEl.addEventListener('mousedown', onMouseDown);
+      // 统一监听 pointerdown / pointermove / pointerup / pointercancel
+      mediaEl.addEventListener('pointerdown', startDrag);
+      mediaEl.addEventListener('pointermove', onMove);
+      mediaEl.addEventListener('pointerup', endDrag);
+      mediaEl.addEventListener('pointercancel', endDrag);
+
       // 避免默认 drag 事件（尤其是 img）
       mediaEl.addEventListener('dragstart', function (event) {
         event.preventDefault();
