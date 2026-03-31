@@ -98,16 +98,16 @@
                           media
                           | image_url: width: 160
                           | image_tag: class: 'main-product-v2__thumb-image', loading: 'lazy', alt: media.alt
-                          | escape
                           | default: product.title
+                          | escape
                         }}
                       {% else %}
                         {{
                           media.preview_image
                           | image_url: width: 160
                           | image_tag: class: 'main-product-v2__thumb-image', loading: 'lazy', alt: media.alt
-                          | escape
                           | default: product.title
+                          | escape
                         }}
                       {% endif %}
                     </span>
