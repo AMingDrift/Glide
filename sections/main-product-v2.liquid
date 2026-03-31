@@ -937,11 +937,23 @@
       newContainer.addEventListener('transitionend', handleTransitionEnd);
     }
 
-    // 主图切换时控制视频播放/暂停 & 循环 & 按钮图标
+    // 主图切换时控制视频播放/暂停 & 循环 & 按钮图标 & 按钮显隐
     function handleMediaPlayback(prevIdx, currIdx) {
       mediaContainers.forEach(function (container, index) {
         var video = container.querySelector('.main-product-v2__video');
         var toggleBtn = section.querySelector('.main-product-v2__video-toggle[data-media-index="' + index + '"]');
+        
+        // 控制按钮的显示/隐藏（只有视频类型的媒体才显示对应的按钮）
+        if (toggleBtn) {
+          if (index === currIdx && video) {
+            // 当前激活且是视频：显示按钮
+            toggleBtn.classList.add('is-active');
+          } else {
+            // 其他情况：隐藏按钮
+            toggleBtn.classList.remove('is-active');
+          }
+        }
+
         if (!video) return;
 
         try {
