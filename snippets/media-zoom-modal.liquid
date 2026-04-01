@@ -298,6 +298,8 @@
 
         var container = mediaContainers[index];
         // 兼容：容器里可能是 <video> 或 class 包装的 video
+        // TODO: 存在 .main-product-v2__video 要重构为 .media-zoom-modal__video
+        // TODO: 这种初始化方式可能只能获取一个video
         var videoEl = container.querySelector('video, .media-zoom-modal__video, .main-product-v2__video');
         var el;
 
