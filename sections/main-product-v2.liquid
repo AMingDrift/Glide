@@ -49,7 +49,72 @@
   final section_scheme_id = {{ section_scheme_id }}
 -->
 
-{%- render 'main-product-v2-media', product: product, section: section -%}
+<section class="main-product-v2 color-scheme-{{ section_scheme_id }}">
+  <div class="main-product-v2__inner">
+    <div class="main-product-v2__left">
+      <div class="main-product-v2__media main-product-v2__media--sticky">
+        {%- render 'main-product-v2-media', product: product, section: section -%}
+      </div>
+    </div>
+
+    <div class="main-product-v2__right">
+      <div class="main-product-v2__info main-product-v2__info--sticky">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'title' -%}
+              <h1 class="main-product-v2__title" {{ block.shopify_attributes }}>
+                {{ product.title }}
+              </h1>
+
+            {%- when 'price' -%}
+              <div class="main-product-v2__price" {{ block.shopify_attributes }}>
+                {%- assign current_variant = product.selected_or_first_available_variant -%}
+                {%- if current_variant.compare_at_price > current_variant.price -%}
+                  <span class="main-product-v2__price-current">
+                    {{ current_variant.price | money }}
+                  </span>
+                  <span class="main-product-v2__price-compare">
+                    {{ current_variant.compare_at_price | money }}
+                  </span>
+                {%- else -%}
+                  <span class="main-product-v2__price-current">
+                    {{ current_variant.price | money }}
+                  </span>
+                {%- endif -%}
+              </div>
+
+            {%- when 'stock_status' -%}
+              <div class="main-product-v2__stock-status" {{ block.shopify_attributes }}>
+                {% render 'product-stock-status', product: product %}
+              </div>
+
+            {%- when 'buy_buttons' -%}
+              <div class="main-product-v2__buy" {{ block.shopify_attributes }}>
+                {%- form 'product', product, class: 'main-product-v2__form' -%}
+                  <input
+                    type="hidden"
+                    name="id"
+                    value="{{ product.selected_or_first_available_variant.id }}"
+                  >
+                  <button type="submit" class="main-product-v2__add-to-cart">加入购物车</button>
+                {%- endform -%}
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  {%- render 'media-zoom-modal',
+    section_id: section.id,
+    scheme_id: section.settings.color_scheme,
+    root_selector: '.main-product-v2',
+    main_media_selector: '[data-main-product-v2-main-media]',
+    media_item_selector: '.main-product-v2__image',
+    thumb_selector: '.main-product-v2__thumb',
+    zoom_trigger_selector: '[data-main-product-v2-zoom-area]'
+  -%}
+</section>
 
 {% stylesheet %}
   .main-product-v2 {
@@ -94,246 +159,6 @@
     }
   }
 
-  .main-product-v2__media {
-    position: relative;
-  }
-
-  .main-product-v2__viewer {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  /* 缩略图竖向 carousel */
-  .main-product-v2__thumbs {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    row-gap: 6px;
-    z-index: 3;
-    max-height: 50%;
-  }
-
-  .main-product-v2__thumbs-viewport {
-    overflow: hidden;
-    max-height: 100%;
-  }
-
-  .main-product-v2__thumbs-track {
-    display: flex;
-    flex-direction: column;
-    row-gap: 6px;
-    padding: 2px; /* 给选中缩略图的边框留空间，避免被裁掉 */
-  }
-
-  .main-product-v2__thumbs-arrow {
-    flex: 0 0 auto;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: none;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.4);
-    color: #fff;
-    cursor: pointer;
-    transition: opacity 160ms ease-out, background-color 160ms ease-out;
-  }
-
-  .main-product-v2__thumbs-arrow:hover {
-    background: rgba(0, 0, 0, 0.6);
-  }
-
-  .main-product-v2__thumbs-arrow.is-disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  .main-product-v2__thumbs-arrow-icon {
-    width: 12px;
-    height: 12px;
-    display: block;
-  }
-
-  .main-product-v2__thumbs-arrow-icon--up {
-    transform: rotate(-90deg);
-  }
-
-  .main-product-v2__thumbs-arrow-icon--down {
-    transform: rotate(90deg);
-  }
-
-  .main-product-v2__thumb {
-    border: none;
-    padding: 0;
-    background: none;
-    cursor: pointer;
-    opacity: 0.6;
-    width: 60px;
-  }
-
-  .main-product-v2__thumb.is-active {
-    opacity: 1;
-  }
-
-  .main-product-v2__thumb-inner {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    border-radius: 10px;
-    box-shadow: 0 0 0 0 transparent;
-    transition: box-shadow 160ms ease-out, opacity 160ms ease-out;
-  }
-
-  .main-product-v2__thumb-inner img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 10px;
-  }
-
-  .main-product-v2__thumb.is-active .main-product-v2__thumb-inner {
-    box-shadow: 0 0 0 2px #000;
-  }
-
-  /* 主图容器：4:3 圆角 10px */
-  .main-product-v2__image-wrapper {
-    position: relative;
-    width: 100%;
-    max-width: 100%;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    box-sizing: border-box;
-    border-radius: 10px;
-  }
-
-  .main-product-v2__image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    opacity: 0;
-    transform: scale(1.1);
-    z-index: -1;
-    transition: opacity 520ms ease-out, transform 520ms ease-out;
-    will-change: opacity, transform;
-  }
-
-  .main-product-v2__image.is-previous {
-    opacity: 1;
-    transform: scale(1);
-    z-index: 1;
-  }
-
-  .main-product-v2__image.is-active {
-    opacity: 1;
-    transform: scale(1);
-    z-index: 2;
-  }
-
-  .main-product-v2__image-inner--image,
-  .main-product-v2__image img {
-    width: 100%;
-    height: 100%;
-    display: block;
-    border-radius: 10px;
-    object-fit: cover;
-  }
-
-  .main-product-v2__video {
-    width: 100%;
-    height: 100%;
-    display: block;
-    border-radius: 10px;
-    object-fit: contain;
-    background: #000;
-  }
-
-  .main-product-v2__image-inner--other {
-    width: 100%;
-    height: 100%;
-    display: block;
-    border-radius: 10px;
-    object-fit: cover;
-  }
-
-  .main-product-v2__video-controls {
-    position: absolute;
-    inset: 0;
-    pointer-events: none; /* 让点击事件穿透到下层 */
-    z-index: 10; /* 高于 hotspot */
-  }
-
-  .main-product-v2__video-toggle {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: none;
-    padding: 0;
-    background: rgba(0, 0, 0, 0.6);
-    color: #fff;
-    font-size: 16px;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    pointer-events: auto; /* 恢复按钮自身的点击事件 */
-    z-index: 10; /* 确保可点击 */
-    opacity: 0; /* 默认隐藏 */
-    visibility: hidden; /* 默认不可见 */
-    transition: opacity 0.2s ease-out, visibility 0.2s ease-out;
-  }
-
-  /* 只有当前激活的视频对应的按钮才显示 */
-  .main-product-v2__video-toggle.is-active {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  /* 点击热点区域：整块主图都是 zoom 区域 */
-  .main-product-v2__hotspot {
-    position: absolute;
-    inset: 0; /* top:0; right:0; bottom:0; left:0; */
-    z-index: 2;
-    pointer-events: none; /* 让点击事件穿透到下层元素 */
-  }
-
-  /* 整个主图：点击 zoom 打开 modal */
-  .main-product-v2__hotspot--zoom {
-    cursor: zoom-in;
-    pointer-events: auto; /* 恢复 zoom 区域的点击事件 */
-  }
-
-  @media (hover: none), (pointer: coarse) {
-    .main-product-v2__viewer {
-      cursor: auto;
-    }
-
-    .main-product-v2__thumbs-arrow {
-      display: none;
-    }
-
-    .main-product-v2__thumbs {
-      max-height: none;
-    }
-  }
-
   .main-product-v2__title {
     margin: 0 0 12px;
     font-size: 1.8rem;
@@ -369,13 +194,6 @@
     cursor: pointer;
     background: #111;
     color: #fff;
-  }
-
-  /* Modal 样式已迁移到 snippet/main-product-v2-modal.liquid */
-  /* 这里仅保留非 Modal 样式 */
-
-  .main-product-v2 .main-product-v2__hotspot {
-    display: block;
   }
 {% endstylesheet %}
 
