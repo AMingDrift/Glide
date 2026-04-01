@@ -1,0 +1,666 @@
+{%- comment -%}
+  main-product-v2-media snippet
+  左侧主图区（媒体 viewer + 竖向缩略图 + 视频控制 + zoom 热区）
+
+  依赖：
+  - 在 section 中外层包裹：
+      <div class="main-product-v2__media main-product-v2__media--sticky">
+        {% render 'main-product-v2-media', product: product, section: section %}
+      </div>
+  - 页面根 section 使用类 .main-product-v2
+  - modal 逻辑由 snippets/media-zoom-modal.liquid 负责
+{%- endcomment -%}
+
+{%- if product == blank -%}
+  {%- assign product = section.settings.product -%}
+{%- endif -%}
+
+<div class="main-product-v2__viewer">
+  {%- comment -%} 缩略图竖向 carousel {%- endcomment -%}
+  <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
+    <button
+      type="button"
+      class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--up"
+      data-main-product-v2-thumbs-arrow-up
+      aria-label="Scroll thumbnails up"
+    >
+      <svg
+        class="main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--up"
+        width="100%"
+        height="100%"
+        viewBox="0 0 6 14"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    </button>
+
+    <div
+      class="main-product-v2__thumbs-viewport"
+      data-main-product-v2-thumbs-viewport
+    >
+      <div class="main-product-v2__thumbs-track">
+        {%- for media in product.media -%}
+          <button
+            type="button"
+            class="main-product-v2__thumb{% if forloop.first %} is-active{% endif %}"
+            data-media-index="{{ forloop.index0 }}"
+            aria-label="{{ media.alt | default: product.title | escape }}"
+          >
+            <span class="main-product-v2__thumb-inner">
+              {% if media.media_type == 'image' %}
+                {{
+                  media
+                  | image_url: width: 160
+                  | image_tag: class: 'main-product-v2__thumb-image', loading: 'lazy', alt: media.alt
+                  | default: product.title
+                }}
+              {% else %}
+                {{
+                  media.preview_image
+                  | image_url: width: 160
+                  | image_tag: class: 'main-product-v2__thumb-image', loading: 'lazy', alt: media.alt
+                  | default: product.title
+                }}
+              {% endif %}
+            </span>
+          </button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--down"
+      data-main-product-v2-thumbs-arrow-down
+      aria-label="Scroll thumbnails down"
+    >
+      <svg
+        class="main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--down"
+        width="100%"
+        height="100%"
+        viewBox="0 0 6 14"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+    </button>
+  </div>
+
+  {%- comment -%} 主图区域：每个 media 一个容器 {%- endcomment -%}
+  <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
+    {%- for media in product.media -%}
+      {%- assign is_active = forloop.first -%}
+
+      {% if media.media_type == 'image' %}
+        {%- assign large_url = media | image_url: width: 2000 -%}
+      {% else %}
+        {%- assign large_url = media.preview_image | image_url: width: 2000 -%}
+      {% endif %}
+
+      <div
+        class="main-product-v2__image{% if is_active %} is-active{% endif %}"
+        data-media-index="{{ forloop.index0 }}"
+        data-large-src="{{ large_url }}"
+      >
+        {% if media.media_type == 'image' %}
+          {{
+            media
+            | image_url: width: 1600
+            | image_tag: class: 'main-product-v2__image-inner main-product-v2__image-inner--image', alt: media.alt
+            | default: product.title,
+              loading: 'eager',
+              decoding: 'async',
+              widths: '400, 800, 1200, 1600',
+              sizes: '(min-width: 1024px) 66vw, 100vw'
+          }}
+        {% elsif media.media_type == 'video' %}
+          {%- assign video_source = media.sources | first -%}
+          <video
+            class="main-product-v2__image-inner main-product-v2__video"
+            src="{{ video_source.url }}"
+            muted
+            playsinline
+            loop
+            preload="metadata"
+          ></video>
+        {% else %}
+          {{
+            media
+            | media_tag:
+              class: 'main-product-v2__image-inner main-product-v2__image-inner--other',
+              autoplay: false,
+              controls: false,
+              muted: true,
+              playsinline: true
+          }}
+        {% endif %}
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- comment -%} 视频播放/暂停按钮（与 hotspot 同层） {%- endcomment -%}
+  <div class="main-product-v2__video-controls">
+    {%- for media in product.media -%}
+      {% if media.media_type == 'video' %}
+        <button
+          type="button"
+          class="main-product-v2__video-toggle"
+          data-media-index="{{ forloop.index0 }}"
+          data-video-toggle
+          aria-label="Play/Pause video"
+        >
+          ▶
+        </button>
+      {% endif %}
+    {%- endfor -%}
+  </div>
+
+  <div
+    class="main-product-v2__hotspot main-product-v2__hotspot--zoom"
+    data-main-product-v2-zoom-area
+  ></div>
+</div>
+
+{% stylesheet %}
+  /* 左侧媒体区相关样式 */
+
+  .main-product-v2__media {
+    position: relative;
+  }
+
+  .main-product-v2__viewer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* 缩略图竖向 carousel */
+  .main-product-v2__thumbs {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 6px;
+    z-index: 3;
+    max-height: 50%;
+  }
+
+  .main-product-v2__thumbs-viewport {
+    overflow: hidden;
+    max-height: 100%;
+  }
+
+  .main-product-v2__thumbs-track {
+    display: flex;
+    flex-direction: column;
+    row-gap: 6px;
+    padding: 2px; /* 给选中缩略图的边框留空间，避免被裁掉 */
+  }
+
+  .main-product-v2__thumbs-arrow {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    cursor: pointer;
+    transition: opacity 160ms ease-out, background-color 160ms ease-out;
+  }
+
+  .main-product-v2__thumbs-arrow:hover {
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .main-product-v2__thumbs-arrow.is-disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .main-product-v2__thumbs-arrow-icon {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+
+  .main-product-v2__thumbs-arrow-icon--up {
+    transform: rotate(-90deg);
+  }
+
+  .main-product-v2__thumbs-arrow-icon--down {
+    transform: rotate(90deg);
+  }
+
+  .main-product-v2__thumb {
+    border: none;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    opacity: 0.6;
+    width: 60px;
+  }
+
+  .main-product-v2__thumb.is-active {
+    opacity: 1;
+  }
+
+  .main-product-v2__thumb-inner {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 0 0 0 transparent;
+    transition: box-shadow 160ms ease-out, opacity 160ms ease-out;
+  }
+
+  .main-product-v2__thumb-inner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  .main-product-v2__thumb.is-active .main-product-v2__thumb-inner {
+    box-shadow: 0 0 0 2px #000;
+  }
+
+  /* 主图容器：4:3 圆角 10px */
+  .main-product-v2__image-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    box-sizing: border-box;
+    border-radius: 10px;
+  }
+
+  .main-product-v2__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transform: scale(1.1);
+    z-index: -1;
+    transition: opacity 520ms ease-out, transform 520ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .main-product-v2__image.is-previous {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+  }
+
+  .main-product-v2__image.is-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+  }
+
+  .main-product-v2__image-inner--image,
+  .main-product-v2__image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .main-product-v2__video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .main-product-v2__image-inner--other {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .main-product-v2__video-controls {
+    position: absolute;
+    inset: 0;
+    pointer-events: none; /* 让点击事件穿透到下层 */
+    z-index: 10; /* 高于 hotspot */
+  }
+
+  .main-product-v2__video-toggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto; /* 恢复按钮自身的点击事件 */
+    z-index: 10; /* 确保可点击 */
+    opacity: 0; /* 默认隐藏 */
+    visibility: hidden; /* 默认不可见 */
+    transition: opacity 0.2s ease-out, visibility 0.2s ease-out;
+  }
+
+  /* 只有当前激活的视频对应的按钮才显示 */
+  .main-product-v2__video-toggle.is-active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* 点击热点区域：整块主图都是 zoom 区域 */
+  .main-product-v2__hotspot {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none; /* 让点击事件穿透到下层元素 */
+  }
+
+  .main-product-v2__hotspot--zoom {
+    cursor: zoom-in;
+    pointer-events: auto; /* 恢复 zoom 区域的点击事件 */
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .main-product-v2__viewer {
+      cursor: auto;
+    }
+
+    .main-product-v2__thumbs-arrow {
+      display: none;
+    }
+
+    .main-product-v2__thumbs {
+      max-height: none;
+    }
+  }
+
+  .main-product-v2 .main-product-v2__hotspot {
+    display: block;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('DOMContentLoaded', function () {
+    // 支持页面多个 .main-product-v2，每个 section 独立初始化
+    document.querySelectorAll('.main-product-v2').forEach(function (section) {
+      var viewer = section.querySelector('.main-product-v2__viewer');
+      var thumbs = section.querySelectorAll('.main-product-v2__thumb');
+      var mainWrapper = section.querySelector('[data-main-product-v2-main-media]');
+      var mediaContainers = mainWrapper ? mainWrapper.querySelectorAll('.main-product-v2__image') : null;
+      var thumbsViewport = section.querySelector('[data-main-product-v2-thumbs-viewport]');
+      var thumbsArrowUp = section.querySelector('[data-main-product-v2-thumbs-arrow-up]');
+      var thumbsArrowDown = section.querySelector('[data-main-product-v2-thumbs-arrow-down]');
+
+      if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer) {
+        return;
+      }
+
+      var currentIndex = 0;
+      var transitionToken = 0;
+      var thumbScrollStep = 60;
+
+      function updateThumbArrows() {
+        if (!thumbsArrowUp || !thumbsArrowDown) return;
+
+        if (!thumbs.length || thumbs.length === 1) {
+          thumbsArrowUp.classList.add('is-disabled');
+          thumbsArrowDown.classList.add('is-disabled');
+        } else {
+          thumbsArrowUp.classList.remove('is-disabled');
+          thumbsArrowDown.classList.remove('is-disabled');
+        }
+      }
+
+      function initThumbCarousel() {
+        if (!thumbsViewport || !thumbsArrowUp || !thumbsArrowDown) return;
+
+        if (thumbs.length) {
+          var firstThumbRect = thumbs[0].getBoundingClientRect();
+          if (firstThumbRect.height) {
+            thumbScrollStep = firstThumbRect.height + 6;
+          }
+        }
+
+        // 上箭头：上一张
+        thumbsArrowUp.addEventListener('click', function () {
+          if (thumbsArrowUp.classList.contains('is-disabled')) return;
+          setActive(prevIndex());
+        });
+
+        // 下箭头：下一张
+        thumbsArrowDown.addEventListener('click', function () {
+          if (thumbsArrowDown.classList.contains('is-disabled')) return;
+          setActive(nextIndex());
+        });
+
+        thumbsViewport.addEventListener('scroll', updateThumbArrows);
+        window.addEventListener('resize', updateThumbArrows);
+
+        updateThumbArrows();
+      }
+
+      function animateIn(newContainer, previousContainer, token) {
+        if (!newContainer) return;
+
+        newContainer.classList.add('is-active');
+        newContainer.classList.remove('is-previous');
+
+        newContainer.style.transition = 'none';
+        newContainer.style.opacity = '0.4';
+        newContainer.style.transform = 'scale(1.1)';
+        void newContainer.offsetWidth;
+
+        newContainer.style.transition = '';
+        newContainer.style.opacity = '';
+        newContainer.style.transform = '';
+
+        function handleTransitionEnd(event) {
+          if (event.propertyName !== 'opacity') return;
+          if (token !== transitionToken) {
+            newContainer.removeEventListener('transitionend', handleTransitionEnd);
+            return;
+          }
+
+          if (previousContainer && previousContainer !== newContainer) {
+            previousContainer.style.transition = 'none';
+            previousContainer.classList.remove('is-previous');
+            void previousContainer.offsetWidth;
+            previousContainer.style.transition = '';
+          }
+
+          newContainer.removeEventListener('transitionend', handleTransitionEnd);
+        }
+
+        newContainer.addEventListener('transitionend', handleTransitionEnd);
+      }
+
+      // 主图切换时控制视频播放/暂停 & 按钮显隐
+      function handleMediaPlayback(prevIdx, currIdx) {
+        mediaContainers.forEach(function (container, index) {
+          var video = container.querySelector('.main-product-v2__video');
+          var toggleBtn = section.querySelector('.main-product-v2__video-toggle[data-media-index="' + index + '"]');
+
+          // 控制按钮显隐
+          if (toggleBtn) {
+            if (index === currIdx && video) {
+              toggleBtn.classList.add('is-active');
+            } else {
+              toggleBtn.classList.remove('is-active');
+            }
+          }
+
+          if (!video) return;
+
+          try {
+            if (index === currIdx) {
+              video.muted = true;
+              video.playsInline = true;
+              video.loop = true;
+              video.autoplay = true;
+              video.play().catch(function () {});
+              if (toggleBtn) toggleBtn.textContent = '❚❚';
+            } else {
+              video.loop = true;
+              video.pause();
+              video.currentTime = 0;
+              if (toggleBtn) toggleBtn.textContent = '▶';
+            }
+          } catch (e) {}
+        });
+      }
+
+      function setActive(index) {
+        if (index < 0 || index >= thumbs.length) return;
+        if (index === currentIndex) return;
+
+        var previousIndex = currentIndex;
+        currentIndex = index;
+        var token = ++transitionToken;
+
+        thumbs.forEach(function (btn, i) {
+          btn.classList.toggle('is-active', i === index);
+        });
+
+        var previousContainer = mediaContainers[previousIndex];
+        var newContainer = mediaContainers[index];
+
+        mediaContainers.forEach(function (el) {
+          el.classList.remove('is-previous');
+        });
+
+        if (previousContainer && previousContainer !== newContainer) {
+          previousContainer.classList.add('is-previous');
+          previousContainer.classList.remove('is-active');
+        }
+
+        mediaContainers.forEach(function (el) {
+          if (el !== newContainer) {
+            el.classList.remove('is-active');
+          }
+        });
+
+        if (newContainer) {
+          animateIn(newContainer, previousContainer, token);
+        }
+
+        // 视频控制
+        handleMediaPlayback(previousIndex, currentIndex);
+
+        // 确保当前缩略图完整可见
+        if (thumbsViewport && thumbs[currentIndex]) {
+          var thumbRect = thumbs[currentIndex].getBoundingClientRect();
+          var viewportRect = thumbsViewport.getBoundingClientRect();
+          var margin = 4; // 2px 边框 + 2px 预留
+
+          if (thumbRect.top < viewportRect.top + margin) {
+            var deltaTop = thumbRect.top - (viewportRect.top + margin);
+            thumbsViewport.scrollBy({
+              top: deltaTop,
+              behavior: 'smooth',
+            });
+          } else if (thumbRect.bottom > viewportRect.bottom - margin) {
+            var deltaBottom = thumbRect.bottom - (viewportRect.bottom - margin);
+            thumbsViewport.scrollBy({
+              top: deltaBottom,
+              behavior: 'smooth',
+            });
+          }
+        }
+
+        updateThumbArrows();
+      }
+
+      function nextIndex() {
+        var next = currentIndex + 1;
+        if (next >= thumbs.length) next = 0;
+        return next;
+      }
+
+      function prevIndex() {
+        var prev = currentIndex - 1;
+        if (prev < 0) prev = thumbs.length - 1;
+        return prev;
+      }
+
+      // 缩略图点击切换主图
+      thumbs.forEach(function (btn, index) {
+        btn.addEventListener('click', function () {
+          setActive(index);
+        });
+      });
+
+      // 视频播放/暂停按钮点击
+      var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
+      videoToggles.forEach(function (btn) {
+        btn.addEventListener('click', function (event) {
+          event.stopPropagation();
+          var mediaIndex = parseInt(btn.getAttribute('data-media-index'), 10);
+          var container = mainWrapper.querySelector('.main-product-v2__image[data-media-index="' + mediaIndex + '"]');
+          if (!container) return;
+          var video = container.querySelector('.main-product-v2__video');
+          if (!video) return;
+
+          video.loop = true;
+
+          if (video.paused) {
+            video.muted = true;
+            video.playsInline = true;
+            video.play().catch(function () {});
+            btn.textContent = '❚❚';
+          } else {
+            video.pause();
+            btn.textContent = '▶';
+          }
+        });
+      });
+
+      // 初始化
+      initThumbCarousel();
+      handleMediaPlayback(-1, currentIndex);
+    });
+  });
+{% endjavascript %}
