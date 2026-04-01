@@ -207,8 +207,14 @@
   }
 
   .main-product-v2__thumbs-viewport {
-    overflow: hidden;
     max-height: 100%;
+    overflow-y: auto; /* 允许竖向滚动（配合 JS 监听滚轮） */
+    overflow-x: hidden; /* 不要横向滚动条 */
+  }
+  /* Webkit 浏览器隐藏滚动条（可选） */
+  .main-product-v2__thumbs-viewport::-webkit-scrollbar {
+    width: 0;
+    height: 0;
   }
 
   .main-product-v2__thumbs-track {
@@ -465,17 +471,38 @@
           }
         }
 
-        // 上箭头：上一张
+        // 上箭头：上一张主图
         thumbsArrowUp.addEventListener('click', function () {
           if (thumbsArrowUp.classList.contains('is-disabled')) return;
           setActive(prevIndex());
         });
 
-        // 下箭头：下一张
+        // 下箭头：下一张主图
         thumbsArrowDown.addEventListener('click', function () {
           if (thumbsArrowDown.classList.contains('is-disabled')) return;
           setActive(nextIndex());
         });
+
+        // 仅在桌面端用滚轮滚动缩略图（不切图）
+        var isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        if (isDesktop) {
+          thumbsViewport.addEventListener(
+            'wheel',
+            function (event) {
+              // 阻止整页滚动
+              event.preventDefault();
+
+              // 只滚动缩略图列表
+              thumbsViewport.scrollBy({
+                top: event.deltaY,
+                left: 0,
+                behavior: 'auto',
+              });
+            },
+            { passive: false }
+          );
+        }
 
         thumbsViewport.addEventListener('scroll', updateThumbArrows);
         window.addEventListener('resize', updateThumbArrows);
