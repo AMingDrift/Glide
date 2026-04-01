@@ -1,12 +1,15 @@
 {%- comment -%}
-  media-zoom-modal snippet（通用版）
+  media-zoom-modal snippet（通用版，无 main-product-v2 前缀）
 
   用途：
   - 提供一个全屏查看图片/视频的 <dialog> 弹窗
   - 支持左右切换、拖拽切换、Esc 关闭、点击遮罩关闭
 
-  依赖：
-  - 外部 section 自己管理“主媒体区域”、“缩略图”、“打开弹窗的触发区域”
+  依赖（由外部 section 提供）：
+  - 主媒体容器（包含媒体项，比如图片/视频的包裹元素）
+  - 媒体项（每一张图 / 每一个视频）
+  - 可选：缩略图列表（用于确定当前 index）
+  - 可选：打开弹窗的触发元素（zoom 区域/按钮）
 
   参数：
   - section_id: 当前 section 的 id（建议传入 section.id，用于限定作用域）
@@ -21,7 +24,7 @@
 {%- assign _scheme_id = scheme_id | default: section_scheme_id -%}
 
 <dialog
-  class="media-zoom-modal main-product-v2__modal color-scheme-{{ _scheme_id }}"
+  class="media-zoom-modal color-scheme-{{ _scheme_id }}"
   data-media-zoom-modal
   data-section-id="{{ section_id }}"
   data-root-selector="{{ root_selector | default: '' }}"
@@ -30,16 +33,16 @@
   data-thumb-selector="{{ thumb_selector | default: '' }}"
   data-zoom-trigger-selector="{{ zoom_trigger_selector | default: '' }}"
 >
-  <div class="main-product-v2__modal-backdrop" data-media-zoom-modal-close></div>
-  <div class="main-product-v2__modal-dialog">
+  <div class="media-zoom-modal__backdrop" data-media-zoom-modal-close></div>
+  <div class="media-zoom-modal__dialog">
     <button
       type="button"
-      class="main-product-v2__modal-close"
+      class="media-zoom-modal__close"
       aria-label="{{ 'general.close' | t | default: 'Close' }}"
       data-media-zoom-modal-close
     >
       <svg
-        class="main-product-v2__modal-close-icon"
+        class="media-zoom-modal__close-icon"
         xmlns="http://www.w3.org/2000/svg"
         width="20"
         height="20"
@@ -51,18 +54,19 @@
         ></path>
       </svg>
     </button>
+
     <div
-      class="main-product-v2__modal-image-wrapper"
+      class="media-zoom-modal__image-wrapper"
       data-media-zoom-modal-media-wrapper
     >
       <div
-        class="main-product-v2__modal-media-container"
+        class="media-zoom-modal__media-container"
         data-media-zoom-modal-media-container
       ></div>
 
       {%- comment -%} 左侧：上一张 {%- endcomment -%}
       <div
-        class="main-product-v2__modal-nav main-product-v2__modal-nav--prev"
+        class="media-zoom-modal__nav media-zoom-modal__nav--prev"
         data-media-zoom-modal-prev
       >
         {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous image' %}
@@ -70,7 +74,7 @@
 
       {%- comment -%} 右侧：下一张 {%- endcomment -%}
       <div
-        class="main-product-v2__modal-nav main-product-v2__modal-nav--next"
+        class="media-zoom-modal__nav media-zoom-modal__nav--next"
         data-media-zoom-modal-next
       >
         {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next image' %}
@@ -111,7 +115,7 @@
     background: rgba(0, 0, 0, 0.6);
   }
 
-  .main-product-v2__modal-backdrop {
+  .media-zoom-modal__backdrop {
     position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.6);
@@ -119,12 +123,12 @@
   }
 
   @supports not selector(::backdrop) {
-    .main-product-v2__modal-backdrop {
+    .media-zoom-modal__backdrop {
       display: block;
     }
   }
 
-  .main-product-v2__modal-dialog {
+  .media-zoom-modal__dialog {
     position: relative;
     z-index: 1;
     width: 100%;
@@ -140,12 +144,12 @@
     transition: opacity 240ms ease-out, transform 240ms ease-out;
   }
 
-  dialog.media-zoom-modal[open] .main-product-v2__modal-dialog {
+  dialog.media-zoom-modal[open] .media-zoom-modal__dialog {
     opacity: 1;
     transform: translateY(0);
   }
 
-  .main-product-v2__modal-image-wrapper {
+  .media-zoom-modal__image-wrapper {
     position: relative;
     width: 100%;
     height: 100%;
@@ -157,12 +161,12 @@
     justify-content: center;
   }
 
-  .main-product-v2__modal-media-container {
+  .media-zoom-modal__media-container {
     width: 100%;
     height: 100%;
   }
 
-  .main-product-v2__modal-image {
+  .media-zoom-modal__image {
     display: block;
     width: 100%;
     height: 100%;
@@ -175,11 +179,11 @@
     cursor: grab;
   }
 
-  .main-product-v2__modal-image:active {
+  .media-zoom-modal__image:active {
     cursor: grabbing;
   }
 
-  .main-product-v2__modal-close {
+  .media-zoom-modal__close {
     position: absolute;
     top: 16px;
     right: 16px;
@@ -198,43 +202,43 @@
     transition: all 0.2s ease;
   }
 
-  .main-product-v2__modal-close:hover {
+  .media-zoom-modal__close:hover {
     background: rgba(0, 0, 0, 0.6);
     transform: scale(1.05);
   }
 
-  .main-product-v2__modal-close-icon {
+  .media-zoom-modal__close-icon {
     width: 20px;
     height: 20px;
     display: block;
   }
 
-  .main-product-v2__modal-nav {
+  .media-zoom-modal__nav {
     position: absolute;
     top: 50%;
     z-index: 2;
     transition: all 0.2s ease;
   }
 
-  .main-product-v2__modal-nav:hover {
+  .media-zoom-modal__nav:hover {
     transform: scale(1.05);
   }
 
-  .main-product-v2__modal-nav--prev {
+  .media-zoom-modal__nav--prev {
     left: 48px;
   }
 
-  .main-product-v2__modal-nav--next {
+  .media-zoom-modal__nav--next {
     right: 48px;
   }
 
-  .main-product-v2__modal-nav-icon {
+  .media-zoom-modal__nav-icon {
     width: 12px;
     height: 12px;
     display: block;
   }
 
-  .main-product-v2__modal-nav-icon--prev {
+  .media-zoom-modal__nav-icon--prev {
     transform: rotate(180deg);
   }
 {% endstylesheet %}
@@ -264,7 +268,7 @@
         root = document.querySelector('[data-section-id="' + sectionId + '"]');
       }
       if (!root) {
-        // 如果还没找到，就 fallback 到整个 document（不推荐，但避免直接报错）
+        // fallback：整个 document
         root = document;
       }
 
@@ -281,7 +285,7 @@
       var modalIndex = 0;
 
       function getCurrentIndexFromActiveThumb() {
-        if (!thumbs || !thumbs.length) return 0;
+        if (!thumbs || !thumbs.length || !thumbSelector) return 0;
         var activeThumb = root.querySelector(thumbSelector + '.is-active');
         if (activeThumb) {
           return Array.prototype.indexOf.call(thumbs, activeThumb);
@@ -293,7 +297,8 @@
         if (!mediaContainers || !mediaContainers[index]) return null;
 
         var container = mediaContainers[index];
-        var videoEl = container.querySelector('video, .main-product-v2__video');
+        // 兼容：容器里可能是 <video> 或 class 包装的 video
+        var videoEl = container.querySelector('video, .media-zoom-modal__video, .main-product-v2__video');
         var el;
 
         if (videoEl) {
@@ -306,7 +311,7 @@
           }
 
           el = document.createElement('video');
-          el.className = 'main-product-v2__modal-image main-product-v2__modal-video';
+          el.className = 'media-zoom-modal__image media-zoom-modal__video';
           if (videoSrc) {
             el.src = videoSrc;
           }
@@ -328,7 +333,7 @@
           }
 
           el.addEventListener('loadeddata', function () {
-            el.classList.add('main-product-v2__modal-image--loaded');
+            el.classList.add('media-zoom-modal__image--loaded');
           });
         } else {
           var largeSrc = container.getAttribute('data-large-src') || '';
@@ -341,14 +346,14 @@
           }
 
           el = document.createElement('img');
-          el.className = 'main-product-v2__modal-image';
+          el.className = 'media-zoom-modal__image';
           el.src = largeSrc || '';
 
           var innerImg2 = container.querySelector('img');
           el.alt = innerImg2 ? innerImg2.alt || '' : '';
 
           el.addEventListener('load', function () {
-            el.classList.add('main-product-v2__modal-image--loaded');
+            el.classList.add('media-zoom-modal__image--loaded');
           });
         }
 
@@ -572,10 +577,6 @@
           if (playPromise && playPromise.catch) {
             playPromise.catch(function () {});
           }
-        }
-
-        if (el.tagName === 'IMG') {
-          // 已在 createModalMedia 里监听 load
         }
 
         initModalDrag(el);
