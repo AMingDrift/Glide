@@ -208,10 +208,16 @@
 
   .main-product-v2__thumbs-viewport {
     max-height: 100%;
-    overflow-y: auto; /* 允许竖向滚动（配合 JS 监听滚轮） */
-    overflow-x: hidden; /* 不要横向滚动条 */
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    /* 隐藏滚动条 - Firefox */
+    scrollbar-width: none; /* Firefox */
+    /* 隐藏滚动条 - IE / Edge (老) */
+    -ms-overflow-style: none; /* IE 10+ */
   }
-  /* Webkit 浏览器隐藏滚动条（可选） */
+
+  /* 隐藏滚动条 - Chrome / Safari / Edge (Chromium) */
   .main-product-v2__thumbs-viewport::-webkit-scrollbar {
     width: 0;
     height: 0;
