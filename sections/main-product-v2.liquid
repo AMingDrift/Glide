@@ -267,7 +267,15 @@
   </div>
 
   {%- comment -%} 大图 modal：抽离为 snippet，依然使用 <dialog> 元素 {%- endcomment -%}
-  {% render 'main-product-v2-modal', section_scheme_id: section_scheme_id %}
+  {%- render 'media-zoom-modal',
+    section_id: section.id,
+    scheme_id: section.settings.color_scheme,
+    root_selector: '.main-product-v2',
+    main_media_selector: '[data-main-product-v2-main-media]',
+    media_item_selector: '.main-product-v2__image',
+    thumb_selector: '.main-product-v2__thumb',
+    zoom_trigger_selector: '[data-main-product-v2-zoom-area]'
+  -%}
 </section>
 
 {% stylesheet %}
