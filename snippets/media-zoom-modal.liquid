@@ -1,0 +1,664 @@
+{%- comment -%}
+  media-zoom-modal snippet（通用版）
+
+  用途：
+  - 提供一个全屏查看图片/视频的 <dialog> 弹窗
+  - 支持左右切换、拖拽切换、Esc 关闭、点击遮罩关闭
+
+  依赖：
+  - 外部 section 自己管理“主媒体区域”、“缩略图”、“打开弹窗的触发区域”
+
+  参数：
+  - section_id: 当前 section 的 id（建议传入 section.id，用于限定作用域）
+  - scheme_id: 颜色方案（用来拼接 color-scheme-{{ scheme_id }}，可选）
+  - root_selector: 根容器选择器（可选，不传则默认用 [data-section-id="{{ section_id }}"]）
+  - main_media_selector: 主媒体容器 selector（必传）
+  - media_item_selector: 每个媒体项（包裹 img/video 的容器）selector（必传）
+  - thumb_selector: 缩略图容器 selector（可选）
+  - zoom_trigger_selector: 打开弹窗的触发 selector（可选，可多个）
+{%- endcomment -%}
+
+{%- assign _scheme_id = scheme_id | default: section_scheme_id -%}
+
+<dialog
+  class="media-zoom-modal main-product-v2__modal color-scheme-{{ _scheme_id }}"
+  data-media-zoom-modal
+  data-section-id="{{ section_id }}"
+  data-root-selector="{{ root_selector | default: '' }}"
+  data-main-media-selector="{{ main_media_selector | default: '' }}"
+  data-media-item-selector="{{ media_item_selector | default: '' }}"
+  data-thumb-selector="{{ thumb_selector | default: '' }}"
+  data-zoom-trigger-selector="{{ zoom_trigger_selector | default: '' }}"
+>
+  <div class="main-product-v2__modal-backdrop" data-media-zoom-modal-close></div>
+  <div class="main-product-v2__modal-dialog">
+    <button
+      type="button"
+      class="main-product-v2__modal-close"
+      aria-label="{{ 'general.close' | t | default: 'Close' }}"
+      data-media-zoom-modal-close
+    >
+      <svg
+        class="main-product-v2__modal-close-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+      >
+        <path
+          d="M4.106275 4.108583333333334C4.350341666666667 3.8645000000000005 4.746083333333333 3.8645000000000005 4.9901583333333335 4.108583333333334L9.998666666666667 9.117125L15.008583333333334 4.107216666666667C15.252625 3.8631333333333338 15.648375000000001 3.8631333333333338 15.892458333333334 4.107216666666667C16.136541666666666 4.351291666666667 16.136541666666666 4.747025000000001 15.892458333333334 4.9911L10.882541666666667 10.001000000000001L15.891375 15.009791666666667C16.135458333333332 15.253874999999999 16.135458333333332 15.649625 15.891375 15.893708333333334C15.647291666666668 16.13775 15.251541666666668 16.13775 15.0075 15.893708333333333L9.998666666666667 10.884875000000001L4.991233333333334 15.892333333333333C4.747158333333333 16.13641666666667 4.351425 16.13641666666667 4.10735 15.892333333333333C3.8632750000000002 15.648249999999999 3.8632750000000002 15.252541666666666 4.10735 15.008458333333333L9.114791666666667 10.001000000000001L4.106275 4.992466666666667C3.8621916666666665 4.7483916666666675 3.8621916666666665 4.352658333333333 4.106275 4.108583333333334z"
+          fill="currentColor"
+        ></path>
+      </svg>
+    </button>
+    <div
+      class="main-product-v2__modal-image-wrapper"
+      data-media-zoom-modal-media-wrapper
+    >
+      <div
+        class="main-product-v2__modal-media-container"
+        data-media-zoom-modal-media-container
+      ></div>
+
+      {%- comment -%} 左侧：上一张 {%- endcomment -%}
+      <div
+        class="main-product-v2__modal-nav main-product-v2__modal-nav--prev"
+        data-media-zoom-modal-prev
+      >
+        {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous image' %}
+      </div>
+
+      {%- comment -%} 右侧：下一张 {%- endcomment -%}
+      <div
+        class="main-product-v2__modal-nav main-product-v2__modal-nav--next"
+        data-media-zoom-modal-next
+      >
+        {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next image' %}
+      </div>
+    </div>
+  </div>
+</dialog>
+
+{% stylesheet %}
+  dialog.media-zoom-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100vh;
+    color: inherit;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease-out, transform 240ms ease-out;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  dialog.media-zoom-modal[open] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  dialog.media-zoom-modal::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .main-product-v2__modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+  }
+
+  @supports not selector(::backdrop) {
+    .main-product-v2__modal-backdrop {
+      display: block;
+    }
+  }
+
+  .main-product-v2__modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 240ms ease-out, transform 240ms ease-out;
+  }
+
+  dialog.media-zoom-modal[open] .main-product-v2__modal-dialog {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .main-product-v2__modal-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-product-v2__modal-media-container {
+    width: 100%;
+    height: 100%;
+  }
+
+  .main-product-v2__modal-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    object-fit: contain;
+    background: transparent;
+    opacity: 1;
+    transition: none;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .main-product-v2__modal-image:active {
+    cursor: grabbing;
+  }
+
+  .main-product-v2__modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    border: none;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+  }
+
+  .main-product-v2__modal-close:hover {
+    background: rgba(0, 0, 0, 0.6);
+    transform: scale(1.05);
+  }
+
+  .main-product-v2__modal-close-icon {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
+  .main-product-v2__modal-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    transition: all 0.2s ease;
+  }
+
+  .main-product-v2__modal-nav:hover {
+    transform: scale(1.05);
+  }
+
+  .main-product-v2__modal-nav--prev {
+    left: 48px;
+  }
+
+  .main-product-v2__modal-nav--next {
+    right: 48px;
+  }
+
+  .main-product-v2__modal-nav-icon {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+
+  .main-product-v2__modal-nav-icon--prev {
+    transform: rotate(180deg);
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('DOMContentLoaded', function () {
+    var dialogs = document.querySelectorAll('dialog[data-media-zoom-modal]');
+    if (!dialogs.length) return;
+
+    dialogs.forEach(function (modal) {
+      // 从 data-* 读取配置
+      var sectionId = modal.getAttribute('data-section-id');
+      var rootSelector = modal.getAttribute('data-root-selector') || '';
+      var mainMediaSelector = modal.getAttribute('data-main-media-selector') || '';
+      var mediaItemSelector = modal.getAttribute('data-media-item-selector') || '';
+      var thumbSelector = modal.getAttribute('data-thumb-selector') || '';
+      var zoomTriggerSelector = modal.getAttribute('data-zoom-trigger-selector') || '';
+
+      if (!mainMediaSelector || !mediaItemSelector) return;
+
+      // 定位根容器（优先用 root_selector，否则用 data-section-id）
+      var root;
+      if (rootSelector) {
+        root = modal.closest(rootSelector) || document.querySelector(rootSelector);
+      }
+      if (!root && sectionId) {
+        root = document.querySelector('[data-section-id="' + sectionId + '"]');
+      }
+      if (!root) {
+        // 如果还没找到，就 fallback 到整个 document（不推荐，但避免直接报错）
+        root = document;
+      }
+
+      var mainWrapper = root.querySelector(mainMediaSelector);
+      var mediaContainers = mainWrapper ? mainWrapper.querySelectorAll(mediaItemSelector) : null;
+      var modalMediaContainer = modal.querySelector('[data-media-zoom-modal-media-container]');
+      var modalCloseEls = modal.querySelectorAll('[data-media-zoom-modal-close]');
+      var modalPrev = modal.querySelector('[data-media-zoom-modal-prev]');
+      var modalNext = modal.querySelector('[data-media-zoom-modal-next]');
+      var thumbs = thumbSelector ? root.querySelectorAll(thumbSelector) : null;
+
+      if (!mediaContainers || !mediaContainers.length || !modalMediaContainer) return;
+
+      var modalIndex = 0;
+
+      function getCurrentIndexFromActiveThumb() {
+        if (!thumbs || !thumbs.length) return 0;
+        var activeThumb = root.querySelector(thumbSelector + '.is-active');
+        if (activeThumb) {
+          return Array.prototype.indexOf.call(thumbs, activeThumb);
+        }
+        return 0;
+      }
+
+      function createModalMedia(index) {
+        if (!mediaContainers || !mediaContainers[index]) return null;
+
+        var container = mediaContainers[index];
+        var videoEl = container.querySelector('video, .main-product-v2__video');
+        var el;
+
+        if (videoEl) {
+          var videoSrc = videoEl.getAttribute('src');
+          if (!videoSrc) {
+            var sourceEl = videoEl.querySelector('source');
+            if (sourceEl) {
+              videoSrc = sourceEl.getAttribute('src') || sourceEl.src;
+            }
+          }
+
+          el = document.createElement('video');
+          el.className = 'main-product-v2__modal-image main-product-v2__modal-video';
+          if (videoSrc) {
+            el.src = videoSrc;
+          }
+
+          el.muted = true;
+          el.playsInline = true;
+          el.loop = true;
+          el.controls = false;
+          el.preload = 'metadata';
+
+          el.setAttribute('muted', '');
+          el.setAttribute('playsinline', '');
+          el.setAttribute('loop', '');
+          el.removeAttribute('controls');
+
+          var playPromise = el.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.catch(function () {});
+          }
+
+          el.addEventListener('loadeddata', function () {
+            el.classList.add('main-product-v2__modal-image--loaded');
+          });
+        } else {
+          var largeSrc = container.getAttribute('data-large-src') || '';
+
+          if (!largeSrc) {
+            var innerImg = container.querySelector('img');
+            if (innerImg) {
+              largeSrc = innerImg.currentSrc || innerImg.src;
+            }
+          }
+
+          el = document.createElement('img');
+          el.className = 'main-product-v2__modal-image';
+          el.src = largeSrc || '';
+
+          var innerImg2 = container.querySelector('img');
+          el.alt = innerImg2 ? innerImg2.alt || '' : '';
+
+          el.addEventListener('load', function () {
+            el.classList.add('main-product-v2__modal-image--loaded');
+          });
+        }
+
+        return el;
+      }
+
+      function initModalDrag(mediaEl) {
+        if (!mediaEl || mediaContainers.length <= 1) return;
+
+        var isDragging = false;
+        var startX = 0;
+        var currentX = 0;
+        var previousMediaEl = null;
+        var activePointerId = null;
+        var hasMovedSignificantly = false;
+
+        function startDrag(event) {
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+          isDragging = true;
+          hasMovedSignificantly = false;
+          activePointerId = event.pointerId;
+          startX = event.clientX;
+          currentX = 0;
+
+          if (mediaEl.setPointerCapture) {
+            try {
+              mediaEl.setPointerCapture(activePointerId);
+            } catch (e) {}
+          }
+
+          mediaEl.style.transition = 'none';
+          mediaEl.style.transform = 'translateX(0px)';
+
+          if (modalIndex > 0) {
+            previousMediaEl = createModalMedia(modalIndex - 1);
+            if (previousMediaEl) {
+              previousMediaEl.style.position = 'absolute';
+              previousMediaEl.style.left = '-100%';
+              previousMediaEl.style.top = '0';
+              previousMediaEl.style.width = '100%';
+              previousMediaEl.style.height = '100%';
+              previousMediaEl.style.transform = 'translateX(0px)';
+              previousMediaEl.style.touchAction = 'none';
+              modalMediaContainer.appendChild(previousMediaEl);
+            }
+          }
+
+          if (event.cancelable) {
+            event.preventDefault();
+          }
+        }
+
+        function onMove(event) {
+          if (!isDragging) return;
+          if (event.pointerId !== activePointerId) return;
+
+          if (event.cancelable) {
+            event.preventDefault();
+          }
+
+          var deltaX = event.clientX - startX;
+          currentX = deltaX;
+
+          if (Math.abs(deltaX) >= 5) {
+            hasMovedSignificantly = true;
+          }
+
+          var maxIndex = mediaContainers.length - 1;
+          var atFirst = modalIndex === 0;
+          var atLast = modalIndex === maxIndex;
+
+          var resistance = 1;
+          if ((atFirst && deltaX > 0) || (atLast && deltaX < 0)) {
+            resistance = 0.35;
+          }
+
+          var adjustedX = currentX * resistance;
+
+          mediaEl.style.transform = 'translateX(' + adjustedX + 'px)';
+
+          if (previousMediaEl && deltaX > 0) {
+            previousMediaEl.style.transform = 'translateX(' + (adjustedX - previousMediaEl.offsetWidth) + 'px)';
+          }
+        }
+
+        function endDrag(event) {
+          if (!isDragging) return;
+          if (event.pointerId !== activePointerId) return;
+
+          isDragging = false;
+
+          if (mediaEl.releasePointerCapture && activePointerId != null) {
+            try {
+              mediaEl.releasePointerCapture(activePointerId);
+            } catch (e) {}
+          }
+          activePointerId = null;
+
+          var threshold = 80;
+          var maxIndex = mediaContainers.length - 1;
+          var atFirst = modalIndex === 0;
+          var atLast = modalIndex === maxIndex;
+
+          if (Math.abs(currentX) > threshold && hasMovedSignificantly) {
+            var movedLeft = currentX < 0;
+
+            if (movedLeft && !atLast) {
+              var nextIdx = modalIndex + 1;
+              var nextMediaEl = createModalMedia(nextIdx);
+
+              if (nextMediaEl) {
+                nextMediaEl.style.position = 'absolute';
+                nextMediaEl.style.left = '100%';
+                nextMediaEl.style.top = '0';
+                nextMediaEl.style.width = '100%';
+                nextMediaEl.style.height = '100%';
+                nextMediaEl.style.transform = 'translateX(0px)';
+                nextMediaEl.style.touchAction = 'none';
+                modalMediaContainer.appendChild(nextMediaEl);
+
+                void nextMediaEl.offsetWidth;
+
+                mediaEl.style.transition = 'transform 300ms ease-out';
+                mediaEl.style.transform = 'translateX(-' + mediaEl.offsetWidth + 'px)';
+                nextMediaEl.style.transition = 'transform 300ms ease-out';
+                nextMediaEl.style.transform = 'translateX(-' + mediaEl.offsetWidth + 'px)';
+
+                setTimeout(function () {
+                  if (modalMediaContainer.contains(mediaEl)) modalMediaContainer.removeChild(mediaEl);
+                  if (previousMediaEl && modalMediaContainer.contains(previousMediaEl))
+                    modalMediaContainer.removeChild(previousMediaEl);
+
+                  modalIndex = nextIdx;
+                  nextMediaEl.style.position = 'static';
+                  nextMediaEl.style.transform = 'translateX(0px)';
+                  nextMediaEl.style.transition = 'none';
+                  initModalDrag(nextMediaEl);
+                }, 300);
+
+                return;
+              }
+            } else if (!movedLeft && !atFirst) {
+              var prevIdx = modalIndex - 1;
+              var prevMediaEl = createModalMedia(prevIdx);
+
+              if (prevMediaEl) {
+                prevMediaEl.style.position = 'absolute';
+                prevMediaEl.style.left = '-100%';
+                prevMediaEl.style.top = '0';
+                prevMediaEl.style.width = '100%';
+                prevMediaEl.style.height = '100%';
+                prevMediaEl.style.transform = 'translateX(0px)';
+                prevMediaEl.style.touchAction = 'none';
+                modalMediaContainer.appendChild(prevMediaEl);
+
+                void prevMediaEl.offsetWidth;
+
+                mediaEl.style.transition = 'transform 300ms ease-out';
+                mediaEl.style.transform = 'translateX(' + mediaEl.offsetWidth + 'px)';
+                prevMediaEl.style.transition = 'transform 300ms ease-out';
+                prevMediaEl.style.transform = 'translateX(' + mediaEl.offsetWidth + 'px)';
+
+                setTimeout(function () {
+                  if (modalMediaContainer.contains(mediaEl)) modalMediaContainer.removeChild(mediaEl);
+                  if (previousMediaEl && modalMediaContainer.contains(previousMediaEl))
+                    modalMediaContainer.removeChild(previousMediaEl);
+
+                  modalIndex = prevIdx;
+                  prevMediaEl.style.position = 'static';
+                  prevMediaEl.style.transform = 'translateX(0px)';
+                  prevMediaEl.style.transition = 'none';
+                  initModalDrag(prevMediaEl);
+                }, 300);
+
+                return;
+              }
+            }
+          }
+
+          mediaEl.style.transition = 'transform 180ms ease-out';
+          mediaEl.style.transform = 'translateX(0px)';
+
+          if (previousMediaEl && modalMediaContainer.contains(previousMediaEl)) {
+            previousMediaEl.style.transition = 'transform 180ms ease-out';
+            previousMediaEl.style.transform = 'translateX(-' + previousMediaEl.offsetWidth + 'px)';
+            setTimeout(function () {
+              if (modalMediaContainer.contains(previousMediaEl)) {
+                modalMediaContainer.removeChild(previousMediaEl);
+              }
+            }, 180);
+          }
+        }
+
+        mediaEl.addEventListener('pointerdown', startDrag, { passive: false });
+        mediaEl.addEventListener('pointermove', onMove, { passive: false });
+        mediaEl.addEventListener('pointerup', endDrag, { passive: false });
+        mediaEl.addEventListener('pointercancel', endDrag, { passive: false });
+
+        mediaEl.addEventListener('dragstart', function (event) {
+          event.preventDefault();
+        });
+      }
+
+      function updateModalImage() {
+        if (!modalMediaContainer || !mediaContainers || !mediaContainers.length) return;
+
+        if (modalIndex < 0 || modalIndex >= mediaContainers.length) {
+          modalIndex = 0;
+        }
+
+        modalMediaContainer.innerHTML = '';
+
+        var el = createModalMedia(modalIndex);
+        if (!el) return;
+
+        modalMediaContainer.appendChild(el);
+
+        if (el.tagName === 'VIDEO') {
+          var playPromise = el.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.catch(function () {});
+          }
+        }
+
+        if (el.tagName === 'IMG') {
+          // 已在 createModalMedia 里监听 load
+        }
+
+        initModalDrag(el);
+      }
+
+      function openModal() {
+        if (!modal || !modalMediaContainer) return;
+
+        modalIndex = getCurrentIndexFromActiveThumb();
+        updateModalImage();
+
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
+
+        if (typeof modal.showModal === 'function') {
+          modal.showModal();
+        } else {
+          modal.setAttribute('open', '');
+        }
+      }
+
+      function closeModal() {
+        if (!modal) return;
+
+        if (typeof modal.close === 'function') {
+          modal.close();
+        } else {
+          modal.removeAttribute('open');
+        }
+
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+      }
+
+      // 绑定触发器
+      if (zoomTriggerSelector) {
+        var triggers = root.querySelectorAll(zoomTriggerSelector);
+        triggers.forEach(function (trigger) {
+          trigger.addEventListener('click', function () {
+            openModal();
+          });
+        });
+      }
+
+      // 关闭按钮 & 背景
+      if (modalCloseEls && modalCloseEls.length) {
+        modalCloseEls.forEach(function (el) {
+          el.addEventListener('click', closeModal);
+        });
+      }
+
+      // 上一张
+      if (modalPrev) {
+        modalPrev.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!mediaContainers || !mediaContainers.length) return;
+
+          modalIndex -= 1;
+          if (modalIndex < 0) modalIndex = mediaContainers.length - 1;
+
+          updateModalImage();
+        });
+      }
+
+      // 下一张
+      if (modalNext) {
+        modalNext.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!mediaContainers || !mediaContainers.length) return;
+
+          modalIndex += 1;
+          if (modalIndex >= mediaContainers.length) modalIndex = 0;
+
+          updateModalImage();
+        });
+      }
+
+      // Esc 关闭（对当前 modal 生效）
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal && (modal.open || modal.hasAttribute('open'))) {
+          closeModal();
+        }
+      });
+    });
+  });
+{% endjavascript %}
