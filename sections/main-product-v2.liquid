@@ -66,9 +66,7 @@
                     name="id"
                     value="{{ product.selected_or_first_available_variant.id }}"
                   >
-                  <button type="submit" class="main-product-v2__add-to-cart">
-                    {{ 'products.add_to_cart' | t }}
-                  </button>
+                  <button type="submit" class="main-product-v2__add-to-cart">Add to cart</button>
                 {%- endform -%}
               </div>
 
@@ -133,21 +131,21 @@
                 <dl class="main-product-v2__meta-list">
                   {%- if block.settings.show_vendor and product.vendor != blank -%}
                     <div class="main-product-v2__meta-row">
-                      <dt class="main-product-v2__meta-label">{{ 'products.vendor' | t }}</dt>
+                      <dt class="main-product-v2__meta-label">Vendor</dt>
                       <dd class="main-product-v2__meta-value">{{ product.vendor | escape }}</dd>
                     </div>
                   {%- endif -%}
 
                   {%- if block.settings.show_type and product.type != blank -%}
                     <div class="main-product-v2__meta-row">
-                      <dt class="main-product-v2__meta-label">{{ 'products.product_type' | t }}</dt>
+                      <dt class="main-product-v2__meta-label">Product type</dt>
                       <dd class="main-product-v2__meta-value">{{ product.type | escape }}</dd>
                     </div>
                   {%- endif -%}
 
                   {%- if block.settings.show_sku and product.selected_or_first_available_variant.sku != blank -%}
                     <div class="main-product-v2__meta-row">
-                      <dt class="main-product-v2__meta-label">{{ 'products.sku' | t }}</dt>
+                      <dt class="main-product-v2__meta-label">SKU</dt>
                       <dd class="main-product-v2__meta-value">
                         {{ product.selected_or_first_available_variant.sku | escape }}
                       </dd>
@@ -379,131 +377,131 @@
 
 {% schema %}
 {
-  "name": "主产品 v2（左右 sticky）",
+  "name": "Main product v2",
   "settings": [
     {
       "type": "checkbox",
       "id": "use_custom_color_scheme",
-      "label": "t:sections.main_product_v2.settings.use_custom_color_scheme.label",
+      "label": "Use custom color scheme",
       "default": false
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:sections.main_product_v2.settings.color_scheme.label",
+      "label": "Color scheme",
       "default": "scheme-1"
     }
   ],
   "blocks": [
     {
       "type": "title",
-      "name": "标题",
+      "name": "Title",
       "limit": 1
     },
     {
       "type": "price",
-      "name": "价格",
+      "name": "Price",
       "limit": 1
     },
     {
       "type": "stock_status",
-      "name": "库存状态",
+      "name": "Stock status",
       "limit": 1
     },
     {
       "type": "buy_buttons",
-      "name": "购买按钮",
+      "name": "Buy buttons",
       "limit": 1
     },
     {
       "type": "description",
-      "name": "商品描述",
+      "name": "Description",
       "settings": [
         {
           "type": "text",
           "id": "heading",
-          "label": "t:sections.main_product_v2.blocks.description.settings.heading.label",
-          "default": "t:sections.main_product_v2.blocks.description.settings.heading.default"
+          "label": "Heading",
+          "default": "Product details"
         },
         {
           "type": "checkbox",
           "id": "collapsible",
-          "label": "t:sections.main_product_v2.blocks.description.settings.collapsible.label",
+          "label": "Show as collapsible panel",
           "default": true
         },
         {
           "type": "checkbox",
           "id": "open_by_default",
-          "label": "t:sections.main_product_v2.blocks.description.settings.open_by_default.label",
+          "label": "Open by default",
           "default": true
         },
         {
           "type": "text",
           "id": "summary",
-          "label": "t:sections.main_product_v2.blocks.description.settings.summary.label"
+          "label": "Summary text when collapsed"
         }
       ]
     },
     {
       "type": "details",
-      "name": "附加信息折叠块",
+      "name": "Extra details",
       "settings": [
         {
           "type": "text",
           "id": "heading",
-          "label": "t:sections.main_product_v2.blocks.details.settings.heading.label",
-          "default": "t:sections.main_product_v2.blocks.details.settings.heading.default"
+          "label": "Heading",
+          "default": "More information"
         },
         {
           "type": "checkbox",
           "id": "open_by_default",
-          "label": "t:sections.main_product_v2.blocks.details.settings.open_by_default.label",
+          "label": "Open by default",
           "default": false
         },
         {
           "type": "richtext",
           "id": "content",
-          "label": "t:sections.main_product_v2.blocks.details.settings.content.label"
+          "label": "Content"
         }
       ]
     },
     {
       "type": "meta",
-      "name": "商品元信息",
+      "name": "Product meta",
       "settings": [
         {
           "type": "checkbox",
           "id": "show_vendor",
-          "label": "t:sections.main_product_v2.blocks.meta.settings.show_vendor.label",
+          "label": "Show vendor",
           "default": true
         },
         {
           "type": "checkbox",
           "id": "show_type",
-          "label": "t:sections.main_product_v2.blocks.meta.settings.show_type.label",
+          "label": "Show product type",
           "default": true
         },
         {
           "type": "checkbox",
           "id": "show_sku",
-          "label": "t:sections.main_product_v2.blocks.meta.settings.show_sku.label",
+          "label": "Show SKU",
           "default": true
         }
       ]
     },
     {
       "type": "custom_text",
-      "name": "自定义文案",
+      "name": "Custom text",
       "settings": [
         {
           "type": "text",
           "id": "heading",
-          "label": "t:sections.main_product_v2.blocks.custom_text.settings.heading.label"
+          "label": "Heading"
         },
         {
           "type": "richtext",
           "id": "content",
-          "label": "t:sections.main_product_v2.blocks.custom_text.settings.content.label"
+          "label": "Content"
         }
       ]
     }
@@ -511,7 +509,7 @@
   "max_blocks": 10,
   "presets": [
     {
-      "name": "主产品 v2（左右 sticky）",
+      "name": "Main product v2",
       "blocks": [
         { "type": "title" },
         { "type": "price" },
