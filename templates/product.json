@@ -9,61 +9,33 @@
  */
 {
   "sections": {
-    "main_product_v2_rQkfU6": {
+    "main_product_v2_ptdRK3": {
       "type": "main-product-v2",
       "blocks": {
-        "title_wwxKLA": {
+        "title_TnU6pG": {
           "type": "title",
           "settings": {}
         },
-        "price_VCAUbg": {
+        "price_tbV8JU": {
           "type": "price",
           "settings": {}
         },
-        "stock_status_EcLjxt": {
+        "stock_status_geyHK8": {
           "type": "stock_status",
           "settings": {}
         },
-        "buy_buttons_NrnwAt": {
+        "buy_buttons_jqbAkY": {
           "type": "buy_buttons",
           "settings": {}
-        },
-        "description_J6gwEr": {
-          "type": "description",
-          "settings": {
-            "heading": "Product details",
-            "collapsible": true,
-            "open_by_default": true,
-            "summary": ""
-          }
-        },
-        "details_ckym3f": {
-          "type": "details",
-          "settings": {
-            "heading": "More information",
-            "open_by_default": false,
-            "content": "<p>abcd</p>"
-          }
-        },
-        "meta_hBNDXy": {
-          "type": "meta",
-          "settings": {
-            "show_vendor": true,
-            "show_type": true,
-            "show_sku": true
-          }
         }
       },
       "block_order": [
-        "title_wwxKLA",
-        "price_VCAUbg",
-        "stock_status_EcLjxt",
-        "buy_buttons_NrnwAt",
-        "description_J6gwEr",
-        "details_ckym3f",
-        "meta_hBNDXy"
+        "title_TnU6pG",
+        "price_tbV8JU",
+        "stock_status_geyHK8",
+        "buy_buttons_jqbAkY"
       ],
-      "name": "Main product v2",
+      "name": "主产品 v2（左右 sticky）",
       "settings": {
         "use_custom_color_scheme": false,
         "color_scheme": ""
@@ -71,6 +43,6 @@
     }
   },
   "order": [
-    "main_product_v2_rQkfU6"
+    "main_product_v2_ptdRK3"
   ]
 }
