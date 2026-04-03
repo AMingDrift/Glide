@@ -75,6 +75,28 @@ button,
   }
 }
 
+/* =============== invert-on-hover =============== */
+.button--invert-on-hover {
+  background: rgb(var(--color-button));
+  color: rgb(var(--color-button-text));
+  border: 1px solid rgba(var(--color-button-text), 0.35);
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+  transition: background 0.3s ease, color 0.3s ease, transform 0.25s ease, box-shadow 0.3s ease;
+}
+
+.button--invert-on-hover:hover,
+.button--invert-on-hover:focus-visible {
+  background: rgb(var(--color-button-text));
+  color: rgb(var(--color-button));
+  box-shadow: 0 10px 30px rgba(0,0,0,0.20);
+  transform: translateY(-1px);
+}
+
+.button--invert-on-hover:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+}
+
 /* ============================================
    Button Variants
    ============================================ */
