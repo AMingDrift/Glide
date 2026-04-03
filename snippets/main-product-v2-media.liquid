@@ -164,20 +164,10 @@
           data-video-toggle
           aria-label="Play/Pause video"
         >
-          <svg
-            class="main-product-v2__video-icon main-product-v2__video-icon--play"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
+          <svg class="main-product-v2__video-icon main-product-v2__video-icon--play" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M8 5.5C8 4.59 8.99 4.05 9.75 4.56l9.5 6.5c0.67 0.46 0.67 1.42 0 1.88l-9.5 6.5C8.99 19.95 8 19.41 8 18.5V5.5z"/>
           </svg>
-          <svg
-            class="main-product-v2__video-icon main-product-v2__video-icon--pause"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
+          <svg class="main-product-v2__video-icon main-product-v2__video-icon--pause" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect x="5" y="4" width="4" height="16" rx="1.5"/>
             <rect x="15" y="4" width="4" height="16" rx="1.5"/>
           </svg>
@@ -411,22 +401,22 @@
     z-index: 10;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.22s ease-out, visibility 0.22s ease-out, background 0.18s ease-out, transform 0.15s ease-out;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition:
+      opacity 0.22s ease-out,
+      visibility 0.22s ease-out,
+      background 0.18s ease-out;
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.32),
+      0 1px 3px rgba(0, 0, 0, 0.2);
   }
 
   .main-product-v2__video-toggle:hover {
-    background: rgba(0, 0, 0, 0.82);
-    transform: scale(1.08);
-  }
-
-  .main-product-v2__video-toggle:active {
-    transform: scale(0.95);
+    background: rgba(220, 220, 220, 0.85);
   }
 
   /* 只有当前激活的视频对应的按钮才显示 */
   .main-product-v2__video-toggle.is-active {
-    opacity: 1;
+    opacity: 0.8;
     visibility: visible;
   }
 
@@ -437,7 +427,9 @@
     fill: #fff;
     display: block;
     flex-shrink: 0;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0px 1px rgba(0, 0, 0, 0.35));
+    filter:
+      drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55))
+      drop-shadow(0 0px 1px rgba(0, 0, 0, 0.35));
     transition: opacity 0.15s ease-out;
   }
 
