@@ -42,7 +42,7 @@
     - [ ] vendor
     - [ ] title
     - [ ] price
-    - [ ] inventory_status
+    - [ ] stock_status
     - [ ] variant_picker
     - [ ] quantity_selector
     - [ ] buy_buttons
