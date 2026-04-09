@@ -19,7 +19,10 @@
 
 {%- assign section_scheme_id = section_scheme_handle | remove: 'scheme-' -%}
 
-<section class="main-product-v2 color-scheme-{{ section_scheme_id }}">
+<section
+  class="main-product-v2 color-scheme-{{ section_scheme_id }}"
+  data-has-variants
+>
   <div class="main-product-v2__inner">
     <div class="main-product-v2__left">
       <div class="main-product-v2__media">
@@ -58,6 +61,66 @@
                   </span>
                 {%- endif -%}
               </div>
+
+            {%- when 'variant_picker' -%}
+              {%- if product.has_only_default_variant == false -%}
+                <div
+                  class="main-product-v2__variant-picker"
+                  data-variant-picker
+                  {{ block.shopify_attributes }}
+                >
+                  {%- for option in product.options_with_values -%}
+                    <fieldset
+                      class="variant-picker__option"
+                      data-variant-option
+                      data-option-position="{{ option.position }}"
+                    >
+                      <legend class="variant-picker__option-label">
+                        {{ option.name }}
+                      </legend>
+
+                      {%- if block.settings.style == 'dropdown' -%}
+                        <select
+                          class="variant-picker__select"
+                          name="options[{{ option.name | escape }}]"
+                        >
+                          {%- for value in option.values -%}
+                            {%- assign is_selected = false -%}
+                            {%- if option.selected_value == value -%}
+                              {%- assign is_selected = true -%}
+                            {%- endif -%}
+                            <option
+                              value="{{ value | escape }}"
+                              {% if is_selected %}
+                                selected
+                              {% endif %}
+                            >
+                              {{ value }}
+                            </option>
+                          {%- endfor -%}
+                        </select>
+                      {%- else -%}
+                        <div class="variant-picker__value-list" role="list">
+                          {%- for value in option.values -%}
+                            {%- assign is_selected = false -%}
+                            {%- if option.selected_value == value -%}
+                              {%- assign is_selected = true -%}
+                            {%- endif -%}
+                            <button
+                              type="button"
+                              class="variant-picker__value{% if is_selected %} is-selected{% endif %}"
+                              data-option-value="{{ value | escape }}"
+                              role="listitem"
+                            >
+                              {{ value }}
+                            </button>
+                          {%- endfor -%}
+                        </div>
+                      {%- endif -%}
+                    </fieldset>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
 
             {%- when 'stock_status' -%}
               <div
@@ -190,6 +253,10 @@
       </div>
     </div>
   </div>
+
+  <script type="application/json" data-main-product-v2-variants>
+    {{ product.variants | json }}
+  </script>
 
   {%- render 'media-zoom-modal',
     section_id: section.id,
@@ -386,7 +453,170 @@
     font-size: 0.95rem;
     line-height: 1.7;
   }
+
+  .variant-picker__option {
+    margin-bottom: 12px;
+  }
+
+  .variant-picker__option-label {
+    margin: 0 0 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .variant-picker__select {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background-color: transparent;
+    font-size: 0.9rem;
+  }
+
+  .variant-picker__value-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .variant-picker__value {
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    padding: 6px 12px;
+    background-color: transparent;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .variant-picker__value.is-selected {
+    background-color: #111;
+    color: #fff;
+    border-color: #111;
+  }
+
+  .main-product-v2__stock-status {
+    margin-bottom: 8px;
+  }
 {% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initMainProductV2(sectionEl) {
+      var variantsScript = sectionEl.querySelector('script[data-main-product-v2-variants]');
+      if (!variantsScript) return;
+
+      var variants;
+      try {
+        variants = JSON.parse(variantsScript.textContent);
+      } catch (error) {
+        return;
+      }
+
+      if (!Array.isArray(variants) || !variants.length) return;
+
+      var variantPicker = sectionEl.querySelector('[data-variant-picker]');
+      if (!variantPicker) return;
+
+      var form = sectionEl.querySelector('.main-product-v2__form');
+      if (!form) return;
+
+      var idInput = form.querySelector('input[name="id"]');
+      if (!idInput) return;
+
+      var addToCartButton = form.querySelector('.main-product-v2__add-to-cart');
+
+      function getSelectedOptions() {
+        var options = [];
+        var optionFieldsets = variantPicker.querySelectorAll('[data-variant-option]');
+        optionFieldsets.forEach(function (fieldset) {
+          var position = parseInt(fieldset.getAttribute('data-option-position'), 10) || 0;
+          var selectedValue = null;
+
+          var select = fieldset.querySelector('.variant-picker__select');
+          if (select) {
+            selectedValue = select.value;
+          } else {
+            var selectedButton = fieldset.querySelector('.variant-picker__value.is-selected');
+            if (selectedButton) {
+              selectedValue = selectedButton.getAttribute('data-option-value');
+            }
+          }
+
+          if (position > 0) {
+            options[position - 1] = selectedValue;
+          }
+        });
+
+        return options;
+      }
+
+      function findVariantByOptions(selectedOptions) {
+        return (
+          variants.find(function (variant) {
+            if (!variant.options || variant.options.length !== selectedOptions.length) {
+              return false;
+            }
+
+            for (var i = 0; i < selectedOptions.length; i += 1) {
+              if (variant.options[i] !== selectedOptions[i]) {
+                return false;
+              }
+            }
+
+            return true;
+          }) || null
+        );
+      }
+
+      function updateForSelection() {
+        var selectedOptions = getSelectedOptions();
+        if (!selectedOptions.length) return;
+
+        var matchedVariant = findVariantByOptions(selectedOptions);
+        if (!matchedVariant) return;
+
+        idInput.value = matchedVariant.id;
+
+        if (addToCartButton) {
+          if (matchedVariant.available === false) {
+            addToCartButton.disabled = true;
+          } else {
+            addToCartButton.disabled = false;
+          }
+        }
+      }
+
+      variantPicker.addEventListener('change', function (event) {
+        if (!event.target.classList.contains('variant-picker__select')) return;
+        updateForSelection();
+      });
+
+      variantPicker.addEventListener('click', function (event) {
+        var button = event.target.closest('.variant-picker__value');
+        if (!button) return;
+
+        var fieldset = button.closest('[data-variant-option]');
+        if (!fieldset) return;
+
+        var buttons = fieldset.querySelectorAll('.variant-picker__value');
+        buttons.forEach(function (btn) {
+          btn.classList.remove('is-selected');
+        });
+
+        button.classList.add('is-selected');
+        updateForSelection();
+      });
+
+      updateForSelection();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var sections = document.querySelectorAll('.main-product-v2[data-has-variants]');
+      sections.forEach(initMainProductV2);
+    });
+  })();
+{% endjavascript %}
 
 {% schema %}
 {
@@ -441,6 +671,23 @@
             { "value": "extra-large", "label": "Extra large" }
           ],
           "default": "large"
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            { "value": "buttons", "label": "Buttons" },
+            { "value": "dropdown", "label": "Dropdowns" }
+          ],
+          "default": "buttons"
         }
       ]
     },
@@ -603,6 +850,7 @@
       "blocks": [
         { "type": "title" },
         { "type": "price" },
+        { "type": "variant_picker" },
         { "type": "stock_status" },
         { "type": "buy_buttons" },
         { "type": "description" },
