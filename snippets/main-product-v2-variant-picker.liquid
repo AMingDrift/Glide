@@ -57,10 +57,7 @@
             {%- else -%}
               {%- assign is_selected = false -%}
             {%- endif -%}
-            {%- comment -%}
-              根据 Theme settings 中的 product_swatches_values 解析当前 value 的 swatch 定义。
-              格式：Value:color 或 Value:file.ext
-            {%- endcomment -%}
+
             {%- assign swatch_color = blank -%}
             {%- assign swatch_image = blank -%}
             {%- assign value_downcased = value | downcase | strip -%}
