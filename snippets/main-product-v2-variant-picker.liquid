@@ -61,7 +61,7 @@
             {%- assign swatch_color = blank -%}
             {%- assign swatch_image = blank -%}
             {%- assign value_downcased = value | downcase | strip -%}
-
+            lines: {{ swatch_value_lines }}
             {%- for line in swatch_value_lines -%}
               {%- assign line_trimmed = line | strip -%}
               {%- if line_trimmed == '' -%}
