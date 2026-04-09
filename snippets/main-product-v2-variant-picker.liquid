@@ -3,13 +3,18 @@
   data-variant-picker
   {{ block.shopify_attributes }}
 >
+  {%- assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' -%}
+  {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
+
   {%- for option in product.options_with_values -%}
-    {{ option }}
     {%- assign option_name_downcased = option.name | downcase -%}
     {%- assign is_color_option = false -%}
-    {%- if option_name_downcased contains 'color' -%}
-      {%- assign is_color_option = true -%}
-    {%- endif -%}
+    {%- for swatch_name in swatch_option_names -%}
+      {%- assign swatch_name_trimmed = swatch_name | strip -%}
+      {%- if swatch_name_trimmed != '' and option_name_downcased contains swatch_name_trimmed -%}
+        {%- assign is_color_option = true -%}
+      {%- endif -%}
+    {%- endfor -%}
 
     <fieldset
       class="variant-picker__option"
@@ -47,6 +52,7 @@
             {%- if option.selected_value == value -%}
               {%- assign is_selected = true -%}
             {%- endif -%}
+
             {%- if block.settings.enable_color_swatches and is_color_option -%}
               <button
                 type="button"
