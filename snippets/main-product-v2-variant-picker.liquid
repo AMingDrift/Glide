@@ -48,6 +48,7 @@
             {%- endif -%}
             fff
             {{ is_color_option }}
+            {{ block.settings.enable_color_swatches }}
             {%- if block.settings.enable_color_swatches and is_color_option -%}
               <button
                 type="button"
