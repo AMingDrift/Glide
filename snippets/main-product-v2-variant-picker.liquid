@@ -87,6 +87,12 @@
                   {{ value -}}
                 </span>
               </button>
+
+              <div style="font-size: 12px; color: red;">
+                debug: option="{{ option.name }}", value="{{ value }}", index={{ option_index }}, color_meta_raw="
+                {{- color_meta -}}
+                ", swatch_color="{{ swatch_color }}"
+              </div>
             {%- else -%}
               <button
                 type="button"
