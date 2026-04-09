@@ -7,10 +7,41 @@
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
   {%- assign swatch_values_raw = settings.product_swatches_values | default: '' -%}
-  {%- assign swatch_value_lines = swatch_values_raw | split: newline -%}
-  {{ swatch_values_raw }}
-  <br>
-  {{ swatch_value_lines }}
+  {%- assign tokens = swatch_values_raw | strip | split: ' ' -%}
+
+  {%- assign swatch_value_lines_string = '' -%}
+  {%- assign current_line = '' -%}
+  {%- for token in tokens -%}
+    {%- assign token_trimmed = token | strip -%}
+    {%- if token_trimmed == '' -%}
+      {%- continue -%}
+    {%- endif -%}
+
+    {%- if token_trimmed contains ':' -%}
+      {%- if current_line != '' -%}
+        {%- if swatch_value_lines_string != '' -%}
+          {%- assign swatch_value_lines_string = swatch_value_lines_string | append: '||' -%}
+        {%- endif -%}
+        {%- assign swatch_value_lines_string = swatch_value_lines_string | append: current_line -%}
+      {%- endif -%}
+      {%- assign current_line = token_trimmed -%}
+    {%- else -%}
+      {%- if current_line == '' -%}
+        {%- assign current_line = token_trimmed -%}
+      {%- else -%}
+        {%- assign current_line = current_line | append: ' ' | append: token_trimmed -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if current_line != '' -%}
+    {%- if swatch_value_lines_string != '' -%}
+      {%- assign swatch_value_lines_string = swatch_value_lines_string | append: '||' -%}
+    {%- endif -%}
+    {%- assign swatch_value_lines_string = swatch_value_lines_string | append: current_line -%}
+  {%- endif -%}
+
+  {%- assign swatch_value_lines = swatch_value_lines_string | split: '||' -%}
 
   {%- for option in product.options_with_values -%}
     {%- assign option_name_downcased = option.name | downcase -%}
@@ -64,6 +95,7 @@
             {%- assign swatch_color = blank -%}
             {%- assign swatch_image = blank -%}
             {%- assign value_downcased = value | downcase | strip -%}
+
             {%- for line in swatch_value_lines -%}
               {%- assign line_trimmed = line | strip -%}
               {%- if line_trimmed == '' -%}
@@ -73,7 +105,7 @@
               {%- assign parts = line_trimmed | split: ':' -%}
               {%- assign key_part = parts[0] | downcase | strip -%}
               {%- assign val_part = parts[1] | strip -%}
-              val: {{ line_trimmed }}
+
               {%- if value_downcased == key_part -%}
                 {%- assign lower_val = val_part | downcase -%}
                 {%- if lower_val contains '.png'
