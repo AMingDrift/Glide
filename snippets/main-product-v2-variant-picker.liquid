@@ -9,6 +9,7 @@
   {%- assign swatch_values_raw = settings.product_swatches_values | default: '' -%}
   {%- assign swatch_value_lines = swatch_values_raw | split: '\n' -%}
   {{ swatch_values_raw }}
+  <br>
   {{ swatch_value_lines }}
 
   {%- for option in product.options_with_values -%}
