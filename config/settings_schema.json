@@ -131,6 +131,13 @@
         "label": "Product swatch option names",
         "default": "Color",
         "info": "Fill in the name(s) of the option used as color swatch, phrases of different languages are separated by a semicolon (E.g. Color;Colour)."
+      },
+      {
+        "type": "textarea",
+        "id": "product_swatches_values",
+        "label": "Product swatch values",
+        "default": "Red:#ff0000\nWhite:#ffffff\nLight Gray:#CFC9C9\nLight Green:green-t-shirt.png\nLight Yellow:#EFE057",
+        "info": "Define swatch value mapping, one per line. Format: Option value:color or Option value:file name (from Files). Example: Red:#ff0000, Light Green:green-t-shirt.png"
       }
     ]
   },
