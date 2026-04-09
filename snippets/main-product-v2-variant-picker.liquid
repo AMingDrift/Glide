@@ -4,6 +4,9 @@
   {{ block.shopify_attributes }}
 >
   {%- for option in product.options_with_values -%}
+    {%- assign option_name_downcased = option.name | downcase -%}
+    {%- assign is_color_option = option_name_downcased contains 'color' -%}
+
     <fieldset
       class="variant-picker__option"
       data-variant-option
@@ -40,14 +43,40 @@
             {%- if option.selected_value == value -%}
               {%- assign is_selected = true -%}
             {%- endif -%}
-            <button
-              type="button"
-              class="variant-picker__value{% if is_selected %} is-selected{% endif %}"
-              data-option-value="{{ value | escape }}"
-              role="listitem"
-            >
-              {{ value }}
-            </button>
+
+            {%- comment -%}
+              按钮模式：
+              - 如果开启了 enable_color_swatches 并且这是 Color 选项，
+                则输出带 swatch 的结构；
+              - 否则输出纯文字按钮。
+            {%- endcomment -%}
+
+            {%- if block.settings.enable_color_swatches and is_color_option -%}
+              <button
+                type="button"
+                class="variant-picker__value variant-picker__value--swatch{% if is_selected %} is-selected{% endif %}"
+                data-option-value="{{ value | escape }}"
+                role="listitem"
+              >
+                <span
+                  class="variant-picker__swatch"
+                  data-swatch-value="{{ value | escape }}"
+                  aria-hidden="true"
+                ></span>
+                <span class="variant-picker__label">
+                  {{ value }}
+                </span>
+              </button>
+            {%- else -%}
+              <button
+                type="button"
+                class="variant-picker__value{% if is_selected %} is-selected{% endif %}"
+                data-option-value="{{ value | escape }}"
+                role="listitem"
+              >
+                {{ value }}
+              </button>
+            {%- endif -%}
           {%- endfor -%}
         </div>
       {%- endif -%}
