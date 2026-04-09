@@ -41,7 +41,7 @@
 
             {%- when 'price' -%}
               <div
-                class="main-product-v2__price text--{{ block.settings.text_size | default: 'large' }}"
+                class="main-product-v2__price heading--{{ block.settings.heading_size | default: 'large' }}"
                 {{ block.shopify_attributes }}
               >
                 {%- assign current_variant = product.selected_or_first_available_variant -%}
@@ -413,22 +413,10 @@
           "id": "heading_size",
           "label": "Heading size",
           "options": [
-            {
-              "value": "small",
-              "label": "Small"
-            },
-            {
-              "value": "medium",
-              "label": "Medium"
-            },
-            {
-              "value": "large",
-              "label": "Large"
-            },
-            {
-              "value": "extra-large",
-              "label": "Extra large"
-            }
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
           ],
           "default": "medium"
         }
@@ -441,21 +429,13 @@
       "settings": [
         {
           "type": "select",
-          "id": "text_size",
-          "label": "Price text size",
+          "id": "heading_size",
+          "label": "Price size",
           "options": [
-            {
-              "value": "small",
-              "label": "Small"
-            },
-            {
-              "value": "medium",
-              "label": "Medium"
-            },
-            {
-              "value": "large",
-              "label": "Large"
-            }
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
           ],
           "default": "large"
         }
@@ -486,22 +466,10 @@
           "id": "heading_size",
           "label": "Heading size",
           "options": [
-            {
-              "value": "small",
-              "label": "Small"
-            },
-            {
-              "value": "medium",
-              "label": "Medium"
-            },
-            {
-              "value": "large",
-              "label": "Large"
-            },
-            {
-              "value": "extra-large",
-              "label": "Extra large"
-            }
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
           ],
           "default": "medium"
         },
@@ -539,22 +507,10 @@
           "id": "heading_size",
           "label": "Heading size",
           "options": [
-            {
-              "value": "small",
-              "label": "Small"
-            },
-            {
-              "value": "medium",
-              "label": "Medium"
-            },
-            {
-              "value": "large",
-              "label": "Large"
-            },
-            {
-              "value": "extra-large",
-              "label": "Extra large"
-            }
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
           ],
           "default": "medium"
         },
@@ -609,22 +565,10 @@
           "id": "heading_size",
           "label": "Heading size",
           "options": [
-            {
-              "value": "small",
-              "label": "Small"
-            },
-            {
-              "value": "medium",
-              "label": "Medium"
-            },
-            {
-              "value": "large",
-              "label": "Large"
-            },
-            {
-              "value": "extra-large",
-              "label": "Extra large"
-            }
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
           ],
           "default": "medium"
         },
