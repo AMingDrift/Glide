@@ -77,7 +77,11 @@
 
               {%- if value_downcased == key_part -%}
                 {%- assign lower_val = val_part | downcase -%}
-                {%- if lower_val ends_with '.png' or lower_val ends_with '.jpg' or lower_val ends_with '.jpeg' or lower_val ends_with '.webp' -%}
+                {%- if lower_val contains '.png'
+                  or lower_val contains '.jpg'
+                  or lower_val contains '.jpeg'
+                  or lower_val contains '.webp'
+                -%}
                   {%- assign swatch_image = val_part -%}
                 {%- else -%}
                   {%- assign swatch_color = val_part -%}
