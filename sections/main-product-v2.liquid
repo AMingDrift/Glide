@@ -22,13 +22,13 @@
 <section class="main-product-v2 color-scheme-{{ section_scheme_id }}">
   <div class="main-product-v2__inner">
     <div class="main-product-v2__left">
-      <div class="main-product-v2__media main-product-v2__media--sticky">
+      <div class="main-product-v2__media">
         {%- render 'main-product-v2-media', product: product, section: section -%}
       </div>
     </div>
 
     <div class="main-product-v2__right">
-      <div class="main-product-v2__info main-product-v2__info--sticky">
+      <div class="main-product-v2__info">
         {%- for block in section.blocks -%}
           {%- case block.type -%}
             {%- when 'title' -%}
@@ -223,11 +223,6 @@
     .main-product-v2__inner {
       grid-template-columns: minmax(0, 1fr);
       row-gap: 32px;
-    }
-
-    .main-product-v2__media--sticky,
-    .main-product-v2__info--sticky {
-      position: static;
     }
   }
 
