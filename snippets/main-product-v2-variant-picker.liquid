@@ -52,8 +52,11 @@
       {%- else -%}
         <div class="variant-picker__value-list" role="list">
           {%- for value in option.values -%}
-            {%- assign is_selected = option.selected_value == value -%}
-
+            {%- if option.selected_value == value -%}
+              {%- assign is_selected = true -%}
+            {%- else -%}
+              {%- assign is_selected = false -%}
+            {%- endif -%}
             {%- comment -%}
               根据 Theme settings 中的 product_swatches_values 解析当前 value 的 swatch 定义。
               格式：Value:color 或 Value:file.ext
