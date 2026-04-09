@@ -5,7 +5,10 @@
 >
   {%- for option in product.options_with_values -%}
     {%- assign option_name_downcased = option.name | downcase -%}
-    {%- assign is_color_option = option_name_downcased contains 'color' -%}
+    {%- assign is_color_option = false -%}
+    {%- if option_name_downcased contains 'color' -%}
+      {%- assign is_color_option = true -%}
+    {%- endif -%}
 
     <fieldset
       class="variant-picker__option"
