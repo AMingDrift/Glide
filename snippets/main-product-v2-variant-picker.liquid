@@ -8,7 +8,7 @@
 
   {%- assign swatch_values_raw = settings.product_swatches_values | default: '' -%}
   {{ swatch_values_raw }}
-  {%- assign swatch_value_lines = swatch_values_raw | split: newline -%}
+  {%- assign swatch_value_lines = swatch_values_raw | split: '\n' -%}
 
   {%- for option in product.options_with_values -%}
     {%- assign option_name_downcased = option.name | downcase -%}
