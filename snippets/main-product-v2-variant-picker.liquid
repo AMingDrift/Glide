@@ -53,10 +53,6 @@
               {%- assign is_selected = true -%}
             {%- endif -%}
 
-            {%- comment -%}
-              为当前 value 找到一个对应的 variant，用它的 metafield 作为 swatch 颜色。
-              对于第 N 个 option（position 从 1 开始），比较 variant.options[N-1]。
-            {%- endcomment -%}
             {%- assign swatch_color = blank -%}
             {%- assign option_index = option.position | minus: 1 -%}
             {%- for v in product.variants -%}
@@ -90,15 +86,9 @@
                   aria-hidden="true"
                 ></span>
                 <span class="variant-picker__label">
-                  {{ value -}}
+                  {{ value }}
                 </span>
               </button>
-
-              <div style="font-size: 12px; color: red;">
-                debug: option="{{ option.name }}", value="{{ value }}", index={{ option_index }}, color_meta_raw="
-                {{- color_meta -}}
-                ", swatch_color="{{ swatch_color }}"
-              </div>
             {%- else -%}
               <button
                 type="button"
