@@ -56,6 +56,13 @@
             {%- assign swatch_color = blank -%}
             {%- assign option_index = option.position | minus: 1 -%}
             {%- for v in product.variants -%}
+              <div style="font-size: 12px; color: blue; margin-bottom: 4px;">
+                variant {{ forloop.index }}: options = {{ v.options | join: ', ' -}}
+                <br>
+                {%- for m in v.metafields.shopify -%}
+                  metafield key="{{ m.key }}", type="{{ m.type }}", value="{{ m.value }}"<br>
+                {%- endfor -%}
+              </div>
               {%- if v.options[option_index] == value -%}
                 {%- assign color_meta = blank -%}
                 {%- for m in v.metafields.shopify -%}
