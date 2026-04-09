@@ -7,7 +7,6 @@
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
   {%- assign swatch_values_raw = settings.product_swatches_values | default: '' -%}
-  {{ swatch_values_raw }}
   {%- assign swatch_value_lines = swatch_values_raw | split: '\n' -%}
 
   {%- for option in product.options_with_values -%}
@@ -62,7 +61,6 @@
             {%- assign swatch_color = blank -%}
             {%- assign swatch_image = blank -%}
             {%- assign value_downcased = value | downcase | strip -%}
-            lines: {{ swatch_value_lines }}
             {%- for line in swatch_value_lines -%}
               {%- assign line_trimmed = line | strip -%}
               {%- if line_trimmed == '' -%}
