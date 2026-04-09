@@ -48,7 +48,7 @@ window.ShopThemeVariantPicker = (function () {
   /**
    * 根据当前选择上下文，对每个 value 判断：
    * 在「当前其它选项固定」的前提下，选择这个 value 是否存在可售的变体
-   * 如果不存在，则在按钮上标记 .is-unavailable，并由样式画 "/"
+   * 如果不存在，则在按钮上标记 .is-unavailable（由 CSS 添加 "/"）
    */
   function markUnavailableValues(variantPickerEl, variants) {
     var fieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
@@ -108,7 +108,9 @@ window.ShopThemeVariantPicker = (function () {
   }
 
   /**
-   * rootEl: 某个产品区域的根元素
+   * 初始化某个产品区域的变体选择
+   *
+   * rootEl: 产品区域根元素（例如 .main-product-v2）
    * options:
    *   - variants: 可选，如果已提前提供 variants 数据，则不再从 DOM 读取 JSON
    */
@@ -132,7 +134,7 @@ window.ShopThemeVariantPicker = (function () {
 
     if (!Array.isArray(variants) || !variants.length) return;
 
-    // product form：这里默认查找 .main-product-v2__form，你也可以传入自定义选择器
+    // 默认查找 main product v2 的 form 结构
     var form = rootEl.querySelector(".main-product-v2__form");
     if (!form) return;
 
@@ -140,6 +142,7 @@ window.ShopThemeVariantPicker = (function () {
     if (!idInput) return;
 
     var addToCartButton = form.querySelector(".main-product-v2__add-to-cart");
+    if (!addToCartButton) return;
 
     function updateForSelection() {
       var selectedOptions = getSelectedOptions(variantPickerEl);
@@ -148,24 +151,36 @@ window.ShopThemeVariantPicker = (function () {
       var matchedVariant = findVariantByOptions(variants, selectedOptions);
       if (!matchedVariant) return;
 
+      // 更新当前变体 ID
       idInput.value = matchedVariant.id;
 
-      if (addToCartButton) {
-        addToCartButton.disabled = matchedVariant.available === false;
+      // 记住按钮默认文案（例如 "Add to cart"）
+      var defaultLabel = addToCartButton.getAttribute("data-default-label") || addToCartButton.textContent;
+      addToCartButton.setAttribute("data-default-label", defaultLabel);
+
+      // 根据库存状态更新按钮交互和文案
+      if (matchedVariant.available === false) {
+        addToCartButton.disabled = true;
+        addToCartButton.textContent = "Sold out";
+      } else {
+        addToCartButton.disabled = false;
+        addToCartButton.textContent = defaultLabel;
       }
 
+      // 每次选项变更后，重新标记哪些值在当前上下文下无可售组合
       markUnavailableValues(variantPickerEl, variants);
     }
 
+    // 监听 dropdown 变化
     variantPickerEl.addEventListener("change", function (event) {
       if (!event.target.classList.contains("variant-picker__select")) return;
       updateForSelection();
     });
 
+    // 监听按钮点击（包括 is-unavailable 的按钮，也允许点击）
     variantPickerEl.addEventListener("click", function (event) {
       var button = event.target.closest(".variant-picker__value");
       if (!button) return;
-      if (button.classList.contains("is-unavailable")) return;
 
       var fieldset = button.closest("[data-variant-option]");
       if (!fieldset) return;
