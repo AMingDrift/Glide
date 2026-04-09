@@ -138,7 +138,9 @@
                     name="id"
                     value="{{ product.selected_or_first_available_variant.id }}"
                   >
-                  <button type="submit" class="main-product-v2__add-to-cart button button--invert-on-hover">Add to cart</button>
+                  <button type="submit" class="main-product-v2__add-to-cart button button--invert-on-hover">
+                    Add to cart
+                  </button>
                 {%- endform -%}
               </div>
 
@@ -341,20 +343,6 @@
 
   .main-product-v2__buy {
     margin-top: 24px;
-  }
-
-  .main-product-v2__add-to-cart {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    padding: 12px 24px;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-    background: #111;
-    color: #fff;
-    font-size: 1rem;
   }
 
   .main-product-v2__description-body {
@@ -850,8 +838,8 @@
       "blocks": [
         { "type": "title" },
         { "type": "price" },
-        { "type": "variant_picker" },
         { "type": "stock_status" },
+        { "type": "variant_picker" },
         { "type": "buy_buttons" },
         { "type": "description" },
         { "type": "meta" }
