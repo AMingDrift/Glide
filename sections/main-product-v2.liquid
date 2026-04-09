@@ -40,7 +40,10 @@
               </h1>
 
             {%- when 'price' -%}
-              <div class="main-product-v2__price" {{ block.shopify_attributes }}>
+              <div
+                class="main-product-v2__price text--{{ block.settings.text_size | default: 'large' }}"
+                {{ block.shopify_attributes }}
+              >
                 {%- assign current_variant = product.selected_or_first_available_variant -%}
                 {%- if current_variant.compare_at_price > current_variant.price -%}
                   <span class="main-product-v2__price-current">
@@ -253,7 +256,6 @@
 
   .main-product-v2__price {
     margin-bottom: 16px;
-    font-size: 1.2rem;
   }
 
   .main-product-v2__price-current {
@@ -435,7 +437,29 @@
     {
       "type": "price",
       "name": "Price",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "text_size",
+          "label": "Price text size",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "default": "large"
+        }
+      ]
     },
     {
       "type": "stock_status",
