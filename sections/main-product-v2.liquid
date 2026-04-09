@@ -420,6 +420,7 @@
     background-color: transparent;
     cursor: pointer;
     font-size: 0.9rem;
+    position: relative;
   }
 
   .variant-picker__value.is-selected {
@@ -430,6 +431,22 @@
 
   .main-product-v2__stock-status {
     margin-bottom: 8px;
+  }
+
+  .variant-picker__value.is-unavailable {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .variant-picker__value.is-unavailable::after {
+    content: '/';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    font-size: 1.6em;
   }
 {% endstylesheet %}
 
@@ -502,6 +519,28 @@
         );
       }
 
+      function markUnavailableValues() {
+        var fieldsets = variantPicker.querySelectorAll('[data-variant-option]');
+        fieldsets.forEach(function (fieldset) {
+          var position = parseInt(fieldset.getAttribute('data-option-position'), 10) || 0;
+          if (!position) return;
+          var index = position - 1;
+          var buttons = fieldset.querySelectorAll('.variant-picker__value');
+          buttons.forEach(function (button) {
+            var value = button.getAttribute('data-option-value');
+            var hasAvailable = variants.some(function (variant) {
+              if (!variant.options || typeof variant.available === 'undefined') {
+                return false;
+              }
+              return variant.options[index] === value && variant.available;
+            });
+            if (!hasAvailable) {
+              button.classList.add('is-unavailable');
+            }
+          });
+        });
+      }
+
       function updateForSelection() {
         var selectedOptions = getSelectedOptions();
         if (!selectedOptions.length) return;
@@ -528,6 +567,7 @@
       variantPicker.addEventListener('click', function (event) {
         var button = event.target.closest('.variant-picker__value');
         if (!button) return;
+        if (button.classList.contains('is-unavailable')) return;
 
         var fieldset = button.closest('[data-variant-option]');
         if (!fieldset) return;
@@ -541,6 +581,7 @@
         updateForSelection();
       });
 
+      markUnavailableValues();
       updateForSelection();
     }
 
