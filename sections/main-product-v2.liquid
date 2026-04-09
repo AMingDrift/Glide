@@ -536,7 +536,8 @@
           "type": "checkbox",
           "id": "enable_color_swatches",
           "label": "Enable color swatches",
-          "default": false
+          "default": false,
+          "visible_if": "{{ block.settings.style == 'buttons' }}"
         }
       ]
     },
