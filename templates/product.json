@@ -12,12 +12,6 @@
     "main_product_v2_ptdRK3": {
       "type": "main-product-v2",
       "blocks": {
-        "variant_picker_dC6VQY": {
-          "type": "variant_picker",
-          "settings": {
-            "style": "buttons"
-          }
-        },
         "title_TnU6pG": {
           "type": "title",
           "settings": {
@@ -36,16 +30,22 @@
             "text_size": "medium"
           }
         },
+        "variant_picker_dC6VQY": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons"
+          }
+        },
         "buy_buttons_jqbAkY": {
           "type": "buy_buttons",
           "settings": {}
         }
       },
       "block_order": [
-        "variant_picker_dC6VQY",
         "title_TnU6pG",
         "price_tbV8JU",
         "stock_status_geyHK8",
+        "variant_picker_dC6VQY",
         "buy_buttons_jqbAkY"
       ],
       "name": "主产品 v2（左右 sticky）",
