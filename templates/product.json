@@ -9,33 +9,67 @@
  */
 {
   "sections": {
-    "main_product_v2_ptdRK3": {
+    "main_product_v2_76XkF9": {
       "type": "main-product-v2",
       "blocks": {
-        "title_TnU6pG": {
+        "title_TGx4mX": {
           "type": "title",
-          "settings": {}
+          "settings": {
+            "heading_size": "medium"
+          }
         },
-        "price_tbV8JU": {
+        "price_MqcxKL": {
           "type": "price",
-          "settings": {}
+          "settings": {
+            "heading_size": "large"
+          }
         },
-        "stock_status_geyHK8": {
+        "stock_status_yQLkfN": {
           "type": "stock_status",
-          "settings": {}
+          "settings": {
+            "text_size": "medium"
+          }
         },
-        "buy_buttons_jqbAkY": {
+        "variant_picker_Ereay9": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons",
+            "enable_color_swatches": false
+          }
+        },
+        "buy_buttons_GFUreG": {
           "type": "buy_buttons",
           "settings": {}
+        },
+        "description_y4aPEr": {
+          "type": "description",
+          "settings": {
+            "heading": "Product details",
+            "heading_size": "medium",
+            "collapsible": true,
+            "open_by_default": true,
+            "summary": ""
+          }
+        },
+        "meta_WGxRz6": {
+          "type": "meta",
+          "settings": {
+            "show_vendor": true,
+            "show_type": true,
+            "show_sku": true
+          }
         }
       },
       "block_order": [
-        "title_TnU6pG",
-        "price_tbV8JU",
-        "stock_status_geyHK8",
-        "buy_buttons_jqbAkY"
+        "title_TGx4mX",
+        "price_MqcxKL",
+        "stock_status_yQLkfN",
+        "variant_picker_Ereay9",
+        "buy_buttons_GFUreG",
+        "description_y4aPEr",
+        "meta_WGxRz6"
       ],
-      "name": "主产品 v2（左右 sticky）",
+      "name": "Main product v2",
       "settings": {
         "use_custom_color_scheme": false,
         "color_scheme": ""
@@ -43,6 +77,6 @@
     }
   },
   "order": [
-    "main_product_v2_ptdRK3"
+    "main_product_v2_76XkF9"
   ]
 }
