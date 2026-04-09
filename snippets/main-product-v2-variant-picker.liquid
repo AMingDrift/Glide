@@ -53,6 +53,22 @@
               {%- assign is_selected = true -%}
             {%- endif -%}
 
+            {%- comment -%}
+              为当前 value 找到一个对应的 variant，用它的 metafield 作为 swatch 颜色。
+              对于第 N 个 option（position 从 1 开始），比较 variant.options[N-1]。
+            {%- endcomment -%}
+            {%- assign swatch_color = blank -%}
+            {%- assign option_index = option.position | minus: 1 -%}
+            {%- for v in product.variants -%}
+              {%- if v.options[option_index] == value -%}
+                {%- assign color_meta = v.metafields.shopify['color-pattern'] -%}
+                {%- if color_meta and color_meta.value != blank -%}
+                  {%- assign swatch_color = color_meta.value -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+
             {%- if block.settings.enable_color_swatches and is_color_option -%}
               <button
                 type="button"
@@ -62,7 +78,9 @@
               >
                 <span
                   class="variant-picker__swatch"
-                  data-swatch-value="{{ value | escape }}"
+                  {% if swatch_color != blank %}
+                    style="background-color: {{ swatch_color }};"
+                  {% endif %}
                   aria-hidden="true"
                 ></span>
                 <span class="variant-picker__label">
@@ -163,46 +181,5 @@
     justify-content: center;
     pointer-events: none;
     font-size: 1.6em;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='black' i] {
-    background-color: #000;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='white' i] {
-    background-color: #fff;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='gray' i],
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='grey' i] {
-    background-color: #9e9e9e;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='red' i] {
-    background-color: #e53935;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='green' i] {
-    background-color: #43a047;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='blue' i] {
-    background-color: #1e88e5;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='yellow' i] {
-    background-color: #fdd835;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='orange' i] {
-    background-color: #fb8c00;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='purple' i] {
-    background-color: #8e24aa;
-  }
-
-  .main-product-v2 .variant-picker__swatch[data-swatch-value*='pink' i] {
-    background-color: #ec407a;
   }
 </style>
