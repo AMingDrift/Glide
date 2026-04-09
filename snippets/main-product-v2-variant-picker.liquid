@@ -4,6 +4,7 @@
   {{ block.shopify_attributes }}
 >
   {%- for option in product.options_with_values -%}
+    {{ option }}
     {%- assign option_name_downcased = option.name | downcase -%}
     {%- assign is_color_option = false -%}
     {%- if option_name_downcased contains 'color' -%}
