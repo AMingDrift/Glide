@@ -519,21 +519,65 @@
         );
       }
 
+      /**
+       * 根据「当前已选中的其他选项」动态标记每个值是否可用：
+       * - 对于每个字段（Color / Size / ...）和其中的每个 value：
+       *   1. 复制当前选中的 options 数组
+       *   2. 把该字段的值替换成这个 value
+       *   3. 看是否存在至少一个 available 的变体匹配这个组合
+       *   4. 如果没有 → 标记 is-unavailable
+       */
       function markUnavailableValues() {
         var fieldsets = variantPicker.querySelectorAll('[data-variant-option]');
+        if (!fieldsets.length) return;
+
+        var currentSelection = getSelectedOptions();
+
         fieldsets.forEach(function (fieldset) {
           var position = parseInt(fieldset.getAttribute('data-option-position'), 10) || 0;
           if (!position) return;
           var index = position - 1;
+
+          // 只对 button 类型的样式做处理（dropdown 不用标 /）
           var buttons = fieldset.querySelectorAll('.variant-picker__value');
+          if (!buttons.length) return;
+
           buttons.forEach(function (button) {
             var value = button.getAttribute('data-option-value');
+
+            // 先清除上一次的标记
+            button.classList.remove('is-unavailable');
+
+            // 构造一组「假设在当前上下文下选择了这个 value」的 options
+            var simulatedOptions = currentSelection.slice();
+            simulatedOptions[index] = value;
+
+            // 如果某个位置还没有选择（undefined），说明还不能判断该 value 是否可用，直接跳过
+            if (
+              simulatedOptions.some(function (opt) {
+                return typeof opt === 'undefined' || opt === null;
+              })
+            ) {
+              return;
+            }
+
+            // 查找是否存在至少一个 available 的变体匹配 simulatedOptions
             var hasAvailable = variants.some(function (variant) {
               if (!variant.options || typeof variant.available === 'undefined') {
                 return false;
               }
-              return variant.options[index] === value && variant.available;
+              if (!variant.available) return false;
+              if (variant.options.length !== simulatedOptions.length) return false;
+
+              for (var i = 0; i < simulatedOptions.length; i += 1) {
+                if (variant.options[i] !== simulatedOptions[i]) {
+                  return false;
+                }
+              }
+
+              return true;
             });
+
             if (!hasAvailable) {
               button.classList.add('is-unavailable');
             }
@@ -557,6 +601,9 @@
             addToCartButton.disabled = false;
           }
         }
+
+        // 每次选项变更后，重新根据当前选择上下文标记哪些值不可用
+        markUnavailableValues();
       }
 
       variantPicker.addEventListener('change', function (event) {
@@ -567,6 +614,8 @@
       variantPicker.addEventListener('click', function (event) {
         var button = event.target.closest('.variant-picker__value');
         if (!button) return;
+
+        // 不允许选择不可用的值（带 / 的）
         if (button.classList.contains('is-unavailable')) return;
 
         var fieldset = button.closest('[data-variant-option]');
@@ -581,7 +630,7 @@
         updateForSelection();
       });
 
-      markUnavailableValues();
+      // 初始化时先按默认 selection 更新一次
       updateForSelection();
     }
 
