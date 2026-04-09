@@ -6,6 +6,9 @@
   {%- assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' -%}
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
+  {%- assign swatch_values_raw = settings.product_swatches_values | default: '' -%}
+  {%- assign swatch_value_lines = swatch_values_raw | split: newline -%}
+
   {%- for option in product.options_with_values -%}
     {%- assign option_name_downcased = option.name | downcase -%}
     {%- assign is_color_option = false -%}
@@ -31,10 +34,7 @@
           name="options[{{ option.name | escape }}]"
         >
           {%- for value in option.values -%}
-            {%- assign is_selected = false -%}
-            {%- if option.selected_value == value -%}
-              {%- assign is_selected = true -%}
-            {%- endif -%}
+            {%- assign is_selected = option.selected_value == value -%}
             <option
               value="{{ value | escape }}"
               {% if is_selected %}
@@ -48,33 +48,34 @@
       {%- else -%}
         <div class="variant-picker__value-list" role="list">
           {%- for value in option.values -%}
-            {%- assign is_selected = false -%}
-            {%- if option.selected_value == value -%}
-              {%- assign is_selected = true -%}
-            {%- endif -%}
+            {%- assign is_selected = option.selected_value == value -%}
 
+            {%- comment -%}
+              根据 Theme settings 中的 product_swatches_values 解析当前 value 的 swatch 定义。
+              格式：Value:color 或 Value:file.ext
+            {%- endcomment -%}
             {%- assign swatch_color = blank -%}
-            {%- assign option_index = option.position | minus: 1 -%}
-            {%- for v in product.variants -%}
-              <div style="font-size: 12px; color: blue; margin-bottom: 4px;">
-                variant {{ forloop.index }}: options = {{ v.options | join: ', ' -}}
-                <br>
-                {%- for m in v.metafields.shopify -%}
-                  metafield key="{{ m.key }}", type="{{ m.type }}", value="{{ m.value }}"<br>
-                {%- endfor -%}
-              </div>
-              {%- if v.options[option_index] == value -%}
-                {%- assign color_meta = blank -%}
-                {%- for m in v.metafields.shopify -%}
-                  {%- if m.type == 'color' -%}
-                    {%- assign color_meta = m -%}
-                    {%- break -%}
-                  {%- endif -%}
-                {%- endfor -%}
-                {%- if color_meta and color_meta.value != blank -%}
-                  {%- assign swatch_color = color_meta.value -%}
-                  {%- break -%}
+            {%- assign swatch_image = blank -%}
+            {%- assign value_downcased = value | downcase | strip -%}
+
+            {%- for line in swatch_value_lines -%}
+              {%- assign line_trimmed = line | strip -%}
+              {%- if line_trimmed == '' -%}
+                {%- continue -%}
+              {%- endif -%}
+
+              {%- assign parts = line_trimmed | split: ':' -%}
+              {%- assign key_part = parts[0] | downcase | strip -%}
+              {%- assign val_part = parts[1] | strip -%}
+
+              {%- if value_downcased == key_part -%}
+                {%- assign lower_val = val_part | downcase -%}
+                {%- if lower_val ends_with '.png' or lower_val ends_with '.jpg' or lower_val ends_with '.jpeg' or lower_val ends_with '.webp' -%}
+                  {%- assign swatch_image = val_part -%}
+                {%- else -%}
+                  {%- assign swatch_color = val_part -%}
                 {%- endif -%}
+                {%- break -%}
               {%- endif -%}
             {%- endfor -%}
 
@@ -87,7 +88,9 @@
               >
                 <span
                   class="variant-picker__swatch"
-                  {% if swatch_color != blank %}
+                  {% if swatch_image != blank %}
+                    style="background-image: url({{ swatch_image | file_url }}); background-size: cover; background-position: center;"
+                  {% elsif swatch_color != blank %}
                     style="background-color: {{ swatch_color }};"
                   {% endif %}
                   aria-hidden="true"
