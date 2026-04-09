@@ -60,7 +60,10 @@
               </div>
 
             {%- when 'stock_status' -%}
-              <div class="main-product-v2__stock-status" {{ block.shopify_attributes }}>
+              <div
+                class="main-product-v2__stock-status text--{{ block.settings.text_size | default: 'medium' }}"
+                {{ block.shopify_attributes }}
+              >
                 {%- render 'product-stock-status', product: product -%}
               </div>
 
@@ -444,7 +447,20 @@
     {
       "type": "stock_status",
       "name": "Stock status",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "text_size",
+          "label": "Stock text size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" }
+          ],
+          "default": "medium"
+        }
+      ]
     },
     {
       "type": "buy_buttons",
