@@ -34,7 +34,11 @@
           name="options[{{ option.name | escape }}]"
         >
           {%- for value in option.values -%}
-            {%- assign is_selected = option.selected_value == value -%}
+            {%- if option.selected_value == value -%}
+              {%- assign is_selected = true -%}
+            {%- else -%}
+              {%- assign is_selected = false -%}
+            {%- endif -%}
             <option
               value="{{ value | escape }}"
               {% if is_selected %}
