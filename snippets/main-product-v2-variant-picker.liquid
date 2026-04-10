@@ -9,7 +9,6 @@
   {% assign swatch_lines = settings.product_swatches_values | split: '
 ' %}
 
-  {{ swatch_lines }}
   <ul>
     {% for line in swatch_lines %}
       {{ line }}
@@ -26,6 +25,9 @@
 ' %}
 
   {{ swatch_value_lines }}
+  {% for line in swatch_value_lines %}
+    {{ line }}
+  {% endfor %}
 
   {%- for option in product.options_with_values -%}
     {%- assign option_name_downcased = option.name | downcase -%}
