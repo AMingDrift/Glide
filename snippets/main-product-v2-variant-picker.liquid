@@ -9,22 +9,11 @@
   {% assign swatch_value_lines = settings.product_swatches_values | split: '
 ' %}
 
-  <ul>
-    {% for line in swatch_value_lines %}
-      {% assign parts = line | split: ':' %}
-      {% assign option_value = parts[0] | strip %}
-      {% assign mapping_value = parts[1] | strip %}
-
-      {% if option_value != '' and mapping_value != '' %}
-        <li>value: {{ option_value | escape }} map to: {{ mapping_value | escape }}</li>
-      {% endif %}
-    {% endfor %}
-  </ul>
-
   {%- for option in product.options_with_values -%}
     {%- assign option_name_downcased = option.name | downcase -%}
     {%- assign is_color_option = false -%}
     {%- for swatch_name in swatch_option_names -%}
+      {{ swatch_name }}
       {%- assign swatch_name_trimmed = swatch_name | strip -%}
       {%- if swatch_name_trimmed != '' and option_name_downcased contains swatch_name_trimmed -%}
         {%- assign is_color_option = true -%}
@@ -96,7 +85,6 @@
               {%- endif -%}
             {%- endfor -%}
 
-            {{ block.settings.enable_color_swatches }}
             {{ is_color_option }}
             {%- if block.settings.enable_color_swatches and is_color_option -%}
               <button
