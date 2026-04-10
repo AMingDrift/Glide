@@ -108,6 +108,8 @@ button,
 }
 
 /* 禁用状态 */
+button[disabled],
+.button[disabled],
 .button.disabled,
 .button[aria-disabled='true'] {
   pointer-events: none;
