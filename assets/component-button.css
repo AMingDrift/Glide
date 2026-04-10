@@ -110,6 +110,7 @@ button,
 /* 禁用状态 */
 .button.disabled,
 .button[aria-disabled='true'] {
+  pointer-events: none;
   opacity: 0.5;
   cursor: not-allowed;
 }
