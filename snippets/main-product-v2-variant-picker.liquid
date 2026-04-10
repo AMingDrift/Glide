@@ -76,7 +76,7 @@
 
             {%- for line in swatch_value_lines -%}
               {% assign parts = line | split: ':' %}
-              {% assign key_part = parts[0] | strip %}
+              {% assign key_part = parts[0] | downcase | strip %}
               {% assign val_part = parts[1] | strip %}
 
               {{ value_downcased }}
