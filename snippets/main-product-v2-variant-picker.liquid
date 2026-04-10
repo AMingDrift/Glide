@@ -6,11 +6,11 @@
   {%- assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' -%}
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
-  {% assign swatch_lines = settings.product_swatches_values | split: '
+  {% assign swatch_value_lines = settings.product_swatches_values | split: '
 ' %}
 
   <ul>
-    {% for line in swatch_lines %}
+    {% for line in swatch_value_lines %}
       {% assign parts = line | split: ':' %}
       {% assign option_value = parts[0] | strip %}
       {% assign mapping_value = parts[1] | strip %}
@@ -20,13 +20,6 @@
       {% endif %}
     {% endfor %}
   </ul>
-  {% assign swatch_value_lines = settings.product_swatches_values | split: '
-' %}
-
-  {{ swatch_value_lines }}
-  {% for line in swatch_value_lines %}
-    {{ line }}
-  {% endfor %}
 
   {%- for option in product.options_with_values -%}
     {%- assign option_name_downcased = option.name | downcase -%}
