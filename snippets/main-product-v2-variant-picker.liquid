@@ -22,9 +22,9 @@
           {% endif %}
         {% endfor %}
       </ul>
-      {% assign swatch_value_lines = settings.product_swatches_values | split: '
-    ' %}
   {% endcomment %}
+  {% assign swatch_value_lines = settings.product_swatches_values | split: '
+' %}
 
   {{ swatch_value_lines }}
   {% for line in swatch_value_lines %}
