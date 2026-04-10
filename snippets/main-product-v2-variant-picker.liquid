@@ -7,6 +7,7 @@
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
   {{ settings.product_swatches_values }}
+  <pre>{{ settings.product_swatches_values | json }}</pre>
   {%- assign swatch_values_raw = settings.product_swatches_values | default: '' -%}
   {%- assign tokens = swatch_values_raw | strip | split: ' ' -%}
 
