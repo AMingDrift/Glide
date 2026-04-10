@@ -13,7 +13,6 @@
     {%- assign option_name_downcased = option.name | downcase -%}
     {%- assign is_color_option = false -%}
     {%- for swatch_name in swatch_option_names -%}
-      {{ swatch_name }}
       {%- assign swatch_name_trimmed = swatch_name | strip -%}
       {%- if swatch_name_trimmed != '' and option_name_downcased contains swatch_name_trimmed -%}
         {%- assign is_color_option = true -%}
@@ -76,16 +75,13 @@
                   or lower_val contains '.webp'
                 -%}
                   {%- assign swatch_image = val_part -%}
-                  aaa{{ swatch_image }}
                 {%- else -%}
                   {%- assign swatch_color = val_part -%}
-                  bbb{{ swatch_color }}
                 {%- endif -%}
                 {%- break -%}
               {%- endif -%}
             {%- endfor -%}
 
-            {{ is_color_option }}
             {%- if block.settings.enable_color_swatches and is_color_option -%}
               <button
                 type="button"
