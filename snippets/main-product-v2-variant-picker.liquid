@@ -63,12 +63,12 @@
             {%- assign value_downcased = value | downcase | strip -%}
 
             {%- for line in swatch_value_lines -%}
+              {{ line }}
               {%- assign line_trimmed = line | strip -%}
               {%- if line_trimmed == '' -%}
                 {%- continue -%}
               {%- endif -%}
 
-              {{ line_trimmed }}
               {%- assign parts = line_trimmed | split: ':' -%}
               {%- assign key_part = parts[0] | downcase | strip -%}
               {%- assign val_part = parts[1] | strip -%}
