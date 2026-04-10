@@ -64,7 +64,6 @@
       {%- else -%}
         <div class="variant-picker__value-list" role="list">
           {%- for value in option.values -%}
-            fff{{ value }}
             {%- if option.selected_value == value -%}
               {%- assign is_selected = true -%}
             {%- else -%}
@@ -76,17 +75,14 @@
             {%- assign value_downcased = value | downcase | strip -%}
 
             {%- for line in swatch_value_lines -%}
-              {{ line -}}
               <br>
               {% assign parts = line | split: ':' %}
               {% assign key_part = parts[0] | strip %}
               {% assign val_part = parts[1] | strip %}
 
-              {% comment %}
-                {% if option_value != '' and mapping_value != '' %}
-                  <li>value: {{ option_value | escape }} map to: {{ mapping_value | escape }}</li>
-                {% endif %}
-              {% endcomment %}
+              {% if key_part != '' and val_part != '' %}
+                <li>value: {{ key_part | escape }} map to: {{ val_part | escape }}</li>
+              {% endif %}
 
               {%- if value_downcased == key_part -%}
                 {%- assign lower_val = val_part | downcase -%}
