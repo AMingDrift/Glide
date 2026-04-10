@@ -3,6 +3,8 @@
   data-variant-picker
   {{ block.shopify_attributes }}
 >
+  {{ settings.product_swatches_option_names }}
+
   {%- assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' -%}
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
