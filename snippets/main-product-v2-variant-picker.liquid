@@ -80,10 +80,6 @@
               {% assign key_part = parts[0] | strip %}
               {% assign val_part = parts[1] | strip %}
 
-              {% if key_part != '' and val_part != '' %}
-                <li>value: {{ key_part | escape }} map to: {{ val_part | escape }}</li>
-              {% endif %}
-
               {%- if value_downcased == key_part -%}
                 {%- assign lower_val = val_part | downcase -%}
                 {%- if lower_val contains '.png'
