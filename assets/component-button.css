@@ -115,6 +115,16 @@ button,
   cursor: not-allowed;
 }
 
+button[disabled]:hover,
+.button[disabled]:hover,
+button[disabled]:focus-visible,
+.button[disabled]:focus-visible {
+  background-color: inherit;
+  color: inherit;
+  box-shadow: none;
+  transform: none;
+}
+
 .button.disabled::before,
 .button[aria-disabled='true']::before {
   display: none; /* 禁用时不显示水波纹 */
