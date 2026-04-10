@@ -96,6 +96,8 @@
               {%- endif -%}
             {%- endfor -%}
 
+            {{ block.settings.enable_color_swatches }}
+            {{ is_color_option }}
             {%- if block.settings.enable_color_swatches and is_color_option -%}
               <button
                 type="button"
