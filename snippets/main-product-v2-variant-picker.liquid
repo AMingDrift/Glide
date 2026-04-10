@@ -74,8 +74,8 @@
             {%- assign swatch_image = blank -%}
             {%- assign value_downcased = value | downcase | strip -%}
 
-            {{ swatch_value_lines }}
             {%- for line in swatch_value_lines -%}
+              {{ line }}
               {% assign parts = line | split: ':' %}
               {% assign key_part = parts[0] | strip %}
               {% assign val_part = parts[1] | strip %}
