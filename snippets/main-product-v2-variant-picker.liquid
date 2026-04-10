@@ -7,11 +7,10 @@
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
   {% assign swatch_lines = settings.product_swatches_values | split: '
-    ' %}
+' %}
 
   <ul>
     {% for line in swatch_lines %}
-      {{ line }}
       {% assign parts = line | split: ':' %}
       {% assign option_value = parts[0] | strip %}
       {% assign mapping_value = parts[1] | strip %}
