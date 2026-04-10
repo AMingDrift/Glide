@@ -9,11 +9,8 @@
   {% assign swatch_lines = settings.product_swatches_values | split: '
 ' %}
 
-  <pre>{{ settings.product_swatches_values | json }}</pre>
-  {{ settings.product_swatches_values | newline_to_br }}
   <ul>
     {% for line in swatch_lines %}
-      {{ line }}
       {% assign parts = line | split: ':' %}
       {% assign option_value = parts[0] | strip %}
       {% assign mapping_value = parts[1] | strip %}
