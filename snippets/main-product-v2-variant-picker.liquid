@@ -8,6 +8,7 @@
 
   {% assign swatch_lines = settings.product_swatches_values | split: '\n' %}
 
+  <pre>{{ settings.product_swatches_values | json }}</pre>
   <ul>
     {% for line in swatch_lines %}
       {{ line }}
