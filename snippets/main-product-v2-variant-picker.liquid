@@ -68,6 +68,7 @@
                 {%- continue -%}
               {%- endif -%}
 
+              {{ line_trimmed }}
               {%- assign parts = line_trimmed | split: ':' -%}
               {%- assign key_part = parts[0] | downcase | strip -%}
               {%- assign val_part = parts[1] | strip -%}
