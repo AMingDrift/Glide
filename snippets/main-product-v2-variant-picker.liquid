@@ -81,15 +81,16 @@
 
               {%- if value_downcased == key_part -%}
                 {%- assign lower_val = val_part | downcase -%}
-                aaa{{ lower_val }}
                 {%- if lower_val contains '.png'
                   or lower_val contains '.jpg'
                   or lower_val contains '.jpeg'
                   or lower_val contains '.webp'
                 -%}
                   {%- assign swatch_image = val_part -%}
+                  aaa{{ swatch_image }}
                 {%- else -%}
                   {%- assign swatch_color = val_part -%}
+                  bbb{{ swatch_color }}
                 {%- endif -%}
                 {%- break -%}
               {%- endif -%}
