@@ -6,8 +6,8 @@
   {%- assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' -%}
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
-  {%- assign swatch_value_lines = settings.product_swatches_values | default: '' | split: '
-' -%}
+  {% assign swatch_value_lines = settings.product_swatches_values | split: '
+' %}
 
   {{ swatch_value_lines }}
 
