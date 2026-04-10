@@ -123,6 +123,7 @@ button[disabled]:focus-visible,
   color: inherit;
   box-shadow: none;
   transform: none;
+  transition: none;
 }
 
 .button.disabled::before,
