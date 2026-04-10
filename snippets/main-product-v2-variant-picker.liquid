@@ -79,10 +79,9 @@
               {% assign key_part = parts[0] | downcase | strip %}
               {% assign val_part = parts[1] | strip %}
 
-              {{ value_downcased }}
-              {{ key_part }}
               {%- if value_downcased == key_part -%}
                 {%- assign lower_val = val_part | downcase -%}
+                aaa{{ lower_val }}
                 {%- if lower_val contains '.png'
                   or lower_val contains '.jpg'
                   or lower_val contains '.jpeg'
