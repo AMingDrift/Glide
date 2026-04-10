@@ -101,12 +101,12 @@ button,
 .button--invert-on-hover.disabled,
 .button--invert-on-hover[aria-disabled='true'] {
   /* 回到默认背景/文字色 */
-  background: rgb(var(--color-button));            /* 覆盖 hover 的 background */
-  color: rgb(var(--color-button-text));            /* 覆盖 hover 的 color */
+  background: rgb(var(--color-button)) !important;            /* 覆盖 hover 的 background */
+  color: rgb(var(--color-button-text)) !important;            /* 覆盖 hover 的 color */
   box-shadow: 0 0 0 rgba(0,0,0,0);                 /* 去掉阴影 */
   transform: none;
   transition: none;                                /* 禁止动画 */
-  transition: none;
+  transition: none !important;
 }
 
 /* 禁用状态下即使有 :hover / :focus-visible 也不变样式（双保险） */
@@ -116,11 +116,9 @@ button,
 .button--invert-on-hover[disabled]:focus-visible,
 .button--invert-on-hover.disabled:focus-visible,
 .button--invert-on-hover[aria-disabled='true']:focus-visible {
-  background: rgb(var(--color-button));
-  color: rgb(var(--color-button-text));
   box-shadow: 0 0 0 rgba(0,0,0,0);
   transform: none;
-  transition: none;
+  transition: none !important;
 }
 
 /* ============================================
