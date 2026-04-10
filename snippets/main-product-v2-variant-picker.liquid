@@ -15,7 +15,9 @@
       {% assign option_value = parts[0] | strip %}
       {% assign mapping_value = parts[1] | strip %}
 
-      <li>value: {{ option_value | escape }} map to: {{ mapping_value | escape }}</li>
+      {% if option_value != '' and mapping_value != '' %}
+        <li>value: {{ option_value | escape }} map to: {{ mapping_value | escape }}</li>
+      {% endif %}
     {% endfor %}
   </ul>
   {%- assign swatch_values_raw = settings.product_swatches_values | default: '' -%}
