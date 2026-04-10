@@ -10,6 +10,7 @@
 
   <ul>
     {% for line in swatch_lines %}
+      {{ line }}
       {% assign parts = line | split: ':' %}
       {% assign option_value = parts[0] | strip %}
       {% assign mapping_value = parts[1] | strip %}
