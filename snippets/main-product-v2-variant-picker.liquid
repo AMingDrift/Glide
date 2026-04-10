@@ -81,9 +81,11 @@
               {% assign key_part = parts[0] | strip %}
               {% assign val_part = parts[1] | strip %}
 
-              {% if option_value != '' and mapping_value != '' %}
-                <li>value: {{ option_value | escape }} map to: {{ mapping_value | escape }}</li>
-              {% endif %}
+              {% comment %}
+                {% if option_value != '' and mapping_value != '' %}
+                  <li>value: {{ option_value | escape }} map to: {{ mapping_value | escape }}</li>
+                {% endif %}
+              {% endcomment %}
 
               {%- if value_downcased == key_part -%}
                 {%- assign lower_val = val_part | downcase -%}
