@@ -96,6 +96,31 @@ button,
   box-shadow: 0 4px 14px rgba(0,0,0,0.16);
 }
 
+/* 禁用状态叠加在 .button--invert-on-hover 上时，强制保持“正常态”视觉 */
+.button--invert-on-hover[disabled],
+.button--invert-on-hover.disabled,
+.button--invert-on-hover[aria-disabled='true'] {
+  /* 回到默认背景/文字色 */
+  background: rgb(var(--color-button));            /* 覆盖 hover 的 background */
+  color: rgb(var(--color-button-text));            /* 覆盖 hover 的 color */
+  box-shadow: 0 0 0 rgba(0,0,0,0);                 /* 去掉阴影 */
+  transform: none;
+  transition: none;                                /* 禁止动画 */
+}
+
+/* 禁用状态下即使有 :hover / :focus-visible 也不变样式（双保险） */
+.button--invert-on-hover[disabled]:hover,
+.button--invert-on-hover.disabled:hover,
+.button--invert-on-hover[aria-disabled='true']:hover,
+.button--invert-on-hover[disabled]:focus-visible,
+.button--invert-on-hover.disabled:focus-visible,
+.button--invert-on-hover[aria-disabled='true']:focus-visible {
+  background: rgb(var(--color-button));
+  color: rgb(var(--color-button-text));
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+  transform: none;
+}
+
 /* ============================================
    Button Variants
    ============================================ */
@@ -115,17 +140,6 @@ button[disabled],
   pointer-events: none;
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-button[disabled]:hover,
-.button[disabled]:hover,
-button[disabled]:focus-visible,
-.button[disabled]:focus-visible {
-  background-color: inherit;
-  color: inherit;
-  box-shadow: none;
-  transform: none;
-  transition: none !important;
 }
 
 .button.disabled::before,
