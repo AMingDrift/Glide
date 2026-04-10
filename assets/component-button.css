@@ -106,6 +106,7 @@ button,
   box-shadow: 0 0 0 rgba(0,0,0,0);                 /* 去掉阴影 */
   transform: none;
   transition: none;                                /* 禁止动画 */
+  transition: none;
 }
 
 /* 禁用状态下即使有 :hover / :focus-visible 也不变样式（双保险） */
@@ -119,6 +120,7 @@ button,
   color: rgb(var(--color-button-text));
   box-shadow: 0 0 0 rgba(0,0,0,0);
   transform: none;
+  transition: none;
 }
 
 /* ============================================
