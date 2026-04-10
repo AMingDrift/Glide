@@ -6,56 +6,8 @@
   {%- assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' -%}
   {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
 
-  {% assign swatch_lines = settings.product_swatches_values | split: '
-' %}
-
-  <ul>
-    {% for line in swatch_lines %}
-      {% assign parts = line | split: ':' %}
-      {% assign option_value = parts[0] | strip %}
-      {% assign mapping_value = parts[1] | strip %}
-
-      {% if option_value != '' and mapping_value != '' %}
-        <li>value: {{ option_value | escape }} map to: {{ mapping_value | escape }}</li>
-      {% endif %}
-    {% endfor %}
-  </ul>
-  {%- assign swatch_values_raw = settings.product_swatches_values | default: '' -%}
-  {%- assign tokens = swatch_values_raw | strip | split: ' ' -%}
-
-  {%- assign swatch_value_lines_string = '' -%}
-  {%- assign current_line = '' -%}
-  {%- for token in tokens -%}
-    {%- assign token_trimmed = token | strip -%}
-    {%- if token_trimmed == '' -%}
-      {%- continue -%}
-    {%- endif -%}
-
-    {%- if token_trimmed contains ':' -%}
-      {%- if current_line != '' -%}
-        {%- if swatch_value_lines_string != '' -%}
-          {%- assign swatch_value_lines_string = swatch_value_lines_string | append: '||' -%}
-        {%- endif -%}
-        {%- assign swatch_value_lines_string = swatch_value_lines_string | append: current_line -%}
-      {%- endif -%}
-      {%- assign current_line = token_trimmed -%}
-    {%- else -%}
-      {%- if current_line == '' -%}
-        {%- assign current_line = token_trimmed -%}
-      {%- else -%}
-        {%- assign current_line = current_line | append: ' ' | append: token_trimmed -%}
-      {%- endif -%}
-    {%- endif -%}
-  {%- endfor -%}
-
-  {%- if current_line != '' -%}
-    {%- if swatch_value_lines_string != '' -%}
-      {%- assign swatch_value_lines_string = swatch_value_lines_string | append: '||' -%}
-    {%- endif -%}
-    {%- assign swatch_value_lines_string = swatch_value_lines_string | append: current_line -%}
-  {%- endif -%}
-
-  {%- assign swatch_value_lines = swatch_value_lines_string | split: '||' -%}
+  {%- assign swatch_value_lines = settings.product_swatches_values | default: '' | split: '
+' -%}
 
   {%- for option in product.options_with_values -%}
     {%- assign option_name_downcased = option.name | downcase -%}
