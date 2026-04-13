@@ -76,60 +76,7 @@
               </div>
 
             {%- when 'buy_buttons' -%}
-              {%- assign current_variant = product.selected_or_first_available_variant -%}
-
-              <div class="main-product-v2__buy" {{ block.shopify_attributes }}>
-                {%- form 'product', product, class: 'main-product-v2__form', novalidate: 'novalidate' -%}
-                  <input
-                    type="hidden"
-                    name="id"
-                    value="{{ current_variant.id }}"
-                  >
-
-                  <div class="main-product-v2__actions-row">
-                    <div class="main-product-v2__quantity">
-                      <label
-                        class="main-product-v2__quantity-label"
-                        for="main-product-v2-quantity-{{ section.id }}"
-                      >
-                        {{ 'products.product.quantity.label' | t }}
-                      </label>
-                      <input
-                        id="main-product-v2-quantity-{{ section.id }}"
-                        class="main-product-v2__quantity-input"
-                        type="number"
-                        name="quantity"
-                        min="1"
-                        value="1"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                      >
-                    </div>
-
-                    <button
-                      type="submit"
-                      class="main-product-v2__add-to-cart button button--invert-on-hover"
-                      data-default-label="{{ 'products.product.add_to_cart' | t }}"
-                      data-sold-out-label="{{ 'products.product.sold_out' | t }}"
-                      {% unless current_variant.available %}
-                        disabled
-                      {% endunless %}
-                    >
-                      {%- if current_variant.available -%}
-                        {{ 'products.product.add_to_cart' | t }}
-                      {%- else -%}
-                        {{ 'products.product.sold_out' | t }}
-                      {%- endif -%}
-                    </button>
-                  </div>
-
-                  {%- if current_variant.available -%}
-                    <div class="main-product-v2__dynamic-checkout" data-dynamic-checkout>
-                      {{ form | payment_button }}
-                    </div>
-                  {%- endif -%}
-                {%- endform -%}
-              </div>
+              {%- render 'main-product-v2-buy-buttons', product: product, block: block, section: section -%}
 
             {%- when 'description' -%}
               <div class="main-product-v2__description" {{ block.shopify_attributes }}>
