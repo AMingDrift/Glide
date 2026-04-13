@@ -9,41 +9,48 @@
  */
 {
   "sections": {
-    "main_product_v2_hTHBGx": {
+    "main_product_v2_YTCBng": {
       "type": "main-product-v2",
       "blocks": {
-        "title_y9Upg4": {
+        "title_DTtD7y": {
           "type": "title",
           "settings": {
             "heading_size": "medium"
           }
         },
-        "price_yRAKj3": {
+        "price_mr6iUH": {
           "type": "price",
           "settings": {
             "heading_size": "large"
           }
         },
-        "stock_status_mrzE8t": {
+        "stock_status_GQeeWq": {
           "type": "stock_status",
           "settings": {
             "text_size": "medium"
           }
         },
-        "variant_picker_egxaqB": {
+        "variant_picker_FaQiLU": {
           "type": "variant_picker",
           "settings": {
             "style": "buttons",
             "enable_color_swatches": true
           }
         },
-        "buy_buttons_8DGKjY": {
+        "buy_buttons_UdgRYf": {
           "type": "buy_buttons",
           "settings": {}
         },
-        "description_RNHU7n": {
+        "text_with_icon_Whtb9H": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "✓",
+            "heading": "Fast shipping",
+            "text": "<p>Free shipping on orders over $50.</p>"
+          }
+        },
+        "description_LNgndg": {
           "type": "description",
-          "disabled": true,
           "settings": {
             "heading": "Product details",
             "heading_size": "medium",
@@ -52,9 +59,8 @@
             "summary": ""
           }
         },
-        "meta_YJLtVG": {
+        "meta_W9TAM4": {
           "type": "meta",
-          "disabled": true,
           "settings": {
             "show_vendor": true,
             "show_type": true,
@@ -63,13 +69,14 @@
         }
       },
       "block_order": [
-        "title_y9Upg4",
-        "price_yRAKj3",
-        "stock_status_mrzE8t",
-        "variant_picker_egxaqB",
-        "buy_buttons_8DGKjY",
-        "description_RNHU7n",
-        "meta_YJLtVG"
+        "title_DTtD7y",
+        "price_mr6iUH",
+        "stock_status_GQeeWq",
+        "variant_picker_FaQiLU",
+        "buy_buttons_UdgRYf",
+        "text_with_icon_Whtb9H",
+        "description_LNgndg",
+        "meta_W9TAM4"
       ],
       "name": "Main product v2",
       "settings": {
@@ -79,6 +86,6 @@
     }
   },
   "order": [
-    "main_product_v2_hTHBGx"
+    "main_product_v2_YTCBng"
   ]
 }
