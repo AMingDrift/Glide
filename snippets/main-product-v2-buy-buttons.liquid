@@ -121,12 +121,27 @@
     flex: 1 1 auto;
     min-width: 0;
     text-align: center;
+
+    /* 彻底移除自身边框 / 内阴影 / 渐变背景 */
     border: 0;
+    outline: none;
+    box-shadow: none;
     background: transparent;
+
     padding: 8px 4px;
     font-size: 0.9rem;
+
+    /* 移除各浏览器的默认样式 */
     -moz-appearance: textfield;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .main-product-v2__quantity-input:focus {
+    border: 0;
     outline: none;
+    box-shadow: none;
+    background: transparent;
   }
 
   .main-product-v2__quantity-input::-webkit-outer-spin-button,
@@ -135,7 +150,7 @@
     margin: 0;
   }
 
-  /* 自定义 focus 效果：整个数量控件高亮，而不是 input 两边出现黑线 */
+  /* 整体 focus 状态只作用在外层 pill 上 */
   .main-product-v2__quantity:focus-within {
     border-color: rgba(0, 0, 0, 0.8);
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
