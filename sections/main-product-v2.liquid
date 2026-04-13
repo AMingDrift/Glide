@@ -195,6 +195,9 @@
                   </div>
                 {%- endif -%}
               </div>
+
+            {%- when '@app' -%}
+              {%- render block -%}
           {%- endcase -%}
         {%- endfor -%}
       </div>
@@ -691,6 +694,9 @@
           "label": "Content"
         }
       ]
+    },
+    {
+      "type": "@app"
     }
   ],
   "max_blocks": 10,
