@@ -562,16 +562,16 @@
       "name": "Text with icon",
       "settings": [
         {
-          "type": "text",
+          "type": "select",
           "id": "icon",
-          "label": "Icon (emoji or short text)",
-          "default": "✓"
-        },
-        {
-          "type": "text",
-          "id": "heading",
-          "label": "Heading",
-          "default": "Fast shipping"
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "secure", "label": "Secure checkout" },
+            { "value": "support", "label": "Customer support" }
+          ],
+          "default": "shipping"
         },
         {
           "type": "richtext",
