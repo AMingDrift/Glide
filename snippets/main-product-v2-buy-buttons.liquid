@@ -1,4 +1,5 @@
 {%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- assign quantity_rule = current_variant.quantity_rule -%}
 
 <div class="main-product-v2__buy" {{ block.shopify_attributes }}>
   {%- form 'product', product, class: 'main-product-v2__form', novalidate: 'novalidate' -%}
@@ -23,11 +24,14 @@
           class="main-product-v2__quantity-input"
           type="number"
           name="quantity"
-          min="1"
-          value="1"
+          min="{{ quantity_rule.min | default: 1 }}"
+          value="{{ quantity_rule.min | default: 1 }}"
           inputmode="numeric"
           pattern="[0-9]*"
           aria-label="{{ 'products.product.quantity.input_label' | t: product: product.title | escape }}"
+          data-quantity-min="{{ quantity_rule.min | default: 1 }}"
+          data-quantity-max="{% if quantity_rule.max %}{{ quantity_rule.max }}{% endif %}"
+          data-quantity-increment="{{ quantity_rule.increment | default: 1 }}"
         >
 
         <button
@@ -146,26 +150,62 @@
       var input = wrapper.querySelector('.main-product-v2__quantity-input');
       if (!input) return;
 
+      function getRules() {
+        var min = parseInt(input.getAttribute('data-quantity-min'), 10);
+        if (isNaN(min) || min < 1) {
+          min = 1;
+        }
+
+        var maxAttr = input.getAttribute('data-quantity-max');
+        var max = maxAttr ? parseInt(maxAttr, 10) : null;
+        if (max !== null && isNaN(max)) {
+          max = null;
+        }
+
+        var increment = parseInt(input.getAttribute('data-quantity-increment'), 10);
+        if (isNaN(increment) || increment < 1) {
+          increment = 1;
+        }
+
+        return { min: min, max: max, increment: increment };
+      }
+
+      (function initializeInput() {
+        var rules = getRules();
+        input.min = rules.min.toString();
+
+        var initial = parseInt(input.value, 10);
+        if (isNaN(initial) || initial < rules.min) {
+          initial = rules.min;
+        }
+        if (rules.max !== null && initial > rules.max) {
+          initial = rules.max;
+        }
+        input.value = initial.toString();
+      })();
+
       wrapper.addEventListener('click', function (event) {
         var button = event.target.closest('.main-product-v2__quantity-button');
         if (!button) return;
 
+        var rules = getRules();
+
         var delta = button.getAttribute('data-quantity-delta');
-        var step = delta === 'increase' ? 1 : -1;
+        var step = delta === 'increase' ? rules.increment : -rules.increment;
 
         var currentValue = parseInt(input.value, 10);
         if (isNaN(currentValue)) {
-          currentValue = 1;
-        }
-
-        var min = parseInt(input.min, 10);
-        if (isNaN(min)) {
-          min = 1;
+          currentValue = rules.min;
         }
 
         var nextValue = currentValue + step;
-        if (nextValue < min) {
-          nextValue = min;
+
+        if (nextValue < rules.min) {
+          nextValue = rules.min;
+        }
+
+        if (rules.max !== null && nextValue > rules.max) {
+          nextValue = rules.max;
         }
 
         input.value = nextValue.toString();
