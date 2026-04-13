@@ -85,17 +85,18 @@
   .main-product-v2__quantity {
     display: flex;
     align-items: stretch;
-    min-width: 120px;
-    max-width: 160px;
+    flex: 0 0 120px;
+    width: 120px;
     border-radius: 999px;
     overflow: hidden;
     border: 1px solid rgba(0, 0, 0, 0.2);
     background-color: rgba(0, 0, 0, 0.02);
+    transition: box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
   }
 
   .main-product-v2__quantity-button {
     flex: 0 0 auto;
-    width: 36px;
+    width: 32px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -105,6 +106,15 @@
     font-size: 1.1rem;
     line-height: 1;
     color: inherit;
+    outline: none;
+  }
+
+  .main-product-v2__quantity-button--decrease {
+    border-right: 0;
+  }
+
+  .main-product-v2__quantity-button--increase {
+    border-left: 0;
   }
 
   .main-product-v2__quantity-input {
@@ -113,15 +123,23 @@
     text-align: center;
     border: 0;
     background: transparent;
-    padding: 8px 6px;
+    padding: 8px 4px;
     font-size: 0.9rem;
     -moz-appearance: textfield;
+    outline: none;
   }
 
   .main-product-v2__quantity-input::-webkit-outer-spin-button,
   .main-product-v2__quantity-input::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
+  }
+
+  /* 自定义 focus 效果：整个数量控件高亮，而不是 input 两边出现黑线 */
+  .main-product-v2__quantity:focus-within {
+    border-color: rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    background-color: rgba(0, 0, 0, 0.03);
   }
 
   .main-product-v2__add-to-cart {
