@@ -76,7 +76,60 @@
               </div>
 
             {%- when 'buy_buttons' -%}
-              {%- render 'main-product-v2-buy-buttons', product: product, block: block, section: section -%}
+              {%- assign current_variant = product.selected_or_first_available_variant -%}
+
+              <div class="main-product-v2__buy" {{ block.shopify_attributes }}>
+                {%- form 'product', product, class: 'main-product-v2__form', novalidate: 'novalidate' -%}
+                  <input
+                    type="hidden"
+                    name="id"
+                    value="{{ current_variant.id }}"
+                  >
+
+                  <div class="main-product-v2__actions-row">
+                    <div class="main-product-v2__quantity">
+                      <label
+                        class="main-product-v2__quantity-label"
+                        for="main-product-v2-quantity-{{ section.id }}"
+                      >
+                        {{ 'products.product.quantity.label' | t }}
+                      </label>
+                      <input
+                        id="main-product-v2-quantity-{{ section.id }}"
+                        class="main-product-v2__quantity-input"
+                        type="number"
+                        name="quantity"
+                        min="1"
+                        value="1"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                      >
+                    </div>
+
+                    <button
+                      type="submit"
+                      class="main-product-v2__add-to-cart button button--invert-on-hover"
+                      data-default-label="{{ 'products.product.add_to_cart' | t }}"
+                      data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+                      {% unless current_variant.available %}
+                        disabled
+                      {% endunless %}
+                    >
+                      {%- if current_variant.available -%}
+                        {{ 'products.product.add_to_cart' | t }}
+                      {%- else -%}
+                        {{ 'products.product.sold_out' | t }}
+                      {%- endif -%}
+                    </button>
+                  </div>
+
+                  {%- if current_variant.available -%}
+                    <div class="main-product-v2__dynamic-checkout" data-dynamic-checkout>
+                      {{ form | payment_button }}
+                    </div>
+                  {%- endif -%}
+                {%- endform -%}
+              </div>
 
             {%- when 'description' -%}
               <div class="main-product-v2__description" {{ block.shopify_attributes }}>
@@ -439,6 +492,45 @@
     justify-content: center;
     pointer-events: none;
     font-size: 1.6em;
+  }
+
+  .main-product-v2__form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .main-product-v2__actions-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .main-product-v2__quantity {
+    display: flex;
+    flex-direction: column;
+    min-width: 96px;
+  }
+
+  .main-product-v2__quantity-label {
+    font-size: 0.8rem;
+    margin-bottom: 4px;
+  }
+
+  .main-product-v2__quantity-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    font-size: 0.9rem;
+  }
+
+  .main-product-v2__add-to-cart {
+    flex: 1 1 auto;
+  }
+
+  .main-product-v2__dynamic-checkout {
+    margin-top: 4px;
   }
 {% endstylesheet %}
 
