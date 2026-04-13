@@ -1,21 +1,25 @@
-{%- assign icon = block.settings.icon -%}
-{%- assign heading = block.settings.heading -%}
+{%- assign icon_setting = block.settings.icon -%}
 {%- assign text = block.settings.text -%}
 
-<div class="main-product-v2__text-with-icon" {{ block.shopify_attributes }}>
-  <div class="main-product-v2__text-with-icon-inner">
-    {%- if icon != blank -%}
-      <span class="main-product-v2__text-with-icon-icon">
-        {{ icon }}
-      </span>
-    {%- endif -%}
-
-    <div class="main-product-v2__text-with-icon-content">
-      {%- if heading != blank -%}
-        <h3 class="main-product-v2__text-with-icon-heading">
-          {{ heading | escape }}
-        </h3>
-      {%- endif -%}
+{%- if icon_setting == 'none' and text == blank -%}
+  {%- comment -%} Nothing to render {%- endcomment -%}
+{%- else -%}
+  <div class="main-product-v2__text-with-icon" {{ block.shopify_attributes }}>
+    <div class="main-product-v2__text-with-icon-inner">
+      {%- unless icon_setting == 'none' -%}
+        <span class="main-product-v2__text-with-icon-icon" aria-hidden="true">
+          {%- case icon_setting -%}
+            {%- when 'shipping' -%}
+              🚚
+            {%- when 'secure' -%}
+              🔒
+            {%- when 'support' -%}
+              💬
+            {%- else -%}
+              ✓
+          {%- endcase -%}
+        </span>
+      {%- endunless -%}
 
       {%- if text != blank -%}
         <div class="main-product-v2__text-with-icon-body">
@@ -24,7 +28,7 @@
       {%- endif -%}
     </div>
   </div>
-</div>
+{%- endif -%}
 
 <style>
   .main-product-v2__text-with-icon + .main-product-v2__text-with-icon {
@@ -43,18 +47,9 @@
     line-height: 1.2;
   }
 
-  .main-product-v2__text-with-icon-content {
+  .main-product-v2__text-with-icon-body {
     flex: 1 1 auto;
     min-width: 0;
-  }
-
-  .main-product-v2__text-with-icon-heading {
-    margin: 0 0 2px;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .main-product-v2__text-with-icon-body {
     font-size: 0.85rem;
     line-height: 1.6;
     opacity: 0.9;
