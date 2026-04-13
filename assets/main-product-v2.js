@@ -125,6 +125,34 @@ window.ShopThemeMainProductV2 = (function () {
     if (!addToCartButton) return;
 
     var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
+    var quantityInput = form.querySelector(".main-product-v2__quantity-input");
+
+    function applyQuantityRuleForVariant(variant) {
+      if (!quantityInput || !variant || !variant.quantity_rule) return;
+
+      var rule = variant.quantity_rule;
+      var min = typeof rule.min === "number" ? rule.min : 1;
+      if (min < 1) min = 1;
+
+      var max = typeof rule.max === "number" ? rule.max : null;
+      var increment = typeof rule.increment === "number" ? rule.increment : 1;
+      if (increment < 1) increment = 1;
+
+      quantityInput.setAttribute("data-quantity-min", String(min));
+      quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
+      quantityInput.setAttribute("data-quantity-increment", String(increment));
+
+      quantityInput.min = String(min);
+
+      var currentValue = parseInt(quantityInput.value, 10);
+      if (isNaN(currentValue) || currentValue < min) {
+        currentValue = min;
+      }
+      if (max !== null && currentValue > max) {
+        currentValue = max;
+      }
+      quantityInput.value = String(currentValue);
+    }
 
     function updateForSelection() {
       var selectedOptions = getSelectedOptions(variantPickerEl);
@@ -155,6 +183,8 @@ window.ShopThemeMainProductV2 = (function () {
           dynamicCheckout.style.display = "";
         }
       }
+
+      applyQuantityRuleForVariant(matchedVariant);
 
       markUnavailableValues(variantPickerEl, variants);
     }
