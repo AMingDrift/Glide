@@ -1,0 +1,189 @@
+window.ShopThemeMainProductV2 = (function () {
+  function getSelectedOptions(variantPickerEl) {
+    var options = [];
+    var optionFieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
+
+    optionFieldsets.forEach(function (fieldset) {
+      var position = parseInt(fieldset.getAttribute("data-option-position"), 10) || 0;
+      var selectedValue = null;
+
+      var select = fieldset.querySelector(".variant-picker__select");
+      if (select) {
+        selectedValue = select.value;
+      } else {
+        var selectedButton = fieldset.querySelector(".variant-picker__value.is-selected");
+        if (selectedButton) {
+          selectedValue = selectedButton.getAttribute("data-option-value");
+        }
+      }
+
+      if (position > 0) {
+        options[position - 1] = selectedValue;
+      }
+    });
+
+    return options;
+  }
+
+  function findVariantByOptions(variants, selectedOptions) {
+    return (
+      variants.find(function (variant) {
+        if (!variant.options || variant.options.length !== selectedOptions.length) {
+          return false;
+        }
+
+        for (var i = 0; i < selectedOptions.length; i += 1) {
+          if (variant.options[i] !== selectedOptions[i]) {
+            return false;
+          }
+        }
+
+        return true;
+      }) || null
+    );
+  }
+
+  function markUnavailableValues(variantPickerEl, variants) {
+    var fieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
+    if (!fieldsets.length) return;
+
+    var currentSelection = getSelectedOptions(variantPickerEl);
+
+    fieldsets.forEach(function (fieldset) {
+      var position = parseInt(fieldset.getAttribute("data-option-position"), 10) || 0;
+      if (!position) return;
+      var index = position - 1;
+
+      var buttons = fieldset.querySelectorAll(".variant-picker__value");
+      if (!buttons.length) return;
+
+      buttons.forEach(function (button) {
+        var value = button.getAttribute("data-option-value");
+
+        button.classList.remove("is-unavailable");
+
+        var simulatedOptions = currentSelection.slice();
+        simulatedOptions[index] = value;
+
+        var hasUnselected = simulatedOptions.some(function (opt) {
+          return typeof opt === "undefined" || opt === null;
+        });
+        if (hasUnselected) {
+          return;
+        }
+
+        var hasAvailable = variants.some(function (variant) {
+          if (!variant.options || typeof variant.available === "undefined") {
+            return false;
+          }
+          if (!variant.available) return false;
+          if (variant.options.length !== simulatedOptions.length) return false;
+
+          for (var i = 0; i < simulatedOptions.length; i += 1) {
+            if (variant.options[i] !== simulatedOptions[i]) {
+              return false;
+            }
+          }
+
+          return true;
+        });
+
+        if (!hasAvailable) {
+          button.classList.add("is-unavailable");
+        }
+      });
+    });
+  }
+
+  function init(rootEl, options) {
+    if (!rootEl) return;
+
+    var variantPickerEl = rootEl.querySelector("[data-variant-picker]");
+    if (!variantPickerEl) return;
+
+    var variants = (options && options.variants) || null;
+    if (!variants) {
+      var variantsScript = rootEl.querySelector("script[data-main-product-v2-variants]");
+      if (!variantsScript) return;
+
+      try {
+        variants = JSON.parse(variantsScript.textContent);
+      } catch (error) {
+        return;
+      }
+    }
+
+    if (!Array.isArray(variants) || !variants.length) return;
+
+    var form = rootEl.querySelector(".main-product-v2__form");
+    if (!form) return;
+
+    var idInput = form.querySelector('input[name="id"]');
+    if (!idInput) return;
+
+    var addToCartButton = form.querySelector(".main-product-v2__add-to-cart");
+    if (!addToCartButton) return;
+
+    var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
+
+    function updateForSelection() {
+      var selectedOptions = getSelectedOptions(variantPickerEl);
+      if (!selectedOptions.length) return;
+
+      var matchedVariant = findVariantByOptions(variants, selectedOptions);
+      if (!matchedVariant) return;
+
+      idInput.value = matchedVariant.id;
+
+      var defaultLabel = addToCartButton.getAttribute("data-default-label") || addToCartButton.textContent;
+      var soldOutLabel = addToCartButton.getAttribute("data-sold-out-label") || defaultLabel;
+
+      addToCartButton.setAttribute("data-default-label", defaultLabel);
+
+      if (matchedVariant.available === false) {
+        addToCartButton.disabled = true;
+        addToCartButton.textContent = soldOutLabel;
+
+        if (dynamicCheckout) {
+          dynamicCheckout.style.display = "none";
+        }
+      } else {
+        addToCartButton.disabled = false;
+        addToCartButton.textContent = defaultLabel;
+
+        if (dynamicCheckout) {
+          dynamicCheckout.style.display = "";
+        }
+      }
+
+      markUnavailableValues(variantPickerEl, variants);
+    }
+
+    variantPickerEl.addEventListener("change", function (event) {
+      if (!event.target.classList.contains("variant-picker__select")) return;
+      updateForSelection();
+    });
+
+    variantPickerEl.addEventListener("click", function (event) {
+      var button = event.target.closest(".variant-picker__value");
+      if (!button) return;
+
+      var fieldset = button.closest("[data-variant-option]");
+      if (!fieldset) return;
+
+      var buttons = fieldset.querySelectorAll(".variant-picker__value");
+      buttons.forEach(function (btn) {
+        btn.classList.remove("is-selected");
+      });
+
+      button.classList.add("is-selected");
+      updateForSelection();
+    });
+
+    updateForSelection();
+  }
+
+  return {
+    init: init,
+  };
+})();
