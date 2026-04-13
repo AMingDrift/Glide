@@ -77,7 +77,8 @@
 
             {%- when 'buy_buttons' -%}
               {%- render 'main-product-v2-buy-buttons', product: product, block: block, section: section -%}
-
+            {%- when 'text_with_icon' -%}
+              {%- render 'main-product-v2-text-with-icon', block: block -%}
             {%- when 'description' -%}
               <div class="main-product-v2__description" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
