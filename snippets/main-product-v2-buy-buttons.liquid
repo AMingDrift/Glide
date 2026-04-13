@@ -170,13 +170,21 @@
 
         input.value = nextValue.toString();
 
+        var inputEvent;
         var changeEvent;
+
         try {
+          inputEvent = new Event('input', { bubbles: true });
           changeEvent = new Event('change', { bubbles: true });
         } catch (e) {
+          inputEvent = document.createEvent('Event');
+          inputEvent.initEvent('input', true, true);
+
           changeEvent = document.createEvent('Event');
           changeEvent.initEvent('change', true, true);
         }
+
+        input.dispatchEvent(inputEvent);
         input.dispatchEvent(changeEvent);
       });
     });
