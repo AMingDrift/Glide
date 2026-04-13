@@ -538,8 +538,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     var sections = document.querySelectorAll('.main-product-v2[data-has-variants]');
     sections.forEach(function (sectionEl) {
-      if (window.ShopThemeVariantPicker && typeof window.ShopThemeVariantPicker.init === 'function') {
-        window.ShopThemeVariantPicker.init(sectionEl);
+      if (window.ShopThemeMainProductV2 && typeof window.ShopThemeMainProductV2.init === 'function') {
+        window.ShopThemeMainProductV2.init(sectionEl);
       }
     });
   });
