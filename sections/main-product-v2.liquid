@@ -109,6 +109,8 @@
                     <button
                       type="submit"
                       class="main-product-v2__add-to-cart button button--invert-on-hover"
+                      data-default-label="{{ 'products.product.add_to_cart' | t }}"
+                      data-sold-out-label="{{ 'products.product.sold_out' | t }}"
                       {% unless current_variant.available %}
                         disabled
                       {% endunless %}
@@ -122,7 +124,7 @@
                   </div>
 
                   {%- if current_variant.available -%}
-                    <div class="main-product-v2__dynamic-checkout">
+                    <div class="main-product-v2__dynamic-checkout" data-dynamic-checkout>
                       {{ form | payment_button }}
                     </div>
                   {%- endif -%}
