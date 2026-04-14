@@ -417,6 +417,15 @@
     font-size: 0.95rem;
     line-height: 1.7;
     letter-spacing: normal;
+
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+  }
+
+  .main-product-v2__details[open] .main-product-v2__details-body {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   /* 使用 ::details-content + interpolate-size 为详情内容提供丝滑高度过渡 */
@@ -424,9 +433,7 @@
     opacity: 0;
     height: 0;
     overflow: hidden;
-    transition:
-      height 0.25s ease-in-out,
-      opacity 0.2s ease-in-out;
+    transition: height 0.25s ease-in-out, opacity 0.2s ease-in-out;
   }
 
   .main-product-v2__details[open]::details-content {
