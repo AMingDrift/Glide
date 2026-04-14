@@ -9,48 +9,68 @@
  */
 {
   "sections": {
-    "main_product_v2_YTCBng": {
+    "main_product_v2_6kJjB8": {
       "type": "main-product-v2",
       "blocks": {
-        "title_DTtD7y": {
+        "title_dzCp8L": {
           "type": "title",
           "settings": {
             "heading_size": "medium"
           }
         },
-        "price_mr6iUH": {
+        "price_9izBYQ": {
           "type": "price",
           "settings": {
             "heading_size": "large"
           }
         },
-        "stock_status_GQeeWq": {
+        "stock_status_fzrgjf": {
           "type": "stock_status",
           "settings": {
             "text_size": "medium"
           }
         },
-        "variant_picker_FaQiLU": {
+        "variant_picker_99zgeW": {
           "type": "variant_picker",
           "settings": {
             "style": "buttons",
-            "enable_color_swatches": true
+            "enable_color_swatches": false
           }
         },
-        "buy_buttons_UdgRYf": {
+        "buy_buttons_fD3iGq": {
           "type": "buy_buttons",
           "settings": {}
         },
-        "text_with_icon_Whtb9H": {
+        "text_with_icon_RdhFKk": {
           "type": "text_with_icon",
           "settings": {
-            "icon": "support",
-            "text": "<p>Free shipping on orders over $50.</p>"
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
           }
         },
-        "description_LNgndg": {
+        "text_with_icon_mKNRtA": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "returns",
+            "text": "<p>30-day free returns</p>"
+          }
+        },
+        "text_with_icon_kFjKiK": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "secure",
+            "text": "<p>Secure checkout</p>"
+          }
+        },
+        "text_with_icon_FdGFbP": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "eco",
+            "text": "<p>Eco-friendly packaging</p>"
+          }
+        },
+        "description_K9GeUx": {
           "type": "description",
-          "disabled": true,
           "settings": {
             "heading": "Product details",
             "heading_size": "medium",
@@ -59,9 +79,8 @@
             "summary": ""
           }
         },
-        "meta_W9TAM4": {
+        "meta_cW7xF7": {
           "type": "meta",
-          "disabled": true,
           "settings": {
             "show_vendor": true,
             "show_type": true,
@@ -70,14 +89,17 @@
         }
       },
       "block_order": [
-        "title_DTtD7y",
-        "price_mr6iUH",
-        "stock_status_GQeeWq",
-        "variant_picker_FaQiLU",
-        "buy_buttons_UdgRYf",
-        "text_with_icon_Whtb9H",
-        "description_LNgndg",
-        "meta_W9TAM4"
+        "title_dzCp8L",
+        "price_9izBYQ",
+        "stock_status_fzrgjf",
+        "variant_picker_99zgeW",
+        "buy_buttons_fD3iGq",
+        "text_with_icon_RdhFKk",
+        "text_with_icon_mKNRtA",
+        "text_with_icon_kFjKiK",
+        "text_with_icon_FdGFbP",
+        "description_K9GeUx",
+        "meta_cW7xF7"
       ],
       "name": "Main product v2",
       "settings": {
@@ -87,6 +109,6 @@
     }
   },
   "order": [
-    "main_product_v2_YTCBng"
+    "main_product_v2_6kJjB8"
   ]
 }
