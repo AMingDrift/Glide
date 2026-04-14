@@ -80,42 +80,22 @@
             {%- when 'text_with_icon' -%}
               {%- render 'main-product-v2-text-with-icon', block: block -%}
             {%- when 'description' -%}
-              <div class="main-product-v2__description" {{ block.shopify_attributes }}>
-                {%- if block.settings.heading != blank -%}
-                  <h2
-                    class="main-product-v2__subheading heading--{{ block.settings.heading_size | default: 'medium' }}"
-                  >
-                    {{ block.settings.heading | escape }}
-                  </h2>
-                {%- endif -%}
-
-                {%- if product.description != blank -%}
+              {%- if product.description != blank -%}
+                <div class="main-product-v2__description" {{ block.shopify_attributes }}>
                   {%- if block.settings.collapsible -%}
-                    <details
-                      class="main-product-v2__details"
-                      {% if block.settings.open_by_default %}
-                        open
-                      {% endif %}
-                    >
-                      <summary class="main-product-v2__details-summary">
-                        <span
-                          class="main-product-v2__details-summary-text heading--{{ block.settings.heading_size | default: 'medium' }}"
-                        >
-                          {{ block.settings.summary | default: block.settings.heading | escape }}
-                        </span>
-                        <span class="main-product-v2__details-icon" aria-hidden="true"></span>
-                      </summary>
-                      <div class="main-product-v2__details-body">
-                        {{ product.description }}
-                      </div>
-                    </details>
+                    {%- render 'collapsible-block',
+                      heading: 'Description',
+                      icon: 'none',
+                      open: block.settings.open_by_default,
+                      content: product.description
+                    -%}
                   {%- else -%}
                     <div class="main-product-v2__description-body main-product-v2__description-body--clamp">
                       {{ product.description }}
                     </div>
                   {%- endif -%}
-                {%- endif -%}
-              </div>
+                </div>
+              {%- endif -%}
             {%- when 'collapsible_tab' -%}
               <div class="main-product-v2__extra" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
