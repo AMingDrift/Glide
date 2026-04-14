@@ -117,7 +117,7 @@
                 {%- endif -%}
               </div>
 
-            {%- when 'details' -%}
+            {%- when 'collapsible_tab' -%}
               <div class="main-product-v2__extra" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
                   <details
@@ -568,11 +568,8 @@
           "options": [
             { "value": "none", "label": "None" },
             { "value": "shipping", "label": "Shipping" },
-            { "value": "returns", "label": "Returns" },
             { "value": "secure", "label": "Secure checkout" },
-            { "value": "support", "label": "Customer support" },
-            { "value": "warranty", "label": "Warranty / guarantee" },
-            { "value": "eco", "label": "Eco / sustainability" }
+            { "value": "support", "label": "Customer support" }
           ],
           "default": "shipping"
         },
@@ -626,8 +623,8 @@
       ]
     },
     {
-      "type": "details",
-      "name": "Extra details",
+      "type": "collapsible_tab",
+      "name": "Collapsible tab",
       "settings": [
         {
           "type": "text",
@@ -716,7 +713,7 @@
       "type": "@app"
     }
   ],
-  "max_blocks": 20,
+  "max_blocks": 10,
   "presets": [
     {
       "name": "Main product v2",
@@ -726,36 +723,7 @@
         { "type": "stock_status" },
         { "type": "variant_picker" },
         { "type": "buy_buttons" },
-
-        {
-          "type": "text_with_icon",
-          "settings": {
-            "icon": "shipping",
-            "text": "<p>Free shipping over $50</p>"
-          }
-        },
-        {
-          "type": "text_with_icon",
-          "settings": {
-            "icon": "returns",
-            "text": "<p>30-day free returns</p>"
-          }
-        },
-        {
-          "type": "text_with_icon",
-          "settings": {
-            "icon": "secure",
-            "text": "<p>Secure checkout</p>"
-          }
-        },
-        {
-          "type": "text_with_icon",
-          "settings": {
-            "icon": "eco",
-            "text": "<p>Eco-friendly packaging</p>"
-          }
-        },
-
+        { "type": "text_with_icon" },
         { "type": "description" },
         { "type": "meta" }
       ]
