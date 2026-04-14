@@ -343,6 +343,7 @@
     overflow: hidden;
   }
 
+  /* 折叠容器 */
   .main-product-v2__details {
     border-radius: 8px;
     border: 1px solid rgba(0, 0, 0, 0.08);
@@ -392,6 +393,7 @@
     letter-spacing: normal;
   }
 
+  /* 右侧箭头图标（12px），带旋转动画 */
   .main-product-v2__details-icon {
     width: 12px;
     height: 12px;
@@ -399,7 +401,7 @@
     align-items: center;
     justify-content: center;
     transform-origin: center;
-    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .main-product-v2__details-icon-svg {
@@ -412,33 +414,24 @@
     transform: rotate(180deg);
   }
 
+  /* 折叠内容容器：用 height + opacity + translateY 做动画（由 JS 控制 height） */
   .main-product-v2__details-body {
     margin-top: 8px;
     font-size: 0.95rem;
     line-height: 1.7;
     letter-spacing: normal;
 
+    height: 0;
     opacity: 0;
     transform: translateY(-3px);
-    transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+    overflow: hidden;
+    transition: height 180ms ease-in-out, opacity 160ms ease-out, transform 160ms ease-out;
   }
 
   .main-product-v2__details[open] .main-product-v2__details-body {
+    /* 高度由 JS 设定具体数值，open 状态下只是负责透明度+位移 */
     opacity: 1;
     transform: translateY(0);
-  }
-
-  /* 使用 ::details-content + interpolate-size 为详情内容提供丝滑高度过渡 */
-  .main-product-v2__details::details-content {
-    opacity: 0;
-    height: 0;
-    overflow: hidden;
-    transition: height 0.25s ease-in-out, opacity 0.2s ease-in-out;
-  }
-
-  .main-product-v2__details[open]::details-content {
-    height: auto;
-    opacity: 1;
   }
 
   .main-product-v2__meta-list {
