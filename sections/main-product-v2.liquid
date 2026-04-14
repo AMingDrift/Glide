@@ -723,8 +723,66 @@
         { "type": "stock_status" },
         { "type": "variant_picker" },
         { "type": "buy_buttons" },
-        { "type": "text_with_icon" },
+
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "returns",
+            "text": "<p>30-day free returns</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "secure",
+            "text": "<p>Secure checkout</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "eco",
+            "text": "<p>Eco-friendly packaging</p>"
+          }
+        },
+
         { "type": "description" },
+
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Shipping & returns",
+            "heading_size": "medium",
+            "open_by_default": false,
+            "content": "<p>Share your shipping and returns policy here. Let customers know how much they can order, how long shipping typically takes, and how to start a return.</p>"
+          }
+        },
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Materials & care",
+            "heading_size": "medium",
+            "open_by_default": false,
+            "content": "<p>Describe the materials, origin, and care instructions for this product. Include washing, drying, and storage tips where relevant.</p>"
+          }
+        },
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Size & fit",
+            "heading_size": "medium",
+            "open_by_default": false,
+            "content": "<p>Explain how the product fits, any sizing notes, and recommendations (for example, size up if between sizes).</p>"
+          }
+        },
+
         { "type": "meta" }
       ]
     }
