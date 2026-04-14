@@ -99,7 +99,7 @@
                     >
                       <summary class="main-product-v2__details-summary">
                         <span
-                          class="main-product-v2__details-summary-text heading--small"
+                          class="main-product-v2__details-summary-text heading--{{ block.settings.heading_size | default: 'medium' }}"
                         >
                           {{ block.settings.summary | default: block.settings.heading | escape }}
                         </span>
@@ -116,7 +116,6 @@
                   {%- endif -%}
                 {%- endif -%}
               </div>
-
             {%- when 'collapsible_tab' -%}
               <div class="main-product-v2__extra" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
