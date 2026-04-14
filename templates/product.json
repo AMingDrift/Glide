@@ -9,67 +9,67 @@
  */
 {
   "sections": {
-    "main_product_v2_6kJjB8": {
+    "main_product_v2_kPVd7m": {
       "type": "main-product-v2",
       "blocks": {
-        "title_dzCp8L": {
+        "title_Vta9bY": {
           "type": "title",
           "settings": {
             "heading_size": "medium"
           }
         },
-        "price_9izBYQ": {
+        "price_cQin66": {
           "type": "price",
           "settings": {
             "heading_size": "large"
           }
         },
-        "stock_status_fzrgjf": {
+        "stock_status_GjnGKz": {
           "type": "stock_status",
           "settings": {
             "text_size": "medium"
           }
         },
-        "variant_picker_99zgeW": {
+        "variant_picker_jPrJfL": {
           "type": "variant_picker",
           "settings": {
             "style": "buttons",
             "enable_color_swatches": false
           }
         },
-        "buy_buttons_fD3iGq": {
+        "buy_buttons_xDC46N": {
           "type": "buy_buttons",
           "settings": {}
         },
-        "text_with_icon_RdhFKk": {
+        "text_with_icon_gGABgA": {
           "type": "text_with_icon",
           "settings": {
             "icon": "shipping",
             "text": "<p>Free shipping over $50</p>"
           }
         },
-        "text_with_icon_mKNRtA": {
+        "text_with_icon_7j8QYK": {
           "type": "text_with_icon",
           "settings": {
-            "icon": "returns",
+            "icon": "shipping",
             "text": "<p>30-day free returns</p>"
           }
         },
-        "text_with_icon_kFjKiK": {
+        "text_with_icon_CDa4Hj": {
           "type": "text_with_icon",
           "settings": {
             "icon": "secure",
             "text": "<p>Secure checkout</p>"
           }
         },
-        "text_with_icon_FdGFbP": {
+        "text_with_icon_3jbLqp": {
           "type": "text_with_icon",
           "settings": {
-            "icon": "eco",
+            "icon": "shipping",
             "text": "<p>Eco-friendly packaging</p>"
           }
         },
-        "description_K9GeUx": {
+        "description_fLbXMH": {
           "type": "description",
           "settings": {
             "heading": "Product details",
@@ -79,7 +79,34 @@
             "summary": ""
           }
         },
-        "meta_cW7xF7": {
+        "collapsible_tab_3VLQ9x": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Shipping & returns",
+            "heading_size": "medium",
+            "open_by_default": false,
+            "content": "<p>Share your shipping and returns policy here. Let customers know how much they can order, how long shipping typically takes, and how to start a return.</p>"
+          }
+        },
+        "collapsible_tab_6PtJER": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Materials & care",
+            "heading_size": "medium",
+            "open_by_default": false,
+            "content": "<p>Describe the materials, origin, and care instructions for this product. Include washing, drying, and storage tips where relevant.</p>"
+          }
+        },
+        "collapsible_tab_Mhferp": {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Size & fit",
+            "heading_size": "medium",
+            "open_by_default": false,
+            "content": "<p>Explain how the product fits, any sizing notes, and recommendations (for example, size up if between sizes).</p>"
+          }
+        },
+        "meta_khMdCY": {
           "type": "meta",
           "settings": {
             "show_vendor": true,
@@ -89,17 +116,20 @@
         }
       },
       "block_order": [
-        "title_dzCp8L",
-        "price_9izBYQ",
-        "stock_status_fzrgjf",
-        "variant_picker_99zgeW",
-        "buy_buttons_fD3iGq",
-        "text_with_icon_RdhFKk",
-        "text_with_icon_mKNRtA",
-        "text_with_icon_kFjKiK",
-        "text_with_icon_FdGFbP",
-        "description_K9GeUx",
-        "meta_cW7xF7"
+        "title_Vta9bY",
+        "price_cQin66",
+        "stock_status_GjnGKz",
+        "variant_picker_jPrJfL",
+        "buy_buttons_xDC46N",
+        "text_with_icon_gGABgA",
+        "text_with_icon_7j8QYK",
+        "text_with_icon_CDa4Hj",
+        "text_with_icon_3jbLqp",
+        "description_fLbXMH",
+        "collapsible_tab_3VLQ9x",
+        "collapsible_tab_6PtJER",
+        "collapsible_tab_Mhferp",
+        "meta_khMdCY"
       ],
       "name": "Main product v2",
       "settings": {
@@ -109,6 +139,6 @@
     }
   },
   "order": [
-    "main_product_v2_6kJjB8"
+    "main_product_v2_kPVd7m"
   ]
 }
