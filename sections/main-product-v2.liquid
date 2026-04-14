@@ -362,9 +362,32 @@
     display: none;
   }
 
+  .main-product-v2__details-summary-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .main-product-v2__details-summary-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-product-v2__details-summary-icon .icon {
+    width: 20px;
+    height: 20px;
+  }
+
   .main-product-v2__details-summary-text {
     font-size: 0.95rem;
     font-weight: 500;
+  }
+
+  .main-product-v2__details-summary-text--fixed {
+    font-size: 14.4px;
+    font-weight: 600;
   }
 
   .main-product-v2__details-icon {
@@ -374,7 +397,6 @@
     align-items: center;
     justify-content: center;
     transform-origin: center;
-    /* transition: transform 180ms ease; */
     transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -390,9 +412,11 @@
 
   .main-product-v2__details-body {
     margin-top: 8px;
+    font-size: 0.95rem;
+    line-height: 1.7;
   }
 
-  /* 使用 ::details-content 对 details 内容区做高度插值动画 */
+  /* 使用 ::details-content + interpolate-size 为详情内容提供丝滑高度过渡 */
   .main-product-v2__details::details-content {
     opacity: 0;
     height: 0;
@@ -401,7 +425,7 @@
   }
 
   .main-product-v2__details[open]::details-content {
-    height: auto; /* 关键：从 0 动画到 auto，依赖 interpolate-size */
+    height: auto;
     opacity: 1;
   }
 
@@ -478,60 +502,20 @@
     margin-bottom: 8px;
   }
 
-  .main-product-v2__details-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    list-style: none;
+  .variant-picker__value.is-unavailable {
+    opacity: 0.4;
     cursor: pointer;
   }
 
-  .main-product-v2__details-summary-inner {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .main-product-v2__details-summary-icon {
-    flex: 0 0 auto;
-    display: inline-flex;
+  .variant-picker__value.is-unavailable::after {
+    content: '/';
+    position: absolute;
+    inset: 0;
+    display: flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .main-product-v2__details-summary-icon .icon {
-    width: 20px;
-    height: 20px;
-  }
-
-  .main-product-v2__details-summary-text {
-    font-size: 0.95rem;
-    font-weight: 500;
-  }
-
-  .main-product-v2__details-summary-text--fixed {
-    font-size: 14.4px;
-    font-weight: 600;
-  }
-
-  .main-product-v2__details-icon {
-    width: 12px;
-    height: 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transform-origin: center;
-    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .main-product-v2__details-icon-svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .main-product-v2__details[open] .main-product-v2__details-icon {
-    transform: rotate(180deg);
+    pointer-events: none;
+    font-size: 1.6em;
   }
 {% endstylesheet %}
 
