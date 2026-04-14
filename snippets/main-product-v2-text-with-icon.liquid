@@ -2,7 +2,6 @@
 {%- assign text = block.settings.text -%}
 
 {%- if icon_setting == 'none' and text == blank -%}
-  {%- comment -%} Nothing to render {%- endcomment -%}
 {%- else -%}
   <div class="main-product-v2__text-with-icon" {{ block.shopify_attributes }}>
     <div class="main-product-v2__text-with-icon-inner">
@@ -10,13 +9,19 @@
         <span class="main-product-v2__text-with-icon-icon" aria-hidden="true">
           {%- case icon_setting -%}
             {%- when 'shipping' -%}
-              🚚
+              {%- render 'icon-shipping' -%}
+            {%- when 'returns' -%}
+              {%- render 'icon-shipping' -%}
             {%- when 'secure' -%}
-              🔒
+              {%- render 'icon-secure' -%}
             {%- when 'support' -%}
-              💬
+              {%- render 'icon-secure' -%}
+            {%- when 'warranty' -%}
+              {%- render 'icon-secure' -%}
+            {%- when 'eco' -%}
+              {%- render 'icon-secure' -%}
             {%- else -%}
-              ✓
+              {%- render 'icon-shipping' -%}
           {%- endcase -%}
         </span>
       {%- endunless -%}
@@ -43,8 +48,14 @@
 
   .main-product-v2__text-with-icon-icon {
     flex: 0 0 auto;
-    font-size: 1.2rem;
-    line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-product-v2__text-with-icon-icon .icon {
+    width: 20px;
+    height: 20px;
   }
 
   .main-product-v2__text-with-icon-body {
