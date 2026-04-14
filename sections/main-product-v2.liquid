@@ -118,6 +118,8 @@
               </div>
 
             {%- when 'collapsible_tab' -%}
+              {%- assign icon_setting = block.settings.icon -%}
+
               <div class="main-product-v2__extra" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
                   <details
@@ -127,20 +129,44 @@
                     {% endif %}
                   >
                     <summary class="main-product-v2__details-summary">
-                      <span
-                        class="main-product-v2__details-summary-text heading--small"
-                      >
-                        {{ block.settings.heading | escape }}
+                      <span class="main-product-v2__details-summary-inner">
+                        {%- if icon_setting and icon_setting != 'none' -%}
+                          <span class="main-product-v2__details-summary-icon" aria-hidden="true">
+                            {%- case icon_setting -%}
+                              {%- when 'shipping' -%}
+                                {%- render 'icon-shipping' -%}
+                              {%- when 'returns' -%}
+                                {%- render 'icon-returns' -%}
+                              {%- when 'secure' -%}
+                                {%- render 'icon-secure' -%}
+                              {%- when 'support' -%}
+                                {%- render 'icon-support' -%}
+                              {%- when 'warranty' -%}
+                                {%- render 'icon-warranty' -%}
+                              {%- when 'eco' -%}
+                                {%- render 'icon-eco' -%}
+                              {%- else -%}
+                                {%- render 'icon-shipping' -%}
+                            {%- endcase -%}
+                          </span>
+                        {%- endif -%}
+
+                        <span
+                          class="main-product-v2__details-summary-text main-product-v2__details-summary-text--fixed"
+                        >
+                          {{ block.settings.heading | escape }}
+                        </span>
                       </span>
+
                       <span class="main-product-v2__details-icon" aria-hidden="true"></span>
                     </summary>
+
                     <div class="main-product-v2__details-body">
                       {{ block.settings.content }}
                     </div>
                   </details>
                 {%- endif -%}
               </div>
-
             {%- when 'meta' -%}
               <div class="main-product-v2__meta" {{ block.shopify_attributes }}>
                 <dl class="main-product-v2__meta-list">
@@ -643,6 +669,21 @@
             { "value": "extra-large", "label": "Extra large" }
           ],
           "default": "medium"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "secure", "label": "Secure checkout" },
+            { "value": "support", "label": "Customer support" },
+            { "value": "warranty", "label": "Warranty / guarantee" },
+            { "value": "eco", "label": "Eco / sustainability" }
+          ],
+          "default": "none"
         },
         {
           "type": "checkbox",
