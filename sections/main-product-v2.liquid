@@ -118,71 +118,15 @@
               </div>
 
             {%- when 'collapsible_tab' -%}
-              {%- assign icon_setting = block.settings.icon -%}
-
               <div class="main-product-v2__extra" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
-                  <details
-                    class="main-product-v2__details"
-                    {% if block.settings.open_by_default %}
-                      open
-                    {% endif %}
-                  >
-                    <summary class="main-product-v2__details-summary">
-                      <span class="main-product-v2__details-summary-inner">
-                        {%- if icon_setting and icon_setting != 'none' -%}
-                          <span class="main-product-v2__details-summary-icon" aria-hidden="true">
-                            {%- case icon_setting -%}
-                              {%- when 'shipping' -%}
-                                {%- render 'icon-shipping' -%}
-                              {%- when 'returns' -%}
-                                {%- render 'icon-returns' -%}
-                              {%- when 'secure' -%}
-                                {%- render 'icon-secure' -%}
-                              {%- when 'support' -%}
-                                {%- render 'icon-support' -%}
-                              {%- when 'warranty' -%}
-                                {%- render 'icon-warranty' -%}
-                              {%- when 'eco' -%}
-                                {%- render 'icon-eco' -%}
-                              {%- else -%}
-                                {%- render 'icon-shipping' -%}
-                            {%- endcase -%}
-                          </span>
-                        {%- endif -%}
-
-                        <span
-                          class="main-product-v2__details-summary-text main-product-v2__details-summary-text--fixed"
-                        >
-                          {{ block.settings.heading | escape }}
-                        </span>
-                      </span>
-
-                      <span class="main-product-v2__details-icon" aria-hidden="true">
-                        <svg
-                          class="main-product-v2__details-icon-svg"
-                          width="100%"
-                          height="100%"
-                          viewBox="0 0 9 7"
-                          aria-hidden="true"
-                          focusable="false"
-                        >
-                          <path
-                            d="M0.75 1.625L4.5 5.375L8.25 1.625"
-                            stroke="currentColor"
-                            stroke-width="0.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            fill="none"
-                          />
-                        </svg>
-                      </span>
-                    </summary>
-
-                    <div class="main-product-v2__details-body text--medium">
-                      {{ block.settings.content }}
-                    </div>
-                  </details>
+                  {%- render 'collapsible-block',
+                    heading: block.settings.heading,
+                    icon: block.settings.icon,
+                    open: block.settings.open_by_default,
+                    content: block.settings.content,
+                    block: block
+                  -%}
                 {%- endif -%}
               </div>
             {%- when 'meta' -%}
