@@ -254,6 +254,10 @@
 </section>
 
 {% stylesheet %}
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
   .main-product-v2 {
     margin-block: 40px;
     min-height: 75vw;
@@ -385,19 +389,20 @@
   }
 
   .main-product-v2__details-body {
-    margin-top: 8px; /* 如果你原来有这个可以保留或调整 */
-    max-height: 0;
-    letter-spacing: normal;
-    opacity: 0;
-    transform: translateY(-4px);
-    overflow: hidden;
-    transition: max-height 240ms ease, opacity 180ms ease, transform 180ms ease;
+    margin-top: 8px;
   }
 
-  .main-product-v2__details[open] .main-product-v2__details-body {
-    max-height: 800px; /* 足够大的值，让大部分内容都能完全展开 */
+  /* 使用 ::details-content 对 details 内容区做高度插值动画 */
+  .main-product-v2__details::details-content {
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+    transition: height 0.4s ease-in-out, opacity 0.3s ease-in-out;
+  }
+
+  .main-product-v2__details[open]::details-content {
+    height: auto; /* 关键：从 0 动画到 auto，依赖 interpolate-size */
     opacity: 1;
-    transform: translateY(0);
   }
 
   .main-product-v2__meta-list {
