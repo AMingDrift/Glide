@@ -12,6 +12,15 @@
     "main_product_v2_kPVd7m": {
       "type": "main-product-v2",
       "blocks": {
+        "vendor_7d9dwh": {
+          "type": "vendor",
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
         "title_Vta9bY": {
           "type": "title",
           "settings": {
@@ -113,6 +122,7 @@
         }
       },
       "block_order": [
+        "vendor_7d9dwh",
         "title_Vta9bY",
         "price_cQin66",
         "stock_status_GjnGKz",
@@ -131,7 +141,8 @@
       "name": "Main product v2",
       "settings": {
         "use_custom_color_scheme": false,
-        "color_scheme": ""
+        "color_scheme": "",
+        "product": ""
       }
     }
   },
