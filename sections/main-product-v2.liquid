@@ -162,6 +162,9 @@
                 {%- endif -%}
               </div>
 
+            {%- when 'social_share' -%}
+              {%- render 'main-product-v2-social-share', block: block, product: product -%}
+
             {%- when 'sku_barcode' -%}
               {%- assign current_variant = product.selected_or_first_available_variant -%}
               {%- if current_variant.sku != blank or current_variant.barcode != blank -%}
