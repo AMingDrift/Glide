@@ -1,163 +1,159 @@
 {%- comment -%}
   Main product v2 - Social share
 
-  Minimal share block:
-  - Primary button: uses navigator.share when available
-  - Secondary button: copies current URL to clipboard, with a simple "Link copied" feedback
+  Shows a horizontal list of share icons:
+  Share: [Facebook] [X] [Email] [Pinterest] [WhatsApp] [SMS]
+
+  Which icons appear is controlled by global theme settings:
+  - settings.social_sharing_facebook
+  - settings.social_sharing_x
+  - settings.social_sharing_email
+  - settings.social_sharing_pinterest
+  - settings.social_sharing_whatsapp
+  - settings.social_sharing_sms
 {%- endcomment -%}
+
+{%- liquid
+  assign share_url = canonical_url
+  assign share_title = page_title
+
+  if share_url == blank and product
+    assign share_url = product.url | within: collection
+  endif
+
+  if share_url == blank
+    assign share_url = request.origin
+  endif
+
+  if share_title == blank and product
+    assign share_title = product.title
+  endif
+
+  if share_title == blank
+    assign share_title = shop.name
+  endif
+-%}
 
 <div class="main-product-v2__social-share" {{ block.shopify_attributes }}>
   {%- if block.settings.show_label -%}
-    <span class="main-product-v2__social-share-label">Share</span>
+    <span class="main-product-v2__social-share-label"> Share: </span>
   {%- endif -%}
 
-  <div class="main-product-v2__social-share-actions">
-    <button
-      type="button"
-      class="main-product-v2__social-share-button main-product-v2__social-share-button--primary"
-      data-main-product-v2-share-native
-    >
-      Share
-    </button>
+  <div class="main-product-v2__social-share-list">
+    {%- if settings.social_sharing_facebook -%}
+      <a
+        class="main-product-v2__social-share-icon main-product-v2__social-share-icon--facebook"
+        href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Share on Facebook"
+      >
+        <span aria-hidden="true">f</span>
+      </a>
+    {%- endif -%}
 
-    <button
-      type="button"
-      class="main-product-v2__social-share-button main-product-v2__social-share-button--secondary"
-      data-main-product-v2-share-copy
-    >
-      Copy link
-    </button>
+    {%- if settings.social_sharing_x -%}
+      <a
+        class="main-product-v2__social-share-icon main-product-v2__social-share-icon--x"
+        href="https://twitter.com/share?url={{ share_url | url_encode }}&text={{ share_title | url_encode }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Share on X"
+      >
+        <span aria-hidden="true">X</span>
+      </a>
+    {%- endif -%}
 
-    <span
-      class="main-product-v2__social-share-feedback"
-      aria-live="polite"
-      data-main-product-v2-share-feedback
-    ></span>
+    {%- if settings.social_sharing_email -%}
+      <a
+        class="main-product-v2__social-share-icon main-product-v2__social-share-icon--email"
+        href="mailto:?subject={{ share_title | url_encode }}&body={{ share_url | url_encode }}"
+        aria-label="Share via email"
+      >
+        <span aria-hidden="true">@</span>
+      </a>
+    {%- endif -%}
+
+    {%- if settings.social_sharing_pinterest and product and product.featured_image -%}
+      {%- assign share_image = product.featured_image | image_url: width: 800 -%}
+      <a
+        class="main-product-v2__social-share-icon main-product-v2__social-share-icon--pinterest"
+        href="https://pinterest.com/pin/create/button/?url={{ share_url | url_encode }}&media={{ share_image | url_encode }}&description={{ share_title | url_encode }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Pin on Pinterest"
+      >
+        <span aria-hidden="true">P</span>
+      </a>
+    {%- endif -%}
+
+    {%- if settings.social_sharing_whatsapp -%}
+      <a
+        class="main-product-v2__social-share-icon main-product-v2__social-share-icon--whatsapp"
+        href="https://api.whatsapp.com/send?text={{ share_title | append: ' - ' | append: share_url | url_encode }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Share via WhatsApp"
+      >
+        <span aria-hidden="true">W</span>
+      </a>
+    {%- endif -%}
+
+    {%- if settings.social_sharing_sms -%}
+      <a
+        class="main-product-v2__social-share-icon main-product-v2__social-share-icon--sms"
+        href="sms:?&body={{ share_title | append: ' - ' | append: share_url | url_encode }}"
+        aria-label="Share via SMS"
+      >
+        <span aria-hidden="true">SMS</span>
+      </a>
+    {%- endif -%}
   </div>
 </div>
 
 {% stylesheet %}
   .main-product-v2__social-share {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
     font-size: 0.85rem;
   }
 
   .main-product-v2__social-share-label {
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     opacity: 0.8;
+    white-space: nowrap;
   }
 
-  .main-product-v2__social-share-actions {
+  .main-product-v2__social-share-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
+    gap: 6px;
   }
 
-  .main-product-v2__social-share-button {
-    appearance: none;
-    border: 1px solid rgba(0, 0, 0, 0.15);
+  .main-product-v2__social-share-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
     border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 0.8rem;
-    line-height: 1;
-    background: transparent;
-    cursor: pointer;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    font-size: 0.75rem;
+    text-decoration: none;
+    color: inherit;
+    background-color: rgba(0, 0, 0, 0.02);
     transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
   }
 
-  .main-product-v2__social-share-button--primary {
-    background-color: rgba(0, 0, 0, 0.06);
-  }
-
-  .main-product-v2__social-share-button:hover,
-  .main-product-v2__social-share-button:focus-visible {
+  .main-product-v2__social-share-icon:hover,
+  .main-product-v2__social-share-icon:focus-visible {
+    outline: none;
     border-color: rgba(0, 0, 0, 0.3);
     background-color: rgba(0, 0, 0, 0.08);
-    outline: none;
   }
 
-  .main-product-v2__social-share-feedback {
-    font-size: 0.75rem;
-    opacity: 0.8;
+  .main-product-v2__social-share-icon span {
+    line-height: 1;
   }
 {% endstylesheet %}
-
-{% javascript %}
-  (function () {
-    if (window.__MainProductV2SocialShareInitialized) return;
-    window.__MainProductV2SocialShareInitialized = true;
-
-    document.addEventListener('DOMContentLoaded', function () {
-      var containers = document.querySelectorAll('.main-product-v2__social-share');
-
-      containers.forEach(function (container) {
-        var nativeButton = container.querySelector('[data-main-product-v2-share-native]');
-        var copyButton = container.querySelector('[data-main-product-v2-share-copy]');
-        var feedbackEl = container.querySelector('[data-main-product-v2-share-feedback]');
-
-        function showFeedback(message) {
-          if (!feedbackEl) return;
-          feedbackEl.textContent = message;
-          window.clearTimeout(feedbackEl.__hideTimer);
-          feedbackEl.__hideTimer = window.setTimeout(function () {
-            feedbackEl.textContent = '';
-          }, 2000);
-        }
-
-        if (nativeButton) {
-          nativeButton.addEventListener('click', function () {
-            var shareUrl = window.location.href;
-            var shareTitle = document.title;
-
-            if (navigator.share) {
-              navigator
-                .share({
-                  title: shareTitle,
-                  url: shareUrl,
-                })
-                .catch(function () {
-                  // 用户取消分享或分享失败时静默失败
-                });
-            } else if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard
-                .writeText(shareUrl)
-                .then(function () {
-                  showFeedback('Link copied');
-                })
-                .catch(function () {
-                  showFeedback('Unable to copy link');
-                });
-            } else {
-              // 退化方案：使用提示框让用户手动复制
-              window.prompt('Copy this link', shareUrl);
-            }
-          });
-        }
-
-        if (copyButton) {
-          copyButton.addEventListener('click', function () {
-            var shareUrl = window.location.href;
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard
-                .writeText(shareUrl)
-                .then(function () {
-                  showFeedback('Link copied');
-                })
-                .catch(function () {
-                  showFeedback('Unable to copy link');
-                });
-            } else {
-              window.prompt('Copy this link', shareUrl);
-            }
-          });
-        }
-      });
-    });
-  })();
-{% endjavascript %}
