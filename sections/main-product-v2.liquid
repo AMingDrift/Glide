@@ -510,12 +510,8 @@
           "type": "checkbox",
           "id": "open_by_default",
           "label": "Open by default",
-          "default": true
-        },
-        {
-          "type": "text",
-          "id": "summary",
-          "label": "Summary text when collapsed"
+          "default": true,
+          "visible_if": "{{ block.settings.collapsible }}"
         }
       ]
     },
