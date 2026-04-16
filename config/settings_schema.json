@@ -1396,6 +1396,46 @@
         "id": "social_vimeo_link",
         "label": "t:settings_schema.social-media.settings.social_vimeo_link.label",
         "placeholder": "t:settings_schema.social-media.settings.social_vimeo_link.info"
+      },
+      {
+        "type": "header",
+        "content": "Social sharing"
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_facebook",
+        "label": "Share on Facebook",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_x",
+        "label": "Share on X",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_email",
+        "label": "Share via email",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_pinterest",
+        "label": "Pin on Pinterest",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_whatsapp",
+        "label": "Share via WhatsApp",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_sms",
+        "label": "Share via SMS",
+        "default": false
       }
     ]
   },
