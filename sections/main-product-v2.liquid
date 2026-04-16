@@ -38,6 +38,38 @@
       <div class="main-product-v2__info">
         {%- for block in section.blocks -%}
           {%- case block.type -%}
+            {%- when 'vendor' -%}
+              {%- if product.vendor != blank -%}
+                {%- assign use_vendor_collection = block.settings.link_to_vendor_collection -%}
+                {%- assign selected_page = block.settings.page -%}
+                {%- assign selected_link = block.settings.link -%}
+
+                {%- assign vendor_url = blank -%}
+
+                {%- if use_vendor_collection -%}
+                  {%- assign vendor_url = product.vendor | url_for_vendor -%}
+                {%- elsif selected_page != blank -%}
+                  {%- assign vendor_url = selected_page.url -%}
+                {%- elsif selected_link != blank -%}
+                  {%- assign vendor_url = selected_link -%}
+                {%- endif -%}
+
+                <div class="main-product-v2__vendor" {{ block.shopify_attributes }}>
+                  {%- if vendor_url != blank -%}
+                    <a
+                      href="{{ vendor_url }}"
+                      {%- if selected_page != blank and block.settings.open_in_new_tab -%}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      {%- endif -%}
+                    >
+                      {{ product.vendor | escape }}
+                    </a>
+                  {%- else -%}
+                    <span>{{ product.vendor | escape }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
             {%- when 'title' -%}
               <h1
                 class="main-product-v2__title heading--{{ block.settings.heading_size | default: 'medium' }}"
@@ -190,6 +222,23 @@
     min-height: 75vw;
   }
 
+  .main-product-v2__vendor {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 4px;
+  }
+
+  .main-product-v2__vendor a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .main-product-v2__vendor a:hover {
+    text-decoration: underline;
+  }
+
   @media screen and (min-width: 1024px) {
     .main-product-v2 {
       min-height: calc(50vw + 80px);
@@ -338,6 +387,37 @@
     }
   ],
   "blocks": [
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "link_to_vendor_collection",
+          "label": "Link vendor to associated collection",
+          "default": true
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "Select page"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "visible_if": "{{ block.settings.link_to_vendor_collection == false and block.settings.page == blank }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "label": "Open this link in a new tab",
+          "default": false,
+          "visible_if": "{{ block.settings.link_to_vendor_collection == false and block.settings.page != blank }}"
+        }
+      ]
+    },
     {
       "type": "title",
       "name": "Title",
@@ -567,6 +647,7 @@
     {
       "name": "Main product v2",
       "blocks": [
+        { "type": "vendor" },
         { "type": "title" },
         { "type": "price" },
         { "type": "stock_status" },
