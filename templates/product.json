@@ -12,13 +12,20 @@
     "main_product_v2_kPVd7m": {
       "type": "main-product-v2",
       "blocks": {
+        "sku_barcode_64fEXf": {
+          "type": "sku_barcode",
+          "settings": {
+            "show_sku": true,
+            "show_barcode": false
+          }
+        },
         "vendor_7d9dwh": {
           "type": "vendor",
           "settings": {
             "link_to_vendor_collection": true,
             "page": "",
-            "link": "",
-            "open_in_new_tab": false
+            "open_in_new_tab": false,
+            "link": ""
           }
         },
         "title_Vta9bY": {
@@ -111,17 +118,10 @@
             "open_by_default": false,
             "content": "<p>Explain how the product fits, any sizing notes, and recommendations (for example, size up if between sizes).</p>"
           }
-        },
-        "meta_khMdCY": {
-          "type": "meta",
-          "settings": {
-            "show_vendor": true,
-            "show_type": true,
-            "show_sku": true
-          }
         }
       },
       "block_order": [
+        "sku_barcode_64fEXf",
         "vendor_7d9dwh",
         "title_Vta9bY",
         "price_cQin66",
@@ -135,8 +135,7 @@
         "description_fLbXMH",
         "collapsible_tab_3VLQ9x",
         "collapsible_tab_6PtJER",
-        "collapsible_tab_Mhferp",
-        "meta_khMdCY"
+        "collapsible_tab_Mhferp"
       ],
       "name": "Main product v2",
       "settings": {
