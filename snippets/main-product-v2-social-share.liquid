@@ -1,0 +1,163 @@
+{%- comment -%}
+  Main product v2 - Social share
+
+  Minimal share block:
+  - Primary button: uses navigator.share when available
+  - Secondary button: copies current URL to clipboard, with a simple "Link copied" feedback
+{%- endcomment -%}
+
+<div class="main-product-v2__social-share" {{ block.shopify_attributes }}>
+  {%- if block.settings.show_label -%}
+    <span class="main-product-v2__social-share-label">Share</span>
+  {%- endif -%}
+
+  <div class="main-product-v2__social-share-actions">
+    <button
+      type="button"
+      class="main-product-v2__social-share-button main-product-v2__social-share-button--primary"
+      data-main-product-v2-share-native
+    >
+      Share
+    </button>
+
+    <button
+      type="button"
+      class="main-product-v2__social-share-button main-product-v2__social-share-button--secondary"
+      data-main-product-v2-share-copy
+    >
+      Copy link
+    </button>
+
+    <span
+      class="main-product-v2__social-share-feedback"
+      aria-live="polite"
+      data-main-product-v2-share-feedback
+    ></span>
+  </div>
+</div>
+
+{% stylesheet %}
+  .main-product-v2__social-share {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+
+  .main-product-v2__social-share-label {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+  }
+
+  .main-product-v2__social-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .main-product-v2__social-share-button {
+    appearance: none;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    line-height: 1;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+  }
+
+  .main-product-v2__social-share-button--primary {
+    background-color: rgba(0, 0, 0, 0.06);
+  }
+
+  .main-product-v2__social-share-button:hover,
+  .main-product-v2__social-share-button:focus-visible {
+    border-color: rgba(0, 0, 0, 0.3);
+    background-color: rgba(0, 0, 0, 0.08);
+    outline: none;
+  }
+
+  .main-product-v2__social-share-feedback {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.__MainProductV2SocialShareInitialized) return;
+    window.__MainProductV2SocialShareInitialized = true;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var containers = document.querySelectorAll('.main-product-v2__social-share');
+
+      containers.forEach(function (container) {
+        var nativeButton = container.querySelector('[data-main-product-v2-share-native]');
+        var copyButton = container.querySelector('[data-main-product-v2-share-copy]');
+        var feedbackEl = container.querySelector('[data-main-product-v2-share-feedback]');
+
+        function showFeedback(message) {
+          if (!feedbackEl) return;
+          feedbackEl.textContent = message;
+          window.clearTimeout(feedbackEl.__hideTimer);
+          feedbackEl.__hideTimer = window.setTimeout(function () {
+            feedbackEl.textContent = '';
+          }, 2000);
+        }
+
+        if (nativeButton) {
+          nativeButton.addEventListener('click', function () {
+            var shareUrl = window.location.href;
+            var shareTitle = document.title;
+
+            if (navigator.share) {
+              navigator
+                .share({
+                  title: shareTitle,
+                  url: shareUrl,
+                })
+                .catch(function () {
+                  // 用户取消分享或分享失败时静默失败
+                });
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard
+                .writeText(shareUrl)
+                .then(function () {
+                  showFeedback('Link copied');
+                })
+                .catch(function () {
+                  showFeedback('Unable to copy link');
+                });
+            } else {
+              // 退化方案：使用提示框让用户手动复制
+              window.prompt('Copy this link', shareUrl);
+            }
+          });
+        }
+
+        if (copyButton) {
+          copyButton.addEventListener('click', function () {
+            var shareUrl = window.location.href;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard
+                .writeText(shareUrl)
+                .then(function () {
+                  showFeedback('Link copied');
+                })
+                .catch(function () {
+                  showFeedback('Unable to copy link');
+                });
+            } else {
+              window.prompt('Copy this link', shareUrl);
+            }
+          });
+        }
+      });
+    });
+  })();
+{% endjavascript %}
