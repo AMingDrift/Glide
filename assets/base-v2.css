@@ -7,7 +7,11 @@ html,
 body {
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
+}
+
+body {
   overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* Webkit 浏览器统一样式 */
