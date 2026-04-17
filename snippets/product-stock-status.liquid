@@ -11,7 +11,7 @@
   {% assign variant = product.selected_or_first_available_variant %}
   {% assign low_threshold = settings.low_stock_threshold | default: 5 %}
   {% assign inventory_qty = variant.inventory_quantity %}
-  {{ variant | json }}
+
   {% if product.available == false %}
     <p
       class="product-stock-status product-stock-status--out"
