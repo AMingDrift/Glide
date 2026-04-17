@@ -166,18 +166,21 @@ window.ShopThemeMainProductV2 = (function () {
         lowThreshold = 5;
       }
 
-      var inventoryQty = typeof variant.inventory_quantity === "number" ? variant.inventory_quantity : null;
-      var isAvailable = variant.available;
+      var hasInventoryManagement = !!variant.inventory_management;
+      var inventoryQty =
+        hasInventoryManagement && typeof variant.inventory_quantity === "number" ? variant.inventory_quantity : null;
+
+      var isAvailable = !!variant.available;
 
       stockEl.classList.remove("product-stock-status--in", "product-stock-status--low", "product-stock-status--out");
 
       var textEl = stockEl.querySelector(".product-stock-status__text");
       var newText = "";
 
-      if (!isAvailable || !inventoryQty || inventoryQty <= 0) {
+      if (!isAvailable) {
         stockEl.classList.add("product-stock-status--out");
         newText = "Out of stock";
-      } else if (inventoryQty > 0 && inventoryQty <= lowThreshold) {
+      } else if (inventoryQty !== null && inventoryQty > 0 && inventoryQty <= lowThreshold) {
         stockEl.classList.add("product-stock-status--low");
         newText = "Low in stock";
       } else {
