@@ -223,6 +223,7 @@ window.ShopThemeMainProductV2 = (function () {
       applyQuantityRuleForVariant(matchedVariant);
 
       markUnavailableValues(variantPickerEl, variants);
+      updateStockStatus(matchedVariant);
     }
 
     variantPickerEl.addEventListener("change", function (event) {
