@@ -17,11 +17,16 @@
       class="product-stock-status product-stock-status--out"
       data-product-stock
       data-low-stock-threshold="{{ low_threshold }}"
+      data-text-in="{{ 'products.product.inventory_in_stock' | t }}"
+      data-text-low="{{ 'products.product.inventory_low_stock' | t }}"
+      data-text-out="{{ 'products.product.inventory_out_of_stock' | t }}"
     >
       <span class="product-stock-status__indicator" aria-hidden="true">
         <span class="product-stock-status__dot"></span>
       </span>
-      <span class="product-stock-status__text">Out of stock</span>
+      <span class="product-stock-status__text">
+        {{ 'products.product.inventory_out_of_stock' | t }}
+      </span>
     </p>
   {% else %}
     {% if inventory_qty and inventory_qty > 0 and inventory_qty <= low_threshold %}
@@ -29,22 +34,32 @@
         class="product-stock-status product-stock-status--low"
         data-product-stock
         data-low-stock-threshold="{{ low_threshold }}"
+        data-text-in="{{ 'products.product.inventory_in_stock' | t }}"
+        data-text-low="{{ 'products.product.inventory_low_stock' | t }}"
+        data-text-out="{{ 'products.product.inventory_out_of_stock' | t }}"
       >
         <span class="product-stock-status__indicator" aria-hidden="true">
           <span class="product-stock-status__dot"></span>
         </span>
-        <span class="product-stock-status__text">Low in stock</span>
+        <span class="product-stock-status__text">
+          {{ 'products.product.inventory_low_stock' | t }}
+        </span>
       </p>
     {% else %}
       <p
         class="product-stock-status product-stock-status--in"
         data-product-stock
         data-low-stock-threshold="{{ low_threshold }}"
+        data-text-in="{{ 'products.product.inventory_in_stock' | t }}"
+        data-text-low="{{ 'products.product.inventory_low_stock' | t }}"
+        data-text-out="{{ 'products.product.inventory_out_of_stock' | t }}"
       >
         <span class="product-stock-status__indicator" aria-hidden="true">
           <span class="product-stock-status__dot"></span>
         </span>
-        <span class="product-stock-status__text">In stock</span>
+        <span class="product-stock-status__text">
+          {{ 'products.product.inventory_in_stock' | t }}
+        </span>
       </p>
     {% endif %}
   {% endif %}
