@@ -13,7 +13,11 @@
   {% assign inventory_qty = variant.inventory_quantity %}
 
   {% if product.available == false %}
-    <p class="product-stock-status product-stock-status--out" data-product-stock>
+    <p
+      class="product-stock-status product-stock-status--out"
+      data-product-stock
+      data-low-stock-threshold="{{ low_threshold }}"
+    >
       <span class="product-stock-status__indicator" aria-hidden="true">
         <span class="product-stock-status__dot"></span>
       </span>
@@ -21,14 +25,22 @@
     </p>
   {% else %}
     {% if inventory_qty and inventory_qty > 0 and inventory_qty <= low_threshold %}
-      <p class="product-stock-status product-stock-status--low" data-product-stock>
+      <p
+        class="product-stock-status product-stock-status--low"
+        data-product-stock
+        data-low-stock-threshold="{{ low_threshold }}"
+      >
         <span class="product-stock-status__indicator" aria-hidden="true">
           <span class="product-stock-status__dot"></span>
         </span>
         <span class="product-stock-status__text">Low in stock</span>
       </p>
     {% else %}
-      <p class="product-stock-status product-stock-status--in" data-product-stock>
+      <p
+        class="product-stock-status product-stock-status--in"
+        data-product-stock
+        data-low-stock-threshold="{{ low_threshold }}"
+      >
         <span class="product-stock-status__indicator" aria-hidden="true">
           <span class="product-stock-status__dot"></span>
         </span>
