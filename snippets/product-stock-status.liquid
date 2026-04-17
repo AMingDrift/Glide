@@ -24,7 +24,6 @@
       <span class="product-stock-status__text">Out of stock</span>
     </p>
   {% else %}
-    {{ inventory_qty }}
     {% if inventory_qty and inventory_qty > 0 and inventory_qty <= low_threshold %}
       <p
         class="product-stock-status product-stock-status--low"
