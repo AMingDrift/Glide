@@ -165,6 +165,12 @@
             {%- when 'social_share' -%}
               {%- render 'main-product-v2-social-share', block: block, product: product -%}
 
+            {%- when 'spacer' -%}
+              <div
+                class="main-product-v2__spacer main-product-v2__spacer--{{ block.settings.size | default: 'medium' }}"
+                {{ block.shopify_attributes }}
+              ></div>
+
             {%- when 'sku_barcode' -%}
               {%- assign current_variant = product.selected_or_first_available_variant -%}
               {%- if current_variant.sku != blank or current_variant.barcode != blank -%}
