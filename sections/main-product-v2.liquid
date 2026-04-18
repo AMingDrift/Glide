@@ -228,6 +228,9 @@
 {% stylesheet %}
   .main-product-v2 {
     padding-block: 24px;
+    margin-inline: auto;
+    padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
+    max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
   }
 
   .main-product-v2__vendor {
