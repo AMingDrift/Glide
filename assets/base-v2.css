@@ -62,13 +62,12 @@ body {
 
 
 :root {
-  --section-page-radius: 16px;
   --mobile-scale-section-padding: 1;
   --mobile-scale-block-spacing: 1;
   --mobile-scale-body-font: 1;
   --mobile-scale-heading-font: 1;
   --page-width: 1600px;
-
+  
   font-size: 16px;
   --heading-base-size: 2rem;
   --body-base-size: 0.875rem;
@@ -93,6 +92,8 @@ body {
   --line-height-heading: 1.4;
   --line-height-body: 1.6;
   --line-height-button: 1.4;
+  
+  --section-page-radius: 16px;
 }
 
 @media screen and (max-width: 749px) {
