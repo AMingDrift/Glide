@@ -6,19 +6,20 @@
   }
 
   .image-banner-section--page_width {
-    margin-left: auto;
-    margin-right: auto;
+    margin-inline: auto;
+    padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
     max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
   }
 
   .image-banner-section--full_width {
     max-width: 100vw;
+    padding-inline: var(--padding-content-full-width);
   }
 
   .image-banner-section__inner {
     position: relative;
     overflow: hidden;
-    border-radius: var(--radius-corner-large, 16px);
+    border-radius: var(--section-page-radius);
   }
 
   .image-banner-section--full_width .image-banner-section__inner {
