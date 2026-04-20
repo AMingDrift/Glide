@@ -20,11 +20,11 @@ body::before {
   bottom: 16px;
   left: 16px;
   padding: 8px 12px;
-  color: var(--color-background, #fff);
+  color:  #fff;
   font-size: 12px;
   background-color: color-mix(
     in srgb,
-    var(--color-foreground, #ff0000) 30%,
+     #ff0000 30%,
     transparent 70%
   );
   z-index: 99999;
@@ -36,11 +36,11 @@ body::after {
   bottom: 60px;
   left: 16px;
   padding: 8px 12px;
-  color: var(--color-background, #fff);
+  color: #fff;
   font-size: 12px;
   background-color: color-mix(
     in srgb,
-    var(--color-foreground, #ff0000) 80%,
+     #ff0000 80%,
     transparent 20%
   );
   z-index: 99998;
