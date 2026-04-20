@@ -32,7 +32,6 @@ body::before {
 }
 
 body::after {
-  
   --color-foreground: #ff0000;
   content: "fg 80% + transparent 20%";
   position: fixed;
