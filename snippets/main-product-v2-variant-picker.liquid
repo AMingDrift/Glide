@@ -148,6 +148,7 @@
     width: 100%;
     padding: 8px 10px;
     border-radius: 4px;
+    /* 下拉的边框颜色直接用前景色 */
     border: 1px solid var(--color-foreground);
     background-color: transparent;
     font-size: 0.9rem;
@@ -160,21 +161,38 @@
     gap: 8px;
   }
 
+  /* 基本状态：可用、未选中 */
   .main-product-v2 .variant-picker__value {
     border-radius: 999px;
-    border: 1px solid currentColor;
     padding: 6px 12px;
     background-color: transparent;
     cursor: pointer;
     font-size: 0.9rem;
     position: relative;
-    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease;
     color: var(--color-foreground);
+    /* 未选中：边框用比较淡的前景色 */
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 25%, transparent);
+    opacity: 1; /* 默认可用时完全不透明 */
   }
 
+  /* hover 状态（只针对可用的按钮） */
+  .main-product-v2 .variant-picker__value:not(.is-unavailable):hover {
+    /* 可以略微加深边框颜色，也可加一点背景 */
+    border-color: color-mix(in srgb, var(--color-foreground) 40%, transparent);
+    background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  }
+
+  /* 选中状态：前景色为背景，背景色为文字 */
   .main-product-v2 .variant-picker__value.is-selected {
     background-color: var(--color-foreground);
     color: var(--color-background);
+    border-color: var(--color-foreground);
+  }
+
+  /* 选中 + hover：可以再略微改变背景（可选） */
+  .main-product-v2 .variant-picker__value.is-selected:hover {
+    background-color: color-mix(in srgb, var(--color-foreground) 90%, var(--color-background) 10%);
     border-color: var(--color-foreground);
   }
 
@@ -189,7 +207,8 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 1px solid var(--color-foreground);
+    /* 边框随前景色变化 */
+    border: 1px solid color-mix(in srgb, var(--color-foreground) 30%, transparent);
     background-color: var(--color-background);
     box-sizing: border-box;
   }
@@ -198,8 +217,10 @@
     font-size: 0.85rem;
   }
 
+  /* 不可用状态：整体 opacity 降低，但颜色逻辑保持不变 */
   .main-product-v2 .variant-picker__value.is-unavailable {
     opacity: 0.4;
+    cursor: not-allowed;
   }
 
   .main-product-v2 .variant-picker__value.is-unavailable::after {
