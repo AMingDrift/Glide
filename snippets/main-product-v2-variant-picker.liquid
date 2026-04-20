@@ -132,40 +132,6 @@
 </div>
 
 {% stylesheet %}
-  .main-product-v2 .variant-picker__option {
-    margin-bottom: 12px;
-  }
-
-  .main-product-v2 .variant-picker__option-label {
-    margin: 0 0 4px;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: rgb(var(--color-foreground, 255, 255, 255));
-  }
-
-  .main-product-v2 .variant-picker__select {
-    display: block;
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: 4px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: color-mix(
-      in srgb,
-      rgb(var(--color-foreground, 255, 255, 255)) 60%,
-      rgb(var(--color-background, 0, 0, 0)) 40%
-    );
-    background-color: transparent;
-    font-size: 0.9rem;
-    color: rgb(var(--color-foreground, 255, 255, 255));
-  }
-
-  .main-product-v2 .variant-picker__value-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
   .main-product-v2 .variant-picker__value {
     border-radius: 999px;
     padding: 6px 12px;
@@ -173,7 +139,7 @@
     cursor: pointer;
     font-size: 0.9rem;
     position: relative;
-    overflow: hidden; /* 新增这一行，裁剪内部伪元素的溢出 */
+    overflow: hidden;
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease;
     color: rgb(var(--color-foreground, 255, 255, 255));
     border-width: 1px;
@@ -186,7 +152,6 @@
     opacity: 1;
   }
 
-  /* hover：只作用于「可用且未选中」的按钮 */
   .main-product-v2 .variant-picker__value:not(.is-unavailable):not(.is-selected):hover {
     border-color: color-mix(
       in srgb,
@@ -198,51 +163,13 @@
       rgb(var(--color-foreground, 255, 255, 255)) 12%,
       rgb(var(--color-background, 0, 0, 0)) 88%
     );
+    /* 注意这里不改 color，这样 hover 文本与未选中一致，线也一致 */
   }
 
-  /* 选中状态：无论 hover 与否，始终使用这套样式 */
   .main-product-v2 .variant-picker__value.is-selected {
     border-color: rgb(var(--color-foreground, 255, 255, 255));
     background-color: rgb(var(--color-foreground, 255, 255, 255));
     color: rgb(var(--color-background, 0, 0, 0));
-  }
-
-  /* 如果你想在选中时 hover 也有一点变化，可以单独加，但只做很轻微的微调 */
-  /*
-  .main-product-v2 .variant-picker__value.is-selected:hover {
-    background-color: color-mix(
-      in srgb,
-      rgb(var(--color-foreground, 255, 255, 255)) 90%,
-      rgb(var(--color-background, 0, 0, 0)) 10%
-    );
-    border-color: rgb(var(--color-foreground, 255, 255, 255));
-  }
-  */
-
-  .main-product-v2 .variant-picker__value--swatch {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding-inline: 8px 10px;
-  }
-
-  .main-product-v2 .variant-picker__swatch {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    box-sizing: border-box;
-    border-width: 1px;
-    border-style: solid;
-    border-color: color-mix(
-      in srgb,
-      rgb(var(--color-foreground, 255, 255, 255)) 30%,
-      rgb(var(--color-background, 0, 0, 0)) 70%
-    );
-    background-color: rgb(var(--color-background, 0, 0, 0));
-  }
-
-  .main-product-v2 .variant-picker__label {
-    font-size: 0.85rem;
   }
 
   .main-product-v2 .variant-picker__value.is-unavailable {
@@ -254,18 +181,13 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    /* 让线的中心对准按钮中心 */
     transform: translate(-50%, -50%) rotate(-45deg);
     transform-origin: center;
     pointer-events: none;
 
-    /* 线的长度：稍微大于 100%，保证跨越整个对角线 */
     width: 140%;
-    /* 线的粗细：固定像素，不随 pill 宽度变化 */
     height: 2px;
-
-    /* 使用当前 color scheme 的前景色 */
-    background-color: rgb(var(--color-foreground, 255, 255, 255));
+    background-color: currentColor;
     opacity: 0.8;
   }
 {% endstylesheet %}
