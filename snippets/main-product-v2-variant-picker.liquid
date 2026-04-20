@@ -250,13 +250,25 @@
   }
 
   .main-product-v2 .variant-picker__value.is-unavailable::after {
-    content: '/';
+    content: '';
     position: absolute;
     inset: 0;
+    pointer-events: none;
+
+    /* 让伪元素内部使用 flex 布局居中，方便调线的位置 */
     display: flex;
     align-items: center;
     justify-content: center;
-    pointer-events: none;
-    font-size: 1.6em;
+  }
+
+  .main-product-v2 .variant-picker__value.is-unavailable::after {
+    /* 真正的“线”用一个子元素模拟 */
+    content: '';
+    width: 140%;
+    height: 2px;
+    background-color: rgb(var(--color-foreground, 255, 255, 255));
+    transform: rotate(45deg);
+    transform-origin: center;
+    opacity: 0.8;
   }
 {% endstylesheet %}
