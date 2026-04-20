@@ -166,6 +166,7 @@
     gap: 8px;
   }
 
+  /* 基础：可用、未选中 */
   .main-product-v2 .variant-picker__value {
     border-radius: 999px;
     padding: 6px 12px;
@@ -185,7 +186,8 @@
     opacity: 1;
   }
 
-  .main-product-v2 .variant-picker__value:not(.is-unavailable):hover {
+  /* hover：只作用于「可用且未选中」的按钮 */
+  .main-product-v2 .variant-picker__value:not(.is-unavailable):not(.is-selected):hover {
     border-color: color-mix(
       in srgb,
       rgb(var(--color-foreground, 255, 255, 255)) 50%,
@@ -198,11 +200,24 @@
     );
   }
 
+  /* 选中状态：无论 hover 与否，始终使用这套样式 */
   .main-product-v2 .variant-picker__value.is-selected {
     border-color: rgb(var(--color-foreground, 255, 255, 255));
     background-color: rgb(var(--color-foreground, 255, 255, 255));
     color: rgb(var(--color-background, 0, 0, 0));
   }
+
+  /* 如果你想在选中时 hover 也有一点变化，可以单独加，但只做很轻微的微调 */
+  /*
+  .main-product-v2 .variant-picker__value.is-selected:hover {
+    background-color: color-mix(
+      in srgb,
+      rgb(var(--color-foreground, 255, 255, 255)) 90%,
+      rgb(var(--color-background, 0, 0, 0)) 10%
+    );
+    border-color: rgb(var(--color-foreground, 255, 255, 255));
+  }
+  */
 
   .main-product-v2 .variant-picker__value--swatch {
     display: inline-flex;
