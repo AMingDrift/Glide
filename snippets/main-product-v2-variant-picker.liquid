@@ -173,7 +173,11 @@
     cursor: pointer;
     font-size: 0.9rem;
     position: relative;
-    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      opacity 150ms ease;
 
     color: var(--color-foreground, #111111);
 
@@ -204,7 +208,11 @@
 
   /* 选中 + hover：略微调整背景，可选 */
   .main-product-v2 .variant-picker__value.is-selected:hover {
-    background-color: color-mix(in srgb, var(--color-foreground, #111111) 90%, var(--color-background, #ffffff) 10%);
+    background-color: color-mix(
+      in srgb,
+      var(--color-foreground, #111111) 90%,
+      var(--color-background, #ffffff) 10%
+    );
     border-color: var(--color-foreground, #111111);
   }
 
