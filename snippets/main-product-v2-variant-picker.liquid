@@ -166,6 +166,7 @@
     gap: 8px;
   }
 
+  /* 基础：可用、未选中的 pill 按钮 */
   .main-product-v2 .variant-picker__value {
     border-radius: 999px;
     padding: 6px 12px;
@@ -173,7 +174,7 @@
     cursor: pointer;
     font-size: 0.9rem;
     position: relative;
-    overflow: hidden; /* 新增这一行，裁剪内部伪元素的溢出 */
+    overflow: hidden;
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease;
     color: rgb(var(--color-foreground, 255, 255, 255));
     border-width: 1px;
@@ -186,7 +187,7 @@
     opacity: 1;
   }
 
-  /* hover：只作用于「可用且未选中」的按钮 */
+  /* hover：只对「未选中且可用」生效，selected 不受 hover 改色影响 */
   .main-product-v2 .variant-picker__value:not(.is-unavailable):not(.is-selected):hover {
     border-color: color-mix(
       in srgb,
@@ -198,27 +199,17 @@
       rgb(var(--color-foreground, 255, 255, 255)) 12%,
       rgb(var(--color-background, 0, 0, 0)) 88%
     );
+    /* 不改 color，这样文字颜色 + 细线都用前景色 */
   }
 
-  /* 选中状态：无论 hover 与否，始终使用这套样式 */
+  /* 选中状态：优先级最高（hover 时依然保持这套颜色） */
   .main-product-v2 .variant-picker__value.is-selected {
     border-color: rgb(var(--color-foreground, 255, 255, 255));
     background-color: rgb(var(--color-foreground, 255, 255, 255));
     color: rgb(var(--color-background, 0, 0, 0));
   }
 
-  /* 如果你想在选中时 hover 也有一点变化，可以单独加，但只做很轻微的微调 */
-  /*
-  .main-product-v2 .variant-picker__value.is-selected:hover {
-    background-color: color-mix(
-      in srgb,
-      rgb(var(--color-foreground, 255, 255, 255)) 90%,
-      rgb(var(--color-background, 0, 0, 0)) 10%
-    );
-    border-color: rgb(var(--color-foreground, 255, 255, 255));
-  }
-  */
-
+  /* swatch 类型的 value，内部排版稍微不同 */
   .main-product-v2 .variant-picker__value--swatch {
     display: inline-flex;
     align-items: center;
@@ -226,6 +217,7 @@
     padding-inline: 8px 10px;
   }
 
+  /* 小圆点本身（variant-picker__swatch） */
   .main-product-v2 .variant-picker__swatch {
     width: 18px;
     height: 18px;
@@ -238,35 +230,33 @@
       rgb(var(--color-foreground, 255, 255, 255)) 30%,
       rgb(var(--color-background, 0, 0, 0)) 70%
     );
+    /* 背景默认用 section 背景色，真实颜色/图片由 inline style 覆盖 */
     background-color: rgb(var(--color-background, 0, 0, 0));
+    flex-shrink: 0;
   }
 
   .main-product-v2 .variant-picker__label {
     font-size: 0.85rem;
   }
 
+  /* 不可用：整体透明度降低，但仍可点击、仍可切换变体 */
   .main-product-v2 .variant-picker__value.is-unavailable {
     opacity: 0.4;
   }
 
+  /* 不可用：中央一条 45° 细线（左下 → 右上），颜色 = 当前文字颜色 */
   .main-product-v2 .variant-picker__value.is-unavailable::after {
     content: '';
     position: absolute;
-    inset: 0;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    transform-origin: center;
     pointer-events: none;
 
-    /* 让伪元素覆盖整个 pill */
-    border-radius: inherit;
-
-    /* 用线性渐变画一条从左下到右上的线（-45deg） */
-    background-image: linear-gradient(
-      -45deg,
-      transparent 48%,
-      rgb(var(--color-foreground, 255, 255, 255)) 50%,
-      transparent 52%
-    );
-
-    /* 可按需要微调线条权重 */
+    width: 140%;
+    height: 2px;
+    background-color: currentColor;
     opacity: 0.8;
   }
 {% endstylesheet %}
