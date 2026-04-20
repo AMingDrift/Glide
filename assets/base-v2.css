@@ -14,40 +14,6 @@ body {
   overflow-y: auto;
 }
 
-body::before {
-  --color-foreground: #ff0000;
-  content: "fg 30% + transparent 70%";
-  position: fixed;
-  bottom: 16px;
-  left: 16px;
-  padding: 8px 12px;
-  color: var(--color-background, #fff);
-  font-size: 12px;
-  background-color: color-mix(
-    in srgb,
-    var(--color-foreground, #ff0000) 30%,
-    transparent 70%
-  );
-  z-index: 99999;
-}
-
-body::after {
-  --color-foreground: #ff0000;
-  content: "fg 80% + transparent 20%";
-  position: fixed;
-  bottom: 60px;
-  left: 16px;
-  padding: 8px 12px;
-  color: var(--color-background, #fff);
-  font-size: 12px;
-  background-color: color-mix(
-    in srgb,
-    var(--color-foreground, #ff0000) 80%,
-    transparent 20%
-  );
-  z-index: 99998;
-}
-
 /* Webkit 浏览器统一样式 */
 ::-webkit-scrollbar {
   width: 6px;
