@@ -252,21 +252,20 @@
   .main-product-v2 .variant-picker__value.is-unavailable::after {
     content: '';
     position: absolute;
-    inset: 0;
+    top: 50%;
+    left: 50%;
+    /* 让线的中心对准按钮中心 */
+    transform: translate(-50%, -50%) rotate(-45deg);
+    transform-origin: center;
     pointer-events: none;
 
-    /* 让伪元素覆盖整个 pill */
-    border-radius: inherit;
+    /* 线的长度：稍微大于 100%，保证跨越整个对角线 */
+    width: 140%;
+    /* 线的粗细：固定像素，不随 pill 宽度变化 */
+    height: 2px;
 
-    /* 用线性渐变画一条从左下到右上的线（-45deg） */
-    background-image: linear-gradient(
-      -45deg,
-      transparent 48%,
-      rgb(var(--color-foreground, 255, 255, 255)) 50%,
-      transparent 52%
-    );
-
-    /* 可按需要微调线条权重 */
+    /* 使用当前 color scheme 的前景色 */
+    background-color: rgb(var(--color-foreground, 255, 255, 255));
     opacity: 0.8;
   }
 {% endstylesheet %}
