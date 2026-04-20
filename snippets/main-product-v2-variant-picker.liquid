@@ -252,23 +252,21 @@
   .main-product-v2 .variant-picker__value.is-unavailable::after {
     content: '';
     position: absolute;
-    inset: 0;
+    /* 把伪元素的“原点”放在按钮的几何中心 */
+    top: 50%;
+    left: 50%;
+    /* 先移动到自身中心，再旋转，确保线经过按钮正中心 */
+    transform: translate(-50%, -50%) rotate(-45deg);
+    transform-origin: center;
     pointer-events: none;
 
-    /* 让伪元素内部使用 flex 布局居中，方便调线的位置 */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .main-product-v2 .variant-picker__value.is-unavailable::after {
-    /* 真正的“线”用一个子元素模拟 */
-    content: '';
-    width: 140%;
+    /* 线的长度 = 按钮宽度（不超出） */
+    width: 100%;
+    /* 线的粗细，可以按喜好改成 1px / 2px / 3px */
     height: 2px;
+
+    /* 使用当前 color scheme 的前景色 */
     background-color: rgb(var(--color-foreground, 255, 255, 255));
-    transform: rotate(45deg);
-    transform-origin: center;
     opacity: 0.8;
   }
 {% endstylesheet %}
