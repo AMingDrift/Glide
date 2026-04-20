@@ -14,6 +14,16 @@ body {
   overflow-y: auto;
 }
 
+body::before {
+  content: "color-mix test";
+  position: fixed;
+  inset: 16px auto auto 16px;
+  padding: 8px 12px;
+  color: white;
+  background-color: color-mix(in srgb, red 50%, blue 50%);
+  z-index: 99999;
+}
+
 /* Webkit 浏览器统一样式 */
 ::-webkit-scrollbar {
   width: 6px;
