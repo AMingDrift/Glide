@@ -1,3 +1,15 @@
+{% doc %}
+  Renders the variant picker for main-product-v2 section, supporting buttons or dropdowns
+  and optional color swatches. Styles inherit the active color scheme from the
+  parent .main-product-v2 section (color-scheme-{{ section_scheme_id }}).
+
+  Expects to be rendered inside main-product-v2 with a block:
+  {% render 'main-product-v2-variant-picker', product: product, block: block %}
+
+  The parent section is responsible for applying a color scheme class that defines
+  CSS variables like --color-foreground and --color-background.
+{% enddoc %}
+
 <div
   class="main-product-v2__variant-picker"
   data-variant-picker
@@ -119,7 +131,7 @@
   {%- endfor -%}
 </div>
 
-<style>
+{% stylesheet %}
   .main-product-v2 .variant-picker__option {
     margin-bottom: 12px;
   }
@@ -128,6 +140,7 @@
     margin: 0 0 4px;
     font-size: 0.9rem;
     font-weight: 500;
+    color: var(--color-foreground);
   }
 
   .main-product-v2 .variant-picker__select {
@@ -135,9 +148,10 @@
     width: 100%;
     padding: 8px 10px;
     border-radius: 4px;
-    border: 1px solid rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--color-foreground);
     background-color: transparent;
     font-size: 0.9rem;
+    color: var(--color-foreground);
   }
 
   .main-product-v2 .variant-picker__value-list {
@@ -148,19 +162,20 @@
 
   .main-product-v2 .variant-picker__value {
     border-radius: 999px;
-    border: 1px solid rgba(0, 0, 0, 0.2);
+    border: 1px solid currentColor;
     padding: 6px 12px;
     background-color: transparent;
     cursor: pointer;
     font-size: 0.9rem;
     position: relative;
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    color: var(--color-foreground);
   }
 
   .main-product-v2 .variant-picker__value.is-selected {
-    background-color: #111;
-    color: #fff;
-    border-color: #111;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    border-color: var(--color-foreground);
   }
 
   .main-product-v2 .variant-picker__value--swatch {
@@ -174,8 +189,8 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    background-color: #f5f5f5;
+    border: 1px solid var(--color-foreground);
+    background-color: var(--color-background);
     box-sizing: border-box;
   }
 
@@ -197,4 +212,4 @@
     pointer-events: none;
     font-size: 1.6em;
   }
-</style>
+{% endstylesheet %}
