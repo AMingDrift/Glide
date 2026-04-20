@@ -14,6 +14,35 @@ body {
   overflow-y: auto;
 }
 
+body::before {
+  content: "mix 1: red 20% + transparent 80%";
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  padding: 8px 12px;
+  color: #fff;
+  font-size: 12px;
+  background-color: color-mix(in srgb, red 20%, transparent 80%);
+  z-index: 99999;
+}
+
+body::after {
+  content: "mix 2: red 50% + transparent 50%";
+  position: fixed;
+  top: 52px;
+  left: 16px;
+  padding: 8px 12px;
+  color: #fff;
+  font-size: 12px;
+  background-color: color-mix(in srgb, red 50%, transparent 50%);
+  z-index: 99998;
+}
+
+/* 再加一个额外的测试块 */
+body::marker {
+  /* 这个伪元素其实不会生效，只是为了演示，你可以改成 body *::before 某个你自己指定的 selector。 */
+}
+
 /* Webkit 浏览器统一样式 */
 ::-webkit-scrollbar {
   width: 6px;
