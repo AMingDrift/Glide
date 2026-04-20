@@ -166,7 +166,6 @@
     gap: 8px;
   }
 
-  /* 基础：可用、未选中 */
   .main-product-v2 .variant-picker__value {
     border-radius: 999px;
     padding: 6px 12px;
@@ -174,6 +173,7 @@
     cursor: pointer;
     font-size: 0.9rem;
     position: relative;
+    overflow: hidden; /* 新增这一行，裁剪内部伪元素的溢出 */
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease;
     color: rgb(var(--color-foreground, 255, 255, 255));
     border-width: 1px;
