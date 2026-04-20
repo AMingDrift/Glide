@@ -204,6 +204,19 @@
     /* 不改 color，这样文字颜色 + 细线都用前景色 */
   }
 
+  .main-product-v2 .variant-picker__value.is-unavailable:not(.is-selected):hover {
+    border-color: color-mix(
+      in srgb,
+      rgb(var(--color-foreground, 255, 255, 255)) 35%,
+      rgb(var(--color-background, 0, 0, 0)) 65%
+    );
+    background-color: color-mix(
+      in srgb,
+      rgb(var(--color-foreground, 255, 255, 255)) 6%,
+      rgb(var(--color-background, 0, 0, 0)) 94%
+    );
+  }
+
   /* 选中状态：优先级最高（hover 时依然保持这套颜色） */
   .main-product-v2 .variant-picker__value.is-selected {
     border-color: rgb(var(--color-foreground, 255, 255, 255));
