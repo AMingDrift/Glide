@@ -1,0 +1,229 @@
+{% doc %}
+  Renders the shared inner layout and blocks for main-product-v2
+  and featured-product-v2 sections.
+
+  Expects:
+  - product: the product object to render
+  - section: the current section object (used for blocks, id, settings)
+
+  Used by:
+  - sections/main-product-v2.liquid
+  - sections/featured-product-v2.liquid
+{% enddoc %}
+
+{%- if product == blank -%}
+  {%- assign product = section.settings.product -%}
+{%- endif -%}
+
+{%- if product != blank -%}
+  <div class="main-product-v2__inner">
+    <div class="main-product-v2__left">
+      <div class="main-product-v2__media">
+        {%- render 'main-product-v2-media', product: product, section: section -%}
+      </div>
+    </div>
+
+    <div class="main-product-v2__right">
+      <div class="main-product-v2__info">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'vendor' -%}
+              {%- if product.vendor != blank -%}
+                {%- assign use_vendor_collection = block.settings.link_to_vendor_collection -%}
+                {%- assign selected_page = block.settings.page -%}
+                {%- assign selected_link = block.settings.link -%}
+
+                {%- assign vendor_url = blank -%}
+
+                {%- if use_vendor_collection -%}
+                  {%- assign vendor_url = product.vendor | url_for_vendor -%}
+                {%- elsif selected_page != blank -%}
+                  {%- assign vendor_url = selected_page.url -%}
+                {%- elsif selected_link != blank -%}
+                  {%- assign vendor_url = selected_link -%}
+                {%- endif -%}
+
+                <div class="main-product-v2__vendor" {{ block.shopify_attributes }}>
+                  {%- if vendor_url != blank -%}
+                    <a
+                      href="{{ vendor_url }}"
+                      {%- if selected_page != blank and block.settings.open_in_new_tab -%}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      {%- endif -%}
+                    >
+                      {{ product.vendor | escape }}
+                    </a>
+                  {%- else -%}
+                    <span>{{ product.vendor | escape }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+            {%- when 'title' -%}
+              <h1
+                class="main-product-v2__title heading--{{ block.settings.heading_size | default: 'medium' }}"
+                {{ block.shopify_attributes }}
+              >
+                {{ product.title }}
+              </h1>
+
+            {%- when 'price' -%}
+              <div
+                class="main-product-v2__price heading--{{ block.settings.heading_size | default: 'large' }}"
+                {{ block.shopify_attributes }}
+              >
+                {%- assign current_variant = product.selected_or_first_available_variant -%}
+                {%- if current_variant.compare_at_price > current_variant.price -%}
+                  <span class="main-product-v2__price-current">
+                    {{ current_variant.price | money }}
+                  </span>
+                  <span class="main-product-v2__price-compare">
+                    {{ current_variant.compare_at_price | money }}
+                  </span>
+                {%- else -%}
+                  <span class="main-product-v2__price-current">
+                    {{ current_variant.price | money }}
+                  </span>
+                {%- endif -%}
+              </div>
+
+            {%- when 'stock_status' -%}
+              <div
+                class="main-product-v2__stock-status text--{{ block.settings.text_size | default: 'medium' }}"
+                {{ block.shopify_attributes }}
+              >
+                {%- render 'product-stock-status', product: product -%}
+              </div>
+
+            {%- when 'variant_picker' -%}
+              {%- if product.has_only_default_variant == false -%}
+                {%- render 'main-product-v2-variant-picker', product: product, block: block -%}
+              {%- endif -%}
+
+            {%- when 'buy_buttons' -%}
+              {%- render 'main-product-v2-buy-buttons', product: product, block: block, section: section -%}
+
+            {%- when 'text_with_icon' -%}
+              {%- render 'main-product-v2-text-with-icon', block: block -%}
+
+            {%- when 'description' -%}
+              {%- if product.description != blank -%}
+                <div class="main-product-v2__description" {{ block.shopify_attributes }}>
+                  {%- if block.settings.collapsible -%}
+                    {%- render 'collapsible-block',
+                      heading: 'Description',
+                      icon: 'none',
+                      open: block.settings.open_by_default,
+                      content: product.description
+                    -%}
+                  {%- else -%}
+                    <div class="main-product-v2__description-body main-product-v2__description-body--clamp">
+                      {{ product.description }}
+                    </div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+            {%- when 'collapsible_tab' -%}
+              <div class="main-product-v2__extra" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  {%- render 'collapsible-block',
+                    heading: block.settings.heading,
+                    icon: block.settings.icon,
+                    open: block.settings.open_by_default,
+                    content: block.settings.content,
+                    block: block
+                  -%}
+                {%- endif -%}
+              </div>
+
+            {%- when 'custom_text' -%}
+              <div class="main-product-v2__custom-text" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  <h2
+                    class="main-product-v2__subheading heading--{{ block.settings.heading_size | default: 'medium' }}"
+                  >
+                    {{ block.settings.heading | escape }}
+                  </h2>
+                {%- endif -%}
+
+                {%- if block.settings.content != blank -%}
+                  <div class="main-product-v2__custom-text-body">
+                    {{ block.settings.content }}
+                  </div>
+                {%- endif -%}
+              </div>
+
+            {%- when 'social_share' -%}
+              {%- render 'main-product-v2-social-share', block: block, product: product -%}
+
+            {%- when 'spacer' -%}
+              <div
+                class="main-product-v2__spacer main-product-v2__spacer--{{ block.settings.size | default: 'medium' }}"
+                {{ block.shopify_attributes }}
+              ></div>
+
+            {%- when 'sku_barcode' -%}
+              {%- assign current_variant = product.selected_or_first_available_variant -%}
+              {%- if current_variant.sku != blank or current_variant.barcode != blank -%}
+                <div class="main-product-v2__sku" {{ block.shopify_attributes }}>
+                  {%- if block.settings.show_sku and current_variant.sku != blank -%}
+                    <span class="main-product-v2__sku-label">SKU:</span>
+                    <span class="main-product-v2__sku-value">
+                      {{ current_variant.sku | escape }}
+                    </span>
+                  {%- endif -%}
+                  {%- if block.settings.show_barcode and current_variant.barcode != blank -%}
+                    <span class="main-product-v2__sku-separator" aria-hidden="true">/</span>
+                    <span class="main-product-v2__sku-label">Barcode:</span>
+                    <span class="main-product-v2__sku-value">
+                      {{ current_variant.barcode | escape }}
+                    </span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+            {%- when 'view_details' -%}
+              <div class="featured-product-v2__view-details" {{ block.shopify_attributes }}>
+                <a
+                  href="{{ product.url }}"
+                  class="featured-product-v2__view-details-link"
+                >
+                  {{ block.settings.label | default: 'View details' | escape }}
+                </a>
+              </div>
+
+            {%- when '@app' -%}
+              {%- render block -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-main-product-v2-variants>
+    [
+      {%- for v in product.variants -%}
+        {
+          "id": {{ v.id }},
+          "available": {{ v.available | json }},
+          "options": {{ v.options | json }},
+          "quantity_rule": {{ v.quantity_rule | json }},
+          "inventory_quantity": {{ v.inventory_quantity | default: 0 }},
+          "inventory_management": {{ v.inventory_management | json }}
+        }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ]
+  </script>
+
+  {%- render 'media-zoom-modal',
+    section_id: section.id,
+    scheme_id: section.settings.color_scheme,
+    root_selector: '.main-product-v2',
+    main_media_selector: '[data-main-product-v2-main-media]',
+    media_item_selector: '.main-product-v2__image',
+    thumb_selector: '.main-product-v2__thumb',
+    zoom_trigger_selector: '[data-main-product-v2-zoom-area]'
+  -%}
+{%- endif -%}
