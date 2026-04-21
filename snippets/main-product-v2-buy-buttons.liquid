@@ -1,3 +1,12 @@
+{% doc %}
+  Renders the quantity selector and add-to-cart/dynamic checkout buttons
+  for the main-product-v2 section. Styles inherit the active color scheme
+  via CSS variables (for example --color-foreground and --color-background).
+
+  Expects to be rendered from main-product-v2:
+  {% render 'main-product-v2-buy-buttons', product: product, block: block, section: section %}
+{% enddoc %}
+
 {%- assign current_variant = product.selected_or_first_available_variant -%}
 {%- assign quantity_rule = current_variant.quantity_rule -%}
 
@@ -69,7 +78,7 @@
   {%- endform -%}
 </div>
 
-<style>
+{% stylesheet %}
   .main-product-v2__form {
     display: flex;
     flex-direction: column;
@@ -89,9 +98,22 @@
     width: 120px;
     border-radius: 999px;
     overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    background-color: rgba(0, 0, 0, 0.02);
+
+    /* 边框：基于前景/背景色的淡色 */
+    border: 1px solid
+      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 25%, rgb(var(--color-background, 0, 0, 0)) 75%);
+
+    /* 背景：接近背景色，略微叠一点前景色 */
+    background-color: color-mix(
+      in srgb,
+      rgb(var(--color-background, 0, 0, 0)) 92%,
+      rgb(var(--color-foreground, 255, 255, 255)) 8%
+    );
+
     transition: box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
+
+    /* 文字颜色：使用前景色，这样 input 也会跟随 */
+    color: rgb(var(--color-foreground, 255, 255, 255));
   }
 
   .main-product-v2__quantity-button {
@@ -122,7 +144,6 @@
     min-width: 0;
     text-align: center;
 
-    /* 彻底移除自身边框 / 内阴影 / 渐变背景 */
     border: 0;
     outline: none;
     box-shadow: none;
@@ -131,7 +152,9 @@
     padding: 8px 4px;
     font-size: 0.9rem;
 
-    /* 移除各浏览器的默认样式 */
+    /* 文字颜色跟随外层（前景色） */
+    color: inherit;
+
     -moz-appearance: textfield;
     -webkit-appearance: none;
     appearance: none;
@@ -150,11 +173,20 @@
     margin: 0;
   }
 
-  /* 整体 focus 状态只作用在外层 pill 上 */
+  /* focus-within 时，用更亮一点的边框和背景，但仍然走 color-scheme */
   .main-product-v2__quantity:focus-within {
-    border-color: rgba(0, 0, 0, 0.8);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
-    background-color: rgba(0, 0, 0, 0.03);
+    border-color: color-mix(
+      in srgb,
+      rgb(var(--color-foreground, 255, 255, 255)) 55%,
+      rgb(var(--color-background, 0, 0, 0)) 45%
+    );
+    box-shadow: 0 0 0 1px
+      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 40%, rgb(var(--color-background, 0, 0, 0)) 60%);
+    background-color: color-mix(
+      in srgb,
+      rgb(var(--color-background, 0, 0, 0)) 88%,
+      rgb(var(--color-foreground, 255, 255, 255)) 12%
+    );
   }
 
   .main-product-v2__add-to-cart {
@@ -164,7 +196,7 @@
   .main-product-v2__dynamic-checkout {
     margin-top: 4px;
   }
-</style>
+{% endstylesheet %}
 
 {% javascript %}
   (function () {
