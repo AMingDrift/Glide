@@ -131,25 +131,6 @@
     -%}
   </section>
 {%- endif -%}
-{% javascript %}
-  (function () {
-    document.addEventListener('DOMContentLoaded', function () {
-      var sections = document.querySelectorAll('.main-product-v2[data-has-variants]');
-      if (!sections.length) return;
-
-      sections.forEach(function (sectionEl) {
-        if (sectionEl.dataset.mainProductV2Initialized === 'true') {
-          return;
-        }
-
-        if (window.ShopThemeMainProductV2 && typeof window.ShopThemeMainProductV2.init === 'function') {
-          window.ShopThemeMainProductV2.init(sectionEl);
-          sectionEl.dataset.mainProductV2Initialized = 'true';
-        }
-      });
-    });
-  })();
-{% endjavascript %}
 {% stylesheet %}
   .featured-product-v2 {
     padding-block: 24px;
