@@ -134,6 +134,7 @@
 {% javascript %}
   (function () {
     document.addEventListener('DOMContentLoaded', function () {
+      console.log('featured product');
       var root = document.getElementById('shopify-section-{{ section.id }}');
       if (!root) return;
 
@@ -145,7 +146,6 @@
         if (sectionEl.dataset.mainProductV2Initialized === 'true') {
           return;
         }
-        console.log('featured product');
         if (window.ShopThemeMainProductV2 && typeof window.ShopThemeMainProductV2.init === 'function') {
           window.ShopThemeMainProductV2.init(sectionEl);
           sectionEl.dataset.mainProductV2Initialized = 'true';
