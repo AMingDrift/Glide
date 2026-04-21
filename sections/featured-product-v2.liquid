@@ -145,7 +145,7 @@
         if (sectionEl.dataset.mainProductV2Initialized === 'true') {
           return;
         }
-        debugger;
+        console.log('featured product');
         if (window.ShopThemeMainProductV2 && typeof window.ShopThemeMainProductV2.init === 'function') {
           window.ShopThemeMainProductV2.init(sectionEl);
           sectionEl.dataset.mainProductV2Initialized = 'true';
