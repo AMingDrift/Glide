@@ -166,20 +166,71 @@
         "view_all_link": "shopify://collections"
       }
     },
-    "collection_list_v2_nwgKAV": {
-      "type": "collection-list-v2",
-      "name": "Collection list V2",
+    "featured_product_v2_8GyTf8": {
+      "type": "featured-product-v2",
+      "blocks": {
+        "vendor_Bjr64X": {
+          "type": "vendor",
+          "settings": {}
+        },
+        "title_qRdYpb": {
+          "type": "title",
+          "settings": {
+            "heading_size": "medium"
+          }
+        },
+        "price_6HJahY": {
+          "type": "price",
+          "settings": {
+            "heading_size": "large"
+          }
+        },
+        "stock_status_cBmkDf": {
+          "type": "stock_status",
+          "settings": {
+            "text_size": "medium"
+          }
+        },
+        "variant_picker_ktRcQJ": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons",
+            "enable_color_swatches": false
+          }
+        },
+        "buy_buttons_i6n7ze": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "text_with_icon_9yrgTc": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        "view_details_xJTXjd": {
+          "type": "view_details",
+          "settings": {
+            "label": "View details"
+          }
+        }
+      },
+      "block_order": [
+        "vendor_Bjr64X",
+        "title_qRdYpb",
+        "price_6HJahY",
+        "stock_status_cBmkDf",
+        "variant_picker_ktRcQJ",
+        "buy_buttons_i6n7ze",
+        "text_with_icon_9yrgTc",
+        "view_details_xJTXjd"
+      ],
+      "name": "Featured product v2",
       "settings": {
-        "color_scheme": "scheme-4",
-        "heading": "Collections",
-        "subheading": "Explore our curated collections.",
-        "collections": [],
-        "columns_mobile": "1",
-        "desktop_layout": "carousel",
-        "enable_autoplay": false,
-        "autoplay_interval": 4,
-        "show_view_all": true,
-        "view_all_link": ""
+        "product": "短袖t恤",
+        "use_custom_color_scheme": false,
+        "color_scheme": ""
       }
     },
     "image_banner": {
@@ -426,7 +477,7 @@
     "rich_text_amd_UhYWef",
     "featured_collection_v2_qCN8EJ",
     "collection_list_v2_9mhR73",
-    "collection_list_v2_nwgKAV",
+    "featured_product_v2_8GyTf8",
     "image_banner",
     "rich_text",
     "featured_collection",
