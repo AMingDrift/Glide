@@ -214,12 +214,18 @@ window.ShopThemeMainProductV2 = (function () {
         addToCartButton.disabled = true;
         addToCartButton.textContent = soldOutLabel;
 
+        // 新增：标记 Sold out 状态
+        addToCartButton.classList.add("is-sold-out");
+
         if (dynamicCheckout) {
           dynamicCheckout.style.display = "none";
         }
       } else {
         addToCartButton.disabled = false;
         addToCartButton.textContent = defaultLabel;
+
+        // 新增：移除 Sold out 标记，恢复正常样式
+        addToCartButton.classList.remove("is-sold-out");
 
         if (dynamicCheckout) {
           dynamicCheckout.style.display = "";
