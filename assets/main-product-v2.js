@@ -224,9 +224,6 @@ window.ShopThemeMainProductV2 = (function () {
         addToCartButton.disabled = false;
         addToCartButton.textContent = defaultLabel;
 
-        // 新增：移除 Sold out 标记，恢复正常样式
-        addToCartButton.classList.remove("is-sold-out");
-
         if (dynamicCheckout) {
           dynamicCheckout.style.display = "";
         }
