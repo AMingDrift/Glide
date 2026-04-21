@@ -134,18 +134,14 @@
 {% javascript %}
   (function () {
     document.addEventListener('DOMContentLoaded', function () {
-      console.log('featured product');
-      var root = document.getElementById('shopify-section-{{ section.id }}');
-      if (!root) return;
-
-      var sections = root.querySelectorAll('.main-product-v2[data-has-variants]');
+      var sections = document.querySelectorAll('.main-product-v2[data-has-variants]');
       if (!sections.length) return;
 
       sections.forEach(function (sectionEl) {
-        // 防止重复初始化
         if (sectionEl.dataset.mainProductV2Initialized === 'true') {
           return;
         }
+
         if (window.ShopThemeMainProductV2 && typeof window.ShopThemeMainProductV2.init === 'function') {
           window.ShopThemeMainProductV2.init(sectionEl);
           sectionEl.dataset.mainProductV2Initialized = 'true';
