@@ -20,7 +20,7 @@
 
   - page-width-v2 / page-card 在 base-v2.css 中定义
   - window.ShopThemeMainProductV2.init 在全局 JS 中使用
-    <script data-main-product-v2-variants> 提供的 JSON
+    <script data-product-main-variants> 提供的 JSON
 {% endcomment %}
 
 {% stylesheet %}
@@ -402,7 +402,7 @@
     </div>
   </div>
 
-  <script type="application/json" data-main-product-v2-variants>
+  <script type="application/json" data-product-main-variants>
     [
       {%- for v in product.variants -%}
         {

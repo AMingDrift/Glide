@@ -107,7 +107,7 @@ window.ProductMain = (function () {
     // 获取变体数据
     var variants = (options && options.variants) || null;
     if (!variants) {
-      var variantsScript = rootEl.querySelector("script[data-main-product-v2-variants]");
+      var variantsScript = rootEl.querySelector("script[data-product-main-variants]");
       if (!variantsScript) return;
 
       try {
