@@ -20,10 +20,10 @@
 {%- assign section_scheme_id = section_scheme_handle | remove: 'scheme-' -%}
 
 <section
-  class="main-product-v2 color-scheme-{{ section_scheme_id }}"
+  class="main-product-v2"
   data-has-variants
 >
-  <div class="main-product-v2__card">
+  <div class="main-product-v2__card color-scheme-{{ section_scheme_id }}">
     {% render 'main-product-v2-content', product: product, section: section %}
   </div>
 </section>
