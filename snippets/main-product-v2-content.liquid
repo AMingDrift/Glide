@@ -12,7 +12,51 @@
 {% enddoc %}
 
 {% stylesheet %}
-  /* 内容级共用样式（vendor/title/price/...） */
+  /* ============================================
+     Layout: shared two-column grid + sticky
+     ============================================ */
+
+  /* 桌面端：根据左右列高度决定哪个列 sticky */
+  @media screen and (min-width: 1024px) {
+    .main-product-v2__left,
+    .main-product-v2__right {
+      align-self: flex-start;
+    }
+
+    .main-product-v2__side--sticky {
+      position: sticky;
+      top: 55px;
+    }
+  }
+
+  /* 主产品内容的左右两列布局（挂在 card 内部） */
+  .main-product-v2__card .main-product-v2__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: flex-start;
+  }
+
+  .main-product-v2__left,
+  .main-product-v2__right {
+    align-self: flex-start;
+  }
+
+  @media screen and (max-width: 1023px) {
+    .main-product-v2__card .main-product-v2__inner {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 32px;
+    }
+
+    .main-product-v2__left,
+    .main-product-v2__right {
+      position: static;
+    }
+  }
+
+  /* ============================================
+     Content styles (vendor, title, price, etc.)
+     ============================================ */
 
   .main-product-v2__vendor {
     font-size: 0.8rem;
@@ -119,6 +163,39 @@
 
   .main-product-v2__spacer--large {
     height: 32px;
+  }
+
+  /* ============================================
+     View details block (可被多个 section 复用)
+     ============================================ */
+
+  .featured-product-v2__view-details {
+    margin-top: 12px;
+  }
+
+  .featured-product-v2__view-details-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    text-decoration: none;
+
+    /* 使用当前 section color scheme 的前景色 */
+    color: rgb(var(--color-foreground, 255, 255, 255));
+    opacity: 0.9;
+
+    /* 细下划线，颜色略淡一些 */
+    border-bottom: 1px solid
+      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 40%, rgb(var(--color-background, 0, 0, 0)) 60%);
+    padding-bottom: 2px;
+
+    transition: opacity 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .featured-product-v2__view-details-link:hover,
+  .featured-product-v2__view-details-link:focus-visible {
+    opacity: 1;
+    border-color: rgb(var(--color-foreground, 255, 255, 255));
   }
 {% endstylesheet %}
 
