@@ -1,13 +1,13 @@
 {%- comment -%}
-  main-product-v2-media snippet
+  product-main-media snippet
   左侧主图区（媒体 viewer + 竖向缩略图 + 视频控制 + zoom 热区）
 
   依赖：
   - 在 section 中外层包裹：
-      <div class="main-product-v2__media main-product-v2__media--sticky">
-        {% render 'main-product-v2-media', product: product, section: section %}
+      <div class="product-main__media product-main__media--sticky">
+        {% render 'product-main-media', product: product, section: section %}
       </div>
-  - 页面根 section 使用类 .main-product-v2
+  - 页面根 section 使用类 .product-main
   - modal 逻辑由 snippets/media-zoom-modal.liquid 负责
 {%- endcomment -%}
 
@@ -15,17 +15,17 @@
   {%- assign product = section.settings.product -%}
 {%- endif -%}
 
-<div class="main-product-v2__viewer">
+<div class="product-main__viewer">
   {%- comment -%} 缩略图竖向 carousel {%- endcomment -%}
-  <div class="main-product-v2__thumbs" aria-label="Product media thumbnails">
+  <div class="product-main__thumbs" aria-label="Product media thumbnails">
     <button
       type="button"
-      class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--up"
-      data-main-product-v2-thumbs-arrow-up
+      class="product-main__thumbs-arrow product-main__thumbs-arrow--up"
+      data-product-main-thumbs-arrow-up
       aria-label="Scroll thumbnails up"
     >
       <svg
-        class="main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--up"
+        class="product-main__thumbs-arrow-icon product-main__thumbs-arrow-icon--up"
         width="100%"
         height="100%"
         viewBox="0 0 6 14"
@@ -43,35 +43,35 @@
     </button>
 
     <div
-      class="main-product-v2__thumbs-viewport"
-      data-main-product-v2-thumbs-viewport
+      class="product-main__thumbs-viewport"
+      data-product-main-thumbs-viewport
     >
-      <div class="main-product-v2__thumbs-track">
+      <div class="product-main__thumbs-track">
         {%- for media in product.media -%}
           <button
             type="button"
-            class="main-product-v2__thumb{% if forloop.first %} is-active{% endif %}"
+            class="product-main__thumb{% if forloop.first %} is-active{% endif %}"
             data-media-index="{{ forloop.index0 }}"
             aria-label="{{ media.alt | default: product.title | escape }}"
           >
-            <span class="main-product-v2__thumb-inner">
+            <span class="product-main__thumb-inner">
               {% if media.media_type == 'image' %}
                 {{
                   media
                   | image_url: width: 160
-                  | image_tag: class: 'main-product-v2__thumb-image', loading: 'lazy', alt: media.alt
+                  | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: media.alt
                   | default: product.title
                 }}
               {% else %}
                 {{
                   media.preview_image
                   | image_url: width: 160
-                  | image_tag: class: 'main-product-v2__thumb-image', loading: 'lazy', alt: media.alt
+                  | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: media.alt
                   | default: product.title
                 }}
                 {% if media.media_type == 'video' %}
-                  <span class="main-product-v2__thumb-play" aria-hidden="true">
-                    <svg class="main-product-v2__thumb-play-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <span class="product-main__thumb-play" aria-hidden="true">
+                    <svg class="product-main__thumb-play-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                       <path d="M8 5.5C8 4.59 8.99 4.05 9.75 4.56l9.5 6.5c0.67 0.46 0.67 1.42 0 1.88l-9.5 6.5C8.99 19.95 8 19.41 8 18.5V5.5z"/>
                     </svg>
                   </span>
@@ -85,12 +85,12 @@
 
     <button
       type="button"
-      class="main-product-v2__thumbs-arrow main-product-v2__thumbs-arrow--down"
-      data-main-product-v2-thumbs-arrow-down
+      class="product-main__thumbs-arrow product-main__thumbs-arrow--down"
+      data-product-main-thumbs-arrow-down
       aria-label="Scroll thumbnails down"
     >
       <svg
-        class="main-product-v2__thumbs-arrow-icon main-product-v2__thumbs-arrow-icon--down"
+        class="product-main__thumbs-arrow-icon product-main__thumbs-arrow-icon--down"
         width="100%"
         height="100%"
         viewBox="0 0 6 14"
@@ -109,7 +109,7 @@
   </div>
 
   {%- comment -%} 主图区域：每个 media 一个容器 {%- endcomment -%}
-  <div class="main-product-v2__image-wrapper" data-main-product-v2-main-media>
+  <div class="product-main__image-wrapper" data-product-main-main-media>
     {%- for media in product.media -%}
       {%- assign is_active = forloop.first -%}
 
@@ -120,7 +120,7 @@
       {% endif %}
 
       <div
-        class="main-product-v2__image{% if is_active %} is-active{% endif %}"
+        class="product-main__image{% if is_active %} is-active{% endif %}"
         data-media-index="{{ forloop.index0 }}"
         data-large-src="{{ large_url }}"
       >
@@ -128,7 +128,7 @@
           {{
             media
             | image_url: width: 1600
-            | image_tag: class: 'main-product-v2__image-inner main-product-v2__image-inner--image', alt: media.alt
+            | image_tag: class: 'product-main__image-inner product-main__image-inner--image', alt: media.alt
             | default: product.title,
               loading: 'eager',
               decoding: 'async',
@@ -138,7 +138,7 @@
         {% elsif media.media_type == 'video' %}
           {%- assign video_source = media.sources | first -%}
           <video
-            class="main-product-v2__image-inner main-product-v2__video"
+            class="product-main__image-inner product-main__video"
             src="{{ video_source.url }}"
             muted
             playsinline
@@ -149,7 +149,7 @@
           {{
             media
             | media_tag:
-              class: 'main-product-v2__image-inner main-product-v2__image-inner--other',
+              class: 'product-main__image-inner product-main__image-inner--other',
               autoplay: false,
               controls: false,
               muted: true,
@@ -161,20 +161,30 @@
   </div>
 
   {%- comment -%} 视频播放/暂停按钮（与 hotspot 同层） {%- endcomment -%}
-  <div class="main-product-v2__video-controls">
+  <div class="product-main__video-controls">
     {%- for media in product.media -%}
       {% if media.media_type == 'video' %}
         <button
           type="button"
-          class="main-product-v2__video-toggle"
+          class="product-main__video-toggle"
           data-media-index="{{ forloop.index0 }}"
           data-video-toggle
           aria-label="Play/Pause video"
         >
-          <svg class="main-product-v2__video-icon main-product-v2__video-icon--play" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg
+            class="product-main__video-icon product-main__video-icon--play"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
             <path d="M8 5.5C8 4.59 8.99 4.05 9.75 4.56l9.5 6.5c0.67 0.46 0.67 1.42 0 1.88l-9.5 6.5C8.99 19.95 8 19.41 8 18.5V5.5z"/>
           </svg>
-          <svg class="main-product-v2__video-icon main-product-v2__video-icon--pause" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg
+            class="product-main__video-icon product-main__video-icon--pause"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
             <rect x="5" y="4" width="4" height="16" rx="1.5"/>
             <rect x="15" y="4" width="4" height="16" rx="1.5"/>
           </svg>
@@ -184,19 +194,19 @@
   </div>
 
   <div
-    class="main-product-v2__hotspot main-product-v2__hotspot--zoom"
-    data-main-product-v2-zoom-area
+    class="product-main__hotspot product-main__hotspot--zoom"
+    data-product-main-zoom-area
   ></div>
 </div>
 
 {% stylesheet %}
   /* 左侧媒体区相关样式 */
 
-  .main-product-v2__media {
+  .product-main__media {
     position: relative;
   }
 
-  .main-product-v2__viewer {
+  .product-main__viewer {
     position: relative;
     display: flex;
     align-items: center;
@@ -207,7 +217,7 @@
   }
 
   /* 缩略图竖向 carousel */
-  .main-product-v2__thumbs {
+  .product-main__thumbs {
     position: absolute;
     top: 8px;
     left: 8px;
@@ -219,7 +229,7 @@
     max-height: 50%;
   }
 
-  .main-product-v2__thumbs-viewport {
+  .product-main__thumbs-viewport {
     max-height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
@@ -231,20 +241,20 @@
   }
 
   /* 隐藏滚动条 - Chrome / Safari / Edge (Chromium) */
-  .main-product-v2__thumbs-viewport::-webkit-scrollbar {
+  .product-main__thumbs-viewport::-webkit-scrollbar {
     width: 0;
     height: 0;
     display: none;
   }
 
-  .main-product-v2__thumbs-track {
+  .product-main__thumbs-track {
     display: flex;
     flex-direction: column;
     row-gap: 6px;
     padding: 2px; /* 给选中缩略图的边框留空间，避免被裁掉 */
   }
 
-  .main-product-v2__thumbs-arrow {
+  .product-main__thumbs-arrow {
     flex: 0 0 auto;
     width: 32px;
     height: 32px;
@@ -260,30 +270,30 @@
     transition: opacity 160ms ease-out, background-color 160ms ease-out;
   }
 
-  .main-product-v2__thumbs-arrow:hover {
+  .product-main__thumbs-arrow:hover {
     background: rgba(0, 0, 0, 0.6);
   }
 
-  .main-product-v2__thumbs-arrow.is-disabled {
+  .product-main__thumbs-arrow.is-disabled {
     opacity: 0.3;
     cursor: default;
   }
 
-  .main-product-v2__thumbs-arrow-icon {
+  .product-main__thumbs-arrow-icon {
     width: 12px;
     height: 12px;
     display: block;
   }
 
-  .main-product-v2__thumbs-arrow-icon--up {
+  .product-main__thumbs-arrow-icon--up {
     transform: rotate(-90deg);
   }
 
-  .main-product-v2__thumbs-arrow-icon--down {
+  .product-main__thumbs-arrow-icon--down {
     transform: rotate(90deg);
   }
 
-  .main-product-v2__thumb {
+  .product-main__thumb {
     border: none;
     padding: 0;
     background: none;
@@ -292,11 +302,11 @@
     width: 60px;
   }
 
-  .main-product-v2__thumb.is-active {
+  .product-main__thumb.is-active {
     opacity: 1;
   }
 
-  .main-product-v2__thumb-inner {
+  .product-main__thumb-inner {
     position: relative;
     display: block;
     width: 100%;
@@ -308,7 +318,7 @@
   }
 
   /* 视频缩略图 play 角标 */
-  .main-product-v2__thumb-play {
+  .product-main__thumb-play {
     position: absolute;
     inset: 0;
     display: flex;
@@ -319,17 +329,15 @@
     pointer-events: none;
   }
 
-  .main-product-v2__thumb-play-icon {
+  .product-main__thumb-play-icon {
     width: 20px;
     height: 20px;
     fill: #fff;
     transform: translateX(1px);
-    filter:
-      drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5))
-      drop-shadow(0 0 1px rgba(0, 0, 0, 0.3));
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.3));
   }
 
-  .main-product-v2__thumb-inner img {
+  .product-main__thumb-inner img {
     display: block;
     width: 100%;
     height: 100%;
@@ -337,12 +345,12 @@
     border-radius: 10px;
   }
 
-  .main-product-v2__thumb.is-active .main-product-v2__thumb-inner {
+  .product-main__thumb.is-active .product-main__thumb-inner {
     box-shadow: 0 0 0 2px #000;
   }
 
   /* 主图容器：4:3 圆角 10px */
-  .main-product-v2__image-wrapper {
+  .product-main__image-wrapper {
     position: relative;
     width: 100%;
     max-width: 100%;
@@ -352,7 +360,7 @@
     border-radius: 10px;
   }
 
-  .main-product-v2__image {
+  .product-main__image {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -365,20 +373,20 @@
     will-change: opacity, transform;
   }
 
-  .main-product-v2__image.is-previous {
+  .product-main__image.is-previous {
     opacity: 1;
     transform: scale(1);
     z-index: 1;
   }
 
-  .main-product-v2__image.is-active {
+  .product-main__image.is-active {
     opacity: 1;
     transform: scale(1);
     z-index: 2;
   }
 
-  .main-product-v2__image-inner--image,
-  .main-product-v2__image img {
+  .product-main__image-inner--image,
+  .product-main__image img {
     width: 100%;
     height: 100%;
     display: block;
@@ -386,7 +394,7 @@
     object-fit: cover;
   }
 
-  .main-product-v2__video {
+  .product-main__video {
     width: 100%;
     height: 100%;
     display: block;
@@ -395,7 +403,7 @@
     background: #000;
   }
 
-  .main-product-v2__image-inner--other {
+  .product-main__image-inner--other {
     width: 100%;
     height: 100%;
     display: block;
@@ -403,14 +411,14 @@
     object-fit: cover;
   }
 
-  .main-product-v2__video-controls {
+  .product-main__video-controls {
     position: absolute;
     inset: 0;
     pointer-events: none; /* 让点击事件穿透到下层 */
     z-index: 10; /* 高于 hotspot */
   }
 
-  .main-product-v2__video-toggle {
+  .product-main__video-toggle {
     position: absolute;
     right: 14px;
     bottom: 14px;
@@ -431,101 +439,94 @@
     z-index: 10;
     opacity: 0;
     visibility: hidden;
-    transition:
-      opacity 0.22s ease-out,
-      visibility 0.22s ease-out,
-      background 0.18s ease-out;
-    box-shadow:
-      0 2px 8px rgba(0, 0, 0, 0.32),
-      0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: opacity 0.22s ease-out, visibility 0.22s ease-out, background 0.18s ease-out;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.2);
   }
 
-  .main-product-v2__video-toggle:hover {
+  .product-main__video-toggle:hover {
     background: rgba(220, 220, 220, 0.85);
   }
 
   /* 只有当前激活的视频对应的按钮才显示 */
-  .main-product-v2__video-toggle.is-active {
+  .product-main__video-toggle.is-active {
     opacity: 0.8;
     visibility: visible;
   }
 
   /* SVG 图标基础样式 */
-  .main-product-v2__video-icon {
+  .product-main__video-icon {
     width: 22px;
     height: 22px;
     fill: #fff;
     display: block;
     flex-shrink: 0;
-    filter:
-      drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55))
-      drop-shadow(0 0px 1px rgba(0, 0, 0, 0.35));
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0px 1px rgba(0, 0, 0, 0.35));
     transition: opacity 0.15s ease-out;
   }
 
   /* play 图标默认显示，pause 图标隐藏 */
-  .main-product-v2__video-icon--play {
+  .product-main__video-icon--play {
     display: block;
     /* play 三角形视觉居中微调 */
     transform: translateX(-1px);
   }
 
-  .main-product-v2__video-icon--pause {
+  .product-main__video-icon--pause {
     display: none;
   }
 
   /* 播放中：显示 pause，隐藏 play */
-  .main-product-v2__video-toggle.is-playing .main-product-v2__video-icon--play {
+  .product-main__video-toggle.is-playing .product-main__video-icon--play {
     display: none;
   }
 
-  .main-product-v2__video-toggle.is-playing .main-product-v2__video-icon--pause {
+  .product-main__video-toggle.is-playing .product-main__video-icon--pause {
     display: block;
   }
 
   /* 点击热点区域：整块主图都是 zoom 区域 */
-  .main-product-v2__hotspot {
+  .product-main__hotspot {
     position: absolute;
     inset: 0;
     z-index: 2;
     pointer-events: none; /* 让点击事件穿透到下层元素 */
   }
 
-  .main-product-v2__hotspot--zoom {
+  .product-main__hotspot--zoom {
     cursor: zoom-in;
     pointer-events: auto; /* 恢复 zoom 区域的点击事件 */
   }
 
   @media (hover: none), (pointer: coarse) {
-    .main-product-v2__viewer {
+    .product-main__viewer {
       cursor: auto;
     }
 
-    .main-product-v2__thumbs-arrow {
+    .product-main__thumbs-arrow {
       display: none;
     }
 
-    .main-product-v2__thumbs {
+    .product-main__thumbs {
       max-height: none;
     }
   }
 
-  .main-product-v2 .main-product-v2__hotspot {
+  .product-main .product-main__hotspot {
     display: block;
   }
 {% endstylesheet %}
 
 {% javascript %}
   document.addEventListener('DOMContentLoaded', function () {
-    // 支持页面多个 .main-product-v2，每个 section 独立初始化
-    document.querySelectorAll('.main-product-v2').forEach(function (section) {
-      var viewer = section.querySelector('.main-product-v2__viewer');
-      var thumbs = section.querySelectorAll('.main-product-v2__thumb');
-      var mainWrapper = section.querySelector('[data-main-product-v2-main-media]');
-      var mediaContainers = mainWrapper ? mainWrapper.querySelectorAll('.main-product-v2__image') : null;
-      var thumbsViewport = section.querySelector('[data-main-product-v2-thumbs-viewport]');
-      var thumbsArrowUp = section.querySelector('[data-main-product-v2-thumbs-arrow-up]');
-      var thumbsArrowDown = section.querySelector('[data-main-product-v2-thumbs-arrow-down]');
+    // 支持页面多个 .product-main，每个 section 独立初始化
+    document.querySelectorAll('.product-main').forEach(function (section) {
+      var viewer = section.querySelector('.product-main__viewer');
+      var thumbs = section.querySelectorAll('.product-main__thumb');
+      var mainWrapper = section.querySelector('[data-product-main-main-media]');
+      var mediaContainers = mainWrapper ? mainWrapper.querySelectorAll('.product-main__image') : null;
+      var thumbsViewport = section.querySelector('[data-product-main-thumbs-viewport]');
+      var thumbsArrowUp = section.querySelector('[data-product-main-thumbs-arrow-up]');
+      var thumbsArrowDown = section.querySelector('[data-product-main-thumbs-arrow-down]');
 
       if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer) {
         return;
@@ -634,8 +635,8 @@
       // 主图切换时控制视频播放/暂停 & 按钮显隐
       function handleMediaPlayback(prevIdx, currIdx) {
         mediaContainers.forEach(function (container, index) {
-          var video = container.querySelector('.main-product-v2__video');
-          var toggleBtn = section.querySelector('.main-product-v2__video-toggle[data-media-index="' + index + '"]');
+          var video = container.querySelector('.product-main__video');
+          var toggleBtn = section.querySelector('.product-main__video-toggle[data-media-index="' + index + '"]');
 
           // 控制按钮显隐
           if (toggleBtn) {
@@ -747,14 +748,14 @@
       });
 
       // 视频播放/暂停按钮点击
-      var videoToggles = section.querySelectorAll('.main-product-v2__video-toggle');
+      var videoToggles = section.querySelectorAll('.product-main__video-toggle');
       videoToggles.forEach(function (btn) {
         btn.addEventListener('click', function (event) {
           event.stopPropagation();
           var mediaIndex = parseInt(btn.getAttribute('data-media-index'), 10);
-          var container = mainWrapper.querySelector('.main-product-v2__image[data-media-index="' + mediaIndex + '"]');
+          var container = mainWrapper.querySelector('.product-main__image[data-media-index="' + mediaIndex + '"]');
           if (!container) return;
-          var video = container.querySelector('.main-product-v2__video');
+          var video = container.querySelector('.product-main__video');
           if (!video) return;
 
           video.loop = true;
