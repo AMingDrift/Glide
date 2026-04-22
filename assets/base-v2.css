@@ -147,6 +147,39 @@ ol {
   list-style: none;
 }
 
+/* ============================================
+   Page width & card utilities (v2)
+   ============================================ */
+
+/* page-width-v2:
+   - 限制内容在 page width 内
+   - 提供统一的左右 padding 和居中布局
+*/
+.page-width-v2 {
+  padding-block: 24px;
+  margin-inline: auto;
+  padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
+  max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
+}
+
+/* page-card:
+   - 使用当前 color scheme 的背景/前景色
+   - 统一 card 的圆角、阴影、内边距
+*/
+.page-card {
+  background-color: rgb(var(--color-background, 255, 255, 255));
+  color: rgb(var(--color-foreground, 0, 0, 0));
+  border-radius: var(--section-page-radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  padding: 24px;
+}
+
+@media screen and (min-width: 1024px) {
+  .page-card {
+    padding: 32px;
+  }
+}
+
 .block-text--max-width {
   max-width: var(--max-width-block-text);
 }
