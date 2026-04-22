@@ -141,6 +141,7 @@ button[disabled],
   cursor: not-allowed;
 }
 
+.button[disabled]::before,
 .button.disabled::before,
 .button[aria-disabled='true']::before {
   display: none; /* 禁用时不显示水波纹 */
