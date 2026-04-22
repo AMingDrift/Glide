@@ -51,7 +51,7 @@
   }
 
   function initMainProductSections() {
-    var sections = document.querySelectorAll(".main-product-v2[data-has-variants]");
+    var sections = document.querySelectorAll(".product-main[data-has-variants]");
     if (!sections.length) return;
 
     sections.forEach(function (sectionEl) {
