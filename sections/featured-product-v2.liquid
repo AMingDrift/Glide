@@ -27,54 +27,6 @@
     </div>
   </section>
 {%- endif -%}
-{% stylesheet %}
-  /*
-    featured-product-v2 section 层只负责：
-    - 首页该 section 的整体间距/布局挂钩
-    - View details 链接的样式
-    page-width 和 card 视觉由：
-    - base-v2.css 中的 .page-width-v2 / .page-card 提供
-    内容级样式由：
-    - snippets/main-product-v2-content.liquid 中的 stylesheet 提供
-  */
-
-  /* Featured product 区块：如果需要，可以在这里追加首页特有的 margin 等 */
-  .featured-product-v2 {
-    /* 目前只使用 page-width-v2 的布局，如需额外上下间距可以在此增加
-       例如：
-       margin-block: 32px;
-    */
-  }
-
-  .featured-product-v2 .featured-product-v2__view-details {
-    margin-top: 12px;
-  }
-
-  .featured-product-v2 .featured-product-v2__view-details-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.9rem;
-    text-decoration: none;
-
-    /* 使用当前 section color scheme 的前景色 */
-    color: rgb(var(--color-foreground, 255, 255, 255));
-    opacity: 0.9;
-
-    /* 细下划线，颜色略淡一些 */
-    border-bottom: 1px solid
-      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 40%, rgb(var(--color-background, 0, 0, 0)) 60%);
-    padding-bottom: 2px;
-
-    transition: opacity 150ms ease, border-color 150ms ease, color 150ms ease;
-  }
-
-  .featured-product-v2 .featured-product-v2__view-details-link:hover,
-  .featured-product-v2 .featured-product-v2__view-details-link:focus-visible {
-    opacity: 1;
-    border-color: rgb(var(--color-foreground, 255, 255, 255));
-  }
-{% endstylesheet %}
 
 {% schema %}
 {
