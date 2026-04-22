@@ -1,15 +1,27 @@
-{% doc %}
-  Renders the shared inner layout, blocks, and styles for main-product-v2
-  and featured-product-v2 sections.
+{% comment %}
+  product-main-content.liquid
+  --------------------------------
+  通用的产品主信息内容片段，包含：
+  - 左图右文两列布局 + sticky 行为
+  - Vendor / Title / Price / Stock status
+  - Variant picker / Buy buttons / Text with icon
+  - Description / Collapsible tabs / Custom text
+  - Social share / Spacer / SKU / Barcode
+  - 通用的 “View details” 链接
+  - Variants JSON + media zoom modal 钩子
 
-  Expects:
-  - product: the product object to render
-  - section: the current section object (used for blocks, id, settings)
+  依赖：
+  - 外层 section 负责：
+    <section class="product-main ... page-width-v2" data-has-variants>
+      <div class="product-main__card page-card color-scheme-{{ section_scheme_id }}">
+        {% render 'product-main-content', product: product, section: section %}
+      </div>
+    </section>
 
-  Used by:
-  - sections/main-product-v2.liquid
-  - sections/featured-product-v2.liquid
-{% enddoc %}
+  - page-width-v2 / page-card 在 base-v2.css 中定义
+  - window.ShopThemeMainProductV2.init 在全局 JS 中使用
+    <script data-main-product-v2-variants> 提供的 JSON
+{% endcomment %}
 
 {% stylesheet %}
   /* ============================================
@@ -18,38 +30,38 @@
 
   /* 桌面端：根据左右列高度决定哪个列 sticky */
   @media screen and (min-width: 1024px) {
-    .main-product-v2__left,
-    .main-product-v2__right {
+    .product-main__media-column,
+    .product-main__info-column {
       align-self: flex-start;
     }
 
-    .main-product-v2__side--sticky {
+    .product-main__column--sticky {
       position: sticky;
       top: 55px;
     }
   }
 
   /* 主产品内容的左右两列布局（挂在 card 内部） */
-  .main-product-v2__card .main-product-v2__inner {
+  .product-main__card .product-main__inner {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     column-gap: 40px;
     align-items: flex-start;
   }
 
-  .main-product-v2__left,
-  .main-product-v2__right {
+  .product-main__media-column,
+  .product-main__info-column {
     align-self: flex-start;
   }
 
   @media screen and (max-width: 1023px) {
-    .main-product-v2__card .main-product-v2__inner {
+    .product-main__card .product-main__inner {
       grid-template-columns: minmax(0, 1fr);
       row-gap: 32px;
     }
 
-    .main-product-v2__left,
-    .main-product-v2__right {
+    .product-main__media-column,
+    .product-main__info-column {
       position: static;
     }
   }
@@ -58,7 +70,7 @@
      Content styles (vendor, title, price, etc.)
      ============================================ */
 
-  .main-product-v2__vendor {
+  .product-main__vendor {
     font-size: 0.8rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -66,102 +78,102 @@
     margin-bottom: 4px;
   }
 
-  .main-product-v2__vendor a {
+  .product-main__vendor a {
     text-decoration: none;
     color: inherit;
   }
 
-  .main-product-v2__vendor a:hover,
-  .main-product-v2__vendor a:focus-visible {
+  .product-main__vendor a:hover,
+  .product-main__vendor a:focus-visible {
     text-decoration: underline;
   }
 
-  .main-product-v2__info > * + * {
+  .product-main__info > * + * {
     margin-top: 16px;
   }
 
-  .main-product-v2__title {
+  .product-main__title {
     margin: 0 0 12px;
   }
 
-  .main-product-v2__subheading {
+  .product-main__subheading {
     margin: 0 0 8px;
     font-weight: 600;
   }
 
-  .main-product-v2__price {
+  .product-main__price {
     margin-bottom: 16px;
   }
 
-  .main-product-v2__price-current {
+  .product-main__price-current {
     font-weight: 600;
     margin-right: 8px;
   }
 
-  .main-product-v2__price-compare {
+  .product-main__price-compare {
     text-decoration: line-through;
     opacity: 0.7;
     font-size: 0.9em;
   }
 
-  .main-product-v2__buy {
+  .product-main__buy {
     margin-top: 24px;
   }
 
-  .main-product-v2__description-body {
+  .product-main__description-body {
     font-size: 0.95rem;
     line-height: 1.7;
   }
 
-  .main-product-v2__description-body--clamp {
+  .product-main__description-body--clamp {
     display: -webkit-box;
     -webkit-line-clamp: 6;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
-  .main-product-v2__custom-text-body {
+  .product-main__custom-text-body {
     font-size: 0.95rem;
     line-height: 1.7;
   }
 
-  .main-product-v2__stock-status {
+  .product-main__stock-status {
     margin-bottom: 8px;
   }
 
-  .main-product-v2__sku {
+  .product-main__sku {
     font-size: 0.85rem;
     opacity: 0.8;
   }
 
-  .main-product-v2__sku-label {
+  .product-main__sku-label {
     font-weight: 600;
     margin-right: 4px;
   }
 
-  .main-product-v2__sku-value {
+  .product-main__sku-value {
     margin-right: 8px;
   }
 
-  .main-product-v2__sku-separator {
+  .product-main__sku-separator {
     margin: 0 4px;
     opacity: 0.6;
   }
 
-  .main-product-v2__spacer {
+  .product-main__spacer {
     width: 100%;
     display: block !important;
   }
 
-  .main-product-v2__spacer--small {
+  .product-main__spacer--small {
     height: 8px;
   }
 
-  .main-product-v2__spacer--medium {
+  .product-main__spacer--medium {
     height: 16px;
   }
 
-  .main-product-v2__spacer--large {
+  .product-main__spacer--large {
     height: 32px;
   }
 
@@ -169,11 +181,11 @@
      View details block (可被多个 section 复用)
      ============================================ */
 
-  .featured-product-v2__view-details {
+  .product-main__view-details {
     margin-top: 12px;
   }
 
-  .featured-product-v2__view-details-link {
+  .product-main__view-details-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -192,8 +204,8 @@
     transition: opacity 150ms ease, border-color 150ms ease, color 150ms ease;
   }
 
-  .featured-product-v2__view-details-link:hover,
-  .featured-product-v2__view-details-link:focus-visible {
+  .product-main__view-details-link:hover,
+  .product-main__view-details-link:focus-visible {
     opacity: 1;
     border-color: rgb(var(--color-foreground, 255, 255, 255));
   }
@@ -204,15 +216,15 @@
 {%- endif -%}
 
 {%- if product != blank -%}
-  <div class="main-product-v2__inner">
-    <div class="main-product-v2__left">
-      <div class="main-product-v2__media">
+  <div class="product-main__inner">
+    <div class="product-main__media-column">
+      <div class="product-main__media">
         {%- render 'main-product-v2-media', product: product, section: section -%}
       </div>
     </div>
 
-    <div class="main-product-v2__right">
-      <div class="main-product-v2__info">
+    <div class="product-main__info-column">
+      <div class="product-main__info">
         {%- for block in section.blocks -%}
           {%- case block.type -%}
             {%- when 'vendor' -%}
@@ -231,7 +243,7 @@
                   {%- assign vendor_url = selected_link -%}
                 {%- endif -%}
 
-                <div class="main-product-v2__vendor" {{ block.shopify_attributes }}>
+                <div class="product-main__vendor" {{ block.shopify_attributes }}>
                   {%- if vendor_url != blank -%}
                     <a
                       href="{{ vendor_url }}"
@@ -250,7 +262,7 @@
 
             {%- when 'title' -%}
               <h1
-                class="main-product-v2__title heading--{{ block.settings.heading_size | default: 'medium' }}"
+                class="product-main__title heading--{{ block.settings.heading_size | default: 'medium' }}"
                 {{ block.shopify_attributes }}
               >
                 {{ product.title }}
@@ -258,19 +270,19 @@
 
             {%- when 'price' -%}
               <div
-                class="main-product-v2__price heading--{{ block.settings.heading_size | default: 'large' }}"
+                class="product-main__price heading--{{ block.settings.heading_size | default: 'large' }}"
                 {{ block.shopify_attributes }}
               >
                 {%- assign current_variant = product.selected_or_first_available_variant -%}
                 {%- if current_variant.compare_at_price > current_variant.price -%}
-                  <span class="main-product-v2__price-current">
+                  <span class="product-main__price-current">
                     {{ current_variant.price | money }}
                   </span>
-                  <span class="main-product-v2__price-compare">
+                  <span class="product-main__price-compare">
                     {{ current_variant.compare_at_price | money }}
                   </span>
                 {%- else -%}
-                  <span class="main-product-v2__price-current">
+                  <span class="product-main__price-current">
                     {{ current_variant.price | money }}
                   </span>
                 {%- endif -%}
@@ -278,7 +290,7 @@
 
             {%- when 'stock_status' -%}
               <div
-                class="main-product-v2__stock-status text--{{ block.settings.text_size | default: 'medium' }}"
+                class="product-main__stock-status text--{{ block.settings.text_size | default: 'medium' }}"
                 {{ block.shopify_attributes }}
               >
                 {%- render 'product-stock-status', product: product -%}
@@ -297,7 +309,7 @@
 
             {%- when 'description' -%}
               {%- if product.description != blank -%}
-                <div class="main-product-v2__description" {{ block.shopify_attributes }}>
+                <div class="product-main__description" {{ block.shopify_attributes }}>
                   {%- if block.settings.collapsible -%}
                     {%- render 'collapsible-block',
                       heading: 'Description',
@@ -306,7 +318,7 @@
                       content: product.description
                     -%}
                   {%- else -%}
-                    <div class="main-product-v2__description-body main-product-v2__description-body--clamp">
+                    <div class="product-main__description-body product-main__description-body--clamp">
                       {{ product.description }}
                     </div>
                   {%- endif -%}
@@ -314,7 +326,7 @@
               {%- endif -%}
 
             {%- when 'collapsible_tab' -%}
-              <div class="main-product-v2__extra" {{ block.shopify_attributes }}>
+              <div class="product-main__extra" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
                   {%- render 'collapsible-block',
                     heading: block.settings.heading,
@@ -327,17 +339,17 @@
               </div>
 
             {%- when 'custom_text' -%}
-              <div class="main-product-v2__custom-text" {{ block.shopify_attributes }}>
+              <div class="product-main__custom-text" {{ block.shopify_attributes }}>
                 {%- if block.settings.heading != blank -%}
                   <h2
-                    class="main-product-v2__subheading heading--{{ block.settings.heading_size | default: 'medium' }}"
+                    class="product-main__subheading heading--{{ block.settings.heading_size | default: 'medium' }}"
                   >
                     {{ block.settings.heading | escape }}
                   </h2>
                 {%- endif -%}
 
                 {%- if block.settings.content != blank -%}
-                  <div class="main-product-v2__custom-text-body">
+                  <div class="product-main__custom-text-body">
                     {{ block.settings.content }}
                   </div>
                 {%- endif -%}
@@ -348,24 +360,24 @@
 
             {%- when 'spacer' -%}
               <div
-                class="main-product-v2__spacer main-product-v2__spacer--{{ block.settings.size | default: 'medium' }}"
+                class="product-main__spacer product-main__spacer--{{ block.settings.size | default: 'medium' }}"
                 {{ block.shopify_attributes }}
               ></div>
 
             {%- when 'sku_barcode' -%}
               {%- assign current_variant = product.selected_or_first_available_variant -%}
               {%- if current_variant.sku != blank or current_variant.barcode != blank -%}
-                <div class="main-product-v2__sku" {{ block.shopify_attributes }}>
+                <div class="product-main__sku" {{ block.shopify_attributes }}>
                   {%- if block.settings.show_sku and current_variant.sku != blank -%}
-                    <span class="main-product-v2__sku-label">SKU:</span>
-                    <span class="main-product-v2__sku-value">
+                    <span class="product-main__sku-label">SKU:</span>
+                    <span class="product-main__sku-value">
                       {{ current_variant.sku | escape }}
                     </span>
                   {%- endif -%}
                   {%- if block.settings.show_barcode and current_variant.barcode != blank -%}
-                    <span class="main-product-v2__sku-separator" aria-hidden="true">/</span>
-                    <span class="main-product-v2__sku-label">Barcode:</span>
-                    <span class="main-product-v2__sku-value">
+                    <span class="product-main__sku-separator" aria-hidden="true">/</span>
+                    <span class="product-main__sku-label">Barcode:</span>
+                    <span class="product-main__sku-value">
                       {{ current_variant.barcode | escape }}
                     </span>
                   {%- endif -%}
@@ -373,10 +385,10 @@
               {%- endif -%}
 
             {%- when 'view_details' -%}
-              <div class="featured-product-v2__view-details" {{ block.shopify_attributes }}>
+              <div class="product-main__view-details" {{ block.shopify_attributes }}>
                 <a
                   href="{{ product.url }}"
-                  class="featured-product-v2__view-details-link"
+                  class="product-main__view-details-link"
                 >
                   {{ block.settings.label | default: 'View details' | escape }}
                 </a>
@@ -408,7 +420,7 @@
   {%- render 'media-zoom-modal',
     section_id: section.id,
     scheme_id: section.settings.color_scheme,
-    root_selector: '.main-product-v2',
+    root_selector: '.product-main',
     main_media_selector: '[data-main-product-v2-main-media]',
     media_item_selector: '.main-product-v2__image',
     thumb_selector: '.main-product-v2__thumb',
