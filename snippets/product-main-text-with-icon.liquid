@@ -3,10 +3,10 @@
 
 {%- if icon_setting == 'none' and text == blank -%}
 {%- else -%}
-  <div class="main-product-v2__text-with-icon" {{ block.shopify_attributes }}>
-    <div class="main-product-v2__text-with-icon-inner">
+  <div class="product-main__text-with-icon" {{ block.shopify_attributes }}>
+    <div class="product-main__text-with-icon-inner">
       {%- unless icon_setting == 'none' -%}
-        <span class="main-product-v2__text-with-icon-icon" aria-hidden="true">
+        <span class="product-main__text-with-icon-icon" aria-hidden="true">
           {%- case icon_setting -%}
             {%- when 'shipping' -%}
               {%- render 'icon-shipping' -%}
@@ -27,7 +27,7 @@
       {%- endunless -%}
 
       {%- if text != blank -%}
-        <div class="main-product-v2__text-with-icon-body">
+        <div class="product-main__text-with-icon-body">
           {{ text }}
         </div>
       {%- endif -%}
@@ -36,29 +36,29 @@
 {%- endif -%}
 
 <style>
-  .main-product-v2__text-with-icon + .main-product-v2__text-with-icon {
+  .product-main__text-with-icon + .product-main__text-with-icon {
     margin-top: 8px;
   }
 
-  .main-product-v2__text-with-icon-inner {
+  .product-main__text-with-icon-inner {
     display: flex;
     align-items: flex-start;
     gap: 8px;
   }
 
-  .main-product-v2__text-with-icon-icon {
+  .product-main__text-with-icon-icon {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
-  .main-product-v2__text-with-icon-icon .icon {
+  .product-main__text-with-icon-icon .icon {
     width: 20px;
     height: 20px;
   }
 
-  .main-product-v2__text-with-icon-body {
+  .product-main__text-with-icon-body {
     flex: 1 1 auto;
     min-width: 0;
     font-size: 0.85rem;
