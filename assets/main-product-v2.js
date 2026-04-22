@@ -214,7 +214,7 @@ window.ShopThemeMainProductV2 = (function () {
         addToCartButton.disabled = true;
         addToCartButton.textContent = soldOutLabel;
 
-        // 新增：标记 Sold out 状态
+        // 标记 Sold out 状态（用于 cursor 等样式）
         addToCartButton.classList.add("is-sold-out");
 
         if (dynamicCheckout) {
@@ -223,6 +223,9 @@ window.ShopThemeMainProductV2 = (function () {
       } else {
         addToCartButton.disabled = false;
         addToCartButton.textContent = defaultLabel;
+
+        // 恢复为正常状态
+        addToCartButton.classList.remove("is-sold-out");
 
         if (dynamicCheckout) {
           dynamicCheckout.style.display = "";
