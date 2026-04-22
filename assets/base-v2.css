@@ -1,5 +1,18 @@
 /* assets/base-v2.css */
+/* 
+  ⚠️ IMPORTANT: DO NOT USE @import IN THEME CSS FILES
+  
+  - 不要在 base-v2.css 或其他主题 CSS 中使用 @import url('xxx.css')。
+  - Shopify 主题在构建 / 部署时可能会将 CSS 打包或缓存，导致被 @import 的文件
+    （例如 component-button.css）更新后，实际生效的仍然是旧版本（来自旧的打包结果）。
+  - 这会出现「修改了 assets/*.css 但前台样式始终不更新」的错觉，调试非常困难。
 
+  ✅ 正确做法：
+  - 在 layout/theme.liquid（或相应 layout 文件）中使用：
+      {{ 'component-button.css' | asset_url | stylesheet_tag }}
+    显式引入每个组件 CSS 资产。
+  - 避免 CSS 内部的 @import，确保浏览器直接请求最新的 assets/*.css 文件。
+*/
 /* 仅在编辑器预览中隐藏 */
 /* 统一滚动条样式 - 包括编辑器预览 */
 /* 统一滚动条样式 - 编辑器和前台一致 */
