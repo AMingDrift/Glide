@@ -1,7 +1,9 @@
+// assets/product-main-init.js
+
 (function () {
   function setupStickySidebar(sectionEl) {
-    var left = sectionEl.querySelector(".main-product-v2__left");
-    var right = sectionEl.querySelector(".main-product-v2__right");
+    var left = sectionEl.querySelector(".product-main__media-column");
+    var right = sectionEl.querySelector(".product-main__info-column");
     if (!left || !right) return;
 
     var isDesktop = window.innerWidth >= 1024;
@@ -9,13 +11,13 @@
 
     function applySticky() {
       if (!isDesktop) {
-        left.classList.remove("main-product-v2__side--sticky");
-        right.classList.remove("main-product-v2__side--sticky");
+        left.classList.remove("product-main__column--sticky");
+        right.classList.remove("product-main__column--sticky");
         return;
       }
 
-      left.classList.remove("main-product-v2__side--sticky");
-      right.classList.remove("main-product-v2__side--sticky");
+      left.classList.remove("product-main__column--sticky");
+      right.classList.remove("product-main__column--sticky");
 
       var leftHeight = left.offsetHeight;
       var rightHeight = right.offsetHeight;
@@ -23,9 +25,9 @@
       if (!leftHeight || !rightHeight) return;
 
       if (leftHeight < rightHeight) {
-        left.classList.add("main-product-v2__side--sticky");
+        left.classList.add("product-main__column--sticky");
       } else if (rightHeight < leftHeight) {
-        right.classList.add("main-product-v2__side--sticky");
+        right.classList.add("product-main__column--sticky");
       }
     }
 
@@ -50,36 +52,33 @@
     applySticky();
   }
 
-  function initMainProductSections() {
+  function initProductMainSections() {
     var sections = document.querySelectorAll(".product-main[data-has-variants]");
     if (!sections.length) return;
 
     sections.forEach(function (sectionEl) {
       // 防止重复初始化
-      if (sectionEl.dataset.mainProductV2Initialized === "true") {
+      if (sectionEl.dataset.productMainInitialized === "true") {
         return;
       }
 
-      // 调用你现有的 main-product-v2 逻辑（变体、库存、按钮等）
-      if (window.ShopThemeMainProductV2 && typeof window.ShopThemeMainProductV2.init === "function") {
+      if (window.ProductMain && typeof window.ProductMain.init === "function") {
         try {
-          window.ShopThemeMainProductV2.init(sectionEl);
+          window.ProductMain.init(sectionEl);
         } catch (e) {
-          console.error("Error initializing main product v2 section", e);
+          console.error("Error initializing product main section", e);
         }
       }
 
-      // 设置 sticky sidebar
       setupStickySidebar(sectionEl);
 
-      // 标记已初始化，避免重复
-      sectionEl.dataset.mainProductV2Initialized = "true";
+      sectionEl.dataset.productMainInitialized = "true";
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initMainProductSections);
+    document.addEventListener("DOMContentLoaded", initProductMainSections);
   } else {
-    initMainProductSections();
+    initProductMainSections();
   }
 })();
