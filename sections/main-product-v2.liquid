@@ -29,6 +29,17 @@
 </section>
 
 {% stylesheet %}
+  /*
+    main-product-v2 section 层只负责：
+    - sticky sidebar 行为
+    - inner grid 布局
+    page-width 和 card 视觉由：
+    - base-v2.css 中的 .page-width-v2 / .page-card 提供
+    内容级样式（vendor/title/price/...）由：
+    - snippets/main-product-v2-content.liquid 中的 {% stylesheet %} 提供
+  */
+
+  /* 桌面端：根据左右列高度决定哪个列 sticky */
   @media screen and (min-width: 1024px) {
     .main-product-v2__left,
     .main-product-v2__right {
@@ -41,6 +52,7 @@
     }
   }
 
+  /* 主产品内容的左右两列布局（挂在 card 内部） */
   .main-product-v2__card .main-product-v2__inner {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
