@@ -1,17 +1,17 @@
 {% doc %}
-  Renders the variant picker for main-product-v2 section, supporting buttons or dropdowns
+  Renders the variant picker for product-main section, supporting buttons or dropdowns
   and optional color swatches. Styles inherit the active color scheme from the
-  parent .main-product-v2 section (color-scheme-{{ section_scheme_id }}).
+  parent .product-main section (color-scheme-{{ section_scheme_id }}).
 
-  Expects to be rendered inside main-product-v2 with a block:
-  {% render 'main-product-v2-variant-picker', product: product, block: block %}
+  Expects to be rendered inside product-main with a block:
+  {% render 'product-main-variant-picker', product: product, block: block %}
 
   The parent section is responsible for applying a color scheme class that defines
   CSS variables like --color-foreground and --color-background.
 {% enddoc %}
 
 <div
-  class="main-product-v2__variant-picker"
+  class="product-main__variant-picker"
   data-variant-picker
   {{ block.shopify_attributes }}
 >
@@ -132,20 +132,20 @@
 </div>
 
 {% stylesheet %}
-  .main-product-v2 .variant-picker__option {
+  .product-main .variant-picker__option {
     margin-bottom: 12px;
     padding: 0;
     border: 0;
   }
 
-  .main-product-v2 .variant-picker__option-label {
+  .product-main .variant-picker__option-label {
     margin: 0 0 4px;
     font-size: 0.9rem;
     font-weight: 500;
     color: rgb(var(--color-foreground, 255, 255, 255));
   }
 
-  .main-product-v2 .variant-picker__select {
+  .product-main .variant-picker__select {
     display: block;
     width: 100%;
     padding: 8px 10px;
@@ -162,14 +162,14 @@
     color: rgb(var(--color-foreground, 255, 255, 255));
   }
 
-  .main-product-v2 .variant-picker__value-list {
+  .product-main .variant-picker__value-list {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
 
   /* 基础：可用、未选中的 pill 按钮 */
-  .main-product-v2 .variant-picker__value {
+  .product-main .variant-picker__value {
     border-radius: 999px;
     padding: 6px 12px;
     background-color: transparent;
@@ -190,7 +190,7 @@
   }
 
   /* hover：只对「未选中且可用」生效，selected 不受 hover 改色影响 */
-  .main-product-v2 .variant-picker__value:not(.is-unavailable):not(.is-selected):hover {
+  .product-main .variant-picker__value:not(.is-unavailable):not(.is-selected):hover {
     border-color: color-mix(
       in srgb,
       rgb(var(--color-foreground, 255, 255, 255)) 50%,
@@ -204,7 +204,7 @@
     /* 不改 color，这样文字颜色 + 细线都用前景色 */
   }
 
-  .main-product-v2 .variant-picker__value.is-unavailable:not(.is-selected):hover {
+  .product-main .variant-picker__value.is-unavailable:not(.is-selected):hover {
     border-color: color-mix(
       in srgb,
       rgb(var(--color-foreground, 255, 255, 255)) 35%,
@@ -218,14 +218,14 @@
   }
 
   /* 选中状态：优先级最高（hover 时依然保持这套颜色） */
-  .main-product-v2 .variant-picker__value.is-selected {
+  .product-main .variant-picker__value.is-selected {
     border-color: rgb(var(--color-foreground, 255, 255, 255));
     background-color: rgb(var(--color-foreground, 255, 255, 255));
     color: rgb(var(--color-background, 0, 0, 0));
   }
 
   /* swatch 类型的 value，内部排版稍微不同 */
-  .main-product-v2 .variant-picker__value--swatch {
+  .product-main .variant-picker__value--swatch {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -233,7 +233,7 @@
   }
 
   /* 小圆点本身（variant-picker__swatch） */
-  .main-product-v2 .variant-picker__swatch {
+  .product-main .variant-picker__swatch {
     width: 18px;
     height: 18px;
     border-radius: 50%;
@@ -250,17 +250,17 @@
     flex-shrink: 0;
   }
 
-  .main-product-v2 .variant-picker__label {
+  .product-main .variant-picker__label {
     font-size: 0.85rem;
   }
 
   /* 不可用：整体透明度降低，但仍可点击、仍可切换变体 */
-  .main-product-v2 .variant-picker__value.is-unavailable {
+  .product-main .variant-picker__value.is-unavailable {
     opacity: 0.4;
   }
 
   /* 不可用：中央一条 45° 细线（左下 → 右上），颜色 = 当前文字颜色 */
-  .main-product-v2 .variant-picker__value.is-unavailable::after {
+  .product-main .variant-picker__value.is-unavailable::after {
     content: '';
     position: absolute;
     top: 50%;
