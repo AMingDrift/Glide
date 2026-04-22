@@ -96,6 +96,30 @@ button,
   box-shadow: 0 4px 14px rgba(0,0,0,0.16);
 }
 
+/* 禁用状态下，关闭 invert-on-hover 的悬停效果 */
+.button--invert-on-hover[disabled],
+.button--invert-on-hover.disabled,
+.button--invert-on-hover[aria-disabled='true'] {
+  /* 保持初始背景和文字颜色，不做反转 */
+  background: rgb(var(--color-button));
+  color: rgb(var(--color-button-text));
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transform: none;
+}
+
+/* 禁用状态下，即使 hover/focus-visible 也不触发反转效果 */
+.button--invert-on-hover[disabled]:hover,
+.button--invert-on-hover.disabled:hover,
+.button--invert-on-hover[aria-disabled='true']:hover,
+.button--invert-on-hover[disabled]:focus-visible,
+.button--invert-on-hover.disabled:focus-visible,
+.button--invert-on-hover[aria-disabled='true']:focus-visible {
+  background: rgb(var(--color-button));
+  color: rgb(var(--color-button-text));
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transform: none;
+}
+
 
 /* ============================================
    Button Variants
