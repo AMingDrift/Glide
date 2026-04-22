@@ -121,17 +121,17 @@ window.ProductMain = (function () {
     if (!Array.isArray(variants) || !variants.length) return;
 
     // 表单和核心元素
-    var form = rootEl.querySelector(".main-product-v2__form");
+    var form = rootEl.querySelector(".product-main__form");
     if (!form) return;
 
     var idInput = form.querySelector('input[name="id"]');
     if (!idInput) return;
 
-    var addToCartButton = form.querySelector(".main-product-v2__add-to-cart");
+    var addToCartButton = form.querySelector(".product-main__add-to-cart");
     if (!addToCartButton) return;
 
     var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
-    var quantityInput = form.querySelector(".main-product-v2__quantity-input");
+    var quantityInput = form.querySelector(".product-main__quantity-input");
 
     function applyQuantityRuleForVariant(variant) {
       if (!quantityInput || !variant || !variant.quantity_rule) return;
