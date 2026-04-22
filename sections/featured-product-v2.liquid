@@ -28,15 +28,24 @@
   </section>
 {%- endif -%}
 {% stylesheet %}
-  /* Featured product section 外层：控制首页上的上下间距和最大宽度 */
+  /*
+    featured-product-v2 section 层只负责：
+    - 首页该 section 的整体间距/布局挂钩
+    - View details 链接的样式
+    page-width 和 card 视觉由：
+    - base-v2.css 中的 .page-width-v2 / .page-card 提供
+    内容级样式由：
+    - snippets/main-product-v2-content.liquid 中的 stylesheet 提供
+  */
+
+  /* Featured product 区块：如果需要，可以在这里追加首页特有的 margin 等 */
   .featured-product-v2 {
-    padding-block: 24px;
-    margin-inline: auto;
-    padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-    max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
+    /* 目前只使用 page-width-v2 的布局，如需额外上下间距可以在此增加
+       例如：
+       margin-block: 32px;
+    */
   }
 
-  /* View details 区块：放在右侧信息区的最底部 */
   .featured-product-v2 .featured-product-v2__view-details {
     margin-top: 12px;
   }
