@@ -1,4 +1,6 @@
-window.ShopThemeMainProductV2 = (function () {
+// assets/product-main.js
+
+window.ProductMain = (function () {
   function getSelectedOptions(variantPickerEl) {
     var options = [];
     var optionFieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
@@ -98,9 +100,11 @@ window.ShopThemeMainProductV2 = (function () {
   function init(rootEl, options) {
     if (!rootEl) return;
 
+    // variant picker 容器
     var variantPickerEl = rootEl.querySelector("[data-variant-picker]");
     if (!variantPickerEl) return;
 
+    // 获取变体数据
     var variants = (options && options.variants) || null;
     if (!variants) {
       var variantsScript = rootEl.querySelector("script[data-main-product-v2-variants]");
@@ -109,12 +113,14 @@ window.ShopThemeMainProductV2 = (function () {
       try {
         variants = JSON.parse(variantsScript.textContent);
       } catch (error) {
+        console.error("Error parsing product variants JSON", error);
         return;
       }
     }
 
     if (!Array.isArray(variants) || !variants.length) return;
 
+    // 表单和核心元素
     var form = rootEl.querySelector(".main-product-v2__form");
     if (!form) return;
 
@@ -208,6 +214,7 @@ window.ShopThemeMainProductV2 = (function () {
       var defaultLabel = addToCartButton.getAttribute("data-default-label") || addToCartButton.textContent;
       var soldOutLabel = addToCartButton.getAttribute("data-sold-out-label") || defaultLabel;
 
+      // 保存默认文案，方便后续恢复
       addToCartButton.setAttribute("data-default-label", defaultLabel);
 
       if (matchedVariant.available === false) {
@@ -233,16 +240,17 @@ window.ShopThemeMainProductV2 = (function () {
       }
 
       applyQuantityRuleForVariant(matchedVariant);
-
       markUnavailableValues(variantPickerEl, variants);
       updateStockStatus(matchedVariant);
     }
 
+    // 监听 dropdown 变体选择
     variantPickerEl.addEventListener("change", function (event) {
       if (!event.target.classList.contains("variant-picker__select")) return;
       updateForSelection();
     });
 
+    // 监听按钮式变体选择
     variantPickerEl.addEventListener("click", function (event) {
       var button = event.target.closest(".variant-picker__value");
       if (!button) return;
@@ -259,6 +267,7 @@ window.ShopThemeMainProductV2 = (function () {
       updateForSelection();
     });
 
+    // 初始化一次
     updateForSelection();
   }
 
