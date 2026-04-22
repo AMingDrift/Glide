@@ -28,45 +28,15 @@
   </section>
 {%- endif -%}
 {% stylesheet %}
+  /* Featured product section 外层：控制首页上的上下间距和最大宽度 */
   .featured-product-v2 {
     padding-block: 24px;
     margin-inline: auto;
     padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
     max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
-    border-radius: var(--section-page-radius);
   }
 
-  .featured-product-v2 .main-product-v2__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    column-gap: 40px;
-    align-items: flex-start;
-  }
-
-  .featured-product-v2 .main-product-v2__left,
-  .featured-product-v2 .main-product-v2__right {
-    align-self: flex-start;
-  }
-
-  @media screen and (max-width: 1023px) {
-    .featured-product-v2 .main-product-v2__inner {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 32px;
-    }
-  }
-
-  .featured-product-v2 .main-product-v2__info > * + * {
-    margin-top: 16px;
-  }
-
-  .featured-product-v2 .main-product-v2__title {
-    margin: 0 0 12px;
-  }
-
-  .featured-product-v2 .main-product-v2__price {
-    margin-bottom: 16px;
-  }
-
+  /* View details 区块：放在右侧信息区的最底部 */
   .featured-product-v2 .featured-product-v2__view-details {
     margin-top: 12px;
   }
@@ -77,11 +47,16 @@
     gap: 6px;
     font-size: 0.9rem;
     text-decoration: none;
+
+    /* 使用当前 section color scheme 的前景色 */
     color: rgb(var(--color-foreground, 255, 255, 255));
     opacity: 0.9;
+
+    /* 细下划线，颜色略淡一些 */
     border-bottom: 1px solid
       color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 40%, rgb(var(--color-background, 0, 0, 0)) 60%);
     padding-bottom: 2px;
+
     transition: opacity 150ms ease, border-color 150ms ease, color 150ms ease;
   }
 
