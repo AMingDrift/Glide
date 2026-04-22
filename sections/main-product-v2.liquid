@@ -23,7 +23,9 @@
   class="main-product-v2 color-scheme-{{ section_scheme_id }}"
   data-has-variants
 >
-  {% render 'main-product-v2-content', product: product, section: section %}
+  <div class="main-product-v2__card">
+    {% render 'main-product-v2-content', product: product, section: section %}
+  </div>
 </section>
 
 {% stylesheet %}
