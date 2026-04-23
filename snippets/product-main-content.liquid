@@ -17,23 +17,39 @@
 
   .product-main__card .product-main__inner {
     display: grid;
-    column-gap: 48px; /* 更舒服的间距，替代 40px */
+    column-gap: var(--grid-desktop-horizontal-spacing, 40px); /* 建议使用主题变量或固定值 */
     align-items: flex-start;
+
+    /* 默认 Large: 推荐 60% (图片) : 40% (信息) */
+    /* 3fr + 2fr = 5份。3/5=60%, 2/5=40% */
+    grid-template-columns: 3fr 2fr;
   }
 
-  /* Small：媒体区小，信息区大（适合强调文案/价格/按钮） */
+  /* ---------------------------------------------------- */
+  /* Small: 图片稍窄，但不应小于 40%-45% */
+  /* 推荐: 45% (图片) : 55% (信息) */
+  /* 9 + 11 = 20份。9/20=45% */
+  /* ---------------------------------------------------- */
   .product-main__card .product-main__inner.media-size--small {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    grid-template-columns: 9fr 11fr;
   }
 
-  /* Medium：媒体区中等，信息区略大（最通用、最均衡） */
+  /* ---------------------------------------------------- */
+  /* Medium: 接近平衡，但图片略占优 */
+  /* 推荐: 55% (图片) : 45% (信息) */
+  /* 11 + 9 = 20份。11/20=55% */
+  /* ---------------------------------------------------- */
   .product-main__card .product-main__inner.media-size--medium {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: 11fr 9fr;
   }
 
-  /* Large：媒体区超大，信息区小（强调图片/视觉） */
+  /* ---------------------------------------------------- */
+  /* Large: 强调图片，但保留信息区的舒适度 */
+  /* 推荐: 60% (图片) : 40% (信息) */
+  /* 与默认保持一致即可 */
+  /* ---------------------------------------------------- */
   .product-main__card .product-main__inner.media-size--large {
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    grid-template-columns: 3fr 2fr;
   }
 
   .product-main__media-column,
