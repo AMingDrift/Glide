@@ -52,6 +52,7 @@
             type="button"
             class="product-main__thumb{% if forloop.first %} is-active{% endif %}"
             data-media-index="{{ forloop.index0 }}"
+            data-media-id="{{ media.id }}"
             aria-label="{{ media.alt | default: product.title | escape }}"
           >
             <span class="product-main__thumb-inner">
