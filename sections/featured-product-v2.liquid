@@ -21,6 +21,7 @@
   <section
     class="product-main featured-product-v2 page-width-v2"
     data-has-variants
+    data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
   >
     <div class="product-main__card page-card color-scheme-{{ section_scheme_id }}">
       {% render 'product-main-content', product: product, section: section %}
@@ -49,6 +50,39 @@
       "label": "Color scheme",
       "default": "scheme-1",
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_columns",
+      "label": "Enable sticky columns",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "media_size",
+      "label": "Media size",
+      "options": [
+        { "value": "media-size--small", "label": "Small" },
+        { "value": "media-size--medium", "label": "Medium" },
+        { "value": "media-size--large", "label": "Large" }
+      ],
+      "default": "media-size--medium"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_zoom",
+      "label": "Enable image zoom",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "Enable video looping",
+      "default": false
     }
   ],
   "blocks": [
