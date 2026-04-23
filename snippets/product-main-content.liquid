@@ -192,10 +192,6 @@
   }
 {% endstylesheet %}
 
-{%- if product == blank -%}
-  {%- assign product = section.settings.product -%}
-{%- endif -%}
-
 {%- if product != blank -%}
   <div class="product-main__inner">
     <div
