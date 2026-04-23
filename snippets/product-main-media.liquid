@@ -142,7 +142,9 @@
             src="{{ video_source.url }}"
             muted
             playsinline
-            loop
+            {% if enable_video_looping %}
+              loop
+            {% endif %}
             preload="metadata"
           ></video>
         {% else %}
