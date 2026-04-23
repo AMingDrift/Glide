@@ -406,7 +406,8 @@
           "options": {{ v.options | json }},
           "quantity_rule": {{ v.quantity_rule | json }},
           "inventory_quantity": {{ v.inventory_quantity | default: 0 }},
-          "inventory_management": {{ v.inventory_management | json }}
+          "inventory_management": {{ v.inventory_management | json }},
+          "featured_media_id": {{ v.featured_media.id | default: 'null' }}
         }{%- unless forloop.last -%},{%- endunless -%}
       {%- endfor -%}
     ]
