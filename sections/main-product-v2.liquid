@@ -18,6 +18,7 @@
 <section
   class="product-main main-product-v2 page-width-v2"
   data-has-variants
+  data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
 >
   <div class="product-main__card page-card color-scheme-{{ section_scheme_id }}">
     {% render 'product-main-content', product: product, section: section %}
