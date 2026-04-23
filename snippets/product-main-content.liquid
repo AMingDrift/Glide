@@ -17,25 +17,23 @@
 
   .product-main__card .product-main__inner {
     display: grid;
-    /* 默认可以理解为 large 的布局：左 2 / 右 1 */
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    column-gap: 40px;
+    column-gap: 48px; /* 更舒服的间距，替代 40px */
     align-items: flex-start;
   }
 
-  /* Small: 左窄右宽，例如 1 / 2 */
+  /* Small：媒体区小，信息区大（适合强调文案/价格/按钮） */
   .product-main__card .product-main__inner.media-size--small {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
   }
 
-  /* Medium: 左右平均 */
+  /* Medium：媒体区中等，信息区略大（最通用、最均衡） */
   .product-main__card .product-main__inner.media-size--medium {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
 
-  /* Large: 左宽右窄（可以与默认相同，也可再稍作调整） */
+  /* Large：媒体区超大，信息区小（强调图片/视觉） */
   .product-main__card .product-main__inner.media-size--large {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   }
 
   .product-main__media-column,
