@@ -9,18 +9,6 @@
   - Social share / Spacer / SKU / Barcode
   - 通用的 “View details” 链接
   - Variants JSON + media zoom modal 钩子
-
-  依赖：
-  - 外层 section 负责：
-    <section class="product-main ... page-width-v2" data-has-variants>
-      <div class="product-main__card page-card color-scheme-{{ section_scheme_id }}">
-        {% render 'product-main-content', product: product, section: section %}
-      </div>
-    </section>
-
-  - page-width-v2 / page-card 在 base-v2.css 中定义
-  - window.ShopThemeMainProductV2.init 在全局 JS 中使用
-    <script data-product-main-variants> 提供的 JSON
 {% endcomment %}
 
 {% stylesheet %}
@@ -28,7 +16,6 @@
      Layout: shared two-column grid + sticky
      ============================================ */
 
-  /* 桌面端：根据左右列高度决定哪个列 sticky */
   @media screen and (min-width: 1024px) {
     .product-main__media-column,
     .product-main__info-column {
@@ -41,7 +28,6 @@
     }
   }
 
-  /* 主产品内容的左右两列布局（挂在 card 内部） */
   .product-main__card .product-main__inner {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -191,16 +177,11 @@
     gap: 6px;
     font-size: 0.9rem;
     text-decoration: none;
-
-    /* 使用当前 section color scheme 的前景色 */
     color: rgb(var(--color-foreground, 255, 255, 255));
     opacity: 0.9;
-
-    /* 细下划线，颜色略淡一些 */
     border-bottom: 1px solid
       color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 40%, rgb(var(--color-background, 0, 0, 0)) 60%);
     padding-bottom: 2px;
-
     transition: opacity 150ms ease, border-color 150ms ease, color 150ms ease;
   }
 
@@ -217,9 +198,19 @@
 
 {%- if product != blank -%}
   <div class="product-main__inner">
-    <div class="product-main__media-column">
+    <div
+      class="product-main__media-column{% if section.settings.enable_sticky_columns %} product-main__column--sticky{% endif %} {{ section.settings.media_size }}"
+      data-enable-image-zoom="{{ section.settings.enable_image_zoom }}"
+      data-enable-video-looping="{{ section.settings.enable_video_looping }}"
+    >
       <div class="product-main__media">
-        {%- render 'product-main-media', product: product, section: section -%}
+        {%- render 'product-main-media',
+          product: product,
+          section: section,
+          media_size: section.settings.media_size,
+          enable_image_zoom: section.settings.enable_image_zoom,
+          enable_video_looping: section.settings.enable_video_looping
+        -%}
       </div>
     </div>
 
@@ -417,13 +408,15 @@
     ]
   </script>
 
-  {%- render 'media-zoom-modal',
-    section_id: section.id,
-    scheme_id: section.settings.color_scheme,
-    root_selector: '.product-main',
-    main_media_selector: '[data-product-main-main-media]',
-    media_item_selector: '.product-main__image',
-    thumb_selector: '.product-main__thumb',
-    zoom_trigger_selector: '[data-product-main-zoom-area]'
-  -%}
+  {%- if section.settings.enable_image_zoom -%}
+    {%- render 'media-zoom-modal',
+      section_id: section.id,
+      scheme_id: section.settings.color_scheme,
+      root_selector: '.product-main',
+      main_media_selector: '[data-product-main-main-media]',
+      media_item_selector: '.product-main__image',
+      thumb_selector: '.product-main__thumb',
+      zoom_trigger_selector: '[data-product-main-zoom-area]'
+    -%}
+  {%- endif -%}
 {%- endif -%}
