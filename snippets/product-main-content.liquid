@@ -53,10 +53,13 @@
     align-self: flex-start;
   }
 
-  @media screen and (max-width: 1023px) {
-    .product-main__card .product-main__inner {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 32px;
+  @media screen and (max-width: 749px) {
+    .product-main__card .product-main__inner,
+    .product-main__card .product-main__inner.media-size--small,
+    .product-main__card .product-main__inner.media-size--medium,
+    .product-main__card .product-main__inner.media-size--large {
+      grid-template-columns: 1fr; /* 单列布局 */
+      row-gap: 30px;
     }
 
     .product-main__media-column,
