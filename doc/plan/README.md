@@ -22,14 +22,17 @@
 - 🕒 标记为「可以视时间转入 Backlog」
 
 ## Iteration 1（M1 上半月）
+
 **主题：** main-product-v2 基础架构 + 首页单品展示骨架
 
 **目标**
+
 - 有一个结构清晰的 sections/main-product-v2.liquid（仅基础展示）
 - 完成灵感调研和信息架构设计
 - 产品页能用 main-product-v2 做出「可浏览」的 PDP
 
 **任务列表**
+
 - ✅ 调研 & 信息架构
   - [ ] 收集 3–4 个高质量产品页的参考（Apple、Tesla、1–2 个 DTC 品牌）
   - [ ] 总结一份「产品右侧信息区」信息架构（Vendor / Title / Slogan / Price / 变体 / 按钮 / Tabs / 卖点等）
@@ -61,16 +64,19 @@
   - [ ] 在 Theme Editor 中验证 main-product-v2 section 可以选中、添加 blocks
 - ⭐ 基础样式
   - [ ] 框架级 CSS：grid 布局、左右比例、Desktop sticky 行为
-  - [ ] 为 vendor/title/price/description/spacer/text_with_icon 设置基础样式（保持与现有 *-v2 风格统一）
+  - [ ] 为 vendor/title/price/description/spacer/text_with_icon 设置基础样式（保持与现有 \*-v2 风格统一）
 
 ## Iteration 2（M1 下半月）
+
 **主题：** main-product-v2 产品表单（Add to cart） & 右侧信息区完善
 
 **目标**
+
 - 产品页可以真正完成：选择变体 + 数量 + 加入购物车
 - 右侧信息有基础的 tabs、卖点条、社交分享、库存状态
 
 **任务列表**
+
 - ✅ Product form & Buy buttons
   - [ ] 在 buy_buttons block 中实现 `{% form 'product', product %}`
   - [ ] 添加 `name="id"` 的 hidden input（先用 selected_or_first_available_variant.id）
@@ -99,13 +105,16 @@
   - [ ] 更丰富的 text_with_icon 预设风格（例如大图标版本/横排版本）
 
 ## Iteration 3（M2 上半月）
+
 **主题：** featured-product-v2 + product-recommendations-v2
 
 **目标**
+
 - 首页/其他页面可以用 featured-product-v2 展示单个主推产品
 - 产品页底部有 product-recommendations-v2 区块（简单版）
 
 **任务列表**
+
 - ✅ featured-product-v2 section
   - [ ] 创建 sections/featured-product-v2.liquid
   - [ ] Schema：
@@ -128,14 +137,17 @@
   - [ ] 不同布局 presets（简约/大图/卡片式）
 
 ## Iteration 4（M2 下半月）
+
 **主题：** 主集合页 main-collection-v2 + List collections
 
 **目标**
+
 - 集合页（collection.json）有主 section：main-collection-v2
 - 能进行基本的排序、分页、简单过滤
 - 有 list-collections 页面展示集合列表
 
 **任务列表**
+
 - ✅ main-collection-v2 section
   - [ ] 创建 sections/main-collection-v2.liquid
   - [ ] 显示：
@@ -160,13 +172,16 @@
   - [ ] 高阶 filter UI（标签/颜色 swatches/价格区间滑块）
 
 ## Iteration 5（M3 上半月）
+
 **主题：** 购物车主页面 main-cart-v2
 
 **目标**
+
 - 有完整的购物车页面（cart.json + main-cart-v2），支持修改数量、删除商品
 - 空购物车状态体验合理
 
 **任务列表**
+
 - ✅ main-cart-v2 section
   - [ ] 创建 sections/main-cart-v2.liquid
   - [ ] 渲染每条购物车明细：
@@ -184,13 +199,16 @@
   - [ ] 满减/进度条提示（如"再买 X 元免运费"）
 
 ## Iteration 6（M3 下半月）
+
 **主题：** （可选）Cart Drawer / Mini Cart + Cart UX 微调
 
 **目标**
+
 - （可选）实现一个 cart-drawer-v2，支持基础 Add to cart 后抽屉弹出
 - 优化 main-cart-v2 的样式与响应式体验
 
 **任务列表**
+
 - ⭐ cart-drawer-v2（如有时间）
   - [ ] 创建 sections/cart-drawer-v2.liquid 或 app-embed
   - [ ] 设计简洁的抽屉布局（商品列表、小计、按钮）
@@ -203,13 +221,16 @@
   - [ ] 与折扣/优惠券/礼品卡的 UI 结合
 
 ## Iteration 7（M4 上半月）
+
 **主题：** Header/Footer v2 + Newsletter
 
 **目标**
+
 - Header & Footer 成为成熟组件（导航/搜索/社交/本地化）
 - 有 Newsletter section（可用于首页或 footer）
 
 **任务列表**
+
 - ✅ Header v2
   - [ ] 重构/创建主 header section（例如 header-v2）：
     - [ ] Logo + 主导航菜单（支持多层）
@@ -231,14 +252,17 @@
   - [ ] Footer 中的多列布局预设（极简/多列/紧凑等）
 
 ## Iteration 8（M4 下半月）
+
 **主题：** Blog / Article / Page / Search 模板
 
 **目标**
+
 - Blog 列表 & 文章详情模板
 - 普通页面模板（用于 About/FAQ 等）
 - 搜索结果页模板
 
 **任务列表**
+
 - ✅ Blog & Article
   - [ ] sections/main-blog-v2.liquid：
     - [ ] 文章列表、摘要、分页
@@ -260,13 +284,16 @@
   - [ ] 文章/页面的高级呈现组件（如目录、推荐阅读等）
 
 ## Iteration 9（M5 上半月）
+
 **主题：** 性能优化 & a11y（第一轮）
 
 **目标**
+
 - 针对 Home/Product/Collection 三大页面做初步性能/a11y 调优
 - 接近 Theme Store 要求的 Lighthouse 分数
 
 **任务列表**
+
 - ✅ 性能优化
   - [ ] 审查 JS：把与某 section 强绑定的逻辑尽量内联在该 section 中（减少全局 bundle）
   - [ ] 图片优化：
@@ -285,13 +312,16 @@
   - [ ] 更精细的 ARIA 属性（如复杂组件的 roles）
 
 ## Iteration 10（M5 下半月）
+
 **主题：** i18n / 多语言 / Metafields 集成（第一批场景）
 
 **目标**
+
 - 确保所有文案都走 t，并且 key 管理清晰
 - 使用 metafields 做 1–2 个典型场景（如产品信息表）
 
 **任务列表**
+
 - ✅ 国际化 & 多语言准备
   - [ ] 全局搜英文硬编码文案，改为 t 调用
   - [ ] 整理 locales/en.default.json 结构（分组：general/products/sections 等）
@@ -306,13 +336,16 @@
   - [ ] 更复杂的 metafields 驱动布局（比如根据 metafield 决定显示哪个 section）
 
 ## Iteration 11（M6 上半月）
+
 **主题：** 全局测试 & Bug 修复（围绕 Testing checklist）
 
 **目标**
+
 - 使用官方 Testing your theme for the Shopify Theme Store 全面跑一遍
 - 修复所有明显问题
 
 **任务列表**
+
 - ✅ 首页测试
   - [ ] 按 checklist 组合出一个"重负载首页"（25 sections）
   - [ ] 测试多个 slideshow/featured products/collections/newsletter/video 等同时存在的情况
@@ -326,14 +359,17 @@
   - [ ] 再跑一次 Theme Check，保证无红色错误，warning 在可接受范围内
 
 ## Iteration 12（M6 下半月）
+
 **主题：** 文档、Demo、主题个性化 & v1 收官
 
 **目标**
+
 - 整理开发文档、使用文档、Demo 配置
 - 强化"主题的个性特色"（例如特定 hero、特定 text-with-icon 风格）
 - 形成 v1 可交付版本，并整理 v1.1/v2 的 backlog
 
 **任务列表**
+
 - ✅ 文档
   - [ ] 在仓库写 README：
     - [ ] 主题定位（面向什么类型的店）
