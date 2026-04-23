@@ -641,6 +641,7 @@
               toggleBtn.classList.add('is-active');
             } else {
               toggleBtn.classList.remove('is-active');
+              toggleBtn.classList.remove('is-playing');
             }
           }
 
@@ -760,6 +761,21 @@
           } else {
             video.pause();
             btn.classList.remove('is-playing');
+          }
+        });
+      });
+
+      // 监听每个视频的 ended 事件：在非循环模式下结束后恢复按钮为“播放”状态
+      mediaContainers.forEach(function (container, index) {
+        var video = container.querySelector('.product-main__video');
+        if (!video) return;
+
+        var toggleBtn = section.querySelector('.product-main__video-toggle[data-media-index="' + index + '"]');
+        if (!toggleBtn) return;
+
+        video.addEventListener('ended', function () {
+          if (!enableVideoLooping) {
+            toggleBtn.classList.remove('is-playing');
           }
         });
       });
