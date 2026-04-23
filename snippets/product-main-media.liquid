@@ -196,8 +196,10 @@
   </div>
 
   <div
-    class="product-main__hotspot product-main__hotspot--zoom"
-    data-product-main-zoom-area
+    class="product-main__hotspot{% if enable_image_zoom %} product-main__hotspot--zoom{% endif %}"
+    {% if enable_image_zoom %}
+      data-product-main-zoom-area
+    {% endif %}
   ></div>
 </div>
 
