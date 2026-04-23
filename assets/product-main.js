@@ -209,31 +209,39 @@ window.ProductMain = (function () {
       var matchedVariant = findVariantByOptions(variants, selectedOptions);
       if (!matchedVariant) return;
 
+      // 更新表单中的变体 id
       idInput.value = matchedVariant.id;
+
+      // 广播变体变更事件，携带 featured_media_id
+      try {
+        var variantChangeEvent = new CustomEvent("product:variant-change", {
+          detail: {
+            variantId: matchedVariant.id,
+            featuredMediaId: matchedVariant.featured_media_id || null,
+          },
+          bubbles: true,
+        });
+        rootEl.dispatchEvent(variantChangeEvent);
+      } catch (e) {
+        // IE 等不支持 CustomEvent 的环境可以忽略或做降级（视需求而定）
+      }
 
       var defaultLabel = addToCartButton.getAttribute("data-default-label") || addToCartButton.textContent;
       var soldOutLabel = addToCartButton.getAttribute("data-sold-out-label") || defaultLabel;
 
-      // 保存默认文案，方便后续恢复
       addToCartButton.setAttribute("data-default-label", defaultLabel);
 
       if (matchedVariant.available === false) {
         addToCartButton.disabled = true;
         addToCartButton.textContent = soldOutLabel;
-
-        // 标记 Sold out 状态（用于 cursor 等样式）
         addToCartButton.classList.add("is-sold-out");
-
         if (dynamicCheckout) {
           dynamicCheckout.style.display = "none";
         }
       } else {
         addToCartButton.disabled = false;
         addToCartButton.textContent = defaultLabel;
-
-        // 恢复为正常状态
         addToCartButton.classList.remove("is-sold-out");
-
         if (dynamicCheckout) {
           dynamicCheckout.style.display = "";
         }
