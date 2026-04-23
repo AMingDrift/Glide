@@ -98,6 +98,46 @@
           "on_secondary_button": "secondary_button_label",
           "secondary_button_border": "secondary_button_label"
         }
+      },
+      {
+        "type": "color_scheme",
+        "id": "default_color_scheme",
+        "label": "t:settings_schema.colors.settings.default_color_scheme.label",
+        "info": "t:settings_schema.colors.settings.default_color_scheme.info",
+        "default": "scheme-1"
+      }
+    ]
+  },
+  {
+    "name": "Inventory",
+    "settings": [
+      {
+        "type": "range",
+        "id": "low_stock_threshold",
+        "label": "Low stock threshold (units)",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "default": 5
+      }
+    ]
+  },
+  {
+    "name": "Product",
+    "settings": [
+      {
+        "type": "text",
+        "id": "product_swatches_option_names",
+        "label": "Product swatch option names",
+        "default": "Color;Colour;颜色",
+        "info": "Fill in the name(s) of the option used as color swatch, phrases of different languages are separated by a semicolon (E.g. Color;Colour)."
+      },
+      {
+        "type": "textarea",
+        "id": "product_swatches_values",
+        "label": "Product swatch values",
+        "default": "Red:#ff0000\nWhite:#ffffff\nLight Gray:#CFC9C9\nLight Green:green-t-shirt.png\nLight Yellow:#EFE057",
+        "info": "Define swatch value mapping, one per line. Format: Option value:color or Option value:file name (from Files). Example: Red:#ff0000, Light Green:green-t-shirt.png"
       }
     ]
   },
@@ -1356,6 +1396,46 @@
         "id": "social_vimeo_link",
         "label": "t:settings_schema.social-media.settings.social_vimeo_link.label",
         "placeholder": "t:settings_schema.social-media.settings.social_vimeo_link.info"
+      },
+      {
+        "type": "header",
+        "content": "Social sharing"
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_facebook",
+        "label": "Share on Facebook",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_x",
+        "label": "Share on X",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_email",
+        "label": "Share via email",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_pinterest",
+        "label": "Pin on Pinterest",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_whatsapp",
+        "label": "Share via WhatsApp",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "social_sharing_sms",
+        "label": "Share via SMS",
+        "default": false
       }
     ]
   },

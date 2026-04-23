@@ -1,0 +1,426 @@
+{% comment %}
+  product-main-content.liquid
+{% endcomment %}
+
+{% stylesheet %}
+  @media screen and (min-width: 1024px) {
+    .product-main__media-column,
+    .product-main__info-column {
+      align-self: flex-start;
+    }
+
+    .product-main__column--sticky {
+      position: sticky;
+      top: 55px;
+    }
+  }
+
+  .product-main__card .product-main__inner {
+    display: grid;
+    column-gap: 40px;
+    align-items: flex-start;
+  }
+
+  /* ---------------------------------------------------- */
+  /* Small: 图片稍窄，但不应小于 40%-45% */
+  /* 推荐: 45% (图片) : 55% (信息) */
+  /* 9 + 11 = 20份。9/20=45% */
+  /* ---------------------------------------------------- */
+  .product-main__card .product-main__inner.media-size--small {
+    grid-template-columns: 9fr 11fr;
+  }
+
+  /* ---------------------------------------------------- */
+  /* Medium: 接近平衡，但图片略占优 */
+  /* 推荐: 55% (图片) : 45% (信息) */
+  /* 11 + 9 = 20份。11/20=55% */
+  /* ---------------------------------------------------- */
+  .product-main__card .product-main__inner.media-size--medium {
+    grid-template-columns: 11fr 9fr;
+  }
+
+  /* ---------------------------------------------------- */
+  /* Large: 强调图片，但保留信息区的舒适度 */
+  /* 推荐: 60% (图片) : 40% (信息) */
+  /* 与默认保持一致即可 */
+  /* ---------------------------------------------------- */
+  .product-main__card .product-main__inner.media-size--large {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .product-main__media-column,
+  .product-main__info-column {
+    align-self: flex-start;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-main__card .product-main__inner,
+    .product-main__card .product-main__inner.media-size--small,
+    .product-main__card .product-main__inner.media-size--medium,
+    .product-main__card .product-main__inner.media-size--large {
+      grid-template-columns: 1fr; /* 单列布局 */
+      row-gap: 30px;
+    }
+
+    .product-main__media-column,
+    .product-main__info-column {
+      position: static;
+    }
+  }
+
+  .product-main__vendor {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 4px;
+  }
+
+  .product-main__vendor a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .product-main__vendor a:hover,
+  .product-main__vendor a:focus-visible {
+    text-decoration: underline;
+  }
+
+  .product-main__info > * + * {
+    margin-top: 16px;
+  }
+
+  .product-main__title {
+    margin: 0 0 12px;
+  }
+
+  .product-main__subheading {
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+
+  .product-main__price {
+    margin-bottom: 16px;
+  }
+
+  .product-main__price-current {
+    font-weight: 600;
+    margin-right: 8px;
+  }
+
+  .product-main__price-compare {
+    text-decoration: line-through;
+    opacity: 0.7;
+    font-size: 0.9em;
+  }
+
+  .product-main__buy {
+    margin-top: 24px;
+  }
+
+  .product-main__description-body {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .product-main__description-body--clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .product-main__custom-text-body {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .product-main__stock-status {
+    margin-bottom: 8px;
+  }
+
+  .product-main__sku {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+
+  .product-main__sku-label {
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  .product-main__sku-value {
+    margin-right: 8px;
+  }
+
+  .product-main__sku-separator {
+    margin: 0 4px;
+    opacity: 0.6;
+  }
+
+  .product-main__spacer {
+    width: 100%;
+    display: block !important;
+  }
+
+  .product-main__spacer--small {
+    height: 8px;
+  }
+
+  .product-main__spacer--medium {
+    height: 16px;
+  }
+
+  .product-main__spacer--large {
+    height: 32px;
+  }
+
+  .product-main__view-details {
+    margin-top: 12px;
+  }
+
+  .product-main__view-details-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: rgb(var(--color-foreground, 255, 255, 255));
+    opacity: 0.9;
+    border-bottom: 1px solid
+      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 40%, rgb(var(--color-background, 0, 0, 0)) 60%);
+    padding-bottom: 2px;
+    transition: opacity 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .product-main__view-details-link:hover,
+  .product-main__view-details-link:focus-visible {
+    opacity: 1;
+    border-color: rgb(var(--color-foreground, 255, 255, 255));
+  }
+{% endstylesheet %}
+
+{%- if product != blank -%}
+  <div class="product-main__inner {{ section.settings.media_size }}">
+    <div
+      class="product-main__media-column"
+      data-enable-image-zoom="{{ section.settings.enable_image_zoom }}"
+      data-enable-video-looping="{{ section.settings.enable_video_looping }}"
+    >
+      <div class="product-main__media">
+        {%- render 'product-main-media',
+          product: product,
+          section: section,
+          media_size: section.settings.media_size,
+          enable_image_zoom: section.settings.enable_image_zoom,
+          enable_video_looping: section.settings.enable_video_looping
+        -%}
+      </div>
+    </div>
+
+    <div class="product-main__info-column">
+      <div class="product-main__info">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'vendor' -%}
+              {%- if product.vendor != blank -%}
+                {%- assign use_vendor_collection = block.settings.link_to_vendor_collection -%}
+                {%- assign selected_page = block.settings.page -%}
+                {%- assign selected_link = block.settings.link -%}
+
+                {%- assign vendor_url = blank -%}
+
+                {%- if use_vendor_collection -%}
+                  {%- assign vendor_url = product.vendor | url_for_vendor -%}
+                {%- elsif selected_page != blank -%}
+                  {%- assign vendor_url = selected_page.url -%}
+                {%- elsif selected_link != blank -%}
+                  {%- assign vendor_url = selected_link -%}
+                {%- endif -%}
+
+                <div class="product-main__vendor" {{ block.shopify_attributes }}>
+                  {%- if vendor_url != blank -%}
+                    <a
+                      href="{{ vendor_url }}"
+                      {%- if selected_page != blank and block.settings.open_in_new_tab -%}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      {%- endif -%}
+                    >
+                      {{ product.vendor | escape }}
+                    </a>
+                  {%- else -%}
+                    <span>{{ product.vendor | escape }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+            {%- when 'title' -%}
+              <h1
+                class="product-main__title heading--{{ block.settings.heading_size | default: 'medium' }}"
+                {{ block.shopify_attributes }}
+              >
+                {{ product.title }}
+              </h1>
+
+            {%- when 'price' -%}
+              <div
+                class="product-main__price heading--{{ block.settings.heading_size | default: 'large' }}"
+                {{ block.shopify_attributes }}
+              >
+                {%- assign current_variant = product.selected_or_first_available_variant -%}
+                {%- if current_variant.compare_at_price > current_variant.price -%}
+                  <span class="product-main__price-current">
+                    {{ current_variant.price | money }}
+                  </span>
+                  <span class="product-main__price-compare">
+                    {{ current_variant.compare_at_price | money }}
+                  </span>
+                {%- else -%}
+                  <span class="product-main__price-current">
+                    {{ current_variant.price | money }}
+                  </span>
+                {%- endif -%}
+              </div>
+
+            {%- when 'stock_status' -%}
+              <div
+                class="product-main__stock-status text--{{ block.settings.text_size | default: 'medium' }}"
+                {{ block.shopify_attributes }}
+              >
+                {%- render 'product-stock-status', product: product -%}
+              </div>
+
+            {%- when 'variant_picker' -%}
+              {%- if product.has_only_default_variant == false -%}
+                {%- render 'product-main-variant-picker', product: product, block: block -%}
+              {%- endif -%}
+
+            {%- when 'buy_buttons' -%}
+              {%- render 'product-main-buy-buttons', product: product, block: block, section: section -%}
+
+            {%- when 'text_with_icon' -%}
+              {%- render 'product-main-text-with-icon', block: block -%}
+
+            {%- when 'description' -%}
+              {%- if product.description != blank -%}
+                <div class="product-main__description" {{ block.shopify_attributes }}>
+                  {%- if block.settings.collapsible -%}
+                    {%- render 'collapsible-block',
+                      heading: 'Description',
+                      icon: 'none',
+                      open: block.settings.open_by_default,
+                      content: product.description
+                    -%}
+                  {%- else -%}
+                    <div class="product-main__description-body product-main__description-body--clamp">
+                      {{ product.description }}
+                    </div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+            {%- when 'collapsible_tab' -%}
+              <div class="product-main__extra" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  {%- render 'collapsible-block',
+                    heading: block.settings.heading,
+                    icon: block.settings.icon,
+                    open: block.settings.open_by_default,
+                    content: block.settings.content,
+                    block: block
+                  -%}
+                {%- endif -%}
+              </div>
+
+            {%- when 'custom_text' -%}
+              <div class="product-main__custom-text" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}
+                  <h2
+                    class="product-main__subheading heading--{{ block.settings.heading_size | default: 'medium' }}"
+                  >
+                    {{ block.settings.heading | escape }}
+                  </h2>
+                {%- endif -%}
+
+                {%- if block.settings.content != blank -%}
+                  <div class="product-main__custom-text-body">
+                    {{ block.settings.content }}
+                  </div>
+                {%- endif -%}
+              </div>
+
+            {%- when 'social_share' -%}
+              {%- render 'product-main-social-share', block: block, product: product -%}
+
+            {%- when 'spacer' -%}
+              <div
+                class="product-main__spacer product-main__spacer--{{ block.settings.size | default: 'medium' }}"
+                {{ block.shopify_attributes }}
+              ></div>
+
+            {%- when 'sku_barcode' -%}
+              {%- assign current_variant = product.selected_or_first_available_variant -%}
+              {%- if current_variant.sku != blank or current_variant.barcode != blank -%}
+                <div class="product-main__sku" {{ block.shopify_attributes }}>
+                  {%- if block.settings.show_sku and current_variant.sku != blank -%}
+                    <span class="product-main__sku-label">SKU:</span>
+                    <span class="product-main__sku-value">
+                      {{ current_variant.sku | escape }}
+                    </span>
+                  {%- endif -%}
+                  {%- if block.settings.show_barcode and current_variant.barcode != blank -%}
+                    <span class="product-main__sku-separator" aria-hidden="true">/</span>
+                    <span class="product-main__sku-label">Barcode:</span>
+                    <span class="product-main__sku-value">
+                      {{ current_variant.barcode | escape }}
+                    </span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+            {%- when 'view_details' -%}
+              <div class="product-main__view-details" {{ block.shopify_attributes }}>
+                <a
+                  href="{{ product.url }}"
+                  class="product-main__view-details-link"
+                >
+                  {{ block.settings.label | default: 'View details' | escape }}
+                </a>
+              </div>
+
+            {%- when '@app' -%}
+              {%- render block -%}
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-product-main-variants>
+    [
+      {%- for v in product.variants -%}
+        {
+          "id": {{ v.id }},
+          "available": {{ v.available | json }},
+          "options": {{ v.options | json }},
+          "quantity_rule": {{ v.quantity_rule | json }},
+          "inventory_quantity": {{ v.inventory_quantity | default: 0 }},
+          "inventory_management": {{ v.inventory_management | json }}
+        }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ]
+  </script>
+
+  {%- if section.settings.enable_image_zoom -%}
+    {%- render 'media-zoom-modal',
+      section_id: section.id,
+      scheme_id: section.settings.color_scheme,
+      root_selector: '.product-main',
+      main_media_selector: '[data-product-main-main-media]',
+      media_item_selector: '.product-main__image',
+      thumb_selector: '.product-main__thumb',
+      zoom_trigger_selector: '[data-product-main-zoom-area]'
+    -%}
+  {%- endif -%}
+{%- endif -%}

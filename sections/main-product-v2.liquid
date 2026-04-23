@@ -1,0 +1,435 @@
+{%- assign raw_section_scheme = blank -%}
+{%- if section.settings.use_custom_color_scheme and section.settings.color_scheme != blank -%}
+  {%- assign raw_section_scheme = section.settings.color_scheme -%}
+{%- endif -%}
+
+{%- assign raw_global_scheme = settings.default_color_scheme -%}
+
+{%- if raw_section_scheme != blank -%}
+  {%- assign section_scheme_handle = raw_section_scheme -%}
+{%- elsif raw_global_scheme != blank -%}
+  {%- assign section_scheme_handle = raw_global_scheme -%}
+{%- else -%}
+  {%- assign section_scheme_handle = 'scheme-1' -%}
+{%- endif -%}
+
+{%- assign section_scheme_id = section_scheme_handle | remove: 'scheme-' -%}
+
+<section
+  class="product-main main-product-v2 page-width-v2"
+  data-has-variants
+  data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
+>
+  <div class="product-main__card page-card color-scheme-{{ section_scheme_id }}">
+    {% render 'product-main-content', product: product, section: section %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Main product v2",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "Use custom color scheme",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_columns",
+      "label": "Enable sticky columns",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "media_size",
+      "label": "Media size",
+      "options": [
+        { "value": "media-size--small", "label": "Small" },
+        { "value": "media-size--medium", "label": "Medium" },
+        { "value": "media-size--large", "label": "Large" }
+      ],
+      "default": "media-size--medium"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_zoom",
+      "label": "Enable image zoom",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "Enable video looping",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "link_to_vendor_collection",
+          "label": "Link vendor to associated collection",
+          "default": true
+        },
+        {
+          "type": "paragraph",
+          "content": "When vendor collection link is enabled, the page and link settings below are ignored. Priority: vendor collection > selected page > link. TODO: This block uses visible_if expressions that might rely on implementation details and could require updates in future theme editor versions."
+        },
+        {
+          "type": "page",
+          "id": "page",
+          "label": "Select page"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "label": "Open this link in a new tab",
+          "default": false,
+          "visible_if": "{{ block.settings.link_to_vendor_collection == false and block.settings.page != blank }}"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "visible_if": "{{ block.settings.link_to_vendor_collection == false and block.settings.page == blank }}"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Heading size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
+          ],
+          "default": "medium"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Price size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
+          ],
+          "default": "large"
+        }
+      ]
+    },
+    {
+      "type": "stock_status",
+      "name": "Stock status",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "text_size",
+          "label": "Stock text size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" }
+          ],
+          "default": "medium"
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            { "value": "buttons", "label": "Buttons" },
+            { "value": "dropdown", "label": "Dropdowns" }
+          ],
+          "default": "buttons"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_color_swatches",
+          "label": "Enable color swatches",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1
+    },
+    {
+      "type": "text_with_icon",
+      "name": "Text with icon",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "secure", "label": "Secure checkout" },
+            { "value": "support", "label": "Customer support" },
+            { "value": "warranty", "label": "Warranty / guarantee" },
+            { "value": "eco", "label": "Eco / sustainability" }
+          ],
+          "default": "shipping"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Free shipping on orders over $50.</p>"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "collapsible",
+          "label": "Show as collapsible panel",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": true,
+          "visible_if": "{{ block.settings.collapsible }}"
+        }
+      ]
+    },
+    {
+      "type": "collapsible_tab",
+      "name": "Collapsible tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "More information"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "secure", "label": "Secure checkout" },
+            { "value": "support", "label": "Customer support" },
+            { "value": "warranty", "label": "Warranty / guarantee" },
+            { "value": "eco", "label": "Eco / sustainability" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default",
+          "label": "Open by default",
+          "default": false
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content"
+        }
+      ]
+    },
+    {
+      "type": "custom_text",
+      "name": "Custom text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Heading size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
+          ],
+          "default": "medium"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content"
+        }
+      ]
+    },
+    {
+      "type": "social_share",
+      "name": "Social share",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_label",
+          "label": "Show label",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "spacer",
+      "name": "Spacer",
+      "settings": [
+        {
+          "type": "select",
+          "id": "size",
+          "label": "Gap",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" }
+          ],
+          "default": "medium"
+        }
+      ]
+    },
+    {
+      "type": "sku_barcode",
+      "name": "SKU / Barcode",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_sku",
+          "label": "Show SKU",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_barcode",
+          "label": "Show barcode",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Main product v2",
+      "blocks": [
+        { "type": "vendor" },
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "stock_status" },
+        { "type": "variant_picker" },
+        { "type": "buy_buttons" },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "returns",
+            "text": "<p>30-day free returns</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "secure",
+            "text": "<p>Secure checkout</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "eco",
+            "text": "<p>Eco-friendly packaging</p>"
+          }
+        },
+        { "type": "description" },
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Shipping & returns",
+            "icon": "shipping",
+            "open_by_default": false,
+            "content": "<p>Share your shipping and returns policy here.</p>"
+          }
+        },
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Materials & care",
+            "icon": "eco",
+            "open_by_default": false,
+            "content": "<p>Describe the materials and care instructions here.</p>"
+          }
+        },
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Size & fit",
+            "icon": "support",
+            "open_by_default": false,
+            "content": "<p>Explain how the product fits and any sizing notes.</p>"
+          }
+        },
+        { "type": "social_share" },
+        { "type": "sku_barcode" }
+      ]
+    }
+  ]
+}
+{% endschema %}

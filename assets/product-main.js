@@ -1,0 +1,277 @@
+// assets/product-main.js
+
+window.ProductMain = (function () {
+  function getSelectedOptions(variantPickerEl) {
+    var options = [];
+    var optionFieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
+
+    optionFieldsets.forEach(function (fieldset) {
+      var position = parseInt(fieldset.getAttribute("data-option-position"), 10) || 0;
+      var selectedValue = null;
+
+      var select = fieldset.querySelector(".variant-picker__select");
+      if (select) {
+        selectedValue = select.value;
+      } else {
+        var selectedButton = fieldset.querySelector(".variant-picker__value.is-selected");
+        if (selectedButton) {
+          selectedValue = selectedButton.getAttribute("data-option-value");
+        }
+      }
+
+      if (position > 0) {
+        options[position - 1] = selectedValue;
+      }
+    });
+
+    return options;
+  }
+
+  function findVariantByOptions(variants, selectedOptions) {
+    return (
+      variants.find(function (variant) {
+        if (!variant.options || variant.options.length !== selectedOptions.length) {
+          return false;
+        }
+
+        for (var i = 0; i < selectedOptions.length; i += 1) {
+          if (variant.options[i] !== selectedOptions[i]) {
+            return false;
+          }
+        }
+
+        return true;
+      }) || null
+    );
+  }
+
+  function markUnavailableValues(variantPickerEl, variants) {
+    var fieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
+    if (!fieldsets.length) return;
+
+    var currentSelection = getSelectedOptions(variantPickerEl);
+
+    fieldsets.forEach(function (fieldset) {
+      var position = parseInt(fieldset.getAttribute("data-option-position"), 10) || 0;
+      if (!position) return;
+      var index = position - 1;
+
+      var buttons = fieldset.querySelectorAll(".variant-picker__value");
+      if (!buttons.length) return;
+
+      buttons.forEach(function (button) {
+        var value = button.getAttribute("data-option-value");
+
+        button.classList.remove("is-unavailable");
+
+        var simulatedOptions = currentSelection.slice();
+        simulatedOptions[index] = value;
+
+        var hasUnselected = simulatedOptions.some(function (opt) {
+          return typeof opt === "undefined" || opt === null;
+        });
+        if (hasUnselected) {
+          return;
+        }
+
+        var hasAvailable = variants.some(function (variant) {
+          if (!variant.options || typeof variant.available === "undefined") {
+            return false;
+          }
+          if (!variant.available) return false;
+          if (variant.options.length !== simulatedOptions.length) return false;
+
+          for (var i = 0; i < simulatedOptions.length; i += 1) {
+            if (variant.options[i] !== simulatedOptions[i]) {
+              return false;
+            }
+          }
+
+          return true;
+        });
+
+        if (!hasAvailable) {
+          button.classList.add("is-unavailable");
+        }
+      });
+    });
+  }
+
+  function init(rootEl, options) {
+    if (!rootEl) return;
+
+    // variant picker 容器
+    var variantPickerEl = rootEl.querySelector("[data-variant-picker]");
+    if (!variantPickerEl) return;
+
+    // 获取变体数据
+    var variants = (options && options.variants) || null;
+    if (!variants) {
+      var variantsScript = rootEl.querySelector("script[data-product-main-variants]");
+      if (!variantsScript) return;
+
+      try {
+        variants = JSON.parse(variantsScript.textContent);
+      } catch (error) {
+        console.error("Error parsing product variants JSON", error);
+        return;
+      }
+    }
+
+    if (!Array.isArray(variants) || !variants.length) return;
+
+    // 表单和核心元素
+    var form = rootEl.querySelector(".product-main__form");
+    if (!form) return;
+
+    var idInput = form.querySelector('input[name="id"]');
+    if (!idInput) return;
+
+    var addToCartButton = form.querySelector(".product-main__add-to-cart");
+    if (!addToCartButton) return;
+
+    var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
+    var quantityInput = form.querySelector(".product-main__quantity-input");
+
+    function applyQuantityRuleForVariant(variant) {
+      if (!quantityInput || !variant || !variant.quantity_rule) return;
+
+      var rule = variant.quantity_rule;
+      var min = typeof rule.min === "number" ? rule.min : 1;
+      if (min < 1) min = 1;
+
+      var max = typeof rule.max === "number" ? rule.max : null;
+      var increment = typeof rule.increment === "number" ? rule.increment : 1;
+      if (increment < 1) increment = 1;
+
+      quantityInput.setAttribute("data-quantity-min", String(min));
+      quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
+      quantityInput.setAttribute("data-quantity-increment", String(increment));
+
+      quantityInput.min = String(min);
+
+      var currentValue = parseInt(quantityInput.value, 10);
+      if (isNaN(currentValue) || currentValue < min) {
+        currentValue = min;
+      }
+      if (max !== null && currentValue > max) {
+        currentValue = max;
+      }
+      quantityInput.value = String(currentValue);
+    }
+
+    function updateStockStatus(variant) {
+      if (!variant) return;
+
+      var stockEl = rootEl.querySelector("[data-product-stock]");
+      if (!stockEl) return;
+
+      var thresholdAttr = stockEl.getAttribute("data-low-stock-threshold");
+      var lowThreshold = parseInt(thresholdAttr, 10);
+      if (isNaN(lowThreshold)) {
+        lowThreshold = 5;
+      }
+
+      var hasInventoryManagement = !!variant.inventory_management;
+      var inventoryQty =
+        hasInventoryManagement && typeof variant.inventory_quantity === "number" ? variant.inventory_quantity : null;
+
+      var isAvailable = !!variant.available;
+
+      stockEl.classList.remove("product-stock-status--in", "product-stock-status--low", "product-stock-status--out");
+
+      var textEl = stockEl.querySelector(".product-stock-status__text");
+      var textIn = stockEl.getAttribute("data-text-in") || "In stock";
+      var textLow = stockEl.getAttribute("data-text-low") || "Low stock";
+      var textOut = stockEl.getAttribute("data-text-out") || "Out of stock";
+      var newText = "";
+
+      if (!isAvailable) {
+        stockEl.classList.add("product-stock-status--out");
+        newText = textOut;
+      } else if (inventoryQty !== null && inventoryQty > 0 && inventoryQty <= lowThreshold) {
+        stockEl.classList.add("product-stock-status--low");
+        newText = textLow;
+      } else {
+        stockEl.classList.add("product-stock-status--in");
+        newText = textIn;
+      }
+
+      if (textEl && newText) {
+        textEl.textContent = newText;
+      }
+    }
+
+    function updateForSelection() {
+      var selectedOptions = getSelectedOptions(variantPickerEl);
+      if (!selectedOptions.length) return;
+
+      var matchedVariant = findVariantByOptions(variants, selectedOptions);
+      if (!matchedVariant) return;
+
+      idInput.value = matchedVariant.id;
+
+      var defaultLabel = addToCartButton.getAttribute("data-default-label") || addToCartButton.textContent;
+      var soldOutLabel = addToCartButton.getAttribute("data-sold-out-label") || defaultLabel;
+
+      // 保存默认文案，方便后续恢复
+      addToCartButton.setAttribute("data-default-label", defaultLabel);
+
+      if (matchedVariant.available === false) {
+        addToCartButton.disabled = true;
+        addToCartButton.textContent = soldOutLabel;
+
+        // 标记 Sold out 状态（用于 cursor 等样式）
+        addToCartButton.classList.add("is-sold-out");
+
+        if (dynamicCheckout) {
+          dynamicCheckout.style.display = "none";
+        }
+      } else {
+        addToCartButton.disabled = false;
+        addToCartButton.textContent = defaultLabel;
+
+        // 恢复为正常状态
+        addToCartButton.classList.remove("is-sold-out");
+
+        if (dynamicCheckout) {
+          dynamicCheckout.style.display = "";
+        }
+      }
+
+      applyQuantityRuleForVariant(matchedVariant);
+      markUnavailableValues(variantPickerEl, variants);
+      updateStockStatus(matchedVariant);
+    }
+
+    // 监听 dropdown 变体选择
+    variantPickerEl.addEventListener("change", function (event) {
+      if (!event.target.classList.contains("variant-picker__select")) return;
+      updateForSelection();
+    });
+
+    // 监听按钮式变体选择
+    variantPickerEl.addEventListener("click", function (event) {
+      var button = event.target.closest(".variant-picker__value");
+      if (!button) return;
+
+      var fieldset = button.closest("[data-variant-option]");
+      if (!fieldset) return;
+
+      var buttons = fieldset.querySelectorAll(".variant-picker__value");
+      buttons.forEach(function (btn) {
+        btn.classList.remove("is-selected");
+      });
+
+      button.classList.add("is-selected");
+      updateForSelection();
+    });
+
+    // 初始化一次
+    updateForSelection();
+  }
+
+  return {
+    init: init,
+  };
+})();

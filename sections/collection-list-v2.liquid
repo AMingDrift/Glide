@@ -79,20 +79,25 @@
           {% endfor %}
         </div>
 
-        <button
-          class="collection-list-v2__arrow carousel-core__arrow carousel-core__arrow--prev"
-          type="button"
-          aria-label="Previous"
-        >
-          ‹
-        </button>
-        <button
-          class="collection-list-v2__arrow carousel-core__arrow carousel-core__arrow--next"
-          type="button"
-          aria-label="Next"
-        >
-          ›
-        </button>
+        {%- comment -%}
+          使用通用圆形箭头按钮 snippet：
+          - direction: 'prev' / 'next' 控制箭头方向
+          - aria_label：传入已翻译的文本
+          - extra_classes：把本 section 和 carousel-core 需要的类名传进去
+        {%- endcomment -%}
+        {%
+          render 'ui-circle-arrow-button',
+          direction: 'prev',
+          aria_label: 'sections.featured_collection_v2.previous' | t,
+          extra_classes: 'collection-list-v2__arrow carousel-core__arrow carousel-core__arrow--prev'
+        %}
+
+        {%
+          render 'ui-circle-arrow-button',
+          direction: 'next',
+          aria_label: 'sections.featured_collection_v2.next' | t,
+          extra_classes: 'collection-list-v2__arrow carousel-core__arrow carousel-core__arrow--next'
+        %}
       </div>
     </div>
   {% else %}
@@ -142,7 +147,7 @@
   }
 
   .collection-list-v2__viewport {
-    /* 行为型 overflow/touch 已由 .carousel-core__viewport 统一处理 */
+    position: relative;
   }
 
   .collection-list-v2__slider {
@@ -154,6 +159,32 @@
     width: min(260px, 70vw);
     display: flex;
     flex-direction: column;
+  }
+
+  .collection-list-v2__arrow {
+    position: absolute;
+    top: 34%;
+  }
+
+  .collection-list-v2__arrow.carousel-core__arrow--prev {
+    left: 0.45rem;
+  }
+
+  .collection-list-v2__arrow.carousel-core__arrow--next {
+    right: 0.45rem;
+  }
+
+  .collection-list-v2__arrow.carousel-core__arrow--prev {
+    left: 0.45rem;
+  }
+
+  .collection-list-v2__arrow.carousel-core__arrow--next {
+    right: 0.45rem;
+  }
+
+  .collection-list-v2__arrow:hover,
+  .collection-list-v2__arrow:focus-visible {
+    transform: scale(1.2);
   }
 
   .collection-list-v2__image-wrapper {

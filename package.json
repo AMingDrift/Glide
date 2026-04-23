@@ -9,9 +9,18 @@
     "check": "shopify theme check",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": ["shopify", "theme", "dawn", "sports"],
+  "keywords": [
+    "shopify",
+    "theme",
+    "dawn",
+    "sports"
+  ],
   "author": "AMingDrift Studio",
   "license": "UNLICENSED",
   "private": true,
-  "packageManager": "pnpm@10.12.4"
+  "packageManager": "pnpm@10.12.4",
+  "devDependencies": {
+    "@shopify/prettier-plugin-liquid": "^1.10.2",
+    "prettier": "^3.8.1"
+  }
 }

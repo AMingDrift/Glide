@@ -44,20 +44,25 @@
           {% endfor %}
         </div>
 
-        <button
-          class="featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--prev"
-          type="button"
-          aria-label="Previous"
-        >
-          ‹
-        </button>
-        <button
-          class="featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--next"
-          type="button"
-          aria-label="Next"
-        >
-          ›
-        </button>
+        {%- comment -%}
+          使用通用圆形箭头按钮 snippet：
+          - direction: 'prev' / 'next' 控制箭头方向
+          - aria_label：传入已翻译的文本
+          - extra_classes：把本 section 和 carousel-core 需要的类名传进去
+        {%- endcomment -%}
+        {%
+          render 'ui-circle-arrow-button',
+          direction: 'prev',
+          aria_label: 'sections.featured_collection_v2.previous' | t,
+          extra_classes: 'featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--prev'
+        %}
+
+        {%
+          render 'ui-circle-arrow-button',
+          direction: 'next',
+          aria_label: 'sections.featured_collection_v2.next' | t,
+          extra_classes: 'featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--next'
+        %}
       </div>
     </div>
   {% else %}
@@ -108,7 +113,8 @@
   }
 
   .featured-collection-v2__viewport {
-    /* 行为型的 overflow/touch 已由 .carousel-core__viewport 统一处理 */
+    /* 让内部绝对定位的箭头以它为参照系 */
+    position: relative;
   }
 
   .featured-collection-v2__slider {
@@ -121,14 +127,25 @@
     width: min(260px, 70vw);
   }
 
-  @media (min-width: 768px) {
-    .featured-collection-v2 .product-card {
-      width: 280px;
-    }
+  /* 只负责按钮“位置”和 hover 缩放，不负责按钮本身的视觉
+     （background / box-shadow / border-radius / display / align-items 等
+      都在 snippets/ui-circle-arrow-button.liquid 里统一定义） */
+  .featured-collection-v2__arrow {
+    position: absolute;
+    top: 30%;
   }
 
-  .featured-collection-v2__arrow {
-    /* 如需额外定制箭头样式可在这里添加 */
+  .featured-collection-v2__arrow.carousel-core__arrow--prev {
+    left: 0.45rem;
+  }
+
+  .featured-collection-v2__arrow.carousel-core__arrow--next {
+    right: 0.45rem;
+  }
+
+  .featured-collection-v2__arrow:hover,
+  .featured-collection-v2__arrow:focus-visible {
+    transform: scale(1.2);
   }
 
   .featured-collection-v2__empty {
@@ -145,6 +162,32 @@
     /* 桌面下，该 section 的轨道间距 */
     .featured-collection-v2__slider {
       column-gap: 12px;
+    }
+
+    /* ==== 桌面端 grid 布局支持（本 section 特有） ==== */
+    .featured-collection-v2--desktop-grid .featured-collection-v2__slider {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      column-gap: 16px;
+      row-gap: 24px;
+      transform: none !important;
+      transition: none !important;
+      will-change: auto;
+    }
+
+    .featured-collection-v2--desktop-grid .product-card {
+      width: auto;
+      flex: 0 0 auto;
+    }
+
+    /* grid 布局下隐藏箭头，由布局决定不需要轮播控制 */
+    .featured-collection-v2--desktop-grid .featured-collection-v2__arrow {
+      display: none;
+    }
+
+    .featured-collection-v2--desktop-grid .featured-collection-v2__viewport {
+      overflow: visible;
+      touch-action: auto;
     }
   }
 
@@ -170,33 +213,6 @@
 
     .featured-collection-v2--mobile-cols-2 .product-card {
       width: calc((100% - 6px) / 2);
-    }
-  }
-
-  /* ==== 桌面端 grid 布局支持（本 section 特有） ==== */
-  @media (min-width: 768px) {
-    .featured-collection-v2--desktop-grid .featured-collection-v2__slider {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      column-gap: 16px;
-      row-gap: 24px;
-      transform: none !important;
-      transition: none !important;
-      will-change: auto;
-    }
-
-    .featured-collection-v2--desktop-grid .product-card {
-      width: auto;
-      flex: 0 0 auto;
-    }
-
-    .featured-collection-v2--desktop-grid .featured-collection-v2__arrow {
-      display: none;
-    }
-
-    .featured-collection-v2--desktop-grid .featured-collection-v2__viewport {
-      overflow: visible;
-      touch-action: auto;
     }
   }
 {% endstylesheet %}

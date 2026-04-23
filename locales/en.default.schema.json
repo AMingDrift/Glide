@@ -144,7 +144,14 @@
         },
         "shadow": {
           "label": "Shadow"
-        }
+        },
+        "default_color_scheme": {
+          "label": "Default color scheme",
+          "info": "Used when a section does not define its own color scheme."
+        },
+        "scheme_option_background_1": "Background 1",
+        "scheme_option_background_2": "Background 2",
+        "scheme_option_inverse": "Inverse"
       }
     },
     "logo": {
@@ -2544,6 +2551,16 @@
         },
         "enable_video_looping": {
           "label": "Loop video"
+        }
+      }
+    },
+    "main_product_v2": {
+      "settings": {
+        "use_custom_color_scheme": {
+          "label": "Use custom color scheme"
+        },
+        "color_scheme": {
+          "label": "Color scheme"
         }
       }
     },

@@ -81,14 +81,7 @@
         <a href="{{ product.url }}">{{ product.title | escape }}</a>
       </h3>
 
-      {% if product.available %}
-        <p class="product-card__stock">
-          <span class="product-card__stock-indicator">
-            <span class="product-card__stock-dot"></span>
-          </span>
-          <span class="product-card__stock-text">In stock</span>
-        </p>
-      {% endif %}
+      {% render 'product-stock-status', product: product %}
 
       <div class="product-card__price">
         {% if product.compare_at_price_max > product.price %}
@@ -252,73 +245,6 @@
 
   .product-card__title a:hover {
     text-decoration: underline;
-  }
-
-  .product-card__stock {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0 0 0.3rem;
-    padding-left: 3px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: #138a36;
-  }
-
-  .product-card__stock-indicator {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 12px;
-    height: 12px;
-    flex: 0 0 12px;
-  }
-
-  .product-card__stock-dot {
-    position: relative;
-    z-index: 2;
-    display: block;
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    background-color: #2ad179;
-  }
-
-  .product-card__stock-indicator::before,
-  .product-card__stock-indicator::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 999px;
-    background-color: #21b66f;
-    opacity: 0.35;
-    transform: scale(1);
-    animation: product-card-stock-pulse 1.6s ease-out infinite;
-    z-index: 1;
-  }
-
-  .product-card__stock-indicator::after {
-    animation-delay: 0.8s;
-  }
-
-  .product-card__stock-text {
-    white-space: nowrap;
-  }
-
-  @keyframes product-card-stock-pulse {
-    0% {
-      opacity: 0.35;
-      transform: scale(1);
-    }
-    70% {
-      opacity: 0;
-      transform: scale(1.8);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(2);
-    }
   }
 
   .product-card__price {

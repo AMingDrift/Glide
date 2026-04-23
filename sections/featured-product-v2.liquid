@@ -1,0 +1,249 @@
+{%- assign product = section.settings.product -%}
+
+{%- if product != blank -%}
+  {%- assign raw_section_scheme = blank -%}
+  {%- if section.settings.use_custom_color_scheme and section.settings.color_scheme != blank -%}
+    {%- assign raw_section_scheme = section.settings.color_scheme -%}
+  {%- endif -%}
+
+  {%- assign raw_global_scheme = settings.default_color_scheme -%}
+
+  {%- if raw_section_scheme != blank -%}
+    {%- assign section_scheme_handle = raw_section_scheme -%}
+  {%- elsif raw_global_scheme != blank -%}
+    {%- assign section_scheme_handle = raw_global_scheme -%}
+  {%- else -%}
+    {%- assign section_scheme_handle = 'scheme-1' -%}
+  {%- endif -%}
+
+  {%- assign section_scheme_id = section_scheme_handle | remove: 'scheme-' -%}
+
+  <section
+    class="product-main featured-product-v2 page-width-v2"
+    data-has-variants
+    data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
+  >
+    <div class="product-main__card page-card color-scheme-{{ section_scheme_id }}">
+      {% render 'product-main-content', product: product, section: section %}
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Featured product v2",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "Use custom color scheme",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_columns",
+      "label": "Enable sticky columns",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "media_size",
+      "label": "Media size",
+      "options": [
+        { "value": "media-size--small", "label": "Small" },
+        { "value": "media-size--medium", "label": "Medium" },
+        { "value": "media-size--large", "label": "Large" }
+      ],
+      "default": "media-size--medium"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_zoom",
+      "label": "Enable image zoom",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "Enable video looping",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "limit": 1
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Heading size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
+          ],
+          "default": "medium"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Price size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" },
+            { "value": "extra-large", "label": "Extra large" }
+          ],
+          "default": "large"
+        }
+      ]
+    },
+    {
+      "type": "stock_status",
+      "name": "Stock status",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "text_size",
+          "label": "Stock text size",
+          "options": [
+            { "value": "small", "label": "Small" },
+            { "value": "medium", "label": "Medium" },
+            { "value": "large", "label": "Large" }
+          ],
+          "default": "medium"
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            { "value": "buttons", "label": "Buttons" },
+            { "value": "dropdown", "label": "Dropdowns" }
+          ],
+          "default": "buttons"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_color_swatches",
+          "label": "Enable color swatches",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1
+    },
+    {
+      "type": "text_with_icon",
+      "name": "Text with icon",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "secure", "label": "Secure checkout" },
+            { "value": "support", "label": "Customer support" },
+            { "value": "warranty", "label": "Warranty / guarantee" },
+            { "value": "eco", "label": "Eco / sustainability" }
+          ],
+          "default": "shipping"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Free shipping on orders over $50.</p>"
+        }
+      ]
+    },
+    {
+      "type": "view_details",
+      "name": "View details",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "View details"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured product v2",
+      "blocks": [
+        { "type": "vendor" },
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "stock_status" },
+        { "type": "variant_picker" },
+        { "type": "buy_buttons" },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        {
+          "type": "view_details",
+          "settings": {
+            "label": "View details"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
