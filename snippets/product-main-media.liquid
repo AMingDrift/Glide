@@ -782,6 +782,24 @@
         });
       });
 
+      // 监听变体变更事件
+      section.addEventListener('product:variant-change', function (event) {
+        if (!event.detail || !event.detail.featuredMediaId) return;
+        var targetId = String(event.detail.featuredMediaId);
+        var targetIndex = -1;
+
+        mediaContainers.forEach(function (container, index) {
+          var mediaId = container.getAttribute('data-media-id');
+          if (mediaId && String(mediaId) === targetId) {
+            targetIndex = index;
+          }
+        });
+
+        if (targetIndex >= 0) {
+          setActive(targetIndex);
+        }
+      });
+
       initThumbCarousel();
       handleMediaPlayback(-1, currentIndex);
     });
