@@ -1,7 +1,3 @@
-{%- if product == blank -%}
-  {%- assign product = section.settings.product -%}
-{%- endif -%}
-
 {%- assign raw_section_scheme = blank -%}
 {%- if section.settings.use_custom_color_scheme and section.settings.color_scheme != blank -%}
   {%- assign raw_section_scheme = section.settings.color_scheme -%}
@@ -45,10 +41,39 @@
       "default": "scheme-1",
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
+
     {
-      "type": "product",
-      "id": "product",
-      "label": "Default product"
+      "type": "checkbox",
+      "id": "enable_sticky_columns",
+      "label": "Enable sticky columns",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "select",
+      "id": "media_size",
+      "label": "Media size",
+      "options": [
+        { "value": "media-size--small", "label": "Small" },
+        { "value": "media-size--medium", "label": "Medium" },
+        { "value": "media-size--large", "label": "Large" }
+      ],
+      "default": "media-size--medium"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_zoom",
+      "label": "Enable image zoom",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "Enable video looping",
+      "default": false
     }
   ],
   "blocks": [
