@@ -190,9 +190,9 @@
 {% endstylesheet %}
 
 {%- if product != blank -%}
-  <div class="product-main__inner">
+  <div class="product-main__inner {{ section.settings.media_size }}">
     <div
-      class="product-main__media-column {{ section.settings.media_size }}"
+      class="product-main__media-column"
       data-enable-image-zoom="{{ section.settings.enable_image_zoom }}"
       data-enable-video-looping="{{ section.settings.enable_video_looping }}"
     >
