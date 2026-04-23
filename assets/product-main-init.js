@@ -52,12 +52,22 @@
     applySticky();
   }
 
+  function disableStickySidebar(sectionEl) {
+    var left = sectionEl.querySelector(".product-main__media-column");
+    var right = sectionEl.querySelector(".product-main__info-column");
+    if (left) {
+      left.classList.remove("product-main__column--sticky");
+    }
+    if (right) {
+      right.classList.remove("product-main__column--sticky");
+    }
+  }
+
   function initProductMainSections() {
     var sections = document.querySelectorAll(".product-main[data-has-variants]");
     if (!sections.length) return;
 
     sections.forEach(function (sectionEl) {
-      // 防止重复初始化
       if (sectionEl.dataset.productMainInitialized === "true") {
         return;
       }
@@ -70,7 +80,13 @@
         }
       }
 
-      setupStickySidebar(sectionEl);
+      var enableSticky = sectionEl.dataset.enableStickyColumns === "true";
+
+      if (enableSticky) {
+        setupStickySidebar(sectionEl);
+      } else {
+        disableStickySidebar(sectionEl);
+      }
 
       sectionEl.dataset.productMainInitialized = "true";
     });
