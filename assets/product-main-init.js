@@ -97,4 +97,12 @@
   } else {
     initProductMainSections();
   }
+
+  document.addEventListener("shopify:section:load", function () {
+    initProductMainSections();
+  });
+
+  document.addEventListener("shopify:section:reorder", function () {
+    initProductMainSections();
+  });
 })();
