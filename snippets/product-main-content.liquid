@@ -1,21 +1,8 @@
 {% comment %}
   product-main-content.liquid
-  --------------------------------
-  通用的产品主信息内容片段，包含：
-  - 左图右文两列布局 + sticky 行为
-  - Vendor / Title / Price / Stock status
-  - Variant picker / Buy buttons / Text with icon
-  - Description / Collapsible tabs / Custom text
-  - Social share / Spacer / SKU / Barcode
-  - 通用的 “View details” 链接
-  - Variants JSON + media zoom modal 钩子
 {% endcomment %}
 
 {% stylesheet %}
-  /* ============================================
-     Layout: shared two-column grid + sticky
-     ============================================ */
-
   @media screen and (min-width: 1024px) {
     .product-main__media-column,
     .product-main__info-column {
@@ -51,10 +38,6 @@
       position: static;
     }
   }
-
-  /* ============================================
-     Content styles (vendor, title, price, etc.)
-     ============================================ */
 
   .product-main__vendor {
     font-size: 0.8rem;
@@ -163,10 +146,6 @@
     height: 32px;
   }
 
-  /* ============================================
-     View details block (可被多个 section 复用)
-     ============================================ */
-
   .product-main__view-details {
     margin-top: 12px;
   }
@@ -195,7 +174,7 @@
 {%- if product != blank -%}
   <div class="product-main__inner">
     <div
-      class="product-main__media-column{% if section.settings.enable_sticky_columns %} product-main__column--sticky{% endif %} {{ section.settings.media_size }}"
+      class="product-main__media-column {{ section.settings.media_size }}"
       data-enable-image-zoom="{{ section.settings.enable_image_zoom }}"
       data-enable-video-looping="{{ section.settings.enable_video_looping }}"
     >
