@@ -1,32 +1,10 @@
-{% liquid
-  assign product = section.settings.product
-
-  if product != blank
-    assign raw_section_scheme = blank
-
-    if section.settings.use_custom_color_scheme and section.settings.color_scheme != blank
-      assign raw_section_scheme = section.settings.color_scheme
-    endif
-
-    assign raw_global_scheme = settings.default_color_scheme
-
-    if raw_section_scheme != blank
-      assign section_scheme_handle = raw_section_scheme
-    elsif raw_global_scheme != blank
-      assign section_scheme_handle = raw_global_scheme
-    else
-      assign section_scheme_handle = 'scheme-1'
-    endif
-  endif
-%}
-
 {% if product != blank %}
   <section
     class="product-main featured-product-v2 page-width-v2"
     data-has-variants
     data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
   >
-    <div class="product-main__card page-card color-{{ section_scheme_handle }}">
+    <div class="{% render 'section-color-scheme', section: section, base_class: 'product-main__card page-card' %}">
       {% render 'product-main-content', product: product, section: section %}
     </div>
   </section>
