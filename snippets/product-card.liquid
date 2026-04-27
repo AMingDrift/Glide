@@ -32,7 +32,7 @@
         {% if is_sold_out or has_compare_price %}
           <div class="product-card__badge-wrapper">
             {% if is_sold_out %}
-              <span class="product-card__badge product-card__badge--sold-out"> SOLD OUT </span>
+              <span class="product-card__badge product-card__badge--sold-out">SOLD OUT</span>
             {% elsif has_compare_price %}
               {% assign discount_raw = product.compare_at_price_max
                 | minus: product.price
@@ -42,7 +42,7 @@
               {% assign discount_percent = discount_raw | round %}
 
               {% if discount_percent > 0 %}
-                <span class="product-card__badge product-card__badge--discount"> SAVE {{ discount_percent }}% </span>
+                <span class="product-card__badge product-card__badge--discount">SAVE {{ discount_percent }}%</span>
               {% endif %}
             {% endif %}
           </div>
