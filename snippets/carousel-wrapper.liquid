@@ -35,12 +35,12 @@
 {% enddoc %}
 
 {%- liquid
-  assign _layout = desktop_layout | default: 'carousel'
-  assign _autoplay = enable_autoplay | default: false
-  assign _interval = autoplay_interval | default: 4
-  assign _loop = loop | default: 'false'
-  assign _arrows = show_arrows | default: 'true'
-  assign _drag = drag | default: 'true'
+  assign layout = desktop_layout | default: 'carousel'
+  assign autoplay = enable_autoplay | default: false
+  assign interval = autoplay_interval | default: 4
+  assign loop_val = loop | default: 'false'
+  assign arrows = show_arrows | default: 'true'
+  assign drag = drag | default: 'true'
 
   assign arrow_classes = namespace | append: '__arrow carousel-core__arrow'
   assign prev_arrow_classes = arrow_classes | append: ' carousel-core__arrow--prev'
@@ -53,12 +53,12 @@
     data-section-id="{{ section_id }}"
   {% endif %}
   data-carousel
-  data-layout="{{ _layout }}"
-  data-autoplay="{{ _autoplay }}"
-  data-autoplay-interval="{{ _interval }}"
-  data-carousel-loop="{{ _loop }}"
-  data-carousel-show-arrows="{{ _arrows }}"
-  data-carousel-drag="{{ _drag }}"
+  data-layout="{{ layout }}"
+  data-autoplay="{{ autoplay }}"
+  data-autoplay-interval="{{ interval }}"
+  data-carousel-loop="{{ loop_val }}"
+  data-carousel-show-arrows="{{ arrows }}"
+  data-carousel-drag="{{ drag }}"
 >
   <div class="{{ namespace }}__viewport carousel-core__viewport">
     <div class="{{ namespace }}__slider carousel-core__track" data-carousel-track>
