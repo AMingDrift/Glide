@@ -206,14 +206,11 @@
 
           container.innerHTML = newSection.innerHTML;
 
-          setTimeout(() => {
-            console.log(window.carouselCore);
-            console.log(typeof window.carouselCore.init);
-            if (window.carouselCore && typeof window.carouselCore.init === 'function') {
-              console.log(222);
-              window.carouselCore.init(container);
-            }
-          }, 5000);
+          console.log(window.carouselCore);
+          console.log(typeof window.carouselCore.init);
+          if (window.carouselCore && typeof window.carouselCore.init === 'function') {
+            window.carouselCore.init(container);
+          }
         })
         .catch(() => {});
     };
