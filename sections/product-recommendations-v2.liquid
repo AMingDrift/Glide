@@ -206,7 +206,9 @@
 
           container.innerHTML = newSection.innerHTML;
 
+          console.log(111);
           if (window.carouselCore && typeof window.carouselCore.init === 'function') {
+            console.log(222);
             window.carouselCore.init(container);
           }
         })
