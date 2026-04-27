@@ -39,27 +39,18 @@
         type="button"
         aria-label="Previous"
       >
-        ‹
       </button>
       <button
         class="carousel-core__arrow carousel-core__arrow--next"
         type="button"
         aria-label="Next"
       >
-        ›
       </button>
     </div>
   </div>
 {% enddoc %}
 
 {%- stylesheet -%}
-  /**
-   * 通用 Carousel 样式
-   * - 轨道、viewport 的基础行为
-   * - 箭头按钮只负责：显隐逻辑、pointer-events、可访问性 outline
-   * - 按钮的视觉（背景、阴影、圆角、尺寸等）由各个 section/snippet 自己定义
-   */
-
   .carousel-core {
     position: relative;
     width: 100%;
@@ -87,16 +78,11 @@
     border: none;
     background: transparent;
     padding: 0;
-
     cursor: pointer;
     color: inherit;
-
     opacity: 0 !important;
     pointer-events: none;
   }
-
-  /* 不再定义 top/left/right/transform
-     由各个 section/snippet 的自定义 class 决定位置 */
 
   @media (hover: hover) and (pointer: fine) {
     .carousel-core__viewport:hover .carousel-core__arrow {
@@ -118,15 +104,11 @@
     }
   }
 
-  /* 不再控制 hover 背景和阴影，让 UI snippet 决定 */
-  /* .carousel-core__arrow:hover { ... } 已删除 */
-
   .carousel-core__arrow:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
 
-  /* Optionally hide the arrows via data attribute */
   [data-carousel][data-carousel-show-arrows='false'] .carousel-core__arrow {
     display: none !important;
   }
@@ -142,7 +124,6 @@
         this.viewport = root.querySelector('.carousel-core__viewport');
         this.slider = root.querySelector('[data-carousel-track]');
         this.items = Array.from(root.querySelectorAll('.carousel-core__item'));
-        // Optional per-carousel configuration
         this.loop = root.dataset.carouselLoop === 'true';
         this.dragEnabled = root.dataset.carouselDrag !== 'false';
         this.showArrows = root.dataset.carouselShowArrows !== 'false';
@@ -523,6 +504,13 @@
         new ShopifyCarouselCore(root);
       });
     }
+
+    window.CarouselCore = window.CarouselCore || {
+      init: function (context) {
+        initShopifyCarouselCore(context || document);
+      },
+      destroy: function () {},
+    };
 
     document.addEventListener('DOMContentLoaded', () => {
       initShopifyCarouselCore(document);
