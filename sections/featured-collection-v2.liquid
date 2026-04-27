@@ -44,23 +44,15 @@
           {% endfor %}
         </div>
 
-        {%- comment -%}
-          使用通用圆形箭头按钮 snippet：
-          - direction: 'prev' / 'next' 控制箭头方向
-          - aria_label：传入已翻译的文本
-          - extra_classes：把本 section 和 carousel-core 需要的类名传进去
-        {%- endcomment -%}
-        {%
-          render 'ui-circle-arrow-button',
+        {% render 'ui-circle-arrow-button',
           direction: 'prev',
-          aria_label: 'sections.featured_collection_v2.previous' | t,
+          aria_label: 'Previous',
           extra_classes: 'featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--prev'
         %}
 
-        {%
-          render 'ui-circle-arrow-button',
+        {% render 'ui-circle-arrow-button',
           direction: 'next',
-          aria_label: 'sections.featured_collection_v2.next' | t,
+          aria_label: 'Next',
           extra_classes: 'featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--next'
         %}
       </div>
@@ -107,29 +99,22 @@
     white-space: nowrap;
   }
 
-  /* section 自己的 carousel 容器额外样式（位置/间距等） */
   .featured-collection-v2__carousel {
     width: 100%;
   }
 
   .featured-collection-v2__viewport {
-    /* 让内部绝对定位的箭头以它为参照系 */
     position: relative;
   }
 
   .featured-collection-v2__slider {
-    /* 行为型的 transform/transition 已由 .carousel-core__track 统一处理 */
     column-gap: 6px;
   }
 
-  /* 在本 section 中对通用 product-card 做的布局约束（轮播模式） */
   .featured-collection-v2 .product-card {
     width: min(260px, 70vw);
   }
 
-  /* 只负责按钮“位置”和 hover 缩放，不负责按钮本身的视觉
-     （background / box-shadow / border-radius / display / align-items 等
-      都在 snippets/ui-circle-arrow-button.liquid 里统一定义） */
   .featured-collection-v2__arrow {
     position: absolute;
     top: 30%;
@@ -159,12 +144,10 @@
       padding-inline: 3rem;
     }
 
-    /* 桌面下，该 section 的轨道间距 */
     .featured-collection-v2__slider {
       column-gap: 12px;
     }
 
-    /* ==== 桌面端 grid 布局支持（本 section 特有） ==== */
     .featured-collection-v2--desktop-grid .featured-collection-v2__slider {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -180,7 +163,6 @@
       flex: 0 0 auto;
     }
 
-    /* grid 布局下隐藏箭头，由布局决定不需要轮播控制 */
     .featured-collection-v2--desktop-grid .featured-collection-v2__arrow {
       display: none;
     }
@@ -206,7 +188,6 @@
       margin-top: 0.75rem;
     }
 
-    /* 移动端列数控制：1 列 / 2 列 */
     .featured-collection-v2--mobile-cols-1 .product-card {
       width: min(100%, 90vw);
     }
@@ -216,6 +197,79 @@
     }
   }
 {% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initCarouselsIn(container) {
+      if (!container) return;
+      var carousels = container.querySelectorAll('.carousel-core[data-section-id]');
+      if (!carousels.length) return;
+      carousels.forEach(function (node) {
+        if (node.dataset.carouselInitialized === 'true') return;
+        if (window.CarouselCore && typeof window.CarouselCore.init === 'function') {
+          window.CarouselCore.init(node);
+        }
+        node.dataset.carouselInitialized = 'true';
+      });
+    }
+
+    function destroyCarouselsIn(container) {
+      if (!container) return;
+      var carousels = container.querySelectorAll('.carousel-core[data-section-id]');
+      if (!carousels.length) return;
+      carousels.forEach(function (node) {
+        if (window.CarouselCore && typeof window.CarouselCore.destroy === 'function') {
+          window.CarouselCore.destroy(node);
+        }
+        delete node.dataset.carouselInitialized;
+      });
+    }
+
+    document.addEventListener('shopify:section:load', function (event) {
+      initCarouselsIn(event.target);
+    });
+
+    document.addEventListener('shopify:section:unload', function (event) {
+      destroyCarouselsIn(event.target);
+    });
+
+    document.addEventListener('shopify:section:select', function (event) {
+      initCarouselsIn(event.target);
+    });
+
+    document.addEventListener('shopify:section:deselect', function (event) {
+      destroyCarouselsIn(event.target);
+    });
+
+    document.addEventListener('shopify:block:select', function (event) {
+      var container = event.target;
+      if (!container) return;
+      var section = container.closest('.shopify-section');
+      initCarouselsIn(section || container);
+    });
+
+    document.addEventListener('shopify:block:deselect', function (event) {
+      var container = event.target;
+      if (!container) return;
+      var section = container.closest('.shopify-section');
+      destroyCarouselsIn(section || container);
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        var sections = document.querySelectorAll('.featured-collection-v2');
+        sections.forEach(function (section) {
+          initCarouselsIn(section);
+        });
+      });
+    } else {
+      var sections = document.querySelectorAll('.featured-collection-v2');
+      sections.forEach(function (section) {
+        initCarouselsIn(section);
+      });
+    }
+  })();
+{% endjavascript %}
 
 {% render 'carousel-core' %}
 
