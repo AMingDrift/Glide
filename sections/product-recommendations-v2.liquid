@@ -205,6 +205,10 @@
           }
 
           container.innerHTML = newSection.innerHTML;
+
+          if (window.carouselCore && typeof window.carouselCore.init === 'function') {
+            window.carouselCore.init(container);
+          }
         })
         .catch(() => {});
     };
