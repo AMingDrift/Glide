@@ -1,0 +1,249 @@
+<section
+  class="product-recommendations-v2 color-{{ section.settings.color_scheme }} product-recommendations-v2--mobile-cols-{{ section.settings.columns_mobile }} product-recommendations-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
+  id="product-recommendations-v2-{{ section.id }}"
+>
+  {%- liquid
+    assign products_to_show = section.settings.products_to_show
+  -%}
+
+  {% if section.settings.heading != blank or section.settings.subheading != blank %}
+    <div class="product-recommendations-v2__header">
+      <div class="product-recommendations-v2__header-text">
+        {% if section.settings.heading != blank %}
+          <h2 class="product-recommendations-v2__heading">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {% endif %}
+        {% if section.settings.subheading != blank %}
+          <p class="product-recommendations-v2__subheading">
+            {{ section.settings.subheading | escape }}
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  {%- comment -%}
+    Shopify's product recommendations object:
+    - recommendations.performed
+    - recommendations.products
+    - recommendations.products_count
+  {%- endcomment -%}
+
+  {% if recommendations.performed and recommendations.products_count > 0 %}
+    {% capture carousel_items %}
+      {% for product in recommendations.products limit: products_to_show %}
+        {% render 'product-card',
+          product: product,
+          wrapper_class: 'carousel-core__item'
+        %}
+      {% endfor %}
+    {% endcapture %}
+
+    {% render 'carousel-wrapper',
+      items_html: carousel_items,
+      namespace: 'product-recommendations-v2',
+      section_id: section.id,
+      desktop_layout: section.settings.desktop_layout,
+      enable_autoplay: section.settings.enable_autoplay,
+      autoplay_interval: section.settings.autoplay_interval
+    %}
+  {% endif %}
+</section>
+
+{% stylesheet %}
+  .product-recommendations-v2 {
+    width: 100%;
+    padding: 32px 16px;
+  }
+
+  .product-recommendations-v2__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .product-recommendations-v2__header-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .product-recommendations-v2__heading {
+    font-size: 1.5rem;
+    color: inherit;
+    margin: 0 0 0.35rem;
+  }
+
+  .product-recommendations-v2__subheading {
+    color: inherit;
+    opacity: 0.8;
+    max-width: 40rem;
+    margin: 0;
+  }
+
+  .product-recommendations-v2__carousel {
+    width: 100%;
+  }
+
+  .product-recommendations-v2__viewport {
+    position: relative;
+  }
+
+  .product-recommendations-v2__slider {
+    column-gap: 6px;
+  }
+
+  .product-recommendations-v2 .product-card {
+    width: min(260px, 70vw);
+  }
+
+  .product-recommendations-v2__arrow {
+    position: absolute;
+    top: 30%;
+  }
+
+  .product-recommendations-v2__arrow.carousel-core__arrow--prev {
+    left: 0.45rem;
+  }
+
+  .product-recommendations-v2__arrow.carousel-core__arrow--next {
+    right: 0.45rem;
+  }
+
+  .product-recommendations-v2__arrow:hover,
+  .product-recommendations-v2__arrow:focus-visible {
+    transform: scale(1.2);
+  }
+
+  @media (min-width: 768px) {
+    .product-recommendations-v2 {
+      padding-block: 64px;
+      padding-inline: 3rem;
+    }
+
+    .product-recommendations-v2__slider {
+      column-gap: 12px;
+    }
+
+    .product-recommendations-v2 .product-card {
+      width: 280px;
+    }
+
+    .product-recommendations-v2--desktop-grid .product-recommendations-v2__slider {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      column-gap: 16px;
+      row-gap: 24px;
+      transform: none !important;
+      transition: none !important;
+      will-change: auto;
+    }
+
+    .product-recommendations-v2--desktop-grid .product-recommendations-v2 .product-card {
+      width: auto;
+    }
+
+    .product-recommendations-v2--desktop-grid .product-recommendations-v2__arrow {
+      display: none;
+    }
+
+    .product-recommendations-v2--desktop-grid .product-recommendations-v2__viewport {
+      overflow: visible;
+      touch-action: auto;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .product-recommendations-v2__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .product-recommendations-v2--mobile-cols-1 .product-card {
+      width: min(100%, 90vw);
+    }
+
+    .product-recommendations-v2--mobile-cols-2 .product-card {
+      width: calc((100% - 6px) / 2);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Prod recommendations V2",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "You may also like"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Discover more products you might love."
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Mobile columns",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "Desktop layout",
+      "options": [
+        { "value": "carousel", "label": "Carousel (slider)" },
+        { "value": "grid", "label": "Grid" }
+      ],
+      "default": "carousel"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_autoplay",
+      "label": "Enable auto-play",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "label": "Auto-play interval (seconds)",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product recommendations",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}
