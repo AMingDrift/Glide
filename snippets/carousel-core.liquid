@@ -180,6 +180,32 @@
         this.goToIndex(this.currentIndex, false);
       }
 
+      updateDynamicArrowVisibility() {
+        if (!this.showArrows) {
+          return;
+        }
+
+        const viewportWidth = this.viewport ? this.viewport.clientWidth : 0;
+        const sliderWidth = this.slider ? this.slider.scrollWidth : 0;
+
+        if (!viewportWidth || !sliderWidth) {
+          return;
+        }
+
+        // 内容总宽度（含 gap）小于等于 viewport 宽度时，隐藏箭头
+        const epsilon = 1; // 小容差，避免浮点误差
+        const shouldHide = sliderWidth <= viewportWidth + epsilon;
+
+        const displayValue = shouldHide ? 'none' : '';
+
+        if (this.prevButton) {
+          this.prevButton.style.display = displayValue;
+        }
+        if (this.nextButton) {
+          this.nextButton.style.display = displayValue;
+        }
+      }
+
       getBounds() {
         const viewportWidth = this.viewport.clientWidth;
         const sliderWidth = this.slider.scrollWidth;
