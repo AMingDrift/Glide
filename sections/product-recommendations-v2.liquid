@@ -6,49 +6,47 @@
     assign products_to_show = section.settings.products_to_show
   -%}
 
-  {% if section.settings.heading != blank or section.settings.subheading != blank %}
-    <div class="product-recommendations-v2__header">
-      <div class="product-recommendations-v2__header-text">
-        {% if section.settings.heading != blank %}
-          <h2 class="product-recommendations-v2__heading">
-            {{ section.settings.heading | escape }}
-          </h2>
-        {% endif %}
-        {% if section.settings.subheading != blank %}
-          <p class="product-recommendations-v2__subheading">
-            {{ section.settings.subheading | escape }}
-          </p>
-        {% endif %}
+  <div
+    class="product-recommendations product-recommendations-v2__container"
+    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ products_to_show }}&intent=related"
+  >
+    {% if section.settings.heading != blank or section.settings.subheading != blank %}
+      <div class="product-recommendations-v2__header">
+        <div class="product-recommendations-v2__header-text">
+          {% if section.settings.heading != blank %}
+            <h2 class="product-recommendations-v2__heading">
+              {{ section.settings.heading | escape }}
+            </h2>
+          {% endif %}
+          {% if section.settings.subheading != blank %}
+            <p class="product-recommendations-v2__subheading">
+              {{ section.settings.subheading | escape }}
+            </p>
+          {% endif %}
+        </div>
       </div>
-    </div>
-  {% endif %}
+    {% endif %}
 
-  {%- comment -%}
-    Shopify's product recommendations object:
-    - recommendations.performed
-    - recommendations.products
-    - recommendations.products_count
-  {%- endcomment -%}
+    {% if product and recommendations.performed and recommendations.products_count > 0 %}
+      {% capture carousel_items %}
+        {% for product in recommendations.products limit: products_to_show %}
+          {% render 'product-card',
+            product: product,
+            wrapper_class: 'carousel-core__item'
+          %}
+        {% endfor %}
+      {% endcapture %}
 
-  {% if recommendations.performed and recommendations.products_count > 0 %}
-    {% capture carousel_items %}
-      {% for product in recommendations.products limit: products_to_show %}
-        {% render 'product-card',
-          product: product,
-          wrapper_class: 'carousel-core__item'
-        %}
-      {% endfor %}
-    {% endcapture %}
-
-    {% render 'carousel-wrapper',
-      items_html: carousel_items,
-      namespace: 'product-recommendations-v2',
-      section_id: section.id,
-      desktop_layout: section.settings.desktop_layout,
-      enable_autoplay: section.settings.enable_autoplay,
-      autoplay_interval: section.settings.autoplay_interval
-    %}
-  {% endif %}
+      {% render 'carousel-wrapper',
+        items_html: carousel_items,
+        namespace: 'product-recommendations-v2',
+        section_id: section.id,
+        desktop_layout: section.settings.desktop_layout,
+        enable_autoplay: section.settings.enable_autoplay,
+        autoplay_interval: section.settings.autoplay_interval
+      %}
+    {% endif %}
+  </div>
 </section>
 
 {% stylesheet %}
@@ -171,9 +169,63 @@
   }
 {% endstylesheet %}
 
+{% javascript %}
+  const sectionElement = document.getElementById('product-recommendations-v2-{{ section.id }}');
+  if (!sectionElement) {
+    return;
+  }
+
+  const recommendationsContainer = sectionElement.querySelector('.product-recommendations');
+  if (!recommendationsContainer) {
+    return;
+  }
+
+  const url = recommendationsContainer.dataset.url;
+  if (!url) {
+    return;
+  }
+
+  const loadRecommendations = () => {
+    fetch(url)
+      .then((response) => {
+        if (!response.ok) return null;
+        return response.text();
+      })
+      .then((text) => {
+        if (!text) return;
+
+        const html = document.createElement('div');
+        html.innerHTML = text;
+
+        const newSection = html.querySelector('.product-recommendations');
+        if (!newSection || !newSection.innerHTML.trim().length) {
+          return;
+        }
+
+        recommendationsContainer.innerHTML = newSection.innerHTML;
+      })
+      .catch(() => {});
+  };
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries, observerInstance) => {
+        if (!entries[0].isIntersecting) return;
+        observerInstance.unobserve(recommendationsContainer);
+        loadRecommendations();
+      },
+      { rootMargin: '0px 0px 200px 0px' }
+    );
+
+    observer.observe(recommendationsContainer);
+  } else {
+    loadRecommendations();
+  }
+{% endjavascript %}
+
 {% schema %}
 {
-  "name": "Prod recommendations V2",
+  "name": "Product recommendations",
   "tag": "section",
   "enabled_on": {
     "templates": ["product"]
