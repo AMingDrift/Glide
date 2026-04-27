@@ -170,57 +170,59 @@
 {% endstylesheet %}
 
 {% javascript %}
-  const sectionElement = document.getElementById('product-recommendations-v2-{{ section.id }}');
-  if (!sectionElement) {
+  const containers = document.querySelectorAll('.product-recommendations[data-url]');
+
+  if (!containers.length) {
     return;
   }
 
-  const recommendationsContainer = sectionElement.querySelector('.product-recommendations');
-  if (!recommendationsContainer) {
-    return;
-  }
+  const loadRecommendationsForContainer = (container) => {
+    const url = container.dataset.url;
+    if (!url) {
+      return;
+    }
 
-  const url = recommendationsContainer.dataset.url;
-  if (!url) {
-    return;
-  }
+    const load = () => {
+      fetch(url)
+        .then((response) => {
+          if (!response.ok) return null;
+          return response.text();
+        })
+        .then((text) => {
+          if (!text) return;
 
-  const loadRecommendations = () => {
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) return null;
-        return response.text();
-      })
-      .then((text) => {
-        if (!text) return;
+          const html = document.createElement('div');
+          html.innerHTML = text;
 
-        const html = document.createElement('div');
-        html.innerHTML = text;
+          const newSection = html.querySelector('.product-recommendations');
+          if (!newSection || !newSection.innerHTML.trim().length) {
+            return;
+          }
 
-        const newSection = html.querySelector('.product-recommendations');
-        if (!newSection || !newSection.innerHTML.trim().length) {
-          return;
-        }
+          container.innerHTML = newSection.innerHTML;
+        })
+        .catch(() => {});
+    };
 
-        recommendationsContainer.innerHTML = newSection.innerHTML;
-      })
-      .catch(() => {});
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries, observerInstance) => {
+          if (!entries[0].isIntersecting) return;
+          observerInstance.unobserve(container);
+          load();
+        },
+        { rootMargin: '0px 0px 200px 0px' }
+      );
+
+      observer.observe(container);
+    } else {
+      load();
+    }
   };
 
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries, observerInstance) => {
-        if (!entries[0].isIntersecting) return;
-        observerInstance.unobserve(recommendationsContainer);
-        loadRecommendations();
-      },
-      { rootMargin: '0px 0px 200px 0px' }
-    );
-
-    observer.observe(recommendationsContainer);
-  } else {
-    loadRecommendations();
-  }
+  containers.forEach((container) => {
+    loadRecommendationsForContainer(container);
+  });
 {% endjavascript %}
 
 {% schema %}
