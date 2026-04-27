@@ -41,10 +41,9 @@
   assign _loop = loop | default: 'false'
   assign _arrows = show_arrows | default: 'true'
   assign _drag = drag | default: 'true'
-
   assign arrow_classes = namespace | append: '__arrow carousel-core__arrow carousel-core__arrow--prev'
 -%}
-{{ arrow_classes }}
+
 <div
   class="{{ namespace }}__carousel carousel-core"
   {% if section_id %}
