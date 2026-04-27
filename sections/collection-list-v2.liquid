@@ -1,0 +1,353 @@
+<section
+  class="collection-list-v2 color-{{ section.settings.color_scheme }} collection-list-v2--mobile-cols-{{ section.settings.columns_mobile }} collection-list-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
+  id="collection-list-v2-{{ section.id }}"
+>
+  {%- assign selected_collections = section.settings.collections -%}
+
+  <div class="collection-list-v2__header">
+    <div class="collection-list-v2__header-text">
+      {% if section.settings.heading != blank %}
+        <h2 class="collection-list-v2__heading">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+      {% if section.settings.subheading != blank %}
+        <p class="collection-list-v2__subheading">{{ section.settings.subheading | escape }}</p>
+      {% endif %}
+    </div>
+
+    {% if selected_collections.size > 0
+      and section.settings.show_view_all
+      and section.settings.view_all_link != blank
+    %}
+      <a
+        href="{{ section.settings.view_all_link }}"
+        class="button button--secondary collection-list-v2__view-all-button"
+      >
+        View all collections
+      </a>
+    {% endif %}
+  </div>
+
+  {% if selected_collections.size > 0 %}
+    {% capture carousel_items %}
+      {% for collection in selected_collections %}
+        {% if collection %}
+          <article class="collection-list-v2__item carousel-core__item">
+            <a href="{{ collection.url }}" class="collection-list-v2__image-link">
+              {%- assign collection_image = collection.image | default: collection.products.first.featured_image -%}
+              <div class="collection-list-v2__image-wrapper">
+                {% if collection_image %}
+                  {{
+                    collection_image
+                    | image_url: width: 600
+                    | image_tag: loading: 'lazy', class: 'collection-list-v2__image', draggable: 'false'
+                  }}
+                {% else %}
+                  <div class="collection-list-v2__image collection-list-v2__image--placeholder">
+                    {{ 'collection-1' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+              </div>
+            </a>
+
+            <div class="collection-list-v2__info">
+              <h3 class="collection-list-v2__title">
+                <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+              </h3>
+              {% if collection.all_products_count > 0 %}
+                <p class="collection-list-v2__product-count">
+                  {{ collection.all_products_count }}
+                  {{ collection.all_products_count | pluralize: 'product', 'products' }}
+                </p>
+              {% endif %}
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
+
+    {% render 'carousel-wrapper',
+      items_html: carousel_items,
+      namespace: 'collection-list-v2',
+      section_id: section.id,
+      desktop_layout: section.settings.desktop_layout,
+      enable_autoplay: section.settings.enable_autoplay,
+      autoplay_interval: section.settings.autoplay_interval
+    %}
+  {% else %}
+    <p class="collection-list-v2__empty">No collections selected.</p>
+  {% endif %}
+</section>
+
+{% stylesheet %}
+  .collection-list-v2 {
+    width: 100%;
+    padding: 32px 16px;
+  }
+
+  .collection-list-v2__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .collection-list-v2__header-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .collection-list-v2__heading {
+    font-size: 1.5rem;
+    color: inherit;
+    margin: 0 0 0.35rem;
+  }
+
+  .collection-list-v2__subheading {
+    color: inherit;
+    opacity: 0.8;
+    max-width: 40rem;
+    margin: 0;
+  }
+
+  .collection-list-v2__view-all-button {
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+
+  .collection-list-v2__carousel {
+    width: 100%;
+  }
+
+  .collection-list-v2__viewport {
+    position: relative;
+  }
+
+  .collection-list-v2__slider {
+    column-gap: 6px;
+  }
+
+  .collection-list-v2__item {
+    width: min(260px, 70vw);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .collection-list-v2__arrow {
+    position: absolute;
+    top: 34%;
+  }
+
+  .collection-list-v2__arrow.carousel-core__arrow--prev {
+    left: 0.45rem;
+  }
+
+  .collection-list-v2__arrow.carousel-core__arrow--next {
+    right: 0.45rem;
+  }
+
+  .collection-list-v2__arrow:hover,
+  .collection-list-v2__arrow:focus-visible {
+    transform: scale(1.2);
+  }
+
+  .collection-list-v2__image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .collection-list-v2__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+
+  .collection-list-v2__image--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .collection-list-v2__image--placeholder svg {
+    max-width: 60%;
+    max-height: 60%;
+  }
+
+  .collection-list-v2__info {
+    margin-top: 0.75rem;
+  }
+
+  .collection-list-v2__title {
+    font-size: 0.95rem;
+    margin: 0 0 0.25rem;
+    color: inherit;
+  }
+
+  .collection-list-v2__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .collection-list-v2__title a:hover {
+    text-decoration: underline;
+  }
+
+  .collection-list-v2__product-count {
+    margin: 0;
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
+
+  .collection-list-v2__empty {
+    margin: 0;
+    color: inherit;
+  }
+
+  @media (min-width: 768px) {
+    .collection-list-v2 {
+      padding-block: 64px;
+      padding-inline: 3rem;
+    }
+
+    .collection-list-v2__item {
+      width: 260px;
+    }
+
+    .collection-list-v2__slider {
+      column-gap: 12px;
+    }
+
+    .collection-list-v2--desktop-grid .collection-list-v2__slider {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      column-gap: 16px;
+      row-gap: 24px;
+      transform: none !important;
+      transition: none !important;
+      will-change: auto;
+    }
+
+    .collection-list-v2--desktop-grid .collection-list-v2__item {
+      width: auto;
+    }
+
+    .collection-list-v2--desktop-grid .collection-list-v2__arrow {
+      display: none;
+    }
+
+    .collection-list-v2--desktop-grid .collection-list-v2__viewport {
+      overflow: visible;
+      touch-action: auto;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .collection-list-v2__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .collection-list-v2__view-all-button {
+      align-self: flex-start;
+      margin-top: 0.75rem;
+    }
+
+    .collection-list-v2--mobile-cols-1 .collection-list-v2__item {
+      width: min(100%, 90vw);
+    }
+
+    .collection-list-v2--mobile-cols-2 .collection-list-v2__item {
+      width: calc((100% - 6px) / 2);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collection list V2",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Collections"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Explore our curated collections."
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "Collections"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Mobile columns",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "desktop_layout",
+      "label": "Desktop layout",
+      "options": [
+        { "value": "carousel", "label": "Carousel (slider)" },
+        { "value": "grid", "label": "Grid" }
+      ],
+      "default": "carousel"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_autoplay",
+      "label": "Enable auto-play",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "label": "Auto-play interval (seconds)",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show \"View all collections\" link",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all collections link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection list V2",
+      "category": "Collection"
+    }
+  ]
+}
+{% endschema %}
