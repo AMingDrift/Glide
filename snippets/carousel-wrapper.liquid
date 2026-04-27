@@ -41,7 +41,7 @@
   assign _loop = loop | default: 'false'
   assign _arrows = show_arrows | default: 'true'
   assign _drag = drag | default: 'true'
-  assign arrow_classes = namespace | append: '__arrow carousel-core__arrow carousel-core__arrow--prev'
+  assign arrow_classes = namespace | append: '__arrow carousel-core__arrow'
 -%}
 
 <div
@@ -62,9 +62,9 @@
       {{ items_html }}
     </div>
 
-    {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: arrow_classes %}
+    {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: arrow_classes | append: ' carousel-core__arrow--prev' %}
 
-    {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: arrow_classes %}
+    {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: arrow_classes | append: ' carousel-core__arrow--next' %}
   </div>
 </div>
 
