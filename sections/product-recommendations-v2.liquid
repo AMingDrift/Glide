@@ -27,9 +27,8 @@
       </div>
     {% endif %}
 
-    {% comment %}
-      {% if product and recommendations.performed and recommendations.products_count > 0 %}
-        {% capture carousel_items %}
+    {% if product and recommendations.performed and recommendations.products_count > 0 %}
+      {% capture carousel_items %}
           {% for product in recommendations.products limit: products_to_show %}
             {% render 'product-card',
               product: product,
@@ -38,25 +37,15 @@
           {% endfor %}
         {% endcapture %}
 
-        {% render 'carousel-wrapper',
-          items_html: carousel_items,
-          namespace: 'product-recommendations-v2',
-          section_id: section.id,
-          desktop_layout: section.settings.desktop_layout,
-          enable_autoplay: section.settings.enable_autoplay,
-          autoplay_interval: section.settings.autoplay_interval
-        %}
-      {% endif %}
-    {% endcomment %}
-    {%
-      render 'carousel-wrapper',
-      items_html: [],
-      namespace: 'product-recommendations-v2',
-      section_id: section.id,
-      desktop_layout: section.settings.desktop_layout,
-      enable_autoplay: section.settings.enable_autoplay,
-      autoplay_interval: section.settings.autoplay_interval
-    %}
+      {% render 'carousel-wrapper',
+        items_html: carousel_items,
+        namespace: 'product-recommendations-v2',
+        section_id: section.id,
+        desktop_layout: section.settings.desktop_layout,
+        enable_autoplay: section.settings.enable_autoplay,
+        autoplay_interval: section.settings.autoplay_interval
+      %}
+    {% endif %}
   </div>
 </section>
 
