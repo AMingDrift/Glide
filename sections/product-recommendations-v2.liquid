@@ -27,7 +27,7 @@
       </div>
     {% endif %}
 
-    {% if product and recommendations.performed and recommendations.products_count > 0 %}
+    {% if product %}
       {% capture carousel_items %}
         {% for product in recommendations.products limit: products_to_show %}
           {% render 'product-card',
