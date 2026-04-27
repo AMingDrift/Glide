@@ -44,7 +44,7 @@
 
   assign arrow_classes = namespace | append: '__arrow carousel-core__arrow carousel-core__arrow--prev'
 -%}
-
+{{ arrow_classes }}
 <div
   class="{{ namespace }}__carousel carousel-core"
   {% if section_id %}
@@ -63,19 +63,9 @@
       {{ items_html }}
     </div>
 
-    {%
-      render 'ui-circle-arrow-button',
-      direction: 'prev',
-      aria_label: 'Previous',
-      extra_classes: namespace | append: '__arrow carousel-core__arrow carousel-core__arrow--prev'
-    %}
+    {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: arrow_classes %}
 
-    {%
-      render 'ui-circle-arrow-button',
-      direction: 'next',
-      aria_label: 'Next',
-      extra_classes: namespace | append: '__arrow carousel-core__arrow carousel-core__arrow--next'
-    %}
+    {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: arrow_classes %}
   </div>
 </div>
 
