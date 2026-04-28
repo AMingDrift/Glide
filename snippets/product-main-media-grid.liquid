@@ -1,5 +1,18 @@
 {%- comment -%}
-  product-main-media-grid
+  product-main-media-grid.liquid
+
+  Grid 模式的产品媒体展示：
+  - 使用 CSS Grid 展示所有 product.media
+  - 图片：简单 img
+  - 视频：复用 product-main-video-player（带自定义播放按钮）
+    - autoplay: true
+    - 是否 loop 由 section.settings.enable_video_looping 控制
+  - 其他媒体：使用 media_tag + 原生 controls
+
+  依赖：
+  - snippets/product-main-video-player.liquid
+  - 页面外层 section 使用 .product-main
+  - .product-main__media-column 上有 data-enable-video-looping（用于 JS 判断）
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -84,7 +97,7 @@
     border-radius: 10px;
   }
 
-  /* Grid 中的视频同样复用 video player 的布局 */
+  /* Grid 中的视频同样复用 product-main-video-player 的布局 */
   .product-main__media-grid-item .product-main-video-player {
     position: relative;
     width: 100%;
