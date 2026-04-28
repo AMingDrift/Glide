@@ -592,8 +592,10 @@
 {% javascript %}
   (function () {
     function initProductMainSection(section) {
+      console.log('initProductMainSection 1');
       if (!section || section.dataset.productMainInitialized === 'true') return;
 
+      console.log('initProductMainSection 2');
       var viewer = section.querySelector('.product-main__viewer');
       var thumbs = section.querySelectorAll('.product-main__thumb');
       var mainWrapper = section.querySelector('[data-product-main-main-media]');
