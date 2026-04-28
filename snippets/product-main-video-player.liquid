@@ -16,7 +16,7 @@
 
 {%- assign media_index = media_index | default: 0 -%}
 {%- assign should_loop = enable_video_looping | default: false -%}
-{%- assign should_autoplay = autoplay | default: false -%}
+{%- assign should_autoplay = autoplay | default: true -%}
 {%- assign video_source = media.sources | first -%}
 
 <div
