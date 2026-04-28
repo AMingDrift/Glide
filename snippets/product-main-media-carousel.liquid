@@ -101,6 +101,12 @@
   </div>
 
   <div class="product-main__image-wrapper" data-product-main-main-media>
+    <div
+      class="product-main__hotspot{% if enable_image_zoom %} product-main__hotspot--zoom{% endif %}"
+      {% if enable_image_zoom %}
+        data-product-main-zoom-area
+      {% endif %}
+    ></div>
     {%- for media in product.media -%}
       {%- assign is_active = forloop.first -%}
 
@@ -147,13 +153,6 @@
       </div>
     {%- endfor -%}
   </div>
-
-  <div
-    class="product-main__hotspot{% if enable_image_zoom %} product-main__hotspot--zoom{% endif %}"
-    {% if enable_image_zoom %}
-      data-product-main-zoom-area
-    {% endif %}
-  ></div>
 </div>
 
 {% stylesheet %}
