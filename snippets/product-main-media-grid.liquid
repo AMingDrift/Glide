@@ -80,7 +80,6 @@
   }
 
   .product-main__media-grid-image,
-  .product-main__media-grid-video,
   .product-main__media-grid-other {
     width: 100%;
     height: 100%;
@@ -89,8 +88,22 @@
     border-radius: 10px;
   }
 
-  .product-main__media-grid-video {
+  /* Grid 里的视频同样使用 product-main-video-player 的布局 */
+  .product-main__media-grid-item .product-main-video-player {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-main__media-grid-item .product-main__video {
+    width: 100%;
+    height: 100%;
+    display: block;
     object-fit: contain;
+    border-radius: 10px;
     background: #000;
   }
 {% endstylesheet %}
