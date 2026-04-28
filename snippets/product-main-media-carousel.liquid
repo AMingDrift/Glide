@@ -471,9 +471,54 @@
 
 {% javascript %}
   (function () {
+    // 初始化单个 video player：只依赖 .product-main-video-player 内部结构
+    function initVideoPlayer(playerEl, enableVideoLooping) {
+      if (!playerEl) return;
+
+      var video = playerEl.querySelector('.product-main__video');
+      var toggleBtn = playerEl.querySelector('.product-main__video-toggle');
+
+      if (!video || !toggleBtn) return;
+
+      // 点击按钮：控制当前 video 播放/暂停
+      toggleBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+
+        video.loop = !!enableVideoLooping;
+
+        if (video.paused) {
+          video.muted = true;
+          video.playsInline = true;
+          video.play().catch(function () {});
+          toggleBtn.classList.add('is-playing');
+        } else {
+          video.pause();
+          toggleBtn.classList.remove('is-playing');
+        }
+      });
+
+      // 视频播放结束：非循环模式下重置按钮状态
+      video.addEventListener('ended', function () {
+        if (!enableVideoLooping) {
+          toggleBtn.classList.remove('is-playing');
+        }
+      });
+    }
+
+    // 初始化一个 .product-main section：先初始化 video players，再按需初始化 Carousel
     function initProductMainMediaSection(section) {
       if (!section || section.dataset.productMainMediaInitialized === 'true') return;
 
+      var mediaColumn = section.querySelector('.product-main__media-column');
+      var enableVideoLooping = mediaColumn && mediaColumn.dataset.enableVideoLooping === 'true';
+
+      // 1) 所有 video players（无论是 Carousel 还是 Grid）
+      var videoPlayers = section.querySelectorAll('.product-main-video-player');
+      videoPlayers.forEach(function (playerEl) {
+        initVideoPlayer(playerEl, enableVideoLooping);
+      });
+
+      // 2) 判断是否有 Carousel 结构：如果没有，说明是 Grid 模式，只需要 video 行为即可
       var viewer = section.querySelector('.product-main__viewer');
       var thumbs = section.querySelectorAll('.product-main__thumb');
       var mainWrapper = section.querySelector('[data-product-main-main-media]');
@@ -481,13 +526,14 @@
       var thumbsViewport = section.querySelector('[data-product-main-thumbs-viewport]');
       var thumbsArrowUp = section.querySelector('[data-product-main-thumbs-arrow-up]');
       var thumbsArrowDown = section.querySelector('[data-product-main-thumbs-arrow-down]');
-      var mediaColumn = section.querySelector('.product-main__media-column');
-      var enableVideoLooping = mediaColumn && mediaColumn.dataset.enableVideoLooping === 'true';
 
       if (!viewer || !thumbs.length || !mediaContainers || !mediaContainers.length) {
+        // 没有 Carousel，就不做后续缩略图/active 媒体逻辑
+        section.dataset.productMainMediaInitialized = 'true';
         return;
       }
 
+      // 3) 有 Carousel 结构时，继续初始化缩略图和 active 媒体逻辑
       section.dataset.productMainMediaInitialized = 'true';
 
       var currentIndex = 0;
@@ -526,7 +572,7 @@
           setActive(nextIndex());
         });
 
-        var isDesktop = window.matchMedia('(hover: hover) && (pointer: fine)').matches;
+        var isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
         if (isDesktop) {
           thumbsViewport.addEventListener(
@@ -584,40 +630,7 @@
         newContainer.addEventListener('transitionend', handleTransitionEnd);
       }
 
-      // 抽离：单个 video player 的点击 + ended 行为
-      function initVideoPlayer(playerEl, mediaIndex) {
-        if (!playerEl) return;
-        var video = playerEl.querySelector('.product-main__video');
-        var toggleBtn = playerEl.querySelector('.product-main__video-toggle');
-
-        if (!video || !toggleBtn) return;
-
-        // 点击按钮：独立控制该 video 的播放/暂停
-        toggleBtn.addEventListener('click', function (event) {
-          event.stopPropagation();
-
-          video.loop = !!enableVideoLooping;
-
-          if (video.paused) {
-            video.muted = true;
-            video.playsInline = true;
-            video.play().catch(function () {});
-            toggleBtn.classList.add('is-playing');
-          } else {
-            video.pause();
-            toggleBtn.classList.remove('is-playing');
-          }
-        });
-
-        // 视频播放结束：在非循环模式下重置按钮状态
-        video.addEventListener('ended', function () {
-          if (!enableVideoLooping) {
-            toggleBtn.classList.remove('is-playing');
-          }
-        });
-      }
-
-      // 针对 active 媒体的统一播放控制（切换缩略图/变体时调用）
+      // 统一控制「当前 active 媒体」的视频播放和按钮状态（缩略图/变体切换时调用）
       function handleMediaPlayback(prevIdx, currIdx) {
         mediaContainers.forEach(function (container, index) {
           var video = container.querySelector('.product-main__video');
@@ -728,15 +741,7 @@
         });
       });
 
-      // 初始化本 section 内所有 video player
-      var videoPlayers = section.querySelectorAll('.product-main-video-player');
-      videoPlayers.forEach(function (playerEl) {
-        var mediaIndexAttr = playerEl.getAttribute('data-media-index');
-        var mediaIndex = mediaIndexAttr ? parseInt(mediaIndexAttr, 10) : 0;
-        initVideoPlayer(playerEl, mediaIndex);
-      });
-
-      // 监听变体变更事件：切换 active 媒体
+      // 变体切换时同步 Carousel 媒体
       section.addEventListener('product:variant-change', function (event) {
         if (!event.detail || !event.detail.featuredMediaId) return;
         var targetId = String(event.detail.featuredMediaId);
