@@ -508,7 +508,7 @@
           setActive(nextIndex());
         });
 
-        var isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        var isDesktop = window.matchMedia('(hover: hover) && (pointer: fine)').matches;
 
         if (isDesktop) {
           thumbsViewport.addEventListener(
@@ -566,6 +566,40 @@
         newContainer.addEventListener('transitionend', handleTransitionEnd);
       }
 
+      // 抽离：单个 video player 的点击 + ended 行为
+      function initVideoPlayer(playerEl, mediaIndex) {
+        if (!playerEl) return;
+        var video = playerEl.querySelector('.product-main__video');
+        var toggleBtn = playerEl.querySelector('.product-main__video-toggle');
+
+        if (!video || !toggleBtn) return;
+
+        // 点击按钮：独立控制该 video 的播放/暂停
+        toggleBtn.addEventListener('click', function (event) {
+          event.stopPropagation();
+
+          video.loop = !!enableVideoLooping;
+
+          if (video.paused) {
+            video.muted = true;
+            video.playsInline = true;
+            video.play().catch(function () {});
+            toggleBtn.classList.add('is-playing');
+          } else {
+            video.pause();
+            toggleBtn.classList.remove('is-playing');
+          }
+        });
+
+        // 视频播放结束：在非循环模式下重置按钮状态
+        video.addEventListener('ended', function () {
+          if (!enableVideoLooping) {
+            toggleBtn.classList.remove('is-playing');
+          }
+        });
+      }
+
+      // 针对 active 媒体的统一播放控制（切换缩略图/变体时调用）
       function handleMediaPlayback(prevIdx, currIdx) {
         mediaContainers.forEach(function (container, index) {
           var video = container.querySelector('.product-main__video');
@@ -676,44 +710,15 @@
         });
       });
 
-      var videoToggles = section.querySelectorAll('.product-main__video-toggle');
-      videoToggles.forEach(function (btn) {
-        btn.addEventListener('click', function (event) {
-          event.stopPropagation();
-          var mediaIndex = parseInt(btn.getAttribute('data-media-index'), 10);
-          var container = mainWrapper.querySelector('.product-main__image[data-media-index="' + mediaIndex + '"]');
-          if (!container) return;
-          var video = container.querySelector('.product-main__video');
-          if (!video) return;
-
-          video.loop = !!enableVideoLooping;
-
-          if (video.paused) {
-            video.muted = true;
-            video.playsInline = true;
-            video.play().catch(function () {});
-            btn.classList.add('is-playing');
-          } else {
-            video.pause();
-            btn.classList.remove('is-playing');
-          }
-        });
+      // 初始化本 section 内所有 video player
+      var videoPlayers = section.querySelectorAll('.product-main-video-player');
+      videoPlayers.forEach(function (playerEl) {
+        var mediaIndexAttr = playerEl.getAttribute('data-media-index');
+        var mediaIndex = mediaIndexAttr ? parseInt(mediaIndexAttr, 10) : 0;
+        initVideoPlayer(playerEl, mediaIndex);
       });
 
-      mediaContainers.forEach(function (container, index) {
-        var video = container.querySelector('.product-main__video');
-        if (!video) return;
-
-        var toggleBtn = section.querySelector('.product-main__video-toggle[data-media-index="' + index + '"]');
-        if (!toggleBtn) return;
-
-        video.addEventListener('ended', function () {
-          if (!enableVideoLooping) {
-            toggleBtn.classList.remove('is-playing');
-          }
-        });
-      });
-
+      // 监听变体变更事件：切换 active 媒体
       section.addEventListener('product:variant-change', function (event) {
         if (!event.detail || !event.detail.featuredMediaId) return;
         var targetId = String(event.detail.featuredMediaId);
