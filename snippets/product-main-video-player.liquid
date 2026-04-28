@@ -163,6 +163,10 @@
 
       if (!video || !toggleBtn) return;
 
+      setTimeout(function () {
+        video.play().catch(function () {});
+      });
+
       // 点击按钮：控制当前 video 播放/暂停
       toggleBtn.addEventListener('click', function (event) {
         event.stopPropagation();
