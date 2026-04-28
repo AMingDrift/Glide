@@ -13,7 +13,11 @@
 
 {%- case media_layout -%}
   {%- when 'grid' -%}
-    {%- render 'product-main-media-grid', product: product, section: section -%}
+    {%- render 'product-main-media-grid',
+      product: product,
+      section: section,
+      enable_video_looping: section.settings.enable_video_looping
+    -%}
   {%- else -%}
     {%- render 'product-main-media-carousel',
       product: product,
