@@ -1,13 +1,13 @@
 {%- comment -%}
   product-main-video-player
-  - 渲染一个 Shopify video 媒体 + 自定义播放/暂停按钮
-  - 作为 .product-main__image（Carousel）或 grid item（Grid）的子元素使用
+  - 通用视频播放器（视频 + 自定义播放/暂停按钮）
+  - 可用于 Carousel 和 Grid
 
   入参：
-  - media: 媒体对象（media.media_type == 'video'）
-  - media_index: number，用于 data-media-index，与关联 media 的索引一致
-  - enable_video_looping: boolean，决定 video 是否 loop
-  - autoplay: boolean，决定是否加 autoplay 属性（Grid 可用）
+  - media: Video 媒体对象
+  - media_index: number，对应当前媒体在 product.media 中的索引
+  - enable_video_looping: boolean，是否 loop
+  - autoplay: boolean，是否自动播放（Grid 会用 true）
 {%- endcomment -%}
 
 {%- assign media_index = media_index | default: 0 -%}
