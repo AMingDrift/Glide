@@ -1,13 +1,17 @@
 {%- comment -%}
-  product-main-video-player
-  - 通用视频播放器（视频 + 自定义播放/暂停按钮）
-  - 可用于 Carousel 和 Grid
+  product-main-video-player.liquid
+
+  通用视频播放器 snippet：
+  - 输出一个视频元素 + 自定义播放/暂停按钮
+  - 用在：
+    - Carousel 模式：嵌在 .product-main__image 里
+    - Grid 模式：嵌在 .product-main__media-grid-item 里
 
   入参：
-  - media: Video 媒体对象
-  - media_index: number，对应当前媒体在 product.media 中的索引
-  - enable_video_looping: boolean，是否 loop
-  - autoplay: boolean，是否自动播放（Grid 会用 true）
+  - media                必填，Video 媒体对象 (media.media_type == 'video')
+  - media_index          必填，当前媒体在 product.media 中的 index（从 0 开始）
+  - enable_video_looping 选填，是否 loop（布尔）
+  - autoplay             选填，是否在标签上加 autoplay（Grid 下会传 true）
 {%- endcomment -%}
 
 {%- assign media_index = media_index | default: 0 -%}
@@ -57,11 +61,100 @@
   </button>
 </div>
 
+{% stylesheet %}
+  /* 通用 video player 布局：让视频在容器内水平/垂直居中 */
+  .product-main-video-player {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center; /* 垂直居中 */
+    justify-content: center; /* 水平居中 */
+  }
+
+  .product-main-video-player .product-main__video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain; /* 保持比例，尽可能大地填满 4:3 容器 */
+    border-radius: 10px;
+    background: #000;
+  }
+
+  /* 自定义播放按钮（位置和样式，与 Carousel 中保持一致） */
+  .product-main__video-toggle {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease-out, visibility 0.22s ease-out, background 0.18s ease-out;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .product-main__video-toggle:hover {
+    background: rgba(220, 220, 220, 0.85);
+  }
+
+  /* 只有当前激活的视频对应的按钮才显示（由 Carousel JS 控制） */
+  .product-main__video-toggle.is-active {
+    opacity: 0.8;
+    visibility: visible;
+  }
+
+  /* SVG 图标基础样式 */
+  .product-main__video-icon {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0px 1px rgba(0, 0, 0, 0.35));
+    transition: opacity 0.15s ease-out;
+  }
+
+  /* play 图标默认显示，pause 图标隐藏 */
+  .product-main__video-icon--play {
+    display: block;
+    transform: translateX(-1px); /* 视觉微调居中 */
+  }
+
+  .product-main__video-icon--pause {
+    display: none;
+  }
+
+  /* 播放中：显示 pause，隐藏 play（由 JS 切换 is-playing 类） */
+  .product-main__video-toggle.is-playing .product-main__video-icon--play {
+    display: none;
+  }
+
+  .product-main__video-toggle.is-playing .product-main__video-icon--pause {
+    display: block;
+  }
+{% endstylesheet %}
+
 {% javascript %}
   (function () {
+    // 防止多次初始化全局逻辑
     if (window.__productMainVideoPlayerInitialized) return;
     window.__productMainVideoPlayerInitialized = true;
 
+    // 初始化单个 video player：只依赖 .product-main-video-player 内部结构
     function initVideoPlayer(playerEl, enableVideoLooping) {
       if (!playerEl) return;
 
@@ -70,6 +163,7 @@
 
       if (!video || !toggleBtn) return;
 
+      // 点击按钮：控制当前 video 播放/暂停
       toggleBtn.addEventListener('click', function (event) {
         event.stopPropagation();
 
@@ -86,6 +180,7 @@
         }
       });
 
+      // 视频播放结束：在非循环模式下重置按钮状态
       video.addEventListener('ended', function () {
         if (!enableVideoLooping) {
           toggleBtn.classList.remove('is-playing');
@@ -93,10 +188,10 @@
       });
     }
 
+    // 初始化所有 .product-main 里出现的 video player
     function initAllVideoPlayers(root) {
       var container = root || document;
 
-      // 每个 .product-main section 可以有若干 player
       container.querySelectorAll('.product-main').forEach(function (section) {
         var mediaColumn = section.querySelector('.product-main__media-column');
         var enableVideoLooping = mediaColumn && mediaColumn.dataset.enableVideoLooping === 'true';
