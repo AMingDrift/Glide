@@ -593,6 +593,10 @@
   (function () {
     function initProductMainSection(section) {
       console.log('initProductMainSection 1');
+
+      console.log(section);
+
+      console.log(section.dataset.productMainInitialized);
       if (!section || section.dataset.productMainInitialized === 'true') return;
 
       console.log('initProductMainSection 2');
