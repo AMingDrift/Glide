@@ -1,11 +1,19 @@
 {%- comment -%}
   product-main-media-grid
   简单的媒体网格（不含 zoom/缩略图/视频控件）
+  在 Grid 模式下：
+  - video 自动播放（autoplay）
+  - 根据 enable_video_looping 决定是否 loop
 {%- endcomment -%}
 
 {%- if product == blank -%}
   {%- assign product = section.settings.product -%}
 {%- endif -%}
+
+{%- assign video_should_loop = enable_video_looping
+  | default: section.settings.enable_video_looping
+  | default: false
+-%}
 
 <div class="product-main__media-grid">
   {%- for media in product.media -%}
@@ -27,6 +35,10 @@
           src="{{ video_source.url }}"
           muted
           playsinline
+          autoplay
+          {% if video_should_loop %}
+            loop
+          {% endif %}
           controls
           preload="metadata"
         ></video>
