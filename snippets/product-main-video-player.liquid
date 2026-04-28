@@ -12,7 +12,7 @@
 
 {%- assign media_index = media_index | default: 0 -%}
 {%- assign should_loop = enable_video_looping | default: false -%}
-{%- assign should_autoplay = autoplay | default: true -%}
+{%- assign should_autoplay = autoplay | default: false -%}
 {%- assign video_source = media.sources | first -%}
 
 <div class="product-main-video-player" data-media-index="{{ media_index }}">
@@ -56,3 +56,64 @@
     </svg>
   </button>
 </div>
+
+{% javascript %}
+  (function () {
+    if (window.__productMainVideoPlayerInitialized) return;
+    window.__productMainVideoPlayerInitialized = true;
+
+    function initVideoPlayer(playerEl, enableVideoLooping) {
+      if (!playerEl) return;
+
+      var video = playerEl.querySelector('.product-main__video');
+      var toggleBtn = playerEl.querySelector('.product-main__video-toggle');
+
+      if (!video || !toggleBtn) return;
+
+      toggleBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+
+        video.loop = !!enableVideoLooping;
+
+        if (video.paused) {
+          video.muted = true;
+          video.playsInline = true;
+          video.play().catch(function () {});
+          toggleBtn.classList.add('is-playing');
+        } else {
+          video.pause();
+          toggleBtn.classList.remove('is-playing');
+        }
+      });
+
+      video.addEventListener('ended', function () {
+        if (!enableVideoLooping) {
+          toggleBtn.classList.remove('is-playing');
+        }
+      });
+    }
+
+    function initAllVideoPlayers(root) {
+      var container = root || document;
+
+      // 每个 .product-main section 可以有若干 player
+      container.querySelectorAll('.product-main').forEach(function (section) {
+        var mediaColumn = section.querySelector('.product-main__media-column');
+        var enableVideoLooping = mediaColumn && mediaColumn.dataset.enableVideoLooping === 'true';
+
+        section.querySelectorAll('.product-main-video-player').forEach(function (playerEl) {
+          initVideoPlayer(playerEl, enableVideoLooping);
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initAllVideoPlayers(document);
+    });
+
+    document.addEventListener('shopify:section:load', function (event) {
+      if (!event.target) return;
+      initAllVideoPlayers(event.target);
+    });
+  })();
+{% endjavascript %}
