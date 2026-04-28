@@ -810,6 +810,7 @@
 
       thumbs.forEach(function (btn, index) {
         btn.addEventListener('click', function () {
+          console.log('clicked', index);
           setActive(index);
         });
       });
