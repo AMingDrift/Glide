@@ -9,9 +9,9 @@
 
   入参：
   - media                必填，Video 媒体对象 (media.media_type == 'video')
-  - media_index          必填，当前媒体在 product.media 中的 index（从 0 开始）
+  - media_index          必填，当前媒体在 product.media 中的索引（从 0 开始）
   - enable_video_looping 选填，是否 loop（布尔）
-  - autoplay             选填，是否在标签上加 autoplay（Grid 下会传 true）
+  - autoplay             选填，是否在初始化时自动播放（Grid 下会传 true）
 {%- endcomment -%}
 
 {%- assign media_index = media_index | default: 0 -%}
@@ -19,7 +19,11 @@
 {%- assign should_autoplay = autoplay | default: false -%}
 {%- assign video_source = media.sources | first -%}
 
-<div class="product-main-video-player" data-media-index="{{ media_index }}">
+<div
+  class="product-main-video-player"
+  data-media-index="{{ media_index }}"
+  data-autoplay="{{ should_autoplay }}"
+>
   <video
     class="product-main__image-inner product-main__video"
     src="{{ video_source.url }}"
@@ -111,7 +115,7 @@
     background: rgba(220, 220, 220, 0.85);
   }
 
-  /* 只有当前激活的视频对应的按钮才显示（由 Carousel JS 控制） */
+  /* 只有当前激活的视频对应的按钮才显示（Carousel JS 会决定谁是 active） */
   .product-main__video-toggle.is-active {
     opacity: 0.8;
     visibility: visible;
@@ -163,8 +167,23 @@
 
       if (!video || !toggleBtn) return;
 
-      toggleBtn.classList.add('is-active');
-      video.play().catch(function () {});
+      var shouldAutoplay = playerEl.dataset.autoplay === 'true';
+
+      // 如果配置了自动播放（如 Grid 模式），初始化时就尝试自动播放并设置状态
+      if (shouldAutoplay) {
+        video.loop = !!enableVideoLooping;
+        video.muted = true;
+        video.playsInline = true;
+        video
+          .play()
+          .then(function () {
+            // Grid 模式下按钮一般总是可见（通过 Grid CSS 覆盖），这里只负责播放状态
+            toggleBtn.classList.add('is-playing');
+          })
+          .catch(function () {
+            // 自动播放失败时忽略错误（例如浏览器策略），用户仍可点击按钮播放
+          });
+      }
 
       // 点击按钮：控制当前 video 播放/暂停
       toggleBtn.addEventListener('click', function (event) {
