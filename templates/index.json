@@ -475,6 +475,78 @@
         "ai_gen_block_53ec596_hgenYQ"
       ],
       "settings": {}
+    },
+    "featured_product_v2_ReHmNV": {
+      "type": "featured-product-v2",
+      "blocks": {
+        "vendor_TNHgQn": {
+          "type": "vendor",
+          "settings": {}
+        },
+        "title_FkVQcH": {
+          "type": "title",
+          "settings": {
+            "heading_size": "medium"
+          }
+        },
+        "price_cqqkDt": {
+          "type": "price",
+          "settings": {
+            "heading_size": "large"
+          }
+        },
+        "stock_status_CdUA4g": {
+          "type": "stock_status",
+          "settings": {
+            "text_size": "medium"
+          }
+        },
+        "variant_picker_JDb4cT": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons",
+            "enable_color_swatches": false
+          }
+        },
+        "buy_buttons_bBKyi3": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "text_with_icon_xegUd9": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        "view_details_Wh4niz": {
+          "type": "view_details",
+          "settings": {
+            "label": "View details"
+          }
+        }
+      },
+      "block_order": [
+        "vendor_TNHgQn",
+        "title_FkVQcH",
+        "price_cqqkDt",
+        "stock_status_CdUA4g",
+        "variant_picker_JDb4cT",
+        "buy_buttons_bBKyi3",
+        "text_with_icon_xegUd9",
+        "view_details_Wh4niz"
+      ],
+      "name": "Featured product v2",
+      "settings": {
+        "product": "the-3p-fulfilled-snowboard",
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "enable_sticky_columns": false,
+        "media_size": "media-size--medium",
+        "media_layout": "carousel",
+        "enable_image_zoom": true,
+        "enable_video_looping": false
+      }
     }
   },
   "order": [
@@ -489,6 +561,7 @@
     "collage",
     "video",
     "multicolumn",
-    "17684709426227eb22"
+    "17684709426227eb22",
+    "featured_product_v2_ReHmNV"
   ]
 }
