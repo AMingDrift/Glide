@@ -245,8 +245,6 @@
 {%- endif -%}
 
 {% stylesheet %}
-  /* 左侧媒体区通用容器 */
-
   .product-main__media {
     position: relative;
   }
@@ -261,7 +259,6 @@
     box-sizing: border-box;
   }
 
-  /* 缩略图竖向 carousel（Carousel 模式） */
   .product-main__thumbs {
     position: absolute;
     top: 8px;
@@ -548,8 +545,6 @@
     display: block;
   }
 
-  /* Grid 模式样式 */
-
   .product-main__media-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -595,8 +590,10 @@
 {% endstylesheet %}
 
 {% javascript %}
-  document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.product-main').forEach(function (section) {
+  (function () {
+    function initProductMainSection(section) {
+      if (!section || section.dataset.productMainInitialized === 'true') return;
+
       var viewer = section.querySelector('.product-main__viewer');
       var thumbs = section.querySelectorAll('.product-main__thumb');
       var mainWrapper = section.querySelector('[data-product-main-main-media]');
@@ -607,9 +604,11 @@
       var mediaColumn = section.querySelector('.product-main__media-column');
       var enableVideoLooping = mediaColumn && mediaColumn.dataset.enableVideoLooping === 'true';
 
-      if (!thumbs.length || !mediaContainers || !mediaContainers.length || !viewer) {
+      if (!viewer || !thumbs.length || !mediaContainers || !mediaContainers.length) {
         return;
       }
+
+      section.dataset.productMainInitialized = 'true';
 
       var currentIndex = 0;
       var transitionToken = 0;
@@ -872,6 +871,22 @@
 
       initThumbCarousel();
       handleMediaPlayback(-1, currentIndex);
+    }
+
+    function initAllProductMainSections(root) {
+      var container = root || document;
+      container.querySelectorAll('.product-main').forEach(function (section) {
+        initProductMainSection(section);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initAllProductMainSections(document);
     });
-  });
+
+    document.addEventListener('shopify:section:load', function (event) {
+      if (!event.target) return;
+      initAllProductMainSections(event.target);
+    });
+  })();
 {% endjavascript %}
