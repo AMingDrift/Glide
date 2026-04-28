@@ -15,6 +15,8 @@
   {%- assign product = section.settings.product -%}
 {%- endif -%}
 
+{%- assign media_layout = media_layout | default: section.settings.media_layout | default: 'carousel' -%}
+
 <div class="product-main__viewer">
   {%- comment -%} 缩略图竖向 carousel {%- endcomment -%}
   <div class="product-main__thumbs" aria-label="Product media thumbnails">
