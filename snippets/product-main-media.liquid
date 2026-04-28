@@ -591,7 +591,7 @@
 
 {% javascript %}
   (function () {
-    function initProductMainSection(section) {
+    function initProductMainMediaSection(section) {
       if (!section || section.dataset.productMainMediaInitialized === 'true') return;
 
       var viewer = section.querySelector('.product-main__viewer');
@@ -604,6 +604,7 @@
       var mediaColumn = section.querySelector('.product-main__media-column');
       var enableVideoLooping = mediaColumn && mediaColumn.dataset.enableVideoLooping === 'true';
 
+      // Grid 模式下 viewer / thumbs 不存在，这里直接退出，不做任何初始化
       if (!viewer || !thumbs.length || !mediaContainers || !mediaContainers.length) {
         return;
       }
@@ -808,10 +809,8 @@
         return prev;
       }
 
-      console.log('thumbs', thumbs);
       thumbs.forEach(function (btn, index) {
         btn.addEventListener('click', function () {
-          console.log('clicked', index);
           setActive(index);
         });
       });
@@ -875,20 +874,20 @@
       handleMediaPlayback(-1, currentIndex);
     }
 
-    function initAllProductMainSections(root) {
+    function initAllProductMainMediaSections(root) {
       var container = root || document;
       container.querySelectorAll('.product-main').forEach(function (section) {
-        initProductMainSection(section);
+        initProductMainMediaSection(section);
       });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-      initAllProductMainSections(document);
+      initAllProductMainMediaSections(document);
     });
 
     document.addEventListener('shopify:section:load', function (event) {
       if (!event.target) return;
-      initAllProductMainSections(event.target);
+      initAllProductMainMediaSections(event.target);
     });
   })();
 {% endjavascript %}
