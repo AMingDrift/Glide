@@ -596,8 +596,8 @@
 
       console.log(section);
 
-      console.log(section.dataset.productMainInitialized);
-      if (!section || section.dataset.productMainInitialized === 'true') return;
+      console.log(section.dataset.productMainMediaInitialized);
+      if (!section || section.dataset.productMainMediaInitialized === 'true') return;
 
       console.log('initProductMainSection 2');
       var viewer = section.querySelector('.product-main__viewer');
@@ -614,7 +614,7 @@
         return;
       }
 
-      section.dataset.productMainInitialized = 'true';
+      section.dataset.productMainMediaInitialized = 'true';
 
       var currentIndex = 0;
       var transitionToken = 0;
