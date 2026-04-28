@@ -1,9 +1,5 @@
 {%- comment -%}
   product-main-media-grid
-  简单的媒体网格（不含 zoom/缩略图/视频控件）
-  在 Grid 模式下：
-  - video 自动播放（autoplay）
-  - 根据 enable_video_looping 决定是否 loop
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -32,7 +28,7 @@
         {%- render 'product-main-video-player',
           media: media,
           media_index: forloop.index0,
-          enable_video_looping: enable_video_looping,
+          enable_video_looping: video_should_loop,
           autoplay: true
         -%}
       {%- else -%}
@@ -88,7 +84,7 @@
     border-radius: 10px;
   }
 
-  /* Grid 里的视频同样使用 product-main-video-player 的布局 */
+  /* Grid 中的视频同样复用 video player 的布局 */
   .product-main__media-grid-item .product-main-video-player {
     position: relative;
     width: 100%;
