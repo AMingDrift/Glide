@@ -29,19 +29,12 @@
           | default: product.title
         }}
       {%- elsif media.media_type == 'video' -%}
-        {%- assign video_source = media.sources | first -%}
-        <video
-          class="product-main__media-grid-video"
-          src="{{ video_source.url }}"
-          autoplay
-          muted
-          playsinline
-          {% if video_should_loop %}
-            loop
-          {% endif %}
-          controls
-          preload="auto"
-        ></video>
+        {%- render 'product-main-video-player',
+          media: media,
+          media_index: forloop.index0,
+          enable_video_looping: enable_video_looping,
+          autoplay: true
+        -%}
       {%- else -%}
         {{
           media
