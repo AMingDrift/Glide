@@ -20,63 +20,65 @@
 
 {%- if is_placeholder -%}
   <div class="product-main__buy" {{ block.shopify_attributes }}>
-    <div class="product-main__actions-row">
-      <div class="product-main__quantity" data-quantity-wrapper>
+    <div class="product-main__form">
+      <div class="product-main__actions-row">
+        <div class="product-main__quantity" data-quantity-wrapper>
+          <button
+            type="button"
+            class="product-main__quantity-button product-main__quantity-button--decrease"
+            data-quantity-delta="decrease"
+            aria-label="{{ 'products.product.quantity.decrease' | t: product: 'Product' | escape }}"
+            disabled
+          >
+            &minus;
+          </button>
+
+          <input
+            class="product-main__quantity-input"
+            type="number"
+            name="quantity"
+            min="1"
+            value="1"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            aria-label="{{ 'products.product.quantity.input_label' | t: product: 'Product' | escape }}"
+            data-quantity-min="1"
+            data-quantity-max=""
+            data-quantity-increment="1"
+            disabled
+          >
+
+          <button
+            type="button"
+            class="product-main__quantity-button product-main__quantity-button--increase"
+            data-quantity-delta="increase"
+            aria-label="{{ 'products.product.quantity.increase' | t: product: 'Product' | escape }}"
+            disabled
+          >
+            +
+          </button>
+        </div>
+
         <button
           type="button"
-          class="product-main__quantity-button product-main__quantity-button--decrease"
-          data-quantity-delta="decrease"
-          aria-label="{{ 'products.product.quantity.decrease' | t: product: 'Product' | escape }}"
+          class="product-main__add-to-cart button button--invert-on-hover"
+          data-default-label="{{ 'products.product.add_to_cart' | t }}"
+          data-sold-out-label="{{ 'products.product.sold_out' | t }}"
           disabled
         >
-          &minus;
-        </button>
-
-        <input
-          class="product-main__quantity-input"
-          type="number"
-          name="quantity"
-          min="1"
-          value="1"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          aria-label="{{ 'products.product.quantity.input_label' | t: product: 'Product' | escape }}"
-          data-quantity-min="1"
-          data-quantity-max=""
-          data-quantity-increment="1"
-          disabled
-        >
-
-        <button
-          type="button"
-          class="product-main__quantity-button product-main__quantity-button--increase"
-          data-quantity-delta="increase"
-          aria-label="{{ 'products.product.quantity.increase' | t: product: 'Product' | escape }}"
-          disabled
-        >
-          +
+          {{ 'products.product.add_to_cart' | t }}
         </button>
       </div>
 
-      <button
-        type="button"
-        class="product-main__add-to-cart button button--invert-on-hover"
-        data-default-label="{{ 'products.product.add_to_cart' | t }}"
-        data-sold-out-label="{{ 'products.product.sold_out' | t }}"
-        disabled
-      >
-        {{ 'products.product.add_to_cart' | t }}
-      </button>
-    </div>
-
-    <div class="product-main__dynamic-checkout" data-dynamic-checkout>
-      <button
-        type="button"
-        class="shopify-payment-button__button shopify-payment-button__button--unbranded"
-        disabled
-      >
-        Buy it now
-      </button>
+      <div class="product-main__dynamic-checkout" data-dynamic-checkout>
+        <button
+          type="button"
+          class="shopify-payment-button__button shopify-payment-button__button--unbranded"
+          disabled
+        >
+          Buy it now
+        </button>
+      </div>
     </div>
   </div>
 {%- else -%}
