@@ -288,16 +288,13 @@
       var modalIndex = 0;
 
       function getCurrentIndex(mediaId) {
-        console.log(mediaLayout);
         if (mediaLayout === 'carousel') {
           if (!thumbs || !thumbs.length || !thumbSelector) return 0;
           var activeThumb = root.querySelector(thumbSelector + '.is-active');
-          console.log('getCurrentIndex', activeThumb);
           if (activeThumb) {
             return Array.prototype.indexOf.call(thumbs, activeThumb);
           }
         } else if (mediaLayout === 'grid') {
-          console.log(mediaId);
           if (!mediaId) return 0;
           var index = Array.prototype.findIndex.call(mediaContainers, function (item) {
             return item.dataset.mediaId === mediaId;
