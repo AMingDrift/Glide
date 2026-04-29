@@ -27,10 +27,10 @@
   | default: false
 -%}
 
-<div class="product-main__media-grid">
+<div class="product-main__media-grid" data-product-main-main-media>
   {%- for media in product.media -%}
     <div
-      class="product-main__media-grid-item"
+      class="product-main__media-grid-item product-main__image"
       data-media-id="{{ media.id }}"
     >
       {%- comment -%}
