@@ -12,43 +12,6 @@
   </section>
 
 {%- else -%}
-  <section
-    class="product-main featured-product-v2 page-width-v2"
-    data-has-variants
-    data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
-  >
-    <div class="{% render 'section-color-scheme', section: section, base_class: 'product-main__card page-card' %}">
-      <div class="product-main__inner {{ section.settings.media_size }}">
-        <div class="product-main__media-column">
-          <div class="product-main__media">
-            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
-          </div>
-        </div>
-
-        <div class="product-main__info-column">
-          <div class="product-main__info">
-            <h1 class="product-main__title heading--medium">
-              {{ 'onboarding.product_title' | t }}
-            </h1>
-
-            <div class="product-main__price heading--large">
-              <span class="product-main__price-current">$29.99</span>
-            </div>
-
-            <div class="product-main__description">
-              <div class="product-main__description-body">Product description</div>
-            </div>
-
-            <div class="product-main__buy">
-              <button class="btn btn--primary" disabled style="opacity: 0.5; cursor: not-allowed;">
-                {{ 'products.product.add_to_cart' | t }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 {%- endif -%}
 
 {% schema %}
