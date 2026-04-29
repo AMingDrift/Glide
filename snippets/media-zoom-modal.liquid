@@ -287,12 +287,12 @@
 
       var modalIndex = 0;
 
-      function getCurrentIndexFromActiveThumb() {
+      function getCurrentIndex() {
         console.log(mediaLayout);
         if (mediaLayout === 'carousel') {
           if (!thumbs || !thumbs.length || !thumbSelector) return 0;
           var activeThumb = root.querySelector(thumbSelector + '.is-active');
-          console.log('getCurrentIndexFromActiveThumb', activeThumb);
+          console.log('getCurrentIndex', activeThumb);
           if (activeThumb) {
             return Array.prototype.indexOf.call(thumbs, activeThumb);
           }
@@ -597,7 +597,7 @@
       function openModal(mediaId) {
         if (!modal || !modalMediaContainer) return;
 
-        modalIndex = getCurrentIndexFromActiveThumb();
+        modalIndex = getCurrentIndex(mediaId);
         updateModalImage();
 
         document.documentElement.style.overflow = 'hidden';
