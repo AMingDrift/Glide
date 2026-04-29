@@ -10,9 +10,159 @@
       {% render 'product-main-content', product: current_product, section: section %}
     </div>
   </section>
-
 {%- else -%}
+  <section
+    class="product-main featured-product-v2 page-width-v2 featured-product-v2--placeholder"
+    aria-label="Featured product placeholder"
+  >
+    <div class="product-main__card page-card featured-product-v2__placeholder-card">
+      <div class="featured-product-v2__placeholder-media">
+        {{ 'product-1' | placeholder_svg_tag }}
+      </div>
+
+      <div class="featured-product-v2__placeholder-content">
+        <p class="featured-product-v2__placeholder-eyebrow">Preview only</p>
+
+        <h2 class="featured-product-v2__placeholder-title">Featured product preview</h2>
+
+        <p class="featured-product-v2__placeholder-text">
+          Select a product to replace this placeholder content in your store.
+        </p>
+
+        <div class="featured-product-v2__placeholder-badges">
+          <span class="featured-product-v2__placeholder-badge"> Bestseller </span>
+          <span class="featured-product-v2__placeholder-badge"> Ships in 2–3 days </span>
+        </div>
+
+        <div class="featured-product-v2__placeholder-actions">
+          <button
+            class="featured-product-v2__placeholder-button"
+            type="button"
+            disabled
+          >
+            Add to cart
+          </button>
+
+          <button
+            class="featured-product-v2__placeholder-button featured-product-v2__placeholder-button--secondary"
+            type="button"
+            disabled
+          >
+            View details
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
 {%- endif -%}
+
+{% stylesheet %}
+  .featured-product-v2--placeholder {
+    padding-block: 3rem;
+  }
+
+  .featured-product-v2__placeholder-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .featured-product-v2__placeholder-media {
+    position: relative;
+    border-radius: 1.25rem;
+    background: radial-gradient(circle at top left, rgba(0, 0, 0, 0.08), transparent 55%),
+      radial-gradient(circle at bottom right, rgba(0, 0, 0, 0.04), transparent 55%);
+    overflow: hidden;
+    padding: 3rem 2.5rem;
+  }
+
+  .featured-product-v2__placeholder-media svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    opacity: 0.75;
+  }
+
+  .featured-product-v2__placeholder-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .featured-product-v2__placeholder-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin: 0;
+  }
+
+  .featured-product-v2__placeholder-title {
+    font-size: clamp(1.5rem, 2vw + 1rem, 2rem);
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .featured-product-v2__placeholder-text {
+    margin: 0;
+    opacity: 0.8;
+    max-width: 32rem;
+  }
+
+  .featured-product-v2__placeholder-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .featured-product-v2__placeholder-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.75rem;
+    background-color: rgba(0, 0, 0, 0.04);
+  }
+
+  .featured-product-v2__placeholder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .featured-product-v2__placeholder-button {
+    appearance: none;
+    border: none;
+    border-radius: 999px;
+    padding: 0.7rem 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: not-allowed;
+    opacity: 0.7;
+    background-color: rgba(0, 0, 0, 0.86);
+    color: #ffffff;
+  }
+
+  .featured-product-v2__placeholder-button--secondary {
+    background-color: transparent;
+    color: inherit;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  }
+
+  @media (max-width: 900px) {
+    .featured-product-v2__placeholder-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .featured-product-v2__placeholder-media {
+      order: -1;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
