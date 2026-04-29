@@ -286,7 +286,9 @@
       var modalIndex = 0;
 
       function getCurrentIndexFromActiveThumb() {
+        console.log(1111);
         if (!thumbs || !thumbs.length || !thumbSelector) return 0;
+        console.log(2222);
         var activeThumb = root.querySelector(thumbSelector + '.is-active');
         console.log('getCurrentIndexFromActiveThumb', activeThumb);
         if (activeThumb) {
