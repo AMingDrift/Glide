@@ -8,11 +8,14 @@
     - autoplay: true
     - 是否 loop 由 section.settings.enable_video_looping 控制
   - 其他媒体：使用 media_tag + 原生 controls
+  - 每个媒体项内部增加一个 hotspot，用于触发 zoom：
+    - .product-main__hotspot + data-product-main-zoom-area
 
   依赖：
   - snippets/product-main-video-player.liquid
   - 页面外层 section 使用 .product-main
   - .product-main__media-column 上有 data-enable-video-looping（用于 JS 判断）
+  - media-zoom-modal 的 zoom_trigger_selector 使用 [data-product-main-zoom-area]
 {%- endcomment -%}
 
 {%- if product == blank -%}
@@ -30,6 +33,18 @@
       class="product-main__media-grid-item"
       data-media-id="{{ media.id }}"
     >
+      {%- comment -%}
+        每个媒体项自己的 hotspot：
+        - 只在启用 zoom 时响应点击（.product-main__hotspot--zoom + data-product-main-zoom-area）
+        - z-index 低于视频按钮，避免挡住自定义按钮
+      {%- endcomment -%}
+      <div
+        class="product-main__hotspot{% if section.settings.enable_image_zoom %} product-main__hotspot--zoom{% endif %}"
+        {% if section.settings.enable_image_zoom %}
+          data-product-main-zoom-area
+        {% endif %}
+      ></div>
+
       {%- if media.media_type == 'image' -%}
         {{
           media
@@ -85,7 +100,7 @@
     aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: 10px;
-    background: transparent;
+    background: #f6f6f6;
   }
 
   .product-main__media-grid-image,
@@ -113,10 +128,25 @@
     display: block;
     object-fit: contain;
     border-radius: 10px;
+    background: #000;
   }
 
+  /* Grid 模式下：按钮总是可见（覆盖 player 中的默认隐藏状态） */
   .product-main__media-grid-item .product-main__video-toggle {
     opacity: 0.8;
     visibility: visible;
+  }
+
+  /* hotspot：每个媒体项自己的 zoom 区域 */
+  .product-main__media-grid-item .product-main__hotspot {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none; /* 默认不截获事件 */
+  }
+
+  .product-main__media-grid-item .product-main__hotspot--zoom {
+    cursor: zoom-in;
+    pointer-events: auto; /* 启用 zoom 时才接收点击 */
   }
 {% endstylesheet %}
