@@ -287,7 +287,7 @@
 
       var modalIndex = 0;
 
-      function getCurrentIndex() {
+      function getCurrentIndex(mediaId) {
         console.log(mediaLayout);
         if (mediaLayout === 'carousel') {
           if (!thumbs || !thumbs.length || !thumbSelector) return 0;
@@ -297,7 +297,7 @@
             return Array.prototype.indexOf.call(thumbs, activeThumb);
           }
         } else if (mediaLayout === 'grid') {
-          console.log(123445);
+          console.log(mediaId);
         }
 
         return 0;
