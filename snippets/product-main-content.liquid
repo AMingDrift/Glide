@@ -355,13 +355,7 @@
 
             {%- when 'variant_picker' -%}
               {%- if is_placeholder -%}
-                <div class="product-main__variant-placeholder" {{ block.shopify_attributes }}>
-                  <div class="product-main__placeholder-badges">
-                    <span class="product-main__placeholder-badge"> Size S </span>
-                    <span class="product-main__placeholder-badge"> Size M </span>
-                    <span class="product-main__placeholder-badge"> Size L </span>
-                  </div>
-                </div>
+                {%- render 'product-main-variant-picker', product: null, block: block, placeholder: true -%}
               {%- elsif product.has_only_default_variant == false -%}
                 {%- render 'product-main-variant-picker', product: product, block: block -%}
               {%- endif -%}
