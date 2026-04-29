@@ -367,6 +367,7 @@
                 section: section,
                 placeholder: is_placeholder
               -%}
+
             {%- when 'text_with_icon' -%}
               {%- render 'product-main-text-with-icon', block: block -%}
 
@@ -408,9 +409,13 @@
             {%- when 'custom_text' -%}
               {%- if is_placeholder -%}
                 <div class="product-main__custom-text" {{ block.shopify_attributes }}>
-                  <h2 class="product-main__subheading heading--{{ block.settings.heading_size | default: 'medium' }}">
-                    Why customers love this product
-                  </h2>
+                  {%- if block.settings.heading != blank -%}
+                    <h2
+                      class="product-main__subheading heading--{{ block.settings.heading_size | default: 'medium' }}"
+                    >
+                      {{ block.settings.heading | escape }}
+                    </h2>
+                  {%- endif -%}
                   <div class="product-main__custom-text-body">
                     Highlight key benefits, materials, or use cases here to help customers make a confident decision.
                   </div>
@@ -474,7 +479,7 @@
                     class="product-main__view-details-link"
                     aria-disabled="true"
                   >
-                    View details
+                    {{ block.settings.label | default: 'View details' | escape }}
                   </a>
                 {%- else -%}
                   <a
