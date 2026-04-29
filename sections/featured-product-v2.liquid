@@ -12,7 +12,11 @@
   </section>
 
 {%- else -%}
-  <section class="product-main featured-product-v2 page-width-v2">
+  <section
+    class="product-main featured-product-v2 page-width-v2"
+    data-has-variants
+    data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
+  >
     <div class="{% render 'section-color-scheme', section: section, base_class: 'product-main__card page-card' %}">
       <div class="product-main__inner {{ section.settings.media_size }}">
         <div class="product-main__media-column">
