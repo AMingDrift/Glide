@@ -29,18 +29,10 @@
       assign scheme_handle = 'scheme-1'
     endif
 
-    assign classes = ''
-
-    if base_class != blank
-      assign classes = base_class | append: ' '
-    endif
-
-    assign classes = classes | append: 'color-' | append: scheme_handle
-
-    echo classes
+    assign classes = 'product-main__card page-card' | append: 'color-' | append: scheme_handle
   %}
   <section class="product-main featured-product-v2 page-width-v2">
-    <div class="product-main__card page-card">
+    <div class="{{ classes }}">
       <div class="product-main__inner {{ section.settings.media_size }}">
         <div class="product-main__media-column">
           <div class="product-main__media">
