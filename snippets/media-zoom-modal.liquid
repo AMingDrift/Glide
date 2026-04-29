@@ -288,7 +288,9 @@
       function getCurrentIndexFromActiveThumb() {
         if (!thumbs || !thumbs.length || !thumbSelector) return 0;
         var activeThumb = root.querySelector(thumbSelector + '.is-active');
+        console.log('getCurrentIndexFromActiveThumb', activeThumb);
         if (activeThumb) {
+          console.log('activeThumb', activeThumb);
           return Array.prototype.indexOf.call(thumbs, activeThumb);
         }
         return 0;
