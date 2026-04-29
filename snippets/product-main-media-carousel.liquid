@@ -156,18 +156,6 @@
   </div>
 </div>
 
-{%- if section.settings.enable_image_zoom -%}
-  {%- render 'media-zoom-modal',
-    section_id: section.id,
-    scheme_id: section.settings.color_scheme,
-    root_selector: '.product-main',
-    main_media_selector: '[data-product-main-main-media]',
-    media_item_selector: '.product-main__image',
-    thumb_selector: '.product-main__thumb',
-    zoom_trigger_selector: '[data-product-main-zoom-area]'
-  -%}
-{%- endif -%}
-
 {% stylesheet %}
   .product-main__media {
     position: relative;
