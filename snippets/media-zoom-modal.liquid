@@ -245,329 +245,339 @@
 {% endstylesheet %}
 
 {% javascript %}
-  document.addEventListener('DOMContentLoaded', () => {
-    const dialogs = document.querySelectorAll('dialog[data-media-zoom-modal]');
-    if (!dialogs.length) return;
+  (function () {
+    function initMediaZoomModals(root) {
+      const scope = root || document;
+      const dialogs = scope.querySelectorAll('dialog[data-media-zoom-modal]');
+      if (!dialogs.length) return;
 
-    dialogs.forEach((modal) => {
-      // 配置读取
-      const sectionId = modal.dataset.sectionId;
-      const rootSelector = modal.dataset.rootSelector || '';
-      const mainMediaSelector = modal.dataset.mainMediaSelector || '';
-      const mediaItemSelector = modal.dataset.mediaItemSelector || '';
-      const thumbSelector = modal.dataset.thumbSelector || '';
-      const zoomTriggerSelector = modal.dataset.zoomTriggerSelector || '';
-      const mediaLayout = modal.dataset.mediaLayout || '';
+      dialogs.forEach((modal) => {
+        if (modal.dataset.mediaZoomInitialized === 'true') return;
+        modal.dataset.mediaZoomInitialized = 'true';
 
-      if (!mainMediaSelector || !mediaItemSelector) return;
+        const sectionId = modal.dataset.sectionId;
+        const rootSelector = modal.dataset.rootSelector || '';
+        const mainMediaSelector = modal.dataset.mainMediaSelector || '';
+        const mediaItemSelector = modal.dataset.mediaItemSelector || '';
+        const thumbSelector = modal.dataset.thumbSelector || '';
+        const zoomTriggerSelector = modal.dataset.zoomTriggerSelector || '';
+        const mediaLayout = modal.dataset.mediaLayout || '';
 
-      // 定位根容器
-      let root = null;
-      if (rootSelector) {
-        root = modal.closest(rootSelector) || document.querySelector(rootSelector);
-      }
-      if (!root && sectionId) {
-        root = document.querySelector(`[data-section-id="${sectionId}"]`);
-      }
-      root ||= document;
+        if (!mainMediaSelector || !mediaItemSelector) return;
 
-      // 核心元素查询
-      const mainWrapper = root.querySelector(mainMediaSelector);
-      const mediaContainers = mainWrapper?.querySelectorAll(mediaItemSelector);
-      const modalMediaContainer = modal.querySelector('[data-media-zoom-modal-media-container]');
-      const modalCloseEls = modal.querySelectorAll('[data-media-zoom-modal-close]');
-      const modalPrev = modal.querySelector('[data-media-zoom-modal-prev]');
-      const modalNext = modal.querySelector('[data-media-zoom-modal-next]');
-      const thumbs = thumbSelector ? root.querySelectorAll(thumbSelector) : null;
-
-      if (!mediaContainers?.length || !modalMediaContainer) return;
-
-      let modalIndex = 0;
-
-      // 获取当前索引（根据布局类型）
-      function getCurrentIndex(mediaId) {
-        if (mediaLayout === 'carousel') {
-          if (!thumbs?.length) return 0;
-          const activeThumb = root.querySelector(`${thumbSelector}.is-active`);
-          return activeThumb ? Array.from(thumbs).indexOf(activeThumb) : 0;
+        let modalRoot = null;
+        if (rootSelector) {
+          modalRoot = modal.closest(rootSelector) || document.querySelector(rootSelector);
         }
-
-        if (mediaLayout === 'grid' && mediaId) {
-          const index = Array.from(mediaContainers).findIndex((item) => item.dataset.mediaId === mediaId);
-          return index !== -1 ? index : 0;
+        if (!modalRoot && sectionId) {
+          modalRoot = document.querySelector(`[data-section-id="${sectionId}"]`);
         }
+        modalRoot ||= document;
 
-        return 0;
-      }
+        const mainWrapper = modalRoot.querySelector(mainMediaSelector);
+        const mediaContainers = mainWrapper?.querySelectorAll(mediaItemSelector);
+        const modalMediaContainer = modal.querySelector('[data-media-zoom-modal-media-container]');
+        const modalCloseEls = modal.querySelectorAll('[data-media-zoom-modal-close]');
+        const modalPrev = modal.querySelector('[data-media-zoom-modal-prev]');
+        const modalNext = modal.querySelector('[data-media-zoom-modal-next]');
+        const thumbs = thumbSelector ? modalRoot.querySelectorAll(thumbSelector) : null;
 
-      // 创建媒体元素（视频/图片）抽离复用
-      function createModalMedia(index) {
-        const container = mediaContainers[index];
-        if (!container) return null;
+        if (!mediaContainers?.length || !modalMediaContainer) return;
 
-        const videoEl = container.querySelector('video, .media-zoom-modal__video, .main-product-v2__video');
+        let modalIndex = 0;
 
-        if (videoEl) {
-          return createVideoElement(videoEl);
-        } else {
-          return createImageElement(container);
-        }
-      }
-
-      // 创建视频
-      function createVideoElement(containerVideo) {
-        let videoSrc = containerVideo.src;
-        if (!videoSrc) {
-          const source = containerVideo.querySelector('source');
-          videoSrc = source?.src || '';
-        }
-
-        const video = document.createElement('video');
-        video.className = 'media-zoom-modal__image media-zoom-modal__video';
-        video.src = videoSrc;
-
-        // 统一视频属性
-        video.muted = true;
-        video.playsInline = true;
-        video.loop = true;
-        video.controls = false;
-        video.preload = 'metadata';
-
-        video.addEventListener('loadeddata', () => {
-          video.classList.add('media-zoom-modal__image--loaded');
-        });
-
-        // 自动播放（静默）
-        video.play()?.catch(() => {});
-        return video;
-      }
-
-      // 创建图片
-      function createImageElement(container) {
-        let largeSrc = container.dataset.largeSrc || '';
-        if (!largeSrc) {
-          const img = container.querySelector('img');
-          largeSrc = img?.currentSrc || img?.src || '';
-        }
-
-        const img = document.createElement('img');
-        img.className = 'media-zoom-modal__image';
-        img.src = largeSrc;
-        img.alt = container.querySelector('img')?.alt || '';
-
-        img.addEventListener('load', () => {
-          img.classList.add('media-zoom-modal__image--loaded');
-        });
-        return img;
-      }
-
-      // 拖拽逻辑（完全保留你的逻辑，仅优化格式）
-      function initModalDrag(mediaEl) {
-        if (!mediaEl || mediaContainers.length <= 1) return;
-
-        let isDragging = false;
-        let startX = 0;
-        let currentX = 0;
-        let previousMediaEl = null;
-        let activePointerId = null;
-        let hasMovedSignificantly = false;
-
-        function startDrag(e) {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-          isDragging = true;
-          hasMovedSignificantly = false;
-          activePointerId = e.pointerId;
-          startX = e.clientX;
-          currentX = 0;
-
-          mediaEl.setPointerCapture?.(activePointerId);
-          mediaEl.style.transition = 'none';
-          mediaEl.style.transform = 'translateX(0)';
-
-          // 预加载前一张
-          if (modalIndex > 0) {
-            previousMediaEl = createModalMedia(modalIndex - 1);
-            if (previousMediaEl) {
-              Object.assign(previousMediaEl.style, {
-                position: 'absolute',
-                left: '-100%',
-                top: 0,
-                width: '100%',
-                height: '100%',
-                transform: 'translateX(0)',
-                touchAction: 'none',
-              });
-              modalMediaContainer.appendChild(previousMediaEl);
-            }
+        function getCurrentIndex(mediaId) {
+          if (mediaLayout === 'carousel') {
+            if (!thumbs?.length) return 0;
+            const activeThumb = modalRoot.querySelector(`${thumbSelector}.is-active`);
+            return activeThumb ? Array.from(thumbs).indexOf(activeThumb) : 0;
           }
 
-          e.cancelable && e.preventDefault();
+          if (mediaLayout === 'grid' && mediaId) {
+            const index = Array.from(mediaContainers).findIndex((item) => item.dataset.mediaId === mediaId);
+            return index !== -1 ? index : 0;
+          }
+
+          return 0;
         }
 
-        function onMove(e) {
-          if (!isDragging || e.pointerId !== activePointerId) return;
-          e.cancelable && e.preventDefault();
+        function createModalMedia(index) {
+          const container = mediaContainers[index];
+          if (!container) return null;
 
-          const deltaX = e.clientX - startX;
-          currentX = deltaX;
-          if (Math.abs(deltaX) >= 5) hasMovedSignificantly = true;
+          const videoEl = container.querySelector('video, .media-zoom-modal__video, .main-product-v2__video');
 
-          const maxIndex = mediaContainers.length - 1;
-          const atFirst = modalIndex === 0;
-          const atLast = modalIndex === maxIndex;
-
-          let resistance = 1;
-          if ((atFirst && deltaX > 0) || (atLast && deltaX < 0)) resistance = 0.35;
-
-          const adjustedX = currentX * resistance;
-          mediaEl.style.transform = `translateX(${adjustedX}px)`;
-
-          if (previousMediaEl && deltaX > 0) {
-            previousMediaEl.style.transform = `translateX(${adjustedX - previousMediaEl.offsetWidth}px)`;
+          if (videoEl) {
+            return createVideoElement(videoEl);
+          } else {
+            return createImageElement(container);
           }
         }
 
-        function endDrag(e) {
-          if (!isDragging || e.pointerId !== activePointerId) return;
-
-          isDragging = false;
-          mediaEl.releasePointerCapture?.(activePointerId);
-          activePointerId = null;
-
-          const threshold = 80;
-          const maxIndex = mediaContainers.length - 1;
-          const atFirst = modalIndex === 0;
-          const atLast = modalIndex === maxIndex;
-
-          // 滑动切换逻辑
-          if (Math.abs(currentX) > threshold && hasMovedSignificantly) {
-            const movedLeft = currentX < 0;
-
-            if (movedLeft && !atLast) {
-              switchMedia(modalIndex + 1, 1);
-            } else if (!movedLeft && !atFirst) {
-              switchMedia(modalIndex - 1, -1);
-            }
-            return;
+        function createVideoElement(containerVideo) {
+          let videoSrc = containerVideo.src;
+          if (!videoSrc) {
+            const source = containerVideo.querySelector('source');
+            videoSrc = source?.src || '';
           }
 
-          // 回弹
-          mediaEl.style.transition = 'transform 180ms ease-out';
-          mediaEl.style.transform = 'translateX(0)';
+          const video = document.createElement('video');
+          video.className = 'media-zoom-modal__image media-zoom-modal__video';
+          video.src = videoSrc;
 
-          if (previousMediaEl) {
-            previousMediaEl.style.transition = 'transform 180ms ease-out';
-            previousMediaEl.style.transform = `translateX(-${previousMediaEl.offsetWidth}px)`;
-            setTimeout(() => previousMediaEl?.remove(), 180);
-          }
-        }
+          video.muted = true;
+          video.playsInline = true;
+          video.loop = true;
+          video.controls = false;
+          video.preload = 'metadata';
 
-        // 切换媒体（抽离重复代码）
-        function switchMedia(newIndex, direction) {
-          const newMedia = createModalMedia(newIndex);
-          if (!newMedia) return;
-
-          Object.assign(newMedia.style, {
-            position: 'absolute',
-            left: direction === 1 ? '100%' : '-100%',
-            top: 0,
-            width: '100%',
-            height: '100%',
-            transform: 'translateX(0)',
-            touchAction: 'none',
+          video.addEventListener('loadeddata', () => {
+            video.classList.add('media-zoom-modal__image--loaded');
           });
-          modalMediaContainer.appendChild(newMedia);
 
-          // 触发动画
-          void newMedia.offsetWidth;
-          mediaEl.style.transition = 'transform 300ms ease-out';
-          newMedia.style.transition = 'transform 300ms ease-out';
+          video.play()?.catch(() => {});
+          return video;
+        }
 
-          mediaEl.style.transform = `translateX(${direction * -mediaEl.offsetWidth}px)`;
-          newMedia.style.transform = `translateX(${direction * -mediaEl.offsetWidth}px)`;
+        function createImageElement(container) {
+          let largeSrc = container.dataset.largeSrc || '';
+          if (!largeSrc) {
+            const img = container.querySelector('img');
+            largeSrc = img?.currentSrc || img?.src || '';
+          }
 
-          setTimeout(() => {
-            mediaEl.remove();
-            previousMediaEl?.remove();
-            modalIndex = newIndex;
+          const img = document.createElement('img');
+          img.className = 'media-zoom-modal__image';
+          img.src = largeSrc;
+          img.alt = container.querySelector('img')?.alt || '';
+
+          img.addEventListener('load', () => {
+            img.classList.add('media-zoom-modal__image--loaded');
+          });
+          return img;
+        }
+
+        function initModalDrag(mediaEl) {
+          if (!mediaEl || mediaContainers.length <= 1) return;
+
+          let isDragging = false;
+          let startX = 0;
+          let currentX = 0;
+          let previousMediaEl = null;
+          let activePointerId = null;
+          let hasMovedSignificantly = false;
+
+          function startDrag(e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+            isDragging = true;
+            hasMovedSignificantly = false;
+            activePointerId = e.pointerId;
+            startX = e.clientX;
+            currentX = 0;
+
+            mediaEl.setPointerCapture?.(activePointerId);
+            mediaEl.style.transition = 'none';
+            mediaEl.style.transform = 'translateX(0)';
+
+            if (modalIndex > 0) {
+              previousMediaEl = createModalMedia(modalIndex - 1);
+              if (previousMediaEl) {
+                Object.assign(previousMediaEl.style, {
+                  position: 'absolute',
+                  left: '-100%',
+                  top: 0,
+                  width: '100%',
+                  height: '100%',
+                  transform: 'translateX(0)',
+                  touchAction: 'none',
+                });
+                modalMediaContainer.appendChild(previousMediaEl);
+              }
+            }
+
+            if (e.cancelable) e.preventDefault();
+          }
+
+          function onMove(e) {
+            if (!isDragging || e.pointerId !== activePointerId) return;
+            if (e.cancelable) e.preventDefault();
+
+            const deltaX = e.clientX - startX;
+            currentX = deltaX;
+            if (Math.abs(deltaX) >= 5) hasMovedSignificantly = true;
+
+            const maxIndex = mediaContainers.length - 1;
+            const atFirst = modalIndex === 0;
+            const atLast = modalIndex === maxIndex;
+
+            let resistance = 1;
+            if ((atFirst && deltaX > 0) || (atLast && deltaX < 0)) resistance = 0.35;
+
+            const adjustedX = currentX * resistance;
+            mediaEl.style.transform = `translateX(${adjustedX}px)`;
+
+            if (previousMediaEl && deltaX > 0) {
+              previousMediaEl.style.transform = `translateX(${adjustedX - previousMediaEl.offsetWidth}px)`;
+            }
+          }
+
+          function endDrag(e) {
+            if (!isDragging || e.pointerId !== activePointerId) return;
+
+            isDragging = false;
+            mediaEl.releasePointerCapture?.(activePointerId);
+            activePointerId = null;
+
+            const threshold = 80;
+            const maxIndex = mediaContainers.length - 1;
+            const atFirst = modalIndex === 0;
+            const atLast = modalIndex === maxIndex;
+
+            if (Math.abs(currentX) > threshold && hasMovedSignificantly) {
+              const movedLeft = currentX < 0;
+
+              if (movedLeft && !atLast) {
+                switchMedia(modalIndex + 1, 1);
+              } else if (!movedLeft && !atFirst) {
+                switchMedia(modalIndex - 1, -1);
+              }
+              return;
+            }
+
+            mediaEl.style.transition = 'transform 180ms ease-out';
+            mediaEl.style.transform = 'translateX(0)';
+
+            if (previousMediaEl) {
+              previousMediaEl.style.transition = 'transform 180ms ease-out';
+              previousMediaEl.style.transform = `translateX(-${previousMediaEl.offsetWidth}px)`;
+              setTimeout(() => previousMediaEl?.remove(), 180);
+            }
+          }
+
+          function switchMedia(newIndex, direction) {
+            const newMedia = createModalMedia(newIndex);
+            if (!newMedia) return;
 
             Object.assign(newMedia.style, {
-              position: 'static',
+              position: 'absolute',
+              left: direction === 1 ? '100%' : '-100%',
+              top: 0,
+              width: '100%',
+              height: '100%',
               transform: 'translateX(0)',
-              transition: 'none',
+              touchAction: 'none',
             });
-            initModalDrag(newMedia);
-          }, 300);
+            modalMediaContainer.appendChild(newMedia);
+
+            void newMedia.offsetWidth;
+            mediaEl.style.transition = 'transform 300ms ease-out';
+            newMedia.style.transition = 'transform 300ms ease-out';
+
+            mediaEl.style.transform = `translateX(${direction * -mediaEl.offsetWidth}px)`;
+            newMedia.style.transform = `translateX(${direction * -mediaEl.offsetWidth}px)`;
+
+            setTimeout(() => {
+              mediaEl.remove();
+              previousMediaEl?.remove();
+              modalIndex = newIndex;
+
+              Object.assign(newMedia.style, {
+                position: 'static',
+                transform: 'translateX(0)',
+                transition: 'none',
+              });
+              initModalDrag(newMedia);
+            }, 300);
+          }
+
+          mediaEl.addEventListener('pointerdown', startDrag, { passive: false });
+          mediaEl.addEventListener('pointermove', onMove, { passive: false });
+          mediaEl.addEventListener('pointerup', endDrag);
+          mediaEl.addEventListener('pointercancel', endDrag);
+          mediaEl.addEventListener('dragstart', (e) => e.preventDefault());
         }
 
-        // 绑定事件
-        mediaEl.addEventListener('pointerdown', startDrag, { passive: false });
-        mediaEl.addEventListener('pointermove', onMove, { passive: false });
-        mediaEl.addEventListener('pointerup', endDrag);
-        mediaEl.addEventListener('pointercancel', endDrag);
-        mediaEl.addEventListener('dragstart', (e) => e.preventDefault());
-      }
+        function updateModalImage() {
+          modalIndex = Math.max(0, Math.min(modalIndex, mediaContainers.length - 1));
+          modalMediaContainer.innerHTML = '';
 
-      // 更新弹窗内媒体
-      function updateModalImage() {
-        modalIndex = Math.max(0, Math.min(modalIndex, mediaContainers.length - 1));
-        modalMediaContainer.innerHTML = '';
+          const el = createModalMedia(modalIndex);
+          if (!el) return;
 
-        const el = createModalMedia(modalIndex);
-        if (!el) return;
+          modalMediaContainer.appendChild(el);
+          initModalDrag(el);
+        }
 
-        modalMediaContainer.appendChild(el);
-        initModalDrag(el);
-      }
+        function openModal(mediaId) {
+          modalIndex = getCurrentIndex(mediaId);
+          updateModalImage();
 
-      // 打开弹窗
-      function openModal(mediaId) {
-        modalIndex = getCurrentIndex(mediaId);
-        updateModalImage();
+          document.documentElement.style.overflow = 'hidden';
+          if (modal.showModal) {
+            modal.showModal();
+          } else {
+            modal.setAttribute('open', '');
+          }
+        }
 
-        document.documentElement.style.overflow = 'hidden';
-        modal.showModal?.() || modal.setAttribute('open', '');
-      }
+        function closeModal() {
+          if (modal.close) {
+            modal.close();
+          } else {
+            modal.removeAttribute('open');
+          }
+          document.documentElement.style.overflow = '';
+        }
 
-      // 关闭弹窗
-      function closeModal() {
-        modal.close?.() || modal.removeAttribute('open');
-        document.documentElement.style.overflow = '';
-      }
+        if (zoomTriggerSelector) {
+          const triggers = modalRoot.querySelectorAll(zoomTriggerSelector);
+          triggers.forEach((trigger) => {
+            const mediaId = mediaLayout === 'grid' ? trigger.closest('[data-media-id]')?.dataset.mediaId : null;
 
-      // 绑定触发器（你关心的逻辑已优化）
-      if (zoomTriggerSelector) {
-        const triggers = root.querySelectorAll(zoomTriggerSelector);
-        triggers.forEach((trigger) => {
-          const mediaId = mediaLayout === 'grid' ? trigger.closest('[data-media-id]')?.dataset.mediaId : null;
+            trigger.addEventListener('click', () => openModal(mediaId));
+          });
+        }
 
-          trigger.addEventListener('click', () => openModal(mediaId));
+        modalCloseEls.forEach((el) => el.addEventListener('click', closeModal));
+
+        modalPrev?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          modalIndex = (modalIndex - 1 + mediaContainers.length) % mediaContainers.length;
+          updateModalImage();
         });
-      }
 
-      // 关闭按钮
-      modalCloseEls.forEach((el) => el.addEventListener('click', closeModal));
+        modalNext?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          modalIndex = (modalIndex + 1) % mediaContainers.length;
+          updateModalImage();
+        });
 
-      // 上一张 / 下一张
-      modalPrev?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        modalIndex = (modalIndex - 1 + mediaContainers.length) % mediaContainers.length;
-        updateModalImage();
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && (modal.open || modal.hasAttribute('open'))) {
+            closeModal();
+          }
+        });
       });
+    }
 
-      modalNext?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        modalIndex = (modalIndex + 1) % mediaContainers.length;
-        updateModalImage();
-      });
-
-      // ESC 关闭
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && (modal.open || modal.hasAttribute('open'))) {
-          closeModal();
-        }
-      });
+    // 正常页面访问：初始化所有 modal
+    document.addEventListener('DOMContentLoaded', () => {
+      initMediaZoomModals(document);
     });
-  });
+
+    // Theme Editor 中：section 被加载 / 重渲染 时
+    document.addEventListener('shopify:section:load', (event) => {
+      const section = event.target;
+      if (!section) return;
+      initMediaZoomModals(section);
+    });
+
+    // Theme Editor 中：选中 section 时（可选，但有时能修一些边缘情况）
+    document.addEventListener('shopify:section:select', (event) => {
+      const section = event.target;
+      if (!section) return;
+      initMediaZoomModals(section);
+    });
+  })();
 {% endjavascript %}
