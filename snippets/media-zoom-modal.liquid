@@ -627,6 +627,11 @@
       if (zoomTriggerSelector) {
         var triggers = root.querySelectorAll(zoomTriggerSelector);
         triggers.forEach(function (trigger) {
+          if (mediaLayout === 'grid') {
+            const ancestor = trigger.closest('[data-media-id]');
+            const mediaId = ancestor?.dataset.mediaId ?? '0';
+            console.log('mediaId', mediaId);
+          }
           trigger.addEventListener('click', function () {
             openModal();
           });
