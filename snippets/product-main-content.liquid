@@ -350,11 +350,7 @@
                 class="product-main__stock-status text--{{ block.settings.text_size | default: 'medium' }}"
                 {{ block.shopify_attributes }}
               >
-                {%- if is_placeholder -%}
-                  In stock – ready to ship
-                {%- else -%}
-                  {%- render 'product-stock-status', product: product -%}
-                {%- endif -%}
+                {%- render 'product-stock-status', product: product, placeholder: is_placeholder -%}
               </div>
 
             {%- when 'variant_picker' -%}
