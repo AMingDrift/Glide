@@ -367,23 +367,12 @@
               {%- endif -%}
 
             {%- when 'buy_buttons' -%}
-              {%- if is_placeholder -%}
-                <div class="product-main__buy" {{ block.shopify_attributes }}>
-                  <div class="product-main__placeholder-actions">
-                    <button class="product-main__placeholder-button" type="button" disabled>Add to cart</button>
-                    <button
-                      class="product-main__placeholder-button product-main__placeholder-button--secondary"
-                      type="button"
-                      disabled
-                    >
-                      Buy now
-                    </button>
-                  </div>
-                </div>
-              {%- else -%}
-                {%- render 'product-main-buy-buttons', product: product, block: block, section: section -%}
-              {%- endif -%}
-
+              {%- render 'product-main-buy-buttons',
+                product: product,
+                block: block,
+                section: section,
+                placeholder: is_placeholder
+              -%}
             {%- when 'text_with_icon' -%}
               {%- if is_placeholder -%}
                 <div class="product-main__custom-text" {{ block.shopify_attributes }}>
