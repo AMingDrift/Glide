@@ -374,13 +374,7 @@
                 placeholder: is_placeholder
               -%}
             {%- when 'text_with_icon' -%}
-              {%- if is_placeholder -%}
-                <div class="product-main__custom-text" {{ block.shopify_attributes }}>
-                  <div class="product-main__custom-text-body">Free shipping on orders over $50.</div>
-                </div>
-              {%- else -%}
-                {%- render 'product-main-text-with-icon', block: block -%}
-              {%- endif -%}
+              {%- render 'product-main-text-with-icon', block: block -%}
 
             {%- when 'description' -%}
               {%- unless is_placeholder -%}
