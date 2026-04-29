@@ -298,6 +298,13 @@
           }
         } else if (mediaLayout === 'grid') {
           console.log(mediaId);
+          if (!mediaId) return 0;
+          var index = Array.prototype.findIndex.call(mediaContainers, function (item) {
+            return item.dataset.mediaId === mediaId;
+          });
+          if (index !== -1) {
+            return index;
+          }
         }
 
         return 0;
