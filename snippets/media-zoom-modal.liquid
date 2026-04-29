@@ -561,19 +561,16 @@
       });
     }
 
-    // 正常页面访问：初始化所有 modal
     document.addEventListener('DOMContentLoaded', () => {
       initMediaZoomModals(document);
     });
 
-    // Theme Editor 中：section 被加载 / 重渲染 时
     document.addEventListener('shopify:section:load', (event) => {
       const section = event.target;
       if (!section) return;
       initMediaZoomModals(section);
     });
 
-    // Theme Editor 中：选中 section 时（可选，但有时能修一些边缘情况）
     document.addEventListener('shopify:section:select', (event) => {
       const section = event.target;
       if (!section) return;
