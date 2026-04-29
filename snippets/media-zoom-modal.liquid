@@ -594,7 +594,7 @@
         initModalDrag(el);
       }
 
-      function openModal() {
+      function openModal(mediaId) {
         if (!modal || !modalMediaContainer) return;
 
         modalIndex = getCurrentIndexFromActiveThumb();
@@ -629,12 +629,15 @@
         triggers.forEach(function (trigger) {
           if (mediaLayout === 'grid') {
             const ancestor = trigger.closest('[data-media-id]');
-            const mediaId = ancestor?.dataset.mediaId ?? '0';
-            console.log('mediaId', mediaId);
+            const mediaId = ancestor?.dataset.mediaId;
+            trigger.addEventListener('click', function () {
+              openModal(mediaId);
+            });
+          } else {
+            trigger.addEventListener('click', function () {
+              openModal();
+            });
           }
-          trigger.addEventListener('click', function () {
-            openModal();
-          });
         });
       }
 
