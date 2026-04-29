@@ -8,128 +8,297 @@
 
   The parent section is responsible for applying a color scheme class that defines
   CSS variables like --color-foreground and --color-background.
+
+  @param {product} product - The product whose variants are being selected
+  @param {block} block - The block providing settings (style, swatches)
+  @param {boolean} [placeholder] - When true, renders a non-functional
+
+  preview without requiring a real product.
 {% enddoc %}
 
-<div
-  class="product-main__variant-picker"
-  data-variant-picker
-  {{ block.shopify_attributes }}
->
-  {%- assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' -%}
-  {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
+{% liquid
+  assign is_placeholder = placeholder | default: false
+%}
 
-  {% assign swatch_value_lines = settings.product_swatches_values | split: '
-' %}
+{%- if is_placeholder or product != blank -%}
+  <div
+    class="product-main__variant-picker"
+    data-variant-picker
+    {{ block.shopify_attributes }}
+  >
+    {%- if is_placeholder -%}
+      <fieldset
+        class="variant-picker__option"
+        data-variant-option
+        data-option-position="1"
+      >
+        <legend class="variant-picker__option-label">Color</legend>
 
-  {%- for option in product.options_with_values -%}
-    {%- assign option_name_downcased = option.name | downcase -%}
-    {%- assign is_color_option = false -%}
-    {%- for swatch_name in swatch_option_names -%}
-      {%- assign swatch_name_trimmed = swatch_name | strip -%}
-      {%- if swatch_name_trimmed != '' and option_name_downcased contains swatch_name_trimmed -%}
-        {%- assign is_color_option = true -%}
-      {%- endif -%}
-    {%- endfor -%}
-
-    <fieldset
-      class="variant-picker__option"
-      data-variant-option
-      data-option-position="{{ option.position }}"
-    >
-      <legend class="variant-picker__option-label">
-        {{ option.name }}
-      </legend>
-
-      {%- if block.settings.style == 'dropdown' -%}
-        <select
-          class="variant-picker__select"
-          name="options[{{ option.name | escape }}]"
-        >
-          {%- for value in option.values -%}
-            {%- if option.selected_value == value -%}
-              {%- assign is_selected = true -%}
-            {%- else -%}
-              {%- assign is_selected = false -%}
-            {%- endif -%}
-            <option
-              value="{{ value | escape }}"
-              {% if is_selected %}
-                selected
-              {% endif %}
-            >
-              {{ value }}
-            </option>
-          {%- endfor -%}
-        </select>
-      {%- else -%}
-        <div class="variant-picker__value-list" role="list">
-          {%- for value in option.values -%}
-            {%- if option.selected_value == value -%}
-              {%- assign is_selected = true -%}
-            {%- else -%}
-              {%- assign is_selected = false -%}
-            {%- endif -%}
-
-            {%- assign swatch_color = blank -%}
-            {%- assign swatch_image = blank -%}
-            {%- assign value_downcased = value | downcase | strip -%}
-
-            {%- for line in swatch_value_lines -%}
-              {% assign parts = line | split: ':' %}
-              {% assign key_part = parts[0] | downcase | strip %}
-              {% assign val_part = parts[1] | downcase | strip %}
-
-              {%- if value_downcased == key_part -%}
-                {%- assign lower_val = val_part | downcase -%}
-                {%- if lower_val contains '.png'
-                  or lower_val contains '.jpg'
-                  or lower_val contains '.jpeg'
-                  or lower_val contains '.webp'
-                -%}
-                  {%- assign swatch_image = val_part -%}
-                {%- else -%}
-                  {%- assign swatch_color = val_part -%}
-                {%- endif -%}
-                {%- break -%}
-              {%- endif -%}
-            {%- endfor -%}
-
-            {%- if block.settings.enable_color_swatches and is_color_option -%}
+        {%- if block.settings.style == 'dropdown' -%}
+          <select
+            class="variant-picker__select"
+            name="options[Color]"
+            disabled
+          >
+            <option selected>Black</option>
+            <option>White</option>
+            <option>Sand</option>
+          </select>
+        {%- else -%}
+          <div class="variant-picker__value-list" role="list">
+            {%- if block.settings.enable_color_swatches -%}
               <button
                 type="button"
-                class="variant-picker__value variant-picker__value--swatch{% if is_selected %} is-selected{% endif %}"
-                data-option-value="{{ value | escape }}"
+                class="variant-picker__value variant-picker__value--swatch is-selected"
+                data-option-value="Black"
                 role="listitem"
+                disabled
               >
                 <span
                   class="variant-picker__swatch"
-                  {% if swatch_image != blank %}
-                    style="background-image: url({{ swatch_image | file_url }}); background-size: cover; background-position: center;"
-                  {% elsif swatch_color != blank %}
-                    style="background-color: {{ swatch_color }};"
-                  {% endif %}
+                  style="background-color: #111111;"
                   aria-hidden="true"
                 ></span>
-                <span class="variant-picker__label">
-                  {{ value }}
-                </span>
+                <span class="variant-picker__label"> Black </span>
+              </button>
+              <button
+                type="button"
+                class="variant-picker__value variant-picker__value--swatch"
+                data-option-value="White"
+                role="listitem"
+                disabled
+              >
+                <span
+                  class="variant-picker__swatch"
+                  style="background-color: #f5f5f5;"
+                  aria-hidden="true"
+                ></span>
+                <span class="variant-picker__label"> White </span>
+              </button>
+              <button
+                type="button"
+                class="variant-picker__value variant-picker__value--swatch"
+                data-option-value="Sand"
+                role="listitem"
+                disabled
+              >
+                <span
+                  class="variant-picker__swatch"
+                  style="background-color: #d0c4a4;"
+                  aria-hidden="true"
+                ></span>
+                <span class="variant-picker__label"> Sand </span>
               </button>
             {%- else -%}
               <button
                 type="button"
-                class="variant-picker__value{% if is_selected %} is-selected{% endif %}"
-                data-option-value="{{ value | escape }}"
+                class="variant-picker__value is-selected"
+                data-option-value="Black"
                 role="listitem"
+                disabled
               >
-                {{ value }}
+                Black
+              </button>
+              <button
+                type="button"
+                class="variant-picker__value"
+                data-option-value="White"
+                role="listitem"
+                disabled
+              >
+                White
+              </button>
+              <button
+                type="button"
+                class="variant-picker__value"
+                data-option-value="Sand"
+                role="listitem"
+                disabled
+              >
+                Sand
               </button>
             {%- endif -%}
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
-    </fieldset>
-  {%- endfor -%}
-</div>
+          </div>
+        {%- endif -%}
+      </fieldset>
+
+      <fieldset
+        class="variant-picker__option"
+        data-variant-option
+        data-option-position="2"
+      >
+        <legend class="variant-picker__option-label">Size</legend>
+
+        {%- if block.settings.style == 'dropdown' -%}
+          <select
+            class="variant-picker__select"
+            name="options[Size]"
+            disabled
+          >
+            <option>XS</option>
+            <option selected>S</option>
+            <option>M</option>
+            <option>L</option>
+          </select>
+        {%- else -%}
+          <div class="variant-picker__value-list" role="list">
+            <button
+              type="button"
+              class="variant-picker__value"
+              data-option-value="XS"
+              role="listitem"
+              disabled
+            >
+              XS
+            </button>
+            <button
+              type="button"
+              class="variant-picker__value is-selected"
+              data-option-value="S"
+              role="listitem"
+              disabled
+            >
+              S
+            </button>
+            <button
+              type="button"
+              class="variant-picker__value"
+              data-option-value="M"
+              role="listitem"
+              disabled
+            >
+              M
+            </button>
+            <button
+              type="button"
+              class="variant-picker__value"
+              data-option-value="L"
+              role="listitem"
+              disabled
+            >
+              L
+            </button>
+          </div>
+        {%- endif -%}
+      </fieldset>
+    {%- else -%}
+      {%- assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' -%}
+      {%- assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' -%}
+
+      {% assign swatch_value_lines = settings.product_swatches_values | split: '
+' %}
+
+      {%- for option in product.options_with_values -%}
+        {%- assign option_name_downcased = option.name | downcase -%}
+        {%- assign is_color_option = false -%}
+        {%- for swatch_name in swatch_option_names -%}
+          {%- assign swatch_name_trimmed = swatch_name | strip -%}
+          {%- if swatch_name_trimmed != '' and option_name_downcased contains swatch_name_trimmed -%}
+            {%- assign is_color_option = true -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        <fieldset
+          class="variant-picker__option"
+          data-variant-option
+          data-option-position="{{ option.position }}"
+        >
+          <legend class="variant-picker__option-label">
+            {{ option.name }}
+          </legend>
+
+          {%- if block.settings.style == 'dropdown' -%}
+            <select
+              class="variant-picker__select"
+              name="options[{{ option.name | escape }}]"
+            >
+              {%- for value in option.values -%}
+                {%- if option.selected_value == value -%}
+                  {%- assign is_selected = true -%}
+                {%- else -%}
+                  {%- assign is_selected = false -%}
+                {%- endif -%}
+                <option
+                  value="{{ value | escape }}"
+                  {% if is_selected %}
+                    selected
+                  {% endif %}
+                >
+                  {{ value }}
+                </option>
+              {%- endfor -%}
+            </select>
+          {%- else -%}
+            <div class="variant-picker__value-list" role="list">
+              {%- for value in option.values -%}
+                {%- if option.selected_value == value -%}
+                  {%- assign is_selected = true -%}
+                {%- else -%}
+                  {%- assign is_selected = false -%}
+                {%- endif -%}
+
+                {%- assign swatch_color = blank -%}
+                {%- assign swatch_image = blank -%}
+                {%- assign value_downcased = value | downcase | strip -%}
+
+                {%- for line in swatch_value_lines -%}
+                  {% assign parts = line | split: ':' %}
+                  {% assign key_part = parts[0] | downcase | strip %}
+                  {% assign val_part = parts[1] | downcase | strip %}
+
+                  {%- if value_downcased == key_part -%}
+                    {%- assign lower_val = val_part | downcase -%}
+                    {%- if lower_val contains '.png'
+                      or lower_val contains '.jpg'
+                      or lower_val contains '.jpeg'
+                      or lower_val contains '.webp'
+                    -%}
+                      {%- assign swatch_image = val_part -%}
+                    {%- else -%}
+                      {%- assign swatch_color = val_part -%}
+                    {%- endif -%}
+                    {%- break -%}
+                  {%- endif -%}
+                {%- endfor -%}
+
+                {%- if block.settings.enable_color_swatches and is_color_option -%}
+                  <button
+                    type="button"
+                    class="variant-picker__value variant-picker__value--swatch{% if is_selected %} is-selected{% endif %}"
+                    data-option-value="{{ value | escape }}"
+                    role="listitem"
+                  >
+                    <span
+                      class="variant-picker__swatch"
+                      {% if swatch_image != blank %}
+                        style="background-image: url({{ swatch_image | file_url }}); background-size: cover; background-position: center;"
+                      {% elsif swatch_color != blank %}
+                        style="background-color: {{ swatch_color }};"
+                      {% endif %}
+                      aria-hidden="true"
+                    ></span>
+                    <span class="variant-picker__label">
+                      {{ value }}
+                    </span>
+                  </button>
+                {%- else -%}
+                  <button
+                    type="button"
+                    class="variant-picker__value{% if is_selected %} is-selected{% endif %}"
+                    data-option-value="{{ value | escape }}"
+                    role="listitem"
+                  >
+                    {{ value }}
+                  </button>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </fieldset>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+{%- endif -%}
 
 {% stylesheet %}
   .product-main .variant-picker__option {
@@ -168,7 +337,6 @@
     gap: 8px;
   }
 
-  /* 基础：可用、未选中的 pill 按钮 */
   .product-main .variant-picker__value {
     border-radius: 999px;
     padding: 6px 12px;
@@ -189,7 +357,6 @@
     opacity: 1;
   }
 
-  /* hover：只对「未选中且可用」生效，selected 不受 hover 改色影响 */
   .product-main .variant-picker__value:not(.is-unavailable):not(.is-selected):hover {
     border-color: color-mix(
       in srgb,
@@ -201,7 +368,6 @@
       rgb(var(--color-foreground, 255, 255, 255)) 12%,
       rgb(var(--color-background, 0, 0, 0)) 88%
     );
-    /* 不改 color，这样文字颜色 + 细线都用前景色 */
   }
 
   .product-main .variant-picker__value.is-unavailable:not(.is-selected):hover {
@@ -217,14 +383,12 @@
     );
   }
 
-  /* 选中状态：优先级最高（hover 时依然保持这套颜色） */
   .product-main .variant-picker__value.is-selected {
     border-color: rgb(var(--color-foreground, 255, 255, 255));
     background-color: rgb(var(--color-foreground, 255, 255, 255));
     color: rgb(var(--color-background, 0, 0, 0));
   }
 
-  /* swatch 类型的 value，内部排版稍微不同 */
   .product-main .variant-picker__value--swatch {
     display: inline-flex;
     align-items: center;
@@ -232,7 +396,6 @@
     padding-inline: 8px 10px;
   }
 
-  /* 小圆点本身（variant-picker__swatch） */
   .product-main .variant-picker__swatch {
     width: 18px;
     height: 18px;
@@ -245,7 +408,6 @@
       rgb(var(--color-foreground, 255, 255, 255)) 30%,
       rgb(var(--color-background, 0, 0, 0)) 70%
     );
-    /* 背景默认用 section 背景色，真实颜色/图片由 inline style 覆盖 */
     background-color: rgb(var(--color-background, 0, 0, 0));
     flex-shrink: 0;
   }
@@ -254,12 +416,10 @@
     font-size: 0.85rem;
   }
 
-  /* 不可用：整体透明度降低，但仍可点击、仍可切换变体 */
   .product-main .variant-picker__value.is-unavailable {
     opacity: 0.4;
   }
 
-  /* 不可用：中央一条 45° 细线（左下 → 右上），颜色 = 当前文字颜色 */
   .product-main .variant-picker__value.is-unavailable::after {
     content: '';
     position: absolute;
@@ -268,7 +428,6 @@
     transform: translate(-50%, -50%) rotate(-45deg);
     transform-origin: center;
     pointer-events: none;
-
     width: 140%;
     height: 1px;
     background-color: currentColor;
