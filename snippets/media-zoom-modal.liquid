@@ -258,6 +258,7 @@
       var mediaItemSelector = modal.getAttribute('data-media-item-selector') || '';
       var thumbSelector = modal.getAttribute('data-thumb-selector') || '';
       var zoomTriggerSelector = modal.getAttribute('data-zoom-trigger-selector') || '';
+      var mediaLayout = modal.getAttribute('data-media-layout') || '';
 
       if (!mainMediaSelector || !mediaItemSelector) return;
 
@@ -287,6 +288,7 @@
       var modalIndex = 0;
 
       function getCurrentIndexFromActiveThumb() {
+        console.log(mediaLayout);
         console.log(1111);
         if (!thumbs || !thumbs.length || !thumbSelector) return 0;
         console.log(2222);
