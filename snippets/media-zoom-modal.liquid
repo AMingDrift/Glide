@@ -629,18 +629,10 @@
       // 绑定触发器
       if (zoomTriggerSelector) {
         var triggers = root.querySelectorAll(zoomTriggerSelector);
-        triggers.forEach(function (trigger) {
-          if (mediaLayout === 'grid') {
-            const ancestor = trigger.closest('[data-media-id]');
-            const mediaId = ancestor?.dataset.mediaId;
-            trigger.addEventListener('click', function () {
-              openModal(mediaId);
-            });
-          } else {
-            trigger.addEventListener('click', function () {
-              openModal();
-            });
-          }
+        triggers.forEach((trigger) => {
+          const mediaId = mediaLayout === 'grid' ? trigger.closest('[data-media-id]')?.dataset.mediaId : null;
+
+          trigger.addEventListener('click', () => openModal(mediaId));
         });
       }
 
