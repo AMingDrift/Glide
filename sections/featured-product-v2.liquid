@@ -12,27 +12,8 @@
   </section>
 
 {%- else -%}
-  {% liquid
-    assign custom_scheme = blank
-
-    if section.settings.use_custom_color_scheme and section.settings.color_scheme != blank
-      assign custom_scheme = section.settings.color_scheme
-    endif
-
-    assign global_scheme = settings.default_color_scheme
-
-    if custom_scheme != blank
-      assign scheme_handle = custom_scheme
-    elsif global_scheme != blank
-      assign scheme_handle = global_scheme
-    else
-      assign scheme_handle = 'scheme-1'
-    endif
-
-    assign classes = 'product-main__card page-card' | append: 'color-' | append: scheme_handle
-  %}
   <section class="product-main featured-product-v2 page-width-v2">
-    <div class="{{ classes }}">
+    <div class="{% render 'section-color-scheme', section: section, base_class: 'product-main__card page-card' %}">
       <div class="product-main__inner {{ section.settings.media_size }}">
         <div class="product-main__media-column">
           <div class="product-main__media">
