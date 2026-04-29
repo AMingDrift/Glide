@@ -39,11 +39,7 @@
               <div class="product-main__description-body">Product description</div>
             </div>
 
-            <div class="product-main__buy">
-              <button class="btn btn--primary" disabled style="opacity: 0.5; cursor: not-allowed;">
-                {{ 'products.product.add_to_cart' | t }}
-              </button>
-            </div>
+            {%- render 'product-main-buy-buttons', product: product, section: section -%}
           </div>
         </div>
       </div>
