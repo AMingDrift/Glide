@@ -119,7 +119,8 @@
   - [ ] 创建 sections/featured-product-v2.liquid
   - [ ] Schema：
     - [ ] settings.product（类型 product）
-    - [ ] 布局设置：图片位置（上/左）、宽度、对齐方式
+    - [ ] 布局设置：Enable sticky columns
+    - [ ] Media设置：Media size + Enable image zoom + Enable video looping
   - [ ] 模板：
     - [ ] 展示：产品图、标题、价格、简短描述
     - [ ] 按钮：先只做「View product」跳转到产品页（Add to cart 留到后面）
