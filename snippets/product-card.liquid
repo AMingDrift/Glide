@@ -171,6 +171,12 @@
     flex-direction: column;
     gap: 4px;
     pointer-events: none;
+    opacity: 1;
+    transition: opacity 200ms ease-out;
+  }
+
+  .product-card__media:hover .product-card__badge-wrapper {
+    opacity: 0;
   }
 
   .product-card__badge {
