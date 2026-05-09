@@ -431,15 +431,10 @@
             // 向前翻一整页
             let targetIndex = this.currentIndex - visibleCount;
 
-            // 越界处理（翻到第一页之前）
-            if (targetIndex < 0) {
-              if (this.loop) {
-                // loop 开启时，从第一页再往前翻就跳到最后一页
-                targetIndex = maxStartIndex;
-              } else {
-                // 不 loop 时，停在第一页
-                targetIndex = 0;
-              }
+            if (this.currentIndex === 0) {
+              targetIndex = maxStartIndex;
+            } else if (targetIndex < 0) {
+              targetIndex = 0;
             }
 
             this.goToIndex(targetIndex, true);
@@ -456,7 +451,7 @@
               visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
             }
 
-            // items 不够一整屏时，不需要翻页
+            // items 不够一屏时，不需要翻页
             if (this.items.length <= visibleCount) {
               return;
             }
@@ -466,15 +461,12 @@
             // 向后翻一整页
             let targetIndex = this.currentIndex + visibleCount;
 
-            // 越界处理（翻到最后一页之后）
-            if (targetIndex > maxStartIndex) {
-              if (this.loop) {
-                // loop 开启时，从最后一页再往后翻就回到第一页
-                targetIndex = 0;
-              } else {
-                // 不 loop 时，停在最后一页
-                targetIndex = maxStartIndex;
-              }
+            targetIndex = Math.min(maxStartIndex, targetIndex);
+
+            if (this.currentIndex >= maxStartIndex) {
+              // 如果希望到最后一页后回到开头，就用 0
+              // 如果希望固定停在最后一页，把下面这行改成：targetIndex = maxStartIndex;
+              targetIndex = 0;
             }
 
             this.goToIndex(targetIndex, true);
