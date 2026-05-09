@@ -461,10 +461,6 @@
             // 向后翻一整页
             let targetIndex = this.currentIndex + visibleCount;
 
-            console.log('targetIndex:', targetIndex);
-
-            console.log('maxStartIndex:', maxStartIndex);
-
             targetIndex = Math.min(maxStartIndex, targetIndex);
 
             if (this.currentIndex >= maxStartIndex) {
