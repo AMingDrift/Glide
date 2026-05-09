@@ -461,6 +461,8 @@
             // 向后翻一整页
             let targetIndex = this.currentIndex + visibleCount;
 
+            console.log('targetIndex', targetIndex);
+
             if (targetIndex > maxStartIndex) {
               // 如果希望到最后一页后回到开头，就用 0
               // 如果希望固定停在最后一页，把下面这行改成：targetIndex = maxStartIndex;
