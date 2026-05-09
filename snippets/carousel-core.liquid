@@ -431,9 +431,10 @@
             // 向前翻一整页
             let targetIndex = this.currentIndex - visibleCount;
 
-            if (targetIndex < 0) {
-              // 如果已经在最前面，再往前翻就回到最后一页
+            if (this.currentIndex === 0) {
               targetIndex = maxStartIndex;
+            } else if (targetIndex < 0) {
+              targetIndex = 0;
             }
 
             this.goToIndex(targetIndex, true);
