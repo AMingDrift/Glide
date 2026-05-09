@@ -432,9 +432,8 @@
             let targetIndex = this.currentIndex - visibleCount;
 
             if (this.currentIndex === 0) {
-              
-            }
-            if (targetIndex < 0) {
+              targetIndex = 0;
+            } else if (targetIndex < 0) {
               // 如果希望到头后跳到最后一页，可以用 maxStartIndex
               // 如果希望固定停在第 0 项，把下面这行改成：targetIndex = 0;
               targetIndex = maxStartIndex;
