@@ -445,22 +445,29 @@
           this.nextButton.addEventListener('click', () => {
             this.pauseAutoplayTemporarily();
 
+            // 计算当前一屏最多能完整展示几个 item
             let visibleCount = 1;
             if (this.itemWidth > 0) {
               visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
             }
 
+            // items 不够一屏时，不需要翻页
             if (this.items.length <= visibleCount) {
               return;
             }
 
             const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
-            if (this.currentIndex >= maxStartIndex) {
-              this.goToIndex(0, true);
-            } else {
-              this.goToIndex(this.currentIndex + 1, true);
+            // 向后翻一整页
+            let targetIndex = this.currentIndex + visibleCount;
+
+            if (targetIndex > maxStartIndex) {
+              // 如果希望到最后一页后回到开头，就用 0
+              // 如果希望固定停在最后一页，把下面这行改成：targetIndex = maxStartIndex;
+              targetIndex = 0;
             }
+
+            this.goToIndex(targetIndex, true);
           });
         }
 
