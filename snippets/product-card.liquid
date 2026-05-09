@@ -175,10 +175,6 @@
     transition: opacity 200ms ease-out;
   }
 
-  .product-card__media:hover .product-card__badge-wrapper {
-    opacity: 0;
-  }
-
   .product-card__badge {
     display: inline-flex;
     align-items: center;
@@ -194,6 +190,10 @@
     background-color: #111111;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
     pointer-events: auto;
+  }
+
+  .product-card__media:hover .product-card__badge-wrapper {
+    opacity: 0;
   }
 
   .product-card__badge--discount {
