@@ -420,11 +420,24 @@
           this.prevButton.addEventListener('click', () => {
             this.pauseAutoplayTemporarily();
 
-            if (this.currentIndex <= 0) {
-              this.goToIndex(this.items.length - 1, true);
-            } else {
-              this.goToIndex(this.currentIndex - 1, true);
+            // 计算当前一屏最多能完整展示几个 item
+            let visibleCount = 1;
+            if (this.itemWidth > 0) {
+              visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
             }
+
+            const maxStartIndex = Math.max(0, this.items.length - visibleCount);
+
+            // 向前翻一整页
+            let targetIndex = this.currentIndex - visibleCount;
+
+            if (targetIndex < 0) {
+              // 如果希望到头后跳到最后一页，可以用 maxStartIndex
+              // 如果希望固定停在第 0 项，把下面这行改成：targetIndex = 0;
+              targetIndex = maxStartIndex;
+            }
+
+            this.goToIndex(targetIndex, true);
           });
         }
 
