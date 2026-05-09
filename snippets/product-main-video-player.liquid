@@ -1,49 +1,39 @@
-{%- comment -%}
-  product-main-video-player.liquid
+{% doc %}
+  Renders the main product video player.
 
-  通用视频播放器 snippet：
-  - 输出一个视频元素 + 自定义播放/暂停按钮
-  - 用在：
-    - Carousel 模式：嵌在 .product-main__image 里
-    - Grid 模式：嵌在 .product-main__media-grid-item 里
-
-  入参：
-  - media                必填，Video 媒体对象 (media.media_type == 'video')
-  - media_index          必填，当前媒体在 product.media 中的索引（从 0 开始）
-  - enable_video_looping 选填，是否 loop（布尔）
-  - autoplay             选填，是否在初始化时自动播放（Grid 下会传 true）
-{%- endcomment -%}
+  @param {video} media - The video media object (media.media_type == 'video')
+  @param {number} media_index - Index of this media inside product.media (0-based)
+  @param {boolean} [enable_video_looping] - Whether the video should loop
+  @param {boolean} [autoplay] - Whether the video should attempt autoplay on init
+{% enddoc %}
 
 {%- assign media_index = media_index | default: 0 -%}
 {%- assign should_loop = enable_video_looping | default: false -%}
 {%- assign should_autoplay = autoplay | default: true -%}
-{%- assign video_source = media.sources | first -%}
 
 <div
   class="product-main-video-player"
   data-media-index="{{ media_index }}"
   data-autoplay="{{ should_autoplay }}"
 >
-  <video
-    class="product-main__image-inner product-main__video"
-    src="{{ video_source.url }}"
-    muted
-    playsinline
-    preload="metadata"
-    {% if should_loop %}
-      loop
-    {% endif %}
-    {% if should_autoplay %}
-      autoplay
-    {% endif %}
-  ></video>
+  {{
+    media
+    | video_tag:
+      class: 'product-main__image-inner product-main__video',
+      autoplay: should_autoplay,
+      loop: should_loop,
+      muted: true,
+      playsinline: true,
+      preload: 'metadata',
+      controls: false
+  }}
 
   <button
     type="button"
     class="product-main__video-toggle"
     data-media-index="{{ media_index }}"
     data-video-toggle
-    aria-label="Play/Pause video"
+    aria-label="Play or pause video"
   >
     <svg
       class="product-main__video-icon product-main__video-icon--play"
@@ -66,27 +56,25 @@
 </div>
 
 {% stylesheet %}
-  /* 通用 video player 布局：让视频在容器内水平/垂直居中 */
   .product-main-video-player {
     position: relative;
     width: 100%;
     height: 100%;
     display: flex;
-    align-items: center; /* 垂直居中 */
-    justify-content: center; /* 水平居中 */
+    align-items: center;
+    justify-content: center;
   }
 
   .product-main-video-player .product-main__video {
     width: 100%;
     height: 100%;
     display: block;
-    object-fit: contain; /* 保持比例，尽可能大地填满 4:3 容器 */
+    object-fit: contain;
     border-radius: 10px;
     background: #000;
     will-change: transform;
   }
 
-  /* 自定义播放按钮（位置和样式，与 Carousel 中保持一致） */
   .product-main__video-toggle {
     position: absolute;
     right: 14px;
@@ -116,13 +104,11 @@
     background: rgba(220, 220, 220, 0.85);
   }
 
-  /* 只有当前激活的视频对应的按钮才显示（Carousel JS 会决定谁是 active） */
   .product-main__video-toggle.is-active {
     opacity: 0.8;
     visibility: visible;
   }
 
-  /* SVG 图标基础样式 */
   .product-main__video-icon {
     width: 22px;
     height: 22px;
@@ -133,17 +119,15 @@
     transition: opacity 0.15s ease-out;
   }
 
-  /* play 图标默认显示，pause 图标隐藏 */
   .product-main__video-icon--play {
     display: block;
-    transform: translateX(-1px); /* 视觉微调居中 */
+    transform: translateX(-1px);
   }
 
   .product-main__video-icon--pause {
     display: none;
   }
 
-  /* 播放中：显示 pause，隐藏 play（由 JS 切换 is-playing 类） */
   .product-main__video-toggle.is-playing .product-main__video-icon--play {
     display: none;
   }
@@ -155,11 +139,9 @@
 
 {% javascript %}
   (function () {
-    // 防止多次初始化全局逻辑
     if (window.__productMainVideoPlayerInitialized) return;
     window.__productMainVideoPlayerInitialized = true;
 
-    // 初始化单个 video player：只依赖 .product-main-video-player 内部结构
     function initVideoPlayer(playerEl, enableVideoLooping) {
       if (!playerEl) return;
 
@@ -170,7 +152,6 @@
 
       var shouldAutoplay = playerEl.dataset.autoplay === 'true';
 
-      // 如果配置了自动播放（如 Grid 模式），初始化时就尝试自动播放并设置状态
       if (shouldAutoplay) {
         video.loop = !!enableVideoLooping;
         video.muted = true;
@@ -178,15 +159,11 @@
         video
           .play()
           .then(function () {
-            // Grid 模式下按钮一般总是可见（通过 Grid CSS 覆盖），这里只负责播放状态
             toggleBtn.classList.add('is-playing');
           })
-          .catch(function () {
-            // 自动播放失败时忽略错误（例如浏览器策略），用户仍可点击按钮播放
-          });
+          .catch(function () {});
       }
 
-      // 点击按钮：控制当前 video 播放/暂停
       toggleBtn.addEventListener('click', function (event) {
         event.stopPropagation();
 
@@ -203,7 +180,6 @@
         }
       });
 
-      // 视频播放结束：在非循环模式下重置按钮状态
       video.addEventListener('ended', function () {
         if (!enableVideoLooping) {
           toggleBtn.classList.remove('is-playing');
@@ -211,7 +187,6 @@
       });
     }
 
-    // 初始化所有 .product-main 里出现的 video player
     function initAllVideoPlayers(root) {
       var container = root || document;
 
