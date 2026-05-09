@@ -465,7 +465,9 @@
 
             console.log('maxStartIndex:', maxStartIndex);
 
-            if (this.currentIndex > maxStartIndex) {
+            targetIndex = Math.min(maxStartIndex, targetIndex);
+
+            if (this.currentIndex >= maxStartIndex) {
               // 如果希望到最后一页后回到开头，就用 0
               // 如果希望固定停在最后一页，把下面这行改成：targetIndex = maxStartIndex;
               targetIndex = 0;
