@@ -1,0 +1,644 @@
+{% if collection %}
+  <section
+    id="main-collection-v2-{{ section.id }}"
+    class="main-collection-v2 color-{{ section.settings.color_scheme }}"
+    data-section-id="{{ section.id }}"
+    data-section-type="main-collection-v2"
+  >
+    {%- liquid
+      assign current_sort_by = collection.sort_by | default: collection.default_sort_by
+    -%}
+
+    <header class="main-collection-v2__header">
+      <div class="main-collection-v2__title-area">
+        <h1 class="main-collection-v2__title">
+          {{ collection.title | escape }}
+        </h1>
+
+        {% if section.settings.show_description and collection.description != blank %}
+          <div class="main-collection-v2__description">
+            {{ collection.description }}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="main-collection-v2__controls">
+        {% if collection.sort_options.size > 1 %}
+          <div class="main-collection-v2__sort">
+            <label class="main-collection-v2__sort-label" for="main-collection-v2-sort-{{ section.id }}">
+              Sort by
+            </label>
+            <select
+              id="main-collection-v2-sort-{{ section.id }}"
+              class="main-collection-v2__sort-select"
+              name="sort_by"
+              form="main-collection-v2-filters-form-{{ section.id }}"
+            >
+              {% for sort_option in collection.sort_options %}
+                <option
+                  value="{{ sort_option.value }}"
+                  {% if sort_option.value == current_sort_by %}
+                    selected
+                  {% endif %}
+                >
+                  {{ sort_option.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="main-collection-v2__view-toggle" aria-label="Toggle view mode" role="group">
+          <button
+            type="button"
+            class="main-collection-v2__view-button main-collection-v2__view-button--list is-active"
+            data-view-mode="list"
+            aria-pressed="true"
+          >
+            <span class="main-collection-v2__view-icon main-collection-v2__view-icon--list" aria-hidden="true"></span>
+            <span class="visually-hidden">List view</span>
+          </button>
+
+          <button
+            type="button"
+            class="main-collection-v2__view-button main-collection-v2__view-button--grid"
+            data-view-mode="grid"
+            aria-pressed="false"
+          >
+            <span class="main-collection-v2__view-icon main-collection-v2__view-icon--grid" aria-hidden="true"></span>
+            <span class="visually-hidden">Grid view</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-collection-v2__body">
+      {% if collection.filters.size > 0 %}
+        <form
+          id="main-collection-v2-filters-form-{{ section.id }}"
+          class="main-collection-v2__filters"
+          method="get"
+        >
+          {% for filter in collection.filters %}
+            <div class="main-collection-v2__filter">
+              <span class="main-collection-v2__filter-label">{{ filter.label | escape }}</span>
+
+              {%- case filter.type -%}
+                {%- when 'list' -%}
+                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--checkboxes">
+                    {% for filter_value in filter.values %}
+                      <label class="main-collection-v2__filter-option">
+                        <input
+                          type="checkbox"
+                          name="{{ filter.param_name }}"
+                          value="{{ filter_value.value }}"
+                          {% if filter_value.active %}
+                            checked
+                          {% endif %}
+                        >
+                        <span>{{ filter_value.label }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+
+                {%- when 'boolean' -%}
+                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--checkboxes">
+                    {% for filter_value in filter.values %}
+                      <label class="main-collection-v2__filter-option">
+                        <input
+                          type="checkbox"
+                          name="{{ filter.param_name }}"
+                          value="{{ filter_value.value }}"
+                          {% if filter_value.active %}
+                            checked
+                          {% endif %}
+                        >
+                        <span>{{ filter_value.label }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+
+                {%- when 'price_range' -%}
+                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--price">
+                    <div class="main-collection-v2__filter-price-field">
+                      <label>
+                        <span>Min</span>
+                        <input
+                          type="number"
+                          name="{{ filter.min_value.param_name }}"
+                          value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                          min="0"
+                          step="1"
+                          inputmode="numeric"
+                        >
+                      </label>
+                    </div>
+                    <div class="main-collection-v2__filter-price-field">
+                      <label>
+                        <span>Max</span>
+                        <input
+                          type="number"
+                          name="{{ filter.max_value.param_name }}"
+                          value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                          min="0"
+                          step="1"
+                          inputmode="numeric"
+                        >
+                      </label>
+                    </div>
+                  </div>
+
+                {%- else -%}
+                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--select">
+                    <select name="{{ filter.param_name }}">
+                      <option value="">All</option>
+                      {% for filter_value in filter.values %}
+                        <option
+                          value="{{ filter_value.value }}"
+                          {% if filter_value.active %}
+                            selected
+                          {% endif %}
+                        >
+                          {{ filter_value.label }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+              {%- endcase -%}
+            </div>
+          {% endfor %}
+
+          {% assign has_active_filters = false %}
+          {% for filter in collection.filters %}
+            {% if filter.active_values.size > 0 %}
+              {% assign has_active_filters = true %}
+            {% endif %}
+          {% endfor %}
+
+          <div class="main-collection-v2__filters-actions">
+            <button type="submit" class="button button--primary">Apply filters</button>
+
+            {% if has_active_filters %}
+              <a href="{{ collection.url }}" class="main-collection-v2__filters-clear"> Clear all </a>
+            {% endif %}
+          </div>
+        </form>
+      {% endif %}
+
+      {% paginate collection.products by section.settings.products_per_page %}
+        {% if collection.products_count > 0 %}
+          <div class="main-collection-v2__results">
+            <div class="main-collection-v2__grid">
+              {% for product in collection.products %}
+                {% render 'product-card', product: product %}
+              {% endfor %}
+            </div>
+
+            {% if paginate.pages > 1 %}
+              <nav class="main-collection-v2__pagination" role="navigation" aria-label="Pagination">
+                <ul class="main-collection-v2__pagination-list">
+                  {% if paginate.previous %}
+                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--prev">
+                      <a href="{{ paginate.previous.url }}" class="main-collection-v2__pagination-link"> Previous </a>
+                    </li>
+                  {% endif %}
+
+                  {% for part in paginate.parts %}
+                    <li class="main-collection-v2__pagination-item">
+                      {% if part.is_link %}
+                        <a href="{{ part.url }}" class="main-collection-v2__pagination-link">
+                          {{ part.title }}
+                        </a>
+                      {% else %}
+                        <span class="main-collection-v2__pagination-link main-collection-v2__pagination-link--current">
+                          {{ part.title }}
+                        </span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+
+                  {% if paginate.next %}
+                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--next">
+                      <a href="{{ paginate.next.url }}" class="main-collection-v2__pagination-link"> Next </a>
+                    </li>
+                  {% endif %}
+                </ul>
+              </nav>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="main-collection-v2__empty">No products found in this collection.</p>
+        {% endif %}
+      {% endpaginate %}
+    </div>
+  </section>
+{% else %}
+  <section class="main-collection-v2 main-collection-v2--no-collection">
+    <p>No collection context available for this template.</p>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .main-collection-v2 {
+    width: 100%;
+    padding: 32px 16px;
+  }
+
+  .main-collection-v2__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .main-collection-v2__title-area {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .main-collection-v2__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.6rem;
+    color: inherit;
+  }
+
+  .main-collection-v2__description {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .main-collection-v2__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .main-collection-v2__sort {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .main-collection-v2__sort-label {
+    font-size: 0.8rem;
+    opacity: 0.7;
+  }
+
+  .main-collection-v2__sort-select {
+    min-width: 180px;
+  }
+
+  .main-collection-v2__view-toggle {
+    display: inline-flex;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+  }
+
+  .main-collection-v2__view-button {
+    position: relative;
+    border: none;
+    background: transparent;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .main-collection-v2__view-button + .main-collection-v2__view-button {
+    border-left: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .main-collection-v2__view-button.is-active {
+    background: rgba(0, 0, 0, 0.06);
+  }
+
+  .main-collection-v2__view-icon {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    position: relative;
+  }
+
+  .main-collection-v2__view-icon--list::before,
+  .main-collection-v2__view-icon--list::after {
+    content: '';
+    position: absolute;
+    inset-inline: 2px;
+    height: 4px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .main-collection-v2__view-icon--list::before {
+    top: 2px;
+  }
+
+  .main-collection-v2__view-icon--list::after {
+    bottom: 2px;
+  }
+
+  .main-collection-v2__view-icon--grid::before,
+  .main-collection-v2__view-icon--grid::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    box-shadow: 0 0 0 0 currentColor, 8px 0 0 0 currentColor, 0 8px 0 0 currentColor, 8px 8px 0 0 currentColor;
+  }
+
+  .main-collection-v2__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .main-collection-v2__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    align-items: flex-start;
+  }
+
+  .main-collection-v2__filter {
+    min-width: 180px;
+  }
+
+  .main-collection-v2__filter-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .main-collection-v2__filter-options--checkboxes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .main-collection-v2__filter-option {
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .main-collection-v2__filter-options--price {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .main-collection-v2__filter-price-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .main-collection-v2__filters-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .main-collection-v2__filters-clear {
+    font-size: 0.85rem;
+    text-decoration: underline;
+  }
+
+  .main-collection-v2__results {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .main-collection-v2__grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .main-collection-v2--view-list .main-collection-v2__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main-collection-v2--view-list .product-card {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .main-collection-v2--view-list .product-card__image-link {
+    flex: 0 0 40%;
+    max-width: 260px;
+  }
+
+  .main-collection-v2--view-list .product-card__info {
+    flex: 1 1 auto;
+    margin-top: 0;
+  }
+
+  .main-collection-v2--view-grid .main-collection-v2__grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .main-collection-v2--view-grid .product-card {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .main-collection-v2__pagination {
+    display: flex;
+    justify-content: center;
+  }
+
+  .main-collection-v2__pagination-list {
+    display: inline-flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.25rem;
+  }
+
+  .main-collection-v2__pagination-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .main-collection-v2__pagination-link--current {
+    background: rgba(0, 0, 0, 0.08);
+    font-weight: 600;
+  }
+
+  .main-collection-v2__empty {
+    margin: 2rem 0;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .main-collection-v2--no-collection {
+    padding: 32px 16px;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    clip: rect(0, 0, 0, 0) !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+
+  @media (max-width: 767px) {
+    .main-collection-v2 {
+      padding-inline: 16px;
+    }
+
+    .main-collection-v2__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .main-collection-v2__controls {
+      justify-content: flex-start;
+    }
+
+    .main-collection-v2__filters {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .main-collection-v2--view-list .main-collection-v2__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .main-collection-v2--view-list .product-card {
+      flex-direction: column;
+    }
+
+    .main-collection-v2--view-list .product-card__image-link {
+      flex: 0 0 auto;
+      max-width: 100%;
+    }
+
+    .main-collection-v2--view-grid .main-collection-v2__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .main-collection-v2 {
+      padding-block: 48px;
+      padding-inline: 3rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initMainCollectionV2Section(container) {
+      if (!container) return;
+
+      container.classList.add('main-collection-v2--view-list');
+
+      var listButton = container.querySelector('.main-collection-v2__view-button--list');
+      var gridButton = container.querySelector('.main-collection-v2__view-button--grid');
+
+      if (!listButton || !gridButton) return;
+
+      function setViewMode(mode) {
+        if (mode === 'grid') {
+          container.classList.remove('main-collection-v2--view-list');
+          container.classList.add('main-collection-v2--view-grid');
+
+          gridButton.classList.add('is-active');
+          gridButton.setAttribute('aria-pressed', 'true');
+
+          listButton.classList.remove('is-active');
+          listButton.setAttribute('aria-pressed', 'false');
+        } else {
+          container.classList.remove('main-collection-v2--view-grid');
+          container.classList.add('main-collection-v2--view-list');
+
+          listButton.classList.add('is-active');
+          listButton.setAttribute('aria-pressed', 'true');
+
+          gridButton.classList.remove('is-active');
+          gridButton.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      listButton.addEventListener('click', function () {
+        setViewMode('list');
+      });
+
+      gridButton.addEventListener('click', function () {
+        setViewMode('grid');
+      });
+
+      setViewMode('list');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var containers = document.querySelectorAll('[data-section-type="main-collection-v2"]');
+      containers.forEach(function (container) {
+        initMainCollectionV2Section(container);
+      });
+    });
+
+    document.addEventListener('shopify:section:load', function (event) {
+      var container = event.target;
+      if (!container.matches || !container.matches('[data-section-type="main-collection-v2"]')) return;
+      initMainCollectionV2Section(container);
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Main collection V2",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show collection description",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "Main collection V2",
+      "category": "Collection"
+    }
+  ]
+}
+{% endschema %}
