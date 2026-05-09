@@ -451,7 +451,7 @@
               visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
             }
 
-            // items 不够一屏时，不需要翻页
+            // items 不够一整屏时，不需要翻页
             if (this.items.length <= visibleCount) {
               return;
             }
@@ -461,11 +461,11 @@
             // 向后翻一整页
             let targetIndex = this.currentIndex + visibleCount;
 
-            if (targetIndex > maxStartIndex) {
-              targetIndex = maxStartIndex;
-            }
+            // 不能超过最后一屏起始索引
+            targetIndex = Math.min(maxStartIndex, targetIndex);
 
             if (this.currentIndex >= maxStartIndex) {
+              // 当前已经是最末尾，再点 next 回到最开头
               targetIndex = 0;
             }
 
