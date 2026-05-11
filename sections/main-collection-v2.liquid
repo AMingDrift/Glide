@@ -118,68 +118,46 @@
                     {% endfor %}
                   </div>
 
-                {%- when 'price_range' -%}
-                  {%- comment -%}
-                    使用 popup-pill 包住 Min / Max 价格输入
-                  {%- endcomment -%}
-                  {% capture price_popup_content %}
-                    <div class="main-collection-v2__filter-options main-collection-v2__filter-options--price">
-                      <div class="main-collection-v2__filter-price-field">
-                        <label>
-                          <span>Min</span>
-                          <input
-                            type="number"
-                            name="{{ filter.min_value.param_name }}"
-                            value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
-                            min="0"
-                            step="1"
-                            inputmode="numeric"
-                          >
-                        </label>
-                      </div>
-                      <div class="main-collection-v2__filter-price-field">
-                        <label>
-                          <span>Max</span>
-                          <input
-                            type="number"
-                            name="{{ filter.max_value.param_name }}"
-                            value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
-                            min="0"
-                            step="1"
-                            inputmode="numeric"
-                          >
-                        </label>
-                      </div>
-                    </div>
-                  {% endcapture %}
+                {% when 'price_range' %}
+                  {%- for filter in collection.filters -%}
+                    {%- if filter.type == 'price_range' -%}
+                      {% liquid
+                        assign min_cents = 0
+                        assign max_cents = filter.range_max
 
-                  {% assign min_value = filter.min_value.value %}
-                  {% assign max_value = filter.max_value.value %}
-                  {% if min_value or max_value %}
-                    {% capture price_summary %}
-                    {% if min_value %}
-                      From {{ min_value | money }}
-                    {% endif %}
-                    {% if min_value and max_value %}
-                      –
-                    {% endif %}
-                    {% if max_value %}
-                      Up to {{ max_value | money }}
-                    {% endif %}
-                  {% endcapture %}
-                  {% else %}
-                    {% assign price_summary = 'Price' %}
-                  {% endif %}
+                        assign current_min_cents = filter.min_value.value
+                        assign current_max_cents = filter.max_value.value
 
-                  {%
-                    render 'popup-pill',
-                    summary_label: 'Price filter',
-                    summary_text: price_summary | strip,
-                    popup_label: 'Price filter',
-                    popup_alignment: 'start',
-                    content: price_popup_content
-                  %}
+                        # 用于 popup-pill summary 文本
+                        assign effective_min_cents = current_min_cents | default: min_cents
+                        assign effective_max_cents = current_max_cents | default: max_cents
 
+                        assign effective_min_money = effective_min_cents | money
+                        assign effective_max_money = effective_max_cents | money
+                      %}
+
+                      {%- capture popup_content -%}
+        {% render 'price-range-filter',
+          min_cents: min_cents,
+          max_cents: max_cents,
+          current_min_cents: current_min_cents,
+          current_max_cents: current_max_cents,
+          min_param_name: filter.min_value.param_name,
+          max_param_name: filter.max_value.param_name,
+          label: filter.label
+        %}
+      {%- endcapture -%}
+
+                      {%
+                        render 'popup-pill',
+                        summary_label: filter.label,
+                        summary_text: effective_min_money | append: ' - ' | append: effective_max_money,
+                        popup_label: filter.label,
+                        popup_alignment: 'end',
+                        content: popup_content
+                      %}
+                    {%- endif -%}
+                  {%- endfor -%}
                 {%- else -%}
                   <div class="main-collection-v2__filter-options main-collection-v2__filter-options--select">
                     <select name="{{ filter.param_name }}">
