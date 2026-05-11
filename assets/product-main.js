@@ -211,13 +211,7 @@ window.ProductMain = (function () {
       var target = rootEl.querySelector('[data-product-price-for-variant-id="' + variant.id + '"]');
       if (!target) return;
 
-      if (document.startViewTransition) {
-        document.startViewTransition(function () {
-          priceWrapper.innerHTML = target.innerHTML;
-        });
-      } else {
-        priceWrapper.innerHTML = target.innerHTML;
-      }
+      priceWrapper.innerHTML = target.innerHTML;
     }
 
     function updateForSelection() {
