@@ -1,162 +1,162 @@
 {% if collection %}
-<section
-  id="main-collection-v2-{{ section.id }}"
-  class="main-collection-v2 color-{{ section.settings.color_scheme }}"
-  data-section-id="{{ section.id }}"
-  data-section-type="main-collection-v2"
->
-  {%- liquid
-    assign current_sort_by = collection.sort_by | default: collection.default_sort_by
-  -%}
+  <section
+    id="main-collection-v2-{{ section.id }}"
+    class="main-collection-v2 color-{{ section.settings.color_scheme }}"
+    data-section-id="{{ section.id }}"
+    data-section-type="main-collection-v2"
+  >
+    {%- liquid
+      assign current_sort_by = collection.sort_by | default: collection.default_sort_by
+    -%}
 
-  <header class="main-collection-v2__header">
-    <div class="main-collection-v2__title-area">
-      <h1 class="main-collection-v2__title">
-        {{ collection.title | escape }}
-      </h1>
+    <header class="main-collection-v2__header">
+      <div class="main-collection-v2__title-area">
+        <h1 class="main-collection-v2__title">
+          {{ collection.title | escape }}
+        </h1>
 
-      {% if section.settings.show_description and collection.description != blank %}
-        <div class="main-collection-v2__description">
-          {{ collection.description }}
-        </div>
-      {% endif %}
-    </div>
-
-    <div class="main-collection-v2__controls">
-      {% if collection.sort_options.size > 1 %}
-        <div class="main-collection-v2__sort">
-          <label class="main-collection-v2__sort-label" for="main-collection-v2-sort-{{ section.id }}">
-            Sort by
-          </label>
-          <select
-            id="main-collection-v2-sort-{{ section.id }}"
-            class="main-collection-v2__sort-select"
-            name="sort_by"
-            form="main-collection-v2-filters-form-{{ section.id }}"
-          >
-            {% for sort_option in collection.sort_options %}
-              <option
-                value="{{ sort_option.value }}"
-                {% if sort_option.value == current_sort_by %}
-                  selected
-                {% endif %}
-              >
-                {{ sort_option.name }}
-              </option>
-            {% endfor %}
-          </select>
-        </div>
-      {% endif %}
-
-      <div class="main-collection-v2__view-toggle" aria-label="Toggle view mode" role="group">
-        <button
-          type="button"
-          class="main-collection-v2__view-button main-collection-v2__view-button--list is-active"
-          data-view-mode="list"
-          aria-pressed="true"
-        >
-          <span class="main-collection-v2__view-icon main-collection-v2__view-icon--list" aria-hidden="true"></span>
-          <span class="visually-hidden">List view</span>
-        </button>
-
-        <button
-          type="button"
-          class="main-collection-v2__view-button main-collection-v2__view-button--grid"
-          data-view-mode="grid"
-          aria-pressed="false"
-        >
-          <span class="main-collection-v2__view-icon main-collection-v2__view-icon--grid" aria-hidden="true"></span>
-          <span class="visually-hidden">Grid view</span>
-        </button>
+        {% if section.settings.show_description and collection.description != blank %}
+          <div class="main-collection-v2__description">
+            {{ collection.description }}
+          </div>
+        {% endif %}
       </div>
-    </div>
-  </header>
 
-  <div class="main-collection-v2__body">
-    {% if collection.filters.size > 0 %}
-      <form
-        id="main-collection-v2-filters-form-{{ section.id }}"
-        class="main-collection-v2__filters"
-        method="get"
-      >
-        {% for filter in collection.filters %}
-          <div class="main-collection-v2__filter">
-            <span class="main-collection-v2__filter-label">{{ filter.label | escape }}</span>
+      <div class="main-collection-v2__controls">
+        {% if collection.sort_options.size > 1 %}
+          <div class="main-collection-v2__sort">
+            <label class="main-collection-v2__sort-label" for="main-collection-v2-sort-{{ section.id }}">
+              Sort by
+            </label>
+            <select
+              id="main-collection-v2-sort-{{ section.id }}"
+              class="main-collection-v2__sort-select"
+              name="sort_by"
+              form="main-collection-v2-filters-form-{{ section.id }}"
+            >
+              {% for sort_option in collection.sort_options %}
+                <option
+                  value="{{ sort_option.value }}"
+                  {% if sort_option.value == current_sort_by %}
+                    selected
+                  {% endif %}
+                >
+                  {{ sort_option.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
 
-            {%- case filter.type -%}
-              {%- when 'list' -%}
-                <div class="main-collection-v2__filter-options main-collection-v2__filter-options--checkboxes">
-                  {% for filter_value in filter.values %}
-                    <label class="main-collection-v2__filter-option">
-                      <input
-                        type="checkbox"
-                        name="{{ filter.param_name }}"
-                        value="{{ filter_value.value }}"
-                        {% if filter_value.active %}
-                          checked
-                        {% endif %}
-                      >
-                      <span>{{ filter_value.label }}</span>
-                    </label>
-                  {% endfor %}
-                </div>
+        <div class="main-collection-v2__view-toggle" aria-label="Toggle view mode" role="group">
+          <button
+            type="button"
+            class="main-collection-v2__view-button main-collection-v2__view-button--list is-active"
+            data-view-mode="list"
+            aria-pressed="true"
+          >
+            <span class="main-collection-v2__view-icon main-collection-v2__view-icon--list" aria-hidden="true"></span>
+            <span class="visually-hidden">List view</span>
+          </button>
 
-              {%- when 'boolean' -%}
-                <div class="main-collection-v2__filter-options main-collection-v2__filter-options--checkboxes">
-                  {% for filter_value in filter.values %}
-                    <label class="main-collection-v2__filter-option">
-                      <input
-                        type="checkbox"
-                        name="{{ filter.param_name }}"
-                        value="{{ filter_value.value }}"
-                        {% if filter_value.active %}
-                          checked
-                        {% endif %}
-                      >
-                      <span>{{ filter_value.label }}</span>
-                    </label>
-                  {% endfor %}
-                </div>
+          <button
+            type="button"
+            class="main-collection-v2__view-button main-collection-v2__view-button--grid"
+            data-view-mode="grid"
+            aria-pressed="false"
+          >
+            <span class="main-collection-v2__view-icon main-collection-v2__view-icon--grid" aria-hidden="true"></span>
+            <span class="visually-hidden">Grid view</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-              {%- when 'price_range' -%}
-                {%- comment -%}
-                  使用 popup-pill 包住 Min / Max 价格输入
-                {%- endcomment -%}
-                {% capture price_popup_content %}
-                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--price">
-                    <div class="main-collection-v2__filter-price-field">
-                      <label>
-                        <span>Min</span>
+    <div class="main-collection-v2__body">
+      {% if collection.filters.size > 0 %}
+        <form
+          id="main-collection-v2-filters-form-{{ section.id }}"
+          class="main-collection-v2__filters"
+          method="get"
+        >
+          {% for filter in collection.filters %}
+            <div class="main-collection-v2__filter">
+              <span class="main-collection-v2__filter-label">{{ filter.label | escape }}</span>
+
+              {%- case filter.type -%}
+                {%- when 'list' -%}
+                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--checkboxes">
+                    {% for filter_value in filter.values %}
+                      <label class="main-collection-v2__filter-option">
                         <input
-                          type="number"
-                          name="{{ filter.min_value.param_name }}"
-                          value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
-                          min="0"
-                          step="1"
-                          inputmode="numeric"
+                          type="checkbox"
+                          name="{{ filter.param_name }}"
+                          value="{{ filter_value.value }}"
+                          {% if filter_value.active %}
+                            checked
+                          {% endif %}
                         >
+                        <span>{{ filter_value.label }}</span>
                       </label>
-                    </div>
-                    <div class="main-collection-v2__filter-price-field">
-                      <label>
-                        <span>Max</span>
-                        <input
-                          type="number"
-                          name="{{ filter.max_value.param_name }}"
-                          value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
-                          min="0"
-                          step="1"
-                          inputmode="numeric"
-                        >
-                      </label>
-                    </div>
+                    {% endfor %}
                   </div>
-                {% endcapture %}
 
-                {% assign min_value = filter.min_value.value %}
-                {% assign max_value = filter.max_value.value %}
-                {% if min_value or max_value %}
-                  {% capture price_summary %}
+                {%- when 'boolean' -%}
+                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--checkboxes">
+                    {% for filter_value in filter.values %}
+                      <label class="main-collection-v2__filter-option">
+                        <input
+                          type="checkbox"
+                          name="{{ filter.param_name }}"
+                          value="{{ filter_value.value }}"
+                          {% if filter_value.active %}
+                            checked
+                          {% endif %}
+                        >
+                        <span>{{ filter_value.label }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+
+                {%- when 'price_range' -%}
+                  {%- comment -%}
+                    使用 popup-pill 包住 Min / Max 价格输入
+                  {%- endcomment -%}
+                  {% capture price_popup_content %}
+                    <div class="main-collection-v2__filter-options main-collection-v2__filter-options--price">
+                      <div class="main-collection-v2__filter-price-field">
+                        <label>
+                          <span>Min</span>
+                          <input
+                            type="number"
+                            name="{{ filter.min_value.param_name }}"
+                            value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                            min="0"
+                            step="1"
+                            inputmode="numeric"
+                          >
+                        </label>
+                      </div>
+                      <div class="main-collection-v2__filter-price-field">
+                        <label>
+                          <span>Max</span>
+                          <input
+                            type="number"
+                            name="{{ filter.max_value.param_name }}"
+                            value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                            min="0"
+                            step="1"
+                            inputmode="numeric"
+                          >
+                        </label>
+                      </div>
+                    </div>
+                  {% endcapture %}
+
+                  {% assign min_value = filter.min_value.value %}
+                  {% assign max_value = filter.max_value.value %}
+                  {% if min_value or max_value %}
+                    {% capture price_summary %}
                     {% if min_value %}
                       From {{ min_value | money }}
                     {% endif %}
@@ -167,112 +167,103 @@
                       Up to {{ max_value | money }}
                     {% endif %}
                   {% endcapture %}
-                {% else %}
-                  {% assign price_summary = 'Price' %}
-                {% endif %}
+                  {% else %}
+                    {% assign price_summary = 'Price' %}
+                  {% endif %}
 
-                {% render 'popup-pill',
-                  summary_label: 'Price filter',
-                  summary_text: price_summary | strip,
-                  popup_label: 'Price filter',
-                  popup_alignment: 'start',
-                  content: price_popup_content
-                %}
+                  {%
+                    render 'popup-pill',
+                    summary_label: 'Price filter',
+                    summary_text: price_summary | strip,
+                    popup_label: 'Price filter',
+                    popup_alignment: 'start',
+                    content: price_popup_content
+                  %}
 
-              {%- else -%}
-                <div class="main-collection-v2__filter-options main-collection-v2__filter-options--select">
-                  <select name="{{ filter.param_name }}">
-                    <option value="">All</option>
-                    {% for filter_value in filter.values %}
-                      <option
-                        value="{{ filter_value.value }}"
-                        {% if filter_value.active %}
-                          selected
-                        {% endif %}
-                      >
-                        {{ filter_value.label }}
-                      </option>
-                    {% endfor %}
-                  </select>
-                </div>
-            {%- endcase -%}
+                {%- else -%}
+                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--select">
+                    <select name="{{ filter.param_name }}">
+                      <option value="">All</option>
+                      {% for filter_value in filter.values %}
+                        <option
+                          value="{{ filter_value.value }}"
+                          {% if filter_value.active %}
+                            selected
+                          {% endif %}
+                        >
+                          {{ filter_value.label }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+              {%- endcase -%}
+            </div>
+          {% endfor %}
+
+          {% assign has_active_filters = false %}
+          {% for filter in collection.filters %}
+            {% if filter.active_values.size > 0 %}
+              {% assign has_active_filters = true %}
+            {% endif %}
+          {% endfor %}
+
+          <div class="main-collection-v2__filters-actions">
+            <button type="submit" class="button button--primary">Apply filters</button>
+
+            {% if has_active_filters %}
+              <a href="{{ collection.url }}" class="main-collection-v2__filters-clear"> Clear all </a>
+            {% endif %}
           </div>
-        {% endfor %}
-
-        {% assign has_active_filters = false %}
-        {% for filter in collection.filters %}
-          {% if filter.active_values.size > 0 %}
-            {% assign has_active_filters = true %}
-          {% endif %}
-        {% endfor %}
-
-        <div class="main-collection-v2__filters-actions">
-          <button type="submit" class="button button--primary">
-            Apply filters
-          </button>
-
-          {% if has_active_filters %}
-            <a href="{{ collection.url }}" class="main-collection-v2__filters-clear">
-              Clear all
-            </a>
-          {% endif %}
-        </div>
-      </form>
-    {% endif %}
-
-    {% paginate collection.products by section.settings.products_per_page %}
-      {% if collection.products_count > 0 %}
-        <div class="main-collection-v2__results">
-          <div class="main-collection-v2__grid">
-            {% for product in collection.products %}
-              {% render 'product-card', product: product %}
-            {% endfor %}
-          </div>
-
-          {% if paginate.pages > 1 %}
-            <nav class="main-collection-v2__pagination" role="navigation" aria-label="Pagination">
-              <ul class="main-collection-v2__pagination-list">
-                {% if paginate.previous %}
-                  <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--prev">
-                    <a href="{{ paginate.previous.url }}" class="main-collection-v2__pagination-link">
-                      Previous
-                    </a>
-                  </li>
-                {% endif %}
-
-                {% for part in paginate.parts %}
-                  <li class="main-collection-v2__pagination-item">
-                    {% if part.is_link %}
-                      <a href="{{ part.url }}" class="main-collection-v2__pagination-link">
-                        {{ part.title }}
-                      </a>
-                    {% else %}
-                      <span class="main-collection-v2__pagination-link main-collection-v2__pagination-link--current">
-                        {{ part.title }}
-                      </span>
-                    {% endif %}
-                  </li>
-                {% endfor %}
-
-                {% if paginate.next %}
-                  <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--next">
-                    <a href="{{ paginate.next.url }}" class="main-collection-v2__pagination-link">
-                      Next
-                    </a>
-                  </li>
-                {% endif %}
-              </ul>
-            </nav>
-          {% endif %}
-        </div>
-      {% else %}
-        <p class="main-collection-v2__empty">
-          No products found in this collection.
-        </p>
+        </form>
       {% endif %}
-    {% endpaginate %}
-  </div>
-</section>
+
+      {% paginate collection.products by section.settings.products_per_page %}
+        {% if collection.products_count > 0 %}
+          <div class="main-collection-v2__results">
+            <div class="main-collection-v2__grid">
+              {% for product in collection.products %}
+                {% render 'product-card', product: product %}
+              {% endfor %}
+            </div>
+
+            {% if paginate.pages > 1 %}
+              <nav class="main-collection-v2__pagination" role="navigation" aria-label="Pagination">
+                <ul class="main-collection-v2__pagination-list">
+                  {% if paginate.previous %}
+                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--prev">
+                      <a href="{{ paginate.previous.url }}" class="main-collection-v2__pagination-link"> Previous </a>
+                    </li>
+                  {% endif %}
+
+                  {% for part in paginate.parts %}
+                    <li class="main-collection-v2__pagination-item">
+                      {% if part.is_link %}
+                        <a href="{{ part.url }}" class="main-collection-v2__pagination-link">
+                          {{ part.title }}
+                        </a>
+                      {% else %}
+                        <span class="main-collection-v2__pagination-link main-collection-v2__pagination-link--current">
+                          {{ part.title }}
+                        </span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+
+                  {% if paginate.next %}
+                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--next">
+                      <a href="{{ paginate.next.url }}" class="main-collection-v2__pagination-link"> Next </a>
+                    </li>
+                  {% endif %}
+                </ul>
+              </nav>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="main-collection-v2__empty">No products found in this collection.</p>
+        {% endif %}
+      {% endpaginate %}
+    </div>
+  </section>
 {% else %}
   <section class="main-collection-v2 main-collection-v2--no-collection">
     <p>No collection context available for this template.</p>
@@ -390,11 +381,7 @@
     position: absolute;
     inset: 0;
     border-radius: 3px;
-    box-shadow:
-      0 0 0 0 currentColor,
-      8px 0 0 0 currentColor,
-      0 8px 0 0 currentColor,
-      8px 8px 0 0 currentColor;
+    box-shadow: 0 0 0 0 currentColor, 8px 0 0 0 currentColor, 0 8px 0 0 currentColor, 8px 8px 0 0 currentColor;
   }
 
   .main-collection-v2__body {
@@ -597,7 +584,7 @@
 {% endstylesheet %}
 
 {% javascript %}
-  (function() {
+  (function () {
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
@@ -630,25 +617,25 @@
         }
       }
 
-      listButton.addEventListener('click', function() {
+      listButton.addEventListener('click', function () {
         setViewMode('list');
       });
 
-      gridButton.addEventListener('click', function() {
+      gridButton.addEventListener('click', function () {
         setViewMode('grid');
       });
 
       setViewMode('list');
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
       var containers = document.querySelectorAll('[data-section-type="main-collection-v2"]');
-      containers.forEach(function(container) {
+      containers.forEach(function (container) {
         initMainCollectionV2Section(container);
       });
     });
 
-    document.addEventListener('shopify:section:load', function(event) {
+    document.addEventListener('shopify:section:load', function (event) {
       var container = event.target;
       if (!container.matches || !container.matches('[data-section-type="main-collection-v2"]')) return;
       initMainCollectionV2Section(container);
