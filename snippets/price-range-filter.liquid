@@ -1,377 +1,200 @@
-{% comment %}
-  price-range-filter
+{% doc %}
+  Renders a price range filter for a collection, using min/max inputs.
 
-  A reusable dual-handle price range UI (inputs + slider).
+  This version:
+  - Uses normal currency units in the UI (e.g. 23.50)
+  - Converts to cents in a hidden field on form submit (for Shopify filters)
+  - Uses only hard-coded English strings (no translation keys).
 
-  This snippet does NOT calculate min/max by itself.
-  You MUST pass min_cents and max_cents in cents (e.g. $10.00 => 1000).
+  @param {object} filter - A price_range filter from collection.filters
+{% enddoc %}
 
-  Params (all in cents unless noted):
-  - min_cents (number, required)
-  - max_cents (number, required)
-  - current_min_cents (number, optional)
-  - current_max_cents (number, optional)
-  - min_param_name (string, required) - input name for min
-  - max_param_name (string, required) - input name for max
-  - label (string, optional) - heading above controls
+{% if filter and filter.type == 'price_range' %}
+  {%- assign min_value_cents = filter.min_value.value -%}
+  {%- assign max_value_cents = filter.max_value.value -%}
 
-  Example (in main-collection-v2):
-  {% render 'price-range-filter',
-    min_cents: 0,
-    max_cents: filter.range_max,
-    current_min_cents: filter.min_value.value,
-    current_max_cents: filter.max_value.value,
-    min_param_name: filter.min_value.param_name,
-    max_param_name: filter.max_value.param_name,
-    label: filter.label
+  {%- capture min_display -%}
+    {%- if min_value_cents -%}
+      {{ min_value_cents | money_without_currency | replace: ',', '' }}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture max_display -%}
+    {%- if max_value_cents -%}
+      {{ max_value_cents | money_without_currency | replace: ',', '' }}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture price_popup_content -%}
+    <div
+      class="price-range-filter"
+      data-price-range-filter
+      data-param-min="{{ filter.min_value.param_name }}"
+      data-param-max="{{ filter.max_value.param_name }}"
+    >
+      <div class="price-range-filter__options">
+        <div class="price-range-filter__field">
+          <label class="price-range-filter__label">
+            <span class="price-range-filter__label-text">Min</span>
+            <input
+              class="price-range-filter__input"
+              type="number"
+              name="price-min-display"
+              value="{{ min_display | strip }}"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+            >
+          </label>
+        </div>
+
+        <div class="price-range-filter__field">
+          <label class="price-range-filter__label">
+            <span class="price-range-filter__label-text">Max</span>
+            <input
+              class="price-range-filter__input"
+              type="number"
+              name="price-max-display"
+              value="{{ max_display | strip }}"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+            >
+          </label>
+        </div>
+      </div>
+    </div>
+  {%- endcapture -%}
+
+  {%- if min_value_cents or max_value_cents -%}
+    {%- capture price_summary -%}
+      {%- if min_value_cents -%}
+        From {{ min_value_cents | money }}
+      {%- endif -%}
+      {%- if min_value_cents and max_value_cents -%}
+        –
+      {%- endif -%}
+      {%- if max_value_cents -%}
+        Up to {{ max_value_cents | money }}
+      {%- endif -%}
+    {%- endcapture -%}
+  {%- else -%}
+    {%- assign price_summary = 'Price' -%}
+  {%- endif -%}
+
+  {%
+    render 'popup-pill',
+    summary_label: 'Price filter',
+    summary_text: price_summary | strip,
+    popup_label: 'Price filter',
+    popup_alignment: 'start',
+    content: price_popup_content
   %}
-{% endcomment %}
-
-{% liquid
-  assign min_cents = min_cents | default: 0
-  assign max_cents = max_cents | default: 0
-
-  if max_cents == 0 or max_cents < min_cents
-    assign max_cents = min_cents | plus: 10000
-  endif
-
-  assign min_units = min_cents | divided_by: 100.0
-  assign max_units = max_cents | divided_by: 100.0
-
-  assign current_min_units = min_units
-  if current_min_cents
-    assign current_min_units = current_min_cents | divided_by: 100.0
-  endif
-
-  assign current_max_units = max_units
-  if current_max_cents
-    assign current_max_units = current_max_cents | divided_by: 100.0
-  endif
-
-  # Clamp current values into [min, max]
-  if current_min_units < min_units
-    assign current_min_units = min_units
-  endif
-  if current_max_units > max_units
-    assign current_max_units = max_units
-  endif
-  if current_min_units > current_max_units
-    assign current_min_units = current_max_units
-  endif
-%}
-
-<div
-  class="price-range"
-  data-price-range
-  data-min-price="{{ min_units }}"
-  data-max-price="{{ max_units }}"
->
-  {% if label %}
-    <h3 class="price-range__heading">
-      {{ label | escape }}
-    </h3>
-  {% endif %}
-
-  <div class="price-range__inputs">
-    <label class="price-range__field">
-      <span class="price-range__label"> Min </span>
-      <input
-        type="number"
-        class="price-range__input"
-        data-price-min-input
-        name="{{ min_param_name }}"
-        min="{{ min_units }}"
-        max="{{ max_units }}"
-        step="1"
-        value="{{ current_min_units | floor }}"
-      >
-    </label>
-
-    <label class="price-range__field">
-      <span class="price-range__label"> Max </span>
-      <input
-        type="number"
-        class="price-range__input"
-        data-price-max-input
-        name="{{ max_param_name }}"
-        min="{{ min_units }}"
-        max="{{ max_units }}"
-        step="1"
-        value="{{ current_max_units | ceil }}"
-      >
-    </label>
-  </div>
-
-  <div class="price-range__slider" data-price-slider>
-    <!-- 背景轨道 -->
-    <div class="price-range__track"></div>
-    <!-- 激活区间 -->
-    <div class="price-range__range" data-price-range-active></div>
-
-    <!-- 左滑块（最小值） -->
-    <input
-      type="range"
-      class="price-range__thumb price-range__thumb--min"
-      data-price-min-range
-      min="{{ min_units }}"
-      max="{{ max_units }}"
-      step="1"
-      value="{{ current_min_units | floor }}"
-    >
-
-    <!-- 右滑块（最大值） -->
-    <input
-      type="range"
-      class="price-range__thumb price-range__thumb--max"
-      data-price-max-range
-      min="{{ min_units }}"
-      max="{{ max_units }}"
-      step="1"
-      value="{{ current_max_units | ceil }}"
-    >
-  </div>
-</div>
+{% endif %}
 
 {% stylesheet %}
-  .price-range {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .price-range__heading {
-    margin: 0 0 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
-
-  .price-range__inputs {
+  .price-range-filter__options {
     display: flex;
     gap: 0.75rem;
   }
 
-  .price-range__field {
-    flex: 1 1 0;
+  .price-range-filter__field {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.8125rem;
+    min-width: 0;
   }
 
-  .price-range__label {
-    color: rgba(var(--color-foreground), 0.7);
+  .price-range-filter__label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
   }
 
-  .price-range__input {
+  .price-range-filter__label-text {
+    opacity: 0.9;
+  }
+
+  .price-range-filter__input {
     width: 100%;
-    padding: 0.375rem 0.5rem;
-    border-radius: 0.375rem;
-    border: 1px solid rgba(var(--color-foreground), 0.16);
-    font-size: 0.875rem;
-    line-height: 1.2;
-    color: rgba(var(--color-foreground), 1);
-    background-color: rgb(var(--color-background));
+    max-width: 6rem;
   }
 
-  .price-range__slider {
-    position: relative;
-    width: 100%;
-    height: 1.25rem;
-  }
+  @media (max-width: 767px) {
+    .price-range-filter__options {
+      flex-direction: column;
+      align-items: stretch;
+    }
 
-  .price-range__track,
-  .price-range__range {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 4px;
-    transform: translateY(-50%);
-    border-radius: 999px;
-  }
-
-  .price-range__track {
-    background-color: rgba(var(--color-foreground), 0.12);
-  }
-
-  .price-range__range {
-    background-color: rgba(var(--color-foreground), 0.8);
-  }
-
-  .price-range__thumb {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    pointer-events: none;
-    background: none;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  .price-range__thumb::-webkit-slider-thumb {
-    pointer-events: auto;
-    -webkit-appearance: none;
-    appearance: none;
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    background-color: rgb(var(--color-background));
-    border: 2px solid rgba(var(--color-foreground), 1);
-    box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
-    cursor: pointer;
-    margin-top: -5px;
-  }
-
-  .price-range__thumb::-moz-range-thumb {
-    pointer-events: auto;
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    background-color: rgb(var(--color-background));
-    border: 2px solid rgba(var(--color-foreground), 1);
-    box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
-    cursor: pointer;
-  }
-
-  .price-range__thumb::-ms-thumb {
-    pointer-events: auto;
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    background-color: rgb(var(--color-background));
-    border: 2px solid rgba(var(--color-foreground), 1);
-    box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
-    cursor: pointer;
-  }
-
-  .price-range__thumb::-webkit-slider-runnable-track {
-    background: transparent;
-  }
-
-  .price-range__thumb::-moz-range-track {
-    background: transparent;
-  }
-
-  .price-range__thumb::-ms-track {
-    background: transparent;
-    border-color: transparent;
-    color: transparent;
+    .price-range-filter__input {
+      max-width: 100%;
+    }
   }
 {% endstylesheet %}
 
 {% javascript %}
-  document.addEventListener('DOMContentLoaded', function () {
-    var priceRanges = document.querySelectorAll('[data-price-range]');
-    if (!priceRanges.length) return;
+  (function () {
+    if (window.__priceRangeFilterBound) return;
+    window.__priceRangeFilterBound = true;
 
-    priceRanges.forEach(function (priceRange) {
-      var minUnits = parseFloat(priceRange.getAttribute('data-min-price')) || 0;
-      var maxUnits = parseFloat(priceRange.getAttribute('data-max-price')) || 0;
+    function setupPriceRangeFilter(wrapper) {
+      if (!wrapper) return;
 
-      var minInput = priceRange.querySelector('[data-price-min-input]');
-      var maxInput = priceRange.querySelector('[data-price-max-input]');
-      var minRange = priceRange.querySelector('[data-price-min-range]');
-      var maxRange = priceRange.querySelector('[data-price-max-range]');
-      var activeRange = priceRange.querySelector('[data-price-range-active]');
+      var form = wrapper.closest('form');
+      if (!form) return;
 
-      if (!minInput || !maxInput || !minRange || !maxRange || !activeRange) return;
+      var minDisplayInput = wrapper.querySelector('input[name="price-min-display"]');
+      var maxDisplayInput = wrapper.querySelector('input[name="price-max-display"]');
 
-      function clampValues(min, max) {
-        if (min < minUnits) min = minUnits;
-        if (max < minUnits) max = minUnits;
-        if (min > maxUnits) min = maxUnits;
-        if (max > maxUnits) max = maxUnits;
-        if (min > max) min = max;
-        return { min: min, max: max };
-      }
+      var paramMin = wrapper.getAttribute('data-param-min');
+      var paramMax = wrapper.getAttribute('data-param-max');
 
-      function updateActiveRange(min, max) {
-        if (maxUnits <= minUnits) {
-          activeRange.style.left = '0%';
-          activeRange.style.right = '100%';
-          return;
-        }
-        var percentMin = ((min - minUnits) / (maxUnits - minUnits)) * 100;
-        var percentMax = ((max - minUnits) / (maxUnits - minUnits)) * 100;
+      if (!paramMin && !paramMax) return;
 
-        activeRange.style.left = percentMin + '%';
-        activeRange.style.right = 100 - percentMax + '%';
-      }
+      form.addEventListener('submit', function () {
+        var existingHidden = form.querySelectorAll('input[name="' + paramMin + '"], input[name="' + paramMax + '"]');
+        existingHidden.forEach(function (input) {
+          input.parentNode.removeChild(input);
+        });
 
-      var currentMin = parseFloat(minInput.value) || minUnits;
-      var currentMax = parseFloat(maxInput.value) || maxUnits;
-      var clamped = clampValues(currentMin, currentMax);
-
-      minInput.value = clamped.min;
-      maxInput.value = clamped.max;
-      minRange.value = clamped.min;
-      maxRange.value = clamped.max;
-      updateActiveRange(clamped.min, clamped.max);
-
-      minRange.addEventListener('input', function () {
-        var minVal = parseFloat(minRange.value) || minUnits;
-        var maxVal = parseFloat(maxRange.value) || maxUnits;
-        var clamped = clampValues(minVal, maxVal);
-
-        if (clamped.min > clamped.max) {
-          clamped.min = clamped.max;
-          minRange.value = clamped.min;
+        if (paramMin && minDisplayInput && minDisplayInput.value) {
+          var minUnits = parseFloat(minDisplayInput.value);
+          if (!isNaN(minUnits)) {
+            var minCents = Math.round(minUnits * 100);
+            var hiddenMin = document.createElement('input');
+            hiddenMin.type = 'hidden';
+            hiddenMin.name = paramMin;
+            hiddenMin.value = String(minCents);
+            form.appendChild(hiddenMin);
+          }
         }
 
-        minInput.value = clamped.min;
-        maxInput.value = clamped.max;
-        updateActiveRange(clamped.min, clamped.max);
+        if (paramMax && maxDisplayInput && maxDisplayInput.value) {
+          var maxUnits = parseFloat(maxDisplayInput.value);
+          if (!isNaN(maxUnits)) {
+            var maxCents = Math.round(maxUnits * 100);
+            var hiddenMax = document.createElement('input');
+            hiddenMax.type = 'hidden';
+            hiddenMax.name = paramMax;
+            hiddenMax.value = String(maxCents);
+            form.appendChild(hiddenMax);
+          }
+        }
       });
+    }
 
-      maxRange.addEventListener('input', function () {
-        var minVal = parseFloat(minRange.value) || minUnits;
-        var maxVal = parseFloat(maxRange.value) || maxUnits;
-        var clamped = clampValues(minVal, maxVal);
+    function initAllPriceRangeFilters(root) {
+      var wrappers = (root || document).querySelectorAll('[data-price-range-filter]');
+      wrappers.forEach(setupPriceRangeFilter);
+    }
 
-        if (clamped.max < clamped.min) {
-          clamped.max = clamped.min;
-          maxRange.value = clamped.max;
-        }
-
-        minInput.value = clamped.min;
-        maxInput.value = clamped.max;
-        updateActiveRange(clamped.min, clamped.max);
-      });
-
-      minInput.addEventListener('change', function () {
-        var minVal = parseFloat(minInput.value) || minUnits;
-        var maxVal = parseFloat(maxInput.value) || maxUnits;
-        var clamped = clampValues(minVal, maxVal);
-
-        if (clamped.min > clamped.max) {
-          clamped.min = clamped.max;
-        }
-
-        minInput.value = clamped.min;
-        maxInput.value = clamped.max;
-        minRange.value = clamped.min;
-        maxRange.value = clamped.max;
-        updateActiveRange(clamped.min, clamped.max);
-      });
-
-      maxInput.addEventListener('change', function () {
-        var minVal = parseFloat(minInput.value) || minUnits;
-        var maxVal = parseFloat(maxInput.value) || maxUnits;
-        var clamped = clampValues(minVal, maxVal);
-
-        if (clamped.max < clamped.min) {
-          clamped.max = clamped.min;
-        }
-
-        minInput.value = clamped.min;
-        maxInput.value = clamped.max;
-        minRange.value = clamped.min;
-        maxRange.value = clamped.max;
-        updateActiveRange(clamped.min, clamped.max);
-      });
+    document.addEventListener('DOMContentLoaded', function () {
+      initAllPriceRangeFilters(document);
     });
-  });
+
+    document.addEventListener('shopify:section:load', function (event) {
+      initAllPriceRangeFilters(event.target);
+    });
+  })();
 {% endjavascript %}
