@@ -202,6 +202,8 @@ window.ProductMain = (function () {
       }
     }
 
+    
+
     function updateForSelection() {
       var selectedOptions = getSelectedOptions(variantPickerEl);
       if (!selectedOptions.length) return;
