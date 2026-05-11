@@ -1,0 +1,178 @@
+{% doc %}
+  Renders a reusable pill-style popup using <details> and <summary>.
+
+  This is a pure UI component: it does not know about localization, filters,
+  or any specific data. You pass in the summary text and the name of a content
+  snippet to render inside the popup.
+
+  The popup is built with a <details> root so it works with keyboard and
+  native browser interactions. It also adds a click-outside handler to close
+  any open popup when the user clicks elsewhere on the page.
+
+  The inner content is rendered via a snippet name passed in `content_snippet`.
+  That snippet receives any extra parameters that you forward when calling
+  this component.
+
+  @param {string} summary_label - Accessible label for the summary, used for aria-label.
+  @param {string} summary_text - Visible text for the summary button.
+  @param {string} [summary_icon] - Optional icon type. Currently supports "globe". If omitted, no icon is rendered.
+  @param {string} [popup_label] - Accessible label for the popup content, used on the popup container.
+  @param {string} content_snippet - Name of the snippet to render inside the popup.
+  @param {string} [variant_class] - Extra class name to apply to the root <details> for styling variants.
+  @param {string} [popup_alignment] - Alignment of the popup: "start" or "end". Defaults to "end" (right aligned).
+
+  @example
+  {% render 'popup-pill',
+    summary_label: 'localization.country_label' | t,
+    summary_text: localization.country.name,
+    summary_icon: 'globe',
+    popup_label: 'localization.country_label' | t,
+    content_snippet: 'popup-country-options'
+  %}
+{% enddoc %}
+
+{% liquid
+  assign alignment = popup_alignment | default: 'end'
+%}
+
+<details
+  class="popup-pill{% if variant_class %} {{ variant_class }}{% endif %} popup-pill--align-{{ alignment }}"
+  data-popup-pill
+>
+  <summary class="popup-pill__summary" aria-label="{{ summary_label }}">
+    {% if summary_icon == 'globe' %}
+      <span class="popup-pill__icon" aria-hidden="true">
+        <svg class="popup-pill__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <g clip-path="url(#popup-pill-globe-clip)">
+            <path d="M2 18C2 26.8365 9.16344 34 18 34C26.8365 34 34 26.8365 34 18C34 9.16344 26.8365 2 18 2C9.16344 2 2 9.16344 2 18Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19.6 2.08C19.6 2.08 24.4 8.4 24.4 18C24.4 27.6 19.6 33.92 19.6 33.92" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16.4 33.92C16.4 33.92 11.6 27.6 11.6 18C11.6 8.4 16.4 2.08 16.4 2.08" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 23.6H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 12.4H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <defs>
+            <clipPath id="popup-pill-globe-clip">
+              <rect width="36" height="36" fill="none" />
+            </clipPath>
+          </defs>
+        </svg>
+      </span>
+    {% endif %}
+
+    <span class="popup-pill__current">
+      {{ summary_text }}
+    </span>
+
+    <span class="popup-pill__chevron" aria-hidden="true">
+      <svg class="popup-pill__chevron-svg" viewBox="0 0 9 7" aria-hidden="true" focusable="false">
+        <path d="M0.75 1.625L4.5 5.375L8.25 1.625" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  </summary>
+
+  <div class="popup-pill__popup" role="dialog" aria-label="{{ popup_label }}">
+    {% render content_snippet %}
+  </div>
+</details>
+
+{% stylesheet %}
+  .popup-pill {
+    position: relative;
+    display: inline-block;
+  }
+
+  .popup-pill__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 8px 2px;
+    border-radius: 999px;
+    cursor: pointer;
+    list-style: none;
+    color: inherit;
+    background-color: transparent;
+  }
+
+  .popup-pill__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .popup-pill__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: rgb(var(--color-background));
+  }
+
+  .popup-pill__icon-svg {
+    width: 1rem;
+    height: 1rem;
+    color: rgba(var(--color-foreground), 1);
+    fill: none;
+  }
+
+  .popup-pill__chevron-svg {
+    width: 0.625rem;
+    height: 0.625rem;
+    transition: transform 150ms ease-out;
+    color: rgba(var(--color-foreground), 1);
+    fill: none;
+  }
+
+  .popup-pill[open] .popup-pill__chevron-svg {
+    transform: rotate(180deg);
+  }
+
+  .popup-pill__current {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  .popup-pill__popup {
+    position: absolute;
+    top: 100%;
+    margin-top: 0.375rem;
+    min-width: 14rem;
+    width: max-content;
+    max-width: 16rem;
+    padding: 0.5rem;
+    background-color: rgb(var(--color-background));
+    border: 1px solid rgba(var(--color-foreground), 0.16);
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 30px rgba(var(--color-foreground), 0.08);
+    color: rgba(var(--color-foreground), 1);
+    z-index: 10;
+    text-align: left;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+  }
+
+  .popup-pill--align-start .popup-pill__popup {
+    left: 0;
+  }
+
+  .popup-pill--align-end .popup-pill__popup {
+    right: 0;
+  }
+
+  .popup-pill[open] .popup-pill__popup {
+    opacity: 1;
+    transform: translateY(0);
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('click', function (event) {
+    var openPopups = document.querySelectorAll('details[data-popup-pill][open]');
+
+    openPopups.forEach(function (details) {
+      if (!details.contains(event.target)) {
+        details.open = false;
+      }
+    });
+  });
+{% endjavascript %}
