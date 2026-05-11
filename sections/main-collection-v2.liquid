@@ -128,7 +128,7 @@
                         assign current_min_cents = filter.min_value.value
                         assign current_max_cents = filter.max_value.value
 
-                        # 用于 popup-pill summary 文本
+                        # 用于 popup-pill summary 显示的文字
                         assign effective_min_cents = current_min_cents | default: min_cents
                         assign effective_max_cents = current_max_cents | default: max_cents
 
