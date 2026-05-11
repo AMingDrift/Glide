@@ -1,0 +1,336 @@
+{% comment %}
+  Renders a dual-handle price range slider + numeric inputs for the current collection.
+
+  - Min is fixed at 0
+  - Max is the max product.price_max in the current collection page
+  - Values are shown in store currency units (not cents)
+
+  Example:
+  {% render 'price-range-filter' %}
+{% endcomment %}
+
+{% liquid
+  assign max_price_cents = 0
+
+  if collection and collection.products_count > 0
+    for product in collection.products
+      if product.price_max > max_price_cents
+        assign max_price_cents = product.price_max
+      endif
+    endfor
+  endif
+
+  comment
+    max_price_cents 是整数（以分为单位），例如 $10.00 => 1000
+    slider 和输入框用“元”为单位，方便用户理解
+  endcomment
+
+  if max_price_cents == 0
+    assign max_price_cents = 10000
+  endif
+
+  assign max_price_units = max_price_cents | divided_by: 100.0 | round: 2
+%}
+
+<div
+  class="price-range"
+  data-price-range
+  data-max-price="{{ max_price_units }}"
+>
+  <div class="price-range__inputs">
+    <label class="price-range__field">
+      <span class="price-range__label">Min</span>
+      <input
+        type="number"
+        class="price-range__input"
+        data-price-min-input
+        min="0"
+        max="{{ max_price_units }}"
+        step="1"
+        value="0"
+      >
+    </label>
+
+    <label class="price-range__field">
+      <span class="price-range__label">Max</span>
+      <input
+        type="number"
+        class="price-range__input"
+        data-price-max-input
+        min="0"
+        max="{{ max_price_units }}"
+        step="1"
+        value="{{ max_price_units }}"
+      >
+    </label>
+  </div>
+
+  <div class="price-range__slider" data-price-slider>
+    <!-- 背景轨道 -->
+    <div class="price-range__track"></div>
+    <!-- 选中区间 -->
+    <div class="price-range__range" data-price-range-active></div>
+
+    <!-- 左滑块（最小值） -->
+    <input
+      type="range"
+      class="price-range__thumb price-range__thumb--min"
+      data-price-min-range
+      min="0"
+      max="{{ max_price_units }}"
+      step="1"
+      value="0"
+    >
+
+    <!-- 右滑块（最大值） -->
+    <input
+      type="range"
+      class="price-range__thumb price-range__thumb--max"
+      data-price-max-range
+      min="0"
+      max="{{ max_price_units }}"
+      step="1"
+      value="{{ max_price_units }}"
+    >
+  </div>
+</div>
+
+{% stylesheet %}
+  .price-range {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .price-range__inputs {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .price-range__field {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .price-range__label {
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .price-range__input {
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.375rem;
+    border: 1px solid rgba(var(--color-foreground), 0.16);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    color: rgba(var(--color-foreground), 1);
+    background-color: rgb(var(--color-background));
+  }
+
+  .price-range__slider {
+    position: relative;
+    width: 100%;
+    height: 1.25rem;
+  }
+
+  .price-range__track,
+  .price-range__range {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 4px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+  }
+
+  .price-range__track {
+    background-color: rgba(var(--color-foreground), 0.12);
+  }
+
+  .price-range__range {
+    background-color: rgba(var(--color-foreground), 0.8);
+  }
+
+  .price-range__thumb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    pointer-events: none; /* 交互通过伪元素 */
+    background: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .price-range__thumb::-webkit-slider-thumb {
+    pointer-events: auto;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: rgb(var(--color-background));
+    border: 2px solid rgba(var(--color-foreground), 1);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
+    cursor: pointer;
+    margin-top: -5px; /* 让 thumb 垂直居中轨道，可根据轨道高度微调 */
+  }
+
+  .price-range__thumb::-moz-range-thumb {
+    pointer-events: auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: rgb(var(--color-background));
+    border: 2px solid rgba(var(--color-foreground), 1);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
+    cursor: pointer;
+  }
+
+  .price-range__thumb::-ms-thumb {
+    pointer-events: auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: rgb(var(--color-background));
+    border: 2px solid rgba(var(--color-foreground), 1);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
+    cursor: pointer;
+  }
+
+  /* 去除默认轨道样式，交给我们自己的 track 来显示 */
+  .price-range__thumb::-webkit-slider-runnable-track {
+    background: transparent;
+  }
+
+  .price-range__thumb::-moz-range-track {
+    background: transparent;
+  }
+
+  .price-range__thumb::-ms-track {
+    background: transparent;
+    border-color: transparent;
+    color: transparent;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('DOMContentLoaded', function () {
+    var priceRange = document.querySelector('[data-price-range]');
+    if (!priceRange) return;
+
+    var maxPrice = parseFloat(priceRange.getAttribute('data-max-price')) || 0;
+
+    var minInput = priceRange.querySelector('[data-price-min-input]');
+    var maxInput = priceRange.querySelector('[data-price-max-input]');
+    var minRange = priceRange.querySelector('[data-price-min-range]');
+    var maxRange = priceRange.querySelector('[data-price-max-range]');
+    var activeRange = priceRange.querySelector('[data-price-range-active]');
+
+    if (!minInput || !maxInput || !minRange || !maxRange || !activeRange) return;
+
+    // 保证值在 [0, maxPrice]，并且 min <= max
+    function clampValues(min, max) {
+      if (min < 0) min = 0;
+      if (max < 0) max = 0;
+      if (min > maxPrice) min = maxPrice;
+      if (max > maxPrice) max = maxPrice;
+      if (min > max) min = max;
+      return { min: min, max: max };
+    }
+
+    // 更新滑动条激活区间 UI
+    function updateActiveRange(min, max) {
+      var percentMin = (min / maxPrice) * 100;
+      var percentMax = (max / maxPrice) * 100;
+
+      activeRange.style.left = percentMin + '%';
+      activeRange.style.right = 100 - percentMax + '%';
+    }
+
+    // 初始化
+    var initialMin = parseFloat(minInput.value) || 0;
+    var initialMax = parseFloat(maxInput.value) || maxPrice;
+    var clamped = clampValues(initialMin, initialMax);
+
+    minInput.value = clamped.min;
+    maxInput.value = clamped.max;
+    minRange.value = clamped.min;
+    maxRange.value = clamped.max;
+    updateActiveRange(clamped.min, clamped.max);
+
+    // 滑块 - 最小值
+    minRange.addEventListener('input', function () {
+      var minVal = parseFloat(minRange.value) || 0;
+      var maxVal = parseFloat(maxRange.value) || 0;
+      var clamped = clampValues(minVal, maxVal);
+
+      // 保证 min thumb 不超过 max thumb
+      if (clamped.min > clamped.max) {
+        clamped.min = clamped.max;
+        minRange.value = clamped.min;
+      }
+
+      minInput.value = clamped.min;
+      maxInput.value = clamped.max;
+      updateActiveRange(clamped.min, clamped.max);
+    });
+
+    // 滑块 - 最大值
+    maxRange.addEventListener('input', function () {
+      var minVal = parseFloat(minRange.value) || 0;
+      var maxVal = parseFloat(maxRange.value) || 0;
+      var clamped = clampValues(minVal, maxVal);
+
+      // 保证 max thumb 不小于 min thumb
+      if (clamped.max < clamped.min) {
+        clamped.max = clamped.min;
+        maxRange.value = clamped.max;
+      }
+
+      minInput.value = clamped.min;
+      maxInput.value = clamped.max;
+      updateActiveRange(clamped.min, clamped.max);
+    });
+
+    // 输入框 - 最小值
+    minInput.addEventListener('change', function () {
+      var minVal = parseFloat(minInput.value) || 0;
+      var maxVal = parseFloat(maxInput.value) || 0;
+      var clamped = clampValues(minVal, maxVal);
+
+      if (clamped.min > clamped.max) {
+        clamped.min = clamped.max;
+      }
+
+      minInput.value = clamped.min;
+      maxInput.value = clamped.max;
+      minRange.value = clamped.min;
+      maxRange.value = clamped.max;
+      updateActiveRange(clamped.min, clamped.max);
+    });
+
+    // 输入框 - 最大值
+    maxInput.addEventListener('change', function () {
+      var minVal = parseFloat(minInput.value) || 0;
+      var maxVal = parseFloat(maxInput.value) || 0;
+      var clamped = clampValues(minVal, maxVal);
+
+      if (clamped.max < clamped.min) {
+        clamped.max = clamped.min;
+      }
+
+      minInput.value = clamped.min;
+      maxInput.value = clamped.max;
+      minRange.value = clamped.min;
+      maxRange.value = clamped.max;
+      updateActiveRange(clamped.min, clamped.max);
+    });
+  });
+{% endjavascript %}
