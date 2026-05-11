@@ -119,24 +119,26 @@
                   </div>
 
                 {%- when 'price_range' -%}
-                  {% for filter in collection.filters %}
-                    {% if filter.type == 'price_range' %}
-                      <div style="padding: 1rem; margin: 1rem 0; border: 1px solid blue; font-size: 12px;">
-                        <strong>DEBUG: price_range filter</strong><br>
-                        label: {{ filter.label -}}
-                        <br>
-                        param_name: {{ filter.param_name -}}
-                        <br>
-                        <br>
-                        min_value.value (cents): {{ filter.min_value.value | default: 'nil' -}}
-                        <br>
-                        max_value.value (cents): {{ filter.max_value.value | default: 'nil' -}}
-                        <br>
-                        range_max (cents): {{ filter.range_max | default: 'nil' -}}
-                        <br>
-                      </div>
-                    {% endif %}
-                  {% endfor %}
+                  {% comment %}
+                    {% for filter in collection.filters %}
+                      {% if filter.type == 'price_range' %}
+                        <div style="padding: 1rem; margin: 1rem 0; border: 1px solid blue; font-size: 12px;">
+                          <strong>DEBUG: price_range filter</strong><br>
+                          label: {{ filter.label -}}
+                          <br>
+                          param_name: {{ filter.param_name -}}
+                          <br>
+                          <br>
+                          min_value.value (cents): {{ filter.min_value.value | default: 'nil' -}}
+                          <br>
+                          max_value.value (cents): {{ filter.max_value.value | default: 'nil' -}}
+                          <br>
+                          range_max (cents): {{ filter.range_max | default: 'nil' -}}
+                          <br>
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  {% endcomment %}
 
                   {% render 'price-range-filter', filter: filter %}
 
