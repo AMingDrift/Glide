@@ -268,6 +268,7 @@ window.ProductMain = (function () {
       applyQuantityRuleForVariant(matchedVariant);
       markUnavailableValues(variantPickerEl, variants);
       updateStockStatus(matchedVariant);
+      updatePrice(matchedVariant);
     }
 
     // 监听 dropdown 变体选择
