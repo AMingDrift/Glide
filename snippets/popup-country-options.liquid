@@ -1,0 +1,32 @@
+{% doc %}
+  Renders the list of country/region options for the localization popup.
+
+  This snippet is intended to be used inside the `popup-pill` component and
+  assumes it's rendered inside a `{% form 'localization' %}` block.
+
+  It:
+  - Iterates over `localization.available_countries`
+  - Renders each country as a submit button with `name="country_code"`
+  - Highlights the currently active country
+
+  @example
+  {% render 'popup-country-options' %}
+{% enddoc %}
+
+<ul class="lan-local__popup-list" role="listbox" aria-label="{{ 'localization.country_label' | t }}">
+  {% for country in localization.available_countries %}
+    <li class="lan-local__popup-item" role="none">
+      <button
+        type="submit"
+        name="country_code"
+        value="{{ country.iso_code }}"
+        class="lan-local__popup-option{% if country.iso_code == localization.country.iso_code %} lan-local__popup-option--active{% endif %}"
+        role="option"
+        aria-selected="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
+      >
+        {{ country.name }} ({{ country.currency.iso_code }}
+        {{ country.currency.symbol }})
+      </button>
+    </li>
+  {% endfor %}
+</ul>
