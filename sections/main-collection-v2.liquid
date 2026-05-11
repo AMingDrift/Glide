@@ -254,8 +254,13 @@
 
       container.classList.add('main-collection-v2--view-list');
 
-      var listButton = container.querySelector('.main-collection-v2__view-button--list');
-      var gridButton = container.querySelector('.main-collection-v2__view-button--grid');
+      var listButton =
+        container.querySelector('.collection-controls__view-button--list') ||
+        container.querySelector('.main-collection-v2__view-button--list');
+
+      var gridButton =
+        container.querySelector('.collection-controls__view-button--grid') ||
+        container.querySelector('.main-collection-v2__view-button--grid');
 
       function setViewMode(mode) {
         if (!listButton || !gridButton) return;
@@ -322,12 +327,6 @@
       containers.forEach(function (container) {
         initMainCollectionV2Section(container);
       });
-    });
-
-    document.addEventListener('shopify:section-load', function (event) {
-      var container = event.target;
-      if (!container.matches || !container.matches('[data-section-type="main-collection-v2"]')) return;
-      initMainCollectionV2Section(container);
     });
 
     document.addEventListener('shopify:section:load', function (event) {
