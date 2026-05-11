@@ -84,14 +84,31 @@
       {% render 'product-stock-status', product: product %}
 
       <div class="product-card__price">
-        {% if product.compare_at_price_max > product.price %}
-          <span class="product-card__price--sale">{{ product.price | money }}</span>
+        {%- assign min_price = product.price_min | default: product.price -%}
+        {%- assign max_price = product.price_max | default: product.price -%}
+        {%- assign max_compare_at = product.compare_at_price_max -%}
+
+        {%- if max_compare_at > min_price -%}
+          {%- if product.price_varies -%}
+            <span class="product-card__price--sale"> From {{ min_price | money }} </span>
+          {%- else -%}
+            <span class="product-card__price--sale">
+              {{ min_price | money }}
+            </span>
+          {%- endif -%}
+
           <span class="product-card__price--compare">
-            {{- product.compare_at_price_max | money -}}
+            {{- max_compare_at | money -}}
           </span>
-        {% else %}
-          <span class="product-card__price--regular">{{ product.price | money }}</span>
-        {% endif %}
+        {%- else -%}
+          {%- if product.price_varies -%}
+            <span class="product-card__price--regular"> From {{ min_price | money }} </span>
+          {%- else -%}
+            <span class="product-card__price--regular">
+              {{ min_price | money }}
+            </span>
+          {%- endif -%}
+        {%- endif -%}
       </div>
     </div>
   </article>
