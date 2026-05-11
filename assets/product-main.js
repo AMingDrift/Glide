@@ -202,7 +202,23 @@ window.ProductMain = (function () {
       }
     }
 
-    
+    function updatePrice(variant) {
+      if (!variant) return;
+
+      var priceWrapper = rootEl.querySelector("[data-product-price]");
+      if (!priceWrapper) return;
+
+      var target = rootEl.querySelector('[data-product-price-for-variant-id="' + variant.id + '"]');
+      if (!target) return;
+
+      if (document.startViewTransition) {
+        document.startViewTransition(function () {
+          priceWrapper.innerHTML = target.innerHTML;
+        });
+      } else {
+        priceWrapper.innerHTML = target.innerHTML;
+      }
+    }
 
     function updateForSelection() {
       var selectedOptions = getSelectedOptions(variantPickerEl);
