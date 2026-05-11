@@ -1,9 +1,9 @@
 {% doc %}
-  Renders a price range filter for a collection, using min/max inputs.
+  Renders a price range filter for a collection, using min/max inputs and a dual-ended slider.
 
-  This version:
-  - Uses normal currency units in the UI (e.g. 23.50)
-  - Converts to cents in a hidden field on form submit (for Shopify filters)
+  Behavior:
+  - UI uses normal currency units (e.g. 23.50)
+  - Converts to cents via hidden inputs on form submit (for Shopify filters)
   - Uses only hard-coded English strings (no translation keys).
 
   @param {object} filter - A price_range filter from collection.filters
@@ -25,13 +25,58 @@
     {%- endif -%}
   {%- endcapture -%}
 
+  {%- comment -%}
+    Slider bounds in currency units.
+    Here we use:
+    - min slider bound = 0
+    - max slider bound = current active max (if any), otherwise some fallback
+
+    If you want a smarter upper bound (like true max price in collection),
+    you can replace slider_max_units with your own logic.
+  {%- endcomment -%}
+
+  {%- assign slider_min_units = 0 -%}
+
+  {%- if max_value_cents -%}
+    {%- assign slider_max_units = max_value_cents | money_without_currency | replace: ',', '' -%}
+  {%- else -%}
+    {%- comment -%}
+      Fallback: you can choose a reasonable default upper bound, e.g. 1000
+      or derive it from your catalog.
+    {%- endcomment -%}
+    {%- assign slider_max_units = 1000 -%}
+  {%- endif -%}
+
   {%- capture price_popup_content -%}
     <div
       class="price-range-filter"
       data-price-range-filter
       data-param-min="{{ filter.min_value.param_name }}"
       data-param-max="{{ filter.max_value.param_name }}"
+      data-slider-min="{{ slider_min_units }}"
+      data-slider-max="{{ slider_max_units }}"
     >
+      <div class="price-range-filter__slider">
+        <input
+          class="price-range-filter__slider-input price-range-filter__slider-input--min"
+          type="range"
+          min="{{ slider_min_units }}"
+          max="{{ slider_max_units }}"
+          step="0.01"
+          value="{{ min_display | strip | default: slider_min_units }}"
+        >
+        <input
+          class="price-range-filter__slider-input price-range-filter__slider-input--max"
+          type="range"
+          min="{{ slider_min_units }}"
+          max="{{ slider_max_units }}"
+          step="0.01"
+          value="{{ max_display | strip | default: slider_max_units }}"
+        >
+        <div class="price-range-filter__slider-track"></div>
+        <div class="price-range-filter__slider-range"></div>
+      </div>
+
       <div class="price-range-filter__options">
         <div class="price-range-filter__field">
           <label class="price-range-filter__label">
@@ -41,7 +86,8 @@
               type="number"
               name="price-min-display"
               value="{{ min_display | strip }}"
-              min="0"
+              min="{{ slider_min_units }}"
+              max="{{ slider_max_units }}"
               step="0.01"
               inputmode="decimal"
             >
@@ -56,7 +102,8 @@
               type="number"
               name="price-max-display"
               value="{{ max_display | strip }}"
-              min="0"
+              min="{{ slider_min_units }}"
+              max="{{ slider_max_units }}"
               step="0.01"
               inputmode="decimal"
             >
@@ -93,6 +140,71 @@
 {% endif %}
 
 {% stylesheet %}
+  .price-range-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .price-range-filter__slider {
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+  }
+
+  .price-range-filter__slider-input {
+    position: absolute;
+    width: 100%;
+    pointer-events: none;
+    -webkit-appearance: none;
+    background: none;
+    margin: 0;
+    height: 20px;
+  }
+
+  .price-range-filter__slider-input::-webkit-slider-thumb {
+    pointer-events: auto;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.9);
+    cursor: pointer;
+  }
+
+  .price-range-filter__slider-input::-moz-range-thumb {
+    pointer-events: auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.9);
+    cursor: pointer;
+    border: none;
+  }
+
+  .price-range-filter__slider-input::-webkit-slider-runnable-track,
+  .price-range-filter__slider-input::-moz-range-track {
+    height: 4px;
+    background: transparent;
+  }
+
+  .price-range-filter__slider-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .price-range-filter__slider-range {
+    position: absolute;
+    height: 4px;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
   .price-range-filter__options {
     display: flex;
     gap: 0.75rem;
@@ -138,6 +250,10 @@
     if (window.__priceRangeFilterBound) return;
     window.__priceRangeFilterBound = true;
 
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
     function setupPriceRangeFilter(wrapper) {
       if (!wrapper) return;
 
@@ -147,10 +263,96 @@
       var minDisplayInput = wrapper.querySelector('input[name="price-min-display"]');
       var maxDisplayInput = wrapper.querySelector('input[name="price-max-display"]');
 
+      var sliderMin = wrapper.querySelector('.price-range-filter__slider-input--min');
+      var sliderMax = wrapper.querySelector('.price-range-filter__slider-input--max');
+      var sliderTrack = wrapper.querySelector('.price-range-filter__slider-track');
+      var sliderRange = wrapper.querySelector('.price-range-filter__slider-range');
+
       var paramMin = wrapper.getAttribute('data-param-min');
       var paramMax = wrapper.getAttribute('data-param-max');
 
+      var sliderMinBound = parseFloat(wrapper.getAttribute('data-slider-min')) || 0;
+      var sliderMaxBound = parseFloat(wrapper.getAttribute('data-slider-max')) || 0;
+
       if (!paramMin && !paramMax) return;
+      if (!sliderMin || !sliderMax || !sliderTrack || !sliderRange) return;
+
+      function updateSliderRange() {
+        var minVal = parseFloat(sliderMin.value);
+        var maxVal = parseFloat(sliderMax.value);
+
+        if (isNaN(minVal)) minVal = sliderMinBound;
+        if (isNaN(maxVal)) maxVal = sliderMaxBound;
+
+        if (minVal > maxVal) {
+          var temp = minVal;
+          minVal = maxVal;
+          maxVal = temp;
+        }
+
+        var range = sliderMaxBound - sliderMinBound;
+        if (range <= 0) return;
+
+        var leftPercent = ((minVal - sliderMinBound) / range) * 100;
+        var rightPercent = ((maxVal - sliderMinBound) / range) * 100;
+
+        sliderRange.style.left = leftPercent + '%';
+        sliderRange.style.right = 100 - rightPercent + '%';
+      }
+
+      function syncFromSliders() {
+        var minVal = parseFloat(sliderMin.value);
+        var maxVal = parseFloat(sliderMax.value);
+
+        if (minVal > maxVal) {
+          var temp = minVal;
+          minVal = maxVal;
+          maxVal = temp;
+        }
+
+        if (minDisplayInput) {
+          minDisplayInput.value = minVal.toFixed(2);
+        }
+        if (maxDisplayInput) {
+          maxDisplayInput.value = maxVal.toFixed(2);
+        }
+
+        updateSliderRange();
+      }
+
+      function syncFromInputs() {
+        var minVal = minDisplayInput ? parseFloat(minDisplayInput.value) : sliderMinBound;
+        var maxVal = maxDisplayInput ? parseFloat(maxDisplayInput.value) : sliderMaxBound;
+
+        if (isNaN(minVal)) minVal = sliderMinBound;
+        if (isNaN(maxVal)) maxVal = sliderMaxBound;
+
+        minVal = clamp(minVal, sliderMinBound, sliderMaxBound);
+        maxVal = clamp(maxVal, sliderMinBound, sliderMaxBound);
+
+        if (minVal > maxVal) {
+          var temp = minVal;
+          minVal = maxVal;
+          maxVal = temp;
+        }
+
+        sliderMin.value = String(minVal);
+        sliderMax.value = String(maxVal);
+
+        updateSliderRange();
+      }
+
+      sliderMin.addEventListener('input', syncFromSliders);
+      sliderMax.addEventListener('input', syncFromSliders);
+
+      if (minDisplayInput) {
+        minDisplayInput.addEventListener('change', syncFromInputs);
+      }
+      if (maxDisplayInput) {
+        maxDisplayInput.addEventListener('change', syncFromInputs);
+      }
+
+      syncFromInputs();
 
       form.addEventListener('submit', function () {
         var existingHidden = form.querySelectorAll('input[name="' + paramMin + '"], input[name="' + paramMax + '"]');
