@@ -323,27 +323,62 @@
             {%- when 'price' -%}
               <div
                 class="product-main__price heading--{{ block.settings.heading_size | default: 'large' }}"
+                data-product-price
                 {{ block.shopify_attributes }}
               >
                 {%- if is_placeholder -%}
-                  <span class="product-main__price-current"> $99.00 </span>
-                  <span class="product-main__price-compare"> $129.00 </span>
+                  <div
+                    class="product-main__price-inner"
+                    data-product-price-for-variant-id="placeholder"
+                  >
+                    <span class="product-main__price-current">$99.00</span>
+                    <span class="product-main__price-compare">$129.00</span>
+                  </div>
                 {%- else -%}
                   {%- assign current_variant = product.selected_or_first_available_variant -%}
-                  {%- if current_variant.compare_at_price > current_variant.price -%}
-                    <span class="product-main__price-current">
-                      {{ current_variant.price | money }}
-                    </span>
-                    <span class="product-main__price-compare">
-                      {{ current_variant.compare_at_price | money }}
-                    </span>
-                  {%- else -%}
-                    <span class="product-main__price-current">
-                      {{ current_variant.price | money }}
-                    </span>
-                  {%- endif -%}
+                  <div
+                    class="product-main__price-inner"
+                    data-product-price-for-variant-id="{{ current_variant.id }}"
+                  >
+                    {%- if current_variant.compare_at_price > current_variant.price -%}
+                      <span class="product-main__price-current">
+                        {{ current_variant.price | money }}
+                      </span>
+                      <span class="product-main__price-compare">
+                        {{ current_variant.compare_at_price | money }}
+                      </span>
+                    {%- else -%}
+                      <span class="product-main__price-current">
+                        {{ current_variant.price | money }}
+                      </span>
+                    {%- endif -%}
+                  </div>
                 {%- endif -%}
               </div>
+
+              {%- unless is_placeholder -%}
+                <div class="product-main__price-variants" hidden aria-hidden="true">
+                  {%- for v in product.variants -%}
+                    <div
+                      class="product-main__price-inner"
+                      data-product-price-for-variant-id="{{ v.id }}"
+                    >
+                      {%- if v.compare_at_price > v.price -%}
+                        <span class="product-main__price-current">
+                          {{ v.price | money }}
+                        </span>
+                        <span class="product-main__price-compare">
+                          {{ v.compare_at_price | money }}
+                        </span>
+                      {%- else -%}
+                        <span class="product-main__price-current">
+                          {{ v.price | money }}
+                        </span>
+                      {%- endif -%}
+                    </div>
+                  {%- endfor -%}
+                </div>
+              {%- endunless -%}
 
             {%- when 'stock_status' -%}
               <div
