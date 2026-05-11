@@ -128,12 +128,11 @@
                         param_name: {{ filter.param_name -}}
                         <br>
                         <br>
-                        {{ filter |json }}
-                        min_value.value (cents): {{ filter.min_value.value | default: 'nil' -}}
+                        min_value.value (cents): {{ filter.min_value.param_name | default: 'nil' -}}
                         <br>
-                        max_value.value (cents): {{ filter.max_value.value | default: 'nil' -}}
+                        max_value.value (cents): {{ filter.max_value.param_name | default: 'nil' -}}
                         <br>
-                        range_max.value (cents): {{ filter.range_max.value | default: 'nil' -}}
+                        range_max.value (cents): {{ filter.range_max.param_name | default: 'nil' -}}
                         <br>
                       </div>
                     {% endif %}
