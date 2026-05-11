@@ -1,66 +1,107 @@
 {% comment %}
-  Renders a dual-handle price range slider + numeric inputs for the current collection.
+  price-range-filter
 
-  - Min is fixed at 0
-  - Max is the max product.price_max in the current collection page
-  - Values are shown in store currency units (not cents)
+  A reusable dual-handle price range UI (inputs + slider).
 
-  Example:
-  {% render 'price-range-filter' %}
+  This snippet does NOT calculate min/max by itself.
+  You MUST pass min_cents and max_cents in cents (e.g. $10.00 => 1000).
+
+  Params (all in cents unless noted):
+  - min_cents (number, required)
+  - max_cents (number, required)
+  - current_min_cents (number, optional)
+  - current_max_cents (number, optional)
+  - min_param_name (string, required) - input name for min
+  - max_param_name (string, required) - input name for max
+  - label (string, optional) - heading above controls
+
+  Example (in main-collection-v2):
+  {% render 'price-range-filter',
+    min_cents: 0,
+    max_cents: filter.range_max,
+    current_min_cents: filter.min_value.value,
+    current_max_cents: filter.max_value.value,
+    min_param_name: filter.min_value.param_name,
+    max_param_name: filter.max_value.param_name,
+    label: filter.label
+  %}
 {% endcomment %}
 
 {% liquid
-  assign max_price_cents = 0
+  assign min_cents = min_cents | default: 0
+  assign max_cents = max_cents | default: 0
 
-  if collection and collection.products_count > 0
-    for product in collection.products
-      if product.price_max > max_price_cents
-        assign max_price_cents = product.price_max
-      endif
-    endfor
+  if max_cents == 0 or max_cents < min_cents
+    assign max_cents = min_cents | plus: 10000
   endif
 
-  comment
-    max_price_cents 是整数（以分为单位），例如 $10.00 => 1000
-    slider 和输入框用“元”为单位，方便用户理解
-  endcomment
+  assign min_units = min_cents | divided_by: 100.0
+  assign max_units = max_cents | divided_by: 100.0
 
-  if max_price_cents == 0
-    assign max_price_cents = 10000
+  assign current_min_units = min_units
+  if current_min_cents
+    assign current_min_units = current_min_cents | divided_by: 100.0
   endif
 
-  assign max_price_units = max_price_cents | divided_by: 100.0 | round: 2
+  assign current_max_units = max_units
+  if current_max_cents
+    assign current_max_units = current_max_cents | divided_by: 100.0
+  endif
+
+  # Clamp current values into [min, max]
+  if current_min_units < min_units
+    assign current_min_units = min_units
+  endif
+  if current_max_units > max_units
+    assign current_max_units = max_units
+  endif
+  if current_min_units > current_max_units
+    assign current_min_units = current_max_units
+  endif
 %}
 
 <div
   class="price-range"
   data-price-range
-  data-max-price="{{ max_price_units }}"
+  data-min-price="{{ min_units }}"
+  data-max-price="{{ max_units }}"
 >
+  {% if label %}
+    <h3 class="price-range__heading">
+      {{ label | escape }}
+    </h3>
+  {% endif %}
+
   <div class="price-range__inputs">
     <label class="price-range__field">
-      <span class="price-range__label">Min</span>
+      <span class="price-range__label">
+        {{ 'collections.filters.from' | t | default: 'Min' }}
+      </span>
       <input
         type="number"
         class="price-range__input"
         data-price-min-input
-        min="0"
-        max="{{ max_price_units }}"
+        name="{{ min_param_name }}"
+        min="{{ min_units }}"
+        max="{{ max_units }}"
         step="1"
-        value="0"
+        value="{{ current_min_units | floor }}"
       >
     </label>
 
     <label class="price-range__field">
-      <span class="price-range__label">Max</span>
+      <span class="price-range__label">
+        {{ 'collections.filters.to' | t | default: 'Max' }}
+      </span>
       <input
         type="number"
         class="price-range__input"
         data-price-max-input
-        min="0"
-        max="{{ max_price_units }}"
+        name="{{ max_param_name }}"
+        min="{{ min_units }}"
+        max="{{ max_units }}"
         step="1"
-        value="{{ max_price_units }}"
+        value="{{ current_max_units | ceil }}"
       >
     </label>
   </div>
@@ -68,7 +109,7 @@
   <div class="price-range__slider" data-price-slider>
     <!-- 背景轨道 -->
     <div class="price-range__track"></div>
-    <!-- 选中区间 -->
+    <!-- 激活区间 -->
     <div class="price-range__range" data-price-range-active></div>
 
     <!-- 左滑块（最小值） -->
@@ -76,10 +117,10 @@
       type="range"
       class="price-range__thumb price-range__thumb--min"
       data-price-min-range
-      min="0"
-      max="{{ max_price_units }}"
+      min="{{ min_units }}"
+      max="{{ max_units }}"
       step="1"
-      value="0"
+      value="{{ current_min_units | floor }}"
     >
 
     <!-- 右滑块（最大值） -->
@@ -87,10 +128,10 @@
       type="range"
       class="price-range__thumb price-range__thumb--max"
       data-price-max-range
-      min="0"
-      max="{{ max_price_units }}"
+      min="{{ min_units }}"
+      max="{{ max_units }}"
       step="1"
-      value="{{ max_price_units }}"
+      value="{{ current_max_units | ceil }}"
     >
   </div>
 </div>
@@ -100,6 +141,12 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+  }
+
+  .price-range__heading {
+    margin: 0 0 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
   .price-range__inputs {
@@ -162,7 +209,7 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    pointer-events: none; /* 交互通过伪元素 */
+    pointer-events: none;
     background: none;
     -webkit-appearance: none;
     appearance: none;
@@ -179,7 +226,7 @@
     border: 2px solid rgba(var(--color-foreground), 1);
     box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
     cursor: pointer;
-    margin-top: -5px; /* 让 thumb 垂直居中轨道，可根据轨道高度微调 */
+    margin-top: -5px;
   }
 
   .price-range__thumb::-moz-range-thumb {
@@ -204,7 +251,6 @@
     cursor: pointer;
   }
 
-  /* 去除默认轨道样式，交给我们自己的 track 来显示 */
   .price-range__thumb::-webkit-slider-runnable-track {
     background: transparent;
   }
@@ -222,115 +268,114 @@
 
 {% javascript %}
   document.addEventListener('DOMContentLoaded', function () {
-    var priceRange = document.querySelector('[data-price-range]');
-    if (!priceRange) return;
+    var priceRanges = document.querySelectorAll('[data-price-range]');
+    if (!priceRanges.length) return;
 
-    var maxPrice = parseFloat(priceRange.getAttribute('data-max-price')) || 0;
+    priceRanges.forEach(function (priceRange) {
+      var minUnits = parseFloat(priceRange.getAttribute('data-min-price')) || 0;
+      var maxUnits = parseFloat(priceRange.getAttribute('data-max-price')) || 0;
 
-    var minInput = priceRange.querySelector('[data-price-min-input]');
-    var maxInput = priceRange.querySelector('[data-price-max-input]');
-    var minRange = priceRange.querySelector('[data-price-min-range]');
-    var maxRange = priceRange.querySelector('[data-price-max-range]');
-    var activeRange = priceRange.querySelector('[data-price-range-active]');
+      var minInput = priceRange.querySelector('[data-price-min-input]');
+      var maxInput = priceRange.querySelector('[data-price-max-input]');
+      var minRange = priceRange.querySelector('[data-price-min-range]');
+      var maxRange = priceRange.querySelector('[data-price-max-range]');
+      var activeRange = priceRange.querySelector('[data-price-range-active]');
 
-    if (!minInput || !maxInput || !minRange || !maxRange || !activeRange) return;
+      if (!minInput || !maxInput || !minRange || !maxRange || !activeRange) return;
 
-    // 保证值在 [0, maxPrice]，并且 min <= max
-    function clampValues(min, max) {
-      if (min < 0) min = 0;
-      if (max < 0) max = 0;
-      if (min > maxPrice) min = maxPrice;
-      if (max > maxPrice) max = maxPrice;
-      if (min > max) min = max;
-      return { min: min, max: max };
-    }
+      function clampValues(min, max) {
+        if (min < minUnits) min = minUnits;
+        if (max < minUnits) max = minUnits;
+        if (min > maxUnits) min = maxUnits;
+        if (max > maxUnits) max = maxUnits;
+        if (min > max) min = max;
+        return { min: min, max: max };
+      }
 
-    // 更新滑动条激活区间 UI
-    function updateActiveRange(min, max) {
-      var percentMin = (min / maxPrice) * 100;
-      var percentMax = (max / maxPrice) * 100;
+      function updateActiveRange(min, max) {
+        if (maxUnits <= minUnits) {
+          activeRange.style.left = '0%';
+          activeRange.style.right = '100%';
+          return;
+        }
+        var percentMin = ((min - minUnits) / (maxUnits - minUnits)) * 100;
+        var percentMax = ((max - minUnits) / (maxUnits - minUnits)) * 100;
 
-      activeRange.style.left = percentMin + '%';
-      activeRange.style.right = 100 - percentMax + '%';
-    }
+        activeRange.style.left = percentMin + '%';
+        activeRange.style.right = 100 - percentMax + '%';
+      }
 
-    // 初始化
-    var initialMin = parseFloat(minInput.value) || 0;
-    var initialMax = parseFloat(maxInput.value) || maxPrice;
-    var clamped = clampValues(initialMin, initialMax);
+      var currentMin = parseFloat(minInput.value) || minUnits;
+      var currentMax = parseFloat(maxInput.value) || maxUnits;
+      var clamped = clampValues(currentMin, currentMax);
 
-    minInput.value = clamped.min;
-    maxInput.value = clamped.max;
-    minRange.value = clamped.min;
-    maxRange.value = clamped.max;
-    updateActiveRange(clamped.min, clamped.max);
+      minInput.value = clamped.min;
+      maxInput.value = clamped.max;
+      minRange.value = clamped.min;
+      maxRange.value = clamped.max;
+      updateActiveRange(clamped.min, clamped.max);
 
-    // 滑块 - 最小值
-    minRange.addEventListener('input', function () {
-      var minVal = parseFloat(minRange.value) || 0;
-      var maxVal = parseFloat(maxRange.value) || 0;
-      var clamped = clampValues(minVal, maxVal);
+      minRange.addEventListener('input', function () {
+        var minVal = parseFloat(minRange.value) || minUnits;
+        var maxVal = parseFloat(maxRange.value) || maxUnits;
+        var clamped = clampValues(minVal, maxVal);
 
-      // 保证 min thumb 不超过 max thumb
-      if (clamped.min > clamped.max) {
-        clamped.min = clamped.max;
+        if (clamped.min > clamped.max) {
+          clamped.min = clamped.max;
+          minRange.value = clamped.min;
+        }
+
+        minInput.value = clamped.min;
+        maxInput.value = clamped.max;
+        updateActiveRange(clamped.min, clamped.max);
+      });
+
+      maxRange.addEventListener('input', function () {
+        var minVal = parseFloat(minRange.value) || minUnits;
+        var maxVal = parseFloat(maxRange.value) || maxUnits;
+        var clamped = clampValues(minVal, maxVal);
+
+        if (clamped.max < clamped.min) {
+          clamped.max = clamped.min;
+          maxRange.value = clamped.max;
+        }
+
+        minInput.value = clamped.min;
+        maxInput.value = clamped.max;
+        updateActiveRange(clamped.min, clamped.max);
+      });
+
+      minInput.addEventListener('change', function () {
+        var minVal = parseFloat(minInput.value) || minUnits;
+        var maxVal = parseFloat(maxInput.value) || maxUnits;
+        var clamped = clampValues(minVal, maxVal);
+
+        if (clamped.min > clamped.max) {
+          clamped.min = clamped.max;
+        }
+
+        minInput.value = clamped.min;
+        maxInput.value = clamped.max;
         minRange.value = clamped.min;
-      }
-
-      minInput.value = clamped.min;
-      maxInput.value = clamped.max;
-      updateActiveRange(clamped.min, clamped.max);
-    });
-
-    // 滑块 - 最大值
-    maxRange.addEventListener('input', function () {
-      var minVal = parseFloat(minRange.value) || 0;
-      var maxVal = parseFloat(maxRange.value) || 0;
-      var clamped = clampValues(minVal, maxVal);
-
-      // 保证 max thumb 不小于 min thumb
-      if (clamped.max < clamped.min) {
-        clamped.max = clamped.min;
         maxRange.value = clamped.max;
-      }
+        updateActiveRange(clamped.min, clamped.max);
+      });
 
-      minInput.value = clamped.min;
-      maxInput.value = clamped.max;
-      updateActiveRange(clamped.min, clamped.max);
-    });
+      maxInput.addEventListener('change', function () {
+        var minVal = parseFloat(minInput.value) || minUnits;
+        var maxVal = parseFloat(maxInput.value) || maxUnits;
+        var clamped = clampValues(minVal, maxVal);
 
-    // 输入框 - 最小值
-    minInput.addEventListener('change', function () {
-      var minVal = parseFloat(minInput.value) || 0;
-      var maxVal = parseFloat(maxInput.value) || 0;
-      var clamped = clampValues(minVal, maxVal);
+        if (clamped.max < clamped.min) {
+          clamped.max = clamped.min;
+        }
 
-      if (clamped.min > clamped.max) {
-        clamped.min = clamped.max;
-      }
-
-      minInput.value = clamped.min;
-      maxInput.value = clamped.max;
-      minRange.value = clamped.min;
-      maxRange.value = clamped.max;
-      updateActiveRange(clamped.min, clamped.max);
-    });
-
-    // 输入框 - 最大值
-    maxInput.addEventListener('change', function () {
-      var minVal = parseFloat(minInput.value) || 0;
-      var maxVal = parseFloat(maxInput.value) || 0;
-      var clamped = clampValues(minVal, maxVal);
-
-      if (clamped.max < clamped.min) {
-        clamped.max = clamped.min;
-      }
-
-      minInput.value = clamped.min;
-      maxInput.value = clamped.max;
-      minRange.value = clamped.min;
-      maxRange.value = clamped.max;
-      updateActiveRange(clamped.min, clamped.max);
+        minInput.value = clamped.min;
+        maxInput.value = clamped.max;
+        minRange.value = clamped.min;
+        maxRange.value = clamped.max;
+        updateActiveRange(clamped.min, clamped.max);
+      });
     });
   });
 {% endjavascript %}
