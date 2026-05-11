@@ -13,14 +13,14 @@
 {% if filter and filter.type == 'price_range' %}
   {%- assign min_value_cents = filter.min_value.value -%}
   {%- assign max_value_cents = filter.max_value.value -%}
-  {%- assign range_max_cents = filter.range_max.value -%}
+  {%- assign range_max_cents = filter.range_max -%}
+
+  {%- if range_max_cents == null or range_max_cents == 0 -%}
+    {%- assign range_max_cents = 100000 -%}
+  {%- endif -%}
 
   {%- capture range_max_units -%}
-    {%- if range_max_cents -%}
-      {{ range_max_cents | money_without_currency | replace: ',', '' }}
-    {%- else -%}
-      1000
-    {%- endif -%}
+    {{ range_max_cents | money_without_currency | replace: ',', '' }}
   {%- endcapture -%}
 
   {%- assign slider_min_units = 0 -%}
