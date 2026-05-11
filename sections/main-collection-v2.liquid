@@ -78,6 +78,7 @@
           id="main-collection-v2-filters-form-{{ section.id }}"
           class="main-collection-v2__filters"
           method="get"
+          data-main-collection-filters
         >
           {% for filter in collection.filters %}
             <div class="main-collection-v2__filter">
@@ -550,14 +551,15 @@
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
+      // 默认 list 视图
       container.classList.add('main-collection-v2--view-list');
 
       var listButton = container.querySelector('.main-collection-v2__view-button--list');
       var gridButton = container.querySelector('.main-collection-v2__view-button--grid');
 
-      if (!listButton || !gridButton) return;
-
       function setViewMode(mode) {
+        if (!listButton || !gridButton) return;
+
         if (mode === 'grid') {
           container.classList.remove('main-collection-v2--view-list');
           container.classList.add('main-collection-v2--view-grid');
@@ -579,15 +581,52 @@
         }
       }
 
-      listButton.addEventListener('click', function () {
+      if (listButton && gridButton) {
+        listButton.addEventListener('click', function () {
+          setViewMode('list');
+        });
+
+        gridButton.addEventListener('click', function () {
+          setViewMode('grid');
+        });
+
         setViewMode('list');
+      }
+
+      // ====== 新增：自动提交 filters on change ======
+      var filtersForm = container.querySelector('[data-main-collection-filters]');
+      if (!filtersForm) return;
+
+      var autoSubmitTimeout = null;
+
+      function scheduleAutoSubmit() {
+        if (autoSubmitTimeout) {
+          clearTimeout(autoSubmitTimeout);
+        }
+        autoSubmitTimeout = setTimeout(function () {
+          // 避免还在 Theme Editor 的预览里做奇怪的事情
+          // 这里可以简单检查一下是否有 form.action（一般总是有）
+          filtersForm.submit();
+        }, 300); // 300ms debounce
+      }
+
+      // 监听表单内部相关控件的变化
+      filtersForm.addEventListener('change', function (event) {
+        var target = event.target;
+
+        // 排除点击 "Apply filters" 按钮自身触发的 change（通常不会有）
+        if (!target) return;
+
+        // 任意 input/select 的 change 都会触发 auto-submit
+        scheduleAutoSubmit();
       });
 
-      gridButton.addEventListener('click', function () {
-        setViewMode('grid');
+      // 阻止按回车键在某些输入框里触发多次提交（可选）
+      filtersForm.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+        }
       });
-
-      setViewMode('list');
     }
 
     document.addEventListener('DOMContentLoaded', function () {
