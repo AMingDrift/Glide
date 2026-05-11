@@ -119,34 +119,44 @@
                   </div>
 
                 {%- when 'price_range' -%}
-                  <div class="main-collection-v2__filter-options main-collection-v2__filter-options--price">
-                    <div class="main-collection-v2__filter-price-field">
-                      <label>
-                        <span>Min</span>
-                        <input
-                          type="number"
-                          name="{{ filter.min_value.param_name }}"
-                          value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
-                          min="0"
-                          step="1"
-                          inputmode="numeric"
-                        >
-                      </label>
-                    </div>
-                    <div class="main-collection-v2__filter-price-field">
-                      <label>
-                        <span>Max</span>
-                        <input
-                          type="number"
-                          name="{{ filter.max_value.param_name }}"
-                          value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
-                          min="0"
-                          step="1"
-                          inputmode="numeric"
-                        >
-                      </label>
-                    </div>
-                  </div>
+                  {% capture price_popup_content %}
+    <div class="main-collection-v2__filter-options main-collection-v2__filter-options--price">
+      <div class="main-collection-v2__filter-price-field">
+        <label>
+          <span>Min</span>
+          <input
+            type="number"
+            name="{{ filter.min_value.param_name }}"
+            value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+            min="0"
+            step="1"
+            inputmode="numeric"
+          >
+        </label>
+      </div>
+      <div class="main-collection-v2__filter-price-field">
+        <label>
+          <span>Max</span>
+          <input
+            type="number"
+            name="{{ filter.max_value.param_name }}"
+            value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+            min="0"
+            step="1"
+            inputmode="numeric"
+          >
+        </label>
+      </div>
+    </div>
+  {% endcapture %}
+
+                  {% render 'popup-pill',
+                    summary_label: 'Price filter',
+                    summary_text: 'Price',
+                    popup_label: 'Price filter',
+                    popup_alignment: 'start',
+                    content: price_popup_content
+                  %}
 
                 {%- else -%}
                   <div class="main-collection-v2__filter-options main-collection-v2__filter-options--select">
