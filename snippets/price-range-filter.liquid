@@ -251,11 +251,10 @@
       if (!wrapper) return;
 
       var minDisplayInput =
-        wrapper.querySelector('input[name="{{ filter.min_value.param_name }}"]') ||
-        wrapper.querySelector('input[name$=".gte"]');
+        wrapper.querySelector('input[type="number"][name*=".gte"]') || wrapper.querySelector('input[type="number"]');
       var maxDisplayInput =
-        wrapper.querySelector('input[name="{{ filter.max_value.param_name }}"]') ||
-        wrapper.querySelector('input[name$=".lte"]');
+        wrapper.querySelector('input[type="number"][name*=".lte"]') ||
+        wrapper.querySelectorAll('input[type="number"]')[1];
 
       var sliderMin = wrapper.querySelector('.price-range-filter__slider-input--min');
       var sliderMax = wrapper.querySelector('.price-range-filter__slider-input--max');
