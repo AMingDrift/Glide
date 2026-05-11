@@ -128,7 +128,7 @@
                         param_name: {{ filter.param_name -}}
                         <br>
                         <br>
-
+                        {{ filter |json }}
                         min_value.value (cents): {{ filter.min_value.value | default: 'nil' -}}
                         <br>
                         max_value.value (cents): {{ filter.max_value.value | default: 'nil' -}}
