@@ -3,7 +3,7 @@
 
   Behavior:
   - UI uses normal currency units (e.g. 23.50)
-  - Converts to cents via hidden inputs on form submit (for Shopify filters)
+  - Form submits directly with Shopify's param names (no JS conversion, no hidden fields)
   - Uses only hard-coded English strings (no translation keys).
   - When there is no active price filter, the UI defaults to 0 ~ filter.range_max.
 
@@ -46,8 +46,6 @@
     <div
       class="price-range-filter"
       data-price-range-filter
-      data-param-min="{{ filter.min_value.param_name }}"
-      data-param-max="{{ filter.max_value.param_name }}"
       data-slider-min="{{ slider_min_units }}"
       data-slider-max="{{ slider_max_units }}"
     >
@@ -79,7 +77,7 @@
             <input
               class="price-range-filter__input"
               type="number"
-              name="price-min-display"
+              name="{{ filter.min_value.param_name }}"
               value="{{ min_display | strip }}"
               min="{{ slider_min_units }}"
               max="{{ slider_max_units }}"
@@ -95,7 +93,7 @@
             <input
               class="price-range-filter__input"
               type="number"
-              name="price-max-display"
+              name="{{ filter.max_value.param_name }}"
               value="{{ max_display | strip }}"
               min="{{ slider_min_units }}"
               max="{{ slider_max_units }}"
@@ -252,24 +250,21 @@
     function setupPriceRangeFilter(wrapper) {
       if (!wrapper) return;
 
-      var form = wrapper.closest('form');
-      if (!form) return;
-
-      var minDisplayInput = wrapper.querySelector('input[name="price-min-display"]');
-      var maxDisplayInput = wrapper.querySelector('input[name="price-max-display"]');
+      var minDisplayInput =
+        wrapper.querySelector('input[name="{{ filter.min_value.param_name }}"]') ||
+        wrapper.querySelector('input[name$=".gte"]');
+      var maxDisplayInput =
+        wrapper.querySelector('input[name="{{ filter.max_value.param_name }}"]') ||
+        wrapper.querySelector('input[name$=".lte"]');
 
       var sliderMin = wrapper.querySelector('.price-range-filter__slider-input--min');
       var sliderMax = wrapper.querySelector('.price-range-filter__slider-input--max');
       var sliderTrack = wrapper.querySelector('.price-range-filter__slider-track');
       var sliderRange = wrapper.querySelector('.price-range-filter__slider-range');
 
-      var paramMin = wrapper.getAttribute('data-param-min');
-      var paramMax = wrapper.getAttribute('data-param-max');
-
       var sliderMinBound = parseFloat(wrapper.getAttribute('data-slider-min')) || 0;
       var sliderMaxBound = parseFloat(wrapper.getAttribute('data-slider-max')) || 0;
 
-      if (!paramMin && !paramMax) return;
       if (!sliderMin || !sliderMax || !sliderTrack || !sliderRange) return;
 
       function updateSliderRange() {
@@ -348,37 +343,6 @@
       }
 
       syncFromInputs();
-
-      form.addEventListener('submit', function () {
-        // 清理之前的隐藏字段
-        var existingHidden = form.querySelectorAll('input[name="' + paramMin + '"], input[name="' + paramMax + '"]');
-        existingHidden.forEach(function (input) {
-          input.parentNode.removeChild(input);
-        });
-
-        // 提交时：直接把 UI 中的金额写入真实参数（单位是元/美元）
-        if (paramMin && minDisplayInput && minDisplayInput.value) {
-          var minUnits = parseFloat(minDisplayInput.value);
-          if (!isNaN(minUnits)) {
-            var hiddenMin = document.createElement('input');
-            hiddenMin.type = 'hidden';
-            hiddenMin.name = paramMin;
-            hiddenMin.value = String(minUnits);
-            form.appendChild(hiddenMin);
-          }
-        }
-
-        if (paramMax && maxDisplayInput && maxDisplayInput.value) {
-          var maxUnits = parseFloat(maxDisplayInput.value);
-          if (!isNaN(maxUnits)) {
-            var hiddenMax = document.createElement('input');
-            hiddenMax.type = 'hidden';
-            hiddenMax.name = paramMax;
-            hiddenMax.value = String(maxUnits);
-            form.appendChild(hiddenMax);
-          }
-        }
-      });
     }
 
     function initAllPriceRangeFilters(root) {
