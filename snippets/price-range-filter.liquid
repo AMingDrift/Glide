@@ -350,19 +350,20 @@
       syncFromInputs();
 
       form.addEventListener('submit', function () {
+        // 清理之前的隐藏字段
         var existingHidden = form.querySelectorAll('input[name="' + paramMin + '"], input[name="' + paramMax + '"]');
         existingHidden.forEach(function (input) {
           input.parentNode.removeChild(input);
         });
 
+        // 提交时：直接把 UI 中的金额写入真实参数（单位是元/美元）
         if (paramMin && minDisplayInput && minDisplayInput.value) {
           var minUnits = parseFloat(minDisplayInput.value);
           if (!isNaN(minUnits)) {
-            var minCents = Math.round(minUnits * 100);
             var hiddenMin = document.createElement('input');
             hiddenMin.type = 'hidden';
             hiddenMin.name = paramMin;
-            hiddenMin.value = String(minCents);
+            hiddenMin.value = String(minUnits);
             form.appendChild(hiddenMin);
           }
         }
@@ -370,11 +371,10 @@
         if (paramMax && maxDisplayInput && maxDisplayInput.value) {
           var maxUnits = parseFloat(maxDisplayInput.value);
           if (!isNaN(maxUnits)) {
-            var maxCents = Math.round(maxUnits * 100);
             var hiddenMax = document.createElement('input');
             hiddenMax.type = 'hidden';
             hiddenMax.name = paramMax;
-            hiddenMax.value = String(maxCents);
+            hiddenMax.value = String(maxUnits);
             form.appendChild(hiddenMax);
           }
         }
