@@ -72,9 +72,7 @@
 
   <div class="price-range__inputs">
     <label class="price-range__field">
-      <span class="price-range__label">
-        {{ 'collections.filters.from' | t | default: 'Min' }}
-      </span>
+      <span class="price-range__label"> Min </span>
       <input
         type="number"
         class="price-range__input"
@@ -88,9 +86,7 @@
     </label>
 
     <label class="price-range__field">
-      <span class="price-range__label">
-        {{ 'collections.filters.to' | t | default: 'Max' }}
-      </span>
+      <span class="price-range__label"> Max </span>
       <input
         type="number"
         class="price-range__input"
@@ -266,8 +262,8 @@
     if (!priceRanges.length) return;
 
     priceRanges.forEach(function (priceRange) {
-      var minUnits = parseFloat(priceRange.getAttribute('data-min-price')) || 0;
-      var maxUnits = parseFloat(priceRange.getAttribute('data-max-price')) || 0;
+      var minCents = parseInt(priceRange.getAttribute('data-min-cents'), 10) || 0;
+      var maxCents = parseInt(priceRange.getAttribute('data-max-cents'), 10) || 0;
 
       var minInput = priceRange.querySelector('[data-price-min-input]');
       var maxInput = priceRange.querySelector('[data-price-max-input]');
@@ -278,29 +274,29 @@
       if (!minInput || !maxInput || !minRange || !maxRange || !activeRange) return;
 
       function clampValues(min, max) {
-        if (min < minUnits) min = minUnits;
-        if (max < minUnits) max = minUnits;
-        if (min > maxUnits) min = maxUnits;
-        if (max > maxUnits) max = maxUnits;
+        if (min < minCents) min = minCents;
+        if (max < minCents) max = minCents;
+        if (min > maxCents) min = maxCents;
+        if (max > maxCents) max = maxCents;
         if (min > max) min = max;
         return { min: min, max: max };
       }
 
       function updateActiveRange(min, max) {
-        if (maxUnits <= minUnits) {
+        if (maxCents <= minCents) {
           activeRange.style.left = '0%';
           activeRange.style.right = '100%';
           return;
         }
-        var percentMin = ((min - minUnits) / (maxUnits - minUnits)) * 100;
-        var percentMax = ((max - minUnits) / (maxUnits - minUnits)) * 100;
+        var percentMin = ((min - minCents) / (maxCents - minCents)) * 100;
+        var percentMax = ((max - minCents) / (maxCents - minCents)) * 100;
 
         activeRange.style.left = percentMin + '%';
         activeRange.style.right = 100 - percentMax + '%';
       }
 
-      var currentMin = parseFloat(minInput.value) || minUnits;
-      var currentMax = parseFloat(maxInput.value) || maxUnits;
+      var currentMin = parseInt(minInput.value, 10) || minCents;
+      var currentMax = parseInt(maxInput.value, 10) || maxCents;
       var clamped = clampValues(currentMin, currentMax);
 
       minInput.value = clamped.min;
@@ -310,8 +306,8 @@
       updateActiveRange(clamped.min, clamped.max);
 
       minRange.addEventListener('input', function () {
-        var minVal = parseFloat(minRange.value) || minUnits;
-        var maxVal = parseFloat(maxRange.value) || maxUnits;
+        var minVal = parseInt(minRange.value, 10) || minCents;
+        var maxVal = parseInt(maxRange.value, 10) || maxCents;
         var clamped = clampValues(minVal, maxVal);
 
         if (clamped.min > clamped.max) {
@@ -325,8 +321,8 @@
       });
 
       maxRange.addEventListener('input', function () {
-        var minVal = parseFloat(minRange.value) || minUnits;
-        var maxVal = parseFloat(maxRange.value) || maxUnits;
+        var minVal = parseInt(minRange.value, 10) || minCents;
+        var maxVal = parseInt(maxRange.value, 10) || maxCents;
         var clamped = clampValues(minVal, maxVal);
 
         if (clamped.max < clamped.min) {
@@ -340,8 +336,8 @@
       });
 
       minInput.addEventListener('change', function () {
-        var minVal = parseFloat(minInput.value) || minUnits;
-        var maxVal = parseFloat(maxInput.value) || maxUnits;
+        var minVal = parseInt(minInput.value, 10) || minCents;
+        var maxVal = parseInt(maxInput.value, 10) || maxCents;
         var clamped = clampValues(minVal, maxVal);
 
         if (clamped.min > clamped.max) {
@@ -356,8 +352,8 @@
       });
 
       maxInput.addEventListener('change', function () {
-        var minVal = parseFloat(minInput.value) || minUnits;
-        var maxVal = parseFloat(maxInput.value) || maxUnits;
+        var minVal = parseInt(minInput.value, 10) || minCents;
+        var maxVal = parseInt(maxInput.value, 10) || maxCents;
         var clamped = clampValues(minVal, maxVal);
 
         if (clamped.max < clamped.min) {
