@@ -137,16 +137,16 @@
                       %}
 
                       {%- capture popup_content -%}
-        {% render 'price-range-filter',
-          min_cents: min_cents,
-          max_cents: max_cents,
-          current_min_cents: current_min_cents,
-          current_max_cents: current_max_cents,
-          min_param_name: filter.min_value.param_name,
-          max_param_name: filter.max_value.param_name,
-          label: filter.label
-        %}
-      {%- endcapture -%}
+                        {% render 'price-range-filter',
+                          min_cents: min_cents,
+                          max_cents: max_cents,
+                          current_min_cents: current_min_cents,
+                          current_max_cents: current_max_cents,
+                          min_param_name: filter.min_value.param_name,
+                          max_param_name: filter.max_value.param_name,
+                          label: filter.label
+                        %}
+                      {%- endcapture -%}
 
                       {%
                         render 'popup-pill',
