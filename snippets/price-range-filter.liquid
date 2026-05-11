@@ -35,36 +35,34 @@
     assign max_cents = min_cents | plus: 10000
   endif
 
-  assign min_units = min_cents | divided_by: 100.0
-  assign max_units = max_cents | divided_by: 100.0
-
-  assign current_min_units = min_units
+  # 当前值（cents）
+  assign current_min_cents_value = min_cents
   if current_min_cents
-    assign current_min_units = current_min_cents | divided_by: 100.0
+    assign current_min_cents_value = current_min_cents
   endif
 
-  assign current_max_units = max_units
+  assign current_max_cents_value = max_cents
   if current_max_cents
-    assign current_max_units = current_max_cents | divided_by: 100.0
+    assign current_max_cents_value = current_max_cents
   endif
 
-  # Clamp current values into [min, max]
-  if current_min_units < min_units
-    assign current_min_units = min_units
+  # Clamp
+  if current_min_cents_value < min_cents
+    assign current_min_cents_value = min_cents
   endif
-  if current_max_units > max_units
-    assign current_max_units = max_units
+  if current_max_cents_value > max_cents
+    assign current_max_cents_value = max_cents
   endif
-  if current_min_units > current_max_units
-    assign current_min_units = current_max_units
+  if current_min_cents_value > current_max_cents_value
+    assign current_min_cents_value = current_max_cents_value
   endif
 %}
 
 <div
   class="price-range"
   data-price-range
-  data-min-price="{{ min_units }}"
-  data-max-price="{{ max_units }}"
+  data-min-cents="{{ min_cents }}"
+  data-max-cents="{{ max_cents }}"
 >
   {% if label %}
     <h3 class="price-range__heading">
@@ -74,60 +72,60 @@
 
   <div class="price-range__inputs">
     <label class="price-range__field">
-      <span class="price-range__label"> Min </span>
+      <span class="price-range__label">
+        {{ 'collections.filters.from' | t | default: 'Min' }}
+      </span>
       <input
         type="number"
         class="price-range__input"
         data-price-min-input
         name="{{ min_param_name }}"
-        min="{{ min_units }}"
-        max="{{ max_units }}"
+        min="{{ min_cents }}"
+        max="{{ max_cents }}"
         step="1"
-        value="{{ current_min_units | floor }}"
+        value="{{ current_min_cents_value }}"
       >
     </label>
 
     <label class="price-range__field">
-      <span class="price-range__label"> Max </span>
+      <span class="price-range__label">
+        {{ 'collections.filters.to' | t | default: 'Max' }}
+      </span>
       <input
         type="number"
         class="price-range__input"
         data-price-max-input
         name="{{ max_param_name }}"
-        min="{{ min_units }}"
-        max="{{ max_units }}"
+        min="{{ min_cents }}"
+        max="{{ max_cents }}"
         step="1"
-        value="{{ current_max_units | ceil }}"
+        value="{{ current_max_cents_value }}"
       >
     </label>
   </div>
 
   <div class="price-range__slider" data-price-slider>
-    <!-- 背景轨道 -->
     <div class="price-range__track"></div>
-    <!-- 激活区间 -->
     <div class="price-range__range" data-price-range-active></div>
 
-    <!-- 左滑块（最小值） -->
     <input
       type="range"
       class="price-range__thumb price-range__thumb--min"
       data-price-min-range
-      min="{{ min_units }}"
-      max="{{ max_units }}"
+      min="{{ min_cents }}"
+      max="{{ max_cents }}"
       step="1"
-      value="{{ current_min_units | floor }}"
+      value="{{ current_min_cents_value }}"
     >
 
-    <!-- 右滑块（最大值） -->
     <input
       type="range"
       class="price-range__thumb price-range__thumb--max"
       data-price-max-range
-      min="{{ min_units }}"
-      max="{{ max_units }}"
+      min="{{ min_cents }}"
+      max="{{ max_cents }}"
       step="1"
-      value="{{ current_max_units | ceil }}"
+      value="{{ current_max_cents_value }}"
     >
   </div>
 </div>
