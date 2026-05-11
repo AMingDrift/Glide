@@ -27,9 +27,9 @@
             </div>
           {% endif %}
         </div>
-
-        {% render 'collection-controls', collection: collection, current_sort_by: current_sort_by %}
       </header>
+
+      {% render 'collection-controls', collection: collection, current_sort_by: current_sort_by %}
     </form>
 
     {% paginate collection.products by section.settings.products_per_page %}
@@ -91,7 +91,7 @@
   }
 
   .main-collection-v2__filters-wrapper {
-    margin: 0;
+    margin: 0 0 1.5rem;
     padding: 0;
     border: 0;
   }
@@ -101,7 +101,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 1.5rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     align-items: flex-start;
   }
 
@@ -119,142 +119,6 @@
   .main-collection-v2__description {
     color: inherit;
     opacity: 0.85;
-  }
-
-  .main-collection-v2__controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-    justify-content: flex-end;
-  }
-
-  .main-collection-v2__sort {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .main-collection-v2__sort-label {
-    font-size: 0.8rem;
-    opacity: 0.7;
-  }
-
-  .main-collection-v2__sort-select {
-    min-width: 180px;
-  }
-
-  .main-collection-v2__view-toggle {
-    display: inline-flex;
-    border-radius: 999px;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    overflow: hidden;
-  }
-
-  .main-collection-v2__view-button {
-    position: relative;
-    border: none;
-    background: transparent;
-    padding: 0.4rem 0.7rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  .main-collection-v2__view-button + .main-collection-v2__view-button {
-    border-left: 1px solid rgba(0, 0, 0, 0.12);
-  }
-
-  .main-collection-v2__view-button.is-active {
-    background: rgba(0, 0, 0, 0.06);
-  }
-
-  .main-collection-v2__view-icon {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    position: relative;
-  }
-
-  .main-collection-v2__view-icon--list::before,
-  .main-collection-v2__view-icon--list::after {
-    content: '';
-    position: absolute;
-    inset-inline: 2px;
-    height: 4px;
-    border-radius: 999px;
-    background: currentColor;
-  }
-
-  .main-collection-v2__view-icon--list::before {
-    top: 2px;
-  }
-
-  .main-collection-v2__view-icon--list::after {
-    bottom: 2px;
-  }
-
-  .main-collection-v2__view-icon--grid::before,
-  .main-collection-v2__view-icon--grid::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 3px;
-    box-shadow: 0 0 0 0 currentColor, 8px 0 0 0 currentColor, 0 8px 0 0 currentColor, 8px 8px 0 0 currentColor;
-  }
-
-  .main-collection-v2__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-
-  .main-collection-v2__filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 1.5rem;
-    align-items: flex-start;
-  }
-
-  .main-collection-v2__filter {
-    min-width: 180px;
-  }
-
-  .main-collection-v2__filter-label {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 0.25rem;
-  }
-
-  .main-collection-v2__filter-options--checkboxes {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .main-collection-v2__filter-option {
-    font-size: 0.85rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .main-collection-v2__filter-options--select select {
-    min-width: 180px;
-  }
-
-  .main-collection-v2__filters-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-  }
-
-  .main-collection-v2__filters-clear {
-    font-size: 0.85rem;
-    text-decoration: underline;
   }
 
   .main-collection-v2__results {
@@ -353,15 +217,6 @@
     }
 
     .main-collection-v2__header {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .main-collection-v2__controls {
-      justify-content: flex-start;
-    }
-
-    .main-collection-v2__filters {
       flex-direction: column;
       align-items: stretch;
     }
