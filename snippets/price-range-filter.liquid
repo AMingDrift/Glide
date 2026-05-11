@@ -35,34 +35,36 @@
     assign max_cents = min_cents | plus: 10000
   endif
 
-  # 当前值（cents）
-  assign current_min_cents_value = min_cents
+  assign min_units = min_cents | divided_by: 100.0
+  assign max_units = max_cents | divided_by: 100.0
+
+  assign current_min_units = min_units
   if current_min_cents
-    assign current_min_cents_value = current_min_cents
+    assign current_min_units = current_min_cents | divided_by: 100.0
   endif
 
-  assign current_max_cents_value = max_cents
+  assign current_max_units = max_units
   if current_max_cents
-    assign current_max_cents_value = current_max_cents
+    assign current_max_units = current_max_cents | divided_by: 100.0
   endif
 
-  # Clamp
-  if current_min_cents_value < min_cents
-    assign current_min_cents_value = min_cents
+  # Clamp current values into [min, max]
+  if current_min_units < min_units
+    assign current_min_units = min_units
   endif
-  if current_max_cents_value > max_cents
-    assign current_max_cents_value = max_cents
+  if current_max_units > max_units
+    assign current_max_units = max_units
   endif
-  if current_min_cents_value > current_max_cents_value
-    assign current_min_cents_value = current_max_cents_value
+  if current_min_units > current_max_units
+    assign current_min_units = current_max_units
   endif
 %}
 
 <div
   class="price-range"
   data-price-range
-  data-min-cents="{{ min_cents }}"
-  data-max-cents="{{ max_cents }}"
+  data-min-price="{{ min_units }}"
+  data-max-price="{{ max_units }}"
 >
   {% if label %}
     <h3 class="price-range__heading">
@@ -78,10 +80,10 @@
         class="price-range__input"
         data-price-min-input
         name="{{ min_param_name }}"
-        min="{{ min_cents }}"
-        max="{{ max_cents }}"
+        min="{{ min_units }}"
+        max="{{ max_units }}"
         step="1"
-        value="{{ current_min_cents_value }}"
+        value="{{ current_min_units | floor }}"
       >
     </label>
 
@@ -92,36 +94,40 @@
         class="price-range__input"
         data-price-max-input
         name="{{ max_param_name }}"
-        min="{{ min_cents }}"
-        max="{{ max_cents }}"
+        min="{{ min_units }}"
+        max="{{ max_units }}"
         step="1"
-        value="{{ current_max_cents_value }}"
+        value="{{ current_max_units | ceil }}"
       >
     </label>
   </div>
 
   <div class="price-range__slider" data-price-slider>
+    <!-- 背景轨道 -->
     <div class="price-range__track"></div>
+    <!-- 激活区间 -->
     <div class="price-range__range" data-price-range-active></div>
 
+    <!-- 左滑块（最小值） -->
     <input
       type="range"
       class="price-range__thumb price-range__thumb--min"
       data-price-min-range
-      min="{{ min_cents }}"
-      max="{{ max_cents }}"
+      min="{{ min_units }}"
+      max="{{ max_units }}"
       step="1"
-      value="{{ current_min_cents_value }}"
+      value="{{ current_min_units | floor }}"
     >
 
+    <!-- 右滑块（最大值） -->
     <input
       type="range"
       class="price-range__thumb price-range__thumb--max"
       data-price-max-range
-      min="{{ min_cents }}"
-      max="{{ max_cents }}"
+      min="{{ min_units }}"
+      max="{{ max_units }}"
       step="1"
-      value="{{ current_max_cents_value }}"
+      value="{{ current_max_units | ceil }}"
     >
   </div>
 </div>
@@ -262,8 +268,8 @@
     if (!priceRanges.length) return;
 
     priceRanges.forEach(function (priceRange) {
-      var minCents = parseInt(priceRange.getAttribute('data-min-cents'), 10) || 0;
-      var maxCents = parseInt(priceRange.getAttribute('data-max-cents'), 10) || 0;
+      var minUnits = parseFloat(priceRange.getAttribute('data-min-price')) || 0;
+      var maxUnits = parseFloat(priceRange.getAttribute('data-max-price')) || 0;
 
       var minInput = priceRange.querySelector('[data-price-min-input]');
       var maxInput = priceRange.querySelector('[data-price-max-input]');
@@ -274,29 +280,29 @@
       if (!minInput || !maxInput || !minRange || !maxRange || !activeRange) return;
 
       function clampValues(min, max) {
-        if (min < minCents) min = minCents;
-        if (max < minCents) max = minCents;
-        if (min > maxCents) min = maxCents;
-        if (max > maxCents) max = maxCents;
+        if (min < minUnits) min = minUnits;
+        if (max < minUnits) max = minUnits;
+        if (min > maxUnits) min = maxUnits;
+        if (max > maxUnits) max = maxUnits;
         if (min > max) min = max;
         return { min: min, max: max };
       }
 
       function updateActiveRange(min, max) {
-        if (maxCents <= minCents) {
+        if (maxUnits <= minUnits) {
           activeRange.style.left = '0%';
           activeRange.style.right = '100%';
           return;
         }
-        var percentMin = ((min - minCents) / (maxCents - minCents)) * 100;
-        var percentMax = ((max - minCents) / (maxCents - minCents)) * 100;
+        var percentMin = ((min - minUnits) / (maxUnits - minUnits)) * 100;
+        var percentMax = ((max - minUnits) / (maxUnits - minUnits)) * 100;
 
         activeRange.style.left = percentMin + '%';
         activeRange.style.right = 100 - percentMax + '%';
       }
 
-      var currentMin = parseInt(minInput.value, 10) || minCents;
-      var currentMax = parseInt(maxInput.value, 10) || maxCents;
+      var currentMin = parseFloat(minInput.value) || minUnits;
+      var currentMax = parseFloat(maxInput.value) || maxUnits;
       var clamped = clampValues(currentMin, currentMax);
 
       minInput.value = clamped.min;
@@ -306,8 +312,8 @@
       updateActiveRange(clamped.min, clamped.max);
 
       minRange.addEventListener('input', function () {
-        var minVal = parseInt(minRange.value, 10) || minCents;
-        var maxVal = parseInt(maxRange.value, 10) || maxCents;
+        var minVal = parseFloat(minRange.value) || minUnits;
+        var maxVal = parseFloat(maxRange.value) || maxUnits;
         var clamped = clampValues(minVal, maxVal);
 
         if (clamped.min > clamped.max) {
@@ -321,8 +327,8 @@
       });
 
       maxRange.addEventListener('input', function () {
-        var minVal = parseInt(minRange.value, 10) || minCents;
-        var maxVal = parseInt(maxRange.value, 10) || maxCents;
+        var minVal = parseFloat(minRange.value) || minUnits;
+        var maxVal = parseFloat(maxRange.value) || maxUnits;
         var clamped = clampValues(minVal, maxVal);
 
         if (clamped.max < clamped.min) {
@@ -336,8 +342,8 @@
       });
 
       minInput.addEventListener('change', function () {
-        var minVal = parseInt(minInput.value, 10) || minCents;
-        var maxVal = parseInt(maxInput.value, 10) || maxCents;
+        var minVal = parseFloat(minInput.value) || minUnits;
+        var maxVal = parseFloat(maxInput.value) || maxUnits;
         var clamped = clampValues(minVal, maxVal);
 
         if (clamped.min > clamped.max) {
@@ -352,8 +358,8 @@
       });
 
       maxInput.addEventListener('change', function () {
-        var minVal = parseInt(minInput.value, 10) || minCents;
-        var maxVal = parseInt(maxInput.value, 10) || maxCents;
+        var minVal = parseFloat(minInput.value) || minUnits;
+        var maxVal = parseFloat(maxInput.value) || maxUnits;
         var clamped = clampValues(minVal, maxVal);
 
         if (clamped.max < clamped.min) {
