@@ -5,6 +5,7 @@
   - UI uses normal currency units (e.g. 23.50)
   - Converts to cents via hidden inputs on form submit (for Shopify filters)
   - Uses only hard-coded English strings (no translation keys).
+  - When there is no active price filter, the UI defaults to 0 ~ filter.range_max.
 
   @param {object} filter - A price_range filter from collection.filters
 {% enddoc %}
@@ -12,40 +13,34 @@
 {% if filter and filter.type == 'price_range' %}
   {%- assign min_value_cents = filter.min_value.value -%}
   {%- assign max_value_cents = filter.max_value.value -%}
+  {%- assign range_max_cents = filter.range_max.value -%}
+
+  {%- capture range_max_units -%}
+    {%- if range_max_cents -%}
+      {{ range_max_cents | money_without_currency | replace: ',', '' }}
+    {%- else -%}
+      1000
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- assign slider_min_units = 0 -%}
+  {%- assign slider_max_units = range_max_units | strip | plus: 0 -%}
 
   {%- capture min_display -%}
     {%- if min_value_cents -%}
       {{ min_value_cents | money_without_currency | replace: ',', '' }}
+    {%- else -%}
+      {{ slider_min_units }}
     {%- endif -%}
   {%- endcapture -%}
 
   {%- capture max_display -%}
     {%- if max_value_cents -%}
       {{ max_value_cents | money_without_currency | replace: ',', '' }}
+    {%- else -%}
+      {{ slider_max_units }}
     {%- endif -%}
   {%- endcapture -%}
-
-  {%- comment -%}
-    Slider bounds in currency units.
-    Here we use:
-    - min slider bound = 0
-    - max slider bound = current active max (if any), otherwise some fallback
-
-    If you want a smarter upper bound (like true max price in collection),
-    you can replace slider_max_units with your own logic.
-  {%- endcomment -%}
-
-  {%- assign slider_min_units = 0 -%}
-
-  {%- if max_value_cents -%}
-    {%- assign slider_max_units = max_value_cents | money_without_currency | replace: ',', '' -%}
-  {%- else -%}
-    {%- comment -%}
-      Fallback: you can choose a reasonable default upper bound, e.g. 1000
-      or derive it from your catalog.
-    {%- endcomment -%}
-    {%- assign slider_max_units = 1000 -%}
-  {%- endif -%}
 
   {%- capture price_popup_content -%}
     <div
@@ -63,7 +58,7 @@
           min="{{ slider_min_units }}"
           max="{{ slider_max_units }}"
           step="0.01"
-          value="{{ min_display | strip | default: slider_min_units }}"
+          value="{{ min_display | strip }}"
         >
         <input
           class="price-range-filter__slider-input price-range-filter__slider-input--max"
@@ -71,7 +66,7 @@
           min="{{ slider_min_units }}"
           max="{{ slider_max_units }}"
           step="0.01"
-          value="{{ max_display | strip | default: slider_max_units }}"
+          value="{{ max_display | strip }}"
         >
         <div class="price-range-filter__slider-track"></div>
         <div class="price-range-filter__slider-range"></div>
