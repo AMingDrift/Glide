@@ -334,8 +334,9 @@
         var currentUrl = new URL(window.location.href);
         currentUrl.search = searchParams.toString();
 
+        var sectionId = container.getAttribute('data-section-id');
         var fetchUrl = new URL(currentUrl.toString());
-        fetchUrl.searchParams.set('section_id', 'main-collection-v2');
+        fetchUrl.searchParams.set('section_id', sectionId);
 
         fetch(fetchUrl.toString(), {
           method: 'GET',
