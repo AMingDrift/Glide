@@ -16,22 +16,24 @@
     {% if collection.sort_options.size > 1 %}
       <div class="collection-controls__sort">
         <label class="collection-controls__sort-label" for="collection-controls-sort"> Sort by </label>
-        <select
-          id="collection-controls-sort"
-          class="collection-controls__sort-select"
-          name="sort_by"
-        >
-          {% for sort_option in collection.sort_options %}
-            <option
-              value="{{ sort_option.value }}"
-              {% if sort_option.value == current_sort_by %}
-                selected
-              {% endif %}
-            >
-              {{ sort_option.name }}
-            </option>
-          {% endfor %}
-        </select>
+        {% comment %}
+          <select
+            id="collection-controls-sort"
+            class="collection-controls__sort-select"
+            name="sort_by"
+          >
+            {% for sort_option in collection.sort_options %}
+              <option
+                value="{{ sort_option.value }}"
+                {% if sort_option.value == current_sort_by %}
+                  selected
+                {% endif %}
+              >
+                {{ sort_option.name }}
+              </option>
+            {% endfor %}
+          </select>
+        {% endcomment %}
       </div>
     {% endif %}
 
