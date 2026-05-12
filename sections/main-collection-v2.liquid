@@ -33,10 +33,6 @@
     </form>
 
     {% paginate collection.products by section.settings.products_per_page %}
-      <div style="font-size:12px; padding:4px; border:1px solid red; margin-bottom:8px;">
-        DEBUG: products_count = {{ collection.products_count }}, per_page = {{ section.settings.products_per_page }},
-        pages = {{ paginate.pages }}, current_page = {{ paginate.current_page }}
-      </div>
       {% if collection.products_count > 0 %}
         <div class="main-collection-v2__results">
           <div class="main-collection-v2__grid">
@@ -319,11 +315,8 @@
           event.preventDefault();
         }
 
-        console.log(filtersForm);
         var formData = new FormData(filtersForm);
-        console.log(formData);
         var searchParams = new URLSearchParams(formData);
-        console.log(searchParams);
 
         searchParams.forEach(function (value, key) {
           if (value === '') {
