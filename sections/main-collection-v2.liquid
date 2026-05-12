@@ -302,28 +302,78 @@
       if (!filtersForm) return;
 
       var autoSubmitTimeout = null;
+
+      function handleAjaxSubmit(event) {
+        if (event) {
+          event.preventDefault();
+        }
+
+        var formData = new FormData(filtersForm);
+        var searchParams = new URLSearchParams(formData);
+        var currentUrl = new URL(window.location.href);
+
+        // 保留当前路径，只替换查询参数
+        currentUrl.search = searchParams.toString();
+
+        // section 渲染 API：只返回 main-collection-v2 这个 section 的 HTML
+        var fetchUrl = new URL(currentUrl.toString());
+        fetchUrl.searchParams.set('section_id', 'main-collection-v2');
+
+        fetch(fetchUrl.toString(), {
+          method: 'GET',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.text();
+          })
+          .then(function (html) {
+            var temp = document.createElement('div');
+            temp.innerHTML = html;
+
+            var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
+            if (!newSection) return;
+
+            var newResults = newSection.querySelector('.main-collection-v2__results');
+            var currentResults = container.querySelector('.main-collection-v2__results');
+
+            if (newResults && currentResults) {
+              currentResults.replaceWith(newResults);
+            }
+
+            // 更新地址栏（保持 back/forward、分享链接）
+            window.history.replaceState({}, '', currentUrl.toString());
+          })
+          .catch(function (error) {
+            console.error('Collection AJAX error:', error);
+            // 回退到原生提交，保证功能可用
+            filtersForm.submit();
+          });
+      }
+
       function scheduleAutoSubmit() {
         if (autoSubmitTimeout) {
           clearTimeout(autoSubmitTimeout);
         }
 
         autoSubmitTimeout = setTimeout(function () {
-          if (typeof filtersForm.requestSubmit === 'function') {
-            filtersForm.requestSubmit();
-          } else {
-            var submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-            var notCancelled = filtersForm.dispatchEvent(submitEvent);
-            if (notCancelled) {
-              filtersForm.submit();
-            }
-          }
-        }, 300);
+          handleAjaxSubmit();
+        }, 300); // 300ms 防抖
       }
 
+      // 拦截表单 submit（包括用户直接 submit 或其它脚本调用 requestSubmit）
+      filtersForm.addEventListener('submit', function (event) {
+        handleAjaxSubmit(event);
+      });
+
+      // 任意 filter change 后，防抖触发 AJAX 提交
       filtersForm.addEventListener('change', function () {
         scheduleAutoSubmit();
       });
 
+      // 阻止回车触发表单原生提交
       filtersForm.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
           event.preventDefault();
