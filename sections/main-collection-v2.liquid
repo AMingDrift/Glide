@@ -354,6 +354,10 @@
 
             window.history.replaceState({}, '', currentUrl.toString());
 
+            if (typeof window.initAllPriceRangeFilters === 'function') {
+              window.initAllPriceRangeFilters(container);
+            }
+
             initMainCollectionV2Section(container);
           })
           .catch(function (error) {
