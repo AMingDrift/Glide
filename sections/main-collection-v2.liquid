@@ -317,7 +317,9 @@
 
         console.log(filtersForm);
         var formData = new FormData(filtersForm);
+        console.log(formData);
         var searchParams = new URLSearchParams(formData);
+        console.log(searchParams);
 
         searchParams.forEach(function (value, key) {
           if (value === '') {
