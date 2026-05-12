@@ -1,12 +1,11 @@
 {% doc %}
-  Renders a price range filter for a collection, using min/max inputs and a dual-ended slider.
+  price-range-filter.liquid
 
-  Behavior:
-  - UI uses normal currency units (e.g. 23.50)
-  - By default, shows 0 ~ filter.range_max but doesn't submit any price params.
-  - Once the user changes the price range, the real param names (filter.v.price.gte/lte)
-    are assigned to the inputs so they appear in the URL and become active filters.
-  - Uses only hard-coded English strings (no translation keys).
+  Simplified & stable version:
+  - Inputs always have real param names (filter.v.price.gte / filter.v.price.lte).
+  - Default (no active price filter): values are empty strings, only placeholders show 0 ~ range_max.
+  - When user enters a value, it is submitted as is and Shopify handles the filter.
+  - No submit JS, only slider ↔ input UI sync.
 
   @param {object} filter - A price_range filter from collection.filters
 {% enddoc %}
@@ -32,17 +31,34 @@
     {%- assign has_active_price = true -%}
   {%- endif -%}
 
-  {%- capture min_display -%}
+  {%- capture min_value_units -%}
     {%- if min_value_cents -%}
       {{ min_value_cents | money_without_currency | replace: ',', '' }}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture max_value_units -%}
+    {%- if max_value_cents -%}
+      {{ max_value_cents | money_without_currency | replace: ',', '' }}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- comment -%}
+    For slider initial positions:
+    - If active: use active values
+    - Else: use default 0 ~ range_max
+  {%- endcomment -%}
+  {%- capture slider_min_value -%}
+    {%- if has_active_price and min_value_units != '' -%}
+      {{ min_value_units | strip }}
     {%- else -%}
       {{ slider_min_units }}
     {%- endif -%}
   {%- endcapture -%}
 
-  {%- capture max_display -%}
-    {%- if max_value_cents -%}
-      {{ max_value_cents | money_without_currency | replace: ',', '' }}
+  {%- capture slider_max_value -%}
+    {%- if has_active_price and max_value_units != '' -%}
+      {{ max_value_units | strip }}
     {%- else -%}
       {{ slider_max_units }}
     {%- endif -%}
@@ -52,11 +68,8 @@
     <div
       class="price-range-filter"
       data-price-range-filter
-      data-param-min="{{ filter.min_value.param_name }}"
-      data-param-max="{{ filter.max_value.param_name }}"
       data-default-min="{{ slider_min_units }}"
       data-default-max="{{ slider_max_units }}"
-      data-has-active-price="{{ has_active_price }}"
     >
       <div class="price-range-filter__slider">
         <input
@@ -65,7 +78,7 @@
           min="{{ slider_min_units }}"
           max="{{ slider_max_units }}"
           step="0.01"
-          value="{{ min_display | strip }}"
+          value="{{ slider_min_value | strip }}"
           data-role="price-slider-min"
         >
         <input
@@ -74,7 +87,7 @@
           min="{{ slider_min_units }}"
           max="{{ slider_max_units }}"
           step="0.01"
-          value="{{ max_display | strip }}"
+          value="{{ slider_max_value | strip }}"
           data-role="price-slider-max"
         >
         <div class="price-range-filter__slider-track"></div>
@@ -88,15 +101,16 @@
             <input
               class="price-range-filter__input"
               type="number"
-              value="{{ min_display | strip }}"
+              name="{{ filter.min_value.param_name }}"
+              value="{{ min_value_units | strip }}"
               min="{{ slider_min_units }}"
               max="{{ slider_max_units }}"
               step="0.01"
               inputmode="decimal"
+              {% unless has_active_price %}
+                placeholder="{{ slider_min_units }}"
+              {% endunless %}
               data-role="price-min-display"
-              {% if has_active_price %}
-                name="{{ filter.min_value.param_name }}"
-              {% endif %}
             >
           </label>
         </div>
@@ -107,15 +121,16 @@
             <input
               class="price-range-filter__input"
               type="number"
-              value="{{ max_display | strip }}"
+              name="{{ filter.max_value.param_name }}"
+              value="{{ max_value_units | strip }}"
               min="{{ slider_min_units }}"
               max="{{ slider_max_units }}"
               step="0.01"
               inputmode="decimal"
+              {% unless has_active_price %}
+                placeholder="{{ slider_max_units }}"
+              {% endunless %}
               data-role="price-max-display"
-              {% if has_active_price %}
-                name="{{ filter.max_value.param_name }}"
-              {% endif %}
             >
           </label>
         </div>
@@ -277,9 +292,6 @@
 
       var defaultMin = parseFloat(wrapper.getAttribute('data-default-min')) || 0;
       var defaultMax = parseFloat(wrapper.getAttribute('data-default-max')) || 0;
-      var paramMin = wrapper.getAttribute('data-param-min');
-      var paramMax = wrapper.getAttribute('data-param-max');
-      var hasActivePrice = wrapper.getAttribute('data-has-active-price') === 'true';
 
       if (!sliderMin || !sliderMax || !sliderTrack || !sliderRange) return;
 
@@ -352,22 +364,10 @@
       sliderMax.addEventListener('input', syncFromSliders);
 
       if (minDisplayInput) {
-        minDisplayInput.addEventListener('change', function () {
-          // 用户交互后，如果之前没有 active price，就给输入框加上真实 name
-          if (!hasActivePrice && paramMin) {
-            minDisplayInput.name = paramMin;
-          }
-          syncFromInputs();
-        });
+        minDisplayInput.addEventListener('change', syncFromInputs);
       }
-
       if (maxDisplayInput) {
-        maxDisplayInput.addEventListener('change', function () {
-          if (!hasActivePrice && paramMax) {
-            maxDisplayInput.name = paramMax;
-          }
-          syncFromInputs();
-        });
+        maxDisplayInput.addEventListener('change', syncFromInputs);
       }
 
       syncFromInputs();
