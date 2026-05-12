@@ -317,50 +317,16 @@
           event.preventDefault();
         }
 
+        // 1. 先从表单生成 FormData
         var formData = new FormData(filtersForm);
 
-        // 处理所有 price-range-filter，追加真正的价格参数
-        var priceWrappers = filtersForm.querySelectorAll('[data-price-range-filter]');
-        priceWrappers.forEach(function (wrapper) {
-          var paramMin = wrapper.getAttribute('data-param-min');
-          var paramMax = wrapper.getAttribute('data-param-max');
-          var defaultMin = parseFloat(wrapper.getAttribute('data-default-min')) || 0;
-          var defaultMax = parseFloat(wrapper.getAttribute('data-default-max')) || 0;
+        // 👉 不再手动 append price 参数，完全交给 FormData + input name
 
-          if (!paramMin && !paramMax) return;
-
-          var minInput = wrapper.querySelector('[data-role="price-min-display"]');
-          var maxInput = wrapper.querySelector('[data-role="price-max-display"]');
-
-          var minUnits = minInput ? parseFloat(minInput.value) : NaN;
-          var maxUnits = maxInput ? parseFloat(maxInput.value) : NaN;
-
-          if (isNaN(minUnits) && isNaN(maxUnits)) {
-            // 用户没有填写任何价格
-            return;
-          }
-
-          var effMin = isNaN(minUnits) ? defaultMin : minUnits;
-          var effMax = isNaN(maxUnits) ? defaultMax : maxUnits;
-
-          // 如果仍然是默认区间 0 ~ range_max，就不加价格参数
-          if (effMin === defaultMin && effMax === defaultMax) {
-            return;
-          }
-
-          if (paramMin && !isNaN(minUnits)) {
-            formData.append(paramMin, String(minUnits));
-          }
-          if (paramMax && !isNaN(maxUnits)) {
-            formData.append(paramMax, String(maxUnits));
-          }
-        });
-
+        // 2. 用 FormData 构造 URLSearchParams
         var searchParams = new URLSearchParams(formData);
         var currentUrl = new URL(window.location.href);
         currentUrl.search = searchParams.toString();
 
-        // section 渲染 API：只返回 main-collection-v2 这个 section 的 HTML
         var fetchUrl = new URL(currentUrl.toString());
         fetchUrl.searchParams.set('section_id', 'main-collection-v2');
 
@@ -381,18 +347,15 @@
             var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
             if (!newSection) return;
 
-            // 用新 section 的内部结构整体替换当前 container 的内容
             container.innerHTML = newSection.innerHTML;
 
-            // 更新地址栏（包含当前所有筛选条件）
             window.history.replaceState({}, '', currentUrl.toString());
 
-            // 重新初始化这个 section（绑定视图切换 & 自动提交等）
+            // 重新初始化这个 section（视图切换 + 自动提交）
             initMainCollectionV2Section(container);
           })
           .catch(function (error) {
             console.error('Collection AJAX error:', error);
-            // 出错时退回整页提交，保证功能可用
             filtersForm.submit();
           });
       }
