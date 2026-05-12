@@ -1,15 +1,3 @@
-{% doc %}
-  price-range-filter.liquid
-
-  Simplified & stable version:
-  - Inputs always have real param names (filter.v.price.gte / filter.v.price.lte).
-  - Default (no active price filter): values are empty strings, only placeholders show 0 ~ range_max.
-  - When user enters a value, it is submitted as is and Shopify handles the filter.
-  - No submit JS, only slider ↔ input UI sync.
-
-  @param {object} filter - A price_range filter from collection.filters
-{% enddoc %}
-
 {% if filter and filter.type == 'price_range' %}
   {%- assign min_value_cents = filter.min_value.value -%}
   {%- assign max_value_cents = filter.max_value.value -%}
@@ -43,11 +31,6 @@
     {%- endif -%}
   {%- endcapture -%}
 
-  {%- comment -%}
-    For slider initial positions:
-    - If active: use active values
-    - Else: use default 0 ~ range_max
-  {%- endcomment -%}
   {%- capture slider_min_value -%}
     {%- if has_active_price and min_value_units != '' -%}
       {{ min_value_units | strip }}
