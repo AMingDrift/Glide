@@ -252,7 +252,6 @@
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
-      // 避免重复添加 class
       if (
         !container.classList.contains('main-collection-v2--view-list') &&
         !container.classList.contains('main-collection-v2--view-grid')
@@ -301,7 +300,6 @@
           setViewMode('grid');
         });
 
-        // 如果当前既不是 list 也不是 grid，就默认 list
         if (!container.classList.contains('main-collection-v2--view-grid')) {
           setViewMode('list');
         }
@@ -317,13 +315,15 @@
           event.preventDefault();
         }
 
-        // 1. 先从表单生成 FormData
         var formData = new FormData(filtersForm);
-
-        // 👉 不再手动 append price 参数，完全交给 FormData + input name
-
-        // 2. 用 FormData 构造 URLSearchParams
         var searchParams = new URLSearchParams(formData);
+
+        searchParams.forEach(function (value, key) {
+          if (value === '') {
+            searchParams.delete(key);
+          }
+        });
+
         var currentUrl = new URL(window.location.href);
         currentUrl.search = searchParams.toString();
 
@@ -351,7 +351,6 @@
 
             window.history.replaceState({}, '', currentUrl.toString());
 
-            // 重新初始化这个 section（视图切换 + 自动提交）
             initMainCollectionV2Section(container);
           })
           .catch(function (error) {
@@ -370,17 +369,14 @@
         }, 300);
       }
 
-      // 拦截所有 submit（包括用户按下回车或其他脚本触发）
       filtersForm.addEventListener('submit', function (event) {
         handleAjaxSubmit(event);
       });
 
-      // 任意 filter change 后，防抖触发 AJAX 提交
       filtersForm.addEventListener('change', function () {
         scheduleAutoSubmit();
       });
 
-      // 阻止回车触发表单原生提交
       filtersForm.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') {
           event.preventDefault();
