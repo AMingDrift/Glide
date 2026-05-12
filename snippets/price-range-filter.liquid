@@ -361,6 +361,8 @@
       wrappers.forEach(setupPriceRangeFilter);
     }
 
+    window.initAllPriceRangeFilters = initAllPriceRangeFilters;
+
     document.addEventListener('DOMContentLoaded', function () {
       initAllPriceRangeFilters(document);
     });
