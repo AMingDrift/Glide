@@ -5,7 +5,7 @@
   - Sort by dropdown
   - List/Grid view toggle
   - All collection filters (list/boolean/price_range/etc.)
-  - Apply/Clear actions
+  - Clear all link when any filter (including price range) is active
 
   @param {collection} collection
   @param {string} current_sort_by
@@ -122,20 +122,22 @@
         </div>
       {% endfor %}
 
-      {% assign has_active_filters = false %}
-      {% for filter in collection.filters %}
-        {% if filter.active_values.size > 0 %}
-          {% assign has_active_filters = true %}
-        {% endif %}
-      {% endfor %}
+      {%- assign has_active_filters = false -%}
+      {%- for filter in collection.filters -%}
+        {%- if filter.type == 'price_range' -%}
+          {%- if filter.min_value.value or filter.max_value.value -%}
+            {%- assign has_active_filters = true -%}
+          {%- endif -%}
+        {%- elsif filter.active_values.size > 0 -%}
+          {%- assign has_active_filters = true -%}
+        {%- endif -%}
+      {%- endfor -%}
 
-      <div class="collection-controls__actions">
-        <button type="submit" class="button button--primary">Apply filters</button>
-
-        {% if has_active_filters %}
+      {% if has_active_filters %}
+        <div class="collection-controls__actions">
           <a href="{{ collection.url }}" class="collection-controls__clear"> Clear all </a>
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
     </div>
   {% endif %}
 </div>
