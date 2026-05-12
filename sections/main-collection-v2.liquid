@@ -308,14 +308,53 @@
           event.preventDefault();
         }
 
+        // 1. 先从表单生成 FormData
         var formData = new FormData(filtersForm);
+
+        // 2. 处理所有 price-range-filter（手动计算是否需要加 price 参数）
+        var priceWrappers = filtersForm.querySelectorAll('[data-price-range-filter]');
+        priceWrappers.forEach(function (wrapper) {
+          var paramMin = wrapper.getAttribute('data-param-min');
+          var paramMax = wrapper.getAttribute('data-param-max');
+          var defaultMin = parseFloat(wrapper.getAttribute('data-default-min')) || 0;
+          var defaultMax = parseFloat(wrapper.getAttribute('data-default-max')) || 0;
+
+          if (!paramMin && !paramMax) return;
+
+          var minInput = wrapper.querySelector('[data-role="price-min-display"]');
+          var maxInput = wrapper.querySelector('[data-role="price-max-display"]');
+
+          var minUnits = minInput ? parseFloat(minInput.value) : NaN;
+          var maxUnits = maxInput ? parseFloat(maxInput.value) : NaN;
+
+          if (isNaN(minUnits) && isNaN(maxUnits)) {
+            // 用户没填任何东西，什么都不加
+            return;
+          }
+
+          var effMin = isNaN(minUnits) ? defaultMin : minUnits;
+          var effMax = isNaN(maxUnits) ? defaultMax : maxUnits;
+
+          // 如果区间还是默认的 0 ~ range_max，就不加 price 参数
+          if (effMin === defaultMin && effMax === defaultMax) {
+            return;
+          }
+
+          // 否则，将真实参数追加到 FormData（用主货币单位）
+          if (paramMin && !isNaN(minUnits)) {
+            formData.append(paramMin, String(minUnits));
+          }
+          if (paramMax && !isNaN(maxUnits)) {
+            formData.append(paramMax, String(maxUnits));
+          }
+        });
+
+        // 3. 用 FormData 构造 URLSearchParams
         var searchParams = new URLSearchParams(formData);
         var currentUrl = new URL(window.location.href);
-
-        // 保留当前路径，只替换查询参数
         currentUrl.search = searchParams.toString();
 
-        // section 渲染 API：只返回 main-collection-v2 这个 section 的 HTML
+        // 4. section 渲染 API：只取 main-collection-v2 这个 section 的 HTML
         var fetchUrl = new URL(currentUrl.toString());
         fetchUrl.searchParams.set('section_id', 'main-collection-v2');
 
@@ -343,7 +382,7 @@
               currentResults.replaceWith(newResults);
             }
 
-            // 更新地址栏（保持 back/forward、分享链接）
+            // 更新地址栏
             window.history.replaceState({}, '', currentUrl.toString());
           })
           .catch(function (error) {
@@ -360,15 +399,15 @@
 
         autoSubmitTimeout = setTimeout(function () {
           handleAjaxSubmit();
-        }, 300); // 300ms 防抖
+        }, 300);
       }
 
-      // 拦截表单 submit（包括用户直接 submit 或其它脚本调用 requestSubmit）
+      // 拦截所有 submit（包括手动和自动）
       filtersForm.addEventListener('submit', function (event) {
         handleAjaxSubmit(event);
       });
 
-      // 任意 filter change 后，防抖触发 AJAX 提交
+      // 任意 filter change 后，防抖触发 AJAX
       filtersForm.addEventListener('change', function () {
         scheduleAutoSubmit();
       });
