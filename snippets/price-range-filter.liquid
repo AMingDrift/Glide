@@ -3,10 +3,10 @@
 
   Behavior:
   - UI uses normal currency units (e.g. 23.50)
-  - Only adds price filter params to the URL when the user actually changes the range
-    (if range remains 0 ~ filter.range_max, no price params are submitted).
+  - By default, shows 0 ~ filter.range_max but doesn't submit any price params.
+  - Once the user changes the price range, the real param names (filter.v.price.gte/lte)
+    are assigned to the inputs so they appear in the URL and become active filters.
   - Uses only hard-coded English strings (no translation keys).
-  - Display inputs and sliders use data-* attributes (no name), so they never appear in the URL.
 
   @param {object} filter - A price_range filter from collection.filters
 {% enddoc %}
@@ -26,6 +26,11 @@
 
   {%- assign slider_min_units = 0 -%}
   {%- assign slider_max_units = range_max_units | strip | plus: 0 -%}
+
+  {%- assign has_active_price = false -%}
+  {%- if min_value_cents or max_value_cents -%}
+    {%- assign has_active_price = true -%}
+  {%- endif -%}
 
   {%- capture min_display -%}
     {%- if min_value_cents -%}
@@ -51,6 +56,7 @@
       data-param-max="{{ filter.max_value.param_name }}"
       data-default-min="{{ slider_min_units }}"
       data-default-max="{{ slider_max_units }}"
+      data-has-active-price="{{ has_active_price }}"
     >
       <div class="price-range-filter__slider">
         <input
@@ -88,6 +94,9 @@
               step="0.01"
               inputmode="decimal"
               data-role="price-min-display"
+              {% if has_active_price %}
+                name="{{ filter.min_value.param_name }}"
+              {% endif %}
             >
           </label>
         </div>
@@ -104,6 +113,9 @@
               step="0.01"
               inputmode="decimal"
               data-role="price-max-display"
+              {% if has_active_price %}
+                name="{{ filter.max_value.param_name }}"
+              {% endif %}
             >
           </label>
         </div>
@@ -111,7 +123,7 @@
     </div>
   {%- endcapture -%}
 
-  {%- if min_value_cents or max_value_cents -%}
+  {%- if has_active_price -%}
     {%- capture price_summary -%}
       {%- if min_value_cents -%}
         From {{ min_value_cents | money }}
@@ -255,9 +267,6 @@
     function setupPriceRangeFilter(wrapper) {
       if (!wrapper) return;
 
-      var form = wrapper.closest('form');
-      if (!form) return;
-
       var minDisplayInput = wrapper.querySelector('[data-role="price-min-display"]');
       var maxDisplayInput = wrapper.querySelector('[data-role="price-max-display"]');
 
@@ -266,11 +275,11 @@
       var sliderTrack = wrapper.querySelector('.price-range-filter__slider-track');
       var sliderRange = wrapper.querySelector('.price-range-filter__slider-range');
 
-      var paramMin = wrapper.getAttribute('data-param-min');
-      var paramMax = wrapper.getAttribute('data-param-max');
-
       var defaultMin = parseFloat(wrapper.getAttribute('data-default-min')) || 0;
       var defaultMax = parseFloat(wrapper.getAttribute('data-default-max')) || 0;
+      var paramMin = wrapper.getAttribute('data-param-min');
+      var paramMax = wrapper.getAttribute('data-param-max');
+      var hasActivePrice = wrapper.getAttribute('data-has-active-price') === 'true';
 
       if (!sliderMin || !sliderMax || !sliderTrack || !sliderRange) return;
 
@@ -343,10 +352,22 @@
       sliderMax.addEventListener('input', syncFromSliders);
 
       if (minDisplayInput) {
-        minDisplayInput.addEventListener('change', syncFromInputs);
+        minDisplayInput.addEventListener('change', function () {
+          // 用户交互后，如果之前没有 active price，就给输入框加上真实 name
+          if (!hasActivePrice && paramMin) {
+            minDisplayInput.name = paramMin;
+          }
+          syncFromInputs();
+        });
       }
+
       if (maxDisplayInput) {
-        maxDisplayInput.addEventListener('change', syncFromInputs);
+        maxDisplayInput.addEventListener('change', function () {
+          if (!hasActivePrice && paramMax) {
+            maxDisplayInput.name = paramMax;
+          }
+          syncFromInputs();
+        });
       }
 
       syncFromInputs();
