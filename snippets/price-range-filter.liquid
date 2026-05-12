@@ -350,53 +350,6 @@
       }
 
       syncFromInputs();
-
-      form.addEventListener('submit', function () {
-        if (!paramMin && !paramMax) return;
-
-        // 清理之前的 price hidden 字段
-        if (paramMin) {
-          form.querySelectorAll('input[name="' + paramMin + '"]').forEach(function (input) {
-            input.parentNode.removeChild(input);
-          });
-        }
-        if (paramMax) {
-          form.querySelectorAll('input[name="' + paramMax + '"]').forEach(function (input) {
-            input.parentNode.removeChild(input);
-          });
-        }
-
-        var minUnits = minDisplayInput ? parseFloat(minDisplayInput.value) : NaN;
-        var maxUnits = maxDisplayInput ? parseFloat(maxDisplayInput.value) : NaN;
-
-        if (isNaN(minUnits) && isNaN(maxUnits)) {
-          return;
-        }
-
-        var effMin = isNaN(minUnits) ? defaultMin : minUnits;
-        var effMax = isNaN(maxUnits) ? defaultMax : maxUnits;
-
-        // 如果仍然是默认 0 ~ range_max，就不要提交价格参数
-        if (effMin === defaultMin && effMax === defaultMax) {
-          return;
-        }
-
-        if (paramMin && !isNaN(minUnits)) {
-          var hiddenMin = document.createElement('input');
-          hiddenMin.type = 'hidden';
-          hiddenMin.name = paramMin;
-          hiddenMin.value = String(minUnits);
-          form.appendChild(hiddenMin);
-        }
-
-        if (paramMax && !isNaN(maxUnits)) {
-          var hiddenMax = document.createElement('input');
-          hiddenMax.type = 'hidden';
-          hiddenMax.name = paramMax;
-          hiddenMax.value = String(maxUnits);
-          form.appendChild(hiddenMax);
-        }
-      });
     }
 
     function initAllPriceRangeFilters(root) {
