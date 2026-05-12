@@ -370,10 +370,12 @@
       }
 
       filtersForm.addEventListener('submit', function (event) {
+        console.log('submit');
         handleAjaxSubmit(event);
       });
 
       filtersForm.addEventListener('change', function () {
+        console.log('change');
         scheduleAutoSubmit();
       });
 
