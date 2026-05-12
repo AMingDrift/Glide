@@ -6,6 +6,7 @@
   - Only adds price filter params to the URL when the user actually changes the range
     (if range remains 0 ~ filter.range_max, no price params are submitted).
   - Uses only hard-coded English strings (no translation keys).
+  - Display inputs and sliders use data-* attributes (no name), so they never appear in the URL.
 
   @param {object} filter - A price_range filter from collection.filters
 {% enddoc %}
@@ -59,6 +60,7 @@
           max="{{ slider_max_units }}"
           step="0.01"
           value="{{ min_display | strip }}"
+          data-role="price-slider-min"
         >
         <input
           class="price-range-filter__slider-input price-range-filter__slider-input--max"
@@ -67,6 +69,7 @@
           max="{{ slider_max_units }}"
           step="0.01"
           value="{{ max_display | strip }}"
+          data-role="price-slider-max"
         >
         <div class="price-range-filter__slider-track"></div>
         <div class="price-range-filter__slider-range"></div>
@@ -79,12 +82,12 @@
             <input
               class="price-range-filter__input"
               type="number"
-              name="price-min-display"
               value="{{ min_display | strip }}"
               min="{{ slider_min_units }}"
               max="{{ slider_max_units }}"
               step="0.01"
               inputmode="decimal"
+              data-role="price-min-display"
             >
           </label>
         </div>
@@ -95,12 +98,12 @@
             <input
               class="price-range-filter__input"
               type="number"
-              name="price-max-display"
               value="{{ max_display | strip }}"
               min="{{ slider_min_units }}"
               max="{{ slider_max_units }}"
               step="0.01"
               inputmode="decimal"
+              data-role="price-max-display"
             >
           </label>
         </div>
@@ -255,11 +258,11 @@
       var form = wrapper.closest('form');
       if (!form) return;
 
-      var minDisplayInput = wrapper.querySelector('input[name="price-min-display"]');
-      var maxDisplayInput = wrapper.querySelector('input[name="price-max-display"]');
+      var minDisplayInput = wrapper.querySelector('[data-role="price-min-display"]');
+      var maxDisplayInput = wrapper.querySelector('[data-role="price-max-display"]');
 
-      var sliderMin = wrapper.querySelector('.price-range-filter__slider-input--min');
-      var sliderMax = wrapper.querySelector('.price-range-filter__slider-input--max');
+      var sliderMin = wrapper.querySelector('[data-role="price-slider-min"]');
+      var sliderMax = wrapper.querySelector('[data-role="price-slider-max"]');
       var sliderTrack = wrapper.querySelector('.price-range-filter__slider-track');
       var sliderRange = wrapper.querySelector('.price-range-filter__slider-range');
 
@@ -349,6 +352,8 @@
       syncFromInputs();
 
       form.addEventListener('submit', function () {
+        if (!paramMin && !paramMax) return;
+
         // 清理之前的 price hidden 字段
         if (paramMin) {
           form.querySelectorAll('input[name="' + paramMin + '"]').forEach(function (input) {
@@ -371,6 +376,7 @@
         var effMin = isNaN(minUnits) ? defaultMin : minUnits;
         var effMax = isNaN(maxUnits) ? defaultMax : maxUnits;
 
+        // 如果仍然是默认 0 ~ range_max，就不要提交价格参数
         if (effMin === defaultMin && effMax === defaultMax) {
           return;
         }
