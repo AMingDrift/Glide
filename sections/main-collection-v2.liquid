@@ -310,8 +310,17 @@
         if (autoSubmitTimeout) {
           clearTimeout(autoSubmitTimeout);
         }
+
         autoSubmitTimeout = setTimeout(function () {
-          filtersForm.submit();
+          if (typeof filtersForm.requestSubmit === 'function') {
+            filtersForm.requestSubmit();
+          } else {
+            var submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+            var notCancelled = filtersForm.dispatchEvent(submitEvent);
+            if (notCancelled) {
+              filtersForm.submit();
+            }
+          }
         }, 300);
       }
 
@@ -328,9 +337,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
       var containers = document.querySelectorAll('[data-section-type="main-collection-v2"]');
-      containers.forEach(function (container) {
-        initMainCollectionV2Section(container);
-      });
+      containers.forEach(initMainCollectionV2Section);
     });
 
     document.addEventListener('shopify:section:load', function (event) {
