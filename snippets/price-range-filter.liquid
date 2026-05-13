@@ -64,9 +64,9 @@
   {%- endif -%}
 
   {%- capture price_popup_content -%}
-    <div class="collection-controls__popup-header">
-      <span class="collection-controls__popup-selected"></span>
-      <a href="{{ filter.url_to_remove }}" class="collection-controls__popup-reset">
+    <div class="price-filter-popup__header">
+      <span class="price-filter-popup__selected"></span>
+      <a href="{{ filter.url_to_remove }}" class="price-filter-popup__reset">
         Reset
       </a>
     </div>
@@ -155,6 +155,28 @@
 {% endif %}
 
 {% stylesheet %}
+  .price-filter-popup__header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    margin-bottom: 0.5rem;
+  }
+
+  .price-filter-popup__selected {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  .price-filter-popup__reset {
+    font-size: 0.8rem;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
   .price-range-filter {
     display: flex;
     flex-direction: column;

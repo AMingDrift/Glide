@@ -12,18 +12,18 @@
 {%- assign active_values_count = filter.active_values.size -%}
 
 {%- capture list_filter_content -%}
-  <div class="collection-controls__popup-header">
-    <span class="collection-controls__popup-selected">
+  <div class="list-filter-popup__header">
+    <span class="list-filter-popup__selected">
       {{ active_values_count }} selected
     </span>
-    <a href="{{ filter.url_to_remove }}" class="collection-controls__popup-reset">
+    <a href="{{ filter.url_to_remove }}" class="list-filter-popup__reset">
       Reset
     </a>
   </div>
 
-  <div class="collection-controls__popup-list">
+  <div class="list-filter-popup__list">
     {% for filter_value in filter.values %}
-      <label class="collection-controls__filter-option">
+      <label class="list-filter-popup__option">
         <input
           type="checkbox"
           name="{{ filter.param_name }}"
@@ -52,9 +52,38 @@
 %}
 
 {% stylesheet %}
-  .collection-controls__popup-list {
+  .list-filter-popup__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    margin-bottom: 0.5rem;
+  }
+
+  .list-filter-popup__selected {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  .list-filter-popup__reset {
+    font-size: 0.8rem;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .list-filter-popup__list {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+  }
+
+  .list-filter-popup__option {
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
   }
 {% endstylesheet %}
