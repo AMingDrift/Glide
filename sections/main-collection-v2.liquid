@@ -4,6 +4,7 @@
     class="main-collection-v2 color-{{ section.settings.color_scheme }}"
     data-section-id="{{ section.id }}"
     data-section-type="main-collection-v2"
+    style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
   >
     {%- liquid
       assign current_sort_by = collection.sort_by | default: collection.default_sort_by
