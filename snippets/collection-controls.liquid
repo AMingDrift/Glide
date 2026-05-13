@@ -62,12 +62,8 @@
     <div class="collection-controls__filters">
       {% for filter in collection.filters %}
         <div class="collection-controls__filter">
-          {# 这里原来有一个 .collection-controls__filter-label span，已删除 #}
-
           {%- case filter.type -%}
             {%- when 'list' -%}
-              {# 不再用 \"N selected\" / \"All\"，直接在 pill 上显示 filter.label #}
-
               {%- capture list_filter_content -%}
                 <div class="collection-controls__popup-list">
                   {% for filter_value in filter.values %}
