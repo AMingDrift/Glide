@@ -64,7 +64,7 @@
         <div class="collection-controls__filter">
           {%- case filter.type -%}
             {%- when 'list' -%}
-              {%- assign active_values_count = filter.active_values.size -%}
+              {% render 'collection-list-filter', filter: filter %}
 
               {%- capture list_filter_content -%}
                 <div class="collection-controls__popup-header">
