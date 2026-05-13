@@ -407,15 +407,16 @@
 
             // 4. 重新初始化价格区间（新 DOM）
             if (typeof window.initAllPriceRangeFilters === 'function') {
-              window.initAllPriceRangeFilters(container);
+              window.initAllPriceRangeFilters(newSection);
             }
 
-            // 5. 重新初始化本 section（绑定事件、视图模式等）
-            initMainCollectionV2Section(container);
+            // 清理标记，允许对新节点再次初始化
+            newSection.__mainCollectionV2Initialized = false;
+            initMainCollectionV2Section(newSection);
 
-            // 6. 根据记录的 key，重新打开对应的 popup-pill
+            // 恢复之前打开的 popup（Reset 已经主动关闭的不会重新打开）
             openFilterKeys.forEach(function (key) {
-              var newFilterEl = container.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
+              var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
               if (!newFilterEl) return;
 
               var newPopup = newFilterEl.querySelector('details[data-popup-pill]');
