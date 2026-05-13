@@ -5,6 +5,7 @@
   - Sort by dropdown
   - List/Grid view toggle
   - All collection filters (list/boolean/price_range/etc.)
+  - Active facets row below filters (e.g. "Product type: Accessories")
   - Clear all link when any filter (including price range) is active
 
   @param {collection} collection
@@ -121,6 +122,54 @@
       {%- endfor -%}
 
       {% if has_active_filters %}
+        {%- comment -%}
+          Active facets row (similar to Dawn):
+          - One pill per active value, e.g. "Product type: Accessories"
+          - For price_range, one pill showing the active range
+          - Clicking a pill goes to filter_value.url_to_remove / filter.url_to_remove
+        {%- endcomment -%}
+        <div class="collection-controls__active-facets">
+          {% for filter in collection.filters %}
+            {%- for filter_value in filter.active_values -%}
+              <a
+                href="{{ filter_value.url_to_remove }}"
+                class="active-facets__button"
+              >
+                <span class="active-facets__label"> {{ filter.label }}: </span>
+                <span class="active-facets__value">
+                  {{ filter_value.label }}
+                </span>
+                <span class="active-facets__close" aria-hidden="true">×</span>
+                <span class="visually-hidden"> Remove filter {{ filter.label }}: {{ filter_value.label }} </span>
+              </a>
+            {%- endfor -%}
+
+            {%- if filter.type == 'price_range' and (filter.min_value.value or filter.max_value.value) -%}
+              <a
+                href="{{ filter.url_to_remove }}"
+                class="active-facets__button"
+              >
+                <span class="active-facets__label"> {{ filter.label }}: </span>
+                <span class="active-facets__value">
+                  {%- if filter.min_value.value -%}
+                    {{ filter.min_value.value | money }}
+                  {%- else -%}
+                    {{ 0 | money }}
+                  {%- endif -%}
+                  –
+                  {%- if filter.max_value.value -%}
+                    {{ filter.max_value.value | money }}
+                  {%- else -%}
+                    {{ filter.range_max | money }}
+                  {%- endif -%}
+                </span>
+                <span class="active-facets__close" aria-hidden="true">×</span>
+                <span class="visually-hidden"> Remove price filter </span>
+              </a>
+            {%- endif -%}
+          {% endfor %}
+        </div>
+
         <div class="collection-controls__actions">
           <a href="{{ collection.url }}" class="collection-controls__clear"> Clear all </a>
         </div>
@@ -248,11 +297,47 @@
     min-width: 180px;
   }
 
+  .collection-controls__active-facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .active-facets__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    font-size: 0.8rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .active-facets__label {
+    opacity: 0.8;
+  }
+
+  .active-facets__value {
+    font-weight: 500;
+  }
+
+  .active-facets__close {
+    display: inline-block;
+    font-size: 0.9em;
+    line-height: 1;
+    margin-left: 0.1rem;
+  }
+
   .collection-controls__actions {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin-top: 0.5rem;
+    width: 100%;
   }
 
   .collection-controls__clear {
@@ -269,6 +354,10 @@
     .collection-controls__filters {
       flex-direction: column;
       align-items: stretch;
+    }
+
+    .collection-controls__active-facets {
+      margin-top: 0.25rem;
     }
   }
 {% endstylesheet %}
