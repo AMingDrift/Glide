@@ -405,6 +405,7 @@
         }, 300);
       }
 
+      // 绑定表单事件
       filtersForm.addEventListener('submit', function (event) {
         handleAjaxSubmit(event);
       });
@@ -445,6 +446,9 @@
             input.dispatchEvent(new Event('change', { bubbles: true }));
           });
         }
+
+        // 显式关闭当前 popup-pill
+        popup.open = false;
 
         // 使用现有的 Ajax 流程刷新产品列表
         scheduleAutoSubmit();
