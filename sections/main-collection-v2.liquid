@@ -342,6 +342,10 @@
       var filtersForm = container.querySelector('[data-main-collection-filters]');
       if (!filtersForm) return;
 
+      if (!container.__mainCollectionV2Timeout) {
+        container.__mainCollectionV2Timeout = null;
+      }
+
       var autoSubmitTimeout = null;
 
       function handleAjaxSubmit(event) {
