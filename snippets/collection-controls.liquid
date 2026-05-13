@@ -64,7 +64,18 @@
         <div class="collection-controls__filter">
           {%- case filter.type -%}
             {%- when 'list' -%}
+              {%- assign active_values_count = filter.active_values.size -%}
+
               {%- capture list_filter_content -%}
+                <div class="collection-controls__popup-header">
+                  <span class="collection-controls__popup-selected">
+                    {{ active_values_count }} selected
+                  </span>
+                  <a href="{{ filter.url_to_remove }}" class="collection-controls__popup-reset">
+                    Reset
+                  </a>
+                </div>
+
                 <div class="collection-controls__popup-list">
                   {% for filter_value in filter.values %}
                     <label class="collection-controls__filter-option">
@@ -76,7 +87,12 @@
                           checked
                         {% endif %}
                       >
-                      <span>{{ filter_value.label }}</span>
+                      <span>
+                        {{ filter_value.label }}
+                        {% if filter_value.count %}
+                          ({{ filter_value.count }})
+                        {% endif %}
+                      </span>
                     </label>
                   {% endfor %}
                 </div>
@@ -267,6 +283,28 @@
 
   .collection-controls__filter-options--select select {
     min-width: 180px;
+  }
+
+  .collection-controls__popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    margin-bottom: 0.5rem;
+  }
+
+  .collection-controls__popup-selected {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  .collection-controls__popup-reset {
+    font-size: 0.8rem;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
   }
 
   .collection-controls__popup-list {
