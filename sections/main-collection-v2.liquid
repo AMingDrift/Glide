@@ -273,6 +273,11 @@
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
+      if (container.__mainCollectionV2Initialized) {
+        return;
+      }
+      container.__mainCollectionV2Initialized = true;
+
       if (
         !container.classList.contains('main-collection-v2--view-list') &&
         !container.classList.contains('main-collection-v2--view-grid')
