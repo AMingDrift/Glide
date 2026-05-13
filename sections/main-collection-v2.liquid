@@ -475,8 +475,8 @@
           var numberInputs = popup.querySelectorAll('input[type="number"]');
           numberInputs.forEach(function (input) {
             input.value = '';
-            input.dispatchEvent(new Event('change', { bubbles: true }));
           });
+          scheduleAutoSubmit();
         }
 
         // 显式关闭当前 popup
