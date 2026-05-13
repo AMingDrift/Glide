@@ -372,18 +372,20 @@
             var temp = document.createElement('div');
             temp.innerHTML = html;
 
-            var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
-            if (!newSection) return;
+            // 只取新的 products 区域
+            var newProductsArea = temp.querySelector('[data-products-area]');
+            if (!newProductsArea) return;
 
-            container.innerHTML = newSection.innerHTML;
+            var currentProductsArea = container.querySelector('[data-products-area]');
+            if (!currentProductsArea) return;
 
+            // 只替换 products 区域的内部内容
+            currentProductsArea.innerHTML = newProductsArea.innerHTML;
+
+            // 更新 URL（保留当前 filters/sort 的 query）
             window.history.replaceState({}, '', currentUrl.toString());
 
-            if (typeof window.initAllPriceRangeFilters === 'function') {
-              window.initAllPriceRangeFilters(container);
-            }
-
-            initMainCollectionV2Section(container);
+            // 不再重置整个 section，不再重跑 init / price range init
           })
           .catch(function (error) {
             console.error('Collection AJAX error:', error);
