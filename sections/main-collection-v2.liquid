@@ -249,9 +249,32 @@
 
 {% javascript %}
   (function () {
+    var STORAGE_KEY = 'facet-product-layout';
+
+    function getSavedViewMode() {
+      try {
+        var value = window.localStorage.getItem(STORAGE_KEY);
+        if (value === 'grid' || value === 'list') {
+          return value;
+        }
+      } catch (e) {
+        // ignore
+      }
+      return null;
+    }
+
+    function saveViewMode(mode) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, mode);
+      } catch (e) {
+        // ignore
+      }
+    }
+
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
+      // 如果没有任何视图类，先给一个默认类，避免样式错乱
       if (
         !container.classList.contains('main-collection-v2--view-list') &&
         !container.classList.contains('main-collection-v2--view-grid')
@@ -289,6 +312,8 @@
           gridButton.classList.remove('is-active');
           gridButton.setAttribute('aria-pressed', 'false');
         }
+
+        saveViewMode(mode);
       }
 
       if (listButton && gridButton) {
@@ -300,9 +325,18 @@
           setViewMode('grid');
         });
 
-        if (!container.classList.contains('main-collection-v2--view-grid')) {
-          setViewMode('list');
+        // 初始化视图模式：优先使用 localStorage，其次根据当前类名推断
+        var initialMode = getSavedViewMode();
+
+        if (!initialMode) {
+          if (container.classList.contains('main-collection-v2--view-grid')) {
+            initialMode = 'grid';
+          } else {
+            initialMode = 'list';
+          }
         }
+
+        setViewMode(initialMode);
       }
 
       var filtersForm = container.querySelector('[data-main-collection-filters]');
@@ -379,7 +413,6 @@
       });
 
       filtersForm.addEventListener('change', function () {
-        console.log('change');
         scheduleAutoSubmit();
       });
 
