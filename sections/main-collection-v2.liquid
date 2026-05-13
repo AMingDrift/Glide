@@ -258,24 +258,19 @@
         if (value === 'grid' || value === 'list') {
           return value;
         }
-      } catch (e) {
-        // ignore
-      }
+      } catch (e) {}
       return null;
     }
 
     function saveViewMode(mode) {
       try {
         window.localStorage.setItem(STORAGE_KEY, mode);
-      } catch (e) {
-        // ignore
-      }
+      } catch (e) {}
     }
 
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
-      // 如果没有任何视图类，先给一个默认类，避免样式错乱
       if (
         !container.classList.contains('main-collection-v2--view-list') &&
         !container.classList.contains('main-collection-v2--view-grid')
@@ -326,9 +321,7 @@
           setViewMode('grid');
         });
 
-        // 初始化视图模式：优先使用 localStorage，其次根据当前类名推断
         var initialMode = getSavedViewMode();
-
         if (!initialMode) {
           if (container.classList.contains('main-collection-v2--view-grid')) {
             initialMode = 'grid';
@@ -336,7 +329,6 @@
             initialMode = 'list';
           }
         }
-
         setViewMode(initialMode);
       }
 
@@ -421,6 +413,37 @@
         if (event.key === 'Enter') {
           event.preventDefault();
         }
+      });
+
+      // 事件代理：处理所有 data-filter-reset 按钮（list & price）
+      container.addEventListener('click', function (event) {
+        var resetButton = event.target.closest('[data-filter-reset]');
+        if (!resetButton) return;
+
+        event.preventDefault();
+
+        var resetType = resetButton.getAttribute('data-filter-reset');
+        var popup = resetButton.closest('details[data-popup-pill]');
+        if (!popup) return;
+
+        if (resetType === 'list') {
+          // 清空当前 popup 内所有 list 复选框
+          var checkboxes = popup.querySelectorAll('input[type="checkbox"]');
+          checkboxes.forEach(function (checkbox) {
+            checkbox.checked = false;
+          });
+        } else if (resetType === 'price') {
+          // 清空当前 popup 内所有价格输入框
+          var numberInputs = popup.querySelectorAll('input[type="number"]');
+          numberInputs.forEach(function (input) {
+            input.value = '';
+            // 触发 change，让 price-range JS 重置 slider
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        }
+
+        // 使用现有的 Ajax 流程刷新产品列表
+        scheduleAutoSubmit();
       });
     }
 
