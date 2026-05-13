@@ -273,7 +273,6 @@
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
-      // 确保有一个初始视图类
       if (
         !container.classList.contains('main-collection-v2--view-list') &&
         !container.classList.contains('main-collection-v2--view-grid')
@@ -324,7 +323,6 @@
           setViewMode('grid');
         });
 
-        // 初始化视图模式：优先读取 localStorage，其次看当前类
         var initialMode = getSavedViewMode();
         if (!initialMode) {
           if (container.classList.contains('main-collection-v2--view-grid')) {
@@ -345,6 +343,16 @@
         if (event) {
           event.preventDefault();
         }
+
+        // 1. 在刷新前记录当前打开的 popup-pill 所属 filter key
+        var openFilterKeys = [];
+        var openPopups = container.querySelectorAll('details[data-popup-pill][open]');
+        openPopups.forEach(function (detailsEl) {
+          var filterEl = detailsEl.closest('.collection-controls__filter');
+          if (filterEl && filterEl.dataset.filterKey) {
+            openFilterKeys.push(filterEl.dataset.filterKey);
+          }
+        });
 
         var formData = new FormData(filtersForm);
         var searchParams = new URLSearchParams(formData);
@@ -379,23 +387,33 @@
             var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
             if (!newSection) return;
 
-            // 整个 section 内容替换
+            // 2. 替换整个 section 内容
             container.innerHTML = newSection.innerHTML;
 
-            // 更新 URL
+            // 3. 更新 URL
             window.history.replaceState({}, '', currentUrl.toString());
 
-            // 重新初始化价格区间（新 DOM）
+            // 4. 重新初始化价格区间（新 DOM）
             if (typeof window.initAllPriceRangeFilters === 'function') {
               window.initAllPriceRangeFilters(container);
             }
 
-            // 重新初始化本 section（重新绑定事件、视图模式等）
+            // 5. 重新初始化本 section（绑定事件、视图模式等）
             initMainCollectionV2Section(container);
+
+            // 6. 根据记录的 key，重新打开对应的 popup-pill
+            openFilterKeys.forEach(function (key) {
+              var newFilterEl = container.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
+              if (!newFilterEl) return;
+
+              var newPopup = newFilterEl.querySelector('details[data-popup-pill]');
+              if (newPopup) {
+                newPopup.open = true;
+              }
+            });
           })
           .catch(function (error) {
             console.error('Collection AJAX error:', error);
-            // Ajax 出错 fallback 回正常表单提交
             filtersForm.submit();
           });
       }
@@ -424,7 +442,7 @@
         }
       });
 
-      // 事件代理：处理所有 data-filter-reset 按钮（list & price）
+      // Reset：清空当前 filter + 关闭 popup，再触发 Ajax
       container.addEventListener('click', function (event) {
         var resetButton = event.target.closest('[data-filter-reset]');
         if (!resetButton) return;
@@ -436,25 +454,21 @@
         if (!popup) return;
 
         if (resetType === 'list') {
-          // 清空当前 popup 内所有 list checkbox
           var checkboxes = popup.querySelectorAll('input[type="checkbox"]');
           checkboxes.forEach(function (checkbox) {
             checkbox.checked = false;
           });
         } else if (resetType === 'price') {
-          // 清空当前 popup 内所有价格输入框
           var numberInputs = popup.querySelectorAll('input[type="number"]');
           numberInputs.forEach(function (input) {
             input.value = '';
-            // 触发 change，让 price-range JS 重置 slider
             input.dispatchEvent(new Event('change', { bubbles: true }));
           });
         }
 
-        // 显式关闭当前 popup-pill
+        // 显式关闭当前 popup
         popup.open = false;
 
-        // 走统一的 Ajax 刷新整个 section
         scheduleAutoSubmit();
       });
     }
