@@ -65,11 +65,7 @@
 
   {%- capture price_popup_content -%}
     <div class="collection-controls__popup-header">
-      <span class="collection-controls__popup-selected">
-        {%- if has_active_price -%}
-          {{ price_summary | strip }}
-        {%- endif -%}
-      </span>
+      <span class="collection-controls__popup-selected"></span>
       <a href="{{ filter.url_to_remove }}" class="collection-controls__popup-reset">
         Reset
       </a>
