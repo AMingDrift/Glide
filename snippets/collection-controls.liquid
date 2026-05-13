@@ -65,49 +65,47 @@
           class="collection-controls__filter"
           data-filter-key="{{ filter.label | handleize }}-{{ filter.type }}"
         >
-          <div class="collection-controls__filter">
-            {%- case filter.type -%}
-              {%- when 'list' -%}
-                {% render 'collection-list-filter', filter: filter %}
+          {%- case filter.type -%}
+            {%- when 'list' -%}
+              {% render 'collection-list-filter', filter: filter %}
 
-              {%- when 'boolean' -%}
-                <div class="collection-controls__filter-options collection-controls__filter-options--checkboxes">
+            {%- when 'boolean' -%}
+              <div class="collection-controls__filter-options collection-controls__filter-options--checkboxes">
+                {% for filter_value in filter.values %}
+                  <label class="collection-controls__filter-option">
+                    <input
+                      type="checkbox"
+                      name="{{ filter.param_name }}"
+                      value="{{ filter_value.value }}"
+                      {% if filter_value.active %}
+                        checked
+                      {% endif %}
+                    >
+                    <span>{{ filter_value.label }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+
+            {%- when 'price_range' -%}
+              {% render 'price-range-filter', filter: filter %}
+
+            {%- else -%}
+              <div class="collection-controls__filter-options collection-controls__filter-options--select">
+                <select name="{{ filter.param_name }}">
+                  <option value="">All</option>
                   {% for filter_value in filter.values %}
-                    <label class="collection-controls__filter-option">
-                      <input
-                        type="checkbox"
-                        name="{{ filter.param_name }}"
-                        value="{{ filter_value.value }}"
-                        {% if filter_value.active %}
-                          checked
-                        {% endif %}
-                      >
-                      <span>{{ filter_value.label }}</span>
-                    </label>
+                    <option
+                      value="{{ filter_value.value }}"
+                      {% if filter_value.active %}
+                        selected
+                      {% endif %}
+                    >
+                      {{ filter_value.label }}
+                    </option>
                   {% endfor %}
-                </div>
-
-              {%- when 'price_range' -%}
-                {% render 'price-range-filter', filter: filter %}
-
-              {%- else -%}
-                <div class="collection-controls__filter-options collection-controls__filter-options--select">
-                  <select name="{{ filter.param_name }}">
-                    <option value="">All</option>
-                    {% for filter_value in filter.values %}
-                      <option
-                        value="{{ filter_value.value }}"
-                        {% if filter_value.active %}
-                          selected
-                        {% endif %}
-                      >
-                        {{ filter_value.label }}
-                      </option>
-                    {% endfor %}
-                  </select>
-                </div>
-            {%- endcase -%}
-          </div>
+                </select>
+              </div>
+          {%- endcase -%}
         </div>
       {% endfor %}
 
