@@ -396,8 +396,11 @@
             var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
             if (!newSection) return;
 
-            // 2. 替换整个 section 内容
-            container.innerHTML = newSection.innerHTML;
+            // 重要：用新节点整体替换旧的 container 节点
+            var parent = container.parentNode;
+            if (!parent) return;
+
+            parent.replaceChild(newSection, container);
 
             // 3. 更新 URL
             window.history.replaceState({}, '', currentUrl.toString());
