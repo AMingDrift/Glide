@@ -64,86 +64,89 @@
   {%- endif -%}
 
   {%- capture price_popup_content -%}
-    <div class="price-filter-popup__header">
-      <span class="price-filter-popup__selected"></span>
-      <a href="{{ filter.url_to_remove }}" class="price-filter-popup__reset">
-        Reset
-      </a>
-    </div>
-
-    <div
-      class="price-range-filter"
-      data-price-range-filter
-      data-default-min="{{ slider_min_units }}"
-      data-default-max="{{ slider_max_units }}"
+  <div class="price-filter-popup__header">
+    <span class="price-filter-popup__selected"></span>
+    <button
+      type="button"
+      class="price-filter-popup__reset"
+      data-filter-reset="price"
     >
-      <div class="price-range-filter__slider">
-        <input
-          class="price-range-filter__slider-input price-range-filter__slider-input--min"
-          type="range"
-          min="{{ slider_min_units }}"
-          max="{{ slider_max_units }}"
-          step="0.01"
-          value="{{ slider_min_value | strip }}"
-          data-role="price-slider-min"
-        >
-        <input
-          class="price-range-filter__slider-input price-range-filter__slider-input--max"
-          type="range"
-          min="{{ slider_min_units }}"
-          max="{{ slider_max_units }}"
-          step="0.01"
-          value="{{ slider_max_value | strip }}"
-          data-role="price-slider-max"
-        >
-        <div class="price-range-filter__slider-track"></div>
-        <div class="price-range-filter__slider-range"></div>
+      Reset
+    </button>
+  </div>
+
+  <div
+    class="price-range-filter"
+    data-price-range-filter
+    data-default-min="{{ slider_min_units }}"
+    data-default-max="{{ slider_max_units }}"
+  >
+    <div class="price-range-filter__slider">
+      <input
+        class="price-range-filter__slider-input price-range-filter__slider-input--min"
+        type="range"
+        min="{{ slider_min_units }}"
+        max="{{ slider_max_units }}"
+        step="0.01"
+        value="{{ slider_min_value | strip }}"
+        data-role="price-slider-min"
+      >
+      <input
+        class="price-range-filter__slider-input price-range-filter__slider-input--max"
+        type="range"
+        min="{{ slider_min_units }}"
+        max="{{ slider_max_units }}"
+        step="0.01"
+        value="{{ slider_max_value | strip }}"
+        data-role="price-slider-max"
+      >
+      <div class="price-range-filter__slider-track"></div>
+      <div class="price-range-filter__slider-range"></div>
+    </div>
+
+    <div class="price-range-filter__options">
+      <div class="price-range-filter__field">
+        <label class="price-range-filter__label">
+          <span class="price-range-filter__label-text">Min</span>
+          <input
+            class="price-range-filter__input"
+            type="number"
+            name="{{ filter.min_value.param_name }}"
+            value="{{ min_value_units | strip }}"
+            min="{{ slider_min_units }}"
+            max="{{ slider_max_units }}"
+            step="0.01"
+            inputmode="decimal"
+            {% unless has_active_price %}
+              placeholder="{{ slider_min_units }}"
+            {% endunless %}
+            data-role="price-min-display"
+          >
+        </label>
       </div>
 
-      <div class="price-range-filter__options">
-        <div class="price-range-filter__field">
-          <label class="price-range-filter__label">
-            <span class="price-range-filter__label-text">Min</span>
-            <input
-              class="price-range-filter__input"
-              type="number"
-              name="{{ filter.min_value.param_name }}"
-              value="{{ min_value_units | strip }}"
-              min="{{ slider_min_units }}"
-              max="{{ slider_max_units }}"
-              step="0.01"
-              inputmode="decimal"
-              {% unless has_active_price %}
-                placeholder="{{ slider_min_units }}"
-              {% endunless %}
-              data-role="price-min-display"
-            >
-          </label>
-        </div>
-
-        <div class="price-range-filter__field">
-          <label class="price-range-filter__label">
-            <span class="price-range-filter__label-text">Max</span>
-            <input
-              class="price-range-filter__input"
-              type="number"
-              name="{{ filter.max_value.param_name }}"
-              value="{{ max_value_units | strip }}"
-              min="{{ slider_min_units }}"
-              max="{{ slider_max_units }}"
-              step="0.01"
-              inputmode="decimal"
-              {% unless has_active_price %}
-                placeholder="{{ slider_max_units }}"
-              {% endunless %}
-              data-role="price-max-display"
-            >
-          </label>
-        </div>
+      <div class="price-range-filter__field">
+        <label class="price-range-filter__label">
+          <span class="price-range-filter__label-text">Max</span>
+          <input
+            class="price-range-filter__input"
+            type="number"
+            name="{{ filter.max_value.param_name }}"
+            value="{{ max_value_units | strip }}"
+            min="{{ slider_min_units }}"
+            max="{{ slider_max_units }}"
+            step="0.01"
+            inputmode="decimal"
+            {% unless has_active_price %}
+              placeholder="{{ slider_max_units }}"
+            {% endunless %}
+            data-role="price-max-display"
+          >
+        </label>
       </div>
     </div>
-  {%- endcapture -%}
-
+  </div>
+{%- endcapture -%}
   {%
     render 'popup-pill',
     summary_label: 'Price filter',
