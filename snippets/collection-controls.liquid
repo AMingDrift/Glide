@@ -144,28 +144,30 @@
               </a>
             {%- endfor -%}
 
-            {%- if filter.type == 'price_range' and (filter.min_value.value or filter.max_value.value) -%}
-              <a
-                href="{{ filter.url_to_remove }}"
-                class="active-facets__button"
-              >
-                <span class="active-facets__label"> {{ filter.label }}: </span>
-                <span class="active-facets__value">
-                  {%- if filter.min_value.value -%}
-                    {{ filter.min_value.value | money }}
-                  {%- else -%}
-                    {{ 0 | money }}
-                  {%- endif -%}
-                  –
-                  {%- if filter.max_value.value -%}
-                    {{ filter.max_value.value | money }}
-                  {%- else -%}
-                    {{ filter.range_max | money }}
-                  {%- endif -%}
-                </span>
-                <span class="active-facets__close" aria-hidden="true">×</span>
-                <span class="visually-hidden"> Remove price filter </span>
-              </a>
+            {%- if filter.type == 'price_range' -%}
+              {%- if filter.min_value.value or filter.max_value.value -%}
+                <a
+                  href="{{ filter.url_to_remove }}"
+                  class="active-facets__button"
+                >
+                  <span class="active-facets__label"> {{ filter.label }}: </span>
+                  <span class="active-facets__value">
+                    {%- if filter.min_value.value -%}
+                      {{ filter.min_value.value | money }}
+                    {%- else -%}
+                      {{ 0 | money }}
+                    {%- endif -%}
+                    –
+                    {%- if filter.max_value.value -%}
+                      {{ filter.max_value.value | money }}
+                    {%- else -%}
+                      {{ filter.range_max | money }}
+                    {%- endif -%}
+                  </span>
+                  <span class="active-facets__close" aria-hidden="true">×</span>
+                  <span class="visually-hidden"> Remove price filter </span>
+                </a>
+              {%- endif -%}
             {%- endif -%}
           {% endfor %}
         </div>
