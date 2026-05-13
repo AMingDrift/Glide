@@ -66,21 +66,42 @@
 
           {%- case filter.type -%}
             {%- when 'list' -%}
-              <div class="collection-controls__filter-options collection-controls__filter-options--checkboxes">
-                {% for filter_value in filter.values %}
-                  <label class="collection-controls__filter-option">
-                    <input
-                      type="checkbox"
-                      name="{{ filter.param_name }}"
-                      value="{{ filter_value.value }}"
-                      {% if filter_value.active %}
-                        checked
-                      {% endif %}
-                    >
-                    <span>{{ filter_value.label }}</span>
-                  </label>
-                {% endfor %}
-              </div>
+              {%- assign active_values_count = filter.active_values.size -%}
+
+              {%- if active_values_count > 0 -%}
+                {%- capture list_summary -%}
+                  {{ active_values_count }} selected
+                {%- endcapture -%}
+              {%- else -%}
+                {%- assign list_summary = 'All' -%}
+              {%- endif -%}
+
+              {%- capture list_filter_content -%}
+                <div class="collection-controls__popup-list">
+                  {% for filter_value in filter.values %}
+                    <label class="collection-controls__filter-option">
+                      <input
+                        type="checkbox"
+                        name="{{ filter.param_name }}"
+                        value="{{ filter_value.value }}"
+                        {% if filter_value.active %}
+                          checked
+                        {% endif %}
+                      >
+                      <span>{{ filter_value.label }}</span>
+                    </label>
+                  {% endfor %}
+                </div>
+              {%- endcapture -%}
+
+              {%
+                render 'popup-pill',
+                summary_label: filter.label,
+                summary_text: list_summary | strip,
+                popup_label: filter.label,
+                popup_alignment: 'start',
+                content: list_filter_content
+              %}
 
             {%- when 'boolean' -%}
               <div class="collection-controls__filter-options collection-controls__filter-options--checkboxes">
@@ -266,6 +287,12 @@
 
   .collection-controls__filter-options--select select {
     min-width: 180px;
+  }
+
+  .collection-controls__popup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   .collection-controls__actions {
