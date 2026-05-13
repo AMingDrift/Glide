@@ -1,10 +1,7 @@
 {% comment %}
   collection-list-filter.liquid
 
-  Renders a list-type collection filter as a popup-pill:
-  - Pill summary shows the filter label
-  - Popup header shows "N selected" and a Reset link
-  - Each option shows label + count, e.g. "T-Shirts (1)"
+  Renders a list-type collection filter as a popup-pill
 
   @param {filter} filter
 {% endcomment %}
@@ -16,9 +13,13 @@
     <span class="list-filter-popup__selected">
       {{ active_values_count }} selected
     </span>
-    <a href="{{ filter.url_to_remove }}" class="list-filter-popup__reset">
+    <button
+      type="button"
+      class="list-filter-popup__reset"
+      data-filter-reset="list"
+    >
       Reset
-    </a>
+    </button>
   </div>
 
   <div class="list-filter-popup__list">
@@ -72,6 +73,9 @@
     text-decoration: underline;
     cursor: pointer;
     white-space: nowrap;
+    padding: 0;
+    border: none;
+    background: none;
   }
 
   .list-filter-popup__list {
