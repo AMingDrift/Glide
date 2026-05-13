@@ -47,7 +47,32 @@
     {%- endif -%}
   {%- endcapture -%}
 
+  {%- if has_active_price -%}
+    {%- capture price_summary -%}
+      {%- if min_value_cents -%}
+        From {{ min_value_cents | money }}
+      {%- endif -%}
+      {%- if min_value_cents and max_value_cents -%}
+        –
+      {%- endif -%}
+      {%- if max_value_cents -%}
+        Up to {{ max_value_cents | money }}
+      {%- endif -%}
+    {%- endcapture -%}
+  {%- else -%}
+    {%- assign price_summary = 'Price' -%}
+  {%- endif -%}
+
   {%- capture price_popup_content -%}
+    <div class="collection-controls__popup-header">
+      <span class="collection-controls__popup-selected">
+        {{ price_summary | strip }}
+      </span>
+      <a href="{{ filter.url_to_remove }}" class="collection-controls__popup-reset">
+        Reset
+      </a>
+    </div>
+
     <div
       class="price-range-filter"
       data-price-range-filter
@@ -120,22 +145,6 @@
       </div>
     </div>
   {%- endcapture -%}
-
-  {%- if has_active_price -%}
-    {%- capture price_summary -%}
-      {%- if min_value_cents -%}
-        From {{ min_value_cents | money }}
-      {%- endif -%}
-      {%- if min_value_cents and max_value_cents -%}
-        –
-      {%- endif -%}
-      {%- if max_value_cents -%}
-        Up to {{ max_value_cents | money }}
-      {%- endif -%}
-    {%- endcapture -%}
-  {%- else -%}
-    {%- assign price_summary = 'Price' -%}
-  {%- endif -%}
 
   {%
     render 'popup-pill',
