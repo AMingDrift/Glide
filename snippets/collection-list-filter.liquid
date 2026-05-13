@@ -1,0 +1,60 @@
+{% comment %}
+  collection-list-filter.liquid
+
+  Renders a list-type collection filter as a popup-pill:
+  - Pill summary shows the filter label
+  - Popup header shows "N selected" and a Reset link
+  - Each option shows label + count, e.g. "T-Shirts (1)"
+
+  @param {filter} filter
+{% endcomment %}
+
+{%- assign active_values_count = filter.active_values.size -%}
+
+{%- capture list_filter_content -%}
+  <div class="collection-controls__popup-header">
+    <span class="collection-controls__popup-selected">
+      {{ active_values_count }} selected
+    </span>
+    <a href="{{ filter.url_to_remove }}" class="collection-controls__popup-reset">
+      Reset
+    </a>
+  </div>
+
+  <div class="collection-controls__popup-list">
+    {% for filter_value in filter.values %}
+      <label class="collection-controls__filter-option">
+        <input
+          type="checkbox"
+          name="{{ filter.param_name }}"
+          value="{{ filter_value.value }}"
+          {% if filter_value.active %}
+            checked
+          {% endif %}
+        >
+        <span>
+          {{ filter_value.label }}
+          {% if filter_value.count %}
+            ({{ filter_value.count }})
+          {% endif %}
+        </span>
+      </label>
+    {% endfor %}
+  </div>
+{%- endcapture -%}
+
+{% render 'popup-pill',
+  summary_label: filter.label,
+  summary_text: filter.label,
+  popup_label: filter.label,
+  popup_alignment: 'start',
+  content: list_filter_content
+%}
+
+{% stylesheet %}
+  .collection-controls__popup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+{% endstylesheet %}
