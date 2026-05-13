@@ -34,49 +34,51 @@
     </form>
 
     {% paginate collection.products by section.settings.products_per_page %}
-      {% if collection.products_count > 0 %}
-        <div class="main-collection-v2__results">
-          <div class="main-collection-v2__grid">
-            {% for product in collection.products %}
-              {% render 'product-card', product: product %}
-            {% endfor %}
+      <div class="main-collection-v2__results-wrapper" data-products-area>
+        {% if collection.products_count > 0 %}
+          <div class="main-collection-v2__results">
+            <div class="main-collection-v2__grid">
+              {% for product in collection.products %}
+                {% render 'product-card', product: product %}
+              {% endfor %}
+            </div>
+
+            {% if paginate.pages > 1 %}
+              <nav class="main-collection-v2__pagination" role="navigation" aria-label="Pagination">
+                <ul class="main-collection-v2__pagination-list">
+                  {% if paginate.previous %}
+                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--prev">
+                      <a href="{{ paginate.previous.url }}" class="main-collection-v2__pagination-link"> Previous </a>
+                    </li>
+                  {% endif %}
+
+                  {% for part in paginate.parts %}
+                    <li class="main-collection-v2__pagination-item">
+                      {% if part.is_link %}
+                        <a href="{{ part.url }}" class="main-collection-v2__pagination-link">
+                          {{ part.title }}
+                        </a>
+                      {% else %}
+                        <span class="main-collection-v2__pagination-link main-collection-v2__pagination-link--current">
+                          {{ part.title }}
+                        </span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+
+                  {% if paginate.next %}
+                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--next">
+                      <a href="{{ paginate.next.url }}" class="main-collection-v2__pagination-link"> Next </a>
+                    </li>
+                  {% endif %}
+                </ul>
+              </nav>
+            {% endif %}
           </div>
-
-          {% if paginate.pages > 1 %}
-            <nav class="main-collection-v2__pagination" role="navigation" aria-label="Pagination">
-              <ul class="main-collection-v2__pagination-list">
-                {% if paginate.previous %}
-                  <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--prev">
-                    <a href="{{ paginate.previous.url }}" class="main-collection-v2__pagination-link"> Previous </a>
-                  </li>
-                {% endif %}
-
-                {% for part in paginate.parts %}
-                  <li class="main-collection-v2__pagination-item">
-                    {% if part.is_link %}
-                      <a href="{{ part.url }}" class="main-collection-v2__pagination-link">
-                        {{ part.title }}
-                      </a>
-                    {% else %}
-                      <span class="main-collection-v2__pagination-link main-collection-v2__pagination-link--current">
-                        {{ part.title }}
-                      </span>
-                    {% endif %}
-                  </li>
-                {% endfor %}
-
-                {% if paginate.next %}
-                  <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--next">
-                    <a href="{{ paginate.next.url }}" class="main-collection-v2__pagination-link"> Next </a>
-                  </li>
-                {% endif %}
-              </ul>
-            </nav>
-          {% endif %}
-        </div>
-      {% else %}
-        <p class="main-collection-v2__empty">No products found in this collection.</p>
-      {% endif %}
+        {% else %}
+          <p class="main-collection-v2__empty">No products found in this collection.</p>
+        {% endif %}
+      </div>
     {% endpaginate %}
   </section>
 {% else %}
