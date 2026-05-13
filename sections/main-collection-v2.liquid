@@ -273,6 +273,7 @@
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
+      // 确保有一个初始视图类
       if (
         !container.classList.contains('main-collection-v2--view-list') &&
         !container.classList.contains('main-collection-v2--view-grid')
@@ -323,6 +324,7 @@
           setViewMode('grid');
         });
 
+        // 初始化视图模式：优先读取 localStorage，其次看当前类
         var initialMode = getSavedViewMode();
         if (!initialMode) {
           if (container.classList.contains('main-collection-v2--view-grid')) {
@@ -374,23 +376,26 @@
             var temp = document.createElement('div');
             temp.innerHTML = html;
 
-            // 只取新的 products 区域
-            var newProductsArea = temp.querySelector('[data-products-area]');
-            if (!newProductsArea) return;
+            var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
+            if (!newSection) return;
 
-            var currentProductsArea = container.querySelector('[data-products-area]');
-            if (!currentProductsArea) return;
+            // 整个 section 内容替换
+            container.innerHTML = newSection.innerHTML;
 
-            // 只替换 products 区域的内部内容
-            currentProductsArea.innerHTML = newProductsArea.innerHTML;
-
-            // 更新 URL（保留当前 filters/sort 的 query）
+            // 更新 URL
             window.history.replaceState({}, '', currentUrl.toString());
 
-            // 不再重置整个 section，不再重跑 init / price range init
+            // 重新初始化价格区间（新 DOM）
+            if (typeof window.initAllPriceRangeFilters === 'function') {
+              window.initAllPriceRangeFilters(container);
+            }
+
+            // 重新初始化本 section（重新绑定事件、视图模式等）
+            initMainCollectionV2Section(container);
           })
           .catch(function (error) {
             console.error('Collection AJAX error:', error);
+            // Ajax 出错 fallback 回正常表单提交
             filtersForm.submit();
           });
       }
@@ -405,7 +410,6 @@
         }, 300);
       }
 
-      // 绑定表单事件
       filtersForm.addEventListener('submit', function (event) {
         handleAjaxSubmit(event);
       });
@@ -432,7 +436,7 @@
         if (!popup) return;
 
         if (resetType === 'list') {
-          // 清空当前 popup 内所有 list 复选框
+          // 清空当前 popup 内所有 list checkbox
           var checkboxes = popup.querySelectorAll('input[type="checkbox"]');
           checkboxes.forEach(function (checkbox) {
             checkbox.checked = false;
@@ -450,7 +454,7 @@
         // 显式关闭当前 popup-pill
         popup.open = false;
 
-        // 使用现有的 Ajax 流程刷新产品列表
+        // 走统一的 Ajax 刷新整个 section
         scheduleAutoSubmit();
       });
     }
