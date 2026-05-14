@@ -373,10 +373,15 @@
     gap: 0.25rem;
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid rgba(0, 0, 0, 0.12);
+    border: 1px solid rgba(var(--color-foreground), 0.12);
     font-size: 0.8rem;
     text-decoration: none;
     cursor: pointer;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .active-facets__button:hover {
+    background-color: rgba(var(--color-foreground), 0.06);
   }
 
   .active-facets__label {
