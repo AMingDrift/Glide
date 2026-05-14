@@ -282,10 +282,22 @@
       return openFilterKeys;
     }
 
+    function setProductsLoading(container, isLoading) {
+      var productsArea = container.querySelector('[data-products-area]');
+      if (!productsArea) return;
+      if (isLoading) {
+        productsArea.classList.add('main-collection-v2__results-wrapper--loading');
+      } else {
+        productsArea.classList.remove('main-collection-v2__results-wrapper--loading');
+      }
+    }
+
     function fetchAndReplaceSection(fetchUrl, currentUrl, container, openFilterKeys) {
       var sectionId = container.getAttribute('data-section-id');
       var urlWithSection = new URL(fetchUrl.toString());
       urlWithSection.searchParams.set('section_id', sectionId);
+
+      setProductsLoading(container, true);
 
       fetch(urlWithSection.toString(), {
         method: 'GET',
@@ -338,6 +350,10 @@
           console.error('Collection AJAX error:', error);
           // 回退到整页刷新
           window.location.assign(currentUrl.toString());
+        })
+        .finally(function () {
+          // 注意：这里的 container 可能已经被替换了，但我们只是为了安全起见移除旧容器上的 loading
+          setProductsLoading(container, false);
         });
     }
 
@@ -500,7 +516,6 @@
           var openFilterKeys = getOpenFilterKeys(container);
           var targetUrl = new URL(href, window.location.origin);
 
-          // currentUrl 用链接本身，表示移除该筛选后的 URL
           var currentUrl = new URL(targetUrl.toString());
 
           fetchAndReplaceSection(targetUrl, currentUrl, container, openFilterKeys);
