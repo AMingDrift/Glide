@@ -1,7 +1,7 @@
 {% if collection %}
   <section
     id="main-collection-v2-{{ section.id }}"
-    class="main-collection-v2 color-{{ section.settings.color_scheme }}"
+    class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-v2' %}"
     data-section-id="{{ section.id }}"
     data-section-type="main-collection-v2"
     style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
