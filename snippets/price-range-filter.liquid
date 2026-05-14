@@ -47,22 +47,6 @@
     {%- endif -%}
   {%- endcapture -%}
 
-  {%- if has_active_price -%}
-    {%- capture price_summary -%}
-      {%- if min_value_cents -%}
-        From {{ min_value_cents | money }}
-      {%- endif -%}
-      {%- if min_value_cents and max_value_cents -%}
-        –
-      {%- endif -%}
-      {%- if max_value_cents -%}
-        Up to {{ max_value_cents | money }}
-      {%- endif -%}
-    {%- endcapture -%}
-  {%- else -%}
-    {%- assign price_summary = 'Price' -%}
-  {%- endif -%}
-
   {%- capture price_popup_content -%}
     <div class="price-filter-popup__header">
       <span class="price-filter-popup__selected"></span>
