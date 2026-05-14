@@ -214,6 +214,40 @@
     white-space: nowrap !important;
   }
 
+  .main-collection-v2__results-wrapper--loading {
+    position: relative;
+    pointer-events: none; /* 禁止点击内部所有内容 */
+    opacity: 0.6; /* 轻微变暗，可按需调整或删除 */
+  }
+
+  .main-collection-v2__results-wrapper--loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.4); /* 浅白遮罩，可根据色板调整 */
+    pointer-events: none;
+  }
+
+  .main-collection-v2__results-wrapper--loading::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 3px solid rgba(0, 0, 0, 0.15);
+    border-top-color: rgba(0, 0, 0, 0.7);
+    animation: main-collection-v2-spinner 0.7s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes main-collection-v2-spinner {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   @media (max-width: 767px) {
     .main-collection-v2 {
       padding-inline: 16px;
