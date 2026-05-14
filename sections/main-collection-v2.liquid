@@ -87,6 +87,8 @@
   </section>
 {% endif %}
 
+<script src="{{ 'main-collection-v2.js' | asset_url }}" defer></script>
+
 {% stylesheet %}
   .main-collection-v2 {
     width: 100%;
@@ -293,7 +295,6 @@
   }
 {% endstylesheet %}
 
-{{ 'main-collection-v2.js' | asset_url | script_tag }}
 {% schema %}
 {
   "name": "Main collection V2",
