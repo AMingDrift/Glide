@@ -1,5 +1,5 @@
 
-# Shopify 主题配色：全局 Color scheme + 可选自定义 Color scheme 标准范式（升级版）
+# Shopify 主题配色：全局 Color scheme + 可选自定义 Color scheme 标准范式
 
 ## 0. 总体架构回顾
 
@@ -38,10 +38,43 @@
 
 ```liquid
 {% for scheme in settings.color_schemes -%}
-    .color-{{ scheme.id }} { 
-        --color-background: {{ scheme.settings.background.red }}, {{- scheme.settings.background.green -}}, {{ scheme.settings.background.blue }}; 
-        ... 
-  }
+    {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
+    {% if forloop.index == 1 -%}
+      :root,
+    {%- endif %}
+    .color-{{ scheme.id }} {
+      --color-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+    {% if scheme.settings.background_gradient != empty %}
+      --gradient-background: {{ scheme.settings.background_gradient }};
+    {% else %}
+      --gradient-background: {{ scheme.settings.background }};
+    {% endif %}
+
+    {% liquid
+      assign background_color = scheme.settings.background
+      assign background_color_brightness = background_color | color_brightness
+      if background_color_brightness <= 26
+        assign background_color_contrast = background_color | color_lighten: 50
+      elsif background_color_brightness <= 65
+        assign background_color_contrast = background_color | color_lighten: 5
+      else
+        assign background_color_contrast = background_color | color_darken: 25
+      endif
+    %}
+
+    --color-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+    --color-background-contrast: {{ background_color_contrast.red }},{{ background_color_contrast.green }},{{ background_color_contrast.blue }};
+    --color-shadow: {{ scheme.settings.shadow.red }},{{ scheme.settings.shadow.green }},{{ scheme.settings.shadow.blue }};
+    --color-button: {{ scheme.settings.button.red }},{{ scheme.settings.button.green }},{{ scheme.settings.button.blue }};
+    --color-button-text: {{ scheme.settings.button_label.red }},{{ scheme.settings.button_label.green }},{{ scheme.settings.button_label.blue }};
+    --color-secondary-button: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+    --color-secondary-button-text: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
+    --color-link: {{ scheme.settings.secondary_button_label.red }},{{ scheme.settings.secondary_button_label.green }},{{ scheme.settings.secondary_button_label.blue }};
+    --color-badge-foreground: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+    --color-badge-background: {{ scheme.settings.background.red }},{{ scheme.settings.background.green }},{{ scheme.settings.background.blue }};
+    --color-badge-border: {{ scheme.settings.text.red }},{{ scheme.settings.text.green }},{{ scheme.settings.text.blue }};
+    --payment-terms-background-color: rgb({{ scheme.settings.background.rgb }});
+}
 {% endfor %}
 
 {{ scheme_classes | prepend: 'body' }} { 
