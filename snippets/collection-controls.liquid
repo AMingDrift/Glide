@@ -21,7 +21,11 @@
       </button>
 
       <span class="collection-controls__product-count">
-        {{ collection.products_count }} of {{ collection.all_products_count }} products
+        {% if collection.products_count == collection.all_products_count %}
+          {{ collection.all_products_count }} products
+        {% else %}
+          {{ collection.products_count }} of {{ collection.all_products_count }} products
+        {% endif %}
       </span>
     </div>
 
