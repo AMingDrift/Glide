@@ -468,8 +468,10 @@
         }
         setViewMode(initialMode);
 
-        // 首次初始化完成后，取消 products 的 loading 状态
-        setProductsLoading(container, false);
+        var productsArea = container.querySelector('[data-products-area]');
+        if (productsArea && productsArea.classList.contains('main-collection-v2__results-wrapper--initial')) {
+          productsArea.classList.remove('main-collection-v2__results-wrapper--initial');
+        }
       }
 
       var filtersForm = container.querySelector('[data-main-collection-filters]');
