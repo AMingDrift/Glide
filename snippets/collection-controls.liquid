@@ -377,11 +377,12 @@
     gap: 0.5rem;
   }
 
-  .active-facets__button {
+  .main-collection-v2 .active-facets__button {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.2rem 0.6rem;
+    margin: 0; /* 覆盖 Dawn 的 margin-top & margin-right */
+    padding: 0.2rem 0.6rem; /* 用你自己的 padding */
     border-radius: 999px;
     border: 1px solid rgba(var(--color-foreground), 0.12);
     font-size: 0.8rem;
@@ -390,7 +391,7 @@
     color: rgba(var(--color-foreground), 1);
   }
 
-  .active-facets__button:hover {
+  .main-collection-v2 .active-facets__button:hover {
     background-color: rgba(var(--color-foreground), 0.06);
   }
 
