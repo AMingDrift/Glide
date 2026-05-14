@@ -147,10 +147,9 @@
       </div>
     </div>
   {%- endcapture -%}
-  {%
-    render 'popup-pill',
+  {% render 'popup-pill',
     summary_label: 'Price filter',
-    summary_text: price_summary | strip,
+    summary_text: 'Price',
     popup_label: 'Price filter',
     popup_alignment: 'start',
     content: price_popup_content
