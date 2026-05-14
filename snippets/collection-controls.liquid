@@ -363,17 +363,18 @@
   .collection-controls__active-facets-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: center; /* 垂直居中 */
     gap: 0.5rem;
     width: 100%;
     margin-top: 0.5rem;
   }
 
+  /* 不要再给它 flex:1 1 auto，不要撑满整行 */
   .collection-controls__active-facets {
     display: flex;
     flex-wrap: wrap;
+    align-items: center; /* 所有 pill 垂直居中 */
     gap: 0.5rem;
-    flex: 1 1 auto;
   }
 
   .active-facets__button {
