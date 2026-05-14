@@ -228,16 +228,22 @@
 
   .collection-controls__filter-toggle {
     border-radius: 999px;
-    border: 1px solid rgba(0, 0, 0, 0.12);
+    border: 1px solid rgba(var(--color-foreground), 0.12);
     background: transparent;
     padding: 0.35rem 0.9rem;
     font-size: 0.85rem;
     cursor: pointer;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .collection-controls__filter-toggle:hover {
+    background-color: rgba(var(--color-foreground), 0.06);
   }
 
   .collection-controls__product-count {
     font-size: 0.85rem;
     opacity: 0.8;
+    /* 继承 color-foreground 即可 */
   }
 
   .collection-controls__sort {
