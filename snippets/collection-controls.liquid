@@ -81,56 +81,67 @@
   </div>
 
   {% if collection.filters.size > 0 %}
-    <div class="collection-controls__filters" data-collection-filters-panel>
-      {% for filter in collection.filters %}
-        <div
-          class="collection-controls__filter"
-          data-filter-key="{{ filter.label | handleize }}-{{ filter.type }}"
-        >
-          {%- case filter.type -%}
-            {%- when 'list' -%}
-              {% render 'collection-list-filter', filter: filter %}
+    <div class="collection-controls__filters-wrapper">
+      {%- comment -%}
+        内层 panel：仅包含各个 filter 控件，受 Filter 按钮控制
+      {%- endcomment -%}
+      <div
+        class="collection-controls__filters"
+        data-collection-filters-panel
+      >
+        {% for filter in collection.filters %}
+          <div
+            class="collection-controls__filter"
+            data-filter-key="{{ filter.label | handleize }}-{{ filter.type }}"
+          >
+            {%- case filter.type -%}
+              {%- when 'list' -%}
+                {% render 'collection-list-filter', filter: filter %}
 
-            {%- when 'boolean' -%}
-              <div class="collection-controls__filter-options collection-controls__filter-options--checkboxes">
-                {% for filter_value in filter.values %}
-                  <label class="collection-controls__filter-option">
-                    <input
-                      type="checkbox"
-                      name="{{ filter.param_name }}"
-                      value="{{ filter_value.value }}"
-                      {% if filter_value.active %}
-                        checked
-                      {% endif %}
-                    >
-                    <span>{{ filter_value.label }}</span>
-                  </label>
-                {% endfor %}
-              </div>
-
-            {%- when 'price_range' -%}
-              {% render 'price-range-filter', filter: filter %}
-
-            {%- else -%}
-              <div class="collection-controls__filter-options collection-controls__filter-options--select">
-                <select name="{{ filter.param_name }}">
-                  <option value="">All</option>
+              {%- when 'boolean' -%}
+                <div class="collection-controls__filter-options collection-controls__filter-options--checkboxes">
                   {% for filter_value in filter.values %}
-                    <option
-                      value="{{ filter_value.value }}"
-                      {% if filter_value.active %}
-                        selected
-                      {% endif %}
-                    >
-                      {{ filter_value.label }}
-                    </option>
+                    <label class="collection-controls__filter-option">
+                      <input
+                        type="checkbox"
+                        name="{{ filter.param_name }}"
+                        value="{{ filter_value.value }}"
+                        {% if filter_value.active %}
+                          checked
+                        {% endif %}
+                      >
+                      <span>{{ filter_value.label }}</span>
+                    </label>
                   {% endfor %}
-                </select>
-              </div>
-          {%- endcase -%}
-        </div>
-      {% endfor %}
+                </div>
 
+              {%- when 'price_range' -%}
+                {% render 'price-range-filter', filter: filter %}
+
+              {%- else -%}
+                <div class="collection-controls__filter-options collection-controls__filter-options--select">
+                  <select name="{{ filter.param_name }}">
+                    <option value="">All</option>
+                    {% for filter_value in filter.values %}
+                      <option
+                        value="{{ filter_value.value }}"
+                        {% if filter_value.active %}
+                          selected
+                        {% endif %}
+                      >
+                        {{ filter_value.label }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+            {%- endcase -%}
+          </div>
+        {% endfor %}
+      </div>
+
+      {%- comment -%}
+        外层：active facets + clear all，不受 Filter 折叠影响
+      {%- endcomment -%}
       {%- assign has_active_filters = false -%}
       {%- for filter in collection.filters -%}
         {%- if filter.type == 'price_range' -%}
@@ -143,12 +154,6 @@
       {%- endfor -%}
 
       {% if has_active_filters %}
-        {%- comment -%}
-          Active facets row (similar to Dawn):
-          - One pill per active value, e.g. "Product type: Accessories"
-          - For price_range, one pill showing the active range
-          - Clicking a pill goes to filter_value.url_to_remove / filter.url_to_remove
-        {%- endcomment -%}
         <div class="collection-controls__active-facets">
           {% for filter in collection.filters %}
             {%- for filter_value in filter.active_values -%}
