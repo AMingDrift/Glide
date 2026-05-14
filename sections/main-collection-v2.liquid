@@ -214,26 +214,35 @@
     white-space: nowrap !important;
   }
 
+  .main-collection-v2__results-wrapper--initial,
   .main-collection-v2__results-wrapper--loading {
     position: relative;
-    pointer-events: none; /* 禁止点击内部内容 */
+    pointer-events: none;
   }
 
-  .main-collection-v2__results-wrapper--loading > * {
+  /* 初始状态：完全隐藏内容，只显示 spinner（避免首屏布局抖动） */
+  .main-collection-v2__results-wrapper--initial > * {
     opacity: 0;
   }
 
+  /* 刷新中的 loading：内容半透明，让用户知道当前内容与即将更新内容相关 */
+  .main-collection-v2__results-wrapper--loading > * {
+    opacity: 0.6;
+  }
+
+  /* 两种状态都显示同一个 spinner，位置在顶部水平居中 */
+  .main-collection-v2__results-wrapper--initial::before,
   .main-collection-v2__results-wrapper--loading::before {
     content: '';
     position: absolute;
-    top: 0.75rem; /* 调整距顶部距离 */
+    top: 0.75rem; /* 距离 products 区域顶部的偏移，可按需微调 */
     left: 50%;
     width: 32px;
     height: 32px;
     border-radius: 999px;
     border: 3px solid rgba(0, 0, 0, 0.15);
     border-top-color: rgba(0, 0, 0, 0.7);
-    /* 初始 transform 同时包含 translateX 和 初始角度 */
+    /* 注意：transform 同时包含 translateX 与 初始旋转角度 */
     transform: translateX(-50%) rotate(0deg);
     transform-origin: center;
     animation: main-collection-v2-spinner 0.7s linear infinite;
