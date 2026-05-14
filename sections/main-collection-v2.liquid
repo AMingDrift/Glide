@@ -372,6 +372,10 @@
             window.initAllPriceRangeFilters(newSection);
           }
 
+          if (typeof window.initCollectionControlsFilterToggles === 'function') {
+            window.initCollectionControlsFilterToggles(newSection);
+          }
+
           // 清理标记，允许对新节点再次初始化
           newSection.__mainCollectionV2Initialized = false;
           initMainCollectionV2Section(newSection);
