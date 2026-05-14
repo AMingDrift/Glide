@@ -367,11 +367,12 @@
           // 更新地址栏为当前 filters 对应的 URL
           window.history.replaceState({}, '', currentUrl.toString());
 
-          // 重新初始化价格区间（新 DOM）
+          // 4. 重新初始化价格区间（新 DOM）
           if (typeof window.initAllPriceRangeFilters === 'function') {
             window.initAllPriceRangeFilters(newSection);
           }
 
+          // 5. 重新初始化 collection-controls 中的 Filter toggle（新 DOM）
           if (typeof window.initCollectionControlsFilterToggles === 'function') {
             window.initCollectionControlsFilterToggles(newSection);
           }
