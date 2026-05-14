@@ -302,8 +302,13 @@
   });
 
   document.addEventListener("shopify:section:load", function (event) {
-    var container = event.target;
-    if (!container.matches || !container.matches('[data-section-type="main-collection-v2"]')) return;
+    var root = event.target;
+    if (!root || !root.querySelector) return;
+
+    // 在这个 section 包裹元素内部找到真正的 main-collection-v2 section
+    var container = root.querySelector('[data-section-type="main-collection-v2"]');
+    if (!container) return;
+
     initMainCollectionV2Section(container);
   });
 })();
