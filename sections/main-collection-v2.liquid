@@ -135,6 +135,12 @@
     gap: 1rem;
   }
 
+  /* 在 main-collection-v2 里，所有 product-card 跟随 grid 占满列宽 */
+  .main-collection-v2 .product-card {
+    width: 100%;
+    max-width: none;
+  }
+
   .main-collection-v2--view-list .main-collection-v2__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -214,35 +220,32 @@
     white-space: nowrap !important;
   }
 
+  /* 初始化 & 加载状态 */
   .main-collection-v2__results-wrapper--initial,
   .main-collection-v2__results-wrapper--loading {
     position: relative;
     pointer-events: none;
   }
 
-  /* 初始状态：完全隐藏内容，只显示 spinner（避免首屏布局抖动） */
   .main-collection-v2__results-wrapper--initial > * {
     opacity: 0;
   }
 
-  /* 刷新中的 loading：内容半透明，让用户知道当前内容与即将更新内容相关 */
   .main-collection-v2__results-wrapper--loading > * {
     opacity: 0.6;
   }
 
-  /* 两种状态都显示同一个 spinner，位置在顶部水平居中 */
   .main-collection-v2__results-wrapper--initial::before,
   .main-collection-v2__results-wrapper--loading::before {
     content: '';
     position: absolute;
-    top: 0.75rem; /* 距离 products 区域顶部的偏移，可按需微调 */
+    top: 0.75rem;
     left: 50%;
     width: 32px;
     height: 32px;
     border-radius: 999px;
     border: 3px solid rgba(var(--color-foreground), 0.15);
     border-top-color: rgba(var(--color-foreground), 0.7);
-    /* 注意：transform 同时包含 translateX 与 初始旋转角度 */
     transform: translateX(-50%) rotate(0deg);
     transform-origin: center;
     animation: main-collection-v2-spinner 0.7s linear infinite;
@@ -251,8 +254,6 @@
 
   @keyframes main-collection-v2-spinner {
     to {
-      /* 动画中也要同时包含 translateX 和 rotate，
-       这样不会覆盖定位，只改变旋转角度 */
       transform: translateX(-50%) rotate(360deg);
     }
   }
