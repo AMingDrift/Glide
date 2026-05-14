@@ -426,10 +426,6 @@
 {% endstylesheet %}
 {% javascript %}
   (function () {
-    // 避免全局重复绑定：只初始化一次
-    if (window.__collectionControlsFilterToggleBound) return;
-    window.__collectionControlsFilterToggleBound = true;
-
     function initCollectionControlsFilterToggles(root) {
       // root 可以是整个 document，也可以是某个 section 容器
       var scope = root || document;
@@ -461,6 +457,9 @@
         });
       });
     }
+
+    // 暴露给全局，方便 Ajax 替换 section 后调用
+    window.initCollectionControlsFilterToggles = initCollectionControlsFilterToggles;
 
     // 首次页面加载
     document.addEventListener('DOMContentLoaded', function () {
