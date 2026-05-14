@@ -21,9 +21,11 @@
       "type": "main-collection-v2",
       "name": "Main collection V2",
       "settings": {
-        "color_scheme": "scheme-4",
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-3",
         "show_description": true,
-        "products_per_page": 8
+        "products_per_page": 8,
+        "grid_columns_desktop": 4
       }
     },
     "product-grid": {
