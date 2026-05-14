@@ -424,3 +424,52 @@
     }
   }
 {% endstylesheet %}
+{% javascript %}
+  (function () {
+    // 避免全局重复绑定：只初始化一次
+    if (window.__collectionControlsFilterToggleBound) return;
+    window.__collectionControlsFilterToggleBound = true;
+
+    function initCollectionControlsFilterToggles(root) {
+      // root 可以是整个 document，也可以是某个 section 容器
+      var scope = root || document;
+      var toggles = scope.querySelectorAll('[data-collection-filters-toggle]');
+
+      toggles.forEach(function (toggle) {
+        // 每个 toggle 只绑定一次
+        if (toggle.__collectionFiltersToggleInitialized) return;
+        toggle.__collectionFiltersToggleInitialized = true;
+
+        // 找到最近的 collection-controls 容器和其中的 panel
+        var controls = toggle.closest('.collection-controls');
+        if (!controls) return;
+
+        var panel = controls.querySelector('[data-collection-filters-panel]');
+        if (!panel) return;
+
+        // 初始状态根据 aria-expanded 设置一次
+        var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
+        if (!isExpanded) {
+          panel.classList.add('collection-controls__filters--collapsed');
+        }
+
+        toggle.addEventListener('click', function (event) {
+          event.preventDefault();
+
+          var isCollapsed = panel.classList.toggle('collection-controls__filters--collapsed');
+          toggle.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        });
+      });
+    }
+
+    // 首次页面加载
+    document.addEventListener('DOMContentLoaded', function () {
+      initCollectionControlsFilterToggles(document);
+    });
+
+    // Theme Editor 中 section 被加载 / 重新渲染时
+    document.addEventListener('shopify:section:load', function (event) {
+      initCollectionControlsFilterToggles(event.target);
+    });
+  })();
+{% endjavascript %}
