@@ -217,19 +217,25 @@
   .main-collection-v2__results-wrapper--loading,
   .main-collection-v2__results-wrapper--initial {
     position: relative;
-    pointer-events: none; /* 禁止点击内部所有内容 */
-    opacity: 0.6; /* 轻微变暗，可按需调整或删除 */
+    pointer-events: none; /* 禁止点击内部内容 */
   }
 
-  .main-collection-v2__results-wrapper--loading::after {
+  /* 初始化状态：完全隐藏内部内容，只显示 spinner */
+  .main-collection-v2__results-wrapper--initial > * {
+    opacity: 0;
+  }
+
+  .main-collection-v2__results-wrapper--loading::after,
+  .main-collection-v2__results-wrapper--initial::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(255, 255, 255, 0.4); /* 浅白遮罩，可根据色板调整 */
+    background: rgba(255, 255, 255, 0.4); /* 可以根据主题色调整 */
     pointer-events: none;
   }
 
-  .main-collection-v2__results-wrapper--loading::before {
+  .main-collection-v2__results-wrapper--loading::before,
+  .main-collection-v2__results-wrapper--initial::before {
     content: '';
     position: absolute;
     inset: 0;
