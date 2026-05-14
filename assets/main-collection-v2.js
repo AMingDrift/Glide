@@ -177,12 +177,11 @@
         }
       }
       setViewMode(initialMode);
+    }
 
-      // 首次初始化完成后，取消首屏初始化状态（移除 --initial，不触碰 --loading）
-      var productsArea = container.querySelector("[data-products-area]");
-      if (productsArea && productsArea.classList.contains("main-collection-v2__results-wrapper--initial")) {
-        productsArea.classList.remove("main-collection-v2__results-wrapper--initial");
-      }
+    var productsArea = container.querySelector("[data-products-area]");
+    if (productsArea && productsArea.classList.contains("main-collection-v2__results-wrapper--initial")) {
+      productsArea.classList.remove("main-collection-v2__results-wrapper--initial");
     }
 
     var filtersForm = container.querySelector("[data-main-collection-filters]");
