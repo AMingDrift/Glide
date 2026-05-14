@@ -2,60 +2,81 @@
   collection-controls.liquid
 
   Renders:
-  - Sort by dropdown
-  - List/Grid view toggle
-  - All collection filters (list/boolean/price_range/etc.)
-  - Active facets row below filters (e.g. "Product type: Accessories")
-  - Clear all link when any filter (including price range) is active
-
-  @param {collection} collection
-  @param {string} current_sort_by
+  - Top row: Filter toggle, product count, Sort by, view toggle
+  - Filters row (expandable)
+  - Active facets
+  - Clear all link
 {% endcomment %}
+
+{%- assign current_page = paginate.current_page | default: 1 -%}
+{%- assign per_page = section.settings.products_per_page | default: collection.products_count -%}
+{%- assign current_offset = per_page | times: current_page | minus: per_page | plus: 1 -%}
+{%- assign current_limit = per_page | times: current_page -%}
+{%- if current_limit > collection.products_count -%}
+  {%- assign current_limit = collection.products_count -%}
+{%- endif -%}
 
 <div class="collection-controls">
   <div class="collection-controls__top-row">
-    {% if collection.sort_options.size > 1 %}
-      <div class="collection-controls__sort">
-        <label class="collection-controls__sort-label" for="collection-controls-sort"> Sort by </label>
-        <select
-          id="collection-controls-sort"
-          class="collection-controls__sort-select"
-          name="sort_by"
+    <div class="collection-controls__top-left">
+      <button
+        type="button"
+        class="collection-controls__filter-toggle"
+        data-collection-filters-toggle
+        aria-expanded="true"
+      >
+        <span>Filter</span>
+      </button>
+
+      <span class="collection-controls__product-count">
+        {{ current_offset }}–{{ current_limit }} of {{ collection.products_count }} products
+      </span>
+    </div>
+
+    <div class="collection-controls__top-right">
+      {% if collection.sort_options.size > 1 %}
+        <div class="collection-controls__sort">
+          <label class="collection-controls__sort-label" for="collection-controls-sort"> Sort by </label>
+          <select
+            id="collection-controls-sort"
+            class="collection-controls__sort-select"
+            name="sort_by"
+          >
+            {% for sort_option in collection.sort_options %}
+              <option
+                value="{{ sort_option.value }}"
+                {% if sort_option.value == current_sort_by %}
+                  selected
+                {% endif %}
+              >
+                {{ sort_option.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+
+      <div class="collection-controls__view-toggle" aria-label="Toggle view mode" role="group">
+        <button
+          type="button"
+          class="collection-controls__view-button collection-controls__view-button--list is-active"
+          data-view-mode="list"
+          aria-pressed="true"
         >
-          {% for sort_option in collection.sort_options %}
-            <option
-              value="{{ sort_option.value }}"
-              {% if sort_option.value == current_sort_by %}
-                selected
-              {% endif %}
-            >
-              {{ sort_option.name }}
-            </option>
-          {% endfor %}
-        </select>
+          <span class="collection-controls__view-icon collection-controls__view-icon--list" aria-hidden="true"></span>
+          <span class="visually-hidden">List view</span>
+        </button>
+
+        <button
+          type="button"
+          class="collection-controls__view-button collection-controls__view-button--grid"
+          data-view-mode="grid"
+          aria-pressed="false"
+        >
+          <span class="collection-controls__view-icon collection-controls__view-icon--grid" aria-hidden="true"></span>
+          <span class="visually-hidden">Grid view</span>
+        </button>
       </div>
-    {% endif %}
-
-    <div class="collection-controls__view-toggle" aria-label="Toggle view mode" role="group">
-      <button
-        type="button"
-        class="collection-controls__view-button collection-controls__view-button--list is-active"
-        data-view-mode="list"
-        aria-pressed="true"
-      >
-        <span class="collection-controls__view-icon collection-controls__view-icon--list" aria-hidden="true"></span>
-        <span class="visually-hidden">List view</span>
-      </button>
-
-      <button
-        type="button"
-        class="collection-controls__view-button collection-controls__view-button--grid"
-        data-view-mode="grid"
-        aria-pressed="false"
-      >
-        <span class="collection-controls__view-icon collection-controls__view-icon--grid" aria-hidden="true"></span>
-        <span class="visually-hidden">Grid view</span>
-      </button>
     </div>
   </div>
 
