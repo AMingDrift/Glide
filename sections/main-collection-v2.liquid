@@ -270,6 +270,77 @@
       } catch (e) {}
     }
 
+    function getOpenFilterKeys(container) {
+      var openFilterKeys = [];
+      var openPopups = container.querySelectorAll('details[data-popup-pill][open]');
+      openPopups.forEach(function (detailsEl) {
+        var filterEl = detailsEl.closest('.collection-controls__filter');
+        if (filterEl && filterEl.dataset.filterKey) {
+          openFilterKeys.push(filterEl.dataset.filterKey);
+        }
+      });
+      return openFilterKeys;
+    }
+
+    function fetchAndReplaceSection(fetchUrl, currentUrl, container, openFilterKeys) {
+      var sectionId = container.getAttribute('data-section-id');
+      var urlWithSection = new URL(fetchUrl.toString());
+      urlWithSection.searchParams.set('section_id', sectionId);
+
+      fetch(urlWithSection.toString(), {
+        method: 'GET',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Network response was not ok');
+          return response.text();
+        })
+        .then(function (html) {
+          var temp = document.createElement('div');
+          temp.innerHTML = html;
+
+          var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
+          if (!newSection) return;
+
+          var parent = container.parentNode;
+          if (!parent) return;
+
+          parent.replaceChild(newSection, container);
+
+          // 更新地址栏为当前 filters 对应的 URL
+          window.history.replaceState({}, '', currentUrl.toString());
+
+          // 重新初始化价格区间（新 DOM）
+          if (typeof window.initAllPriceRangeFilters === 'function') {
+            window.initAllPriceRangeFilters(newSection);
+          }
+
+          // 清理标记，允许对新节点再次初始化
+          newSection.__mainCollectionV2Initialized = false;
+          initMainCollectionV2Section(newSection);
+
+          // 恢复之前打开的 popup（Reset 已经主动关闭的不会重新打开）
+          if (openFilterKeys && openFilterKeys.length > 0) {
+            openFilterKeys.forEach(function (key) {
+              var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
+              if (!newFilterEl) return;
+
+              var newPopup = newFilterEl.querySelector('details[data-popup-pill]');
+              if (newPopup) {
+                newPopup.open = true;
+              }
+            });
+          }
+        })
+        .catch(function (error) {
+          console.error('Collection AJAX error:', error);
+          // 回退到整页刷新
+          window.location.assign(currentUrl.toString());
+        });
+    }
+
     function initMainCollectionV2Section(container) {
       if (!container) return;
 
@@ -342,10 +413,6 @@
       var filtersForm = container.querySelector('[data-main-collection-filters]');
       if (!filtersForm) return;
 
-      if (!container.__mainCollectionV2Timeout) {
-        container.__mainCollectionV2Timeout = null;
-      }
-
       var autoSubmitTimeout = null;
 
       function handleAjaxSubmit(event) {
@@ -353,15 +420,7 @@
           event.preventDefault();
         }
 
-        // 1. 在刷新前记录当前打开的 popup-pill 所属 filter key
-        var openFilterKeys = [];
-        var openPopups = container.querySelectorAll('details[data-popup-pill][open]');
-        openPopups.forEach(function (detailsEl) {
-          var filterEl = detailsEl.closest('.collection-controls__filter');
-          if (filterEl && filterEl.dataset.filterKey) {
-            openFilterKeys.push(filterEl.dataset.filterKey);
-          }
-        });
+        var openFilterKeys = getOpenFilterKeys(container);
 
         var formData = new FormData(filtersForm);
         var searchParams = new URLSearchParams(formData);
@@ -375,60 +434,7 @@
         var currentUrl = new URL(window.location.href);
         currentUrl.search = searchParams.toString();
 
-        var sectionId = container.getAttribute('data-section-id');
-        var fetchUrl = new URL(currentUrl.toString());
-        fetchUrl.searchParams.set('section_id', sectionId);
-
-        fetch(fetchUrl.toString(), {
-          method: 'GET',
-          headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-          },
-        })
-          .then(function (response) {
-            if (!response.ok) throw new Error('Network response was not ok');
-            return response.text();
-          })
-          .then(function (html) {
-            var temp = document.createElement('div');
-            temp.innerHTML = html;
-
-            var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
-            if (!newSection) return;
-
-            // 重要：用新节点整体替换旧的 container 节点
-            var parent = container.parentNode;
-            if (!parent) return;
-
-            parent.replaceChild(newSection, container);
-
-            // 3. 更新 URL
-            window.history.replaceState({}, '', currentUrl.toString());
-
-            // 4. 重新初始化价格区间（新 DOM）
-            if (typeof window.initAllPriceRangeFilters === 'function') {
-              window.initAllPriceRangeFilters(newSection);
-            }
-
-            // 清理标记，允许对新节点再次初始化
-            newSection.__mainCollectionV2Initialized = false;
-            initMainCollectionV2Section(newSection);
-
-            // 恢复之前打开的 popup（Reset 已经主动关闭的不会重新打开）
-            openFilterKeys.forEach(function (key) {
-              var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
-              if (!newFilterEl) return;
-
-              var newPopup = newFilterEl.querySelector('details[data-popup-pill]');
-              if (newPopup) {
-                newPopup.open = true;
-              }
-            });
-          })
-          .catch(function (error) {
-            console.error('Collection AJAX error:', error);
-            filtersForm.submit();
-          });
+        fetchAndReplaceSection(currentUrl, currentUrl, container, openFilterKeys);
       }
 
       function scheduleAutoSubmit() {
@@ -455,33 +461,50 @@
         }
       });
 
-      // Reset：清空当前 filter + 关闭 popup，再触发 Ajax
+      // 事件委托：Reset 按钮 + Active facets 按钮
       container.addEventListener('click', function (event) {
+        // Reset：清空当前 filter + 关闭 popup，再触发 Ajax
         var resetButton = event.target.closest('[data-filter-reset]');
-        if (!resetButton) return;
+        if (resetButton) {
+          event.preventDefault();
 
-        event.preventDefault();
+          var resetType = resetButton.getAttribute('data-filter-reset');
+          var popup = resetButton.closest('details[data-popup-pill]');
+          if (!popup) return;
 
-        var resetType = resetButton.getAttribute('data-filter-reset');
-        var popup = resetButton.closest('details[data-popup-pill]');
-        if (!popup) return;
+          if (resetType === 'list') {
+            var checkboxes = popup.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(function (checkbox) {
+              checkbox.checked = false;
+            });
+          } else if (resetType === 'price') {
+            var numberInputs = popup.querySelectorAll('input[type="number"]');
+            numberInputs.forEach(function (input) {
+              input.value = '';
+            });
+          }
 
-        if (resetType === 'list') {
-          var checkboxes = popup.querySelectorAll('input[type="checkbox"]');
-          checkboxes.forEach(function (checkbox) {
-            checkbox.checked = false;
-          });
-        } else if (resetType === 'price') {
-          var numberInputs = popup.querySelectorAll('input[type="number"]');
-          numberInputs.forEach(function (input) {
-            input.value = '';
-          });
+          popup.open = false;
+          scheduleAutoSubmit();
+          return;
         }
 
-        // 显式关闭当前 popup
-        popup.open = false;
+        // Active facets：拦截点击，使用 Ajax 按链接的 URL 刷新当前 section
+        var facetButton = event.target.closest('.active-facets__button');
+        if (facetButton) {
+          var href = facetButton.getAttribute('href');
+          if (!href) return;
 
-        scheduleAutoSubmit();
+          event.preventDefault();
+
+          var openFilterKeys = getOpenFilterKeys(container);
+          var targetUrl = new URL(href, window.location.origin);
+
+          // currentUrl 用链接本身，表示移除该筛选后的 URL
+          var currentUrl = new URL(targetUrl.toString());
+
+          fetchAndReplaceSection(targetUrl, currentUrl, container, openFilterKeys);
+        }
       });
     }
 
