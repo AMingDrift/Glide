@@ -8,14 +8,6 @@
   - Clear all link
 {% endcomment %}
 
-{%- assign current_page = paginate.current_page | default: 1 -%}
-{%- assign per_page = section.settings.products_per_page | default: collection.products_count -%}
-{%- assign current_offset = per_page | times: current_page | minus: per_page | plus: 1 -%}
-{%- assign current_limit = per_page | times: current_page -%}
-{%- if current_limit > collection.products_count -%}
-  {%- assign current_limit = collection.products_count -%}
-{%- endif -%}
-
 <div class="collection-controls">
   <div class="collection-controls__top-row">
     <div class="collection-controls__top-left">
@@ -29,7 +21,7 @@
       </button>
 
       <span class="collection-controls__product-count">
-        {{ current_offset }}–{{ current_limit }} of {{ collection.products_count }} products
+        {{ collection.products_count }} of {{ collection.all_products_count }} products
       </span>
     </div>
 
