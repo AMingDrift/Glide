@@ -34,7 +34,7 @@
     </form>
 
     {% paginate collection.products by section.settings.products_per_page %}
-      <div class="main-collection-v2__results-wrapper main-collection-v2__results-wrapper--loading" data-products-area>
+      <div class="main-collection-v2__results-wrapper main-collection-v2__results-wrapper--initial" data-products-area>
         {% if collection.products_count > 0 %}
           <div class="main-collection-v2__results">
             <div class="main-collection-v2__grid">
