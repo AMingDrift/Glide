@@ -243,7 +243,6 @@
   .collection-controls__product-count {
     font-size: 0.85rem;
     opacity: 0.8;
-    /* 继承 color-foreground 即可 */
   }
 
   .collection-controls__sort {
@@ -261,6 +260,13 @@
     min-width: 180px;
   }
 
+  .collection-controls__view-toggle {
+    display: inline-flex;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.12);
+    overflow: hidden;
+  }
+
   .collection-controls__view-button {
     position: relative;
     border: none;
@@ -270,13 +276,7 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-  }
-
-  .collection-controls__view-toggle {
-    display: inline-flex;
-    border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.12);
-    overflow: hidden;
+    color: rgba(var(--color-foreground), 1);
   }
 
   .collection-controls__view-button + .collection-controls__view-button {
@@ -321,6 +321,12 @@
     box-shadow: 0 0 0 0 currentColor, 8px 0 0 0 currentColor, 0 8px 0 0 currentColor, 8px 8px 0 0 currentColor;
   }
 
+  .collection-controls__filters-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
   .collection-controls__filters {
     display: flex;
     flex-wrap: wrap;
@@ -328,14 +334,9 @@
     align-items: flex-start;
   }
 
+  /* 收起状态：完全隐藏 filters 行（不占空间） */
   .collection-controls__filters--collapsed {
     display: none;
-  }
-
-  .collection-controls__filters-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
   }
 
   .collection-controls__filter {
@@ -410,7 +411,7 @@
   .collection-controls__clear {
     font-size: 0.85rem;
     text-decoration: underline;
-    color: rgba(var(--color-link), 1);
+    color: rgba(var(--color-link, var(--color-foreground)), 1);
   }
 
   @media (max-width: 767px) {
@@ -425,24 +426,13 @@
       justify-content: space-between;
     }
 
-    .collection-controls__top-left {
-      order: 1;
-    }
-
-    .collection-controls__top-right {
-      order: 2;
-    }
-
     .collection-controls__filters {
       flex-direction: column;
       align-items: stretch;
     }
-
-    .collection-controls__active-facets {
-      margin-top: 0.25rem;
-    }
   }
 {% endstylesheet %}
+
 {% javascript %}
   (function () {
     function initCollectionControlsFilterToggles(root) {
