@@ -261,13 +261,6 @@
     min-width: 180px;
   }
 
-  .collection-controls__view-toggle {
-    display: inline-flex;
-    border-radius: 999px;
-    border: 1px solid rgba(var(--color-border-subtle, 0, 0, 0), 0.12);
-    overflow: hidden;
-  }
-
   .collection-controls__view-button {
     position: relative;
     border: none;
@@ -279,12 +272,19 @@
     gap: 0.25rem;
   }
 
+  .collection-controls__view-toggle {
+    display: inline-flex;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.12);
+    overflow: hidden;
+  }
+
   .collection-controls__view-button + .collection-controls__view-button {
-    border-left: 1px solid rgba(0, 0, 0, 0.12);
+    border-left: 1px solid rgba(var(--color-foreground), 0.12);
   }
 
   .collection-controls__view-button.is-active {
-    background: rgba(var(--color-border-subtle, 0, 0, 0), 0.06);
+    background: rgba(var(--color-foreground), 0.06);
   }
 
   .collection-controls__view-icon {
