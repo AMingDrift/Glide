@@ -127,7 +127,7 @@
     line-height: 1.25;
   }
 
-  /* 初始状态：透明 & 上移 */
+  /* popup 的初始静态样式：透明 & 上移 */
   .popup-pill__popup {
     position: absolute;
     top: 100%;
@@ -156,12 +156,11 @@
     right: 0;
   }
 
-  /* 每次 open 时播放动画 */
-  .popup-pill[open] .popup-pill__popup {
+  /* 真正触发动画的 class：每次添加时播放一遍 */
+  .popup-pill__popup--animate-in {
     animation: popup-pill-fade-in 150ms ease-out forwards;
   }
 
-  /* 关键帧：从透明 & 上移 → 不透明 & 归位 */
   @keyframes popup-pill-fade-in {
     from {
       opacity: 0;
