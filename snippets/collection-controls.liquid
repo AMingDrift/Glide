@@ -68,7 +68,9 @@
           data-view-mode="list"
           aria-pressed="true"
         >
-          <span class="collection-controls__view-icon collection-controls__view-icon--list" aria-hidden="true"></span>
+          <span class="collection-controls__view-icon" aria-hidden="true">
+            {% render 'icon-layout-list' %}
+          </span>
           <span class="visually-hidden">{{ 'collections.controls.view_list' | t }}</span>
         </button>
 
@@ -78,7 +80,9 @@
           data-view-mode="grid"
           aria-pressed="false"
         >
-          <span class="collection-controls__view-icon collection-controls__view-icon--grid" aria-hidden="true"></span>
+          <span class="collection-controls__view-icon" aria-hidden="true">
+            {% render 'icon-layout-grid' %}
+          </span>
           <span class="visually-hidden">{{ 'collections.controls.view_grid' | t }}</span>
         </button>
       </div>
