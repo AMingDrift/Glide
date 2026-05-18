@@ -4,12 +4,7 @@
   通用 badge 组件（小标签），支持：
   - 纯展示：显示文本
   - 可点击：带 href 链接
-  - 可移除：右侧带 X 图标（Lucide X），点击整个 badge 触发移除链接
-
-  常见用法：
-  - 集合页 active filters（当前激活的筛选条件）
-  - 标签云 / 偏好标签（可点击）
-  - 状态标签（Active / Draft / Archived）
+  - 可移除：右侧 X 图标（Lucide X），点击整个 badge 触发移除链接
 
   @param {string} text                 - 显示在 badge 里的主文本（如果不拆 label/value，可直接用这个）
   @param {string} [label]              - 可选，前缀 label，例如 "Color"
@@ -17,7 +12,7 @@
   @param {string} [href]               - 可选，点击 badge 跳转的链接（filter 用 url_to_remove）
   @param {boolean} [removable]         - 是否显示右侧 X 图标，默认 true
   @param {string} [remove_aria_label]  - 屏幕阅读器文本（例如 "Remove filter Color: Blue"）
-  @param {string} [variant_class]      - 额外 class，用于外层自定义样式（例如 "badge--small"）
+  @param {string} [variant_class]      - 额外 class，用于外层自定义样式（例如 "components-badge--small"）
 {% endcomment %}
 
 {% liquid
@@ -35,26 +30,26 @@
 {%- if href -%}
   <a
     href="{{ href }}"
-    class="badge{% if variant_class %} {{ variant_class }}{% endif %}"
+    class="components-badge{% if variant_class %} {{ variant_class }}{% endif %}"
   >
 {%- else -%}
-  <span class="badge{% if variant_class %} {{ variant_class }}{% endif %}">
+  <span class="components-badge{% if variant_class %} {{ variant_class }}{% endif %}">
 {%- endif -%}
 {%- if has_label_and_value -%}
-  <span class="badge__text">
-    <span class="badge__label">{{ label }}:</span>
-    <span class="badge__value">{{ value }}</span>
+  <span class="components-badge__text">
+    <span class="components-badge__label">{{ label }}:</span>
+    <span class="components-badge__value">{{ value }}</span>
   </span>
 {%- else -%}
-  <span class="badge__text">
+  <span class="components-badge__text">
     {{ text }}
   </span>
 {%- endif -%}
 
 {%- if removable -%}
-  <span class="badge__close" aria-hidden="true">
+  <span class="components-badge__close" aria-hidden="true">
     <svg
-      class="badge__close-icon"
+      class="components-badge__close-icon"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
       fill="none"
@@ -75,14 +70,14 @@
   </a>
 {%- else -%}
   </span>
-{%- endif -%}
+{%- endif %}
 
 {% stylesheet %}
-  .badge {
+  .components-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.35rem 0.6rem; /* 对应 6px 10px 左右 */
+    padding: 0.35rem 0.6rem;
     border-radius: 6px;
     border: none;
     background-color: rgba(var(--color-foreground), 0.06);
@@ -94,25 +89,25 @@
     transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
   }
 
-  /* 可点击（有 href）时的光标 */
-  a.badge {
+  /* 可点击（有 href）时的光标和交互 */
+  a.components-badge {
     cursor: pointer;
   }
 
-  a.badge:hover {
+  a.components-badge:hover {
     background-color: rgba(var(--color-foreground), 0.1);
   }
 
-  a.badge:focus-visible {
+  a.components-badge:focus-visible {
     outline: none;
     box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
   }
 
-  a.badge:active {
+  a.components-badge:active {
     transform: translateY(1px);
   }
 
-  .badge__text {
+  .components-badge__text {
     display: inline-flex;
     align-items: center;
     gap: 0.15rem;
@@ -121,15 +116,15 @@
     word-break: break-word;
   }
 
-  .badge__label {
+  .components-badge__label {
     opacity: 0.75;
   }
 
-  .badge__value {
+  .components-badge__value {
     font-weight: 500;
   }
 
-  .badge__close {
+  .components-badge__close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -140,13 +135,13 @@
     transition: transform 150ms ease;
   }
 
-  .badge__close-icon {
+  .components-badge__close-icon {
     width: 100%;
     height: 100%;
     display: block;
   }
 
-  a.badge:hover .badge__close {
+  a.components-badge:hover .components-badge__close {
     transform: scale(1.1);
   }
 {% endstylesheet %}
