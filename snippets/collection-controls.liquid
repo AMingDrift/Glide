@@ -530,8 +530,9 @@
   .main-collection-v2 .active-facets__button {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem; /* 和你的 demo 的 8px 类似 */
-    padding: 0.35rem 0.6rem; /* 6px 10px 的相对等价 */
+    gap: 0.4rem;
+    padding: 0.35rem 0.6rem;
+    margin: 0; /* ✅ 显式重置 Dawn 的 margin-top 和 margin-right */
     border-radius: 6px;
     border: none;
     background-color: rgba(var(--color-foreground), 0.06);
@@ -608,7 +609,7 @@
       flex-direction: column;
       align-items: flex-start;
     }
-    
+
     .collection-controls__top-row {
       flex-direction: column;
       align-items: stretch;
