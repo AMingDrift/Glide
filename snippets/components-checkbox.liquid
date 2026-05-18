@@ -1,0 +1,122 @@
+{% comment %}
+  components-checkbox.liquid
+
+  通用复选框 UI 组件：一个 checkbox + 文本 + 可选数量。
+
+  - 不关心具体业务（过滤、偏好设置、表单等都可用）
+  - 选中时默认使用 --color-button（如果存在），否则退回 --color-foreground
+
+  @param {string} name              - input 的 name，例如 filter.param_name
+  @param {string} value             - input 的 value，例如 filter_value.value
+  @param {string} label             - 显示文字，例如 filter_value.label
+  @param {number} [count]           - 可选，数量，例如 filter_value.count
+  @param {boolean} [checked]        - 是否选中，例如 filter_value.active
+  @param {boolean} [disabled]       - 是否禁用
+  @param {string} [id]              - 可选，自定义 input id（用于 label for 关联）
+  @param {string} [wrapper_class]   - 可选，外层 <label> 额外 class
+  @param {string} [input_class]     - 可选，input 额外 class
+  @param {string} [text_class]      - 可选，文字 span 额外 class
+{% endcomment %}
+
+{% liquid
+  # 生成一个稳定 id：优先用传入的 id，否则用 name + value 组合
+  assign base_id = id | default: name | append: '-' | append: value
+  assign checkbox_id = base_id | handleize
+%}
+
+<label class="checkbox-item{% if wrapper_class %} {{ wrapper_class }}{% endif %}">
+  <input
+    type="checkbox"
+    id="{{ checkbox_id }}"
+    name="{{ name }}"
+    value="{{ value }}"
+    class="checkbox-item__input{% if input_class %} {{ input_class }}{% endif %}"
+    {% if checked %}
+      checked
+    {% endif %}
+    {% if disabled %}
+      disabled
+    {% endif %}
+  >
+  <span class="checkbox-item__text{% if text_class %} {{ text_class }}{% endif %}">
+    {{ label }}
+    {% if count %}
+      ({{ count }})
+    {% endif %}
+  </span>
+</label>
+
+{% stylesheet %}
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  /* 核心自定义 checkbox 外观 */
+  input[type='checkbox'].checkbox-item__input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    min-width: 16px;
+    border: 1px solid rgba(var(--color-foreground), 0.28);
+    border-radius: 4px;
+    position: relative;
+    flex-shrink: 0;
+    margin: 0;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    background-color: transparent;
+  }
+
+  input[type='checkbox'].checkbox-item__input:hover {
+    border-color: rgba(var(--color-foreground), 0.4);
+  }
+
+  input[type='checkbox'].checkbox-item__input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
+  }
+
+  /* 选中：优先使用 --color-button，没定义就退回前景色 */
+  input[type='checkbox'].checkbox-item__input:checked {
+    background-color: rgba(var(--color-button, var(--color-foreground)), 1);
+    border-color: rgba(var(--color-button, var(--color-foreground)), 1);
+  }
+
+  input[type='checkbox'].checkbox-item__input:checked::after {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-6deg);
+    display: block;
+    width: 14px;
+    height: 14px;
+    line-height: 1;
+  }
+
+  .checkbox-item__text {
+    line-height: 1.4;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  input[type='checkbox'].checkbox-item__input:checked + .checkbox-item__text {
+    color: rgba(var(--color-button, var(--color-foreground)), 1);
+    font-weight: 500;
+  }
+
+  /* 禁用态（通用处理） */
+  input[type='checkbox'].checkbox-item__input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  input[type='checkbox'].checkbox-item__input:disabled + .checkbox-item__text {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+{% endstylesheet %}
