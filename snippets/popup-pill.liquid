@@ -174,13 +174,46 @@
 {% endstylesheet %}
 
 {% javascript %}
-  document.addEventListener('click', function (event) {
-    var openPopups = document.querySelectorAll('details[data-popup-pill][open]');
+  (function () {
+    // 防止在页面中多次初始化
+    if (window.__popupPillInitialized) return;
+    window.__popupPillInitialized = true;
 
-    openPopups.forEach(function (details) {
-      if (!details.contains(event.target)) {
-        details.open = false;
-      }
+    // 点击页面其他地方时，关闭所有已打开的 popup-pill
+    document.addEventListener('click', function (event) {
+      var openPopups = document.querySelectorAll('details[data-popup-pill][open]');
+
+      openPopups.forEach(function (details) {
+        if (!details.contains(event.target)) {
+          details.open = false;
+        }
+      });
     });
-  });
+
+    // 监听每个 popup-pill 的 toggle 事件
+    var popupDetailsList = document.querySelectorAll('details[data-popup-pill]');
+
+    popupDetailsList.forEach(function (details) {
+      var popup = details.querySelector('.popup-pill__popup');
+      if (!popup) return;
+
+      details.addEventListener('toggle', function () {
+        // 只在“打开”的时候触发动画
+        if (details.open) {
+          // 先移除动画 class（如果有），强制重置
+          popup.classList.remove('popup-pill__popup--animate-in');
+
+          // 触发一次 reflow，确保浏览器认为这是“重新开始”的动画
+          // 这行代码不会对视觉有影响，但能强制浏览器刷新样式计算
+          void popup.offsetWidth;
+
+          // 再重新添加动画 class，动画会从头播放
+          popup.classList.add('popup-pill__popup--animate-in');
+        } else {
+          // 关闭时把动画 class 去掉，避免残留
+          popup.classList.remove('popup-pill__popup--animate-in');
+        }
+      });
+    });
+  })();
 {% endjavascript %}
