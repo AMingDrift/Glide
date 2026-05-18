@@ -21,7 +21,12 @@
 {% endcomment %}
 
 {% liquid
-  assign has_label_and_value = label and value
+  if label and value
+    assign has_label_and_value = true
+  else
+    assign has_label_and_value = false
+  endif
+
   if removable == null
     assign removable = true
   endif
