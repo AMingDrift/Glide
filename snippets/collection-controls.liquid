@@ -604,6 +604,11 @@
   }
 
   @media (max-width: 767px) {
+    .collection-controls__active-facets-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
     .collection-controls__top-row {
       flex-direction: column;
       align-items: stretch;
@@ -618,11 +623,6 @@
     .collection-controls__filters {
       flex-direction: column;
       align-items: stretch;
-    }
-
-    .collection-controls__active-facets-row {
-      flex-direction: column;
-      align-items: flex-start;
     }
   }
 {% endstylesheet %}
