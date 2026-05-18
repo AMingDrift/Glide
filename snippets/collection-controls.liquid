@@ -103,18 +103,12 @@
               {%- when 'boolean' -%}
                 <div class="collection-controls__filter-options collection-controls__filter-options--checkboxes">
                   {% for filter_value in filter.values %}
-                    <label class="collection-controls__filter-option">
-                      <input
-                        type="checkbox"
-                        name="{{ filter.param_name }}"
-                        value="{{ filter_value.value }}"
-                        class="collection-controls__checkbox"
-                        {% if filter_value.active %}
-                          checked
-                        {% endif %}
-                      >
-                      <span>{{ filter_value.label }}</span>
-                    </label>
+                    {% render 'components-checkbox',
+                      name: filter.param_name,
+                      value: filter_value.value,
+                      label: filter_value.label,
+                      checked: filter_value.active
+                    %}
                   {% endfor %}
                 </div>
 
