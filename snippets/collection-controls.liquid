@@ -162,7 +162,21 @@
                   <span class="active-facets__value">
                     {{ filter_value.label }}
                   </span>
-                  <span class="active-facets__close" aria-hidden="true">×</span>
+                  <span class="active-facets__close" aria-hidden="true">
+                    <svg
+                      class="active-facets__close-icon"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                  </span>
                   <span class="visually-hidden">
                     {{- 'collections.controls.remove_filter' | t: filter: filter.label, value: filter_value.label -}}
                   </span>
@@ -189,7 +203,21 @@
                         {{ filter.range_max | money }}
                       {%- endif -%}
                     </span>
-                    <span class="active-facets__close" aria-hidden="true">×</span>
+                    <span class="active-facets__close" aria-hidden="true">
+                      <svg
+                        class="active-facets__close-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                      </svg>
+                    </span>
                     <span class="visually-hidden">{{ 'collections.controls.remove_price_filter' | t }}</span>
                   </a>
                 {%- endif -%}
