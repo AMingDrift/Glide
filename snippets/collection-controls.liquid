@@ -154,74 +154,17 @@
           <div class="collection-controls__active-facets">
             {% for filter in collection.filters %}
               {%- for filter_value in filter.active_values -%}
-                <a
-                  href="{{ filter_value.url_to_remove }}"
-                  class="active-facets__button"
-                >
-                  <span class="active-facets__label">{{ filter.label }}:</span>
-                  <span class="active-facets__value">
-                    {{ filter_value.label }}
-                  </span>
-                  <span class="active-facets__close" aria-hidden="true">
-                    <svg
-                      class="active-facets__close-icon"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <path d="M18 6 6 18" />
-                      <path d="m6 6 12 12" />
-                    </svg>
-                  </span>
-                  <span class="visually-hidden">
-                    {{- 'collections.controls.remove_filter' | t: filter: filter.label, value: filter_value.label -}}
-                  </span>
-                </a>
+                {%
+                  render 'components-badge',
+                  href: filter_value.url_to_remove,
+                  label: filter.label,
+                  value: filter_value.label,
+                  removable: true,
+                  remove_aria_label: 'collections.controls.remove_filter' | t: filter: filter.label, value: filter_value.label,
+                  variant_class: 'collection-controls__badge'
+                %}
               {%- endfor -%}
-
-              {%- if filter.type == 'price_range' -%}
-                {%- if filter.min_value.value or filter.max_value.value -%}
-                  <a
-                    href="{{ filter.url_to_remove }}"
-                    class="active-facets__button"
-                  >
-                    <span class="active-facets__label">{{ filter.label }}:</span>
-                    <span class="active-facets__value">
-                      {%- if filter.min_value.value -%}
-                        {{ filter.min_value.value | money }}
-                      {%- else -%}
-                        {{ 0 | money }}
-                      {%- endif -%}
-                      –
-                      {%- if filter.max_value.value -%}
-                        {{ filter.max_value.value | money }}
-                      {%- else -%}
-                        {{ filter.range_max | money }}
-                      {%- endif -%}
-                    </span>
-                    <span class="active-facets__close" aria-hidden="true">
-                      <svg
-                        class="active-facets__close-icon"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <path d="M18 6 6 18" />
-                        <path d="m6 6 12 12" />
-                      </svg>
-                    </span>
-                    <span class="visually-hidden">{{ 'collections.controls.remove_price_filter' | t }}</span>
-                  </a>
-                {%- endif -%}
-              {%- endif -%}
+              …
             {% endfor %}
           </div>
 
