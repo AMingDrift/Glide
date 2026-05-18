@@ -24,23 +24,16 @@
 
   <div class="list-filter-popup__list">
     {% for filter_value in filter.values %}
-      <label class="list-filter-popup__option">
-        <input
-          type="checkbox"
-          name="{{ filter.param_name }}"
-          value="{{ filter_value.value }}"
-          class="list-filter-popup__checkbox"
-          {% if filter_value.active %}
-            checked
-          {% endif %}
-        >
-        <span class="list-filter-popup__text">
-          {{ filter_value.label }}
-          {% if filter_value.count %}
-            ({{ filter_value.count }})
-          {% endif %}
-        </span>
-      </label>
+      {% render 'components-checkbox',
+        name: filter.param_name,
+        value: filter_value.value,
+        label: filter_value.label,
+        count: filter_value.count,
+        checked: filter_value.active,
+        wrapper_class: 'list-filter-popup__option',
+        input_class: 'list-filter-popup__checkbox',
+        text_class: 'list-filter-popup__text'
+      %}
     {% endfor %}
   </div>
 {% endcapture %}
