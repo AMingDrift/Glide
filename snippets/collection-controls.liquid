@@ -1,12 +1,10 @@
-{% comment %}
-  collection-controls.liquid
+{% doc %}
+  Renders collection controls including filter toggle, product count,
+  sort select, view mode toggle, filters, and active facets.
 
-  Renders:
-  - Top row: Filter toggle, product count, Sort by, view toggle
-  - Filters row (expandable)
-  - Active facets
-  - Clear all link
-{% endcomment %}
+  @param {collection} collection - The current collection
+  @param {string} current_sort_by - The current sort_by value
+{% enddoc %}
 
 <div class="collection-controls">
   <div class="collection-controls__top-row">
@@ -17,14 +15,17 @@
         data-collection-filters-toggle
         aria-expanded="true"
       >
-        <span>Filter</span>
+        <span>{{ 'collections.controls.filter' | t }}</span>
       </button>
 
       <span class="collection-controls__product-count">
         {% if collection.products_count == collection.all_products_count %}
-          {{ collection.all_products_count }} products
+          {{ 'collections.controls.product_count_all' | t: count: collection.all_products_count }}
         {% else %}
-          {{ collection.products_count }} of {{ collection.all_products_count }} products
+          {{
+            'collections.controls.product_count_partial'
+            | t: count: collection.products_count, total: collection.all_products_count
+          }}
         {% endif %}
       </span>
     </div>
@@ -32,27 +33,35 @@
     <div class="collection-controls__top-right">
       {% if collection.sort_options.size > 1 %}
         <div class="collection-controls__sort">
-          <label class="collection-controls__sort-label" for="collection-controls-sort"> Sort by </label>
-          <select
-            id="collection-controls-sort"
-            class="collection-controls__sort-select"
-            name="sort_by"
-          >
-            {% for sort_option in collection.sort_options %}
-              <option
-                value="{{ sort_option.value }}"
-                {% if sort_option.value == current_sort_by %}
-                  selected
-                {% endif %}
-              >
-                {{ sort_option.name }}
-              </option>
-            {% endfor %}
-          </select>
+          <label class="collection-controls__sort-label" for="collection-controls-sort">
+            {{ 'collections.controls.sort_by' | t }}
+          </label>
+          <div class="collection-controls__sort-select-wrap">
+            <select
+              id="collection-controls-sort"
+              class="collection-controls__sort-select"
+              name="sort_by"
+            >
+              {% for sort_option in collection.sort_options %}
+                <option
+                  value="{{ sort_option.value }}"
+                  {% if sort_option.value == current_sort_by %}
+                    selected
+                  {% endif %}
+                >
+                  {{ sort_option.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
         </div>
       {% endif %}
 
-      <div class="collection-controls__view-toggle" aria-label="Toggle view mode" role="group">
+      <div
+        class="collection-controls__view-toggle"
+        aria-label="{{ 'collections.controls.view_mode' | t }}"
+        role="group"
+      >
         <button
           type="button"
           class="collection-controls__view-button collection-controls__view-button--list is-active"
@@ -60,7 +69,7 @@
           aria-pressed="true"
         >
           <span class="collection-controls__view-icon collection-controls__view-icon--list" aria-hidden="true"></span>
-          <span class="visually-hidden">List view</span>
+          <span class="visually-hidden">{{ 'collections.controls.view_list' | t }}</span>
         </button>
 
         <button
@@ -70,7 +79,7 @@
           aria-pressed="false"
         >
           <span class="collection-controls__view-icon collection-controls__view-icon--grid" aria-hidden="true"></span>
-          <span class="visually-hidden">Grid view</span>
+          <span class="visually-hidden">{{ 'collections.controls.view_grid' | t }}</span>
         </button>
       </div>
     </div>
@@ -78,9 +87,6 @@
 
   {% if collection.filters.size > 0 %}
     <div class="collection-controls__filters-wrapper">
-      {%- comment -%}
-        内层 panel：仅包含各个 filter 控件，受 Filter 按钮控制
-      {%- endcomment -%}
       <div
         class="collection-controls__filters"
         data-collection-filters-panel
@@ -116,28 +122,27 @@
 
               {%- else -%}
                 <div class="collection-controls__filter-options collection-controls__filter-options--select">
-                  <select name="{{ filter.param_name }}">
-                    <option value="">All</option>
-                    {% for filter_value in filter.values %}
-                      <option
-                        value="{{ filter_value.value }}"
-                        {% if filter_value.active %}
-                          selected
-                        {% endif %}
-                      >
-                        {{ filter_value.label }}
-                      </option>
-                    {% endfor %}
-                  </select>
+                  <div class="collection-controls__select-wrap">
+                    <select name="{{ filter.param_name }}">
+                      <option value="">{{ 'collections.controls.filter_all' | t }}</option>
+                      {% for filter_value in filter.values %}
+                        <option
+                          value="{{ filter_value.value }}"
+                          {% if filter_value.active %}
+                            selected
+                          {% endif %}
+                        >
+                          {{ filter_value.label }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
                 </div>
             {%- endcase -%}
           </div>
         {% endfor %}
       </div>
 
-      {%- comment -%}
-        外层：active facets + clear all，不受 Filter 折叠影响
-      {%- endcomment -%}
       {%- assign has_active_filters = false -%}
       {%- for filter in collection.filters -%}
         {%- if filter.type == 'price_range' -%}
@@ -158,12 +163,14 @@
                   href="{{ filter_value.url_to_remove }}"
                   class="active-facets__button"
                 >
-                  <span class="active-facets__label"> {{ filter.label }}: </span>
+                  <span class="active-facets__label">{{ filter.label }}:</span>
                   <span class="active-facets__value">
                     {{ filter_value.label }}
                   </span>
                   <span class="active-facets__close" aria-hidden="true">×</span>
-                  <span class="visually-hidden"> Remove filter {{ filter.label }}: {{ filter_value.label }} </span>
+                  <span class="visually-hidden">
+                    {{- 'collections.controls.remove_filter' | t: filter: filter.label, value: filter_value.label -}}
+                  </span>
                 </a>
               {%- endfor -%}
 
@@ -173,7 +180,7 @@
                     href="{{ filter.url_to_remove }}"
                     class="active-facets__button"
                   >
-                    <span class="active-facets__label"> {{ filter.label }}: </span>
+                    <span class="active-facets__label">{{ filter.label }}:</span>
                     <span class="active-facets__value">
                       {%- if filter.min_value.value -%}
                         {{ filter.min_value.value | money }}
@@ -188,14 +195,16 @@
                       {%- endif -%}
                     </span>
                     <span class="active-facets__close" aria-hidden="true">×</span>
-                    <span class="visually-hidden"> Remove price filter </span>
+                    <span class="visually-hidden">{{ 'collections.controls.remove_price_filter' | t }}</span>
                   </a>
                 {%- endif -%}
               {%- endif -%}
             {% endfor %}
           </div>
 
-          <a href="{{ collection.url }}" class="collection-controls__clear"> Clear all </a>
+          <a href="{{ collection.url }}" class="collection-controls__clear">
+            {{ 'collections.controls.clear_all' | t }}
+          </a>
         </div>
       {% endif %}
     </div>
@@ -228,16 +237,28 @@
 
   .collection-controls__filter-toggle {
     border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.12);
-    background: transparent;
-    padding: 0.35rem 0.9rem;
+    border: 1px solid rgba(var(--color-foreground), 0.14);
+    background: rgba(var(--color-background), 1);
+    padding: 0.4rem 1rem;
     font-size: 0.85rem;
     cursor: pointer;
     color: rgba(var(--color-foreground), 1);
+    position: relative;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+  }
+
+  .collection-controls__filter-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
   }
 
   .collection-controls__filter-toggle:hover {
-    background-color: rgba(var(--color-foreground), 0.06);
+    background-color: rgba(var(--color-foreground), 0.04);
+    border-color: rgba(var(--color-foreground), 0.2);
+  }
+
+  .collection-controls__filter-toggle:active {
+    transform: translateY(1px);
   }
 
   .collection-controls__product-count {
@@ -256,35 +277,92 @@
     opacity: 0.7;
   }
 
+  .collection-controls__sort-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .collection-controls__sort-select-wrap::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    right: 0.8rem;
+    width: 0.6rem;
+    height: 0.35rem;
+    border-left: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-right: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-radius: 0 0 0.15rem 0.15rem;
+    transform: translateY(-10%);
+  }
+
   .collection-controls__sort-select {
     min-width: 180px;
+    padding: 0.4rem 2.1rem 0.4rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.18);
+    background-color: rgba(var(--color-background), 1);
+    color: rgba(var(--color-foreground), 1);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .collection-controls__sort-select:focus-visible {
+    outline: none;
+    border-color: rgba(var(--color-foreground), 0.45);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
+  }
+
+  .collection-controls__sort-select:hover {
+    border-color: rgba(var(--color-foreground), 0.32);
+    background-color: rgba(var(--color-background), 0.96);
   }
 
   .collection-controls__view-toggle {
     display: inline-flex;
     border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.12);
+    border: 1px solid rgba(var(--color-foreground), 0.14);
     overflow: hidden;
+    background-color: rgba(var(--color-background), 1);
   }
 
   .collection-controls__view-button {
     position: relative;
     border: none;
     background: transparent;
-    padding: 0.4rem 0.7rem;
+    padding: 0.35rem 0.7rem;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    color: rgba(var(--color-foreground), 1);
+    gap: 0.3rem;
+    color: rgba(var(--color-foreground), 0.72);
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   .collection-controls__view-button + .collection-controls__view-button {
-    border-left: 1px solid rgba(var(--color-foreground), 0.12);
+    border-left: 1px solid rgba(var(--color-foreground), 0.08);
+  }
+
+  .collection-controls__view-button:hover {
+    background-color: rgba(var(--color-foreground), 0.04);
+    color: rgba(var(--color-foreground), 0.9);
   }
 
   .collection-controls__view-button.is-active {
-    background: rgba(var(--color-foreground), 0.06);
+    background: rgba(var(--color-foreground), 0.08);
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .collection-controls__view-button:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 2px rgba(var(--color-foreground), 0.35);
   }
 
   .collection-controls__view-icon {
@@ -298,27 +376,27 @@
   .collection-controls__view-icon--list::after {
     content: '';
     position: absolute;
-    inset-inline: 2px;
-    height: 4px;
+    inset-inline: 1px;
+    height: 3px;
     border-radius: 999px;
     background: currentColor;
   }
 
   .collection-controls__view-icon--list::before {
-    top: 2px;
+    top: 3px;
   }
 
   .collection-controls__view-icon--list::after {
-    bottom: 2px;
+    bottom: 3px;
   }
 
   .collection-controls__view-icon--grid::before,
   .collection-controls__view-icon--grid::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 1px;
     border-radius: 3px;
-    box-shadow: 0 0 0 0 currentColor, 8px 0 0 0 currentColor, 0 8px 0 0 currentColor, 8px 8px 0 0 currentColor;
+    box-shadow: 0 0 0 0 currentColor, 7px 0 0 0 currentColor, 0 7px 0 0 currentColor, 7px 7px 0 0 currentColor;
   }
 
   .collection-controls__filters-wrapper {
@@ -334,7 +412,6 @@
     align-items: flex-start;
   }
 
-  /* 收起状态：完全隐藏 filters 行（不占空间） */
   .collection-controls__filters--collapsed {
     display: none;
   }
@@ -347,6 +424,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    font-size: 0.85rem;
   }
 
   .collection-controls__filter-option {
@@ -356,24 +434,72 @@
     gap: 0.4rem;
   }
 
+  .collection-controls__filter-option input[type='checkbox'] {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .collection-controls__filter-options--select .collection-controls__select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .collection-controls__filter-options--select .collection-controls__select-wrap::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    right: 0.8rem;
+    width: 0.6rem;
+    height: 0.35rem;
+    border-left: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-right: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-radius: 0 0 0.15rem 0.15rem;
+    transform: translateY(-10%);
+  }
+
   .collection-controls__filter-options--select select {
     min-width: 180px;
+    padding: 0.35rem 2.1rem 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.18);
+    background-color: rgba(var(--color-background), 1);
+    color: rgba(var(--color-foreground), 1);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .collection-controls__filter-options--select select:focus-visible {
+    outline: none;
+    border-color: rgba(var(--color-foreground), 0.45);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
+  }
+
+  .collection-controls__filter-options--select select:hover {
+    border-color: rgba(var(--color-foreground), 0.32);
+    background-color: rgba(var(--color-background), 0.96);
   }
 
   .collection-controls__active-facets-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center; /* 垂直居中 */
+    align-items: center;
     gap: 0.5rem;
     width: 100%;
     margin-top: 0.5rem;
   }
 
-  /* 不要再给它 flex:1 1 auto，不要撑满整行 */
   .collection-controls__active-facets {
     display: flex;
     flex-wrap: wrap;
-    align-items: center; /* 所有 pill 垂直居中 */
+    align-items: center;
     gap: 0.5rem;
   }
 
@@ -381,22 +507,34 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    margin: 0; /* 覆盖 Dawn 的 margin-top & margin-right */
-    padding: 0.2rem 0.6rem; /* 用你自己的 padding */
+    margin: 0;
+    padding: 0.2rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.12);
+    border: 1px solid rgba(var(--color-foreground), 0.18);
+    background-color: rgba(var(--color-background), 1);
     font-size: 0.8rem;
     text-decoration: none;
     cursor: pointer;
-    color: rgba(var(--color-foreground), 1);
+    color: rgba(var(--color-foreground), 0.88);
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
   }
 
   .main-collection-v2 .active-facets__button:hover {
-    background-color: rgba(var(--color-foreground), 0.06);
+    background-color: rgba(var(--color-foreground), 0.04);
+    border-color: rgba(var(--color-foreground), 0.26);
+  }
+
+  .main-collection-v2 .active-facets__button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
+  }
+
+  .main-collection-v2 .active-facets__button:active {
+    transform: translateY(1px);
   }
 
   .active-facets__label {
-    opacity: 0.8;
+    opacity: 0.75;
   }
 
   .active-facets__value {
@@ -404,10 +542,14 @@
   }
 
   .active-facets__close {
-    display: inline-block;
-    font-size: 0.9em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
     line-height: 1;
-    margin-left: 0.1rem;
   }
 
   .collection-controls__clear {
@@ -444,23 +586,19 @@
 {% javascript %}
   (function () {
     function initCollectionControlsFilterToggles(root) {
-      // root 可以是整个 document，也可以是某个 section 容器
       var scope = root || document;
       var toggles = scope.querySelectorAll('[data-collection-filters-toggle]');
 
       toggles.forEach(function (toggle) {
-        // 每个 toggle 只绑定一次
         if (toggle.__collectionFiltersToggleInitialized) return;
         toggle.__collectionFiltersToggleInitialized = true;
 
-        // 找到最近的 collection-controls 容器和其中的 panel
         var controls = toggle.closest('.collection-controls');
         if (!controls) return;
 
         var panel = controls.querySelector('[data-collection-filters-panel]');
         if (!panel) return;
 
-        // 初始状态根据 aria-expanded 设置一次
         var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
         if (!isExpanded) {
           panel.classList.add('collection-controls__filters--collapsed');
@@ -475,15 +613,12 @@
       });
     }
 
-    // 暴露给全局，方便 Ajax 替换 section 后调用
     window.initCollectionControlsFilterToggles = initCollectionControlsFilterToggles;
 
-    // 首次页面加载
     document.addEventListener('DOMContentLoaded', function () {
       initCollectionControlsFilterToggles(document);
     });
 
-    // Theme Editor 中 section 被加载 / 重新渲染时
     document.addEventListener('shopify:section:load', function (event) {
       initCollectionControlsFilterToggles(event.target);
     });
