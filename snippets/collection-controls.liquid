@@ -498,25 +498,25 @@
     gap: 0.5rem;
   }
 
+  /* active facet badge 主体 */
   .main-collection-v2 .active-facets__button {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.18);
-    background-color: rgba(var(--color-background), 1);
+    gap: 0.4rem; /* 和你的 demo 的 8px 类似 */
+    padding: 0.35rem 0.6rem; /* 6px 10px 的相对等价 */
+    border-radius: 6px;
+    border: none;
+    background-color: rgba(var(--color-foreground), 0.06);
+    color: rgba(var(--color-foreground), 0.9);
     font-size: 0.8rem;
+    line-height: 1.4;
     text-decoration: none;
     cursor: pointer;
-    color: rgba(var(--color-foreground), 0.88);
-    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+    transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
   }
 
   .main-collection-v2 .active-facets__button:hover {
-    background-color: rgba(var(--color-foreground), 0.04);
-    border-color: rgba(var(--color-foreground), 0.26);
+    background-color: rgba(var(--color-foreground), 0.1);
   }
 
   .main-collection-v2 .active-facets__button:focus-visible {
@@ -528,23 +528,38 @@
     transform: translateY(1px);
   }
 
+  /* 文本部分：label + value 合起来就是 badge 文本 */
+  .active-facets__label,
+  .active-facets__value {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
   .active-facets__label {
-    opacity: 0.75;
+    opacity: 0.75; /* “颜色名:” 稍微淡一点 */
   }
 
   .active-facets__value {
-    font-weight: 500;
+    font-weight: 500; /* 具体值稍微更醒目一点 */
   }
 
+  /* 右侧关闭 icon 容器（参考你的 filter-badge__icon-wrapper） */
   .active-facets__close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 999px;
+    width: 16px;
+    height: 16px;
+    min-width: 8px;
     font-size: 0.7rem;
     line-height: 1;
+    cursor: pointer;
+    transition: transform 150ms ease;
+  }
+
+  .main-collection-v2 .active-facets__button:hover .active-facets__close {
+    transform: scale(1.1);
   }
 
   .collection-controls__clear {
