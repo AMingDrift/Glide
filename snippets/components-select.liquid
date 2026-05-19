@@ -1,0 +1,102 @@
+{% doc %}
+  Renders a styled select field with a label.
+
+  Intended for small UI selects like sort_by, filter dropdowns, etc.
+  Options are expected to have `value` and `name` properties.
+
+  @param {string} id - The id attribute for the select.
+  @param {string} name - The name attribute for the select.
+  @param {string} label_text - The visible label text.
+  @param {array} options - Array of option objects with `value` and `name`.
+  @param {string} [current_value] - The currently selected value.
+  @param {string} [wrapper_class] - Optional extra class for the outer wrapper.
+  @param {string} [select_class] - Optional extra class for the select element.
+{% enddoc %}
+
+<div class="components-select{% if wrapper_class %} {{ wrapper_class }}{% endif %}">
+  <label class="components-select__label" for="{{ id }}">
+    {{ label_text }}
+  </label>
+  <div class="components-select__field-wrap">
+    <select
+      id="{{ id }}"
+      name="{{ name }}"
+      class="components-select__field{% if select_class %} {{ select_class }}{% endif %}"
+    >
+      {% for option in options %}
+        <option
+          value="{{ option.value }}"
+          {% if option.value == current_value %}
+            selected
+          {% endif %}
+        >
+          {{ option.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+{% stylesheet %}
+  .components-select {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .components-select__label {
+    font-size: 0.8rem;
+    line-height: 1.25;
+    opacity: 0.7;
+  }
+
+  .components-select__field-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .components-select__field-wrap::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    right: 0.75rem;
+    width: 0.55rem;
+    height: 0.35rem;
+    border-left: 0.08rem solid rgba(var(--color-foreground), 0.7);
+    border-right: 0.08rem solid rgba(var(--color-foreground), 0.7);
+    border-bottom: 0.08rem solid rgba(var(--color-foreground), 0.7);
+    border-radius: 0 0 0.15rem 0.15rem;
+    transform: translateY(-20%);
+  }
+
+  .components-select__field {
+    min-width: 180px;
+    padding: 0.375rem 2rem 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    border: 1px solid rgba(var(--color-foreground), 0.2);
+    background-color: rgba(var(--color-background), 1);
+    color: rgba(var(--color-foreground), 1);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .components-select__field:hover {
+    border-color: rgba(var(--color-foreground), 0.32);
+    background-color: rgba(var(--color-background), 0.96);
+  }
+
+  .components-select__field:focus-visible {
+    outline: none;
+    border-color: rgba(var(--color-foreground), 0.45);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
+  }
+{% endstylesheet %}
