@@ -6,9 +6,10 @@
   - 不包含 <form>，假定外部已有 <form> 包裹。
   - 使用 popup-pill 渲染触发器和弹出层。
   - 弹出层内部是 <ul><li><button type="button"> 的选项列表。
-  - 点击选项时，更新最近 form 中对应 hidden input 的值，并提交表单。
+  - 点击选项时，更新最近 form 中对应的隐藏原生 <select> 的值，并触发它的 change 事件。
+    （外层 JS 可以继续监听这个 native select 的 change 来执行提交 / Ajax 等逻辑）
 
-  @param {string} name - 提交用的字段名，例如 "sort_by"
+  @param {string} name - 字段名，例如 "sort_by"
   @param {string} label_text - 用于 label / popup aria-label 的文本（已翻译的字符串）
   @param {object[]} options - 选项数组，每项至少包含 `value` 和 `name` 属性
   @param {string} [current_value] - 当前选中值（例如 current_sort_by）
@@ -63,6 +64,32 @@
       content: popup_content
     %}
   {% endif %}
+
+  {%- comment -%}
+    隐藏的原生 select：
+    - name 与传入的 name 一致（例如 "sort_by"）
+    - options 与 popup 中一致
+    - current_value 作为 selected
+    外层 JS 可以继续像之前对原生 <select> 一样监听它的 change 事件。
+  {%- endcomment -%}
+  <select
+    name="{{ name }}"
+    class="components-select__native"
+    data-components-select-native
+    hidden
+    aria-hidden="true"
+  >
+    {% for option in options %}
+      <option
+        value="{{ option.value }}"
+        {% if current_option and option.value == current_option.value %}
+          selected
+        {% endif %}
+      >
+        {{ option.name }}
+      </option>
+    {% endfor %}
+  </select>
 </div>
 
 {% stylesheet %}
@@ -111,6 +138,11 @@
   .components-select-popup__option--active {
     background-color: rgba(var(--color-foreground), 0.1);
   }
+
+  /* 隐藏 native select：仅用于 JS，不用于视觉展示 */
+  .components-select__native[hidden] {
+    display: none !important;
+  }
 {% endstylesheet %}
 
 {% javascript %}
@@ -126,23 +158,35 @@
       var value = button.getAttribute('data-select-value');
       if (!name) return;
 
+      var container = button.closest('.components-select-popup');
+      if (!container) return;
+
       var form = button.closest('form');
       if (!form) return;
 
-      // 找到或创建对应的 hidden 输入
-      var input = form.querySelector('input[name="' + name + '"]');
-      if (!input) {
-        input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = name;
-        form.appendChild(input);
+      // 找到对应的 native select
+      var nativeSelect = container.querySelector(
+        'select.components-select__native[data-components-select-native][name="' + name + '"]'
+      );
+      if (!nativeSelect) {
+        // 兜底：在整个 form 内找同名 select
+        nativeSelect = form.querySelector('select[name="' + name + '"]');
       }
+      if (!nativeSelect) return;
 
-      input.value = value;
+      // 更新选中值
+      nativeSelect.value = value;
 
-      // 如果你的 main-collection-v2.js 有专门的处理入口，可以在这里调用；
-      // 否则，直接提交表单：
-      form.submit();
+      // 触发 change 事件，让外层 JS / 原有逻辑接管（例如 main-collection-v2.js）
+      var changeEvent;
+      try {
+        changeEvent = new Event('change', { bubbles: true });
+      } catch (e) {
+        // IE fallback
+        changeEvent = document.createEvent('Event');
+        changeEvent.initEvent('change', true, true);
+      }
+      nativeSelect.dispatchEvent(changeEvent);
     });
   })();
 {% endjavascript %}
