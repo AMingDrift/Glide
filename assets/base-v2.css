@@ -243,7 +243,7 @@ ol {
 
 *::-webkit-scrollbar-thumb {
   /* 修复：Shopify CSS 变量是 "R G B" 格式，用 rgb() 而非 rgba() */
-  background-color: rgba(var(--color-foreground) / 0.25);
+  background-color: red;
   background-clip: padding-box;
   border: 1px solid transparent;
   border-radius: 9999px;
