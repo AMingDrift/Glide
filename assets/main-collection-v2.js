@@ -223,6 +223,7 @@
       }
 
       autoSubmitTimeout = setTimeout(function () {
+        console.log(111);
         handleAjaxSubmit();
       }, 300);
     }
