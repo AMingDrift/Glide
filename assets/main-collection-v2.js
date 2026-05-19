@@ -218,13 +218,11 @@
     }
 
     function scheduleAutoSubmit() {
-      console.log(1111);
       if (autoSubmitTimeout) {
         clearTimeout(autoSubmitTimeout);
       }
 
       autoSubmitTimeout = setTimeout(function () {
-        console.log(2222);
         handleAjaxSubmit();
       }, 450);
     }
