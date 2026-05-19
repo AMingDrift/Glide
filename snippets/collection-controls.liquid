@@ -32,29 +32,16 @@
 
     <div class="collection-controls__top-right">
       {% if collection.sort_options.size > 1 %}
-        <div class="collection-controls__sort">
-          <label class="collection-controls__sort-label" for="collection-controls-sort">
-            {{ 'collections.controls.sort_by' | t }}
-          </label>
-          <div class="collection-controls__sort-select-wrap">
-            <select
-              id="collection-controls-sort"
-              class="collection-controls__sort-select"
-              name="sort_by"
-            >
-              {% for sort_option in collection.sort_options %}
-                <option
-                  value="{{ sort_option.value }}"
-                  {% if sort_option.value == current_sort_by %}
-                    selected
-                  {% endif %}
-                >
-                  {{ sort_option.name }}
-                </option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
+        {%
+          render 'components-select',
+          id: 'collection-controls-sort',
+          name: 'sort_by',
+          label_text: 'collections.controls.sort_by' | t,
+          options: collection.sort_options,
+          current_value: current_sort_by,
+          wrapper_class: 'collection-controls__sort',
+          select_class: 'collection-controls__sort-select'
+        %}
       {% endif %}
 
       <div
