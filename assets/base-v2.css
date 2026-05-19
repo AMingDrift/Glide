@@ -262,6 +262,10 @@ ol {
   height: 0;
 }
 
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* Firefox 滚动条样式（目前比较有限） */
 * {
   scrollbar-width: thin; /* "auto" | "thin" | "none" */
