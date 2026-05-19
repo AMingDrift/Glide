@@ -29,7 +29,7 @@
           {% endif %}
         </div>
       </header>
-      {% comment %} <input type="hidden" name="sort_by" value="{{ current_sort_by }}"> {% endcomment %}
+      <input type="hidden" name="sort_by" value="{{ current_sort_by }}">
       {% render 'collection-controls', collection: collection, current_sort_by: current_sort_by %}
     </form>
 
