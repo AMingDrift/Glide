@@ -32,15 +32,18 @@
 
     <div class="collection-controls__top-right">
       {% if collection.sort_options.size > 1 %}
-        {%
-          render 'components-select',
-          name: 'sort_by',
-          label_text: 'collections.controls.sort_by' | t,
-          options: collection.sort_options,
-          current_value: current_sort_by,
-          popup_alignment: 'end',
-          wrapper_class: 'collection-controls__sort'
-        %}
+        <div class="collection-controls__sort-wrapper">
+          <span class="collection-controls__sort-prefix"> {{ 'collections.controls.sort_by' | t }}: </span>
+          {%
+            render 'components-select',
+            name: 'sort_by',
+            label_text: 'collections.controls.sort_by' | t,
+            options: collection.sort_options,
+            current_value: current_sort_by,
+            popup_alignment: 'end',
+            wrapper_class: 'collection-controls__sort'
+          %}
+        </div>
       {% endif %}
 
       <div
