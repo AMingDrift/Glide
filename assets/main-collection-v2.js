@@ -109,6 +109,7 @@
             console.log("[restore] popup for key:", key, "=>", newPopup);
 
             if (newPopup) {
+              newPopup.dataset.skipNextPopupAnimate = "true";
               newPopup.open = true;
             }
           });
