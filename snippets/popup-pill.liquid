@@ -212,6 +212,8 @@
               delete details.dataset.skipNextPopupAnimate;
               // 确保不带动画 class，维持 popup 的静态样式
               popup.classList.remove('popup-pill__popup--animate-in');
+
+              void popup.offsetWidth;
               return;
             }
             popup.classList.remove('popup-pill__popup--animate-in');
