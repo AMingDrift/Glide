@@ -227,3 +227,41 @@ ol {
 .uppercase {
   text-transform: uppercase;
 }
+
+
+/* 全局滚动条样式（WebKit 浏览器：Chrome / Safari / Edge） */
+
+/* 整体滚动条轨道区域 */
+*::-webkit-scrollbar {
+  width: 8px;   /* 垂直滚动条宽度 */
+  height: 8px;  /* 水平滚动条高度 */
+}
+
+/* 滚动条轨道（背景） */
+*::-webkit-scrollbar-track {
+  background-color: transparent; /* 不需要明显背景的话可以保持透明 */
+}
+
+/* 滚动条滑块（可拖动部分） */
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(var(--color-foreground), 0.25);
+  border-radius: 999px;
+}
+
+/* 滑块 hover 时颜色稍微加深 */
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--color-foreground), 0.35);
+}
+
+/* 隐藏滚动条两端的小按钮（上下 / 左右箭头） */
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Firefox 滚动条样式（目前比较有限） */
+* {
+  scrollbar-width: thin; /* "auto" | "thin" | "none" */
+  scrollbar-color: rgba(var(--color-foreground), 0.35) transparent;
+}
