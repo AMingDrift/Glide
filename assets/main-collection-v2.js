@@ -20,12 +20,18 @@
   function getOpenFilterKeys(container) {
     var openFilterKeys = [];
     var openPopups = container.querySelectorAll("details[data-popup-pill][open]");
+    console.log("[getOpenFilterKeys] openPopups:", openPopups);
+
     openPopups.forEach(function (detailsEl) {
       var filterEl = detailsEl.closest(".collection-controls__filter");
       if (filterEl && filterEl.dataset.filterKey) {
+        console.log("[getOpenFilterKeys] found open filterKey:", filterEl.dataset.filterKey);
         openFilterKeys.push(filterEl.dataset.filterKey);
+      } else {
+        console.warn("[getOpenFilterKeys] open popup-pill but no data-filter-key wrapper:", detailsEl);
       }
     });
+    console.log("[getOpenFilterKeys] result keys:", openFilterKeys);
     return openFilterKeys;
   }
 
