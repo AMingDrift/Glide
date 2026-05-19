@@ -93,11 +93,17 @@
 
         // 恢复之前打开的 popup（Reset 已经主动关闭的不会重新打开）
         if (openFilterKeys && openFilterKeys.length > 0) {
+          console.log("[restore] openFilterKeys to restore:", openFilterKeys);
+
           openFilterKeys.forEach(function (key) {
             var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
+            console.log("[restore] trying key:", key, "foundEl:", newFilterEl);
+
             if (!newFilterEl) return;
 
             var newPopup = newFilterEl.querySelector("details[data-popup-pill]");
+            console.log("[restore] popup for key:", key, "=>", newPopup);
+
             if (newPopup) {
               newPopup.open = true;
             }
