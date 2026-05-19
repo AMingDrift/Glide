@@ -1,102 +1,114 @@
 {% doc %}
-  Renders a styled select field with a label.
+  components-select.liquid
 
-  Intended for small UI selects like sort_by, filter dropdowns, etc.
-  Options are expected to have `value` and `name` properties.
+  通用弹出式选择组件（基于 popup-pill），用于 sort_by 等小型选择器。
 
-  @param {string} id - The id attribute for the select.
-  @param {string} name - The name attribute for the select.
-  @param {string} label_text - The visible label text.
-  @param {object[]} options - List of option objects with `value` and `name` properties.
-  @param {string} [current_value] - The currently selected value.
-  @param {string} [wrapper_class] - Optional extra class for the outer wrapper.
-  @param {string} [select_class] - Optional extra class for the select element.
+  - 不包含 <form>，假定外部已有 <form> 包裹。
+  - 使用 popup-pill 渲染触发器和弹出层。
+  - 弹出层内部是 <ul><li><button type="submit"> 的选项列表。
+  - 选中项会更新 popup-pill 的 summary_text。
+
+  @param {string} name - 提交用的字段名，例如 "sort_by"
+  @param {string} label_text - 用于 label / popup aria-label 的文本（已翻译的字符串）
+  @param {object[]} options - 选项数组，每项至少包含 `value` 和 `name` 属性
+  @param {string} [current_value] - 当前选中值（例如 current_sort_by）
+  @param {string} [popup_alignment] - popup 对齐方式，"start" 或 "end"，默认 "end"
+  @param {string} [wrapper_class] - 外层容器额外 class，可用于布局
 {% enddoc %}
 
-<div class="components-select{% if wrapper_class %} {{ wrapper_class }}{% endif %}">
-  <label class="components-select__label" for="{{ id }}">
-    {{ label_text }}
-  </label>
-  <div class="components-select__field-wrap">
-    <select
-      id="{{ id }}"
-      name="{{ name }}"
-      class="components-select__field{% if select_class %} {{ select_class }}{% endif %}"
-    >
-      {% for option in options %}
-        <option
+{% liquid
+  # 找到当前选中的 option，用于显示在 summary 上
+  assign current_option = null
+
+  for option in options
+    if option.value == current_value
+      assign current_option = option
+      break
+    endif
+  endfor
+
+  if current_option == null and options.size > 0
+    assign current_option = options[0]
+  endif
+
+  assign alignment = popup_alignment | default: 'end'
+%}
+
+{%- capture popup_content -%}
+  <ul class="components-select-popup__list" role="listbox" aria-label="{{ label_text }}">
+    {% for option in options %}
+      <li class="components-select-popup__item" role="none">
+        <button
+          type="submit"
+          name="{{ name }}"
           value="{{ option.value }}"
-          {% if option.value == current_value %}
-            selected
-          {% endif %}
+          class="components-select-popup__option{% if current_option and option.value == current_option.value %} components-select-popup__option--active{% endif %}"
+          role="option"
+          aria-selected="{% if current_option and option.value == current_option.value %}true{% else %}false{% endif %}"
         >
           {{ option.name }}
-        </option>
-      {% endfor %}
-    </select>
-  </div>
+        </button>
+      </li>
+    {% endfor %}
+  </ul>
+{%- endcapture -%}
+
+<div class="components-select-popup{% if wrapper_class %} {{ wrapper_class }}{% endif %}">
+  {% if current_option %}
+    {% render 'popup-pill',
+      summary_label: label_text,
+      summary_text: current_option.name,
+      popup_label: label_text,
+      popup_alignment: alignment,
+      content: popup_content
+    %}
+  {% endif %}
 </div>
 
 {% stylesheet %}
-  .components-select {
+  .components-select-popup {
     display: inline-flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.8125rem;
     color: rgba(var(--color-foreground), 1);
   }
 
-  .components-select__label {
-    font-size: 0.8rem;
+  .components-select-popup__list {
+    margin: 0;
+    padding: 0.25rem;
+    max-height: 12rem;
+    overflow-y: auto;
+  }
+
+  .components-select-popup__item {
+    list-style: none;
+  }
+
+  .components-select-popup__item + .components-select-popup__item {
+    margin-top: 4px;
+  }
+
+  .components-select-popup__option {
+    display: block;
+    width: 100%;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    text-align: left;
+    font-size: 0.8125rem;
     line-height: 1.25;
-    opacity: 0.7;
-  }
-
-  .components-select__field-wrap {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    max-width: 100%;
-  }
-
-  .components-select__field-wrap::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    right: 0.75rem;
-    width: 0.55rem;
-    height: 0.35rem;
-    border-left: 0.08rem solid rgba(var(--color-foreground), 0.7);
-    border-right: 0.08rem solid rgba(var(--color-foreground), 0.7);
-    border-bottom: 0.08rem solid rgba(var(--color-foreground), 0.7);
-    border-radius: 0 0 0.15rem 0.15rem;
-    transform: translateY(-20%);
-  }
-
-  .components-select__field {
-    min-width: 180px;
-    padding: 0.375rem 2rem 0.375rem 0.75rem;
+    font-weight: normal;
     border-radius: 0.375rem;
-    border: 1px solid rgba(var(--color-foreground), 0.2);
-    background-color: rgba(var(--color-background), 1);
-    color: rgba(var(--color-foreground), 1);
-    font-size: 0.8125rem;
-    line-height: 1.25;
+    background: transparent;
+    border: 0;
     cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    color: inherit;
   }
 
-  .components-select__field:hover {
-    border-color: rgba(var(--color-foreground), 0.32);
-    background-color: rgba(var(--color-background), 0.96);
+  .components-select-popup__option:hover {
+    background-color: rgba(var(--color-foreground), 0.06);
   }
 
-  .components-select__field:focus-visible {
-    outline: none;
-    border-color: rgba(var(--color-foreground), 0.45);
-    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
+  .components-select-popup__option--active {
+    background-color: rgba(var(--color-foreground), 0.1);
   }
 {% endstylesheet %}
