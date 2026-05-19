@@ -5,8 +5,8 @@
 
   - 不包含 <form>，假定外部已有 <form> 包裹。
   - 使用 popup-pill 渲染触发器和弹出层。
-  - 弹出层内部是 <ul><li><button type="submit"> 的选项列表。
-  - 选中项会更新 popup-pill 的 summary_text。
+  - 弹出层内部是 <ul><li><button type="button"> 的选项列表。
+  - 点击选项时，更新最近 form 中对应 hidden input 的值，并提交表单。
 
   @param {string} name - 提交用的字段名，例如 "sort_by"
   @param {string} label_text - 用于 label / popup aria-label 的文本（已翻译的字符串）
@@ -17,7 +17,6 @@
 {% enddoc %}
 
 {% liquid
-  # 找到当前选中的 option，用于显示在 summary 上
   assign current_option = null
 
   for option in options
@@ -39,12 +38,13 @@
     {% for option in options %}
       <li class="components-select-popup__item" role="none">
         <button
-          type="submit"
-          name="{{ name }}"
-          value="{{ option.value }}"
+          type="button"
           class="components-select-popup__option{% if current_option and option.value == current_option.value %} components-select-popup__option--active{% endif %}"
           role="option"
           aria-selected="{% if current_option and option.value == current_option.value %}true{% else %}false{% endif %}"
+          data-components-select-option
+          data-select-name="{{ name }}"
+          data-select-value="{{ option.value }}"
         >
           {{ option.name }}
         </button>
@@ -112,3 +112,37 @@
     background-color: rgba(var(--color-foreground), 0.1);
   }
 {% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.__componentsSelectInitialized) return;
+    window.__componentsSelectInitialized = true;
+
+    document.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-components-select-option]');
+      if (!button) return;
+
+      var name = button.getAttribute('data-select-name');
+      var value = button.getAttribute('data-select-value');
+      if (!name) return;
+
+      var form = button.closest('form');
+      if (!form) return;
+
+      // 找到或创建对应的 hidden 输入
+      var input = form.querySelector('input[name="' + name + '"]');
+      if (!input) {
+        input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        form.appendChild(input);
+      }
+
+      input.value = value;
+
+      // 如果你的 main-collection-v2.js 有专门的处理入口，可以在这里调用；
+      // 否则，直接提交表单：
+      form.submit();
+    });
+  })();
+{% endjavascript %}
