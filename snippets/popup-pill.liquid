@@ -207,13 +207,13 @@
         details.addEventListener('toggle', function () {
           if (details.open) {
             // 如果这是一次“被恢复”的打开，并且要求跳过动画
-            if (details.dataset.skipNextPopupAnimate === 'true') {
-              // 清掉标记，以免影响下一次正常用户点击
-              delete details.dataset.skipNextPopupAnimate;
-              // 确保不带动画 class，维持 popup 的静态样式
-              popup.classList.remove('popup-pill__popup--animate-in');
-              return;
-            }
+            // if (details.dataset.skipNextPopupAnimate === 'true') {
+            //   // 清掉标记，以免影响下一次正常用户点击
+            //   delete details.dataset.skipNextPopupAnimate;
+            //   // 确保不带动画 class，维持 popup 的静态样式
+            //   popup.classList.remove('popup-pill__popup--animate-in');
+            //   return;
+            // }
             popup.classList.remove('popup-pill__popup--animate-in');
             void popup.offsetWidth;
             popup.classList.add('popup-pill__popup--animate-in');
