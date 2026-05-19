@@ -245,7 +245,9 @@ ol {
 /* 滚动条滑块（可拖动部分） */
 *::-webkit-scrollbar-thumb {
   background-color: rgba(var(--color-foreground), 0.25);
-  border-radius: 999px;
+  background-clip: padding-box; /* 关键：背景色不延伸到边框 */
+  border: 1px solid transparent; /* 关键：1px 透明边框 = 空隙 */
+  border-radius: 9999px;
 }
 
 /* 滑块 hover 时颜色稍微加深 */
