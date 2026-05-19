@@ -243,14 +243,14 @@ ol {
 
 *::-webkit-scrollbar-thumb {
   /* 修复：Shopify CSS 变量是 "R G B" 格式，用 rgb() 而非 rgba() */
-  background-color: rgb(var(--color-foreground) / 0.35);
+  background-color: rgba(var(--color-foreground) / 0.25);
   background-clip: padding-box;
   border: 1px solid transparent;
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(var(--color-foreground) / 0.35);
+  background-color: rgba(var(--color-foreground) / 0.35);
 }
 
 /* 关键修复：用 :decrement / :increment 精确隐藏箭头按钮 */
@@ -279,5 +279,5 @@ ol {
    ============================================= */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(var(--color-foreground) / 0.35) transparent;
+  scrollbar-color: rgba(var(--color-foreground) / 0.35) transparent;
 }
