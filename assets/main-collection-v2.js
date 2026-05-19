@@ -87,6 +87,10 @@
           window.initCollectionControlsFilterToggles(newSection);
         }
 
+        if (typeof window.initPopupPills === "function") {
+          window.initPopupPills(newSection);
+        }
+
         // 清理标记，允许对新节点再次初始化
         newSection.__mainCollectionV2Initialized = false;
         initMainCollectionV2Section(newSection);
