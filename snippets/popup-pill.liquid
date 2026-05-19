@@ -220,6 +220,7 @@
               popup.classList.add('popup-pill__popup--immediate-in');
               return;
             }
+            popup.classList.remove('popup-pill__popup--immediate-in');
             popup.classList.remove('popup-pill__popup--animate-in');
             void popup.offsetWidth;
             popup.classList.add('popup-pill__popup--animate-in');
