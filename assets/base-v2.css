@@ -239,7 +239,7 @@ ol {
 
 /* 滚动条轨道（背景） */
 *::-webkit-scrollbar-track {
-  background-color: transparent; /* 不需要明显背景的话可以保持透明 */
+  background: transparent;
 }
 
 /* 滚动条滑块（可拖动部分） */
