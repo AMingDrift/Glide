@@ -20,18 +20,12 @@
   function getOpenFilterKeys(container) {
     var openFilterKeys = [];
     var openPopups = container.querySelectorAll("details[data-popup-pill][open]");
-    console.log("[getOpenFilterKeys] openPopups:", openPopups);
-
     openPopups.forEach(function (detailsEl) {
       var filterEl = detailsEl.closest(".collection-controls__filter");
       if (filterEl && filterEl.dataset.filterKey) {
-        console.log("[getOpenFilterKeys] found open filterKey:", filterEl.dataset.filterKey);
         openFilterKeys.push(filterEl.dataset.filterKey);
-      } else {
-        console.warn("[getOpenFilterKeys] open popup-pill but no data-filter-key wrapper:", detailsEl);
       }
     });
-    console.log("[getOpenFilterKeys] result keys:", openFilterKeys);
     return openFilterKeys;
   }
 
@@ -97,17 +91,12 @@
 
         // 恢复之前打开的 popup（Reset 已经主动关闭的不会重新打开）
         if (openFilterKeys && openFilterKeys.length > 0) {
-          console.log("[restore] openFilterKeys to restore:", openFilterKeys);
-
           openFilterKeys.forEach(function (key) {
             var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
-            console.log("[restore] trying key:", key, "foundEl:", newFilterEl);
 
             if (!newFilterEl) return;
 
             var newPopup = newFilterEl.querySelector("details[data-popup-pill]");
-            console.log("[restore] popup for key:", key, "=>", newPopup);
-
             if (newPopup) {
               newPopup.dataset.skipNextPopupAnimate = "true";
               newPopup.open = true;
