@@ -226,7 +226,7 @@
       autoSubmitTimeout = setTimeout(function () {
         console.log(2222);
         handleAjaxSubmit();
-      }, 300);
+      }, 500);
     }
 
     filtersForm.addEventListener("submit", function (event) {
