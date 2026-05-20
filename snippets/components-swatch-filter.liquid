@@ -4,7 +4,7 @@
   Renders a list-style collection filter as color swatches using theme swatch settings.
 
   - Uses settings.product_swatches_option_names to detect color-like filters (for example, "Color").
-  - Uses settings.product_swatches_values to map option values to colors or images.
+  - Uses settings.product_swatches_values to map option values to colors.
   - Falls back to a neutral swatch if no mapping is found.
 
   @param {filter} filter - A list-type collection filter object.
@@ -28,7 +28,6 @@
   {% for filter_value in filter.values %}
     {% liquid
       assign swatch_color = blank
-      assign swatch_image = blank
       assign value_downcased = filter_value.label | downcase | strip
 
       assign swatch_value_lines = settings.product_swatches_values | split: '\n'
@@ -40,9 +39,7 @@
 
         if value_downcased == key_part
           assign lower_val = val_part | downcase
-          if lower_val contains '.png' or lower_val contains '.jpg' or lower_val contains '.jpeg' or lower_val contains '.webp'
-            assign swatch_image = val_part
-          elsif lower_val != ''
+          if lower_val != ''
             assign swatch_color = val_part
           endif
           break
@@ -62,12 +59,8 @@
       >
       <span
         class="components-swatch-filter__swatch"
-        {% if is_color_filter %}
-          {% if swatch_image != blank %}
-            style="background-image: url({{ swatch_image | file_url }}); background-size: cover; background-position: center;"
-          {% elsif swatch_color != blank %}
-            style="background-color: {{ swatch_color }};"
-          {% endif %}
+        {% if is_color_filter and swatch_color != blank %}
+          style="background-color: {{ swatch_color }};"
         {% endif %}
         aria-hidden="true"
       ></span>
