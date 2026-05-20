@@ -242,6 +242,7 @@
                 {%- assign value_downcased = value | downcase | strip -%}
 
                 {%- for line in swatch_value_lines -%}
+                  {{ line }}
                   {% assign parts = line | split: ':' %}
                   {% assign key_part = parts[0] | downcase | strip %}
                   {% assign val_part = parts[1] | downcase | strip %}
