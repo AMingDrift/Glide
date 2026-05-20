@@ -26,35 +26,26 @@
 
 <div class="components-swatch-filter" data-components-swatch-filter>
   {% for filter_value in filter.values %}
-    {%- if filter_value.active -%}
-      {%- assign is_selected = true -%}
-    {%- else -%}
-      {%- assign is_selected = false -%}
-    {%- endif -%}
+    {% liquid
+      assign swatch_color = blank
+      assign value_downcased = filter_value.label | downcase | strip
 
-    {%- assign swatch_color = blank -%}
-    {%- assign swatch_image = blank -%}
-    {%- assign value_downcased = value | downcase | strip -%}
+      assign swatch_value_lines = settings.product_swatches_values | split: '\n'
 
-    {%- for line in swatch_value_lines -%}
-      {% assign parts = line | split: ':' %}
-      {% assign key_part = parts[0] | downcase | strip %}
-      {% assign val_part = parts[1] | downcase | strip %}
+      for line in swatch_value_lines
+        assign parts = line | split: ':'
+        assign key_part = parts[0] | downcase | strip
+        assign val_part = parts[1] | strip
 
-      {%- if value_downcased == key_part -%}
-        {%- assign lower_val = val_part | downcase -%}
-        {%- if lower_val contains '.png'
-          or lower_val contains '.jpg'
-          or lower_val contains '.jpeg'
-          or lower_val contains '.webp'
-        -%}
-          {%- assign swatch_image = val_part -%}
-        {%- else -%}
-          {%- assign swatch_color = val_part -%}
-        {%- endif -%}
-        {%- break -%}
-      {%- endif -%}
-    {%- endfor -%}
+        if value_downcased == key_part
+          assign lower_val = val_part | downcase
+          if lower_val != ''
+            assign swatch_color = val_part
+          endif
+          break
+        endif
+      endfor
+    %}
 
     <label class="components-swatch-filter__option">
       <input
