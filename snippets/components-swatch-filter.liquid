@@ -1,53 +1,23 @@
 {% doc %}
   components-swatch-filter.liquid
 
-  Renders a list-style collection filter as color swatches using theme swatch settings.
+  Renders a list-style collection filter as color swatches.
 
-  - Uses settings.product_swatches_option_names to detect color-like filters (for example, "Color").
-  - Uses settings.product_swatches_values to map option values to CSS color values.
-  - Falls back to a neutral swatch if no mapping is found.
+  优先顺序：
+  1. 如果 Search & Discovery 为该 filter value 配置了 swatch，则使用 filter_value.swatch.color。
+  2. 如果没有 swatch.color，则显示一个有边框的空白圆点。
+  3. 是否对“这个 filter 是颜色类”做区分，由外层（例如 collection-list-filter）通过 is_color_filter 决定是否调用此 snippet。
 
   @param {filter} filter - A list-type collection filter object.
 {% enddoc %}
 
-{%- comment -%}
-  这段逻辑严格参考产品变体 picker：
-  - swatch_option_names_raw / swatch_option_names 用来识别“Color”类 filter
-  - swatch_value_lines 用真实换行 split，而不是 "\n"
-{%- endcomment -%}
-
-{% assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' %}
-{% assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' %}
-{% assign filter_label_downcased = filter.label | downcase %}
-{% assign is_color_filter = false %}
-
-{% for swatch_name in swatch_option_names %}
-  {% assign swatch_name_trimmed = swatch_name | strip %}
-  {% if swatch_name_trimmed != '' and filter_label_downcased contains swatch_name_trimmed %}
-    {% assign is_color_filter = true %}
-  {% endif %}
-{% endfor %}
-
-{% assign swatch_value_lines = settings.product_swatches_values | split: '
-' %}
 <div class="components-swatch-filter" data-components-swatch-filter>
   {% for filter_value in filter.values %}
     {% assign swatch_color = blank %}
-    {% assign value_downcased = filter_value.label | downcase | strip %}
 
-    {% for line in swatch_value_lines %}
-      {% assign parts = line | split: ':' %}
-      {% assign key_part = parts[0] | downcase | strip %}
-      {% assign val_part = parts[1] | downcase | strip %}
-
-      {% if value_downcased == key_part %}
-        {% assign lower_val = val_part | downcase %}
-        {% if lower_val != '' %}
-          {% assign swatch_color = val_part %}
-        {% endif %}
-        {% break %}
-      {% endif %}
-    {% endfor %}
+    {% if filter_value.swatch and filter_value.swatch.color %}
+      {% assign swatch_color = filter_value.swatch.color %}
+    {% endif %}
 
     <label class="components-swatch-filter__option">
       <input
@@ -61,7 +31,7 @@
       >
       <span
         class="components-swatch-filter__swatch"
-        {% if is_color_filter and swatch_color != blank %}
+        {% if swatch_color != blank %}
           style="background-color: {{ swatch_color }};"
         {% endif %}
         aria-hidden="true"
