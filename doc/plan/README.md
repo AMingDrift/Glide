@@ -172,6 +172,42 @@
   - [ ] AJAX filter / infinite scroll
   - [ ] 高阶 filter UI（标签/颜色 swatches/价格区间滑块）
 
+## Iteration 4.5（M2.5）
+
+**主题：** main-collection-v2 过滤功能增强 & 样式优化
+
+**目标**
+
+- 将集合页的筛选功能组件化，创建自定义组件处理各种筛选元素
+- 优化 main-collection-v2 和 list-collections-v2 的整体样式
+- 实现更直观的筛选界面，包括选择框、复选框、价格区间滑块、颜色Swatches和标签
+
+**任务列表**
+
+- ✅ 筛选功能组件化
+  - [ ] 创建 snippets/filter-components/select-filter.liquid 组件处理选择框筛选
+  - [ ] 创建 snippets/filter-components/checkbox-filter.liquid 组件处理复选框筛选
+  - [ ] 创建 snippets/filter-components/range-filter.liquid 组件处理价格区间滑块
+  - [ ] 创建 snippets/filter-components/swatch-filter.liquid 组件处理颜色Swatches筛选
+  - [ ] 创建 snippets/filter-components/tag-filter.liquid 组件处理标签筛选
+  - [ ] 将这些组件集成到 main-collection-v2 中，替代原有的基础过滤功能
+
+- ⭐ 样式优化
+  - [ ] 优化 main-collection-v2 的产品网格布局和响应式断点
+  - [ ] 优化分页样式的UI设计，使其更加现代化和易用
+  - [ ] 优化 list-collections-v2 的展示效果，统一视觉风格
+  - [ ] 确保所有筛选组件在各个设备上的显示一致性
+
+- ⭐ 用户体验改进
+  - [ ] 实现筛选条件的视觉反馈（高亮选中的筛选项）
+  - [ ] 优化筛选加载性能，避免页面刷新
+  - [ ] 使筛选面板在移动设备上更易操作
+
+- 🕒 Backlog：
+  - [ ] 实现筛选条件的保存和恢复功能
+  - [ ] 添加筛选重置按钮
+  - [ ] 实现筛选结果的动画过渡效果
+
 ## Iteration 5（M3 上半月）
 
 **主题：** 购物车主页面 main-cart-v2
