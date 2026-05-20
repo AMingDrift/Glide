@@ -30,7 +30,7 @@
 
 {% assign swatch_value_lines = settings.product_swatches_values | split: '
 ' %}
-
+{{ swatch_value_lines }}
 <div class="components-swatch-filter" data-components-swatch-filter>
   {% for filter_value in filter.values %}
     {% assign swatch_color = blank %}
