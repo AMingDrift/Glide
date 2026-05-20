@@ -6,7 +6,7 @@
   优先顺序：
   1. 如果 Search & Discovery 为该 filter value 配置了 swatch，则使用 filter_value.swatch.color。
   2. 如果没有 swatch.color，则显示一个有边框的空白圆点。
-  3. 是否对“这个 filter 是颜色类”做区分，由外层（例如 collection-list-filter）通过 is_color_filter 决定是否调用此 snippet。
+  3. 是否对“这个 filter 是颜色类”做区分，由外层（例如 collection-list-filter）通过 has_swatch 决定是否调用此 snippet。
 
   @param {filter} filter - A list-type collection filter object.
 {% enddoc %}
@@ -36,7 +36,10 @@
         {% endif %}
         aria-hidden="true"
       ></span>
-      <span class="components-swatch-filter__text">
+      {%- comment -%}
+        保留文字给屏幕阅读器，但不在视觉上展示
+      {%- endcomment -%}
+      <span class="visually-hidden">
         {{ filter_value.label }}
         {% if filter_value.count %}
           ({{ filter_value.count }})
@@ -50,13 +53,17 @@
   .components-swatch-filter {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.5rem;
+    /* 行间距和列间距略大一点 */
+    row-gap: 0.5rem;
+    column-gap: 0.75rem;
   }
 
   .components-swatch-filter__option {
+    /* 让一行大约 6 个：100% / 6 ≈ 16.66% */
+    flex: 0 0 calc(100% / 6 - 0.75rem);
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    justify-content: center;
     font-size: 0.8125rem;
     cursor: pointer;
   }
@@ -69,8 +76,8 @@
   }
 
   .components-swatch-filter__swatch {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     border-radius: 999px;
     border: 1px solid rgba(var(--color-foreground), 0.3);
     background-color: rgba(var(--color-background), 1);
@@ -88,8 +95,12 @@
       0 0 0 2px rgba(var(--color-button, var(--color-foreground)), 1);
   }
 
-  .components-swatch-filter__text {
-    line-height: 1.4;
-    color: rgba(var(--color-foreground), 0.9);
+  /* 已经不再显示文字，所以不需要 components-swatch-filter__text 样式 */
+
+  /* 可选：在小屏上减小每行数量，避免过挤 */
+  @media (max-width: 600px) {
+    .components-swatch-filter__option {
+      flex: 0 0 calc(100% / 4 - 0.75rem); /* 移动端每行约 4 个 */
+    }
   }
 {% endstylesheet %}
