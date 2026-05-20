@@ -53,7 +53,7 @@
   .components-swatch-filter {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center; /* ✅ 水平居中整行 swatches */
+    justify-content: space-between; /* ✅ 水平居中整行 swatches */
     row-gap: 0.5rem; /* 行间距稍大一点 */
     column-gap: 0.85rem; /* 列间距再略大一点 */
     padding: 0.25rem 0.75rem; /* ✅ 容器左右加一点 padding，避免贴边 */
@@ -61,7 +61,7 @@
 
   .components-swatch-filter__option {
     /* 让一行大约 6 个：100% / 6 ≈ 16.66% */
-    flex: 0 0 calc(100% / 6 - 0.85rem);
+    flex: 0 0 calc(100% / 2 - 0.85rem);
     display: inline-flex;
     align-items: center;
     justify-content: center;
