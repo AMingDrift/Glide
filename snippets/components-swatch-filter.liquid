@@ -4,48 +4,51 @@
   Renders a list-style collection filter as color swatches using theme swatch settings.
 
   - Uses settings.product_swatches_option_names to detect color-like filters (for example, "Color").
-  - Uses settings.product_swatches_values to map option values to colors.
+  - Uses settings.product_swatches_values to map option values to CSS color values.
   - Falls back to a neutral swatch if no mapping is found.
 
   @param {filter} filter - A list-type collection filter object.
 {% enddoc %}
 
-{% liquid
-  assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color'
-  assign swatch_option_names = swatch_option_names_raw | downcase | split: ';'
-  assign filter_label_downcased = filter.label | downcase
-  assign is_color_filter = false
+{%- comment -%}
+  这段逻辑严格参考产品变体 picker：
+  - swatch_option_names_raw / swatch_option_names 用来识别“Color”类 filter
+  - swatch_value_lines 用真实换行 split，而不是 "\n"
+{%- endcomment -%}
 
-  for swatch_name in swatch_option_names
-    assign swatch_name_trimmed = swatch_name | strip
-    if swatch_name_trimmed != '' and filter_label_downcased contains swatch_name_trimmed
-      assign is_color_filter = true
-    endif
-  endfor
-%}
+{% assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color' %}
+{% assign swatch_option_names = swatch_option_names_raw | downcase | split: ';' %}
+{% assign filter_label_downcased = filter.label | downcase %}
+{% assign is_color_filter = false %}
+
+{% for swatch_name in swatch_option_names %}
+  {% assign swatch_name_trimmed = swatch_name | strip %}
+  {% if swatch_name_trimmed != '' and filter_label_downcased contains swatch_name_trimmed %}
+    {% assign is_color_filter = true %}
+  {% endif %}
+{% endfor %}
+
+{% assign swatch_value_lines = settings.product_swatches_values | split: '
+' %}
 
 <div class="components-swatch-filter" data-components-swatch-filter>
   {% for filter_value in filter.values %}
-    {% liquid
-      assign swatch_color = blank
-      assign value_downcased = filter_value.label | downcase | strip
+    {% assign swatch_color = blank %}
+    {% assign value_downcased = filter_value.label | downcase | strip %}
 
-      assign swatch_value_lines = settings.product_swatches_values | split: '\n'
+    {% for line in swatch_value_lines %}
+      {% assign parts = line | split: ':' %}
+      {% assign key_part = parts[0] | downcase | strip %}
+      {% assign val_part = parts[1] | downcase | strip %}
 
-      for line in swatch_value_lines
-        assign parts = line | split: ':'
-        assign key_part = parts[0] | downcase | strip
-        assign val_part = parts[1] | strip
-
-        if value_downcased == key_part
-          assign lower_val = val_part | downcase
-          if lower_val != ''
-            assign swatch_color = val_part
-          endif
-          break
-        endif
-      endfor
-    %}
+      {% if value_downcased == key_part %}
+        {% assign lower_val = val_part | downcase %}
+        {% if lower_val != '' %}
+          {% assign swatch_color = val_part %}
+        {% endif %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
 
     <label class="components-swatch-filter__option">
       <input
