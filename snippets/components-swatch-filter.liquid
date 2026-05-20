@@ -53,19 +53,21 @@
   .components-swatch-filter {
     display: flex;
     flex-wrap: wrap;
-    /* 行间距和列间距略大一点 */
-    row-gap: 0.5rem;
-    column-gap: 0.75rem;
+    justify-content: center; /* ✅ 水平居中整行 swatches */
+    row-gap: 0.5rem; /* 行间距稍大一点 */
+    column-gap: 0.85rem; /* 列间距再略大一点 */
+    padding: 0.25rem 0.75rem; /* ✅ 容器左右加一点 padding，避免贴边 */
   }
 
   .components-swatch-filter__option {
     /* 让一行大约 6 个：100% / 6 ≈ 16.66% */
-    flex: 0 0 calc(100% / 6 - 0.75rem);
+    flex: 0 0 calc(100% / 6 - 0.85rem);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 0.8125rem;
     cursor: pointer;
+    padding: 0.1rem 0; /* ✅ 每个 label 本身加一点点上下 padding，让点击区域舒服一点 */
   }
 
   /* 隐藏原生 checkbox，只用它提交表单和表示选中状态 */
@@ -97,10 +99,9 @@
 
   /* 已经不再显示文字，所以不需要 components-swatch-filter__text 样式 */
 
-  /* 可选：在小屏上减小每行数量，避免过挤 */
   @media (max-width: 600px) {
     .components-swatch-filter__option {
-      flex: 0 0 calc(100% / 4 - 0.75rem); /* 移动端每行约 4 个 */
+      flex: 0 0 calc(100% / 4 - 0.85rem); /* 移动端每行约 4 个，避免太挤 */
     }
   }
 {% endstylesheet %}
