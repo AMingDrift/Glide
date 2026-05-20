@@ -23,15 +23,33 @@
   </div>
 
   <div class="list-filter-popup__list">
-    {% for filter_value in filter.values %}
-      {% render 'components-checkbox',
-        name: filter.param_name,
-        value: filter_value.value,
-        label: filter_value.label,
-        count: filter_value.count,
-        checked: filter_value.active
-      %}
-    {% endfor %}
+    {% liquid
+      assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color'
+      assign swatch_option_names = swatch_option_names_raw | downcase | split: ';'
+      assign filter_label_downcased = filter.label | downcase
+      assign is_color_filter = false
+
+      for swatch_name in swatch_option_names
+        assign swatch_name_trimmed = swatch_name | strip
+        if swatch_name_trimmed != '' and filter_label_downcased contains swatch_name_trimmed
+          assign is_color_filter = true
+        endif
+      endfor
+    %}
+
+    {% if is_color_filter %}
+      {% render 'components-swatch-filter', filter: filter %}
+    {% else %}
+      {% for filter_value in filter.values %}
+        {% render 'components-checkbox',
+          name: filter.param_name,
+          value: filter_value.value,
+          label: filter_value.label,
+          count: filter_value.count,
+          checked: filter_value.active
+        %}
+      {% endfor %}
+    {% endif %}
   </div>
 {% endcapture %}
 
