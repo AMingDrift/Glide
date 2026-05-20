@@ -4,9 +4,12 @@
   @param {filter} filter - The list-type collection filter object
 {% enddoc %}
 
-{% liquid
-  assign active_values_count = filter.active_values.size
-%}
+{%- assign active_values_count = filter.active_values.size -%}
+
+{%- assign summary_text = filter.label -%}
+{%- if active_values_count > 0 -%}
+  {%- assign summary_text = summary_text | append: ' (' | append: active_values_count | append: ')' -%}
+{%- endif -%}
 
 {% capture list_filter_content %}
   <div class="list-filter-popup__header">
@@ -51,7 +54,7 @@
 
 {% render 'popup-pill',
   summary_label: filter.label,
-  summary_text: filter.label,
+  summary_text: summary_text,
   popup_label: filter.label,
   popup_alignment: 'start',
   content: list_filter_content
