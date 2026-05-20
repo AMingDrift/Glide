@@ -22,18 +22,17 @@
     </button>
   </div>
 
+  {% liquid
+    assign has_swatch = false
+    for filter_value in filter.values
+      if filter_value.swatch
+        assign has_swatch = true
+        break
+      endif
+    endfor
+  %}
+
   <div class="list-filter-popup__list">
-{% liquid
-  assign has_swatch = false
-
-  for filter_value in filter.values
-    if filter_value.swatch
-      assign has_swatch = true
-      break
-    endif
-  endfor
-%}
-
     {% if has_swatch %}
       {% render 'components-swatch-filter', filter: filter %}
     {% else %}
