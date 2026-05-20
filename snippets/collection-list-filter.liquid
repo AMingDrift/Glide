@@ -23,21 +23,18 @@
   </div>
 
   <div class="list-filter-popup__list">
-    {% liquid
-      assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color'
-      assign swatch_option_names = swatch_option_names_raw | downcase | split: ';'
-      assign filter_label_downcased = filter.label | downcase
-      assign is_color_filter = false
+{% liquid
+  assign has_swatch = false
 
-      for swatch_name in swatch_option_names
-        assign swatch_name_trimmed = swatch_name | strip
-        if swatch_name_trimmed != '' and filter_label_downcased contains swatch_name_trimmed
-          assign is_color_filter = true
-        endif
-      endfor
-    %}
+  for filter_value in filter.values
+    if filter_value.swatch
+      assign has_swatch = true
+      break
+    endif
+  endfor
+%}
 
-    {% if is_color_filter %}
+    {% if has_swatch %}
       {% render 'components-swatch-filter', filter: filter %}
     {% else %}
       {% for filter_value in filter.values %}
