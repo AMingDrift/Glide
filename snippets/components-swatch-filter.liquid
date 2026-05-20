@@ -1,0 +1,130 @@
+{% doc %}
+  components-swatch-filter.liquid
+
+  Renders a list-style collection filter as color swatches using theme swatch settings.
+
+  - Uses settings.product_swatches_option_names to detect color-like filters (for example, "Color").
+  - Uses settings.product_swatches_values to map option values to colors or images.
+  - Falls back to a neutral swatch if no mapping is found.
+
+  @param {filter} filter - A list-type collection filter object.
+{% enddoc %}
+
+{% liquid
+  assign swatch_option_names_raw = settings.product_swatches_option_names | default: 'Color'
+  assign swatch_option_names = swatch_option_names_raw | downcase | split: ';'
+  assign filter_label_downcased = filter.label | downcase
+  assign is_color_filter = false
+
+  for swatch_name in swatch_option_names
+    assign swatch_name_trimmed = swatch_name | strip
+    if swatch_name_trimmed != '' and filter_label_downcased contains swatch_name_trimmed
+      assign is_color_filter = true
+    endif
+  endfor
+%}
+
+<div class="components-swatch-filter" data-components-swatch-filter>
+  {% for filter_value in filter.values %}
+    {% liquid
+      assign swatch_color = blank
+      assign swatch_image = blank
+      assign value_downcased = filter_value.label | downcase | strip
+
+      assign swatch_value_lines = settings.product_swatches_values | split: '\n'
+
+      for line in swatch_value_lines
+        assign parts = line | split: ':'
+        assign key_part = parts[0] | downcase | strip
+        assign val_part = parts[1] | strip
+
+        if value_downcased == key_part
+          assign lower_val = val_part | downcase
+          if lower_val contains '.png' or lower_val contains '.jpg' or lower_val contains '.jpeg' or lower_val contains '.webp'
+            assign swatch_image = val_part
+          elsif lower_val != ''
+            assign swatch_color = val_part
+          endif
+          break
+        endif
+      endfor
+    %}
+
+    <label class="components-swatch-filter__option">
+      <input
+        type="checkbox"
+        name="{{ filter.param_name }}"
+        value="{{ filter_value.value }}"
+        class="components-swatch-filter__checkbox"
+        {% if filter_value.active %}
+          checked
+        {% endif %}
+      >
+      <span
+        class="components-swatch-filter__swatch"
+        {% if is_color_filter %}
+          {% if swatch_image != blank %}
+            style="background-image: url({{ swatch_image | file_url }}); background-size: cover; background-position: center;"
+          {% elsif swatch_color != blank %}
+            style="background-color: {{ swatch_color }};"
+          {% endif %}
+        {% endif %}
+        aria-hidden="true"
+      ></span>
+      <span class="components-swatch-filter__text">
+        {{ filter_value.label }}
+        {% if filter_value.count %}
+          ({{ filter_value.count }})
+        {% endif %}
+      </span>
+    </label>
+  {% endfor %}
+</div>
+
+{% stylesheet %}
+  .components-swatch-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .components-swatch-filter__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  /* 隐藏原生 checkbox，只用它提交表单和表示选中状态 */
+  .components-swatch-filter__checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .components-swatch-filter__swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.3);
+    background-color: rgba(var(--color-background), 1);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
+  }
+
+  .components-swatch-filter__option:hover .components-swatch-filter__swatch {
+    border-color: rgba(var(--color-foreground), 0.6);
+  }
+
+  /* 选中状态：用按钮主色做外圈，和其他组件保持一致 */
+  .components-swatch-filter__checkbox:checked + .components-swatch-filter__swatch,
+  .components-swatch-filter__swatch.is-selected {
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1),
+      0 0 0 2px rgba(var(--color-button, var(--color-foreground)), 1);
+  }
+
+  .components-swatch-filter__text {
+    line-height: 1.4;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+{% endstylesheet %}
