@@ -30,13 +30,13 @@
 
 {% assign swatch_value_lines = settings.product_swatches_values | split: '
 ' %}
-{{ swatch_value_lines }}
 <div class="components-swatch-filter" data-components-swatch-filter>
   {% for filter_value in filter.values %}
     {% assign swatch_color = blank %}
     {% assign value_downcased = filter_value.label | downcase | strip %}
 
     {% for line in swatch_value_lines %}
+      {{ line }}
       {% assign parts = line | split: ':' %}
       {% assign key_part = parts[0] | downcase | strip %}
       {% assign val_part = parts[1] | downcase | strip %}
