@@ -52,7 +52,17 @@
                         href="{{ paginate.previous.url }}"
                         class="main-collection-v2__pagination-link button--pill"
                       >
-                        Previous
+                        <span
+                          aria-hidden="true"
+                          class="main-collection-v2__pagination-icon main-collection-v2__pagination-icon--left"
+                        >
+                          {% render 'icon-chevron-left',
+                            class: 'main-collection-v2__pagination-icon-svg',
+                            width: 16,
+                            height: 16
+                          %}
+                        </span>
+                        <span>Previous</span>
                       </a>
                     </li>
                   {% endif %}
