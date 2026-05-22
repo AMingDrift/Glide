@@ -146,3 +146,58 @@ button[disabled],
   box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   transform: none;
 }
+
+
+/* ============================================
+   Pill / Chip-style button (for filters, sort, etc.)
+   ============================================ */
+
+/* 通用胶囊按钮：可作用在 <button>、<a>、<summary> 等元素上 */
+.button--pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  background-color: rgba(var(--color-foreground), 0.06);
+  color: rgba(var(--color-foreground), 0.8);
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  list-style: none;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* 去掉默认 outline，由下面的 focus-visible 来接管 */
+.button--pill:focus {
+  outline: none;
+}
+
+/* hover：鼠标悬停时稍微亮一点 */
+.button--pill:hover {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/*
+  键盘导航时的高亮逻辑：
+  - 只在所属的 <details> 处于 open 状态时，才给出更强的背景和 ring
+  - 鼠标点击只会触发 :focus，不一定是 :focus-visible，因此不会出现 ring
+*/
+details[open] .button--pill:focus,
+details[open] .button--pill:focus-visible {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* 只有键盘导航 (:focus-visible) 时，才加 ring */
+details[open] .button--pill:focus-visible {
+  box-shadow:
+    0 0 0 1px rgba(var(--color-background), 1),
+    0 0 0 3px rgba(var(--color-foreground), 0.35);
+}
