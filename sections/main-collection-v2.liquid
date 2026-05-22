@@ -83,7 +83,17 @@
                         href="{{ paginate.next.url }}"
                         class="main-collection-v2__pagination-link button--pill"
                       >
-                        Next
+                        <span>Next</span>
+                        <span
+                          aria-hidden="true"
+                          class="main-collection-v2__pagination-icon main-collection-v2__pagination-icon--right"
+                        >
+                          {% render 'icon-chevron-right',
+                            class: 'main-collection-v2__pagination-icon-svg',
+                            width: 16,
+                            height: 16
+                          %}
+                        </span>
                       </a>
                     </li>
                   {% endif %}
