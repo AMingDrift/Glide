@@ -131,11 +131,13 @@
       </div>
     </div>
   {%- endcapture -%}
+
   {% render 'popup-pill',
     summary_label: 'Price filter',
     summary_text: 'Price',
     popup_label: 'Price filter',
     popup_alignment: 'start',
+    variant_class: 'popup-pill--filter',
     content: price_popup_content
   %}
 {% endif %}
