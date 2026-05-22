@@ -154,12 +154,16 @@ button[disabled],
 
 /* 通用胶囊按钮：可作用在 <button>、<a>、<summary> 等元素上 */
 .button--pill {
+  font-family: var(--button-font);
+  font-weight: var(--button-font-weight);
+  font-style: var(--button-font-style);
+  font-size: var(--button-font-size);
+  border-radius: var(--button-border-radius);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   padding: 0.4rem 0.9rem;
-  border-radius: 6px;
   background-color: rgba(var(--color-foreground), 0.06);
   color: rgba(var(--color-foreground), 0.8);
   text-align: center;
