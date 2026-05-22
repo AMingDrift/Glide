@@ -224,6 +224,20 @@
     gap: 1.5rem;
   }
 
+  /* 图标外层 span：是 button--pill-toggle 内的 flex 子项，再次用 flex 居中内部 svg */
+  .collection-controls__filter-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* SVG 尺寸 / 行内基线修正 */
+  .collection-controls__filter-icon-svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+  }
+
   .collection-controls__product-count {
     font-size: 0.875rem;
     line-height: 1.4;
