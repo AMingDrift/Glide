@@ -154,15 +154,20 @@ button[disabled],
 
 /* 通用胶囊按钮：可作用在 <button>、<a>、<summary> 等元素上 */
 .button--pill {
-  font-family: var(--button-font);
-  font-weight: var(--button-font-weight);
-  font-style: var(--button-font-style);
-  font-size: var(--button-font-size);
-  border-radius: var(--button-border-radius);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+
+  /* 复用通用按钮的文字系统 */
+  font-family: var(--button-font);
+  font-weight: var(--button-font-weight);
+  font-style: var(--button-font-style);
+  font-size: var(--button-font-size);
+
+  /* 可以用统一的圆角变量，或者保持 6px（刚好和 var 一样） */
+  border-radius: var(--button-border-radius);
+
   padding: 0.4rem 0.9rem;
   background-color: rgba(var(--color-foreground), 0.06);
   color: rgba(var(--color-foreground), 0.8);
@@ -171,6 +176,7 @@ button[disabled],
   border: none;
   list-style: none;
   text-decoration: none;
+
   transition:
     background-color 150ms ease,
     color 150ms ease,
