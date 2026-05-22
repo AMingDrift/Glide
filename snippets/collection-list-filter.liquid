@@ -126,18 +126,16 @@
     color: rgba(var(--color-foreground), 0.96);
   }
 
-  /* 基本 focus 状态，保证所有浏览器都有 */
+  /* 默认 focus：只稍微亮一点，或者直接复用默认样式都行 */
   .popup-pill--filter .popup-pill__summary:focus {
     outline: none;
-    /* box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.25); */
-    background-color: rgba(var(--color-foreground), 0.1);
-    color: rgba(var(--color-foreground), 0.96);
   }
 
-  /* 键盘导航时再额外加强一点 */
-  .popup-pill--filter .popup-pill__summary:focus-visible {
-    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
+  /* 打开时的高亮：必须 open + focus 才显示高亮背景和 ring */
+  .popup-pill--filter[open] .popup-pill__summary:focus,
+  .popup-pill--filter[open] .popup-pill__summary:focus-visible {
     background-color: rgba(var(--color-foreground), 0.1);
     color: rgba(var(--color-foreground), 0.96);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
   }
 {% endstylesheet %}
