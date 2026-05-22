@@ -478,16 +478,15 @@
         var panel = controls.querySelector('[data-collection-filters-panel]');
         if (!panel) return;
 
-        // 1) 初始化：根据 aria-expanded 设置 collapsed 和 active 类
+        // 初始化：根据 aria-expanded 设置 collapsed 状态 + active 样式
         var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
         if (!isExpanded) {
           panel.classList.add('collection-controls__filters--collapsed');
-          toggle.classList.remove('button--pill--active');
+          toggle.classList.remove('button--pill-toggle--active');
         } else {
-          toggle.classList.add('button--pill--active');
+          toggle.classList.add('button--pill-toggle--active');
         }
 
-        // 2) 点击时：同步 aria-expanded + active 类
         toggle.addEventListener('click', function (event) {
           event.preventDefault();
 
@@ -495,7 +494,7 @@
           var nowExpanded = !isCollapsed;
 
           toggle.setAttribute('aria-expanded', nowExpanded ? 'true' : 'false');
-          toggle.classList.toggle('button--pill--active', nowExpanded);
+          toggle.classList.toggle('button--pill-toggle--active', nowExpanded);
         });
       });
     }
