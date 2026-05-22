@@ -146,19 +146,13 @@
         container.classList.remove("main-collection-v2--view-list");
         container.classList.add("main-collection-v2--view-grid");
 
-        gridButton.classList.add("is-active");
         gridButton.setAttribute("aria-pressed", "true");
-
-        listButton.classList.remove("is-active");
         listButton.setAttribute("aria-pressed", "false");
       } else {
         container.classList.remove("main-collection-v2--view-grid");
         container.classList.add("main-collection-v2--view-list");
 
-        listButton.classList.add("is-active");
         listButton.setAttribute("aria-pressed", "true");
-
-        gridButton.classList.remove("is-active");
         gridButton.setAttribute("aria-pressed", "false");
       }
 

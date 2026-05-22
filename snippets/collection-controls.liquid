@@ -56,7 +56,7 @@
       >
         <button
           type="button"
-          class="collection-controls__view-button collection-controls__view-button--list button--pill-toggle is-active"
+          class="collection-controls__view-button collection-controls__view-button--list button--pill-toggle"
           data-view-mode="list"
           aria-pressed="true"
         >
@@ -266,14 +266,14 @@
     gap: 0.25rem;
   }
 
-  /* 局部 hook：不再控制 padding / 颜色，让 button--pill-toggle 接管 */
+  /* 局部 hook：布局用，不控制颜色/圆角/padding（交给 button--pill-toggle） */
   .collection-controls__view-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
-  /* 图标尺寸统一，使用 currentColor */
+  /* 图标容器：让 svg 居中 */
   .collection-controls__view-icon {
     display: inline-flex;
     align-items: center;
@@ -282,14 +282,22 @@
     height: 1rem;
   }
 
-  /* active 状态：你原来的逻辑，保持 svg 使用 --color-button */
-  .collection-controls__view-button.is-active {
+  /* ========= 关键：基于 aria-pressed 的“选中态” ========= */
+
+  /* 被按下（当前视图）时，高亮背景 + 使用 --color-button 作为文字/图标颜色 */
+  .collection-controls__view-button[aria-pressed='true'] {
     background-color: rgba(var(--color-foreground), 0.08);
     color: rgba(var(--color-button, var(--color-foreground)), 1);
   }
 
-  /* active + 键盘 focus-visible 时继续有 ring（可选） */
-  .collection-controls__view-button.is-active:focus-visible {
+  /* 选中态下 hover 颜色不再变化，保持稳定 */
+  .collection-controls__view-button[aria-pressed='true']:hover {
+    background-color: rgba(var(--color-foreground), 0.08);
+    color: rgba(var(--color-button, var(--color-foreground)), 1);
+  }
+
+  /* 选中态 + 键盘 focus-visible：高亮上加 ring（可选） */
+  .collection-controls__view-button[aria-pressed='true']:focus-visible {
     box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
   }
 
