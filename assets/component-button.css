@@ -194,6 +194,18 @@ button[disabled],
   color: rgba(var(--color-foreground), 0.96);
 }
 
+/* 当前页 / active 状态（分页、Tabs 等都可以用） */
+.button--pill--active {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* active 时 hover 不再叠加变化，保持稳定 */
+.button--pill--active:hover {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
 /*
   键盘导航时的高亮逻辑：
   - 只在所属的 <details> 处于 open 状态时，才给出更强的背景和 ring
