@@ -478,7 +478,7 @@
         var panel = controls.querySelector('[data-collection-filters-panel]');
         if (!panel) return;
 
-        // 初始状态：根据 aria-expanded 设置 panel 和 active 样式
+        // 1) 初始化：根据 aria-expanded 设置 collapsed 和 active 类
         var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
         if (!isExpanded) {
           panel.classList.add('collection-controls__filters--collapsed');
@@ -487,6 +487,7 @@
           toggle.classList.add('button--pill--active');
         }
 
+        // 2) 点击时：同步 aria-expanded + active 类
         toggle.addEventListener('click', function (event) {
           event.preventDefault();
 
