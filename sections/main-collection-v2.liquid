@@ -205,15 +205,9 @@
     align-items: center;
     justify-content: center;
     min-width: 32px;
-    padding: 0.25rem 0.6rem;
-    border-radius: 999px;
-    text-decoration: none;
-    font-size: 0.9rem;
-    border: 1px solid rgba(var(--color-foreground), 0.12);
   }
 
-  .main-collection-v2__pagination-link--current {
-    background: rgba(var(--color-foreground), 0.08);
+  .main-collection-v2__pagination-link[aria-current='page'] {
     font-weight: 600;
   }
 
