@@ -48,18 +48,29 @@
                 <ul class="main-collection-v2__pagination-list">
                   {% if paginate.previous %}
                     <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--prev">
-                      <a href="{{ paginate.previous.url }}" class="main-collection-v2__pagination-link"> Previous </a>
+                      <a
+                        href="{{ paginate.previous.url }}"
+                        class="main-collection-v2__pagination-link button--pill"
+                      >
+                        Previous
+                      </a>
                     </li>
                   {% endif %}
 
                   {% for part in paginate.parts %}
                     <li class="main-collection-v2__pagination-item">
                       {% if part.is_link %}
-                        <a href="{{ part.url }}" class="main-collection-v2__pagination-link">
+                        <a
+                          href="{{ part.url }}"
+                          class="main-collection-v2__pagination-link button--pill"
+                        >
                           {{ part.title }}
                         </a>
                       {% else %}
-                        <span class="main-collection-v2__pagination-link main-collection-v2__pagination-link--current">
+                        <span
+                          class="main-collection-v2__pagination-link button--pill button--pill--active"
+                          aria-current="page"
+                        >
                           {{ part.title }}
                         </span>
                       {% endif %}
@@ -68,7 +79,12 @@
 
                   {% if paginate.next %}
                     <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--next">
-                      <a href="{{ paginate.next.url }}" class="main-collection-v2__pagination-link"> Next </a>
+                      <a
+                        href="{{ paginate.next.url }}"
+                        class="main-collection-v2__pagination-link button--pill"
+                      >
+                        Next
+                      </a>
                     </li>
                   {% endif %}
                 </ul>
