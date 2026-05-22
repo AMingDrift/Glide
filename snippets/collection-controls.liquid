@@ -263,51 +263,34 @@
   .collection-controls__view-toggle {
     display: inline-flex;
     align-items: center;
-    border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.14);
-    overflow: hidden;
-    background-color: rgba(var(--color-background), 1);
+    gap: 0.25rem;
   }
 
+  /* 局部 hook：不再控制 padding / 颜色，让 button--pill-toggle 接管 */
   .collection-controls__view-button {
-    border: none;
-    background: transparent;
-    padding: 0.35rem 0.8rem;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    color: rgba(var(--color-foreground), 0.7);
-    font-size: 0.875rem;
-    line-height: 1.4;
-    transition: background-color 150ms ease, color 150ms ease;
+    justify-content: center;
   }
 
-  .collection-controls__view-button + .collection-controls__view-button {
-    border-left: 1px solid rgba(var(--color-foreground), 0.08);
-  }
-
-  .collection-controls__view-button:hover {
-    background-color: rgba(var(--color-foreground), 0.04);
-    color: rgba(var(--color-foreground), 0.9);
-  }
-
-  .collection-controls__view-button.is-active {
-    background: rgba(var(--color-foreground), 0.08);
-    color: rgba(var(--color-button, var(--color-foreground)), 1);
-  }
-
-  .collection-controls__view-button:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 2px rgba(var(--color-foreground), 0.35);
-  }
-
+  /* 图标尺寸统一，使用 currentColor */
   .collection-controls__view-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* active 状态：你原来的逻辑，保持 svg 使用 --color-button */
+  .collection-controls__view-button.is-active {
+    background-color: rgba(var(--color-foreground), 0.08);
+    color: rgba(var(--color-button, var(--color-foreground)), 1);
+  }
+
+  /* active + 键盘 focus-visible 时继续有 ring（可选） */
+  .collection-controls__view-button.is-active:focus-visible {
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
   }
 
   .collection-controls__filters-wrapper {
