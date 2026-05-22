@@ -84,13 +84,13 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 8px 2px;
-    border-radius: 999px;
     cursor: pointer;
     list-style: none;
     color: inherit;
     background-color: transparent;
     user-select: none;
+    padding: 0; /* 让具体 padding 交给 button--pill */
+    border-radius: 0; /* 让圆角交给 button--pill */
   }
 
   .popup-pill__summary::-webkit-details-marker {
