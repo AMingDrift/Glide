@@ -223,3 +223,65 @@ details[open] .button--pill:focus-visible {
     0 0 0 1px rgba(var(--color-background), 1),
     0 0 0 3px rgba(var(--color-foreground), 0.35);
 }
+
+/* ============================================
+   Pill Toggle Button (for on/off actions like Filter)
+   ============================================ */
+
+.button--pill-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
+  /* 复用通用按钮文字系统 */
+  font-family: var(--button-font);
+  font-weight: var(--button-font-weight);
+  font-style: var(--button-font-style);
+  font-size: var(--button-font-size);
+  border-radius: var(--button-border-radius);
+
+  padding: 0.4rem 0.9rem;
+  background-color: rgba(var(--color-foreground), 0.06);
+  color: rgba(var(--color-foreground), 0.8);
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  list-style: none;
+  text-decoration: none;
+
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* 不做 hover 背景/文字变化，保持稳定，只靠 active 区分 */
+/* 这里故意不写 :hover 样式 */
+
+/* focus-visible：只加 ring，不改变背景和文字色 */
+.button--pill-toggle:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgba(var(--color-background), 1),
+    0 0 0 3px rgba(var(--color-foreground), 0.35);
+}
+
+/* 激活态：相当于一直处于“高亮”背景/文字 */
+.button--pill-toggle--active {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* 激活态下 hover 也不再改变颜色，保持稳定 */
+.button--pill-toggle--active:hover {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* 激活态 + 键盘 focus-visible：高亮 + ring */
+.button--pill-toggle--active:focus-visible {
+  box-shadow:
+    0 0 0 1px rgba(var(--color-background), 1),
+    0 0 0 3px rgba(var(--color-foreground), 0.35);
+}
