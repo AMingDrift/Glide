@@ -1,0 +1,33 @@
+{%- comment -%}
+  icon-chevron-left.liquid
+  通用左箭头图标，使用 currentColor，大小可通过外层 CSS 控制。
+
+  可选参数：
+  - class: 额外加在 <svg> 上的 class 名，用于针对场景定制样式
+  - width: 覆盖默认宽度（数字或带单位），默认 16
+  - height: 覆盖默认高度，默认同 width
+{%- endcomment -%}
+
+{%- liquid
+  assign icon_class = class | default: ''
+  assign icon_width = width | default: 16
+  assign icon_height = height | default: icon_width
+-%}
+ff
+
+<svg
+  class="icon icon-chevron-left{% if icon_class %} {{ icon_class }}{% endif %}"
+  xmlns="http://www.w3.org/2000/svg"
+  width="{{ icon_width }}"
+  height="{{ icon_height }}"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d="m15 18-6-6 6-6" />
+</svg>
