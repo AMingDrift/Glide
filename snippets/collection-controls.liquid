@@ -478,16 +478,23 @@
         var panel = controls.querySelector('[data-collection-filters-panel]');
         if (!panel) return;
 
+        // 初始状态：根据 aria-expanded 设置 panel 和 active 样式
         var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
         if (!isExpanded) {
           panel.classList.add('collection-controls__filters--collapsed');
+          toggle.classList.remove('button--pill--active');
+        } else {
+          toggle.classList.add('button--pill--active');
         }
 
         toggle.addEventListener('click', function (event) {
           event.preventDefault();
 
           var isCollapsed = panel.classList.toggle('collection-controls__filters--collapsed');
-          toggle.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+          var nowExpanded = !isCollapsed;
+
+          toggle.setAttribute('aria-expanded', nowExpanded ? 'true' : 'false');
+          toggle.classList.toggle('button--pill--active', nowExpanded);
         });
       });
     }
