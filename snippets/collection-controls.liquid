@@ -478,13 +478,10 @@
         var panel = controls.querySelector('[data-collection-filters-panel]');
         if (!panel) return;
 
-        // 初始化：根据 aria-expanded 设置 collapsed 状态 + active 样式
+        // 初始化：根据 aria-expanded 决定是否折叠面板
         var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
         if (!isExpanded) {
           panel.classList.add('collection-controls__filters--collapsed');
-          toggle.classList.remove('button--pill-toggle--active');
-        } else {
-          toggle.classList.add('button--pill-toggle--active');
         }
 
         toggle.addEventListener('click', function (event) {
@@ -494,7 +491,7 @@
           var nowExpanded = !isCollapsed;
 
           toggle.setAttribute('aria-expanded', nowExpanded ? 'true' : 'false');
-          toggle.classList.toggle('button--pill-toggle--active', nowExpanded);
+          // 不再动任何 class，样式完全由 CSS 中的 [aria-expanded] 选择器控制
         });
       });
     }
