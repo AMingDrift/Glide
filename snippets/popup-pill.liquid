@@ -35,7 +35,10 @@
   class="popup-pill{% if variant_class %} {{ variant_class }}{% endif %} popup-pill--align-{{ alignment }}"
   data-popup-pill
 >
-  <summary class="popup-pill__summary" aria-label="{{ summary_label }}">
+  <summary
+    class="popup-pill__summary{% if summary_class %} {{ summary_class }}{% endif %}"
+    aria-label="{{ summary_label }}"
+  >
     {% if summary_icon == 'globe' %}
       <span class="popup-pill__icon" aria-hidden="true">
         <svg class="popup-pill__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
