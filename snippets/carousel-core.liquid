@@ -585,9 +585,11 @@
 
         if (this.prevButton) {
           this.prevButton.style.top = topPx;
+          this.prevButton.classList.remove('carousel-core__arrow--pending');
         }
         if (this.nextButton) {
           this.nextButton.style.top = topPx;
+          this.nextButton.classList.remove('carousel-core__arrow--pending');
         }
       }
 
