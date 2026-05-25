@@ -65,7 +65,7 @@
       {% endfor %}
     {% endcapture %}
 
-    {% render 'carousel-wrapper',
+    {% render 'list-layout-wrapper',
       items_html: carousel_items,
       namespace: 'collection-list-v2',
       section_id: section.id,
@@ -221,29 +221,6 @@
 
     .collection-list-v2__slider {
       column-gap: 12px;
-    }
-
-    .collection-list-v2--desktop-grid .collection-list-v2__slider {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      column-gap: 16px;
-      row-gap: 24px;
-      transform: none !important;
-      transition: none !important;
-      will-change: auto;
-    }
-
-    .collection-list-v2--desktop-grid .collection-list-v2__item {
-      width: auto;
-    }
-
-    .collection-list-v2--desktop-grid .collection-list-v2__arrow {
-      display: none;
-    }
-
-    .collection-list-v2--desktop-grid .collection-list-v2__viewport {
-      overflow: visible;
-      touch-action: auto;
     }
   }
 
