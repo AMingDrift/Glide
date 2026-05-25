@@ -4,13 +4,13 @@
   - 'grid'：输出纯网格 DOM，不包含任何 carousel 相关结构和 JS
 
   同时，会输出一套通用的布局类，供多个 section 复用：
-  - 根元素：.layout-wrapper.layout-wrapper--carousel | --grid
+  - 根元素：.layout-wrapper.layout-wrapper--carousel | .layout-wrapper.layout-wrapper--grid
   - Carousel：
     - .layout-wrapper__viewport
     - .layout-wrapper__slider
     - .layout-wrapper__arrow
   - Grid：
-    - .layout-wrapper__grid（目前直接复用根元素）
+    - 根元素本身就是 grid 容器：.layout-wrapper.layout-wrapper--grid
 
   调用方负责用 capture 生成 items_html。
   建议 product card 外层元素继续带上 .carousel-core__item（即便在 grid 模式也没有副作用）。
@@ -20,7 +20,7 @@
 
   例如 'featured-collection-v2'，会生成： - Carousel：featured-collection-v2__carousel / __viewport / __slider / __arrow
   - Grid：featured-collection-v2__grid 同时均带上通用类： - layout-wrapper / layout-wrapper--carousel /
-  layout-wrapper--grid 等
+  layout-wrapper--grid
 
   @param {string} [section_id] - section.id，用于辅助调试，可选
   @param {string} [desktop_layout] - 'carousel' | 'grid'，默认 'carousel'
@@ -39,17 +39,13 @@
   assign arrows = show_arrows | default: 'true'
   assign drag = drag | default: 'true'
 
-  comment
-    namespace 前缀的 arrow class 仍然保留，以兼容原有样式：
-    e.g. featured-collection-v2__arrow
-  endcomment
   assign arrow_classes = namespace | append: '__arrow carousel-core__arrow layout-wrapper__arrow'
   assign prev_arrow_classes = arrow_classes | append: ' carousel-core__arrow--prev'
   assign next_arrow_classes = arrow_classes | append: ' carousel-core__arrow--next'
 -%}
 
 {% if layout == 'grid' %}
-  <div class="{{ namespace }}__grid layout-wrapper layout-wrapper--grid layout-wrapper__grid">
+  <div class="{{ namespace }}__grid layout-wrapper layout-wrapper--grid">
     {{ items_html }}
   </div>
 {% else %}
@@ -119,13 +115,8 @@
     transform: scale(1.2);
   }
 
-  /* 默认 card 宽度（可被具体 section 覆盖） */
-  .layout-wrapper .product-card {
-    width: min(260px, 70vw);
-  }
-
   /* Grid 模式基础样式（移动端和桌面共用的起点） */
-  .layout-wrapper--grid.layout-wrapper__grid {
+  .layout-wrapper--grid {
     display: grid;
     gap: 12px;
   }
@@ -136,20 +127,28 @@
       column-gap: 12px;
     }
 
-    .layout-wrapper .product-card {
+    /* 桌面下 carousel 模式：card 使用固定宽度（可被具体 section 覆盖） */
+    .layout-wrapper--carousel .product-card {
       width: 280px;
     }
 
-    /* 桌面下的通用 grid 布局
-       - 每个具体 section 可以通过父级 class 再细化 columns / gap */
-    .layout-wrapper--grid.layout-wrapper__grid {
+    /* 桌面下 grid 模式：
+       - 使用响应式列宽
+       - 每个 item 宽度自适应 grid 单元格（width:auto）
+    */
+    .layout-wrapper--grid {
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       column-gap: 16px;
       row-gap: 24px;
     }
+
+    .layout-wrapper--grid .product-card {
+      width: auto;
+    }
   }
 
   @media (max-width: 767px) {
-    /* 移动端：如果希望控制列数，建议在 section 上通过修饰类控制 .product-card 宽度 */
+    /* 移动端：如果希望控制列数，建议在 section 上通过修饰类控制 .product-card 宽度，
+       比如 .featured-collection-v2--mobile-cols-1/.featured-collection-v2--mobile-cols-2 */
   }
 {% endstylesheet %}
