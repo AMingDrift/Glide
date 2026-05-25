@@ -131,6 +131,7 @@
         this.prevButton = root.querySelector('.carousel-core__arrow--prev');
         this.nextButton = root.querySelector('.carousel-core__arrow--next');
 
+        // 新增：当前 carousel 属于哪个 namespace（例如 'featured-collection-v2'）
         this.namespace = root.dataset.namespace || null;
 
         if (!this.showArrows) {
@@ -169,21 +170,19 @@
           this.updateArrowVerticalPosition();
         });
 
-        // 如果参考图片是懒加载的，再补一层监听，等待图片加载后重新对齐
+        // 如果有图片容器（可能是懒加载），在图片加载后再校正一次
         try {
-          if (this.namespace === 'collection-list-v2') {
-            const firstItem = this.items[0];
-            if (firstItem) {
-              const img = firstItem.querySelector('.collection-list-v2__image-wrapper img');
-              if (img) {
-                img.addEventListener('load', () => {
-                  this.updateArrowVerticalPosition();
-                });
-              }
+          const firstItem = this.items[0];
+          if (firstItem) {
+            const img = firstItem.querySelector('img');
+            if (img) {
+              img.addEventListener('load', () => {
+                this.updateArrowVerticalPosition();
+              });
             }
           }
         } catch (e) {
-          // 安全兜底
+          // 安全兜底，不影响主流程
         }
 
         if (this.autoplayEnabled) {
@@ -204,53 +203,6 @@
         this.updateDynamicArrowVisibility();
       }
 
-      updateArrowVerticalPosition() {
-        // 没有箭头或 viewport 就不做任何事
-        if ((!this.prevButton && !this.nextButton) || !this.viewport) {
-          return;
-        }
-
-        // 当前只精确对齐 collection-list-v2 （你也可以后续扩展到其他 namespace）
-        if (this.namespace !== 'collection-list-v2') {
-          return;
-        }
-
-        const firstItem = this.items[0];
-        if (!firstItem) return;
-
-        // 寻找参考元素：collection-list-v2 的图片容器
-        let refElement = firstItem.querySelector('.collection-list-v2__image-wrapper');
-
-        // 可选：如果将来想通用到 product-card 等，可以在这里加更多 selector：
-        // if (!refElement) {
-        //   refElement = firstItem.querySelector('.product-card__media') || firstItem.querySelector('[data-arrow-anchor]');
-        // }
-
-        if (!refElement) return;
-
-        const viewportRect = this.viewport.getBoundingClientRect();
-        const refRect = refElement.getBoundingClientRect();
-
-        // 用任意一个箭头拿高度即可
-        const arrow = this.prevButton || this.nextButton;
-        if (!arrow) return;
-
-        const arrowRect = arrow.getBoundingClientRect();
-
-        // 参考元素的垂直中心（相对于 viewport 顶部）
-        const centerY = refRect.top + refRect.height / 2;
-        const offsetTopInViewport = centerY - viewportRect.top - arrowRect.height / 2;
-
-        const topPx = `${Math.round(offsetTopInViewport)}px`;
-
-        if (this.prevButton) {
-          this.prevButton.style.top = topPx;
-        }
-        if (this.nextButton) {
-          this.nextButton.style.top = topPx;
-        }
-      }
-
       updateDynamicArrowVisibility() {
         if (!this.showArrows) {
           return;
@@ -263,10 +215,8 @@
           return;
         }
 
-        // 内容总宽度（含 gap）小于等于 viewport 宽度时，隐藏箭头
-        const epsilon = 1; // 小容差，避免浮点误差
+        const epsilon = 1;
         const shouldHide = sliderWidth <= viewportWidth + epsilon;
-
         const displayValue = shouldHide ? 'none' : '';
 
         if (this.prevButton) {
@@ -490,7 +440,6 @@
           this.prevButton.addEventListener('click', () => {
             this.pauseAutoplayTemporarily();
 
-            // 计算当前一屏最多能完整展示几个 item
             let visibleCount = 1;
             if (this.itemWidth > 0) {
               visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
@@ -498,7 +447,6 @@
 
             const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
-            // 向前翻一整页
             let targetIndex = this.currentIndex - visibleCount;
 
             if (this.currentIndex === 0) {
@@ -515,27 +463,21 @@
           this.nextButton.addEventListener('click', () => {
             this.pauseAutoplayTemporarily();
 
-            // 计算当前一屏最多能完整展示几个 item
             let visibleCount = 1;
             if (this.itemWidth > 0) {
               visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
             }
 
-            // items 不够一整屏时，不需要翻页
             if (this.items.length <= visibleCount) {
               return;
             }
 
             const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
-            // 向后翻一整页
             let targetIndex = this.currentIndex + visibleCount;
-
-            // 不能超过最后一屏起始索引
             targetIndex = Math.min(maxStartIndex, targetIndex);
 
             if (this.currentIndex >= maxStartIndex) {
-              // 当前已经是最末尾，再点 next 回到最开头
               targetIndex = 0;
             }
 
@@ -606,6 +548,60 @@
 
         this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
         this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
+      }
+
+      /**
+       * 智能垂直对齐箭头：
+       * - 在每个 item 内查找“图片容器”作为参考
+       * - 当前策略：
+       *   1）优先 data-arrow-anchor
+       *   2）然后匹配 class 名以 '__image-wrapper' 结尾的元素
+       *   3）找不到就不处理
+       */
+      updateArrowVerticalPosition() {
+        if ((!this.prevButton && !this.nextButton) || !this.viewport) {
+          return;
+        }
+
+        const firstItem = this.items[0];
+        if (!firstItem) return;
+
+        let refElement = firstItem.querySelector('[data-arrow-anchor]') || this._findImageWrapper(firstItem);
+
+        if (!refElement) return;
+
+        const viewportRect = this.viewport.getBoundingClientRect();
+        const refRect = refElement.getBoundingClientRect();
+
+        const arrow = this.prevButton || this.nextButton;
+        if (!arrow) return;
+
+        const arrowRect = arrow.getBoundingClientRect();
+
+        const centerY = refRect.top + refRect.height / 2;
+        const offsetTopInViewport = centerY - viewportRect.top - arrowRect.height / 2;
+
+        const topPx = `${Math.round(offsetTopInViewport)}px`;
+
+        if (this.prevButton) {
+          this.prevButton.style.top = topPx;
+        }
+        if (this.nextButton) {
+          this.nextButton.style.top = topPx;
+        }
+      }
+
+      /**
+       * 辅助：在 item 内根据 class 名寻找 `__image-wrapper` 风格的容器
+       */
+      _findImageWrapper(item) {
+        // 先直接查找常见命名：*__image-wrapper
+        const candidates = Array.from(item.querySelectorAll('[class*="__image-wrapper"]'));
+        if (candidates.length > 0) {
+          return candidates[0];
+        }
+
+        return null;
       }
     }
 
