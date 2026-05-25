@@ -37,7 +37,7 @@
       {% endfor %}
     {% endcapture %}
 
-    {% render 'layout-wrapper',
+    {% render 'carousel-wrapper',
       items_html: carousel_items,
       namespace: 'featured-collection-v2',
       section_id: section.id,
@@ -87,6 +87,40 @@
     white-space: nowrap;
   }
 
+  .featured-collection-v2__carousel {
+    width: 100%;
+  }
+
+  .featured-collection-v2__viewport {
+    position: relative;
+  }
+
+  .featured-collection-v2__slider {
+    column-gap: 6px;
+  }
+
+  .featured-collection-v2 .product-card {
+    width: min(260px, 70vw);
+  }
+
+  .featured-collection-v2__arrow {
+    position: absolute;
+    top: 30%;
+  }
+
+  .featured-collection-v2__arrow.carousel-core__arrow--prev {
+    left: 0.45rem;
+  }
+
+  .featured-collection-v2__arrow.carousel-core__arrow--next {
+    right: 0.45rem;
+  }
+
+  .featured-collection-v2__arrow:hover,
+  .featured-collection-v2__arrow:focus-visible {
+    transform: scale(1.2);
+  }
+
   .featured-collection-v2__empty {
     margin: 0;
     color: inherit;
@@ -98,11 +132,36 @@
       padding-inline: 3rem;
     }
 
-    /* 如果想让这个 section 的 grid 更紧凑/更宽，可以在这里 override 通用的 layout-wrapper 样式，比如：
-       .featured-collection-v2--desktop-grid .layout-wrapper--grid.layout-wrapper__grid {
-         grid-template-columns: repeat(4, minmax(0, 1fr));
-       }
-    */
+    .featured-collection-v2__slider {
+      column-gap: 12px;
+    }
+
+    .featured-collection-v2 .product-card {
+      width: 280px;
+    }
+
+    .featured-collection-v2--desktop-grid .featured-collection-v2__slider {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      column-gap: 16px;
+      row-gap: 24px;
+      transform: none !important;
+      transition: none !important;
+      will-change: auto;
+    }
+
+    .featured-collection-v2--desktop-grid .product-card {
+      width: auto;
+    }
+
+    .featured-collection-v2--desktop-grid .featured-collection-v2__arrow {
+      display: none;
+    }
+
+    .featured-collection-v2--desktop-grid .featured-collection-v2__viewport {
+      overflow: visible;
+      touch-action: auto;
+    }
   }
 
   @media (max-width: 767px) {
@@ -116,7 +175,6 @@
       margin-top: 0.75rem;
     }
 
-    /* 保留你的移动端列控制逻辑：作用于 card 宽度 */
     .featured-collection-v2--mobile-cols-1 .product-card {
       width: min(100%, 90vw);
     }
