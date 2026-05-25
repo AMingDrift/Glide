@@ -24,7 +24,7 @@
     class="product-card{% if wrapper_class %} {{ wrapper_class }}{% endif %}"
     data-product-id="{{ product.id }}"
   >
-    <a href="{{ product.url }}" class="product-card__image-link">
+    <a href="{{ product.url }}" class="product-card__image-link" data-arrow-anchor>
       {% assign primary_image = product.featured_image %}
       {% assign secondary_image = product.images[1] %}
 
