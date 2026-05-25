@@ -131,6 +131,8 @@
         this.prevButton = root.querySelector('.carousel-core__arrow--prev');
         this.nextButton = root.querySelector('.carousel-core__arrow--next');
 
+        this.namespace = root.dataset.namespace || null;
+
         if (!this.showArrows) {
           if (this.prevButton) this.prevButton.style.display = 'none';
           if (this.nextButton) this.nextButton.style.display = 'none';
