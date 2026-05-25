@@ -86,14 +86,12 @@
   </div>
 </div>
 
-{% render 'carousel-core' %}
+{% render 'carousel-core' -%}
 {% stylesheet %}
-  /* 通用：carousel 的容器占满宽度（如果你想更显式）*/
   .carousel-core {
     width: 100%;
   }
 
-  /* 通用：desktop grid 布局下，把 track 变成 grid，关闭 transform/动画 */
   @media (min-width: 768px) {
     .carousel-core.carousel-core--grid .carousel-core__track {
       display: grid;
@@ -105,21 +103,26 @@
       will-change: auto;
     }
 
-    /* grid 下通常 item 自适应宽度，由各自的内容决定 */
     .carousel-core.carousel-core--grid .carousel-core__item {
       width: auto;
-      flex: 0 0 auto; /* 保留 flex 属性不会有问题，grid 会覆盖布局 */
+      flex: 0 0 auto;
     }
 
-    /* grid 布局下不需要左右箭头 */
     .carousel-core.carousel-core--grid .carousel-core__arrow {
       display: none;
     }
 
-    /* grid 布局下允许 viewport 溢出，方便阴影、tooltip 等 */
     .carousel-core.carousel-core--grid .carousel-core__viewport {
       overflow: visible;
       touch-action: auto;
+    }
+  }
+
+  /* 统一：mobile + 1 列时，一屏一个 item（item 宽度 = viewport 宽度） */
+  @media (max-width: 767px) {
+    .carousel-core.carousel-core--mobile-cols-1 .carousel-core__item {
+      width: 100%;
+      flex: 0 0 100%;
     }
   }
 {% endstylesheet %}
