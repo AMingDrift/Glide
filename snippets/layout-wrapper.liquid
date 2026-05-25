@@ -1,31 +1,28 @@
 {% doc %}
-  通用布局外壳 snippet，根据 desktop_layout 输出不同布局：
-  - 'carousel'：输出 carousel-core 期望的 DOM，并初始化轮播
-  - 'grid'：输出纯网格 DOM，不包含任何 carousel 相关结构和 JS
+  通用布局外壳 snippet，统一使用 carousel-core 约定的 DOM 结构，
+  再根据 desktop_layout + 媒体查询切换视觉布局：
 
-  同时，会输出一套通用的布局类，供多个 section 复用：
-  - 根元素：.layout-wrapper.layout-wrapper--carousel | .layout-wrapper.layout-wrapper--grid
-  - Carousel：
-    - .layout-wrapper__viewport
-    - .layout-wrapper__slider
-    - .layout-wrapper__arrow
-  - Grid：
-    - 根元素本身就是 grid 容器：.layout-wrapper.layout-wrapper--grid
+  - desktop_layout = 'carousel'
+    - desktop / mobile 都是 carousel（横向滚动）
+  - desktop_layout = 'grid'
+    - desktop：视觉为 grid；不初始化 carousel JS；隐藏箭头
+    - mobile：仍然是 carousel（横向滚动），保留滑动/翻页
 
-  调用方负责用 capture 生成 items_html。
-  建议 product card 外层元素继续带上 .carousel-core__item（即便在 grid 模式也没有副作用）。
+  关键点：
+  - DOM 结构始终是 carousel（方便 JS & 多 section 复用）
+  - 根元素 class：.layout-wrapper.layout-wrapper--mode-carousel | --mode-grid
+  - 根元素 data-layout：'carousel' | 'grid'，供 carousel-core 判断是否在 desktop 初始化
 
   @param {string} items_html - capture 捕获的 items HTML 字符串（必填）
-  @param {string} namespace - section 的 BEM 命名空间，用于生成局部 class（必填）
+  @param {string} namespace - section 的 BEM 命名空间（生成局部 class，非必需但推荐）
 
-  例如 'featured-collection-v2'，会生成： - Carousel：featured-collection-v2__carousel / __viewport / __slider / __arrow
-  - Grid：featured-collection-v2__grid 同时均带上通用类： - layout-wrapper / layout-wrapper--carousel /
-  layout-wrapper--grid
+  例如 namespace = 'featured-collection-v2'，会额外生成： - featured-collection-v2__carousel / __viewport / __slider /
+  __arrow
 
   @param {string} [section_id] - section.id，用于辅助调试，可选
   @param {string} [desktop_layout] - 'carousel' | 'grid'，默认 'carousel'
-  @param {boolean} [enable_autoplay] - 是否开启自动播放，默认 false（仅 carousel 模式有效）
-  @param {number} [autoplay_interval] - 自动播放间隔秒数，默认 4（仅 carousel 模式有效）
+  @param {boolean} [enable_autoplay] - 是否开启自动播放，默认 false
+  @param {number} [autoplay_interval] - 自动播放间隔秒数，默认 4
   @param {string} [loop] - 'true' | 'false'，默认 'false'
   @param {string} [show_arrows] - 'true' | 'false'，默认 'true'
   @param {string} [drag] - 'true' | 'false'，默认 'true'
@@ -44,41 +41,31 @@
   assign next_arrow_classes = arrow_classes | append: ' carousel-core__arrow--next'
 -%}
 
-{% if layout == 'grid' %}
-  <div class="{{ namespace }}__grid layout-wrapper layout-wrapper--grid">
-    {{ items_html }}
-  </div>
-{% else %}
-  <div
-    class="{{ namespace }}__carousel carousel-core layout-wrapper layout-wrapper--carousel"
-    {% if section_id %}
-      data-section-id="{{ section_id }}"
-    {% endif %}
-    data-carousel
-    data-layout="carousel"
-    data-autoplay="{{ autoplay }}"
-    data-autoplay-interval="{{ interval }}"
-    data-carousel-loop="{{ loop_val }}"
-    data-carousel-show-arrows="{{ arrows }}"
-    data-carousel-drag="{{ drag }}"
-  >
-    <div class="{{ namespace }}__viewport carousel-core__viewport layout-wrapper__viewport">
-      <div class="{{ namespace }}__slider carousel-core__track layout-wrapper__slider" data-carousel-track>
-        {{ items_html }}
-      </div>
-
-      {% render 'ui-circle-arrow-button',
-        direction: 'prev',
-        aria_label: 'Previous',
-        extra_classes: prev_arrow_classes
-      %}
-
-      {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: next_arrow_classes %}
+<div
+  class="{{ namespace }}__carousel carousel-core layout-wrapper layout-wrapper--mode-{{ layout }}"
+  {% if section_id %}
+    data-section-id="{{ section_id }}"
+  {% endif %}
+  data-carousel
+  data-layout="{{ layout }}"
+  data-autoplay="{{ autoplay }}"
+  data-autoplay-interval="{{ interval }}"
+  data-carousel-loop="{{ loop_val }}"
+  data-carousel-show-arrows="{{ arrows }}"
+  data-carousel-drag="{{ drag }}"
+>
+  <div class="{{ namespace }}__viewport carousel-core__viewport layout-wrapper__viewport">
+    <div class="{{ namespace }}__slider carousel-core__track layout-wrapper__slider" data-carousel-track>
+      {{ items_html }}
     </div>
-  </div>
 
-  {% render 'carousel-core' %}
-{% endif %}
+    {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: prev_arrow_classes %}
+
+    {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: next_arrow_classes %}
+  </div>
+</div>
+
+{% render 'carousel-core' %}
 
 {% stylesheet %}
   /* === 通用 layout-wrapper 样式（所有引入该 snippet 的 section 可复用） === */
@@ -87,68 +74,73 @@
     width: 100%;
   }
 
-  /* Carousel 模式基础样式 */
-  .layout-wrapper--carousel .layout-wrapper__viewport {
+  .layout-wrapper__viewport {
     position: relative;
   }
 
-  .layout-wrapper--carousel .layout-wrapper__slider {
+  /* 默认：carousel 行为（flex track） */
+  .layout-wrapper__slider {
     display: flex;
     column-gap: 6px;
   }
 
-  .layout-wrapper--carousel .layout-wrapper__arrow {
+  .layout-wrapper__arrow {
     position: absolute;
     top: 30%;
   }
 
-  .layout-wrapper--carousel .carousel-core__arrow--prev.layout-wrapper__arrow {
+  .carousel-core__arrow--prev.layout-wrapper__arrow {
     left: 0.45rem;
   }
 
-  .layout-wrapper--carousel .carousel-core__arrow--next.layout-wrapper__arrow {
+  .carousel-core__arrow--next.layout-wrapper__arrow {
     right: 0.45rem;
   }
 
-  .layout-wrapper--carousel .layout-wrapper__arrow:hover,
-  .layout-wrapper--carousel .layout-wrapper__arrow:focus-visible {
+  .layout-wrapper__arrow:hover,
+  .layout-wrapper__arrow:focus-visible {
     transform: scale(1.2);
   }
 
-  /* Grid 模式基础样式（移动端和桌面共用的起点） */
-  .layout-wrapper--grid {
-    display: grid;
-    gap: 12px;
-  }
+  /* mobile 下，具体列数还是建议在 section 里通过修饰类控制 .product-card 宽度 */
 
   @media (min-width: 768px) {
-    /* 桌面下 carousel 的间距调整 */
-    .layout-wrapper--carousel .layout-wrapper__slider {
+    /* 桌面下 carousel 模式：更大的间距 + 固定卡片宽度 */
+    .layout-wrapper--mode-carousel .layout-wrapper__slider {
       column-gap: 12px;
     }
 
-    /* 桌面下 carousel 模式：card 使用固定宽度（可被具体 section 覆盖） */
-    .layout-wrapper--carousel .product-card {
+    .layout-wrapper--mode-carousel .product-card {
       width: 280px;
     }
 
     /* 桌面下 grid 模式：
-       - 使用响应式列宽
-       - 每个 item 宽度自适应 grid 单元格（width:auto）
+       - 使用 grid 布局代替 flex
+       - 禁用 transform/transition（由 carousel-core 提供）
+       - card 宽度改为 auto，避免固定宽挤在一起
+       - 箭头隐藏
     */
-    .layout-wrapper--grid {
+    .layout-wrapper--mode-grid .layout-wrapper__slider {
+      display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       column-gap: 16px;
       row-gap: 24px;
+      transform: none !important;
+      transition: none !important;
+      will-change: auto;
     }
 
-    .layout-wrapper--grid .product-card {
+    .layout-wrapper--mode-grid .product-card {
       width: auto;
     }
-  }
 
-  @media (max-width: 767px) {
-    /* 移动端：如果希望控制列数，建议在 section 上通过修饰类控制 .product-card 宽度，
-       比如 .featured-collection-v2--mobile-cols-1/.featured-collection-v2--mobile-cols-2 */
+    .layout-wrapper--mode-grid .layout-wrapper__arrow {
+      display: none;
+    }
+
+    .layout-wrapper--mode-grid .layout-wrapper__viewport {
+      overflow: visible;
+      touch-action: auto;
+    }
   }
 {% endstylesheet %}
