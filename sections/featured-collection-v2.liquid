@@ -37,6 +37,9 @@
       {% endfor %}
     {% endcapture %}
 
+    {%- comment -%}
+      使用通用 list-layout-wrapper（原 carousel-wrapper）
+    {%- endcomment -%}
     {% render 'list-layout-wrapper',
       items_html: carousel_items,
       namespace: 'featured-collection-v2',
@@ -87,6 +90,10 @@
     white-space: nowrap;
   }
 
+  .featured-collection-v2__carousel {
+    width: 100%;
+  }
+
   .featured-collection-v2__viewport {
     position: relative;
   }
@@ -135,6 +142,15 @@
     .featured-collection-v2 .product-card {
       width: 280px;
     }
+
+    /* 这里原来有 .featured-collection-v2--desktop-grid 的 grid 布局逻辑
+       已经下沉到 snippets/list-layout-wrapper 的通用样式中了
+       所以可以安全删除：
+         - slider display: grid + columns + gap
+         - product-card width: auto
+         - arrow display: none
+         - viewport overflow: visible, touch-action: auto
+    */
   }
 
   @media (max-width: 767px) {
