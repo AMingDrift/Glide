@@ -88,9 +88,12 @@
 
 {% render 'carousel-core' -%}
 {% stylesheet %}
+  /* 基础：所有 carousel 的容器占满宽度 */
   .carousel-core {
     width: 100%;
   }
+
+  /* ---------- Desktop: grid 模式下的通用行为 ---------- */
 
   @media (min-width: 768px) {
     .carousel-core.carousel-core--grid .carousel-core__track {
@@ -116,10 +119,17 @@
       overflow: visible;
       touch-action: auto;
     }
+
+    /* Desktop 下，carousel 模式时，箭头大致垂直居中 */
+    .carousel-core:not(.carousel-core--grid) .carousel-core__arrow {
+      top: 40%;
+    }
   }
 
-  /* 统一：mobile + 1 列时，一屏一个 item（item 宽度 = viewport 宽度） */
+  /* ---------- Mobile: 列数 + item 宽度 + 箭头位置 ---------- */
+
   @media (max-width: 767px) {
+    /* mobile 1 列：一屏一个 item */
     .carousel-core.carousel-core--mobile-cols-1 .carousel-core__item {
       width: 100%;
       flex: 0 0 100%;
@@ -127,12 +137,47 @@
 
     /* mobile 2 列：两个 item + 一个 gap = viewport 宽度 */
     .carousel-core.carousel-core--mobile-cols-2 .carousel-core__track {
-      column-gap: 6px; /* 默认手机端 gap = 6px，与当前三个 section 保持一致 */
+      column-gap: 6px; /* 三个 section 本来手机端都是 6px gap */
     }
 
     .carousel-core.carousel-core--mobile-cols-2 .carousel-core__item {
       flex: 0 0 calc((100% - 6px) / 2);
       width: calc((100% - 6px) / 2);
     }
+
+    /* mobile 下，根据列数调整箭头的垂直位置，贴近 image wrapper 中线 */
+
+    .carousel-core.carousel-core--mobile-cols-1 .carousel-core__arrow {
+      top: 32%;
+    }
+
+    .carousel-core.carousel-core--mobile-cols-2 .carousel-core__arrow {
+      top: 28%;
+    }
+  }
+
+  /* ---------- Arrow 基础样式（所有使用 list-layout-wrapper 的 section 共用） ---------- */
+
+  .carousel-core__arrow {
+    position: absolute;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    color: inherit;
+    /* 显示/隐藏本身由 carousel-core 自己的 CSS 控制（hover、touch 等） */
+  }
+
+  .carousel-core__arrow--prev {
+    left: 0.45rem;
+  }
+
+  .carousel-core__arrow--next {
+    right: 0.45rem;
+  }
+
+  .carousel-core__arrow:hover,
+  .carousel-core__arrow:focus-visible {
+    transform: scale(1.2);
   }
 {% endstylesheet %}
