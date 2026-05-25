@@ -29,15 +29,18 @@
 
     {% if product and recommendations.performed and recommendations.products_count > 0 %}
       {% capture carousel_items %}
-          {% for product in recommendations.products limit: products_to_show %}
-            {% render 'product-card',
-              product: product,
-              wrapper_class: 'carousel-core__item'
-            %}
-          {% endfor %}
-        {% endcapture %}
+        {% for product in recommendations.products limit: products_to_show %}
+          {% render 'product-card',
+            product: product,
+            wrapper_class: 'carousel-core__item'
+          %}
+        {% endfor %}
+      {% endcapture %}
 
-      {% render 'carousel-wrapper',
+      {%- comment -%}
+        使用通用 list-layout-wrapper（原 carousel-wrapper），共享 grid/carousel 布局逻辑
+      {%- endcomment -%}
+      {% render 'list-layout-wrapper',
         items_html: carousel_items,
         namespace: 'product-recommendations-v2',
         section_id: section.id,
@@ -134,28 +137,14 @@
       width: 280px;
     }
 
-    .product-recommendations-v2--desktop-grid .product-recommendations-v2__slider {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      column-gap: 16px;
-      row-gap: 24px;
-      transform: none !important;
-      transition: none !important;
-      will-change: auto;
-    }
-
-    .product-recommendations-v2--desktop-grid .product-recommendations-v2 .product-card {
-      width: auto;
-    }
-
-    .product-recommendations-v2--desktop-grid .product-recommendations-v2__arrow {
-      display: none;
-    }
-
-    .product-recommendations-v2--desktop-grid .product-recommendations-v2__viewport {
-      overflow: visible;
-      touch-action: auto;
-    }
+    /* 这里原来有 .product-recommendations-v2--desktop-grid 的 grid 布局逻辑
+       已经下沉到 snippets/list-layout-wrapper 的通用样式中了：
+         - slider display: grid + columns + gap
+         - product-card width: auto
+         - arrow display: none
+         - viewport overflow: visible, touch-action: auto
+       所以可以安全删除那一段重复样式
+    */
   }
 
   @media (max-width: 767px) {
