@@ -1,0 +1,74 @@
+{% doc %}
+  通用列表布局外壳 snippet，基于 carousel-core 的 DOM 约定，可渲染 carousel 或 grid。
+
+  调用方负责用 capture 生成 items_html，每个 item 必须带 carousel-core__item class。
+  snippet 负责组装 viewport、track、arrows，以及挂载 carousel-core 所需的 data 属性。
+
+  @param {string} items_html - capture 捕获的 items HTML 字符串（必填）
+  @param {string} namespace - 使用方的 BEM 命名空间，用于生成局部 class（必填）
+
+  例如 'featured-collection-v2'，会生成 {{ namespace }}__carousel / __viewport / __slider / __arrow
+
+  @param {string} [section_id] - section.id，用于辅助调试，可选
+  @param {string} [desktop_layout] - 'carousel' | 'grid'，默认 'carousel'
+  @param {boolean} [enable_autoplay] - 是否开启自动播放，默认 false
+  @param {number} [autoplay_interval] - 自动播放间隔秒数，默认 4
+  @param {string} [loop] - 'true' | 'false'，默认 'false'
+  @param {string} [show_arrows] - 'true' | 'false'，默认 'true'
+  @param {string} [drag] - 'true' | 'false'，默认 'true'
+
+  @example
+  {% capture list_items %}
+    {% for product in collection.products limit: 8 %}
+      {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
+    {% endfor %}
+  {% endcapture %}
+
+  {% render 'list-layout-wrapper',
+    items_html: list_items,
+    namespace: 'featured-collection-v2',
+    section_id: section.id,
+    desktop_layout: section.settings.desktop_layout,
+    enable_autoplay: section.settings.enable_autoplay,
+    autoplay_interval: section.settings.autoplay_interval
+  %}
+{% enddoc %}
+
+{%- liquid
+  assign layout = desktop_layout | default: 'carousel'
+  assign autoplay = enable_autoplay | default: false
+  assign interval = autoplay_interval | default: 4
+  assign loop_val = loop | default: 'false'
+  assign arrows = show_arrows | default: 'true'
+  assign drag = drag | default: 'true'
+
+  assign arrow_classes = namespace | append: '__arrow carousel-core__arrow'
+  assign prev_arrow_classes = arrow_classes | append: ' carousel-core__arrow--prev'
+  assign next_arrow_classes = arrow_classes | append: ' carousel-core__arrow--next'
+-%}
+
+<div
+  class="{{ namespace }}__carousel carousel-core"
+  {% if section_id %}
+    data-section-id="{{ section_id }}"
+  {% endif %}
+  data-carousel
+  data-layout="{{ layout }}"
+  data-autoplay="{{ autoplay }}"
+  data-autoplay-interval="{{ interval }}"
+  data-carousel-loop="{{ loop_val }}"
+  data-carousel-show-arrows="{{ arrows }}"
+  data-carousel-drag="{{ drag }}"
+>
+  <div class="{{ namespace }}__viewport carousel-core__viewport">
+    <div class="{{ namespace }}__slider carousel-core__track" data-carousel-track>
+      {{ items_html }}
+    </div>
+
+    {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: prev_arrow_classes %}
+
+    {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: next_arrow_classes %}
+  </div>
+</div>
+
+{% render 'carousel-core' %}
