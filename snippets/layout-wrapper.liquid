@@ -3,14 +3,24 @@
   - 'carousel'：输出 carousel-core 期望的 DOM，并初始化轮播
   - 'grid'：输出纯网格 DOM，不包含任何 carousel 相关结构和 JS
 
-  调用方负责用 capture 生成 items_html，每个 item 建议继续带
-  carousel-core__item class（即便在 grid 模式也不会有副作用）。
+  同时，会输出一套通用的布局类，供多个 section 复用：
+  - 根元素：.layout-wrapper.layout-wrapper--carousel | --grid
+  - Carousel：
+    - .layout-wrapper__viewport
+    - .layout-wrapper__slider
+    - .layout-wrapper__arrow
+  - Grid：
+    - .layout-wrapper__grid（目前直接复用根元素）
+
+  调用方负责用 capture 生成 items_html。
+  建议 product card 外层元素继续带上 .carousel-core__item（即便在 grid 模式也没有副作用）。
 
   @param {string} items_html - capture 捕获的 items HTML 字符串（必填）
   @param {string} namespace - section 的 BEM 命名空间，用于生成局部 class（必填）
 
-  例如 'featured-collection-v2'，会生成： - carousel 模式：featured-collection-v2__carousel / __viewport / __slider /
-  __arrow - grid 模式：featured-collection-v2__grid
+  例如 'featured-collection-v2'，会生成： - Carousel：featured-collection-v2__carousel / __viewport / __slider / __arrow
+  - Grid：featured-collection-v2__grid 同时均带上通用类： - layout-wrapper / layout-wrapper--carousel /
+  layout-wrapper--grid 等
 
   @param {string} [section_id] - section.id，用于辅助调试，可选
   @param {string} [desktop_layout] - 'carousel' | 'grid'，默认 'carousel'
@@ -19,22 +29,6 @@
   @param {string} [loop] - 'true' | 'false'，默认 'false'
   @param {string} [show_arrows] - 'true' | 'false'，默认 'true'
   @param {string} [drag] - 'true' | 'false'，默认 'true'
-
-  @example
-  {% capture carousel_items %}
-    {% for product in collection.products limit: 8 %}
-      {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
-    {% endfor %}
-  {% endcapture %}
-
-  {% render 'layout-wrapper',
-    items_html: carousel_items,
-    namespace: 'featured-collection-v2',
-    section_id: section.id,
-    desktop_layout: section.settings.desktop_layout,
-    enable_autoplay: section.settings.enable_autoplay,
-    autoplay_interval: section.settings.autoplay_interval
-  %}
 {% enddoc %}
 
 {%- liquid
@@ -45,18 +39,22 @@
   assign arrows = show_arrows | default: 'true'
   assign drag = drag | default: 'true'
 
-  assign arrow_classes = namespace | append: '__arrow carousel-core__arrow'
+  comment
+    namespace 前缀的 arrow class 仍然保留，以兼容原有样式：
+    e.g. featured-collection-v2__arrow
+  endcomment
+  assign arrow_classes = namespace | append: '__arrow carousel-core__arrow layout-wrapper__arrow'
   assign prev_arrow_classes = arrow_classes | append: ' carousel-core__arrow--prev'
   assign next_arrow_classes = arrow_classes | append: ' carousel-core__arrow--next'
 -%}
 
 {% if layout == 'grid' %}
-  <div class="{{ namespace }}__grid">
+  <div class="{{ namespace }}__grid layout-wrapper layout-wrapper--grid layout-wrapper__grid">
     {{ items_html }}
   </div>
 {% else %}
   <div
-    class="{{ namespace }}__carousel carousel-core"
+    class="{{ namespace }}__carousel carousel-core layout-wrapper layout-wrapper--carousel"
     {% if section_id %}
       data-section-id="{{ section_id }}"
     {% endif %}
@@ -68,8 +66,8 @@
     data-carousel-show-arrows="{{ arrows }}"
     data-carousel-drag="{{ drag }}"
   >
-    <div class="{{ namespace }}__viewport carousel-core__viewport">
-      <div class="{{ namespace }}__slider carousel-core__track" data-carousel-track>
+    <div class="{{ namespace }}__viewport carousel-core__viewport layout-wrapper__viewport">
+      <div class="{{ namespace }}__slider carousel-core__track layout-wrapper__slider" data-carousel-track>
         {{ items_html }}
       </div>
 
@@ -85,3 +83,73 @@
 
   {% render 'carousel-core' %}
 {% endif %}
+
+{% stylesheet %}
+  /* === 通用 layout-wrapper 样式（所有引入该 snippet 的 section 可复用） === */
+
+  .layout-wrapper {
+    width: 100%;
+  }
+
+  /* Carousel 模式基础样式 */
+  .layout-wrapper--carousel .layout-wrapper__viewport {
+    position: relative;
+  }
+
+  .layout-wrapper--carousel .layout-wrapper__slider {
+    display: flex;
+    column-gap: 6px;
+  }
+
+  .layout-wrapper--carousel .layout-wrapper__arrow {
+    position: absolute;
+    top: 30%;
+  }
+
+  .layout-wrapper--carousel .carousel-core__arrow--prev.layout-wrapper__arrow {
+    left: 0.45rem;
+  }
+
+  .layout-wrapper--carousel .carousel-core__arrow--next.layout-wrapper__arrow {
+    right: 0.45rem;
+  }
+
+  .layout-wrapper--carousel .layout-wrapper__arrow:hover,
+  .layout-wrapper--carousel .layout-wrapper__arrow:focus-visible {
+    transform: scale(1.2);
+  }
+
+  /* 默认 card 宽度（可被具体 section 覆盖） */
+  .layout-wrapper .product-card {
+    width: min(260px, 70vw);
+  }
+
+  /* Grid 模式基础样式（移动端和桌面共用的起点） */
+  .layout-wrapper--grid.layout-wrapper__grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  @media (min-width: 768px) {
+    /* 桌面下 carousel 的间距调整 */
+    .layout-wrapper--carousel .layout-wrapper__slider {
+      column-gap: 12px;
+    }
+
+    .layout-wrapper .product-card {
+      width: 280px;
+    }
+
+    /* 桌面下的通用 grid 布局
+       - 每个具体 section 可以通过父级 class 再细化 columns / gap */
+    .layout-wrapper--grid.layout-wrapper__grid {
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      column-gap: 16px;
+      row-gap: 24px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* 移动端：如果希望控制列数，建议在 section 上通过修饰类控制 .product-card 宽度 */
+  }
+{% endstylesheet %}

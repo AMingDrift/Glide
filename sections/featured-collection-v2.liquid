@@ -87,50 +87,9 @@
     white-space: nowrap;
   }
 
-  .featured-collection-v2__carousel {
-    width: 100%;
-  }
-
-  .featured-collection-v2__viewport {
-    position: relative;
-  }
-
-  .featured-collection-v2__slider {
-    column-gap: 6px;
-  }
-
-  .featured-collection-v2 .product-card {
-    width: min(260px, 70vw);
-  }
-
-  .featured-collection-v2__arrow {
-    position: absolute;
-    top: 30%;
-  }
-
-  .featured-collection-v2__arrow.carousel-core__arrow--prev {
-    left: 0.45rem;
-  }
-
-  .featured-collection-v2__arrow.carousel-core__arrow--next {
-    right: 0.45rem;
-  }
-
-  .featured-collection-v2__arrow:hover,
-  .featured-collection-v2__arrow:focus-visible {
-    transform: scale(1.2);
-  }
-
   .featured-collection-v2__empty {
     margin: 0;
     color: inherit;
-  }
-
-  /* Grid 布局容器基础样式（移动端、桌面共用） */
-  .featured-collection-v2__grid {
-    width: 100%;
-    display: grid;
-    gap: 12px;
   }
 
   @media (min-width: 768px) {
@@ -139,35 +98,11 @@
       padding-inline: 3rem;
     }
 
-    .featured-collection-v2__slider {
-      column-gap: 12px;
-    }
-
-    .featured-collection-v2 .product-card {
-      width: 280px;
-    }
-
-    /* 桌面下 grid 布局：使用新的 grid 容器，而不是 slider */
-    .featured-collection-v2--desktop-grid .featured-collection-v2__grid {
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      column-gap: 16px;
-      row-gap: 24px;
-    }
-
-    .featured-collection-v2--desktop-grid .product-card {
-      width: auto;
-    }
-
-    /* 桌面 grid 模式下，本来就没有 arrow / viewport 这些 DOM，不需要再强制隐藏
-       保留是防御性设计：即便以后某处误用，也不会看到箭头 */
-    .featured-collection-v2--desktop-grid .featured-collection-v2__arrow {
-      display: none;
-    }
-
-    .featured-collection-v2--desktop-grid .featured-collection-v2__viewport {
-      overflow: visible;
-      touch-action: auto;
-    }
+    /* 如果想让这个 section 的 grid 更紧凑/更宽，可以在这里 override 通用的 layout-wrapper 样式，比如：
+       .featured-collection-v2--desktop-grid .layout-wrapper--grid.layout-wrapper__grid {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+       }
+    */
   }
 
   @media (max-width: 767px) {
@@ -181,7 +116,7 @@
       margin-top: 0.75rem;
     }
 
-    /* 保持你原来的移动端列数逻辑，对 grid & carousel 都生效 */
+    /* 保留你的移动端列控制逻辑：作用于 card 宽度 */
     .featured-collection-v2--mobile-cols-1 .product-card {
       width: min(100%, 90vw);
     }
