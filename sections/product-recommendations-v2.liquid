@@ -37,14 +37,12 @@
         {% endfor %}
       {% endcapture %}
 
-      {%- comment -%}
-        使用通用 list-layout-wrapper（原 carousel-wrapper），共享 grid/carousel 布局逻辑
-      {%- endcomment -%}
       {% render 'list-layout-wrapper',
         items_html: carousel_items,
         namespace: 'product-recommendations-v2',
         section_id: section.id,
         desktop_layout: section.settings.desktop_layout,
+        mobile_columns: section.settings.columns_mobile,
         enable_autoplay: section.settings.enable_autoplay,
         autoplay_interval: section.settings.autoplay_interval
       %}
@@ -136,15 +134,6 @@
     .product-recommendations-v2 .product-card {
       width: 280px;
     }
-
-    /* 这里原来有 .product-recommendations-v2--desktop-grid 的 grid 布局逻辑
-       已经下沉到 snippets/list-layout-wrapper 的通用样式中了：
-         - slider display: grid + columns + gap
-         - product-card width: auto
-         - arrow display: none
-         - viewport overflow: visible, touch-action: auto
-       所以可以安全删除那一段重复样式
-    */
   }
 
   @media (max-width: 767px) {
