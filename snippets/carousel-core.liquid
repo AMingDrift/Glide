@@ -20,34 +20,17 @@
   - data-carousel-show-arrows="true" | "false" (hides arrow controls)
   - data-carousel-drag="true" | "false" (enables pointer drag/swipe)
 
-  @example
-  <div
-    class="my-carousel carousel-core"
-    data-carousel
-    data-layout="carousel"
-    data-autoplay="true"
-    data-autoplay-interval="4"
-  >
-    <div class="carousel-core__viewport">
-      <div class="carousel-core__track" data-carousel-track>
-        <article class="carousel-core__item">...</article>
-        <article class="carousel-core__item">...</article>
-      </div>
+  Additionally, list-layout-wrapper should provide:
+  - data-namespace="{{ namespace }}" (section/snippet namespace, optional)
 
-      <button
-        class="carousel-core__arrow carousel-core__arrow--prev"
-        type="button"
-        aria-label="Previous"
-      >
-      </button>
-      <button
-        class="carousel-core__arrow carousel-core__arrow--next"
-        type="button"
-        aria-label="Next"
-      >
-      </button>
-    </div>
-  </div>
+  Arrow vertical alignment:
+  - The JS will try to align arrows vertically to the visual "media" area
+    of the first item by looking for (in order):
+    - [data-arrow-anchor]
+    - any element with class containing:
+      - "__image-wrapper"
+      - "__image-link"
+      - "__media"
 {% enddoc %}
 
 {%- stylesheet -%}
@@ -131,7 +114,7 @@
         this.prevButton = root.querySelector('.carousel-core__arrow--prev');
         this.nextButton = root.querySelector('.carousel-core__arrow--next');
 
-        // 新增：当前 carousel 属于哪个 namespace（例如 'featured-collection-v2'）
+        // 当前 carousel 属于哪个命名空间（例如 'featured-collection-v2'）
         this.namespace = root.dataset.namespace || null;
 
         if (!this.showArrows) {
@@ -150,7 +133,9 @@
         this.prevTranslate = 0;
         this.dragThreshold = 10;
         this.hasDragged = false;
-        this.itemWidth = 0;
+        this.itemWidth = 0; // 纯 item 宽度（不含 gap）
+        this.itemGap = 0; // 水平 gap
+        this.stepSize = 0; // item 跨度（宽度 + gap）
         this.activePointerId = null;
 
         this.autoplayEnabled = root.dataset.autoplay === 'true';
@@ -170,7 +155,7 @@
           this.updateArrowVerticalPosition();
         });
 
-        // 如果有图片容器（可能是懒加载），在图片加载后再校正一次
+        // 等图片加载后，再校正一次箭头垂直位置（懒加载场景）
         try {
           const firstItem = this.items[0];
           if (firstItem) {
@@ -182,7 +167,7 @@
             }
           }
         } catch (e) {
-          // 安全兜底，不影响主流程
+          // 忽略错误，不影响主流程
         }
 
         if (this.autoplayEnabled) {
@@ -197,7 +182,13 @@
         const sliderStyle = window.getComputedStyle(this.slider);
         const gapValue = parseFloat(sliderStyle.columnGap || sliderStyle.gap || '0') || 0;
 
-        this.itemWidth = itemRect.width + gapValue;
+        // 纯 item 宽度（可见宽度，不含右侧 gap）
+        this.itemWidth = itemRect.width;
+        // 当前布局下的水平 gap
+        this.itemGap = gapValue;
+        // 平移一个 item 所需的逻辑步长：左边缘 → 下一个左边缘
+        this.stepSize = this.itemWidth + this.itemGap;
+
         this.goToIndex(this.currentIndex, false);
 
         this.updateDynamicArrowVisibility();
@@ -237,6 +228,35 @@
         return { minTranslate, maxTranslate };
       }
 
+      /**
+       * 严格计算当前 viewport 中可完整看到的 item 数量
+       * 在 item 宽度 + gap 固定的前提下，使用解析式：
+       * 总宽 = N * w + (N - 1) * g，令 step = w + g，则
+       * N = floor( (viewportWidth + g) / step )
+       */
+      getVisibleCount() {
+        if (!this.viewport || !this.items || this.items.length === 0) {
+          return 1;
+        }
+
+        const viewportWidth = this.viewport.clientWidth;
+        if (!viewportWidth) {
+          return 1;
+        }
+
+        const step = this.stepSize || this.itemWidth || 0;
+        const gap = this.itemGap || 0;
+
+        if (!step) {
+          return 1;
+        }
+
+        const approx = (viewportWidth + gap) / step;
+        const count = Math.floor(approx + 1e-6); // 避免浮点数 1.999999 被 floor 成 1
+
+        return Math.max(1, count);
+      }
+
       startAutoplay() {
         if (!this.autoplayEnabled || this.autoplayTimer) return;
 
@@ -245,8 +265,7 @@
         this.autoplayTimer = window.setInterval(() => {
           if (this.autoplayPausedByInteraction) return;
 
-          const visibleCount =
-            this.itemWidth > 0 ? Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth)) : 1;
+          const visibleCount = this.getVisibleCount();
           const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
           let nextIndex = this.currentIndex + 1;
@@ -351,12 +370,13 @@
             return;
           }
 
-          if (this.itemWidth <= 0) {
+          const step = this.stepSize || this.itemWidth || 0;
+          if (step <= 0) {
             this.goToIndex(this.currentIndex, true);
             return;
           }
 
-          const rawIndex = -snappedTranslate / this.itemWidth;
+          const rawIndex = -snappedTranslate / step;
           let approxIndex = Math.round(rawIndex);
 
           if (approxIndex < 0) approxIndex = 0;
@@ -440,26 +460,16 @@
           this.prevButton.addEventListener('click', () => {
             this.pauseAutoplayTemporarily();
 
-            let visibleCount = 1;
-            if (this.itemWidth > 0) {
-              visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
-            }
-
+            const visibleCount = this.getVisibleCount();
             const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
+            // 向前翻一整页
             let targetIndex = this.currentIndex - visibleCount;
 
-            console.log(visibleCount);
-
-            console.log(targetIndex);
             if (this.currentIndex === 0) {
               targetIndex = maxStartIndex;
-              console.log(1111);
             } else if (targetIndex < 0) {
               targetIndex = 0;
-              console.log(2222);
-            } else {
-              console.log(3333);
             }
 
             this.goToIndex(targetIndex, true);
@@ -470,25 +480,23 @@
           this.nextButton.addEventListener('click', () => {
             this.pauseAutoplayTemporarily();
 
-            let visibleCount = 1;
-            if (this.itemWidth > 0) {
-              visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
-            }
+            const visibleCount = this.getVisibleCount();
 
-            console.log(this.viewport.clientWidth);
-            console.log(this.itemWidth)
-            console.log(visibleCount);
-
+            // items 不够一整屏时，不需要翻页
             if (this.items.length <= visibleCount) {
               return;
             }
 
             const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
+            // 向后翻一整页
             let targetIndex = this.currentIndex + visibleCount;
+
+            // 不能超过最后一屏起始索引
             targetIndex = Math.min(maxStartIndex, targetIndex);
 
             if (this.currentIndex >= maxStartIndex) {
+              // 当前已经是最末尾，再点 next 回到最开头
               targetIndex = 0;
             }
 
@@ -505,8 +513,7 @@
         const { minTranslate, maxTranslate } = this.getBounds();
         const epsilon = 1;
 
-        const visibleCount =
-          this.itemWidth > 0 ? Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth)) : 1;
+        const visibleCount = this.getVisibleCount();
         const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
         if (this.loop) {
@@ -518,7 +525,12 @@
           index = Math.max(0, Math.min(maxStartIndex, index));
         }
 
-        let translate = -this.itemWidth * index;
+        const step = this.stepSize || this.itemWidth || 0;
+        if (!step) {
+          return;
+        }
+
+        let translate = -step * index;
 
         if (translate > maxTranslate) translate = maxTranslate;
         if (translate < minTranslate) translate = minTranslate;
@@ -544,13 +556,13 @@
         }
 
         let finalIndex = this.currentIndex;
-        if (this.itemWidth > 0) {
-          finalIndex = Math.round(-translate / this.itemWidth);
+        if (step > 0) {
+          finalIndex = Math.round(-translate / step);
           finalIndex = Math.max(0, Math.min(maxStartIndex, finalIndex));
         }
 
         this.currentIndex = finalIndex;
-        this.currentTranslate = -this.itemWidth * finalIndex;
+        this.currentTranslate = -step * finalIndex;
 
         if (this.currentTranslate > maxTranslate) this.currentTranslate = maxTranslate;
         if (this.currentTranslate < minTranslate) this.currentTranslate = minTranslate;
@@ -565,9 +577,11 @@
        * 智能垂直对齐箭头：
        * - 在每个 item 内查找“图片容器”作为参考
        * - 当前策略：
-       *   1）优先 data-arrow-anchor
-       *   2）然后匹配 class 名以 '__image-wrapper' 结尾的元素
-       *   3）找不到就不处理
+       *   1）优先 [data-arrow-anchor]
+       *   2）然后匹配类名中包含：
+       *      - "__image-wrapper"
+       *      - "__image-link"
+       *      - "__media"
        */
       updateArrowVerticalPosition() {
         if ((!this.prevButton && !this.nextButton) || !this.viewport) {
@@ -577,8 +591,7 @@
         const firstItem = this.items[0];
         if (!firstItem) return;
 
-        let refElement = firstItem.querySelector('[data-arrow-anchor]') || this._findImageWrapper(firstItem);
-
+        const refElement = this._findImageWrapper(firstItem);
         if (!refElement) return;
 
         const viewportRect = this.viewport.getBoundingClientRect();
@@ -605,11 +618,19 @@
       }
 
       /**
-       * 辅助：在 item 内根据 class 名寻找 `__image-wrapper` 风格的容器
+       * 辅助：在 item 内根据规则寻找“图片区域”容器
+       * 优先 data-arrow-anchor，其次 class 命名约定
        */
       _findImageWrapper(item) {
-        // 先直接查找常见命名：*__image-wrapper
-        const candidates = Array.from(item.querySelectorAll('[class*="__image-wrapper"]'));
+        // 1. 优先使用你手动标记的 data-arrow-anchor
+        let ref = item.querySelector('[data-arrow-anchor]');
+        if (ref) return ref;
+
+        // 2. 自动匹配常见 BEM 命名的图片区域容器
+        const candidates = Array.from(
+          item.querySelectorAll('[class*="__image-wrapper"], [class*="__image-link"], [class*="__media"]')
+        );
+
         if (candidates.length > 0) {
           return candidates[0];
         }
