@@ -1,26 +1,21 @@
 {% doc %}
-  通用布局外壳 snippet，用于在同一 DOM 结构下支持 carousel 和 grid 两种布局。
+  通用布局外壳 snippet，根据 desktop_layout 输出不同布局：
+  - 'carousel'：输出 carousel-core 期望的 DOM，并初始化轮播
+  - 'grid'：输出纯网格 DOM，不包含任何 carousel 相关结构和 JS
 
-  调用方负责用 capture 生成 items_html，每个 item 必须带 carousel-core__item class。
-  本 snippet 会根据传入的 desktop_layout 设置 data-layout，
-  并挂载 carousel-core 所需的 data 属性和基础结构。
-
-  当 desktop_layout 为 'grid' 时：
-  - DOM 结构仍保持 carousel-core 约定（方便复用样式和 JS）
-  - 但 carousel-core 会在桌面端跳过初始化
-    （见 carousel-core 中 layout === 'grid' && isDesktop 的判断）
-  - 同时可以通过外层 section 的修饰 class（例如 featured-collection-v2--desktop-grid）
-    用 CSS 将 track 布局改为 grid
+  调用方负责用 capture 生成 items_html，每个 item 建议继续带
+  carousel-core__item class（即便在 grid 模式也不会有副作用）。
 
   @param {string} items_html - capture 捕获的 items HTML 字符串（必填）
   @param {string} namespace - section 的 BEM 命名空间，用于生成局部 class（必填）
 
-  例如 'featured-collection-v2'，会生成 {{ namespace }}__carousel / __viewport / __slider / __arrow
+  例如 'featured-collection-v2'，会生成： - carousel 模式：featured-collection-v2__carousel / __viewport / __slider /
+  __arrow - grid 模式：featured-collection-v2__grid
 
   @param {string} [section_id] - section.id，用于辅助调试，可选
   @param {string} [desktop_layout] - 'carousel' | 'grid'，默认 'carousel'
-  @param {boolean} [enable_autoplay] - 是否开启自动播放，默认 false
-  @param {number} [autoplay_interval] - 自动播放间隔秒数，默认 4
+  @param {boolean} [enable_autoplay] - 是否开启自动播放，默认 false（仅 carousel 模式有效）
+  @param {number} [autoplay_interval] - 自动播放间隔秒数，默认 4（仅 carousel 模式有效）
   @param {string} [loop] - 'true' | 'false'，默认 'false'
   @param {string} [show_arrows] - 'true' | 'false'，默认 'true'
   @param {string} [drag] - 'true' | 'false'，默认 'true'
@@ -55,28 +50,38 @@
   assign next_arrow_classes = arrow_classes | append: ' carousel-core__arrow--next'
 -%}
 
-<div
-  class="{{ namespace }}__carousel carousel-core"
-  {% if section_id %}
-    data-section-id="{{ section_id }}"
-  {% endif %}
-  data-carousel
-  data-layout="{{ layout }}"
-  data-autoplay="{{ autoplay }}"
-  data-autoplay-interval="{{ interval }}"
-  data-carousel-loop="{{ loop_val }}"
-  data-carousel-show-arrows="{{ arrows }}"
-  data-carousel-drag="{{ drag }}"
->
-  <div class="{{ namespace }}__viewport carousel-core__viewport">
-    <div class="{{ namespace }}__slider carousel-core__track" data-carousel-track>
-      {{ items_html }}
-    </div>
-
-    {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: prev_arrow_classes %}
-
-    {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: next_arrow_classes %}
+{% if layout == 'grid' %}
+  <div class="{{ namespace }}__grid">
+    {{ items_html }}
   </div>
-</div>
+{% else %}
+  <div
+    class="{{ namespace }}__carousel carousel-core"
+    {% if section_id %}
+      data-section-id="{{ section_id }}"
+    {% endif %}
+    data-carousel
+    data-layout="carousel"
+    data-autoplay="{{ autoplay }}"
+    data-autoplay-interval="{{ interval }}"
+    data-carousel-loop="{{ loop_val }}"
+    data-carousel-show-arrows="{{ arrows }}"
+    data-carousel-drag="{{ drag }}"
+  >
+    <div class="{{ namespace }}__viewport carousel-core__viewport">
+      <div class="{{ namespace }}__slider carousel-core__track" data-carousel-track>
+        {{ items_html }}
+      </div>
 
-{% render 'carousel-core' %}
+      {% render 'ui-circle-arrow-button',
+        direction: 'prev',
+        aria_label: 'Previous',
+        extra_classes: prev_arrow_classes
+      %}
+
+      {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: next_arrow_classes %}
+    </div>
+  </div>
+
+  {% render 'carousel-core' %}
+{% endif %}
