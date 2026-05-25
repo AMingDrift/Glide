@@ -119,11 +119,6 @@
       overflow: visible;
       touch-action: auto;
     }
-
-    /* Desktop 下，carousel 模式时，箭头大致垂直居中 */
-    .carousel-core:not(.carousel-core--grid) .carousel-core__arrow {
-      top: 40%;
-    }
   }
 
   /* ---------- Mobile: 列数 + item 宽度 + 箭头位置 ---------- */
@@ -143,16 +138,6 @@
     .carousel-core.carousel-core--mobile-cols-2 .carousel-core__item {
       flex: 0 0 calc((100% - 6px) / 2);
       width: calc((100% - 6px) / 2);
-    }
-
-    /* mobile 下，根据列数调整箭头的垂直位置，贴近 image wrapper 中线 */
-
-    .carousel-core.carousel-core--mobile-cols-1 .carousel-core__arrow {
-      top: 42%;
-    }
-
-    .carousel-core.carousel-core--mobile-cols-2 .carousel-core__arrow {
-      top: 36%;
     }
   }
 
