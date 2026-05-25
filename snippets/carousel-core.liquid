@@ -475,6 +475,8 @@
               visibleCount = Math.max(1, Math.floor(this.viewport.clientWidth / this.itemWidth));
             }
 
+            console.log(visibleCount);
+
             if (this.items.length <= visibleCount) {
               return;
             }
