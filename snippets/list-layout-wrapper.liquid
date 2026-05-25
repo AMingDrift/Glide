@@ -43,9 +43,23 @@
   assign arrows = show_arrows | default: 'true'
   assign drag = drag | default: 'true'
 
+  assign mobile_cols = mobile_columns | default: '1'
+
   assign arrow_classes = namespace | append: '__arrow carousel-core__arrow'
   assign prev_arrow_classes = arrow_classes | append: ' carousel-core__arrow--prev'
   assign next_arrow_classes = arrow_classes | append: ' carousel-core__arrow--next'
+
+  assign root_classes = namespace | append: '__carousel carousel-core'
+
+  if layout == 'grid'
+    assign root_classes = root_classes | append: ' carousel-core--grid'
+  endif
+
+  if mobile_cols == '1'
+    assign root_classes = root_classes | append: ' carousel-core--mobile-cols-1'
+  elsif mobile_cols == '2'
+    assign root_classes = root_classes | append: ' carousel-core--mobile-cols-2'
+  endif
 -%}
 
 <div
