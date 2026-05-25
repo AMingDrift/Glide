@@ -68,25 +68,28 @@
     data-section-id="{{ section_id }}"
   {% endif %}
   data-carousel
-  data-layout="{{ layout }}"
-  data-autoplay="{{ autoplay }}"
-  data-autoplay-interval="{{ interval }}"
-  data-carousel-loop="{{ loop_val }}"
-  data-carousel-show-arrows="{{ arrows }}"
-  data-carousel-drag="{{ drag }}"
+  data-namespace="{{ namespace }}"
+  <!--
+  新增：告诉
+  JS
+  这是哪个
+  section
+  --
 >
+  data-layout="{{ layout }}" data-autoplay="{{ autoplay }}" data-autoplay-interval="{{ interval }}" data-carousel-loop="
+  {{- loop_val -}}
+  " data-carousel-show-arrows="{{ arrows }}" data-carousel-drag="{{ drag }}" >
   <div class="{{ namespace }}__viewport carousel-core__viewport">
     <div class="{{ namespace }}__slider carousel-core__track" data-carousel-track>
       {{ items_html }}
     </div>
 
     {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: prev_arrow_classes %}
-
     {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: next_arrow_classes %}
   </div>
 </div>
 
-{% render 'carousel-core' -%}
+{% render 'carousel-core' %}
 {% stylesheet %}
   /* 基础：所有 carousel 的容器占满宽度 */
   .carousel-core {
