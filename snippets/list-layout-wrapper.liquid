@@ -45,7 +45,7 @@
 
   assign mobile_cols = mobile_columns | default: '1'
 
-  assign arrow_classes = namespace | append: '__arrow carousel-core__arrow'
+  assign arrow_classes = namespace | append: '__arrow carousel-core__arrow carousel-core__arrow--pending'
   assign prev_arrow_classes = arrow_classes | append: ' carousel-core__arrow--prev'
   assign next_arrow_classes = arrow_classes | append: ' carousel-core__arrow--next'
 
