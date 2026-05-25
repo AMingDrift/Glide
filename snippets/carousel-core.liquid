@@ -161,9 +161,30 @@
         this.updateItemWidth();
         this.bindEvents();
 
+        // 初始化时对齐一次箭头垂直位置
+        this.updateArrowVerticalPosition();
+
         window.addEventListener('resize', () => {
           this.updateItemWidth();
+          this.updateArrowVerticalPosition();
         });
+
+        // 如果参考图片是懒加载的，再补一层监听，等待图片加载后重新对齐
+        try {
+          if (this.namespace === 'collection-list-v2') {
+            const firstItem = this.items[0];
+            if (firstItem) {
+              const img = firstItem.querySelector('.collection-list-v2__image-wrapper img');
+              if (img) {
+                img.addEventListener('load', () => {
+                  this.updateArrowVerticalPosition();
+                });
+              }
+            }
+          }
+        } catch (e) {
+          // 安全兜底
+        }
 
         if (this.autoplayEnabled) {
           this.startAutoplay();
