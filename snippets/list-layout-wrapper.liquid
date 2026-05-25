@@ -124,5 +124,15 @@
       width: 100%;
       flex: 0 0 100%;
     }
+
+    /* mobile 2 列：两个 item + 一个 gap = viewport 宽度 */
+    .carousel-core.carousel-core--mobile-cols-2 .carousel-core__track {
+      column-gap: 6px; /* 默认手机端 gap = 6px，与当前三个 section 保持一致 */
+    }
+
+    .carousel-core.carousel-core--mobile-cols-2 .carousel-core__item {
+      flex: 0 0 calc((100% - 6px) / 2);
+      width: calc((100% - 6px) / 2);
+    }
   }
 {% endstylesheet %}
