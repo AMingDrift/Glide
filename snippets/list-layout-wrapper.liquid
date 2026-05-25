@@ -63,7 +63,7 @@
 -%}
 
 <div
-  class="{{ namespace }}__carousel carousel-core{% if layout == 'grid' %} carousel-core--grid{% endif %}"
+  class="{{ root_classes }}"
   {% if section_id %}
     data-section-id="{{ section_id }}"
   {% endif %}
