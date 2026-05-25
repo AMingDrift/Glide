@@ -37,9 +37,6 @@
       {% endfor %}
     {% endcapture %}
 
-    {%- comment -%}
-      使用通用 list-layout-wrapper（原 carousel-wrapper）
-    {%- endcomment -%}
     {% render 'list-layout-wrapper',
       items_html: carousel_items,
       namespace: 'featured-collection-v2',
