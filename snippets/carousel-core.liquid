@@ -596,9 +596,7 @@
        */
       _findImageWrapper(item) {
         // 先直接查找常见命名：*__image-wrapper
-        const candidates = Array.from(
-          item.querySelectorAll('[class*="__image-wrapper"], [class*="__image-link"], [class*="__media"]')
-        );
+        const candidates = Array.from(item.querySelectorAll('[class*="__image-wrapper"]'));
         if (candidates.length > 0) {
           return candidates[0];
         }
