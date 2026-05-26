@@ -192,6 +192,20 @@
         this.goToIndex(this.currentIndex, false);
 
         this.updateDynamicArrowVisibility();
+
+        // Debug: 仅在小屏设备时输出
+        try {
+          if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+            console.log('[carousel-core] updateItemWidth', {
+              namespace: this.namespace,
+              viewportWidth: this.viewport && this.viewport.clientWidth,
+              itemWidth: this.itemWidth,
+              itemGap: this.itemGap,
+              stepSize: this.stepSize,
+              itemsCount: this.items.length,
+            });
+          }
+        } catch (e) {}
       }
 
       updateDynamicArrowVisibility() {
