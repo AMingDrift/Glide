@@ -84,48 +84,54 @@
           value="{{ slider_max_value | strip }}"
           data-role="price-slider-max"
         >
-        <div class="price-range-filter__slider-track">&nbsp;</div>
-        <div class="price-range-filter__slider-range">&nbsp;</div>
+        <div class="price-range-filter__slider-track" aria-hidden="true">&nbsp;</div>
+        <div class="price-range-filter__slider-range" aria-hidden="true">&nbsp;</div>
       </div>
 
       <div class="price-range-filter__options">
         <div class="price-range-filter__field">
           <label class="price-range-filter__label">
             <span class="price-range-filter__label-text">Min</span>
-            <input
-              class="price-range-filter__input"
-              type="number"
-              name="{{ filter.min_value.param_name }}"
-              value="{{ min_value_units | strip }}"
-              min="{{ slider_min_units }}"
-              max="{{ slider_max_units }}"
-              step="0.01"
-              inputmode="decimal"
-              {% unless has_active_price %}
-                placeholder="{{ slider_min_units }}"
-              {% endunless %}
-              data-role="price-min-display"
-            >
+            <div class="price-range-filter__number-box">
+              <span class="price-range-filter__currency">$</span>
+              <input
+                class="price-range-filter__input"
+                type="number"
+                name="{{ filter.min_value.param_name }}"
+                value="{{ min_value_units | strip }}"
+                min="{{ slider_min_units }}"
+                max="{{ slider_max_units }}"
+                step="0.01"
+                inputmode="decimal"
+                {% unless has_active_price %}
+                  placeholder="{{ slider_min_units }}"
+                {% endunless %}
+                data-role="price-min-display"
+              >
+            </div>
           </label>
         </div>
 
         <div class="price-range-filter__field">
           <label class="price-range-filter__label">
             <span class="price-range-filter__label-text">Max</span>
-            <input
-              class="price-range-filter__input"
-              type="number"
-              name="{{ filter.max_value.param_name }}"
-              value="{{ max_value_units | strip }}"
-              min="{{ slider_min_units }}"
-              max="{{ slider_max_units }}"
-              step="0.01"
-              inputmode="decimal"
-              {% unless has_active_price %}
-                placeholder="{{ slider_max_units }}"
-              {% endunless %}
-              data-role="price-max-display"
-            >
+            <div class="price-range-filter__number-box">
+              <span class="price-range-filter__currency">$</span>
+              <input
+                class="price-range-filter__input"
+                type="number"
+                name="{{ filter.max_value.param_name }}"
+                value="{{ max_value_units | strip }}"
+                min="{{ slider_min_units }}"
+                max="{{ slider_max_units }}"
+                step="0.01"
+                inputmode="decimal"
+                {% unless has_active_price %}
+                  placeholder="{{ slider_max_units }}"
+                {% endunless %}
+                data-role="price-max-display"
+              >
+            </div>
           </label>
         </div>
       </div>
@@ -257,19 +263,51 @@
     opacity: 0.9;
   }
 
+  .price-range-filter__number-box {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    background-color: #0f1a2b;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #e0e6ed;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .price-range-filter__currency {
+    flex-shrink: 0;
+  }
+
   .price-range-filter__input {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    outline: none;
     width: 100%;
-    max-width: 6rem;
+    padding-left: 0.5rem;
+    max-width: none;
+  }
+
+  .price-range-filter__input::-webkit-outer-spin-button,
+  .price-range-filter__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .price-range-filter__input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
   }
 
   @media (max-width: 767px) {
     .price-range-filter__options {
       flex-direction: column;
       align-items: stretch;
-    }
-
-    .price-range-filter__input {
-      max-width: 100%;
     }
   }
 {% endstylesheet %}
