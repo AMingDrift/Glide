@@ -366,8 +366,7 @@
         maxDisplayInput.addEventListener('change', syncFromInputs);
       }
 
-      // 初始化时，用 input 的 value（如果有）或 defaultMin/defaultMax 来设置 slider 和高亮条
-      syncFromInputs();
+      syncFromSliders();
     }
 
     function initAllPriceRangeFilters(root) {
