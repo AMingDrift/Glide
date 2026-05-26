@@ -18,10 +18,6 @@
   {%- if min_value_cents or max_value_cents -%}
     {%- assign has_active_price = true -%}
   {%- endif -%}
-  {%- assign currency_symbol = localization.country.currency.symbol
-    | default: cart.currency.symbol
-    | default: shop.currency
-  -%}
 
   {%- capture min_value_units -%}
     {%- if min_value_cents -%}
@@ -50,6 +46,11 @@
       {{ slider_max_units }}
     {%- endif -%}
   {%- endcapture -%}
+
+  {%- assign currency_symbol = localization.country.currency.symbol
+    | default: cart.currency.symbol
+    | default: shop.currency
+  -%}
 
   {%- capture price_popup_content -%}
     <div class="price-filter-popup__header">
