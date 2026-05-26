@@ -115,27 +115,26 @@
           %}
         </div>
 
+        {%- assign max_placeholder = nil -%}
+        {%- unless has_active_price -%}
+          {%- assign max_placeholder = slider_max_units -%}
+        {%- endunless -%}
+
         <div class="price-range-filter__field">
-          <label class="price-range-filter__label">
-            <span class="price-range-filter__label-text">Max</span>
-            <div class="price-range-filter__number-box">
-              <span class="price-range-filter__currency">{{ currency_symbol }}</span>
-              <input
-                class="price-range-filter__input"
-                type="number"
-                name="{{ filter.max_value.param_name }}"
-                value="{{ max_value_units | strip }}"
-                min="{{ slider_min_units }}"
-                max="{{ slider_max_units }}"
-                step="0.01"
-                inputmode="decimal"
-                {% unless has_active_price %}
-                  placeholder="{{ slider_max_units }}"
-                {% endunless %}
-                data-role="price-max-display"
-              >
-            </div>
-          </label>
+          {% render 'components-input-number',
+            label: 'Max',
+            name: filter.max_value.param_name,
+            value: max_value_units | strip,
+            min: slider_min_units,
+            max: slider_max_units,
+            step: '0.01',
+            inputmode: 'decimal',
+            placeholder: max_placeholder,
+            data_role: 'price-max-display',
+            currency_symbol: currency_symbol,
+            show_currency: true,
+            wrapper_class: ''
+          %}
         </div>
       </div>
     </div>
