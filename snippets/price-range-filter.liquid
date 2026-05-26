@@ -59,10 +59,18 @@
       </button>
     </div>
 
-    {%- assign currency_symbol = localization.country.currency.symbol
-      | default: cart.currency.symbol
-      | default: shop.currency
-    -%}
+    {%- assign currency_symbol = localization.country.currency.symbol | default: cart.currency.symbol | default: shop.currency -%}
+
+    {%- assign min_placeholder = nil -%}
+    {%- unless has_active_price -%}
+      {%- assign min_placeholder = slider_min_units -%}
+    {%- endunless -%}
+
+    {%- assign max_placeholder = nil -%}
+    {%- unless has_active_price -%}
+      {%- assign max_placeholder = slider_max_units -%}
+    {%- endunless -%}
+
     <div
       class="price-range-filter"
       data-price-range-filter
@@ -93,11 +101,6 @@
       </div>
 
       <div class="price-range-filter__options">
-        {%- assign min_placeholder = nil -%}
-        {%- unless has_active_price -%}
-          {%- assign min_placeholder = slider_min_units -%}
-        {%- endunless -%}
-
         <div class="price-range-filter__field">
           {% render 'components-input-number',
             label: 'Min',
@@ -114,11 +117,6 @@
             wrapper_class: ''
           %}
         </div>
-
-        {%- assign max_placeholder = nil -%}
-        {%- unless has_active_price -%}
-          {%- assign max_placeholder = slider_max_units -%}
-        {%- endunless -%}
 
         <div class="price-range-filter__field">
           {% render 'components-input-number',
@@ -164,6 +162,7 @@
   .price-filter-popup__selected {
     font-size: 0.8rem;
     opacity: 0.8;
+    color: rgba(var(--color-foreground), 0.8);
   }
 
   .price-filter-popup__reset {
@@ -198,6 +197,7 @@
     background: none;
     margin: 0;
     height: 20px;
+    z-index: 2;
   }
 
   .price-range-filter__slider-input::-webkit-slider-thumb {
@@ -233,8 +233,8 @@
     height: 4px;
     border-radius: 999px;
     background-color: rgba(var(--color-foreground), 0.1);
-    user-select: none;
     pointer-events: none;
+    z-index: 0;
   }
 
   .price-range-filter__slider-range {
@@ -242,8 +242,8 @@
     height: 4px;
     border-radius: 999px;
     background-color: rgba(var(--color-foreground), 0.6);
-    user-select: none;
     pointer-events: none;
+    z-index: 1;
   }
 
   .price-range-filter__options {
@@ -256,17 +256,6 @@
     flex-direction: column;
     gap: 0.25rem;
     min-width: 0;
-  }
-
-  .price-range-filter__label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-  }
-
-  .price-range-filter__label-text {
-    opacity: 0.9;
   }
 
   @media (max-width: 767px) {
@@ -377,6 +366,7 @@
         maxDisplayInput.addEventListener('change', syncFromInputs);
       }
 
+      // 初始化时，用 input 的 value（如果有）或 defaultMin/defaultMax 来设置 slider 和高亮条
       syncFromInputs();
     }
 
