@@ -533,6 +533,14 @@
               targetIndex = 0;
             }
 
+            console.log('[carousel-core] next click', {
+              namespace: this.namespace,
+              currentIndex: this.currentIndex,
+              visibleCount,
+              maxStartIndex,
+              targetIndex,
+            });
+
             this.goToIndex(targetIndex, true);
           });
         }
