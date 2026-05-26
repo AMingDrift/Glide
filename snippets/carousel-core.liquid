@@ -610,6 +610,17 @@
 
         this.prevTranslate = this.currentTranslate;
 
+        console.log('[carousel-core] goToIndex', {
+          namespace: this.namespace,
+          index: this.currentIndex,
+          step,
+          translate: this.currentTranslate,
+          minTranslate,
+          maxTranslate,
+          visibleCount,
+          maxStartIndex,
+        });
+
         this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
         this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
       }
