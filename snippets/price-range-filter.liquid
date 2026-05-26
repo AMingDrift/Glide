@@ -18,6 +18,10 @@
   {%- if min_value_cents or max_value_cents -%}
     {%- assign has_active_price = true -%}
   {%- endif -%}
+  {%- assign currency_symbol = localization.country.currency.symbol
+    | default: cart.currency.symbol
+    | default: shop.currency
+  -%}
 
   {%- capture min_value_units -%}
     {%- if min_value_cents -%}
@@ -93,7 +97,7 @@
           <label class="price-range-filter__label">
             <span class="price-range-filter__label-text">Min</span>
             <div class="price-range-filter__number-box">
-              <span class="price-range-filter__currency">$</span>
+              <span class="price-range-filter__currency">{{ cart.currency.symbol | default: shop.currency }}</span>
               <input
                 class="price-range-filter__input"
                 type="number"
