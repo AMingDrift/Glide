@@ -97,7 +97,7 @@
           <label class="price-range-filter__label">
             <span class="price-range-filter__label-text">Min</span>
             <div class="price-range-filter__number-box">
-              <span class="price-range-filter__currency">{{ cart.currency.symbol | default: shop.currency }}</span>
+              <span class="price-range-filter__currency">{{ currency_symbol }}</span>
               <input
                 class="price-range-filter__input"
                 type="number"
@@ -120,7 +120,7 @@
           <label class="price-range-filter__label">
             <span class="price-range-filter__label-text">Max</span>
             <div class="price-range-filter__number-box">
-              <span class="price-range-filter__currency">$</span>
+              <span class="price-range-filter__currency">{{ currency_symbol }}</span>
               <input
                 class="price-range-filter__input"
                 type="number"
