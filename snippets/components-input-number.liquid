@@ -1,0 +1,159 @@
+{%- comment -%}
+  components-input-number.liquid
+
+  通用数字输入组件，支持货币符号 + label。
+
+  可用参数：
+  - label: 文本标签（可选）
+  - name: input 的 name（必填）
+  - value: input 的 value（可选）
+  - min: 最小值（可选）
+  - max: 最大值（可选）
+  - step: 步长（可选，默认 '1'）
+  - placeholder: 占位文本（可选）
+  - inputmode: 'decimal' / 'numeric' 等（可选，默认 'decimal'）
+  - data_role: data-role 属性值（可选）
+  - currency_symbol: 货币符号（可选，通常从 theme 上下文传入）
+  - show_currency: 是否显示货币符号（可选，默认 true）
+  - wrapper_class: 外层额外类名（可选）
+  - required: 是否 required（可选，布尔）
+{%- endcomment -%}
+
+{%- liquid
+  assign input_id = input_id | default: name | default: null
+
+  assign has_label = false
+  if label and label != ''
+    assign has_label = true
+  endif
+
+  assign has_currency = true
+  if show_currency == false or show_currency == 'false'
+    assign has_currency = false
+  endif
+
+  assign step_value = step | default: '1'
+  assign inputmode_value = inputmode | default: 'decimal'
+-%}
+
+<div class="c-input-number {{ wrapper_class }}">
+  {%- if has_label -%}
+    <label
+      {% if input_id %}
+        for="{{ input_id }}"
+      {% endif %}
+      class="c-input-number__label"
+    >
+      {{ label }}
+    </label>
+  {%- endif -%}
+
+  <div class="c-input-number__box">
+    {%- if has_currency and currency_symbol -%}
+      <span class="c-input-number__currency">
+        {{ currency_symbol }}
+      </span>
+    {%- endif -%}
+
+    <input
+      {% if input_id %}
+        id="{{ input_id }}"
+      {% endif %}
+      class="c-input-number__input"
+      type="number"
+      name="{{ name }}"
+      {% if value != blank %}
+        value="{{ value }}"
+      {% endif %}
+      {% if min != blank %}
+        min="{{ min }}"
+      {% endif %}
+      {% if max != blank %}
+        max="{{ max }}"
+      {% endif %}
+      step="{{ step_value }}"
+      inputmode="{{ inputmode_value }}"
+      {% if placeholder %}
+        placeholder="{{ placeholder }}"
+      {% endif %}
+      {% if data_role %}
+        data-role="{{ data_role }}"
+      {% endif %}
+      {% if required %}
+        required
+      {% endif %}
+    >
+  </div>
+</div>
+
+{% stylesheet %}
+  .c-input-number {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .c-input-number__label {
+    font-size: 0.85rem;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .c-input-number__box {
+    display: flex;
+    align-items: baseline;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0.5rem;
+    border-radius: 6px;
+    background-color: rgba(var(--color-background-contrast), 1);
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    color: rgba(var(--color-foreground), 1);
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .c-input-number__currency {
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    transform: translateY(1px);
+  }
+
+  .c-input-number__input {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    font-weight: inherit;
+    outline: none;
+    width: 100%;
+    padding-left: 0.5rem;
+    max-width: none;
+  }
+
+  /* 去掉 Dawn 的全局 :focus-visible 样式影响这个组件 */
+  .c-input-number__input:focus-visible {
+    outline: none;
+    outline-offset: 0;
+    box-shadow: none;
+  }
+
+  .c-input-number__box:focus-within {
+    outline: none;
+    box-shadow: none;
+  }
+
+  /* 隐藏 number input 的默认箭头 */
+  .c-input-number__input::-webkit-outer-spin-button,
+  .c-input-number__input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .c-input-number__input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+{% endstylesheet %}
