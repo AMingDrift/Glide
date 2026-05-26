@@ -297,6 +297,19 @@
     max-width: none;
   }
 
+  /* 去掉 Dawn 的 focus-visible outline / 阴影 */
+  .price-range-filter__input:focus-visible {
+    outline: none;
+    outline-offset: 0;
+    box-shadow: none;
+  }
+
+  /* 如果不希望 number-box 在 focus 时有任何外轮廓，也可以加上这一条 */
+  .price-range-filter__number-box:focus-within {
+    outline: none;
+    box-shadow: none;
+  }
+
   .price-range-filter__input::-webkit-outer-spin-button,
   .price-range-filter__input::-webkit-inner-spin-button {
     -webkit-appearance: none;
