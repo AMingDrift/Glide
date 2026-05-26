@@ -47,11 +47,6 @@
     {%- endif -%}
   {%- endcapture -%}
 
-  {%- assign currency_symbol = localization.country.currency.symbol
-    | default: cart.currency.symbol
-    | default: shop.currency
-  -%}
-
   {%- capture price_popup_content -%}
     <div class="price-filter-popup__header">
       <span class="price-filter-popup__selected"></span>
@@ -64,6 +59,10 @@
       </button>
     </div>
 
+    {%- assign currency_symbol = localization.country.currency.symbol
+      | default: cart.currency.symbol
+      | default: shop.currency
+    -%}
     <div
       class="price-range-filter"
       data-price-range-filter
