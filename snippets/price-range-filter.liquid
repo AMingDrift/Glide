@@ -269,65 +269,6 @@
     opacity: 0.9;
   }
 
-  .price-range-filter__number-box {
-    display: flex;
-    /* 用基线对齐，而不是居中 */
-    align-items: baseline;
-    min-width: 0;
-    box-sizing: border-box;
-    padding: 0.5rem;
-    border-radius: 6px;
-    background-color: #0f1a2b;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #e0e6ed;
-    font-size: 1.1rem;
-    font-weight: 500;
-  }
-
-  .price-range-filter__currency {
-    flex-shrink: 0;
-    /* 和输入框保持同一字号/行高 */
-    font-size: 1.1rem;
-    line-height: 1.2;
-  }
-
-  .price-range-filter__input {
-    background: transparent;
-    border: none;
-    color: inherit;
-    font-size: 1.1rem; /* 与容器一致 */
-    line-height: 1.2; /* 与货币符号一致 */
-    font-weight: inherit;
-    outline: none;
-    width: 100%;
-    padding-left: 0.5rem;
-    max-width: none;
-  }
-
-  /* 去掉 Dawn 的 focus-visible outline / 阴影 */
-  .price-range-filter__input:focus-visible {
-    outline: none;
-    outline-offset: 0;
-    box-shadow: none;
-  }
-
-  /* 如果不希望 number-box 在 focus 时有任何外轮廓，也可以加上这一条 */
-  .price-range-filter__number-box:focus-within {
-    outline: none;
-    box-shadow: none;
-  }
-
-  .price-range-filter__input::-webkit-outer-spin-button,
-  .price-range-filter__input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  .price-range-filter__input[type='number'] {
-    -moz-appearance: textfield;
-    appearance: textfield;
-  }
-
   @media (max-width: 767px) {
     .price-range-filter__options {
       flex-direction: column;
