@@ -242,12 +242,6 @@
         return { minTranslate, maxTranslate };
       }
 
-      /**
-       * 严格计算当前 viewport 中可完整看到的 item 数量
-       * 在 item 宽度 + gap 固定的前提下，使用解析式：
-       * 总宽 = N * w + (N - 1) * g，令 step = w + g，则
-       * N = floor( (viewportWidth + g) / step )
-       */
       getVisibleCount() {
         if (!this.viewport || !this.items || this.items.length === 0) {
           return 1;
@@ -265,23 +259,26 @@
           return 1;
         }
 
-        const approx = (viewportWidth + gap) / step;
-        const count = Math.floor(approx + 1e-6); // 避免浮点数 1.999999 被 floor 成 1
+        // 允许一个很小的浮点误差，只在 “刚好等于整数”的边界防止 1.999999 被视为 < 2
+        const epsilon = 0.5; // 0.5px 容差，物理上几乎不可见
 
-        try {
-          if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
-            console.log('[carousel-core] getVisibleCount', {
-              namespace: this.namespace,
-              viewportWidth,
-              step,
-              gap,
-              approx,
-              count,
-            });
+        let maxVisible = 1;
+
+        // 理论上 visibleCount 不会超过 items.length，但也不会很大，循环是安全的
+        const maxN = this.items.length;
+
+        for (let n = 1; n <= maxN; n++) {
+          // totalWidth = N * step - gap
+          const totalWidth = n * step - gap;
+
+          if (totalWidth <= viewportWidth + epsilon) {
+            maxVisible = n;
+          } else {
+            break;
           }
-        } catch (e) {}
+        }
 
-        return Math.max(1, count);
+        return maxVisible;
       }
 
       startAutoplay() {
