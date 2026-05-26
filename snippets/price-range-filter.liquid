@@ -366,6 +366,7 @@
         maxDisplayInput.addEventListener('change', syncFromInputs);
       }
 
+      // 关键修改：初始化时从 slider 同步到 input，而不是反过来
       syncFromSliders();
     }
 
