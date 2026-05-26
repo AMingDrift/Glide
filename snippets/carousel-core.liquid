@@ -193,19 +193,19 @@
 
         this.updateDynamicArrowVisibility();
 
-        // Debug: 仅在小屏设备时输出
-        try {
-          if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
-            console.log('[carousel-core] updateItemWidth', {
-              namespace: this.namespace,
-              viewportWidth: this.viewport && this.viewport.clientWidth,
-              itemWidth: this.itemWidth,
-              itemGap: this.itemGap,
-              stepSize: this.stepSize,
-              itemsCount: this.items.length,
-            });
-          }
-        } catch (e) {}
+        // // Debug: 仅在小屏设备时输出
+        // try {
+        //   if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+        //     console.log('[carousel-core] updateItemWidth', {
+        //       namespace: this.namespace,
+        //       viewportWidth: this.viewport && this.viewport.clientWidth,
+        //       itemWidth: this.itemWidth,
+        //       itemGap: this.itemGap,
+        //       stepSize: this.stepSize,
+        //       itemsCount: this.items.length,
+        //     });
+        //   }
+        // } catch (e) {}
       }
 
       updateDynamicArrowVisibility() {
@@ -494,13 +494,13 @@
               targetIndex = maxStartIndex;
             }
 
-            console.log('[carousel-core] prev click', {
-              namespace: this.namespace,
-              currentIndex: this.currentIndex,
-              visibleCount,
-              maxStartIndex,
-              targetIndex,
-            });
+            // console.log('[carousel-core] prev click', {
+            //   namespace: this.namespace,
+            //   currentIndex: this.currentIndex,
+            //   visibleCount,
+            //   maxStartIndex,
+            //   targetIndex,
+            // });
 
             this.goToIndex(targetIndex, true);
           });
@@ -530,13 +530,13 @@
               targetIndex = 0;
             }
 
-            console.log('[carousel-core] next click', {
-              namespace: this.namespace,
-              currentIndex: this.currentIndex,
-              visibleCount,
-              maxStartIndex,
-              targetIndex,
-            });
+            // console.log('[carousel-core] next click', {
+            //   namespace: this.namespace,
+            //   currentIndex: this.currentIndex,
+            //   visibleCount,
+            //   maxStartIndex,
+            //   targetIndex,
+            // });
 
             this.goToIndex(targetIndex, true);
           });
@@ -607,16 +607,16 @@
 
         this.prevTranslate = this.currentTranslate;
 
-        console.log('[carousel-core] goToIndex', {
-          namespace: this.namespace,
-          index: this.currentIndex,
-          step,
-          translate: this.currentTranslate,
-          minTranslate,
-          maxTranslate,
-          visibleCount,
-          maxStartIndex,
-        });
+        // console.log('[carousel-core] goToIndex', {
+        //   namespace: this.namespace,
+        //   index: this.currentIndex,
+        //   step,
+        //   translate: this.currentTranslate,
+        //   minTranslate,
+        //   maxTranslate,
+        //   visibleCount,
+        //   maxStartIndex,
+        // });
 
         this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
         this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
