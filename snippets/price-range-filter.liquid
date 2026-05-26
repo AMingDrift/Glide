@@ -59,10 +59,8 @@
       </button>
     </div>
 
-    {%- assign currency_symbol = localization.country.currency.symbol
-      | default: cart.currency.symbol
-      | default: shop.currency
-    -%}
+    {%- assign currency_symbol = localization.country.currency.symbol | default: cart.currency.symbol | default: shop.currency -%}
+
     <div
       class="price-range-filter"
       data-price-range-filter
@@ -97,7 +95,9 @@
           <label class="price-range-filter__label">
             <span class="price-range-filter__label-text">Min</span>
             <div class="price-range-filter__number-box">
-              <span class="price-range-filter__currency">{{ currency_symbol }}</span>
+              <span class="price-range-filter__currency">
+                {{ currency_symbol }}
+              </span>
               <input
                 class="price-range-filter__input"
                 type="number"
@@ -120,7 +120,9 @@
           <label class="price-range-filter__label">
             <span class="price-range-filter__label-text">Max</span>
             <div class="price-range-filter__number-box">
-              <span class="price-range-filter__currency">{{ currency_symbol }}</span>
+              <span class="price-range-filter__currency">
+                {{ currency_symbol }}
+              </span>
               <input
                 class="price-range-filter__input"
                 type="number"
@@ -166,6 +168,7 @@
   .price-filter-popup__selected {
     font-size: 0.8rem;
     opacity: 0.8;
+    color: rgba(var(--color-foreground), 0.8);
   }
 
   .price-filter-popup__reset {
@@ -230,7 +233,6 @@
 
   .price-range-filter__slider-track {
     position: absolute;
-    user-select: none;
     left: 0;
     right: 0;
     height: 4px;
@@ -240,7 +242,6 @@
 
   .price-range-filter__slider-range {
     position: absolute;
-    user-select: none;
     height: 4px;
     border-radius: 999px;
     background-color: rgba(var(--color-foreground), 0.6);
@@ -263,6 +264,7 @@
     flex-direction: column;
     gap: 0.25rem;
     font-size: 0.85rem;
+    color: rgba(var(--color-foreground), 0.9);
   }
 
   .price-range-filter__label-text {
@@ -271,32 +273,31 @@
 
   .price-range-filter__number-box {
     display: flex;
-    /* 用基线对齐，而不是居中 */
     align-items: baseline;
     min-width: 0;
     box-sizing: border-box;
     padding: 0.5rem;
     border-radius: 6px;
-    background-color: #0f1a2b;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #e0e6ed;
+    background-color: rgba(var(--color-background-contrast), 1);
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    color: rgba(var(--color-foreground), 1);
     font-size: 1.1rem;
     font-weight: 500;
   }
 
   .price-range-filter__currency {
     flex-shrink: 0;
-    /* 和输入框保持同一字号/行高 */
     font-size: 1.1rem;
     line-height: 1.2;
+    transform: translateY(1px);
   }
 
   .price-range-filter__input {
     background: transparent;
     border: none;
     color: inherit;
-    font-size: 1.1rem; /* 与容器一致 */
-    line-height: 1.2; /* 与货币符号一致 */
+    font-size: 1.1rem;
+    line-height: 1.2;
     font-weight: inherit;
     outline: none;
     width: 100%;
@@ -304,14 +305,12 @@
     max-width: none;
   }
 
-  /* 去掉 Dawn 的 focus-visible outline / 阴影 */
   .price-range-filter__input:focus-visible {
     outline: none;
     outline-offset: 0;
     box-shadow: none;
   }
 
-  /* 如果不希望 number-box 在 focus 时有任何外轮廓，也可以加上这一条 */
   .price-range-filter__number-box:focus-within {
     outline: none;
     box-shadow: none;
