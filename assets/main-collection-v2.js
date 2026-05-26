@@ -297,9 +297,31 @@
         var targetUrl = new URL(clearHref, window.location.origin);
         var currentUrl = new URL(targetUrl.toString());
 
-        fetchAndReplaceSection(targetUrl, currentUrl, container, []);
+        fetchAndReplaceSection(targetUrl, currentUrl, []);
       }
     });
+
+    // ========= 新增：监听窗口 resize，跨断点时自动调整视图 =========
+    var prevIsMobile = isMobileView();
+
+    function handleResize() {
+      var nowIsMobile = isMobileView();
+      if (nowIsMobile === prevIsMobile) return;
+      prevIsMobile = nowIsMobile;
+
+      if (nowIsMobile) {
+        // 桌面 → 移动：强制 grid
+        setViewMode("grid");
+      } else {
+        // 移动 → 桌面：恢复保存的模式（如果有），否则保持当前
+        var saved = getSavedViewMode();
+        if (saved && saved !== "grid") {
+          setViewMode(saved);
+        }
+      }
+    }
+
+    window.addEventListener("resize", handleResize);
   }
 
   document.addEventListener("DOMContentLoaded", function () {
