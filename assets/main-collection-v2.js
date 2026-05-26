@@ -1,5 +1,10 @@
 (function () {
   var STORAGE_KEY = "facet-product-layout";
+  var MOBILE_BREAKPOINT = 767;
+
+  function isMobileView() {
+    return window.matchMedia("(max-width: " + MOBILE_BREAKPOINT + "px)").matches;
+  }
 
   function getSavedViewMode() {
     try {
@@ -68,15 +73,12 @@
 
         parent.replaceChild(newSection, container);
 
-        // 更新地址栏为当前 filters 对应的 URL
         window.history.replaceState({}, "", currentUrl.toString());
 
-        // 4. 重新初始化价格区间（新 DOM）
         if (typeof window.initAllPriceRangeFilters === "function") {
           window.initAllPriceRangeFilters(newSection);
         }
 
-        // 5. 重新初始化 collection-controls 中的 Filter toggle（新 DOM）
         if (typeof window.initCollectionControlsFilterToggles === "function") {
           window.initCollectionControlsFilterToggles(newSection);
         }
@@ -85,11 +87,9 @@
           window.initPopupPills(newSection);
         }
 
-        // 清理标记，允许对新节点再次初始化
         newSection.__mainCollectionV2Initialized = false;
         initMainCollectionV2Section(newSection);
 
-        // 恢复之前打开的 popup（Reset 已经主动关闭的不会重新打开）
         if (openFilterKeys && openFilterKeys.length > 0) {
           openFilterKeys.forEach(function (key) {
             var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
@@ -106,11 +106,9 @@
       })
       .catch(function (error) {
         console.error("Collection AJAX error:", error);
-        // 回退到整页刷新
         window.location.assign(currentUrl.toString());
       })
       .finally(function () {
-        // 注意：这里的 container 可能已经被替换了，但移除旧容器上的 loading 也无妨
         setProductsLoading(container, false);
       });
   }
@@ -123,12 +121,15 @@
     }
     container.__mainCollectionV2Initialized = true;
 
-    // 如果没有视图类，默认 list 视图
     if (
       !container.classList.contains("main-collection-v2--view-list") &&
       !container.classList.contains("main-collection-v2--view-grid")
     ) {
-      container.classList.add("main-collection-v2--view-list");
+      if (isMobileView()) {
+        container.classList.add("main-collection-v2--view-grid");
+      } else {
+        container.classList.add("main-collection-v2--view-list");
+      }
     }
 
     var listButton =
@@ -141,6 +142,10 @@
 
     function setViewMode(mode) {
       if (!listButton || !gridButton) return;
+
+      if (isMobileView()) {
+        mode = "grid";
+      }
 
       if (mode === "grid") {
         container.classList.remove("main-collection-v2--view-list");
@@ -161,19 +166,25 @@
 
     if (listButton && gridButton) {
       listButton.addEventListener("click", function () {
+        if (isMobileView()) return;
         setViewMode("list");
       });
 
       gridButton.addEventListener("click", function () {
+        if (isMobileView()) return;
         setViewMode("grid");
       });
 
       var initialMode = getSavedViewMode();
-      if (!initialMode) {
-        if (container.classList.contains("main-collection-v2--view-grid")) {
-          initialMode = "grid";
-        } else {
-          initialMode = "list";
+      if (isMobileView()) {
+        initialMode = "grid";
+      } else {
+        if (!initialMode) {
+          if (container.classList.contains("main-collection-v2--view-grid")) {
+            initialMode = "grid";
+          } else {
+            initialMode = "list";
+          }
         }
       }
       setViewMode(initialMode);
@@ -235,9 +246,7 @@
       }
     });
 
-    // 事件委托：Reset 按钮 + Active facets 按钮 + Clear all
     container.addEventListener("click", function (event) {
-      // Reset：清空当前 filter + 关闭 popup，再触发 Ajax
       var resetButton = event.target.closest("[data-filter-reset]");
       if (resetButton) {
         event.preventDefault();
@@ -263,7 +272,6 @@
         return;
       }
 
-      // Active facets：拦截点击，使用 Ajax 按链接的 URL 刷新当前 section
       var facetButton = event.target.closest(".active-facets__button");
       if (facetButton) {
         var facetHref = facetButton.getAttribute("href");
@@ -279,7 +287,6 @@
         return;
       }
 
-      // Clear all：拦截点击，只刷新当前 section，清空所有筛选
       var clearLink = event.target.closest(".collection-controls__clear");
       if (clearLink) {
         var clearHref = clearLink.getAttribute("href");
@@ -304,7 +311,6 @@
     var root = event.target;
     if (!root || !root.querySelector) return;
 
-    // 在这个 section 包裹元素内部找到真正的 main-collection-v2 section
     var container = root.querySelector('[data-section-type="main-collection-v2"]');
     if (!container) return;
 
