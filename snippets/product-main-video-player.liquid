@@ -1,0 +1,212 @@
+{% doc %}
+  Renders the main product video player.
+
+  @param {video} media - The video media object (media.media_type == 'video')
+  @param {number} media_index - Index of this media inside product.media (0-based)
+  @param {boolean} [enable_video_looping] - Whether the video should loop
+  @param {boolean} [autoplay] - Whether the video should attempt autoplay on init
+{% enddoc %}
+
+{%- assign media_index = media_index | default: 0 -%}
+{%- assign should_loop = enable_video_looping | default: false -%}
+{%- assign should_autoplay = autoplay | default: true -%}
+
+<div
+  class="product-main-video-player"
+  data-media-index="{{ media_index }}"
+  data-autoplay="{{ should_autoplay }}"
+>
+  {{
+    media
+    | video_tag:
+      class: 'product-main__image-inner product-main__video',
+      autoplay: should_autoplay,
+      loop: should_loop,
+      muted: true,
+      playsinline: true,
+      preload: 'metadata',
+      controls: false
+  }}
+
+  <button
+    type="button"
+    class="product-main__video-toggle"
+    data-media-index="{{ media_index }}"
+    data-video-toggle
+    aria-label="Play or pause video"
+  >
+    <svg
+      class="product-main__video-icon product-main__video-icon--play"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path d="M8 5.5C8 4.59 8.99 4.05 9.75 4.56l9.5 6.5c0.67 0.46 0.67 1.42 0 1.88l-9.5 6.5C8.99 19.95 8 19.41 8 18.5V5.5z"/>
+    </svg>
+    <svg
+      class="product-main__video-icon product-main__video-icon--pause"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect x="5" y="4" width="4" height="16" rx="1.5"/>
+      <rect x="15" y="4" width="4" height="16" rx="1.5"/>
+    </svg>
+  </button>
+</div>
+
+{% stylesheet %}
+  .product-main-video-player {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-main-video-player .product-main__video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #000;
+    will-change: transform;
+  }
+
+  .product-main__video-toggle {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease-out, visibility 0.22s ease-out, background 0.18s ease-out;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .product-main__video-toggle:hover {
+    background: rgba(220, 220, 220, 0.85);
+  }
+
+  .product-main__video-toggle.is-active {
+    opacity: 0.8;
+    visibility: visible;
+  }
+
+  .product-main__video-icon {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 0px 1px rgba(0, 0, 0, 0.35));
+    transition: opacity 0.15s ease-out;
+  }
+
+  .product-main__video-icon--play {
+    display: block;
+    transform: translateX(-1px);
+  }
+
+  .product-main__video-icon--pause {
+    display: none;
+  }
+
+  .product-main__video-toggle.is-playing .product-main__video-icon--play {
+    display: none;
+  }
+
+  .product-main__video-toggle.is-playing .product-main__video-icon--pause {
+    display: block;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.__productMainVideoPlayerInitialized) return;
+    window.__productMainVideoPlayerInitialized = true;
+
+    function initVideoPlayer(playerEl, enableVideoLooping) {
+      if (!playerEl) return;
+
+      var video = playerEl.querySelector('.product-main__video');
+      var toggleBtn = playerEl.querySelector('.product-main__video-toggle');
+
+      if (!video || !toggleBtn) return;
+
+      var shouldAutoplay = playerEl.dataset.autoplay === 'true';
+
+      if (shouldAutoplay) {
+        video.loop = !!enableVideoLooping;
+        video.muted = true;
+        video.playsInline = true;
+        video
+          .play()
+          .then(function () {
+            toggleBtn.classList.add('is-playing');
+          })
+          .catch(function () {});
+      }
+
+      toggleBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+
+        video.loop = !!enableVideoLooping;
+
+        if (video.paused) {
+          video.muted = true;
+          video.playsInline = true;
+          video.play().catch(function () {});
+          toggleBtn.classList.add('is-playing');
+        } else {
+          video.pause();
+          toggleBtn.classList.remove('is-playing');
+        }
+      });
+
+      video.addEventListener('ended', function () {
+        if (!enableVideoLooping) {
+          toggleBtn.classList.remove('is-playing');
+        }
+      });
+    }
+
+    function initAllVideoPlayers(root) {
+      var container = root || document;
+
+      container.querySelectorAll('.product-main').forEach(function (section) {
+        var mediaColumn = section.querySelector('.product-main__media-column');
+        var enableVideoLooping = mediaColumn && mediaColumn.dataset.enableVideoLooping === 'true';
+
+        section.querySelectorAll('.product-main-video-player').forEach(function (playerEl) {
+          initVideoPlayer(playerEl, enableVideoLooping);
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initAllVideoPlayers(document);
+    });
+
+    document.addEventListener('shopify:section:load', function (event) {
+      if (!event.target) return;
+      initAllVideoPlayers(event.target);
+    });
+  })();
+{% endjavascript %}

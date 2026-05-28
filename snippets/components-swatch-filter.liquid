@@ -1,0 +1,107 @@
+{% doc %}
+  components-swatch-filter.liquid
+
+  Renders a list-style collection filter as color swatches.
+
+  优先顺序：
+  1. 如果 Search & Discovery 为该 filter value 配置了 swatch，则使用 filter_value.swatch.color。
+  2. 如果没有 swatch.color，则显示一个有边框的空白圆点。
+  3. 是否对“这个 filter 是颜色类”做区分，由外层（例如 collection-list-filter）通过 has_swatch 决定是否调用此 snippet。
+
+  @param {filter} filter - A list-type collection filter object.
+{% enddoc %}
+
+<div class="components-swatch-filter" data-components-swatch-filter>
+  {% for filter_value in filter.values %}
+    {% assign swatch_color = blank %}
+
+    {% if filter_value.swatch and filter_value.swatch.color %}
+      {% assign swatch_color = filter_value.swatch.color %}
+    {% endif %}
+
+    <label class="components-swatch-filter__option">
+      <input
+        type="checkbox"
+        name="{{ filter.param_name }}"
+        value="{{ filter_value.value }}"
+        class="components-swatch-filter__checkbox"
+        {% if filter_value.active %}
+          checked
+        {% endif %}
+      >
+      <span
+        class="components-swatch-filter__swatch"
+        {% if swatch_color != blank %}
+          style="background-color: {{ swatch_color }};"
+        {% endif %}
+        aria-hidden="true"
+      ></span>
+      {%- comment -%}
+        保留文字给屏幕阅读器，但不在视觉上展示
+      {%- endcomment -%}
+      <span class="visually-hidden">
+        {{ filter_value.label }}
+        {% if filter_value.count %}
+          ({{ filter_value.count }})
+        {% endif %}
+      </span>
+    </label>
+  {% endfor %}
+</div>
+
+{% stylesheet %}
+  .components-swatch-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between; /* ✅ 水平居中整行 swatches */
+    row-gap: 0.5rem; /* 行间距稍大一点 */
+    column-gap: 0.85rem; /* 列间距再略大一点 */
+    padding: 0.25rem 0.75rem; /* ✅ 容器左右加一点 padding，避免贴边 */
+  }
+
+  .components-swatch-filter__option {
+    /* 让一行大约 6 个：100% / 6 ≈ 16.66% */
+    flex: 0 0 calc(100% / 6 - 0.85rem);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    padding: 0.1rem 0; /* ✅ 每个 label 本身加一点点上下 padding，让点击区域舒服一点 */
+  }
+
+  /* 隐藏原生 checkbox，只用它提交表单和表示选中状态 */
+  .components-swatch-filter__checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .components-swatch-filter__swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.3);
+    background-color: rgba(var(--color-background), 1);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1);
+  }
+
+  .components-swatch-filter__option:hover .components-swatch-filter__swatch {
+    border-color: rgba(var(--color-foreground), 0.6);
+  }
+
+  /* 选中状态：用按钮主色做外圈，和其他组件保持一致 */
+  .components-swatch-filter__checkbox:checked + .components-swatch-filter__swatch,
+  .components-swatch-filter__swatch.is-selected {
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1),
+      0 0 0 2px rgba(var(--color-button, var(--color-foreground)), 1);
+  }
+
+  /* 已经不再显示文字，所以不需要 components-swatch-filter__text 样式 */
+
+  @media (max-width: 600px) {
+    .components-swatch-filter__option {
+      flex: 0 0 calc(100% / 4 - 0.85rem); /* 移动端每行约 4 个，避免太挤 */
+    }
+  }
+{% endstylesheet %}

@@ -146,3 +146,141 @@ button[disabled],
   box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   transform: none;
 }
+
+
+/* ============================================
+   Pill / Chip-style button (for filters, sort, etc.)
+   ============================================ */
+
+/* 通用胶囊按钮：可作用在 <button>、<a>、<summary> 等元素上 */
+.button--pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
+  /* 复用通用按钮的文字系统 */
+  font-family: var(--button-font);
+  font-weight: var(--button-font-weight);
+  font-style: var(--button-font-style);
+  font-size: var(--button-font-size);
+
+  /* 可以用统一的圆角变量，或者保持 6px（刚好和 var 一样） */
+  border-radius: var(--button-border-radius);
+
+  padding: 0.4rem 0.9rem;
+  background-color: rgba(var(--color-foreground), 0.06);
+  color: rgba(var(--color-foreground), 0.8);
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  list-style: none;
+  text-decoration: none;
+
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* 去掉默认 outline，由下面的 focus-visible 来接管 */
+.button--pill:focus {
+  outline: none;
+}
+
+/* hover：鼠标悬停时稍微亮一点 */
+.button--pill:hover {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* 当前页 / active 状态（分页、Tabs 等都可以用） */
+.button--pill--active {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* active 时 hover 不再叠加变化，保持稳定 */
+.button--pill--active:hover {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/*
+  键盘导航时的高亮逻辑：
+  - 只在所属的 <details> 处于 open 状态时，才给出更强的背景和 ring
+  - 鼠标点击只会触发 :focus，不一定是 :focus-visible，因此不会出现 ring
+*/
+details[open] .button--pill:focus,
+details[open] .button--pill:focus-visible {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* 只有键盘导航 (:focus-visible) 时，才加 ring */
+details[open] .button--pill:focus-visible {
+  box-shadow:
+    0 0 0 1px rgba(var(--color-background), 1),
+    0 0 0 3px rgba(var(--color-foreground), 0.35);
+}
+/* 基础 toggle pill 按钮，未激活状态 */
+.button--pill-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
+  font-family: var(--button-font);
+  font-weight: var(--button-font-weight);
+  font-style: var(--button-font-style);
+  font-size: var(--button-font-size);
+  border-radius: var(--button-border-radius);
+
+  padding: 0.4rem 0.9rem;
+  background-color: rgba(var(--color-foreground), 0.06);
+  color: rgba(var(--color-foreground), 0.8);
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  list-style: none;
+  text-decoration: none;
+
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* 不写 hover，让它在未展开时也保持稳定 */
+.button--pill-toggle:hover {
+  /* 空着即可，或者只改 cursor 都行 */
+}
+
+/* focus-visible：只加 ring，不改背景/文字，避免误以为是“开” */
+.button--pill-toggle:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgba(var(--color-background), 1),
+    0 0 0 3px rgba(var(--color-foreground), 0.35);
+}
+
+/* ========= 关键：基于 aria-expanded 的“激活”视觉 ========= */
+
+/* 当 aria-expanded="true" 时认为是展开（active） */
+.button--pill-toggle[aria-expanded="true"] {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* 展开状态下 hover 仍保持同样颜色，不跳来跳去 */
+.button--pill-toggle[aria-expanded="true"]:hover {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
+}
+
+/* 展开 + 键盘 focus-visible：高亮 + ring */
+.button--pill-toggle[aria-expanded="true"]:focus-visible {
+  box-shadow:
+    0 0 0 1px rgba(var(--color-background), 1),
+    0 0 0 3px rgba(var(--color-foreground), 0.35);
+}

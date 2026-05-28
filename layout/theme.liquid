@@ -302,7 +302,18 @@
     </script>
   </head>
 
-  <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+  {% liquid
+    assign default_scheme_handle = settings.default_color_scheme | default: 'scheme-1'
+  %}
+  <body
+    class="
+      gradient
+      color-{{ default_scheme_handle }}
+      {% if settings.animations_hover_elements != 'none' %}
+        animate--hover-{{ settings.animations_hover_elements }}
+      {% endif %}
+    "
+  >
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
@@ -376,5 +387,7 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+
+    {% render 'carousel-core' %}
   </body>
 </html>

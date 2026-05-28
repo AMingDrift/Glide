@@ -225,6 +225,25 @@
       "clear_filter": "Remove filter"
     }
   },
+  "collections": {
+    "controls": {
+      "filter": "Filter",
+      "product_count_all": "{{ count }} products",
+      "product_count_partial": "{{ count }} of {{ total }} products",
+      "sort_by": "Sort by",
+      "view_mode": "View mode",
+      "view_list": "List view",
+      "view_grid": "Grid view",
+      "filter_all": "All",
+      "remove_filter": "Remove filter {{ filter }}: {{ value }}",
+      "remove_price_filter": "Remove price filter",
+      "clear_all": "Clear all"
+    },
+    "list_filter": {
+      "selected_count": "{{ count }} selected",
+      "reset": "Reset"
+    }
+  },
   "templates": {
     "search": {
       "no_results": "No results found for “{{ terms }}”. Check the spelling or use a different word or phrase.",

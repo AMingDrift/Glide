@@ -1,0 +1,254 @@
+{% doc %}
+  Renders a reusable pill-style popup using <details> and <summary>.
+
+  这是一个纯 UI 组件，不关心具体数据。
+  建议通过参数 `content` 传入已经渲染好的 HTML/Liquid 内容。
+
+  @param {string} [summary_class] - 额外加在 <summary> 上的 class，用于复用通用按钮样式
+  @param {string} summary_label - Accessible label for the summary, used for aria-label.
+  @param {string} summary_text - Visible text for the summary button.
+  @param {string} [summary_icon] - Optional icon type. Currently supports "globe".
+  @param {string} [popup_label] - Accessible label for the popup content, used on the popup container.
+  @param {string} [variant_class] - Extra class name to apply to the root <details> for styling variants.
+  @param {string} [popup_alignment] - Alignment of the popup: "start" or "end". Defaults to "end".
+  @param {string} [content] - 已经渲染好的 popup 内容（通过 capture 传入）。
+
+  @example
+  {% capture popup_content %}
+    {% render 'popup-country-options' %}
+  {% endcapture %}
+
+  {% render 'popup-pill',
+    summary_label: 'localization.country_label' | t,
+    summary_text: localization.country.name,
+    summary_icon: 'globe',
+    popup_label: 'localization.country_label' | t,
+    content: popup_content
+  %}
+{% enddoc %}
+
+{% liquid
+  assign alignment = popup_alignment | default: 'end'
+%}
+
+<details
+  class="popup-pill{% if variant_class %} {{ variant_class }}{% endif %} popup-pill--align-{{ alignment }}"
+  data-popup-pill
+>
+  <summary
+    class="popup-pill__summary{% if summary_class %} {{ summary_class }}{% endif %}"
+    aria-label="{{ summary_label }}"
+  >
+    {% if summary_icon == 'globe' %}
+      <span class="popup-pill__icon" aria-hidden="true">
+        <svg class="popup-pill__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <g clip-path="url(#popup-pill-globe-clip)">
+            <path d="M2 18C2 26.8365 9.16344 34 18 34C26.8365 34 34 26.8365 34 18C34 9.16344 26.8365 2 18 2C9.16344 2 2 9.16344 2 18Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19.6 2.08C19.6 2.08 24.4 8.4 24.4 18C24.4 27.6 19.6 33.92 19.6 33.92" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16.4 33.92C16.4 33.92 11.6 27.6 11.6 18C11.6 8.4 16.4 2.08 16.4 2.08" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 23.6H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 12.4H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <defs>
+            <clipPath id="popup-pill-globe-clip">
+              <rect width="36" height="36" fill="none" />
+            </clipPath>
+          </defs>
+        </svg>
+      </span>
+    {% endif %}
+
+    <span class="popup-pill__current">
+      {{ summary_text }}
+    </span>
+
+    <span class="popup-pill__chevron" aria-hidden="true">
+      <svg class="popup-pill__chevron-svg" viewBox="0 0 9 7" aria-hidden="true" focusable="false">
+        <path d="M0.75 1.625L4.5 5.375L8.25 1.625" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </span>
+  </summary>
+
+  <div class="popup-pill__popup" role="dialog" aria-label="{{ popup_label }}">
+    {{ content }}
+  </div>
+</details>
+
+{% stylesheet %}
+  .popup-pill {
+    position: relative;
+    display: inline-block;
+  }
+
+  .popup-pill__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+    color: inherit;
+    background-color: transparent;
+    user-select: none;
+    padding: 0; /* 让具体 padding 交给 button--pill */
+    border-radius: 0; /* 让圆角交给 button--pill */
+  }
+
+  .popup-pill__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .popup-pill__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: rgb(var(--color-background));
+  }
+
+  .popup-pill__icon-svg {
+    width: 1rem;
+    height: 1rem;
+    color: rgba(var(--color-foreground), 1);
+    fill: none;
+  }
+
+  .popup-pill__chevron-svg {
+    width: 0.625rem;
+    height: 0.625rem;
+    transition: transform 150ms ease-out;
+    color: rgba(var(--color-foreground), 1);
+    fill: none;
+  }
+
+  .popup-pill[open] .popup-pill__chevron-svg {
+    transform: rotate(180deg);
+  }
+
+  .popup-pill__current {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  /* popup 的初始静态样式：透明 & 上移 */
+  .popup-pill__popup {
+    position: absolute;
+    top: 100%;
+    margin-top: 0.375rem;
+    min-width: 14rem;
+    width: max-content;
+    max-width: 16rem;
+    padding: 0.5rem;
+    background-color: rgb(var(--color-background));
+    border: 1px solid rgba(var(--color-foreground), 0.16);
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 30px rgba(var(--color-foreground), 0.08);
+    color: rgba(var(--color-foreground), 1);
+    z-index: 10;
+    text-align: left;
+
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  .popup-pill--align-start .popup-pill__popup {
+    left: 0;
+  }
+
+  .popup-pill--align-end .popup-pill__popup {
+    right: 0;
+  }
+
+  /* 真正触发动画的 class：每次添加时播放一遍 */
+  .popup-pill__popup--animate-in {
+    animation: popup-pill-fade-in 150ms ease-out forwards;
+  }
+
+  .popup-pill__popup--immediate-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes popup-pill-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    // 全局只绑定一次“点击外部关闭所有 popup”的监听
+    if (!window.__popupPillGlobalClickBound) {
+      window.__popupPillGlobalClickBound = true;
+
+      document.addEventListener('click', function (event) {
+        if (!document.documentElement.contains(event.target)) {
+          return;
+        }
+
+        var openPopups = document.querySelectorAll('details[data-popup-pill][open]');
+        openPopups.forEach(function (details) {
+          if (!details.contains(event.target)) {
+            details.open = false;
+          }
+        });
+      });
+    }
+
+    function initPopupPills(root) {
+      var scope = root || document;
+      var popupDetailsList = scope.querySelectorAll('details[data-popup-pill]');
+
+      popupDetailsList.forEach(function (details) {
+        if (details.__popupPillInitialized) return;
+        details.__popupPillInitialized = true;
+
+        var popup = details.querySelector('.popup-pill__popup');
+        if (!popup) return;
+
+        details.addEventListener('toggle', function () {
+          if (details.open) {
+            // 如果这是一次“被恢复”的打开，并且要求跳过动画
+            if (details.dataset.skipNextPopupAnimate === 'true') {
+              // 清掉标记，以免影响下一次正常用户点击
+              delete details.dataset.skipNextPopupAnimate;
+              // 确保不带动画 class，维持 popup 的静态样式
+              popup.classList.remove('popup-pill__popup--animate-in');
+              popup.classList.add('popup-pill__popup--immediate-in');
+              return;
+            }
+            popup.classList.remove('popup-pill__popup--immediate-in');
+            // void popup.offsetWidth;
+            popup.classList.add('popup-pill__popup--animate-in');
+          } else {
+            popup.classList.remove('popup-pill__popup--animate-in');
+            popup.classList.remove('popup-pill__popup--immediate-in');
+          }
+        });
+      });
+    }
+
+    window.initPopupPills = initPopupPills;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initPopupPills(document);
+    });
+
+    document.addEventListener('shopify:section:load', function (event) {
+      initPopupPills(event.target);
+    });
+  })();
+{% endjavascript %}

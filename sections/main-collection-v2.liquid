@@ -1,0 +1,391 @@
+{% if collection %}
+  <section
+    id="main-collection-v2-{{ section.id }}"
+    class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-v2' %}"
+    data-section-id="{{ section.id }}"
+    data-section-type="main-collection-v2"
+    style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+  >
+    {%- liquid
+      assign current_sort_by = collection.sort_by | default: collection.default_sort_by
+    -%}
+
+    <form
+      id="main-collection-v2-filters-form-{{ section.id }}"
+      class="main-collection-v2__filters-wrapper"
+      method="get"
+      data-main-collection-filters
+    >
+      <header class="main-collection-v2__header">
+        <div class="main-collection-v2__title-area">
+          <h1 class="main-collection-v2__title">
+            {{ collection.title | escape }}
+          </h1>
+
+          {% if section.settings.show_description and collection.description != blank %}
+            <div class="main-collection-v2__description">
+              {{ collection.description }}
+            </div>
+          {% endif %}
+        </div>
+      </header>
+
+      {% render 'collection-controls', collection: collection, current_sort_by: current_sort_by %}
+    </form>
+
+    {% paginate collection.products by section.settings.products_per_page %}
+      <div class="main-collection-v2__results-wrapper main-collection-v2__results-wrapper--initial" data-products-area>
+        {% if collection.products_count > 0 %}
+          <div class="main-collection-v2__results">
+            <div class="main-collection-v2__grid">
+              {% for product in collection.products %}
+                {% render 'product-card', product: product %}
+              {% endfor %}
+            </div>
+
+            {% if paginate.pages > 1 %}
+              <nav class="main-collection-v2__pagination" role="navigation" aria-label="Pagination">
+                <ul class="main-collection-v2__pagination-list">
+                  {% if paginate.previous %}
+                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--prev">
+                      <a
+                        href="{{ paginate.previous.url }}"
+                        class="main-collection-v2__pagination-link button--pill"
+                      >
+                        <span
+                          aria-hidden="true"
+                          class="main-collection-v2__pagination-icon main-collection-v2__pagination-icon--left"
+                        >
+                          {% render 'icon-chevron-left',
+                            class: 'main-collection-v2__pagination-icon-svg',
+                            width: 16,
+                            height: 16
+                          %}
+                        </span>
+                        <span>Previous</span>
+                      </a>
+                    </li>
+                  {% endif %}
+
+                  {% for part in paginate.parts %}
+                    <li class="main-collection-v2__pagination-item">
+                      {% if part.is_link %}
+                        <a
+                          href="{{ part.url }}"
+                          class="main-collection-v2__pagination-link button--pill"
+                        >
+                          {{ part.title }}
+                        </a>
+                      {% else %}
+                        <span
+                          class="main-collection-v2__pagination-link button--pill button--pill--active"
+                          aria-current="page"
+                        >
+                          {{ part.title }}
+                        </span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+
+                  {% if paginate.next %}
+                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--next">
+                      <a
+                        href="{{ paginate.next.url }}"
+                        class="main-collection-v2__pagination-link button--pill"
+                      >
+                        <span>Next</span>
+                        <span
+                          aria-hidden="true"
+                          class="main-collection-v2__pagination-icon main-collection-v2__pagination-icon--right"
+                        >
+                          {% render 'icon-chevron-right',
+                            class: 'main-collection-v2__pagination-icon-svg',
+                            width: 16,
+                            height: 16
+                          %}
+                        </span>
+                      </a>
+                    </li>
+                  {% endif %}
+                </ul>
+              </nav>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="main-collection-v2__empty">No products found in this collection.</p>
+        {% endif %}
+      </div>
+    {% endpaginate %}
+  </section>
+{% else %}
+  <section class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-v2 main-collection-v2--no-collection' %}">
+    <p>No collection context available for this template.</p>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .main-collection-v2 {
+    width: 100%;
+    padding: 32px 16px;
+  }
+
+  .main-collection-v2__filters-wrapper {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .main-collection-v2__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    align-items: flex-start;
+  }
+
+  .main-collection-v2__title-area {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .main-collection-v2__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.6rem;
+    color: inherit;
+  }
+
+  .main-collection-v2__description {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .main-collection-v2__results {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .main-collection-v2__grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* 在 main-collection-v2 里，所有 product-card 跟随 grid 占满列宽 */
+  .main-collection-v2 .product-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .main-collection-v2--view-list .main-collection-v2__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main-collection-v2--view-list .product-card {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .main-collection-v2--view-list .product-card__image-link {
+    flex: 0 0 40%;
+    max-width: 260px;
+  }
+
+  .main-collection-v2--view-list .product-card__info {
+    flex: 1 1 auto;
+    margin-top: 0;
+  }
+
+  .main-collection-v2--view-grid .main-collection-v2__grid {
+    grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
+  }
+
+  .main-collection-v2--view-grid .product-card {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .main-collection-v2__pagination {
+    display: flex;
+    justify-content: center;
+  }
+
+  .main-collection-v2__pagination-list {
+    display: inline-flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.25rem;
+  }
+
+  .main-collection-v2__pagination-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+  }
+
+  .main-collection-v2__pagination-link[aria-current='page'] {
+    font-weight: 600;
+  }
+
+  .main-collection-v2__pagination-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-collection-v2__pagination-icon-svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+  }
+
+  .main-collection-v2__empty {
+    margin: 2rem 0;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .main-collection-v2--no-collection {
+    padding: 32px 16px;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    clip: rect(0, 0, 0, 0) !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+
+  /* 初始化 & 加载状态 */
+  .main-collection-v2__results-wrapper--initial,
+  .main-collection-v2__results-wrapper--loading {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .main-collection-v2__results-wrapper--initial > * {
+    opacity: 0;
+  }
+
+  .main-collection-v2__results-wrapper--loading > * {
+    opacity: 0.6;
+  }
+
+  .main-collection-v2__results-wrapper--initial::before,
+  .main-collection-v2__results-wrapper--loading::before {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    left: 50%;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 3px solid rgba(var(--color-foreground), 0.15);
+    border-top-color: rgba(var(--color-foreground), 0.7);
+    transform: translateX(-50%) rotate(0deg);
+    transform-origin: center;
+    animation: main-collection-v2-spinner 0.7s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes main-collection-v2-spinner {
+    to {
+      transform: translateX(-50%) rotate(360deg);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .main-collection-v2 {
+      padding-inline: 16px;
+    }
+
+    .main-collection-v2__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .main-collection-v2--view-list .main-collection-v2__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .main-collection-v2--view-list .product-card {
+      flex-direction: column;
+    }
+
+    .main-collection-v2--view-list .product-card__image-link {
+      flex: 0 0 auto;
+      max-width: 100%;
+    }
+
+    .main-collection-v2--view-grid .main-collection-v2__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .main-collection-v2 {
+      padding-block: 48px;
+      padding-inline: 3rem;
+    }
+  }
+{% endstylesheet %}
+
+<script src="{{ 'main-collection-v2.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Main collection V2",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "Use custom color scheme",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show collection description",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "grid_columns_desktop",
+      "label": "Products per row on desktop in grid view",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "Main collection V2",
+      "category": "Collection"
+    }
+  ]
+}
+{% endschema %}

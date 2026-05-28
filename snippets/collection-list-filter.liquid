@@ -1,0 +1,98 @@
+{% doc %}
+  Renders a list-type collection filter inside a popup-pill.
+
+  @param {filter} filter - The list-type collection filter object
+{% enddoc %}
+
+{%- assign active_values_count = filter.active_values.size -%}
+
+{%- assign summary_text = filter.label -%}
+{%- if active_values_count > 0 -%}
+  {%- assign summary_text = summary_text | append: ' (' | append: active_values_count | append: ')' -%}
+{%- endif -%}
+
+{% capture list_filter_content %}
+  <div class="list-filter-popup__header">
+    <span class="list-filter-popup__selected">
+      {{ 'collections.list_filter.selected_count' | t: count: active_values_count }}
+    </span>
+    <button
+      type="button"
+      class="list-filter-popup__reset"
+      data-filter-reset="list"
+    >
+      {{ 'collections.list_filter.reset' | t }}
+    </button>
+  </div>
+
+  {% liquid
+    assign has_swatch = false
+    for filter_value in filter.values
+      if filter_value.swatch
+        assign has_swatch = true
+        break
+      endif
+    endfor
+  %}
+
+  <div class="list-filter-popup__list">
+    {% if has_swatch %}
+      {% render 'components-swatch-filter', filter: filter %}
+    {% else %}
+      {% for filter_value in filter.values %}
+        {% render 'components-checkbox',
+          name: filter.param_name,
+          value: filter_value.value,
+          label: filter_value.label,
+          count: filter_value.count,
+          checked: filter_value.active
+        %}
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endcapture %}
+
+{% render 'popup-pill',
+  summary_label: filter.label,
+  summary_text: summary_text,
+  popup_label: filter.label,
+  popup_alignment: 'start',
+  summary_class: 'button--pill',
+  content: list_filter_content
+%}
+
+{% stylesheet %}
+  .list-filter-popup__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.5rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+    margin-bottom: 0.5rem;
+  }
+
+  .list-filter-popup__selected {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    opacity: 0.8;
+  }
+
+  .list-filter-popup__reset {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+    padding: 0;
+    border: none;
+    background: none;
+    color: rgba(var(--color-link, var(--color-foreground)), 1);
+  }
+
+  .list-filter-popup__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+{% endstylesheet %}

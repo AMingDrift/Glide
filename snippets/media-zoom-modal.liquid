@@ -32,13 +32,14 @@
   data-media-item-selector="{{ media_item_selector | default: '' }}"
   data-thumb-selector="{{ thumb_selector | default: '' }}"
   data-zoom-trigger-selector="{{ zoom_trigger_selector | default: '' }}"
+  data-media-layout="{{ media_layout | default: '' }}"
 >
   <div class="media-zoom-modal__backdrop" data-media-zoom-modal-close></div>
   <div class="media-zoom-modal__dialog">
     <button
       type="button"
       class="media-zoom-modal__close"
-      aria-label="{{ 'general.close' | t | default: 'Close' }}"
+      aria-label="Close"
       data-media-zoom-modal-close
     >
       <svg
@@ -244,424 +245,336 @@
 {% endstylesheet %}
 
 {% javascript %}
-  document.addEventListener('DOMContentLoaded', function () {
-    var dialogs = document.querySelectorAll('dialog[data-media-zoom-modal]');
-    if (!dialogs.length) return;
+  (function () {
+    function initMediaZoomModals(root) {
+      const scope = root || document;
+      const dialogs = scope.querySelectorAll('dialog[data-media-zoom-modal]');
+      if (!dialogs.length) return;
 
-    dialogs.forEach(function (modal) {
-      // 从 data-* 读取配置
-      var sectionId = modal.getAttribute('data-section-id');
-      var rootSelector = modal.getAttribute('data-root-selector') || '';
-      var mainMediaSelector = modal.getAttribute('data-main-media-selector') || '';
-      var mediaItemSelector = modal.getAttribute('data-media-item-selector') || '';
-      var thumbSelector = modal.getAttribute('data-thumb-selector') || '';
-      var zoomTriggerSelector = modal.getAttribute('data-zoom-trigger-selector') || '';
+      dialogs.forEach((modal) => {
+        if (modal.dataset.mediaZoomInitialized === 'true') return;
+        modal.dataset.mediaZoomInitialized = 'true';
 
-      if (!mainMediaSelector || !mediaItemSelector) return;
+        const sectionId = modal.dataset.sectionId;
+        const rootSelector = modal.dataset.rootSelector || '';
+        const mainMediaSelector = modal.dataset.mainMediaSelector || '';
+        const mediaItemSelector = modal.dataset.mediaItemSelector || '';
+        const thumbSelector = modal.dataset.thumbSelector || '';
+        const zoomTriggerSelector = modal.dataset.zoomTriggerSelector || '';
+        const mediaLayout = modal.dataset.mediaLayout || '';
 
-      // 定位根容器（优先用 root_selector，否则用 data-section-id）
-      var root;
-      if (rootSelector) {
-        root = modal.closest(rootSelector) || document.querySelector(rootSelector);
-      }
-      if (!root && sectionId) {
-        root = document.querySelector('[data-section-id="' + sectionId + '"]');
-      }
-      if (!root) {
-        // fallback：整个 document
-        root = document;
-      }
+        if (!mainMediaSelector || !mediaItemSelector) return;
 
-      var mainWrapper = root.querySelector(mainMediaSelector);
-      var mediaContainers = mainWrapper ? mainWrapper.querySelectorAll(mediaItemSelector) : null;
-      var modalMediaContainer = modal.querySelector('[data-media-zoom-modal-media-container]');
-      var modalCloseEls = modal.querySelectorAll('[data-media-zoom-modal-close]');
-      var modalPrev = modal.querySelector('[data-media-zoom-modal-prev]');
-      var modalNext = modal.querySelector('[data-media-zoom-modal-next]');
-      var thumbs = thumbSelector ? root.querySelectorAll(thumbSelector) : null;
-
-      if (!mediaContainers || !mediaContainers.length || !modalMediaContainer) return;
-
-      var modalIndex = 0;
-
-      function getCurrentIndexFromActiveThumb() {
-        if (!thumbs || !thumbs.length || !thumbSelector) return 0;
-        var activeThumb = root.querySelector(thumbSelector + '.is-active');
-        if (activeThumb) {
-          return Array.prototype.indexOf.call(thumbs, activeThumb);
+        let modalRoot = null;
+        if (rootSelector) {
+          modalRoot = modal.closest(rootSelector) || document.querySelector(rootSelector);
         }
-        return 0;
-      }
+        if (!modalRoot && sectionId) {
+          modalRoot = document.querySelector(`[data-section-id="${sectionId}"]`);
+        }
+        modalRoot ||= document;
 
-      function createModalMedia(index) {
-        if (!mediaContainers || !mediaContainers[index]) return null;
+        const mainWrapper = modalRoot.querySelector(mainMediaSelector);
+        const mediaContainers = mainWrapper?.querySelectorAll(mediaItemSelector);
+        const modalMediaContainer = modal.querySelector('[data-media-zoom-modal-media-container]');
+        const modalCloseEls = modal.querySelectorAll('[data-media-zoom-modal-close]');
+        const modalPrev = modal.querySelector('[data-media-zoom-modal-prev]');
+        const modalNext = modal.querySelector('[data-media-zoom-modal-next]');
+        const thumbs = thumbSelector ? modalRoot.querySelectorAll(thumbSelector) : null;
 
-        var container = mediaContainers[index];
-        // 兼容：容器里可能是 <video> 或 class 包装的 video
-        // TODO: 存在 .main-product-v2__video 要重构为 .media-zoom-modal__video
-        // TODO: 这种初始化方式可能只能获取一个video
-        var videoEl = container.querySelector('video, .media-zoom-modal__video, .main-product-v2__video');
-        var el;
+        if (!mediaContainers?.length || !modalMediaContainer) return;
 
-        if (videoEl) {
-          var videoSrc = videoEl.getAttribute('src');
+        let modalIndex = 0;
+
+        function getCurrentIndex(mediaId) {
+          if (mediaLayout === 'carousel') {
+            if (!thumbs?.length) return 0;
+            const activeThumb = modalRoot.querySelector(`${thumbSelector}.is-active`);
+            return activeThumb ? Array.from(thumbs).indexOf(activeThumb) : 0;
+          }
+
+          if (mediaLayout === 'grid' && mediaId) {
+            const index = Array.from(mediaContainers).findIndex((item) => item.dataset.mediaId === mediaId);
+            return index !== -1 ? index : 0;
+          }
+
+          return 0;
+        }
+
+        function createModalMedia(index) {
+          const container = mediaContainers[index];
+          if (!container) return null;
+
+          const videoEl = container.querySelector('video, .media-zoom-modal__video, .main-product-v2__video');
+
+          if (videoEl) {
+            return createVideoElement(videoEl);
+          } else {
+            return createImageElement(container);
+          }
+        }
+
+        function createVideoElement(containerVideo) {
+          let videoSrc = containerVideo.src;
           if (!videoSrc) {
-            var sourceEl = videoEl.querySelector('source');
-            if (sourceEl) {
-              videoSrc = sourceEl.getAttribute('src') || sourceEl.src;
-            }
+            const source = containerVideo.querySelector('source');
+            videoSrc = source?.src || '';
           }
 
-          el = document.createElement('video');
-          el.className = 'media-zoom-modal__image media-zoom-modal__video';
-          if (videoSrc) {
-            el.src = videoSrc;
-          }
+          const video = document.createElement('video');
+          video.className = 'media-zoom-modal__image media-zoom-modal__video';
+          video.src = videoSrc;
 
-          el.muted = true;
-          el.playsInline = true;
-          el.loop = true;
-          el.controls = false;
-          el.preload = 'metadata';
+          video.muted = true;
+          video.playsInline = true;
+          video.loop = true;
+          video.controls = false;
+          video.preload = 'metadata';
 
-          el.setAttribute('muted', '');
-          el.setAttribute('playsinline', '');
-          el.setAttribute('loop', '');
-          el.removeAttribute('controls');
-
-          var playPromise = el.play();
-          if (playPromise && playPromise.catch) {
-            playPromise.catch(function () {});
-          }
-
-          el.addEventListener('loadeddata', function () {
-            el.classList.add('media-zoom-modal__image--loaded');
+          video.addEventListener('loadeddata', () => {
+            video.classList.add('media-zoom-modal__image--loaded');
           });
-        } else {
-          var largeSrc = container.getAttribute('data-large-src') || '';
 
+          video.play()?.catch(() => {});
+          return video;
+        }
+
+        function createImageElement(container) {
+          let largeSrc = container.dataset.largeSrc || '';
           if (!largeSrc) {
-            var innerImg = container.querySelector('img');
-            if (innerImg) {
-              largeSrc = innerImg.currentSrc || innerImg.src;
+            const img = container.querySelector('img');
+            largeSrc = img?.currentSrc || img?.src || '';
+          }
+
+          const img = document.createElement('img');
+          img.className = 'media-zoom-modal__image';
+          img.src = largeSrc;
+          img.alt = container.querySelector('img')?.alt || '';
+
+          img.addEventListener('load', () => {
+            img.classList.add('media-zoom-modal__image--loaded');
+          });
+          return img;
+        }
+
+        function initModalDrag(mediaEl) {
+          if (!mediaEl || mediaContainers.length <= 1) return;
+
+          let isDragging = false;
+          let startX = 0;
+          let currentX = 0;
+          let previousMediaEl = null;
+          let activePointerId = null;
+          let hasMovedSignificantly = false;
+
+          function startDrag(e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+            isDragging = true;
+            hasMovedSignificantly = false;
+            activePointerId = e.pointerId;
+            startX = e.clientX;
+            currentX = 0;
+
+            mediaEl.setPointerCapture?.(activePointerId);
+            mediaEl.style.transition = 'none';
+            mediaEl.style.transform = 'translateX(0)';
+
+            if (modalIndex > 0) {
+              previousMediaEl = createModalMedia(modalIndex - 1);
+              if (previousMediaEl) {
+                Object.assign(previousMediaEl.style, {
+                  position: 'absolute',
+                  left: '-100%',
+                  top: 0,
+                  width: '100%',
+                  height: '100%',
+                  transform: 'translateX(0)',
+                  touchAction: 'none',
+                });
+                modalMediaContainer.appendChild(previousMediaEl);
+              }
+            }
+
+            if (e.cancelable) e.preventDefault();
+          }
+
+          function onMove(e) {
+            if (!isDragging || e.pointerId !== activePointerId) return;
+            if (e.cancelable) e.preventDefault();
+
+            const deltaX = e.clientX - startX;
+            currentX = deltaX;
+            if (Math.abs(deltaX) >= 5) hasMovedSignificantly = true;
+
+            const maxIndex = mediaContainers.length - 1;
+            const atFirst = modalIndex === 0;
+            const atLast = modalIndex === maxIndex;
+
+            let resistance = 1;
+            if ((atFirst && deltaX > 0) || (atLast && deltaX < 0)) resistance = 0.35;
+
+            const adjustedX = currentX * resistance;
+            mediaEl.style.transform = `translateX(${adjustedX}px)`;
+
+            if (previousMediaEl && deltaX > 0) {
+              previousMediaEl.style.transform = `translateX(${adjustedX - previousMediaEl.offsetWidth}px)`;
             }
           }
 
-          el = document.createElement('img');
-          el.className = 'media-zoom-modal__image';
-          el.src = largeSrc || '';
+          function endDrag(e) {
+            if (!isDragging || e.pointerId !== activePointerId) return;
 
-          var innerImg2 = container.querySelector('img');
-          el.alt = innerImg2 ? innerImg2.alt || '' : '';
+            isDragging = false;
+            mediaEl.releasePointerCapture?.(activePointerId);
+            activePointerId = null;
 
-          el.addEventListener('load', function () {
-            el.classList.add('media-zoom-modal__image--loaded');
-          });
-        }
+            const threshold = 80;
+            const maxIndex = mediaContainers.length - 1;
+            const atFirst = modalIndex === 0;
+            const atLast = modalIndex === maxIndex;
 
-        return el;
-      }
+            if (Math.abs(currentX) > threshold && hasMovedSignificantly) {
+              const movedLeft = currentX < 0;
 
-      function initModalDrag(mediaEl) {
-        if (!mediaEl || mediaContainers.length <= 1) return;
+              if (movedLeft && !atLast) {
+                switchMedia(modalIndex + 1, 1);
+              } else if (!movedLeft && !atFirst) {
+                switchMedia(modalIndex - 1, -1);
+              }
+              return;
+            }
 
-        var isDragging = false;
-        var startX = 0;
-        var currentX = 0;
-        var previousMediaEl = null;
-        var activePointerId = null;
-        var hasMovedSignificantly = false;
+            mediaEl.style.transition = 'transform 180ms ease-out';
+            mediaEl.style.transform = 'translateX(0)';
 
-        function startDrag(event) {
-          if (event.pointerType === 'mouse' && event.button !== 0) return;
-
-          isDragging = true;
-          hasMovedSignificantly = false;
-          activePointerId = event.pointerId;
-          startX = event.clientX;
-          currentX = 0;
-
-          if (mediaEl.setPointerCapture) {
-            try {
-              mediaEl.setPointerCapture(activePointerId);
-            } catch (e) {}
-          }
-
-          mediaEl.style.transition = 'none';
-          mediaEl.style.transform = 'translateX(0px)';
-
-          if (modalIndex > 0) {
-            previousMediaEl = createModalMedia(modalIndex - 1);
             if (previousMediaEl) {
-              previousMediaEl.style.position = 'absolute';
-              previousMediaEl.style.left = '-100%';
-              previousMediaEl.style.top = '0';
-              previousMediaEl.style.width = '100%';
-              previousMediaEl.style.height = '100%';
-              previousMediaEl.style.transform = 'translateX(0px)';
-              previousMediaEl.style.touchAction = 'none';
-              modalMediaContainer.appendChild(previousMediaEl);
+              previousMediaEl.style.transition = 'transform 180ms ease-out';
+              previousMediaEl.style.transform = `translateX(-${previousMediaEl.offsetWidth}px)`;
+              setTimeout(() => previousMediaEl?.remove(), 180);
             }
           }
 
-          if (event.cancelable) {
-            event.preventDefault();
+          function switchMedia(newIndex, direction) {
+            const newMedia = createModalMedia(newIndex);
+            if (!newMedia) return;
+
+            Object.assign(newMedia.style, {
+              position: 'absolute',
+              left: direction === 1 ? '100%' : '-100%',
+              top: 0,
+              width: '100%',
+              height: '100%',
+              transform: 'translateX(0)',
+              touchAction: 'none',
+            });
+            modalMediaContainer.appendChild(newMedia);
+
+            void newMedia.offsetWidth;
+            mediaEl.style.transition = 'transform 300ms ease-out';
+            newMedia.style.transition = 'transform 300ms ease-out';
+
+            mediaEl.style.transform = `translateX(${direction * -mediaEl.offsetWidth}px)`;
+            newMedia.style.transform = `translateX(${direction * -mediaEl.offsetWidth}px)`;
+
+            setTimeout(() => {
+              mediaEl.remove();
+              previousMediaEl?.remove();
+              modalIndex = newIndex;
+
+              Object.assign(newMedia.style, {
+                position: 'static',
+                transform: 'translateX(0)',
+                transition: 'none',
+              });
+              initModalDrag(newMedia);
+            }, 300);
+          }
+
+          mediaEl.addEventListener('pointerdown', startDrag, { passive: false });
+          mediaEl.addEventListener('pointermove', onMove, { passive: false });
+          mediaEl.addEventListener('pointerup', endDrag);
+          mediaEl.addEventListener('pointercancel', endDrag);
+          mediaEl.addEventListener('dragstart', (e) => e.preventDefault());
+        }
+
+        function updateModalImage() {
+          modalIndex = Math.max(0, Math.min(modalIndex, mediaContainers.length - 1));
+          modalMediaContainer.innerHTML = '';
+
+          const el = createModalMedia(modalIndex);
+          if (!el) return;
+
+          modalMediaContainer.appendChild(el);
+          initModalDrag(el);
+        }
+
+        function openModal(mediaId) {
+          modalIndex = getCurrentIndex(mediaId);
+          updateModalImage();
+
+          document.documentElement.style.overflow = 'hidden';
+          if (modal.showModal) {
+            modal.showModal();
+          } else {
+            modal.setAttribute('open', '');
           }
         }
 
-        function onMove(event) {
-          if (!isDragging) return;
-          if (event.pointerId !== activePointerId) return;
-
-          if (event.cancelable) {
-            event.preventDefault();
+        function closeModal() {
+          if (modal.close) {
+            modal.close();
+          } else {
+            modal.removeAttribute('open');
           }
-
-          var deltaX = event.clientX - startX;
-          currentX = deltaX;
-
-          if (Math.abs(deltaX) >= 5) {
-            hasMovedSignificantly = true;
-          }
-
-          var maxIndex = mediaContainers.length - 1;
-          var atFirst = modalIndex === 0;
-          var atLast = modalIndex === maxIndex;
-
-          var resistance = 1;
-          if ((atFirst && deltaX > 0) || (atLast && deltaX < 0)) {
-            resistance = 0.35;
-          }
-
-          var adjustedX = currentX * resistance;
-
-          mediaEl.style.transform = 'translateX(' + adjustedX + 'px)';
-
-          if (previousMediaEl && deltaX > 0) {
-            previousMediaEl.style.transform = 'translateX(' + (adjustedX - previousMediaEl.offsetWidth) + 'px)';
-          }
+          document.documentElement.style.overflow = '';
         }
 
-        function endDrag(event) {
-          if (!isDragging) return;
-          if (event.pointerId !== activePointerId) return;
+        if (zoomTriggerSelector) {
+          const triggers = modalRoot.querySelectorAll(zoomTriggerSelector);
+          triggers.forEach((trigger) => {
+            const mediaId = mediaLayout === 'grid' ? trigger.closest('[data-media-id]')?.dataset.mediaId : null;
 
-          isDragging = false;
-
-          if (mediaEl.releasePointerCapture && activePointerId != null) {
-            try {
-              mediaEl.releasePointerCapture(activePointerId);
-            } catch (e) {}
-          }
-          activePointerId = null;
-
-          var threshold = 80;
-          var maxIndex = mediaContainers.length - 1;
-          var atFirst = modalIndex === 0;
-          var atLast = modalIndex === maxIndex;
-
-          if (Math.abs(currentX) > threshold && hasMovedSignificantly) {
-            var movedLeft = currentX < 0;
-
-            if (movedLeft && !atLast) {
-              var nextIdx = modalIndex + 1;
-              var nextMediaEl = createModalMedia(nextIdx);
-
-              if (nextMediaEl) {
-                nextMediaEl.style.position = 'absolute';
-                nextMediaEl.style.left = '100%';
-                nextMediaEl.style.top = '0';
-                nextMediaEl.style.width = '100%';
-                nextMediaEl.style.height = '100%';
-                nextMediaEl.style.transform = 'translateX(0px)';
-                nextMediaEl.style.touchAction = 'none';
-                modalMediaContainer.appendChild(nextMediaEl);
-
-                void nextMediaEl.offsetWidth;
-
-                mediaEl.style.transition = 'transform 300ms ease-out';
-                mediaEl.style.transform = 'translateX(-' + mediaEl.offsetWidth + 'px)';
-                nextMediaEl.style.transition = 'transform 300ms ease-out';
-                nextMediaEl.style.transform = 'translateX(-' + mediaEl.offsetWidth + 'px)';
-
-                setTimeout(function () {
-                  if (modalMediaContainer.contains(mediaEl)) modalMediaContainer.removeChild(mediaEl);
-                  if (previousMediaEl && modalMediaContainer.contains(previousMediaEl))
-                    modalMediaContainer.removeChild(previousMediaEl);
-
-                  modalIndex = nextIdx;
-                  nextMediaEl.style.position = 'static';
-                  nextMediaEl.style.transform = 'translateX(0px)';
-                  nextMediaEl.style.transition = 'none';
-                  initModalDrag(nextMediaEl);
-                }, 300);
-
-                return;
-              }
-            } else if (!movedLeft && !atFirst) {
-              var prevIdx = modalIndex - 1;
-              var prevMediaEl = createModalMedia(prevIdx);
-
-              if (prevMediaEl) {
-                prevMediaEl.style.position = 'absolute';
-                prevMediaEl.style.left = '-100%';
-                prevMediaEl.style.top = '0';
-                prevMediaEl.style.width = '100%';
-                prevMediaEl.style.height = '100%';
-                prevMediaEl.style.transform = 'translateX(0px)';
-                prevMediaEl.style.touchAction = 'none';
-                modalMediaContainer.appendChild(prevMediaEl);
-
-                void prevMediaEl.offsetWidth;
-
-                mediaEl.style.transition = 'transform 300ms ease-out';
-                mediaEl.style.transform = 'translateX(' + mediaEl.offsetWidth + 'px)';
-                prevMediaEl.style.transition = 'transform 300ms ease-out';
-                prevMediaEl.style.transform = 'translateX(' + mediaEl.offsetWidth + 'px)';
-
-                setTimeout(function () {
-                  if (modalMediaContainer.contains(mediaEl)) modalMediaContainer.removeChild(mediaEl);
-                  if (previousMediaEl && modalMediaContainer.contains(previousMediaEl))
-                    modalMediaContainer.removeChild(previousMediaEl);
-
-                  modalIndex = prevIdx;
-                  prevMediaEl.style.position = 'static';
-                  prevMediaEl.style.transform = 'translateX(0px)';
-                  prevMediaEl.style.transition = 'none';
-                  initModalDrag(prevMediaEl);
-                }, 300);
-
-                return;
-              }
-            }
-          }
-
-          mediaEl.style.transition = 'transform 180ms ease-out';
-          mediaEl.style.transform = 'translateX(0px)';
-
-          if (previousMediaEl && modalMediaContainer.contains(previousMediaEl)) {
-            previousMediaEl.style.transition = 'transform 180ms ease-out';
-            previousMediaEl.style.transform = 'translateX(-' + previousMediaEl.offsetWidth + 'px)';
-            setTimeout(function () {
-              if (modalMediaContainer.contains(previousMediaEl)) {
-                modalMediaContainer.removeChild(previousMediaEl);
-              }
-            }, 180);
-          }
-        }
-
-        mediaEl.addEventListener('pointerdown', startDrag, { passive: false });
-        mediaEl.addEventListener('pointermove', onMove, { passive: false });
-        mediaEl.addEventListener('pointerup', endDrag, { passive: false });
-        mediaEl.addEventListener('pointercancel', endDrag, { passive: false });
-
-        mediaEl.addEventListener('dragstart', function (event) {
-          event.preventDefault();
-        });
-      }
-
-      function updateModalImage() {
-        if (!modalMediaContainer || !mediaContainers || !mediaContainers.length) return;
-
-        if (modalIndex < 0 || modalIndex >= mediaContainers.length) {
-          modalIndex = 0;
-        }
-
-        modalMediaContainer.innerHTML = '';
-
-        var el = createModalMedia(modalIndex);
-        if (!el) return;
-
-        modalMediaContainer.appendChild(el);
-
-        if (el.tagName === 'VIDEO') {
-          var playPromise = el.play();
-          if (playPromise && playPromise.catch) {
-            playPromise.catch(function () {});
-          }
-        }
-
-        initModalDrag(el);
-      }
-
-      function openModal() {
-        if (!modal || !modalMediaContainer) return;
-
-        modalIndex = getCurrentIndexFromActiveThumb();
-        updateModalImage();
-
-        document.documentElement.style.overflow = 'hidden';
-        document.body.style.overflow = 'hidden';
-
-        if (typeof modal.showModal === 'function') {
-          modal.showModal();
-        } else {
-          modal.setAttribute('open', '');
-        }
-      }
-
-      function closeModal() {
-        if (!modal) return;
-
-        if (typeof modal.close === 'function') {
-          modal.close();
-        } else {
-          modal.removeAttribute('open');
-        }
-
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
-      }
-
-      // 绑定触发器
-      if (zoomTriggerSelector) {
-        var triggers = root.querySelectorAll(zoomTriggerSelector);
-        triggers.forEach(function (trigger) {
-          trigger.addEventListener('click', function () {
-            openModal();
+            trigger.addEventListener('click', () => openModal(mediaId));
           });
-        });
-      }
-
-      // 关闭按钮 & 背景
-      if (modalCloseEls && modalCloseEls.length) {
-        modalCloseEls.forEach(function (el) {
-          el.addEventListener('click', closeModal);
-        });
-      }
-
-      // 上一张
-      if (modalPrev) {
-        modalPrev.addEventListener('click', function (e) {
-          e.stopPropagation();
-          if (!mediaContainers || !mediaContainers.length) return;
-
-          modalIndex -= 1;
-          if (modalIndex < 0) modalIndex = mediaContainers.length - 1;
-
-          updateModalImage();
-        });
-      }
-
-      // 下一张
-      if (modalNext) {
-        modalNext.addEventListener('click', function (e) {
-          e.stopPropagation();
-          if (!mediaContainers || !mediaContainers.length) return;
-
-          modalIndex += 1;
-          if (modalIndex >= mediaContainers.length) modalIndex = 0;
-
-          updateModalImage();
-        });
-      }
-
-      // Esc 关闭（对当前 modal 生效）
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && modal && (modal.open || modal.hasAttribute('open'))) {
-          closeModal();
         }
+
+        modalCloseEls.forEach((el) => el.addEventListener('click', closeModal));
+
+        modalPrev?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          modalIndex = (modalIndex - 1 + mediaContainers.length) % mediaContainers.length;
+          updateModalImage();
+        });
+
+        modalNext?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          modalIndex = (modalIndex + 1) % mediaContainers.length;
+          updateModalImage();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && (modal.open || modal.hasAttribute('open'))) {
+            closeModal();
+          }
+        });
       });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initMediaZoomModals(document);
     });
-  });
+
+    document.addEventListener('shopify:section:load', (event) => {
+      const section = event.target;
+      if (!section) return;
+      initMediaZoomModals(section);
+    });
+
+    document.addEventListener('shopify:section:select', (event) => {
+      const section = event.target;
+      if (!section) return;
+      initMediaZoomModals(section);
+    });
+  })();
 {% endjavascript %}

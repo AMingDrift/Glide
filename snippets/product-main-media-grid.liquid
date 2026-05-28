@@ -1,0 +1,151 @@
+{%- comment -%}
+  product-main-media-grid.liquid
+
+  Grid 模式的产品媒体展示：
+  - 使用 CSS Grid 展示所有 product.media
+  - 图片：简单 img
+  - 视频：复用 product-main-video-player（带自定义播放按钮）
+    - autoplay: true
+    - 是否 loop 由 section.settings.enable_video_looping 控制
+  - 其他媒体：使用 media_tag + 原生 controls
+  - 每个媒体项内部增加一个 hotspot，用于触发 zoom：
+    - .product-main__hotspot + data-product-main-zoom-area
+
+  依赖：
+  - snippets/product-main-video-player.liquid
+  - 页面外层 section 使用 .product-main
+  - .product-main__media-column 上有 data-enable-video-looping（用于 JS 判断）
+  - media-zoom-modal 的 zoom_trigger_selector 使用 [data-product-main-zoom-area]
+{%- endcomment -%}
+
+{%- if product == blank -%}
+  {%- assign product = section.settings.product -%}
+{%- endif -%}
+
+{%- assign video_should_loop = enable_video_looping
+  | default: section.settings.enable_video_looping
+  | default: false
+-%}
+
+<div class="product-main__media-grid" data-product-main-main-media>
+  {%- for media in product.media -%}
+    <div
+      class="product-main__media-grid-item"
+      data-media-id="{{ media.id }}"
+    >
+      {%- comment -%}
+        每个媒体项自己的 hotspot：
+        - 只在启用 zoom 时响应点击（.product-main__hotspot--zoom + data-product-main-zoom-area）
+        - z-index 低于视频按钮，避免挡住自定义按钮
+      {%- endcomment -%}
+      <div
+        class="product-main__hotspot{% if section.settings.enable_image_zoom %} product-main__hotspot--zoom{% endif %}"
+        {% if section.settings.enable_image_zoom %}
+          data-product-main-zoom-area
+        {% endif %}
+      ></div>
+
+      {%- if media.media_type == 'image' -%}
+        {{
+          media
+          | image_url: width: 1200
+          | image_tag: class: 'product-main__media-grid-image', loading: 'lazy', alt: media.alt
+          | default: product.title
+        }}
+      {%- elsif media.media_type == 'video' -%}
+        {%- render 'product-main-video-player',
+          media: media,
+          media_index: forloop.index0,
+          enable_video_looping: video_should_loop,
+          autoplay: true
+        -%}
+      {%- else -%}
+        {{
+          media
+          | media_tag:
+            class: 'product-main__media-grid-other',
+            autoplay: false,
+            controls: true,
+            muted: true,
+            playsinline: true
+        }}
+      {%- endif -%}
+    </div>
+  {%- endfor -%}
+</div>
+
+{% stylesheet %}
+  .product-main__media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  @media screen and (min-width: 750px) {
+    .product-main__media-grid {
+      gap: 10px;
+    }
+  }
+
+  @media screen and (min-width: 1024px) {
+    .product-main__media-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .product-main__media-grid-item {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 10px;
+    background: transparent;
+  }
+
+  .product-main__media-grid-image,
+  .product-main__media-grid-other {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  /* Grid 中的视频同样复用 product-main-video-player 的布局 */
+  .product-main__media-grid-item .product-main-video-player {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-main__media-grid-item .product-main__video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+
+  /* Grid 模式下：按钮总是可见（覆盖 player 中的默认隐藏状态） */
+  .product-main__media-grid-item .product-main__video-toggle {
+    opacity: 0.8;
+    visibility: visible;
+  }
+
+  /* hotspot：每个媒体项自己的 zoom 区域 */
+  .product-main__media-grid-item .product-main__hotspot {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none; /* 默认不截获事件 */
+  }
+
+  .product-main__media-grid-item .product-main__hotspot--zoom {
+    cursor: zoom-in;
+    pointer-events: auto; /* 启用 zoom 时才接收点击 */
+  }
+{% endstylesheet %}

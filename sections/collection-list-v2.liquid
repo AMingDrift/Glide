@@ -2,6 +2,8 @@
   class="collection-list-v2 color-{{ section.settings.color_scheme }} collection-list-v2--mobile-cols-{{ section.settings.columns_mobile }} collection-list-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
   id="collection-list-v2-{{ section.id }}"
 >
+  {%- assign selected_collections = section.settings.collections -%}
+
   <div class="collection-list-v2__header">
     <div class="collection-list-v2__header-text">
       {% if section.settings.heading != blank %}
@@ -12,7 +14,6 @@
       {% endif %}
     </div>
 
-    {% assign selected_collections = section.settings.collections %}
     {% if selected_collections.size > 0
       and section.settings.show_view_all
       and section.settings.view_all_link != blank
@@ -27,79 +28,52 @@
   </div>
 
   {% if selected_collections.size > 0 %}
-    <div
-      class="collection-list-v2__carousel carousel-core"
-      data-section-id="{{ section.id }}"
-      data-carousel
-      data-layout="{{ section.settings.desktop_layout | default: 'carousel' }}"
-      data-autoplay="{{ section.settings.enable_autoplay }}"
-      data-autoplay-interval="{{ section.settings.autoplay_interval }}"
-    >
-      <div class="collection-list-v2__viewport carousel-core__viewport">
-        <div class="collection-list-v2__slider carousel-core__track" data-carousel-track>
-          {% for collection in selected_collections %}
-            {% if collection %}
-              <article
-                class="collection-list-v2__item carousel-core__item"
-              >
-                <a href="{{ collection.url }}" class="collection-list-v2__image-link">
-                  {% assign collection_image = collection.image | default: collection.products.first.featured_image %}
-
-                  <div class="collection-list-v2__image-wrapper">
-                    {% if collection_image %}
-                      {{
-                        collection_image
-                        | image_url: width: 600
-                        | image_tag: loading: 'lazy', class: 'collection-list-v2__image', draggable: 'false'
-                      }}
-                    {% else %}
-                      <div class="collection-list-v2__image collection-list-v2__image--placeholder">
-                        {{ 'collection-1' | placeholder_svg_tag }}
-                      </div>
-                    {% endif %}
+    {% capture carousel_items %}
+      {% for collection in selected_collections %}
+        {% if collection %}
+          <article class="collection-list-v2__item carousel-core__item">
+            <a href="{{ collection.url }}" class="collection-list-v2__image-link">
+              {%- assign collection_image = collection.image | default: collection.products.first.featured_image -%}
+              <div class="collection-list-v2__image-wrapper">
+                {% if collection_image %}
+                  {{
+                    collection_image
+                    | image_url: width: 600
+                    | image_tag: loading: 'lazy', class: 'collection-list-v2__image', draggable: 'false'
+                  }}
+                {% else %}
+                  <div class="collection-list-v2__image collection-list-v2__image--placeholder">
+                    {{ 'collection-1' | placeholder_svg_tag }}
                   </div>
-                </a>
+                {% endif %}
+              </div>
+            </a>
 
-                <div class="collection-list-v2__info">
-                  <h3 class="collection-list-v2__title">
-                    <a href="{{ collection.url }}">
-                      {{ collection.title | escape }}
-                    </a>
-                  </h3>
+            <div class="collection-list-v2__info">
+              <h3 class="collection-list-v2__title">
+                <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+              </h3>
+              {% if collection.all_products_count > 0 %}
+                <p class="collection-list-v2__product-count">
+                  {{ collection.all_products_count }}
+                  {{ collection.all_products_count | pluralize: 'product', 'products' }}
+                </p>
+              {% endif %}
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
 
-                  {% if collection.all_products_count > 0 %}
-                    <p class="collection-list-v2__product-count">
-                      {{ collection.all_products_count }}
-                      {{ collection.all_products_count | pluralize: 'product', 'products' }}
-                    </p>
-                  {% endif %}
-                </div>
-              </article>
-            {% endif %}
-          {% endfor %}
-        </div>
-
-        {%- comment -%}
-          使用通用圆形箭头按钮 snippet：
-          - direction: 'prev' / 'next' 控制箭头方向
-          - aria_label：传入已翻译的文本
-          - extra_classes：把本 section 和 carousel-core 需要的类名传进去
-        {%- endcomment -%}
-        {%
-          render 'ui-circle-arrow-button',
-          direction: 'prev',
-          aria_label: 'sections.featured_collection_v2.previous' | t,
-          extra_classes: 'collection-list-v2__arrow carousel-core__arrow carousel-core__arrow--prev'
-        %}
-
-        {%
-          render 'ui-circle-arrow-button',
-          direction: 'next',
-          aria_label: 'sections.featured_collection_v2.next' | t,
-          extra_classes: 'collection-list-v2__arrow carousel-core__arrow carousel-core__arrow--next'
-        %}
-      </div>
-    </div>
+    {% render 'list-layout-wrapper',
+      items_html: carousel_items,
+      namespace: 'collection-list-v2',
+      section_id: section.id,
+      desktop_layout: section.settings.desktop_layout,
+      mobile_columns: section.settings.columns_mobile,
+      enable_autoplay: section.settings.enable_autoplay,
+      autoplay_interval: section.settings.autoplay_interval
+    %}
   {% else %}
     <p class="collection-list-v2__empty">No collections selected.</p>
   {% endif %}
@@ -151,7 +125,6 @@
   }
 
   .collection-list-v2__slider {
-    /* 行为型 transform/transition 已由 .carousel-core__track 统一处理 */
     column-gap: 6px;
   }
 
@@ -159,32 +132,6 @@
     width: min(260px, 70vw);
     display: flex;
     flex-direction: column;
-  }
-
-  .collection-list-v2__arrow {
-    position: absolute;
-    top: 34%;
-  }
-
-  .collection-list-v2__arrow.carousel-core__arrow--prev {
-    left: 0.45rem;
-  }
-
-  .collection-list-v2__arrow.carousel-core__arrow--next {
-    right: 0.45rem;
-  }
-
-  .collection-list-v2__arrow.carousel-core__arrow--prev {
-    left: 0.45rem;
-  }
-
-  .collection-list-v2__arrow.carousel-core__arrow--next {
-    right: 0.45rem;
-  }
-
-  .collection-list-v2__arrow:hover,
-  .collection-list-v2__arrow:focus-visible {
-    transform: scale(1.2);
   }
 
   .collection-list-v2__image-wrapper {
@@ -261,10 +208,6 @@
   }
 
   @media (max-width: 767px) {
-    .collection-list-v2 {
-      padding: 32px 16px;
-    }
-
     .collection-list-v2__header {
       flex-direction: column;
       align-items: stretch;
@@ -274,50 +217,16 @@
       align-self: flex-start;
       margin-top: 0.75rem;
     }
-
-    .collection-list-v2--mobile-cols-1 .collection-list-v2__item {
-      width: min(100%, 90vw);
-    }
-
-    .collection-list-v2--mobile-cols-2 .collection-list-v2__item {
-      width: calc((100% - 6px) / 2);
-    }
-  }
-
-  /* ==== 桌面端 grid 布局支持（本 section 特有） ==== */
-  @media (min-width: 768px) {
-    .collection-list-v2--desktop-grid .collection-list-v2__slider {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      column-gap: 16px;
-      row-gap: 24px;
-      transform: none !important;
-      transition: none !important;
-      will-change: auto;
-    }
-
-    .collection-list-v2--desktop-grid .collection-list-v2__item {
-      width: auto;
-      flex: 0 0 auto;
-    }
-
-    .collection-list-v2--desktop-grid .collection-list-v2__arrow {
-      display: none;
-    }
-
-    .collection-list-v2--desktop-grid .collection-list-v2__viewport {
-      overflow: visible;
-      touch-action: auto;
-    }
   }
 {% endstylesheet %}
-
-{% render 'carousel-core' %}
 
 {% schema %}
 {
   "name": "Collection list V2",
   "tag": "section",
+  "enabled_on": {
+    "templates": ["index", "collection", "product", "page"]
+  },
   "settings": [
     {
       "type": "color_scheme",
@@ -357,14 +266,8 @@
       "id": "desktop_layout",
       "label": "Desktop layout",
       "options": [
-        {
-          "value": "carousel",
-          "label": "Carousel (slider)"
-        },
-        {
-          "value": "grid",
-          "label": "Grid"
-        }
+        { "value": "carousel", "label": "Carousel (slider)" },
+        { "value": "grid", "label": "Grid" }
       ],
       "default": "carousel"
     },
@@ -386,7 +289,7 @@
     {
       "type": "checkbox",
       "id": "show_view_all",
-      "label": "Show “View all collections” link",
+      "label": "Show \"View all collections\" link",
       "default": true
     },
     {
@@ -395,7 +298,6 @@
       "label": "View all collections link"
     }
   ],
-  "blocks": [],
   "presets": [
     {
       "name": "Collection list V2",

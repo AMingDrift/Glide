@@ -2,11 +2,13 @@
   class="featured-collection-v2 color-{{ section.settings.color_scheme }} featured-collection-v2--mobile-cols-{{ section.settings.columns_mobile }} featured-collection-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
   id="featured-collection-v2-{{ section.id }}"
 >
-  {% assign collection = section.settings.collection %}
-  {% assign products_to_show = section.settings.products_to_show %}
-  {% if collection %}
-    {% assign total_products = collection.all_products_count | default: collection.products_count %}
-  {% endif %}
+  {%- liquid
+    assign collection = section.settings.collection
+    assign products_to_show = section.settings.products_to_show
+    if collection
+      assign total_products = collection.all_products_count | default: collection.products_count
+    endif
+  -%}
 
   <div class="featured-collection-v2__header">
     <div class="featured-collection-v2__header-text">
@@ -29,42 +31,21 @@
   </div>
 
   {% if collection and collection.products_count > 0 %}
-    <div
-      class="featured-collection-v2__carousel carousel-core"
-      data-section-id="{{ section.id }}"
-      data-carousel
-      data-layout="{{ section.settings.desktop_layout | default: 'carousel' }}"
-      data-autoplay="{{ section.settings.enable_autoplay }}"
-      data-autoplay-interval="{{ section.settings.autoplay_interval }}"
-    >
-      <div class="featured-collection-v2__viewport carousel-core__viewport">
-        <div class="featured-collection-v2__slider carousel-core__track" data-carousel-track>
-          {% for product in collection.products limit: section.settings.products_to_show %}
-            {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
-          {% endfor %}
-        </div>
+    {% capture carousel_items %}
+      {% for product in collection.products limit: products_to_show %}
+        {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
+      {% endfor %}
+    {% endcapture %}
 
-        {%- comment -%}
-          使用通用圆形箭头按钮 snippet：
-          - direction: 'prev' / 'next' 控制箭头方向
-          - aria_label：传入已翻译的文本
-          - extra_classes：把本 section 和 carousel-core 需要的类名传进去
-        {%- endcomment -%}
-        {%
-          render 'ui-circle-arrow-button',
-          direction: 'prev',
-          aria_label: 'sections.featured_collection_v2.previous' | t,
-          extra_classes: 'featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--prev'
-        %}
-
-        {%
-          render 'ui-circle-arrow-button',
-          direction: 'next',
-          aria_label: 'sections.featured_collection_v2.next' | t,
-          extra_classes: 'featured-collection-v2__arrow carousel-core__arrow carousel-core__arrow--next'
-        %}
-      </div>
-    </div>
+    {% render 'list-layout-wrapper',
+      items_html: carousel_items,
+      namespace: 'featured-collection-v2',
+      section_id: section.id,
+      desktop_layout: section.settings.desktop_layout,
+      mobile_columns: section.settings.columns_mobile,
+      enable_autoplay: section.settings.enable_autoplay,
+      autoplay_interval: section.settings.autoplay_interval
+    %}
   {% else %}
     <p class="featured-collection-v2__empty">No products found in this collection.</p>
   {% endif %}
@@ -107,45 +88,20 @@
     white-space: nowrap;
   }
 
-  /* section 自己的 carousel 容器额外样式（位置/间距等） */
   .featured-collection-v2__carousel {
     width: 100%;
   }
 
   .featured-collection-v2__viewport {
-    /* 让内部绝对定位的箭头以它为参照系 */
     position: relative;
   }
 
   .featured-collection-v2__slider {
-    /* 行为型的 transform/transition 已由 .carousel-core__track 统一处理 */
     column-gap: 6px;
   }
 
-  /* 在本 section 中对通用 product-card 做的布局约束（轮播模式） */
   .featured-collection-v2 .product-card {
     width: min(260px, 70vw);
-  }
-
-  /* 只负责按钮“位置”和 hover 缩放，不负责按钮本身的视觉
-     （background / box-shadow / border-radius / display / align-items 等
-      都在 snippets/ui-circle-arrow-button.liquid 里统一定义） */
-  .featured-collection-v2__arrow {
-    position: absolute;
-    top: 30%;
-  }
-
-  .featured-collection-v2__arrow.carousel-core__arrow--prev {
-    left: 0.45rem;
-  }
-
-  .featured-collection-v2__arrow.carousel-core__arrow--next {
-    right: 0.45rem;
-  }
-
-  .featured-collection-v2__arrow:hover,
-  .featured-collection-v2__arrow:focus-visible {
-    transform: scale(1.2);
   }
 
   .featured-collection-v2__empty {
@@ -159,43 +115,16 @@
       padding-inline: 3rem;
     }
 
-    /* 桌面下，该 section 的轨道间距 */
     .featured-collection-v2__slider {
       column-gap: 12px;
     }
 
-    /* ==== 桌面端 grid 布局支持（本 section 特有） ==== */
-    .featured-collection-v2--desktop-grid .featured-collection-v2__slider {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      column-gap: 16px;
-      row-gap: 24px;
-      transform: none !important;
-      transition: none !important;
-      will-change: auto;
-    }
-
-    .featured-collection-v2--desktop-grid .product-card {
-      width: auto;
-      flex: 0 0 auto;
-    }
-
-    /* grid 布局下隐藏箭头，由布局决定不需要轮播控制 */
-    .featured-collection-v2--desktop-grid .featured-collection-v2__arrow {
-      display: none;
-    }
-
-    .featured-collection-v2--desktop-grid .featured-collection-v2__viewport {
-      overflow: visible;
-      touch-action: auto;
+    .featured-collection-v2 .product-card {
+      width: 280px;
     }
   }
 
   @media (max-width: 767px) {
-    .featured-collection-v2 {
-      padding: 32px 16px;
-    }
-
     .featured-collection-v2__header {
       flex-direction: column;
       align-items: stretch;
@@ -205,19 +134,8 @@
       align-self: flex-start;
       margin-top: 0.75rem;
     }
-
-    /* 移动端列数控制：1 列 / 2 列 */
-    .featured-collection-v2--mobile-cols-1 .product-card {
-      width: min(100%, 90vw);
-    }
-
-    .featured-collection-v2--mobile-cols-2 .product-card {
-      width: calc((100% - 6px) / 2);
-    }
   }
 {% endstylesheet %}
-
-{% render 'carousel-core' %}
 
 {% schema %}
 {
@@ -251,8 +169,8 @@
       "type": "range",
       "id": "products_to_show",
       "label": "Products to show",
-      "min": 2,
-      "max": 12,
+      "min": 4,
+      "max": 16,
       "step": 1,
       "default": 8
     },
@@ -271,14 +189,8 @@
       "id": "desktop_layout",
       "label": "Desktop layout",
       "options": [
-        {
-          "value": "carousel",
-          "label": "Carousel (slider)"
-        },
-        {
-          "value": "grid",
-          "label": "Grid"
-        }
+        { "value": "carousel", "label": "Carousel (slider)" },
+        { "value": "grid", "label": "Grid" }
       ],
       "default": "carousel"
     },
@@ -300,7 +212,7 @@
     {
       "type": "checkbox",
       "id": "show_view_all",
-      "label": "Show “View all” link",
+      "label": "Show \"View all\" link",
       "default": true
     }
   ],

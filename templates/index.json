@@ -131,7 +131,7 @@
       "type": "featured-collection-v2",
       "name": "Featured collection V2",
       "settings": {
-        "color_scheme": "scheme-2",
+        "color_scheme": "scheme-4",
         "heading": "Featured products",
         "subheading": "Curated picks for your next session.",
         "collection": "much-collection",
@@ -158,58 +158,58 @@
           "hydrogen",
           "much-collection"
         ],
-        "columns_mobile": "1",
-        "desktop_layout": "carousel",
+        "columns_mobile": "2",
+        "desktop_layout": "grid",
         "enable_autoplay": false,
         "autoplay_interval": 4,
         "show_view_all": true,
         "view_all_link": "shopify://collections"
       }
     },
-    "featured_product_v2_8GyTf8": {
+    "featured_product_v2_ReHmNV": {
       "type": "featured-product-v2",
       "blocks": {
-        "vendor_Bjr64X": {
+        "vendor_TNHgQn": {
           "type": "vendor",
           "settings": {}
         },
-        "title_qRdYpb": {
+        "title_FkVQcH": {
           "type": "title",
           "settings": {
             "heading_size": "medium"
           }
         },
-        "price_6HJahY": {
+        "price_cqqkDt": {
           "type": "price",
           "settings": {
             "heading_size": "large"
           }
         },
-        "stock_status_cBmkDf": {
+        "stock_status_CdUA4g": {
           "type": "stock_status",
           "settings": {
             "text_size": "medium"
           }
         },
-        "variant_picker_ktRcQJ": {
+        "variant_picker_JDb4cT": {
           "type": "variant_picker",
           "settings": {
             "style": "buttons",
-            "enable_color_swatches": true
+            "enable_color_swatches": false
           }
         },
-        "buy_buttons_i6n7ze": {
+        "buy_buttons_bBKyi3": {
           "type": "buy_buttons",
           "settings": {}
         },
-        "text_with_icon_9yrgTc": {
+        "text_with_icon_xegUd9": {
           "type": "text_with_icon",
           "settings": {
             "icon": "shipping",
             "text": "<p>Free shipping over $50</p>"
           }
         },
-        "view_details_xJTXjd": {
+        "view_details_Wh4niz": {
           "type": "view_details",
           "settings": {
             "label": "View details"
@@ -217,24 +217,169 @@
         }
       },
       "block_order": [
-        "vendor_Bjr64X",
-        "title_qRdYpb",
-        "price_6HJahY",
-        "stock_status_cBmkDf",
-        "variant_picker_ktRcQJ",
-        "buy_buttons_i6n7ze",
-        "text_with_icon_9yrgTc",
-        "view_details_xJTXjd"
+        "vendor_TNHgQn",
+        "title_FkVQcH",
+        "price_cqqkDt",
+        "stock_status_CdUA4g",
+        "variant_picker_JDb4cT",
+        "buy_buttons_bBKyi3",
+        "text_with_icon_xegUd9",
+        "view_details_Wh4niz"
       ],
       "name": "Featured product v2",
       "settings": {
         "product": "the-3p-fulfilled-snowboard",
         "use_custom_color_scheme": false,
+        "color_scheme": "scheme-4",
+        "enable_sticky_columns": true,
+        "media_size": "media-size--medium",
+        "media_layout": "grid",
+        "enable_image_zoom": true,
+        "enable_video_looping": true
+      }
+    },
+    "featured_product_v2_niD6tp": {
+      "type": "featured-product-v2",
+      "blocks": {
+        "vendor_6VHq7E": {
+          "type": "vendor",
+          "settings": {}
+        },
+        "title_r8TFC9": {
+          "type": "title",
+          "settings": {
+            "heading_size": "medium"
+          }
+        },
+        "price_xtEq9M": {
+          "type": "price",
+          "settings": {
+            "heading_size": "large"
+          }
+        },
+        "stock_status_UywcEC": {
+          "type": "stock_status",
+          "settings": {
+            "text_size": "medium"
+          }
+        },
+        "variant_picker_6MgKcX": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons",
+            "enable_color_swatches": false
+          }
+        },
+        "buy_buttons_44dN4K": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "text_with_icon_8qhfJA": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        "view_details_gpPVRr": {
+          "type": "view_details",
+          "settings": {
+            "label": "View details"
+          }
+        }
+      },
+      "block_order": [
+        "vendor_6VHq7E",
+        "title_r8TFC9",
+        "price_xtEq9M",
+        "stock_status_UywcEC",
+        "variant_picker_6MgKcX",
+        "buy_buttons_44dN4K",
+        "text_with_icon_8qhfJA",
+        "view_details_gpPVRr"
+      ],
+      "name": "Featured product v2",
+      "settings": {
+        "product": "短袖t恤",
+        "use_custom_color_scheme": false,
         "color_scheme": "",
         "enable_sticky_columns": true,
-        "media_size": "media-size--large",
-        "enable_image_zoom": false,
-        "enable_video_looping": true
+        "media_size": "media-size--medium",
+        "media_layout": "carousel",
+        "enable_image_zoom": true,
+        "enable_video_looping": false
+      }
+    },
+    "featured_product_v2_3MJmjN": {
+      "type": "featured-product-v2",
+      "blocks": {
+        "vendor_wG6Gff": {
+          "type": "vendor",
+          "settings": {}
+        },
+        "title_mzJWBr": {
+          "type": "title",
+          "settings": {
+            "heading_size": "medium"
+          }
+        },
+        "price_GntPTG": {
+          "type": "price",
+          "settings": {
+            "heading_size": "large"
+          }
+        },
+        "stock_status_r3rT3W": {
+          "type": "stock_status",
+          "settings": {
+            "text_size": "medium"
+          }
+        },
+        "variant_picker_ByinP4": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons",
+            "enable_color_swatches": false
+          }
+        },
+        "buy_buttons_MVFGD9": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "text_with_icon_yzkq9R": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        "view_details_jE9EVz": {
+          "type": "view_details",
+          "settings": {
+            "label": "View details"
+          }
+        }
+      },
+      "block_order": [
+        "vendor_wG6Gff",
+        "title_mzJWBr",
+        "price_GntPTG",
+        "stock_status_r3rT3W",
+        "variant_picker_ByinP4",
+        "buy_buttons_MVFGD9",
+        "text_with_icon_yzkq9R",
+        "view_details_jE9EVz"
+      ],
+      "name": "Featured product v2",
+      "settings": {
+        "product": "",
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "enable_sticky_columns": true,
+        "media_size": "media-size--medium",
+        "media_layout": "carousel",
+        "enable_image_zoom": true,
+        "enable_video_looping": false
       }
     },
     "image_banner": {
@@ -481,7 +626,9 @@
     "rich_text_amd_UhYWef",
     "featured_collection_v2_qCN8EJ",
     "collection_list_v2_9mhR73",
-    "featured_product_v2_8GyTf8",
+    "featured_product_v2_ReHmNV",
+    "featured_product_v2_niD6tp",
+    "featured_product_v2_3MJmjN",
     "image_banner",
     "rich_text",
     "featured_collection",

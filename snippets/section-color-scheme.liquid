@@ -1,0 +1,52 @@
+{% doc %}
+  Computes the effective color scheme class for a section.
+
+  Priority:
+  1. Section's own `color_scheme` when `use_custom_color_scheme` is enabled
+  2. Global `settings.default_color_scheme`
+  3. Fallback to `scheme-1`
+
+  It returns a class string like:
+  - "color-scheme-1" when the effective handle is "scheme-1"
+  - or "card color-scheme-4" when `base_class` is "card"
+
+  This matches the pattern used in `theme.liquid` where color schemes are
+  defined as `.color-{{ scheme.id }}` and `scheme.id` is a handle like
+  "scheme-1".
+
+  @param {section} section - The current section object (must have settings)
+  @param {string} [base_class] - Optional base class prefix to prepend
+
+  @example
+  <div class="{% render 'section-color-scheme', section: section, base_class: 'product-main__card page-card' %}">
+    ...
+  </div>
+{% enddoc %}
+
+{% liquid
+  assign custom_scheme = blank
+
+  if section.settings.use_custom_color_scheme and section.settings.color_scheme != blank
+    assign custom_scheme = section.settings.color_scheme
+  endif
+
+  assign global_scheme = settings.default_color_scheme
+
+  if custom_scheme != blank
+    assign scheme_handle = custom_scheme
+  elsif global_scheme != blank
+    assign scheme_handle = global_scheme
+  else
+    assign scheme_handle = 'scheme-1'
+  endif
+
+  assign classes = ''
+
+  if base_class != blank
+    assign classes = base_class | append: ' '
+  endif
+
+  assign classes = classes | append: 'color-' | append: scheme_handle
+
+  echo classes
+%}

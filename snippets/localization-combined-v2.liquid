@@ -5,8 +5,12 @@
   {% form 'localization' %} tag, so you can render it directly in any section
   (announcement bar, footer, header drawer, etc.).
 
-  This version shows both selectors in one popover, with an icon label on each
-  row and a "Save" button.
+  It delegates the trigger and popup UI to the `popup-pill` snippet. The
+  language and country lists are rendered together inside the popup and
+  submitted through the localization form.
+
+  This version shows both selectors in one popover, with a label on each
+  section.
 
   @param {string} [id] - Optional id for the localization form. Defaults to "LocalizationFormDefault".
 
@@ -21,47 +25,19 @@
 {%- if localization.available_languages.size > 1 or localization.available_countries.size > 1 -%}
   <localization-form class="lan-local-form">
     {%- form 'localization', id: form_id, class: 'lan-local-form__inner' -%}
-      <details class="lan-local lan-local--popover" data-localization-selector>
-        <summary class="lan-local__summary" aria-label="{{ 'localization.country_label' | t }}">
-          <span class="lan-local__icon" aria-hidden="true">
-            <svg class="lan-local__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-              <g clip-path="url(#lan-local-globe-clip)">
-                <path d="M2 18C2 26.8365 9.16344 34 18 34C26.8365 34 34 26.8365 34 18C34 9.16344 26.8365 2 18 2C9.16344 2 2 9.16344 2 18Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M19.6 2.08C19.6 2.08 24.4 8.4 24.4 18C24.4 27.6 19.6 33.92 19.6 33.92" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M16.4 33.92C16.4 33.92 11.6 27.6 11.6 18C11.6 8.4 16.4 2.08 16.4 2.08" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M3 23.6H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M3 12.4H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              </g>
-              <defs>
-                <clipPath id="lan-local-globe-clip">
-                  <rect width="36" height="36" fill="none" />
-                </clipPath>
-              </defs>
-            </svg>
-          </span>
-          <span class="lan-local__current">
-            {{ localization.country.name }} ({{ localization.country.currency.iso_code }}
-            {{ localization.country.currency.symbol }})
-          </span>
-          <span class="lan-local__chevron" aria-hidden="true">
-            <svg class="lan-local__chevron-svg" viewBox="0 0 9 7" aria-hidden="true" focusable="false">
-              <path d="M0.75 1.625L4.5 5.375L8.25 1.625" stroke="currentColor" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </summary>
-
-        <div class="lan-local__popup" role="dialog" aria-label="{{ 'localization.language_region_label' | t }}">
+      {%- capture popup_content -%}
+        <div class="lan-local-combined">
           {% if localization.available_languages.size > 1 %}
-            <div class="lan-local__popup-section">
-              <h3 class="lan-local__popup-label">{{ 'localization.language_label' | t }}</h3>
-              <ul class="lan-local__popup-list" role="listbox" aria-label="{{ 'localization.language_label' | t }}">
+            <div class="lan-local-combined__section">
+              <h3 class="lan-local-combined__label">Language</h3>
+              <ul class="lan-local-combined__list" role="listbox" aria-label="Language">
                 {% for language in localization.available_languages %}
-                  <li class="lan-local__popup-item" role="none">
+                  <li class="lan-local-combined__item" role="none">
                     <button
                       type="submit"
                       name="language_code"
                       value="{{ language.iso_code }}"
-                      class="lan-local__popup-option{% if language.iso_code == localization.language.iso_code %} lan-local__popup-option--active{% endif %}"
+                      class="lan-local-combined__option{% if language.iso_code == localization.language.iso_code %} lan-local-combined__option--active{% endif %}"
                       role="option"
                       aria-selected="{% if language.iso_code == localization.language.iso_code %}true{% else %}false{% endif %}"
                     >
@@ -74,21 +50,20 @@
           {% endif %}
 
           {% if localization.available_countries.size > 1 %}
-            <div class="lan-local__popup-section">
-              <h3 class="lan-local__popup-label">{{ 'localization.country_label' | t }}</h3>
-              <ul class="lan-local__popup-list" role="listbox" aria-label="{{ 'localization.country_label' | t }}">
+            <div class="lan-local-combined__section">
+              <h3 class="lan-local-combined__label">Country or region</h3>
+              <ul class="lan-local-combined__list" role="listbox" aria-label="Country or region">
                 {% for country in localization.available_countries %}
-                  <li class="lan-local__popup-item" role="none">
+                  <li class="lan-local-combined__item" role="none">
                     <button
                       type="submit"
                       name="country_code"
                       value="{{ country.iso_code }}"
-                      class="lan-local__popup-option{% if country.iso_code == localization.country.iso_code %} lan-local__popup-option--active{% endif %}"
+                      class="lan-local-combined__option{% if country.iso_code == localization.country.iso_code %} lan-local-combined__option--active{% endif %}"
                       role="option"
                       aria-selected="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
                     >
-                      {{ country.name }} ({{ country.currency.iso_code }}
-                      {{ country.currency.symbol }})
+                      {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
                     </button>
                   </li>
                 {% endfor %}
@@ -96,7 +71,26 @@
             </div>
           {% endif %}
         </div>
-      </details>
+      {%- endcapture -%}
+
+      <span hidden data-popup-content-length="{{ popup_content | strip | size }}"></span>
+
+      {% assign combined_summary = localization.country.name
+        | append: ' ('
+        | append: localization.country.currency.iso_code
+        | append: ' '
+        | append: localization.country.currency.symbol
+        | append: ')'
+      %}
+
+      {% render 'popup-pill',
+        summary_label: 'Language and region',
+        summary_text: combined_summary,
+        summary_icon: 'globe',
+        popup_label: 'Language and region',
+        popup_alignment: 'end',
+        content: popup_content
+      %}
     {%- endform -%}
   </localization-form>
 {%- endif -%}
@@ -112,93 +106,22 @@
     color: inherit;
   }
 
-  .lan-local {
-    position: relative;
-    display: inline-block;
-  }
-
-  .lan-local__summary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 8px 2px;
-    border-radius: 999px;
-    cursor: pointer;
-    list-style: none;
-    color: inherit;
-    background-color: transparent;
-  }
-
-  .lan-local__summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .lan-local__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 999px;
-    background-color: rgb(var(--color-background));
-  }
-
-  .lan-local__icon svg {
-    width: 1rem;
-    height: 1rem;
-    color: rgba(var(--color-foreground), 1);
-    fill: none;
-  }
-
-  .lan-local__chevron-svg {
-    width: 0.625rem;
-    height: 0.625rem;
-    transition: transform 150ms ease-out;
-    color: rgba(var(--color-foreground), 1);
-    fill: none;
-  }
-
-  .lan-local[open] .lan-local__chevron-svg {
-    transform: rotate(180deg);
-  }
-
-  .lan-local__current {
-    font-size: 0.8125rem;
-    line-height: 1.25;
-  }
-
-  .lan-local__popup {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    margin-top: 0.375rem;
-    padding: 0.5rem;
+  .lan-local-combined {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
     min-width: 14rem;
-    width: max-content;
     max-width: 16rem;
-    background-color: rgb(var(--color-background));
-    border: 1px solid rgba(var(--color-foreground), 0.16);
-    border-radius: 0.5rem;
-    box-shadow: 0 10px 30px rgba(var(--color-foreground), 0.08);
-    color: rgba(var(--color-foreground), 1);
-    z-index: 10;
-    text-align: left;
-    opacity: 0;
-    transform: translateY(-4px);
-    transition: opacity 150ms ease-out, transform 150ms ease-out;
   }
 
-  .lan-local[open] .lan-local__popup {
-    opacity: 1;
-    transform: translateY(0);
+  .lan-local-combined__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
-  .lan-local__popup-section + .lan-local__popup-section {
-    margin-top: 0.8rem;
-  }
-
-  .lan-local__popup-label {
-    margin: 0 0 0.25rem;
+  .lan-local-combined__label {
+    margin: 0;
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -206,21 +129,23 @@
     color: rgba(var(--color-foreground), 0.6);
   }
 
-  .lan-local__popup-list {
+  .lan-local-combined__list {
     list-style: none;
     margin: 0;
     padding: 0;
+    max-height: 10rem;
+    overflow-y: auto;
   }
 
-  .lan-local__popup-item {
+  .lan-local-combined__item {
     list-style: none;
   }
 
-  .lan-local__popup-item + .lan-local__popup-item {
+  .lan-local-combined__item + .lan-local-combined__item {
     margin-top: 2px;
   }
 
-  .lan-local__popup-option {
+  .lan-local-combined__option {
     display: block;
     width: 100%;
     padding: 0.375rem 0.5rem;
@@ -235,23 +160,11 @@
     color: rgba(var(--color-foreground), 1);
   }
 
-  .lan-local__popup-option:hover {
+  .lan-local-combined__option:hover {
     background-color: rgba(var(--color-foreground), 0.06);
   }
 
-  .lan-local__popup-option--active {
+  .lan-local-combined__option--active {
     background-color: rgba(var(--color-foreground), 0.1);
   }
 {% endstylesheet %}
-
-{% javascript %}
-  document.addEventListener('click', function (event) {
-    var openDetails = document.querySelectorAll('details.lan-local[open]');
-
-    openDetails.forEach(function (details) {
-      if (!details.contains(event.target)) {
-        details.open = false;
-      }
-    });
-  });
-{% endjavascript %}

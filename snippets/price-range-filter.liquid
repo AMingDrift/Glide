@@ -1,0 +1,388 @@
+{% if filter and filter.type == 'price_range' %}
+  {%- assign min_value_cents = filter.min_value.value -%}
+  {%- assign max_value_cents = filter.max_value.value -%}
+  {%- assign range_max_cents = filter.range_max -%}
+
+  {%- if range_max_cents == null or range_max_cents == 0 -%}
+    {%- assign range_max_cents = 100000 -%}
+  {%- endif -%}
+
+  {%- capture range_max_units -%}
+    {{ range_max_cents | money_without_currency | replace: ',', '' }}
+  {%- endcapture -%}
+
+  {%- assign slider_min_units = 0 -%}
+  {%- assign slider_max_units = range_max_units | strip | plus: 0 -%}
+
+  {%- assign has_active_price = false -%}
+  {%- if min_value_cents or max_value_cents -%}
+    {%- assign has_active_price = true -%}
+  {%- endif -%}
+
+  {%- capture min_value_units -%}
+    {%- if min_value_cents -%}
+      {{ min_value_cents | money_without_currency | replace: ',', '' }}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture max_value_units -%}
+    {%- if max_value_cents -%}
+      {{ max_value_cents | money_without_currency | replace: ',', '' }}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture slider_min_value -%}
+    {%- if has_active_price and min_value_units != '' -%}
+      {{ min_value_units | strip }}
+    {%- else -%}
+      {{ slider_min_units }}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture slider_max_value -%}
+    {%- if has_active_price and max_value_units != '' -%}
+      {{ max_value_units | strip }}
+    {%- else -%}
+      {{ slider_max_units }}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- capture price_popup_content -%}
+    <div class="price-filter-popup__header">
+      <span class="price-filter-popup__selected"></span>
+      <button
+        type="button"
+        class="price-filter-popup__reset"
+        data-filter-reset="price"
+      >
+        Reset
+      </button>
+    </div>
+
+    {%- assign currency_symbol = localization.country.currency.symbol | default: cart.currency.symbol | default: shop.currency -%}
+
+    {%- assign min_placeholder = nil -%}
+    {%- unless has_active_price -%}
+      {%- assign min_placeholder = slider_min_units -%}
+    {%- endunless -%}
+
+    {%- assign max_placeholder = nil -%}
+    {%- unless has_active_price -%}
+      {%- assign max_placeholder = slider_max_units -%}
+    {%- endunless -%}
+
+    <div
+      class="price-range-filter"
+      data-price-range-filter
+      data-default-min="{{ slider_min_units }}"
+      data-default-max="{{ slider_max_units }}"
+    >
+      <div class="price-range-filter__slider">
+        <input
+          class="price-range-filter__slider-input price-range-filter__slider-input--min"
+          type="range"
+          min="{{ slider_min_units }}"
+          max="{{ slider_max_units }}"
+          step="0.01"
+          value="{{ slider_min_value | strip }}"
+          data-role="price-slider-min"
+        >
+        <input
+          class="price-range-filter__slider-input price-range-filter__slider-input--max"
+          type="range"
+          min="{{ slider_min_units }}"
+          max="{{ slider_max_units }}"
+          step="0.01"
+          value="{{ slider_max_value | strip }}"
+          data-role="price-slider-max"
+        >
+        <div class="price-range-filter__slider-track" aria-hidden="true">&nbsp;</div>
+        <div class="price-range-filter__slider-range" aria-hidden="true">&nbsp;</div>
+      </div>
+
+      <div class="price-range-filter__options">
+        <div class="price-range-filter__field">
+          {% render 'components-input-number',
+            label: 'Min',
+            name: filter.min_value.param_name,
+            value: min_value_units | strip,
+            min: slider_min_units,
+            max: slider_max_units,
+            step: '0.01',
+            inputmode: 'decimal',
+            placeholder: min_placeholder,
+            data_role: 'price-min-display',
+            currency_symbol: currency_symbol,
+            show_currency: true,
+            wrapper_class: ''
+          %}
+        </div>
+
+        <div class="price-range-filter__field">
+          {% render 'components-input-number',
+            label: 'Max',
+            name: filter.max_value.param_name,
+            value: max_value_units | strip,
+            min: slider_min_units,
+            max: slider_max_units,
+            step: '0.01',
+            inputmode: 'decimal',
+            placeholder: max_placeholder,
+            data_role: 'price-max-display',
+            currency_symbol: currency_symbol,
+            show_currency: true,
+            wrapper_class: ''
+          %}
+        </div>
+      </div>
+    </div>
+  {%- endcapture -%}
+
+  {% render 'popup-pill',
+    summary_label: 'Price filter',
+    summary_text: 'Price',
+    popup_label: 'Price filter',
+    popup_alignment: 'start',
+    summary_class: 'button--pill',
+    content: price_popup_content
+  %}
+{% endif %}
+
+{% stylesheet %}
+  .price-filter-popup__header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.25rem 0.25rem 0.5rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+    margin-bottom: 0.5rem;
+  }
+
+  .price-filter-popup__selected {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    color: rgba(var(--color-foreground), 0.8);
+  }
+
+  .price-filter-popup__reset {
+    font-size: 0.8rem;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+    padding: 0;
+    border: none;
+    background: none;
+    color: rgba(var(--color-link, var(--color-foreground)), 1);
+  }
+
+  .price-range-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .price-range-filter__slider {
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+  }
+
+  .price-range-filter__slider-input {
+    position: absolute;
+    width: 100%;
+    pointer-events: none;
+    -webkit-appearance: none;
+    background: none;
+    margin: 0;
+    height: 20px;
+    z-index: 2;
+  }
+
+  .price-range-filter__slider-input::-webkit-slider-thumb {
+    pointer-events: auto;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+  }
+
+  .price-range-filter__slider-input::-moz-range-thumb {
+    pointer-events: auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+    border: none;
+  }
+
+  .price-range-filter__slider-input::-webkit-slider-runnable-track,
+  .price-range-filter__slider-input::-moz-range-track {
+    height: 4px;
+    background: transparent;
+  }
+
+  .price-range-filter__slider-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 4px;
+    border-radius: 999px;
+    background-color: rgba(var(--color-foreground), 0.1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .price-range-filter__slider-range {
+    position: absolute;
+    height: 4px;
+    border-radius: 999px;
+    background-color: rgba(var(--color-foreground), 0.6);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .price-range-filter__options {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .price-range-filter__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  @media (max-width: 767px) {
+    .price-range-filter__options {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.__priceRangeFilterBound) return;
+    window.__priceRangeFilterBound = true;
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function setupPriceRangeFilter(wrapper) {
+      if (!wrapper) return;
+
+      var minDisplayInput = wrapper.querySelector('[data-role="price-min-display"]');
+      var maxDisplayInput = wrapper.querySelector('[data-role="price-max-display"]');
+
+      var sliderMin = wrapper.querySelector('[data-role="price-slider-min"]');
+      var sliderMax = wrapper.querySelector('[data-role="price-slider-max"]');
+      var sliderTrack = wrapper.querySelector('.price-range-filter__slider-track');
+      var sliderRange = wrapper.querySelector('.price-range-filter__slider-range');
+
+      var defaultMin = parseFloat(wrapper.getAttribute('data-default-min')) || 0;
+      var defaultMax = parseFloat(wrapper.getAttribute('data-default-max')) || 0;
+
+      if (!sliderMin || !sliderMax || !sliderTrack || !sliderRange) return;
+
+      function updateSliderRange() {
+        var minVal = parseFloat(sliderMin.value);
+        var maxVal = parseFloat(sliderMax.value);
+
+        if (isNaN(minVal)) minVal = defaultMin;
+        if (isNaN(maxVal)) maxVal = defaultMax;
+
+        if (minVal > maxVal) {
+          var temp = minVal;
+          minVal = maxVal;
+          maxVal = temp;
+        }
+
+        var range = defaultMax - defaultMin;
+        if (range <= 0) return;
+
+        var leftPercent = ((minVal - defaultMin) / range) * 100;
+        var rightPercent = ((maxVal - defaultMin) / range) * 100;
+
+        sliderRange.style.left = leftPercent + '%';
+        sliderRange.style.right = 100 - rightPercent + '%';
+      }
+
+      function syncFromSliders() {
+        var minVal = parseFloat(sliderMin.value);
+        var maxVal = parseFloat(sliderMax.value);
+
+        if (minVal > maxVal) {
+          var temp = minVal;
+          minVal = maxVal;
+          maxVal = temp;
+        }
+
+        if (minDisplayInput) {
+          minDisplayInput.value = minVal.toFixed(2);
+        }
+        if (maxDisplayInput) {
+          maxDisplayInput.value = maxVal.toFixed(2);
+        }
+
+        updateSliderRange();
+      }
+
+      function syncFromInputs() {
+        var minVal = minDisplayInput ? parseFloat(minDisplayInput.value) : defaultMin;
+        var maxVal = maxDisplayInput ? parseFloat(maxDisplayInput.value) : defaultMax;
+
+        if (isNaN(minVal)) minVal = defaultMin;
+        if (isNaN(maxVal)) maxVal = defaultMax;
+
+        minVal = clamp(minVal, defaultMin, defaultMax);
+        maxVal = clamp(maxVal, defaultMin, defaultMax);
+
+        if (minVal > maxVal) {
+          var temp = minVal;
+          minVal = maxVal;
+          maxVal = temp;
+        }
+
+        sliderMin.value = String(minVal);
+        sliderMax.value = String(maxVal);
+
+        updateSliderRange();
+      }
+
+      sliderMin.addEventListener('input', syncFromSliders);
+      sliderMax.addEventListener('input', syncFromSliders);
+
+      if (minDisplayInput) {
+        minDisplayInput.addEventListener('change', syncFromInputs);
+      }
+      if (maxDisplayInput) {
+        maxDisplayInput.addEventListener('change', syncFromInputs);
+      }
+
+      // 关键修改：初始化时从 slider 同步到 input，而不是反过来
+      syncFromSliders();
+    }
+
+    function initAllPriceRangeFilters(root) {
+      var wrappers = (root || document).querySelectorAll('[data-price-range-filter]');
+      wrappers.forEach(setupPriceRangeFilter);
+    }
+
+    window.initAllPriceRangeFilters = initAllPriceRangeFilters;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initAllPriceRangeFilters(document);
+    });
+
+    document.addEventListener('shopify:section:load', function (event) {
+      initAllPriceRangeFilters(event.target);
+    });
+  })();
+{% endjavascript %}

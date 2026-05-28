@@ -1,0 +1,35 @@
+{% comment %}
+  icon-layout-list.liquid
+
+  Lucide layout-list 图标，用于表示“列表视图”。
+  - 使用 stroke="currentColor"，颜色由父元素继承。
+  - 尺寸建议通过外层容器控制（例如 16px 或 18px），这里让 SVG 自适应 100%。
+{% endcomment %}
+
+<svg
+  class="icon icon-layout-list"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  <rect width="7" height="7" x="3" y="3" rx="1" />
+  <rect width="7" height="7" x="3" y="14" rx="1" />
+  <path d="M14 4h7" />
+  <path d="M14 9h7" />
+  <path d="M14 15h7" />
+  <path d="M14 20h7" />
+</svg>
+
+{% stylesheet %}
+  .icon.icon-layout-list {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+{% endstylesheet %}

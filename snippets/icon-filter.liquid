@@ -1,0 +1,33 @@
+{%- comment -%}
+  icon-filter.liquid
+  通用 Filter 图标，使用 currentColor，大小通过外层 CSS 或参数控制。
+
+  可选参数：
+  - class: 额外加在 <svg> 上的 class 名，用于针对场景定制样式
+  - width: 覆盖默认宽度（数字或带单位），默认 16
+  - height: 覆盖默认高度，默认同 width
+{%- endcomment -%}
+
+{%- liquid
+  assign icon_class = class | default: ''
+  assign icon_width = width | default: 16
+  assign icon_height = height | default: icon_width
+-%}
+
+<svg
+  class="icon icon-filter{% if icon_class %} {{ icon_class }}{% endif %}"
+  xmlns="http://www.w3.org/2000/svg"
+  width="{{ icon_width }}"
+  height="{{ icon_height }}"
+  viewBox="0 0 256 256"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"
+    fill="currentColor"
+  />
+</svg>

@@ -24,7 +24,7 @@
     class="product-card{% if wrapper_class %} {{ wrapper_class }}{% endif %}"
     data-product-id="{{ product.id }}"
   >
-    <a href="{{ product.url }}" class="product-card__image-link">
+    <a href="{{ product.url }}" class="product-card__image-link" data-arrow-anchor>
       {% assign primary_image = product.featured_image %}
       {% assign secondary_image = product.images[1] %}
 
@@ -32,7 +32,7 @@
         {% if is_sold_out or has_compare_price %}
           <div class="product-card__badge-wrapper">
             {% if is_sold_out %}
-              <span class="product-card__badge product-card__badge--sold-out"> SOLD OUT </span>
+              <span class="product-card__badge product-card__badge--sold-out">SOLD OUT</span>
             {% elsif has_compare_price %}
               {% assign discount_raw = product.compare_at_price_max
                 | minus: product.price
@@ -42,7 +42,7 @@
               {% assign discount_percent = discount_raw | round %}
 
               {% if discount_percent > 0 %}
-                <span class="product-card__badge product-card__badge--discount"> SAVE {{ discount_percent }}% </span>
+                <span class="product-card__badge product-card__badge--discount">SAVE {{ discount_percent }}%</span>
               {% endif %}
             {% endif %}
           </div>
@@ -84,14 +84,31 @@
       {% render 'product-stock-status', product: product %}
 
       <div class="product-card__price">
-        {% if product.compare_at_price_max > product.price %}
-          <span class="product-card__price--sale">{{ product.price | money }}</span>
+        {%- assign min_price = product.price_min | default: product.price -%}
+        {%- assign max_price = product.price_max | default: product.price -%}
+        {%- assign max_compare_at = product.compare_at_price_max -%}
+
+        {%- if max_compare_at > min_price -%}
+          {%- if product.price_varies -%}
+            <span class="product-card__price--sale"> From {{ min_price | money }} </span>
+          {%- else -%}
+            <span class="product-card__price--sale">
+              {{ min_price | money }}
+            </span>
+          {%- endif -%}
+
           <span class="product-card__price--compare">
-            {{- product.compare_at_price_max | money -}}
+            {{- max_compare_at | money -}}
           </span>
-        {% else %}
-          <span class="product-card__price--regular">{{ product.price | money }}</span>
-        {% endif %}
+        {%- else -%}
+          {%- if product.price_varies -%}
+            <span class="product-card__price--regular"> From {{ min_price | money }} </span>
+          {%- else -%}
+            <span class="product-card__price--regular">
+              {{ min_price | money }}
+            </span>
+          {%- endif -%}
+        {%- endif -%}
       </div>
     </div>
   </article>
@@ -153,11 +170,11 @@
     transform: scale(1.02);
   }
 
-  .product-card:hover .product-card__media--has-secondary .product-card__image--primary {
+  .product-card__image-link:hover .product-card__media--has-secondary .product-card__image--primary {
     opacity: 0;
   }
 
-  .product-card:hover .product-card__media--has-secondary .product-card__image--secondary {
+  .product-card__image-link:hover .product-card__media--has-secondary .product-card__image--secondary {
     opacity: 1;
     transform: scale(1);
   }
@@ -171,6 +188,8 @@
     flex-direction: column;
     gap: 4px;
     pointer-events: none;
+    opacity: 1;
+    transition: opacity 150ms ease-out;
   }
 
   .product-card__badge {
@@ -188,6 +207,10 @@
     background-color: #111111;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
     pointer-events: auto;
+  }
+
+  .product-card__media:hover .product-card__badge-wrapper {
+    opacity: 0;
   }
 
   .product-card__badge--discount {

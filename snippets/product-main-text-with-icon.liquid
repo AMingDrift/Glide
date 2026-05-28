@@ -1,3 +1,17 @@
+{% doc %}
+  Renders a line of supporting text with an optional icon for the
+  product-main section.
+
+  Uses the block settings to determine which icon to show and what text
+  to display. Does not depend on the product object, so it can be used
+  both in normal and placeholder modes.
+
+  @param {block} block - The block providing icon and text settings
+
+  @example
+  {% render 'product-main-text-with-icon', block: block %}
+{% enddoc %}
+
 {%- assign icon_setting = block.settings.icon -%}
 {%- assign text = block.settings.text -%}
 
@@ -35,7 +49,7 @@
   </div>
 {%- endif -%}
 
-<style>
+{% stylesheet %}
   .product-main__text-with-icon + .product-main__text-with-icon {
     margin-top: 8px;
   }
@@ -65,4 +79,4 @@
     line-height: 1.6;
     opacity: 0.9;
   }
-</style>
+{% endstylesheet %}

@@ -5,78 +5,154 @@
 
   Expects to be rendered from product-main:
   {% render 'product-main-buy-buttons', product: product, block: block, section: section %}
+
+  @param {product} product - The product to add to cart
+  @param {block} block - The block context
+  @param {section} section - The section context
+  @param {boolean} [placeholder] - When true, renders a non-functional
+
+  preview version without requiring a real product.
 {% enddoc %}
 
-{%- assign current_variant = product.selected_or_first_available_variant -%}
-{%- assign quantity_rule = current_variant.quantity_rule -%}
+{% liquid
+  assign is_placeholder = placeholder | default: false
+%}
 
-<div class="product-main__buy" {{ block.shopify_attributes }}>
-  {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
-    <input
-      type="hidden"
-      name="id"
-      value="{{ current_variant.id }}"
-    >
+{%- if is_placeholder -%}
+  <div class="product-main__buy" {{ block.shopify_attributes }}>
+    <div class="product-main__form">
+      <div class="product-main__actions-row">
+        <div class="product-main__quantity" data-quantity-wrapper>
+          <button
+            type="button"
+            class="product-main__quantity-button product-main__quantity-button--decrease"
+            data-quantity-delta="decrease"
+            aria-label="{{ 'products.product.quantity.decrease' | t: product: 'Product' | escape }}"
+            disabled
+          >
+            &minus;
+          </button>
 
-    <div class="product-main__actions-row">
-      <div class="product-main__quantity" data-quantity-wrapper>
+          <input
+            class="product-main__quantity-input"
+            type="number"
+            name="quantity"
+            min="1"
+            value="1"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            aria-label="{{ 'products.product.quantity.input_label' | t: product: 'Product' | escape }}"
+            data-quantity-min="1"
+            data-quantity-max=""
+            data-quantity-increment="1"
+            disabled
+          >
+
+          <button
+            type="button"
+            class="product-main__quantity-button product-main__quantity-button--increase"
+            data-quantity-delta="increase"
+            aria-label="{{ 'products.product.quantity.increase' | t: product: 'Product' | escape }}"
+            disabled
+          >
+            +
+          </button>
+        </div>
+
         <button
           type="button"
-          class="product-main__quantity-button product-main__quantity-button--decrease"
-          data-quantity-delta="decrease"
-          aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}"
-        >
-          &minus;
-        </button>
-
-        <input
-          class="product-main__quantity-input"
-          type="number"
-          name="quantity"
-          min="{{ quantity_rule.min | default: 1 }}"
-          value="{{ quantity_rule.min | default: 1 }}"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          aria-label="{{ 'products.product.quantity.input_label' | t: product: product.title | escape }}"
-          data-quantity-min="{{ quantity_rule.min | default: 1 }}"
-          data-quantity-max="{% if quantity_rule.max %}{{ quantity_rule.max }}{% endif %}"
-          data-quantity-increment="{{ quantity_rule.increment | default: 1 }}"
-        >
-
-        <button
-          type="button"
-          class="product-main__quantity-button product-main__quantity-button--increase"
-          data-quantity-delta="increase"
-          aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}"
-        >
-          +
-        </button>
-      </div>
-
-      <button
-        type="submit"
-        class="product-main__add-to-cart button button--invert-on-hover"
-        data-default-label="{{ 'products.product.add_to_cart' | t }}"
-        data-sold-out-label="{{ 'products.product.sold_out' | t }}"
-        {% unless current_variant.available %}
+          class="product-main__add-to-cart button button--invert-on-hover"
+          data-default-label="{{ 'products.product.add_to_cart' | t }}"
+          data-sold-out-label="{{ 'products.product.sold_out' | t }}"
           disabled
-        {% endunless %}
-      >
-        {%- if current_variant.available -%}
+        >
           {{ 'products.product.add_to_cart' | t }}
-        {%- else -%}
-          {{ 'products.product.sold_out' | t }}
-        {%- endif -%}
-      </button>
-    </div>
-
-    {%- if current_variant.available -%}
-      <div class="product-main__dynamic-checkout" data-dynamic-checkout>
-        {{ form | payment_button }}
+        </button>
       </div>
-    {%- endif -%}
-  {%- endform -%}
-</div>
+
+      <div class="product-main__dynamic-checkout" data-dynamic-checkout>
+        <button
+          type="button"
+          class="shopify-payment-button__button shopify-payment-button__button--unbranded"
+          disabled
+        >
+          Buy it now
+        </button>
+      </div>
+    </div>
+  </div>
+{%- else -%}
+  {%- assign current_variant = product.selected_or_first_available_variant -%}
+  {%- assign quantity_rule = current_variant.quantity_rule -%}
+
+  <div class="product-main__buy" {{ block.shopify_attributes }}>
+    {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
+      <input
+        type="hidden"
+        name="id"
+        value="{{ current_variant.id }}"
+      >
+
+      <div class="product-main__actions-row">
+        <div class="product-main__quantity" data-quantity-wrapper>
+          <button
+            type="button"
+            class="product-main__quantity-button product-main__quantity-button--decrease"
+            data-quantity-delta="decrease"
+            aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}"
+          >
+            &minus;
+          </button>
+
+          <input
+            class="product-main__quantity-input"
+            type="number"
+            name="quantity"
+            min="{{ quantity_rule.min | default: 1 }}"
+            value="{{ quantity_rule.min | default: 1 }}"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            aria-label="{{ 'products.product.quantity.input_label' | t: product: product.title | escape }}"
+            data-quantity-min="{{ quantity_rule.min | default: 1 }}"
+            data-quantity-max="{% if quantity_rule.max %}{{ quantity_rule.max }}{% endif %}"
+            data-quantity-increment="{{ quantity_rule.increment | default: 1 }}"
+          >
+
+          <button
+            type="button"
+            class="product-main__quantity-button product-main__quantity-button--increase"
+            data-quantity-delta="increase"
+            aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}"
+          >
+            +
+          </button>
+        </div>
+
+        <button
+          type="submit"
+          class="product-main__add-to-cart button button--invert-on-hover"
+          data-default-label="{{ 'products.product.add_to_cart' | t }}"
+          data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+          {% unless current_variant.available %}
+            disabled
+          {% endunless %}
+        >
+          {%- if current_variant.available -%}
+            {{ 'products.product.add_to_cart' | t }}
+          {%- else -%}
+            {{ 'products.product.sold_out' | t }}
+          {%- endif -%}
+        </button>
+      </div>
+
+      {%- if current_variant.available -%}
+        <div class="product-main__dynamic-checkout" data-dynamic-checkout>
+          {{ form | payment_button }}
+        </div>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+{%- endif -%}
 
 {% stylesheet %}
   .product-main__form {
@@ -98,21 +174,14 @@
     width: 120px;
     border-radius: 999px;
     overflow: hidden;
-
-    /* 边框：基于前景/背景色的淡色 */
     border: 1px solid
       color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 25%, rgb(var(--color-background, 0, 0, 0)) 75%);
-
-    /* 背景：接近背景色，略微叠一点前景色 */
     background-color: color-mix(
       in srgb,
       rgb(var(--color-background, 0, 0, 0)) 92%,
       rgb(var(--color-foreground, 255, 255, 255)) 8%
     );
-
     transition: box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
-
-    /* 文字颜色：使用前景色，这样 input 也会跟随 */
     color: rgb(var(--color-foreground, 255, 255, 255));
   }
 
@@ -131,6 +200,11 @@
     outline: none;
   }
 
+  .product-main__quantity-button[disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
   .product-main__quantity-button--decrease {
     border-right: 0;
   }
@@ -143,18 +217,13 @@
     flex: 1 1 auto;
     min-width: 0;
     text-align: center;
-
     border: 0;
     outline: none;
     box-shadow: none;
     background: transparent;
-
     padding: 8px 4px;
     font-size: 0.9rem;
-
-    /* 文字颜色跟随外层（前景色） */
     color: inherit;
-
     -moz-appearance: textfield;
     -webkit-appearance: none;
     appearance: none;
@@ -173,7 +242,6 @@
     margin: 0;
   }
 
-  /* focus-within 时，用更亮一点的边框和背景，但仍然走 color-scheme */
   .product-main__quantity:focus-within {
     border-color: color-mix(
       in srgb,
@@ -247,7 +315,7 @@
 
       wrapper.addEventListener('click', function (event) {
         var button = event.target.closest('.product-main__quantity-button');
-        if (!button) return;
+        if (!button || button.disabled) return;
 
         var rules = getRules();
 
