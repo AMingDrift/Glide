@@ -83,10 +83,6 @@
           window.initCollectionControlsFilterToggles(newSection);
         }
 
-        if (typeof window.initPopupPills === "function") {
-          window.initPopupPills(newSection);
-        }
-
         newSection.__mainCollectionV2Initialized = false;
         initMainCollectionV2Section(newSection);
 
