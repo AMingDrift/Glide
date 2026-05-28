@@ -11,10 +11,11 @@
 {%- assign should_loop = enable_video_looping | default: false -%}
 {%- assign should_autoplay = autoplay | default: true -%}
 
-<div
+<product-main-video-player
   class="product-main-video-player"
   data-media-index="{{ media_index }}"
   data-autoplay="{{ should_autoplay }}"
+  data-loop="{{ should_loop }}"
 >
   {{
     media
@@ -33,7 +34,7 @@
     class="product-main__video-toggle"
     data-media-index="{{ media_index }}"
     data-video-toggle
-    aria-label="Play or pause video"
+    aria-label="{{ 'products.media.video_toggle_aria' | t }}"
   >
     <svg
       class="product-main__video-icon product-main__video-icon--play"
@@ -53,7 +54,7 @@
       <rect x="15" y="4" width="4" height="16" rx="1.5"/>
     </svg>
   </button>
-</div>
+</product-main-video-player>
 
 {% stylesheet %}
   .product-main-video-player {
@@ -139,74 +140,83 @@
 
 {% javascript %}
   (function () {
-    if (window.__productMainVideoPlayerInitialized) return;
-    window.__productMainVideoPlayerInitialized = true;
+    if (window.customElements && !customElements.get('product-main-video-player')) {
+      class ProductMainVideoPlayerElement extends HTMLElement {
+        constructor() {
+          super();
+          this._initialized = false;
+          this.handleToggleClick = this.handleToggleClick.bind(this);
+          this.handleEnded = this.handleEnded.bind(this);
+        }
 
-    function initVideoPlayer(playerEl, enableVideoLooping) {
-      if (!playerEl) return;
+        connectedCallback() {
+          if (this._initialized) return;
+          this._initialized = true;
 
-      var video = playerEl.querySelector('.product-main__video');
-      var toggleBtn = playerEl.querySelector('.product-main__video-toggle');
+          this.video = this.querySelector('.product-main__video');
+          this.toggleBtn = this.querySelector('.product-main__video-toggle');
 
-      if (!video || !toggleBtn) return;
+          if (!this.video || !this.toggleBtn) return;
 
-      var shouldAutoplay = playerEl.dataset.autoplay === 'true';
+          this.shouldLoop = this.dataset.loop === 'true';
+          this.shouldAutoplay = this.dataset.autoplay === 'true';
 
-      if (shouldAutoplay) {
-        video.loop = !!enableVideoLooping;
-        video.muted = true;
-        video.playsInline = true;
-        video
-          .play()
-          .then(function () {
-            toggleBtn.classList.add('is-playing');
-          })
-          .catch(function () {});
+          if (this.shouldAutoplay) {
+            this.video.loop = !!this.shouldLoop;
+            this.video.muted = true;
+            this.video.playsInline = true;
+            var self = this;
+            this.video
+              .play()
+              .then(function () {
+                self.toggleBtn.classList.add('is-playing');
+              })
+              .catch(function () {});
+          }
+
+          this.toggleBtn.addEventListener('click', this.handleToggleClick);
+          this.video.addEventListener('ended', this.handleEnded);
+        }
+
+        disconnectedCallback() {
+          if (this.toggleBtn) {
+            this.toggleBtn.removeEventListener('click', this.handleToggleClick);
+          }
+          if (this.video) {
+            this.video.removeEventListener('ended', this.handleEnded);
+          }
+        }
+
+        handleToggleClick(event) {
+          event.stopPropagation();
+
+          if (!this.video || !this.toggleBtn) return;
+
+          this.video.loop = !!this.shouldLoop;
+
+          if (this.video.paused) {
+            this.video.muted = true;
+            this.video.playsInline = true;
+            var self = this;
+            this.video
+              .play()
+              .then(function () {})
+              .catch(function () {});
+            this.toggleBtn.classList.add('is-playing');
+          } else {
+            this.video.pause();
+            this.toggleBtn.classList.remove('is-playing');
+          }
+        }
+
+        handleEnded() {
+          if (!this.shouldLoop && this.toggleBtn) {
+            this.toggleBtn.classList.remove('is-playing');
+          }
+        }
       }
 
-      toggleBtn.addEventListener('click', function (event) {
-        event.stopPropagation();
-
-        video.loop = !!enableVideoLooping;
-
-        if (video.paused) {
-          video.muted = true;
-          video.playsInline = true;
-          video.play().catch(function () {});
-          toggleBtn.classList.add('is-playing');
-        } else {
-          video.pause();
-          toggleBtn.classList.remove('is-playing');
-        }
-      });
-
-      video.addEventListener('ended', function () {
-        if (!enableVideoLooping) {
-          toggleBtn.classList.remove('is-playing');
-        }
-      });
+      customElements.define('product-main-video-player', ProductMainVideoPlayerElement);
     }
-
-    function initAllVideoPlayers(root) {
-      var container = root || document;
-
-      container.querySelectorAll('.product-main').forEach(function (section) {
-        var mediaColumn = section.querySelector('.product-main__media-column');
-        var enableVideoLooping = mediaColumn && mediaColumn.dataset.enableVideoLooping === 'true';
-
-        section.querySelectorAll('.product-main-video-player').forEach(function (playerEl) {
-          initVideoPlayer(playerEl, enableVideoLooping);
-        });
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-      initAllVideoPlayers(document);
-    });
-
-    document.addEventListener('shopify:section:load', function (event) {
-      if (!event.target) return;
-      initAllVideoPlayers(event.target);
-    });
   })();
 {% endjavascript %}
