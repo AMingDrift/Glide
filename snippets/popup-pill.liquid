@@ -198,7 +198,6 @@
       class PopupPillElement extends HTMLElement {
         constructor() {
           super();
-          this.handleDocumentClick = this.handleDocumentClick.bind(this);
           this.handleToggle = this.handleToggle.bind(this);
         }
 
@@ -213,11 +212,6 @@
 
           if (!this.details || !this.popup) {
             return;
-          }
-
-          if (!PopupPillElement.documentClickBound) {
-            document.addEventListener('click', this.handleDocumentClick);
-            PopupPillElement.documentClickBound = true;
           }
 
           this.details.addEventListener('toggle', this.handleToggle);
@@ -257,19 +251,6 @@
           }
         }
 
-        handleDocumentClick(event) {
-          console.log('handleDocumentClick');
-          if (!document.documentElement.contains(event.target)) {
-            return;
-          }
-          var target = event.target;
-          var details = this.details;
-          if (!details) return;
-          if (!this.contains(target) && details.open) {
-            this.open = false;
-          }
-        }
-
         handleToggle() {
           if (!this.details || !this.popup) return;
           if (this.details.open) {
@@ -306,9 +287,24 @@
         }
       }
 
-      PopupPillElement.documentClickBound = false;
-
       customElements.define('popup-pill', PopupPillElement);
+
+      document.addEventListener('click', function (event) {
+        if (!document.documentElement.contains(event.target)) {
+          return;
+        }
+
+        var target = event.target;
+        var pills = document.querySelectorAll('popup-pill');
+        pills.forEach(function (pill) {
+          if (!pill.contains(target)) {
+            var details = pill.querySelector('details.popup-pill');
+            if (details && details.open) {
+              pill.open = false;
+            }
+          }
+        });
+      });
     }
   })();
 {% endjavascript %}
