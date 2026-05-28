@@ -211,7 +211,7 @@ button[disabled],
   - 只在所属的 <popup-pill> 处于 open 状态时，才给出更强的背景和 ring
   - 鼠标点击只会触发 :focus，不一定是 :focus-visible，因此不会出现 ring
 */
-popup-pill[open] .button--pill:focus,
+popup-pill[open] .button--pill,
 popup-pill[open] .button--pill:focus-visible {
   background-color: rgba(var(--color-foreground), 0.1);
   color: rgba(var(--color-foreground), 0.96);
