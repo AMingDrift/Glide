@@ -24,9 +24,9 @@
 
   function getOpenFilterKeys(container) {
     var openFilterKeys = [];
-    var openPopups = container.querySelectorAll("details[data-popup-pill][open]");
-    openPopups.forEach(function (detailsEl) {
-      var filterEl = detailsEl.closest(".collection-controls__filter");
+    var openPills = container.querySelectorAll("popup-pill[open]");
+    openPills.forEach(function (pillEl) {
+      var filterEl = pillEl.closest(".collection-controls__filter");
       if (filterEl && filterEl.dataset.filterKey) {
         openFilterKeys.push(filterEl.dataset.filterKey);
       }
