@@ -3,11 +3,10 @@
 
   通用弹出式选择组件（基于 popup-pill），用于 sort_by 等小型选择器。
 
-  - 不包含 <form>，假定外部已有 <form> 包裹。
-  - 使用 popup-pill 渲染触发器和弹出层。
-  - 弹出层内部是 <ul><li><button type="button"> 的选项列表。
-  - 点击选项时，更新最近 form 中对应的隐藏原生 <select> 的值，并触发它的 change 事件。
-    （外层 JS 可以继续监听这个 native select 的 change 来执行提交 / Ajax 等逻辑）
+  不包含 <form>，假定外部已有 <form> 包裹。
+  使用 popup-pill 渲染触发器和弹出层。
+  弹出层内部是 <ul><li><button type="button"> 的选项列表。
+  点击选项时，更新最近 form 中对应的隐藏原生 <select> 的值，并触发它的 change 事件。
 
   @param {string} name - 字段名，例如 "sort_by"
   @param {string} label_text - 用于 label / popup aria-label 的文本（已翻译的字符串）
@@ -54,7 +53,7 @@
   </ul>
 {%- endcapture -%}
 
-<div class="components-select-popup{% if wrapper_class %} {{ wrapper_class }}{% endif %}">
+<components-select class="components-select-popup{% if wrapper_class %} {{ wrapper_class }}{% endif %}">
   {% if current_option %}
     {% render 'popup-pill',
       summary_label: label_text,
@@ -66,13 +65,6 @@
     %}
   {% endif %}
 
-  {%- comment -%}
-    隐藏的原生 select：
-    - name 与传入的 name 一致（例如 "sort_by"）
-    - options 与 popup 中一致
-    - current_value 作为 selected
-    外层 JS 可以继续像之前对原生 <select> 一样监听它的 change 事件。
-  {%- endcomment -%}
   <select
     name="{{ name }}"
     class="components-select__native"
@@ -91,7 +83,7 @@
       </option>
     {% endfor %}
   </select>
-</div>
+</components-select>
 
 {% stylesheet %}
   .components-select-popup {
@@ -140,7 +132,6 @@
     background-color: rgba(var(--color-foreground), 0.1);
   }
 
-  /* 隐藏 native select：仅用于 JS，不用于视觉展示 */
   .components-select__native[hidden] {
     display: none !important;
   }
@@ -148,46 +139,56 @@
 
 {% javascript %}
   (function () {
-    if (window.__componentsSelectInitialized) return;
-    window.__componentsSelectInitialized = true;
+    if (window.customElements && !customElements.get('components-select')) {
+      class ComponentsSelectElement extends HTMLElement {
+        constructor() {
+          super();
+          this.handleClick = this.handleClick.bind(this);
+        }
 
-    document.addEventListener('click', function (event) {
-      var button = event.target.closest('[data-components-select-option]');
-      if (!button) return;
+        connectedCallback() {
+          if (this._initialized) return;
+          this._initialized = true;
+          this.addEventListener('click', this.handleClick);
+        }
 
-      var name = button.getAttribute('data-select-name');
-      var value = button.getAttribute('data-select-value');
-      if (!name) return;
+        disconnectedCallback() {
+          this.removeEventListener('click', this.handleClick);
+        }
 
-      var container = button.closest('.components-select-popup');
-      if (!container) return;
+        handleClick(event) {
+          var button = event.target.closest('[data-components-select-option]');
+          if (!button || !this.contains(button)) return;
 
-      var form = button.closest('form');
-      if (!form) return;
+          var name = button.getAttribute('data-select-name');
+          var value = button.getAttribute('data-select-value');
+          if (!name) return;
 
-      // 找到对应的 native select
-      var nativeSelect = container.querySelector(
-        'select.components-select__native[data-components-select-native][name="' + name + '"]'
-      );
-      if (!nativeSelect) {
-        // 兜底：在整个 form 内找同名 select
-        nativeSelect = form.querySelector('select[name="' + name + '"]');
+          var form = this.closest('form');
+          if (!form) return;
+
+          var nativeSelect = this.querySelector(
+            'select.components-select__native[data-components-select-native][name="' + name + '"]'
+          );
+          if (!nativeSelect) {
+            nativeSelect = form.querySelector('select[name="' + name + '"]');
+          }
+          if (!nativeSelect) return;
+
+          nativeSelect.value = value;
+
+          var changeEvent;
+          try {
+            changeEvent = new Event('change', { bubbles: true });
+          } catch (e) {
+            changeEvent = document.createEvent('Event');
+            changeEvent.initEvent('change', true, true);
+          }
+          nativeSelect.dispatchEvent(changeEvent);
+        }
       }
-      if (!nativeSelect) return;
 
-      // 更新选中值
-      nativeSelect.value = value;
-
-      // 触发 change 事件，让外层 JS / 原有逻辑接管（例如 main-collection-v2.js）
-      var changeEvent;
-      try {
-        changeEvent = new Event('change', { bubbles: true });
-      } catch (e) {
-        // IE fallback
-        changeEvent = document.createEvent('Event');
-        changeEvent.initEvent('change', true, true);
-      }
-      nativeSelect.dispatchEvent(changeEvent);
-    });
+      customElements.define('components-select', ComponentsSelectElement);
+    }
   })();
 {% endjavascript %}
