@@ -6,7 +6,7 @@
   @param {string} current_sort_by - The current sort_by value
 {% enddoc %}
 
-<div class="collection-controls">
+<collection-controls class="collection-controls">
   <div class="collection-controls__top-row">
     <div class="collection-controls__top-left">
       <button
@@ -198,7 +198,7 @@
       {% endif %}
     </div>
   {% endif %}
-</div>
+</collection-controls>
 
 {% stylesheet %}
   .collection-controls {
@@ -464,46 +464,49 @@
 
 {% javascript %}
   (function () {
-    function initCollectionControlsFilterToggles(root) {
-      var scope = root || document;
-      var toggles = scope.querySelectorAll('[data-collection-filters-toggle]');
-
-      toggles.forEach(function (toggle) {
-        if (toggle.__collectionFiltersToggleInitialized) return;
-        toggle.__collectionFiltersToggleInitialized = true;
-
-        var controls = toggle.closest('.collection-controls');
-        if (!controls) return;
-
-        var panel = controls.querySelector('[data-collection-filters-panel]');
-        if (!panel) return;
-
-        // 初始化：根据 aria-expanded 决定是否折叠面板
-        var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
-        if (!isExpanded) {
-          panel.classList.add('collection-controls__filters--collapsed');
+    if (window.customElements && !customElements.get('collection-controls')) {
+      class CollectionControlsElement extends HTMLElement {
+        constructor() {
+          super();
+          this._initialized = false;
         }
 
-        toggle.addEventListener('click', function (event) {
-          event.preventDefault();
+        connectedCallback() {
+          if (this._initialized) return;
+          this._initialized = true;
+          this.initializeFilterToggles();
+        }
 
-          var isCollapsed = panel.classList.toggle('collection-controls__filters--collapsed');
-          var nowExpanded = !isCollapsed;
+        initializeFilterToggles() {
+          var controls = this;
+          var toggles = controls.querySelectorAll('[data-collection-filters-toggle]');
 
-          toggle.setAttribute('aria-expanded', nowExpanded ? 'true' : 'false');
-          // 不再动任何 class，样式完全由 CSS 中的 [aria-expanded] 选择器控制
-        });
-      });
+          toggles.forEach(function (toggle) {
+            if (toggle.__collectionFiltersToggleInitialized) return;
+            toggle.__collectionFiltersToggleInitialized = true;
+
+            var panel = controls.querySelector('[data-collection-filters-panel]');
+            if (!panel) return;
+
+            // 初始化：根据 aria-expanded 决定是否折叠面板
+            var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
+            if (!isExpanded) {
+              panel.classList.add('collection-controls__filters--collapsed');
+            }
+
+            toggle.addEventListener('click', function (event) {
+              event.preventDefault();
+
+              var isCollapsed = panel.classList.toggle('collection-controls__filters--collapsed');
+              var nowExpanded = !isCollapsed;
+
+              toggle.setAttribute('aria-expanded', nowExpanded ? 'true' : 'false');
+            });
+          });
+        }
+      }
+
+      customElements.define('collection-controls', CollectionControlsElement);
     }
-
-    window.initCollectionControlsFilterToggles = initCollectionControlsFilterToggles;
-
-    document.addEventListener('DOMContentLoaded', function () {
-      initCollectionControlsFilterToggles(document);
-    });
-
-    document.addEventListener('shopify:section:load', function (event) {
-      initCollectionControlsFilterToggles(event.target);
-    });
   })();
 {% endjavascript %}
