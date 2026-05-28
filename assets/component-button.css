@@ -218,9 +218,9 @@ popup-pill[open] .button--pill{
 
 /* 只有键盘导航 (:focus-visible) 时，才加 ring */
 popup-pill[open] .button--pill:focus-visible {
-  box-shadow:
+  /* box-shadow:
     0 0 0 1px rgba(var(--color-background), 1),
-    0 0 0 3px rgba(var(--color-foreground), 0.35);
+    0 0 0 3px rgba(var(--color-foreground), 0.35); */
 }
 
 /* 基础 toggle pill 按钮，未激活状态 */
