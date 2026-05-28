@@ -276,7 +276,6 @@
         }
 
         connectedCallback() {
-          console.log('Price range filter initialized');
           if (this._initialized) return;
           this._initialized = true;
           this.initialize();
@@ -384,16 +383,5 @@
 
       customElements.define('price-range-filter', PriceRangeFilterElement);
     }
-
-    // 兼容 main-collection-v2.js 里已有的调用，不再做多余初始化
-    window.initAllPriceRangeFilters = function (root) {
-      var wrappers = (root || document).querySelectorAll('price-range-filter');
-      wrappers.forEach(function (el) {
-        if (typeof el.initialize === 'function' && !el._initialized) {
-          el.initialize();
-          el._initialized = true;
-        }
-      });
-    };
   })();
 {% endjavascript %}
