@@ -75,10 +75,6 @@
 
         window.history.replaceState({}, "", currentUrl.toString());
 
-        if (typeof window.initCollectionControlsFilterToggles === "function") {
-          window.initCollectionControlsFilterToggles(newSection);
-        }
-
         newSection.__mainCollectionV2Initialized = false;
         initMainCollectionV2Section(newSection);
 
