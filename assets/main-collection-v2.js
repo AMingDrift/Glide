@@ -75,10 +75,6 @@
 
         window.history.replaceState({}, "", currentUrl.toString());
 
-        if (typeof window.initAllPriceRangeFilters === "function") {
-          window.initAllPriceRangeFilters(newSection);
-        }
-
         if (typeof window.initCollectionControlsFilterToggles === "function") {
           window.initCollectionControlsFilterToggles(newSection);
         }
