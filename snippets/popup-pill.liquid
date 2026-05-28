@@ -298,10 +298,13 @@
         var pills = document.querySelectorAll('popup-pill');
         pills.forEach(function (pill) {
           if (!pill.contains(target)) {
+            console.log(1111);
             var details = pill.querySelector('details.popup-pill');
             if (details && details.open) {
               pill.open = false;
             }
+          } else {
+            console.log(2222);
           }
         });
       });
