@@ -281,7 +281,7 @@
         var targetUrl = new URL(clearHref, window.location.origin);
         var currentUrl = new URL(targetUrl.toString());
 
-        fetchAndReplaceSection(targetUrl, currentUrl, []);
+        fetchAndReplaceSection(targetUrl, currentUrl, container, []);
       }
     });
 
