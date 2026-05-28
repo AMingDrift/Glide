@@ -276,6 +276,7 @@
         }
 
         connectedCallback() {
+          console.log('Price range filter initialized');
           if (this._initialized) return;
           this._initialized = true;
           this.initialize();
