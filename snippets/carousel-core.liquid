@@ -5,7 +5,7 @@
   for any carousel markup that follows the expected DOM
   structure:
 
-  - Root element: [data-carousel]
+  - Root element: <carousel-core>
   - Viewport: .carousel-core__viewport
   - Track: [data-carousel-track]
   - Item(s): .carousel-core__item
@@ -20,7 +20,7 @@
   - data-carousel-show-arrows="true" | "false" (hides arrow controls)
   - data-carousel-drag="true" | "false" (enables pointer drag/swipe)
 
-  Additionally, list-layout-wrapper should provide:
+  Additionally, root can provide:
   - data-namespace="{{ namespace }}" (section/snippet namespace, optional)
 
   Arrow vertical alignment:
@@ -92,7 +92,7 @@
     outline-offset: 2px;
   }
 
-  [data-carousel][data-carousel-show-arrows='false'] .carousel-core__arrow {
+  carousel-core[data-carousel-show-arrows='false'] .carousel-core__arrow {
     display: none !important;
   }
 {%- endstylesheet -%}
@@ -613,23 +613,6 @@
       }
     }
 
-    function initShopifyCarouselCore(context) {
-      const scope = context || document;
-      scope.querySelectorAll('[data-carousel]').forEach((root) => {
-        if (root.__shopifyCarouselCoreInitialized) return;
-
-        const layout = root.dataset.layout || 'carousel';
-        const isDesktop = window.matchMedia('(min-width: 768px)').matches;
-
-        if (layout === 'grid' && isDesktop) {
-          return;
-        }
-
-        root.__shopifyCarouselCoreInitialized = true;
-        new ShopifyCarouselCore(root);
-      });
-    }
-
     if (window.customElements && !customElements.get('carousel-core')) {
       class CarouselCoreElement extends HTMLElement {
         connectedCallback() {
@@ -649,13 +632,5 @@
 
       customElements.define('carousel-core', CarouselCoreElement);
     }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      initShopifyCarouselCore(document);
-    });
-
-    document.addEventListener('shopify:section:load', (event) => {
-      initShopifyCarouselCore(event.target);
-    });
   })();
 {% endjavascript %}
