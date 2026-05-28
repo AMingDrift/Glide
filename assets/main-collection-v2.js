@@ -252,22 +252,14 @@
         event.preventDefault();
 
         var resetType = resetButton.getAttribute("data-filter-reset");
-        var popup = resetButton.closest("details[data-popup-pill]");
-        if (!popup) return;
+        var popupComponent = resetButton.closest("popup-pill");
+        if (!popupComponent) return;
 
-        if (resetType === "list") {
-          var checkboxes = popup.querySelectorAll('input[type="checkbox"]');
-          checkboxes.forEach(function (checkbox) {
-            checkbox.checked = false;
-          });
-        } else if (resetType === "price") {
-          var numberInputs = popup.querySelectorAll('input[type="number"]');
-          numberInputs.forEach(function (input) {
-            input.value = "";
-          });
+        if (typeof popupComponent.reset === "function") {
+          popupComponent.reset(resetType);
         }
 
-        popup.open = false;
+        popupComponent.open = false;
         scheduleAutoSubmit();
         return;
       }
