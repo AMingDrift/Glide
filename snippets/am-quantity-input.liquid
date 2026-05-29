@@ -125,9 +125,11 @@
         this._input = this.querySelector('[data-quantity-input]');
         if (!this._input) return;
 
-        // 公共方法：根据规则更新 data- 属性和原生属性
-        // rule: { min?: number, max?: number|null, increment?: number }
-        // options: { resetToMin?: boolean, clampCurrent?: boolean }
+        /**
+         * 公共方法：根据 quantity rule 更新 data-* 和原生属性
+         * rule: { min?: number, max?: number|null, increment?: number }
+         * options: { resetToMin?: boolean, clampCurrent?: boolean }
+         */
         this.applyRule = (rule, options) => {
           const input = this._input;
           if (!input || !rule) return;
@@ -144,7 +146,7 @@
           input.setAttribute('data-quantity-max', max !== null ? String(max) : '');
           input.setAttribute('data-quantity-increment', String(increment));
 
-          // 同步原生属性
+          // 同步原生 HTML 属性
           input.min = String(min);
           input.step = String(increment);
           if (max !== null) {
@@ -169,7 +171,6 @@
           }
         };
 
-        // 内部辅助函数：从当前 data 属性读规则
         const getRules = () => {
           const input = this._input;
           let min = parseInt(input.getAttribute('data-quantity-min') || '1', 10);
@@ -185,13 +186,10 @@
           return { min, max, increment };
         };
 
-        // 初始时用现有 data-*（以及当前 value）做一次规范化
+        // 初始化：用当前 data- 属性和 value 做一次规范化
         const initializeInput = () => {
-          const input = this._input;
           const rules = getRules();
-
-          // 使用 applyRule 写回 data 属性和原生属性，但不重置 value，
-          // 只做一次 clamp 保证初始值有效
+          // clamp 当前值，但不强制重置为 min
           this.applyRule(rules, { resetToMin: false, clampCurrent: true });
         };
 
