@@ -140,7 +140,7 @@ window.ProductMain = (function () {
     if (!quantityInput) return;
 
     function applyQuantityRuleForVariant(variant) {
-      if (!quantityComponent || !variant || !variant.quantity_rule) return;
+      if (!variant || !variant.quantity_rule) return;
 
       var rule = variant.quantity_rule;
       var min = typeof rule.min === "number" ? rule.min : 1;
@@ -156,12 +156,30 @@ window.ProductMain = (function () {
         increment: increment,
       };
 
-      // 当前策略：变体切换时重置到 min
-      quantityComponent.applyRule(normalizedRule, { resetToMin: true });
+      // 优先使用组件 API（组件已准备好时）
+      if (quantityComponent && typeof quantityComponent.applyRule === "function") {
+        quantityComponent.applyRule(normalizedRule, { resetToMin: true });
+        return;
+      }
 
-      // TODO（将来联动/套餐场景）：
-      // 某些情况下如果希望“仅更新规则、不重置数量”，可以在调用处改为：
-      // quantityComponent.applyRule(normalizedRule, { clampCurrent: true });
+      // 组件尚未初始化完成时的兜底逻辑：
+      // 这里不是兼容旧 layout，而是处理“实例上暂时还没有 applyRule”这种时序。
+      if (!quantityInput) return;
+
+      quantityInput.setAttribute("data-quantity-min", String(min));
+      quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
+      quantityInput.setAttribute("data-quantity-increment", String(increment));
+
+      quantityInput.min = String(min);
+      quantityInput.step = String(increment);
+      if (max !== null) {
+        quantityInput.max = String(max);
+      } else {
+        quantityInput.removeAttribute("max");
+      }
+
+      // 当前策略：变体切换时重置到最小值
+      quantityInput.value = String(min);
     }
 
     function updateStockStatus(variant) {
