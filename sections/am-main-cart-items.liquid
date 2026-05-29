@@ -116,15 +116,14 @@
                   Quantity cell – 使用 am-quantity-input Web Component
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
-                  {%
-                    render 'am-quantity-input',
+                  {% render 'am-quantity-input',
                     name: 'updates[]',
                     min: 0,
                     value: item.quantity,
                     increment: 1,
-                    decrease_label: 'cart.items.quantity_decrease' | t,
-                    increase_label: 'cart.items.quantity_increase' | t,
-                    input_label: 'cart.items.quantity_label' | t
+                    decrease_label_key: 'cart.items.quantity_decrease',
+                    increase_label_key: 'cart.items.quantity_increase',
+                    input_label_key: 'cart.items.quantity_label'
                   %}
                 </td>
 
