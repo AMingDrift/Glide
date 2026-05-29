@@ -100,3 +100,129 @@
     +
   </button>
 </am-quantity-input>
+
+{% javascript %}
+  (() => {
+    if (customElements.get('am-quantity-input')) return;
+
+    class AmQuantityInput extends HTMLElement {
+      connectedCallback() {
+        if (this._initialized) return;
+        this._initialized = true;
+
+        this._input = this.querySelector('[data-quantity-input]');
+        if (!this._input) return;
+
+        /**
+         * 公共方法：根据 quantity rule 更新 data-* 和原生属性
+         * rule: { min?: number, max?: number|null, increment?: number }
+         * options: { resetToMin?: boolean, clampCurrent?: boolean }
+         */
+        this.applyRule = (rule, options) => {
+          const input = this._input;
+          if (!input || !rule) return;
+
+          let min = typeof rule.min === 'number' ? rule.min : 1;
+          if (min < 1) min = 1;
+
+          let max = typeof rule.max === 'number' ? rule.max : null;
+          let increment = typeof rule.increment === 'number' ? rule.increment : 1;
+          if (increment < 1) increment = 1;
+
+          // 写回 data 属性，供内部按钮逻辑使用
+          input.setAttribute('data-quantity-min', String(min));
+          input.setAttribute('data-quantity-max', max !== null ? String(max) : '');
+          input.setAttribute('data-quantity-increment', String(increment));
+
+          // 同步原生 HTML 属性
+          input.min = String(min);
+          input.step = String(increment);
+          if (max !== null) {
+            input.max = String(max);
+          } else {
+            input.removeAttribute('max');
+          }
+
+          const opts = options || {};
+          const resetToMin = opts.resetToMin === true;
+          const clampCurrent = opts.clampCurrent === true;
+
+          if (resetToMin) {
+            // 场景：变体切换时，强制重置为最小值
+            input.value = String(min);
+          } else if (clampCurrent) {
+            // 场景：只希望保持当前值在[min, max]范围内
+            let currentValue = parseInt(input.value || String(min), 10);
+            if (Number.isNaN(currentValue) || currentValue < min) currentValue = min;
+            if (max !== null && currentValue > max) currentValue = max;
+            input.value = String(currentValue);
+          }
+        };
+
+        const getRules = () => {
+          const input = this._input;
+          let min = parseInt(input.getAttribute('data-quantity-min') || '1', 10);
+          if (Number.isNaN(min) || min < 1) min = 1;
+
+          const maxAttr = input.getAttribute('data-quantity-max');
+          let max = maxAttr ? parseInt(maxAttr, 10) : null;
+          if (max !== null && Number.isNaN(max)) max = null;
+
+          let increment = parseInt(input.getAttribute('data-quantity-increment') || '1', 10);
+          if (Number.isNaN(increment) || increment < 1) increment = 1;
+
+          return { min, max, increment };
+        };
+
+        // 初始化：用当前 data- 属性和 value 做一次规范化
+        const initializeInput = () => {
+          const rules = getRules();
+          // clamp 当前值，但不强制重置为 min
+          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
+        };
+
+        initializeInput();
+
+        this.addEventListener('click', (event) => {
+          const input = this._input;
+          if (!input) return;
+
+          const button = event.target.closest('[data-quantity-delta]');
+          if (!button || button.disabled) return;
+
+          const rules = getRules();
+          const delta = button.getAttribute('data-quantity-delta');
+          const step = delta === 'increase' ? rules.increment : -rules.increment;
+
+          let currentValue = parseInt(input.value || String(rules.min), 10);
+          if (Number.isNaN(currentValue)) currentValue = rules.min;
+
+          let nextValue = currentValue + step;
+          if (nextValue < rules.min) nextValue = rules.min;
+          if (rules.max !== null && nextValue > rules.max) nextValue = rules.max;
+
+          input.value = String(nextValue);
+
+          let inputEvent;
+          let changeEvent;
+
+          try {
+            inputEvent = new Event('input', { bubbles: true });
+            changeEvent = new Event('change', { bubbles: true });
+          } catch (e) {
+            inputEvent = document.createEvent('Event');
+            inputEvent.initEvent('input', true, true);
+
+            changeEvent = document.createEvent('Event');
+            changeEvent.initEvent('change', true, true);
+          }
+
+          input.dispatchEvent(inputEvent);
+          input.dispatchEvent(changeEvent);
+        });
+      }
+    }
+
+    customElements.define('am-quantity-input', AmQuantityInput);
+  })();
+{% endjavascript %}
