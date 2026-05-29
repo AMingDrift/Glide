@@ -266,6 +266,7 @@ window.ProductMain = (function () {
       // applyQuantityRuleForVariant(matchedVariant, { resetToMin: false });
 
       applyQuantityRuleForVariant(matchedVariant, { resetToMin: true });
+      console.log(variants);
       markUnavailableValues(variantPickerEl, variants);
       updateStockStatus(matchedVariant);
       updatePrice(matchedVariant);
