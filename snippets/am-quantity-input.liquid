@@ -3,10 +3,13 @@
   implemented as an <am-quantity-input> web component that manages its own
   state and emits standard input/change events on the inner <input>.
 
-  The snippet only renders markup and registers the web component.
-  Visual styles should be provided by the context using the snippet
-  (for example am-main-product, am-main-cart-items, drawers) via
-  the passed classes.
+  Default classes (when not overridden):
+    - Wrapper: product__quantity
+    - Buttons: product__quantity-button (+ modifier --decrease / --increase)
+    - Input:   product__quantity-input
+
+  You can optionally pass extra classes to extend or override styles
+  in different contexts (for example in cart).
 
   @param {string} name - Name attribute for the quantity input
   @param {string} [id] - Optional id for the quantity input
@@ -15,27 +18,12 @@
   @param {number} [increment] - Step size for quantity changes (default 1)
   @param {number} [value] - Initial value (defaults to min when missing)
   @param {boolean} [disabled] - When true, disables the whole control
-  @param {string} [base_class] - Base class for the wrapper element
-  @param {string} [button_class] - Base class for the buttons
-  @param {string} [input_class] - Class for the input element
+  @param {string} [base_class] - Extra class for the wrapper element
+  @param {string} [button_class] - Extra class for the buttons
+  @param {string} [input_class] - Extra class for the input element
   @param {string} [decrease_label] - Accessible label for decrease button
   @param {string} [increase_label] - Accessible label for increase button
   @param {string} [input_label] - Accessible label for the input
-
-  @example
-  {% render 'am-quantity-input',
-    name: 'quantity',
-    min: 1,
-    max: product.selected_or_first_available_variant.quantity_rule.max,
-    increment: product.selected_or_first_available_variant.quantity_rule.increment,
-    value: product.selected_or_first_available_variant.quantity_rule.min,
-    base_class: 'product-main__quantity',
-    button_class: 'product-main__quantity-button',
-    input_class: 'product-main__quantity-input',
-    decrease_label: 'products.product.quantity.decrease' | t: product: product.title | escape,
-    increase_label: 'products.product.quantity.increase' | t: product: product.title | escape,
-    input_label: 'products.product.quantity.input_label' | t: product: product.title | escape
-  %}
 {% enddoc %}
 
 {% liquid
@@ -47,13 +35,13 @@
   assign q_max = max
   assign is_disabled = disabled | default: false
 
-  assign wrapper_class = base_class | default: ''
-  assign button_base_class = button_class | default: ''
-  assign input_base_class = input_class | default: ''
+  assign wrapper_extra_class = base_class | default: ''
+  assign button_extra_class = button_class | default: ''
+  assign input_extra_class = input_class | default: ''
 %}
 
 <am-quantity-input
-  class="{{ wrapper_class }}"
+  class="product__quantity{% if wrapper_extra_class != blank %} {{ wrapper_extra_class }}{% endif %}"
   data-quantity-wrapper
   {% if is_disabled %}
     aria-disabled="true"
@@ -61,7 +49,7 @@
 >
   <button
     type="button"
-    class="{{ button_base_class }} {% if button_base_class != blank %}{{ button_base_class }}--decrease{% endif %}"
+    class="product__quantity-button product__quantity-button--decrease{% if button_extra_class != blank %} {{ button_extra_class }}{% endif %}"
     data-quantity-delta="decrease"
     {% if decrease_label %}
       aria-label="{{ decrease_label }}"
@@ -74,7 +62,7 @@
   </button>
 
   <input
-    class="{{ input_base_class }}"
+    class="product__quantity-input{% if input_extra_class != blank %} {{ input_extra_class }}{% endif %}"
     type="number"
     name="{{ q_name }}"
     {% if q_id %}
@@ -100,7 +88,7 @@
 
   <button
     type="button"
-    class="{{ button_base_class }} {% if button_base_class != blank %}{{ button_base_class }}--increase{% endif %}"
+    class="product__quantity-button product__quantity-button--increase{% if button_extra_class != blank %} {{ button_extra_class }}{% endif %}"
     data-quantity-delta="increase"
     {% if increase_label %}
       aria-label="{{ increase_label }}"
@@ -112,129 +100,3 @@
     +
   </button>
 </am-quantity-input>
-
-{% javascript %}
-  (() => {
-    if (customElements.get('am-quantity-input')) return;
-
-    class AmQuantityInput extends HTMLElement {
-      connectedCallback() {
-        if (this._initialized) return;
-        this._initialized = true;
-
-        this._input = this.querySelector('[data-quantity-input]');
-        if (!this._input) return;
-
-        /**
-         * 公共方法：根据 quantity rule 更新 data-* 和原生属性
-         * rule: { min?: number, max?: number|null, increment?: number }
-         * options: { resetToMin?: boolean, clampCurrent?: boolean }
-         */
-        this.applyRule = (rule, options) => {
-          const input = this._input;
-          if (!input || !rule) return;
-
-          let min = typeof rule.min === 'number' ? rule.min : 1;
-          if (min < 1) min = 1;
-
-          let max = typeof rule.max === 'number' ? rule.max : null;
-          let increment = typeof rule.increment === 'number' ? rule.increment : 1;
-          if (increment < 1) increment = 1;
-
-          // 写回 data 属性，供内部按钮逻辑使用
-          input.setAttribute('data-quantity-min', String(min));
-          input.setAttribute('data-quantity-max', max !== null ? String(max) : '');
-          input.setAttribute('data-quantity-increment', String(increment));
-
-          // 同步原生 HTML 属性
-          input.min = String(min);
-          input.step = String(increment);
-          if (max !== null) {
-            input.max = String(max);
-          } else {
-            input.removeAttribute('max');
-          }
-
-          const opts = options || {};
-          const resetToMin = opts.resetToMin === true;
-          const clampCurrent = opts.clampCurrent === true;
-
-          if (resetToMin) {
-            // 场景：变体切换时，强制重置为最小值
-            input.value = String(min);
-          } else if (clampCurrent) {
-            // 场景：只希望保持当前值在[min, max]范围内
-            let currentValue = parseInt(input.value || String(min), 10);
-            if (Number.isNaN(currentValue) || currentValue < min) currentValue = min;
-            if (max !== null && currentValue > max) currentValue = max;
-            input.value = String(currentValue);
-          }
-        };
-
-        const getRules = () => {
-          const input = this._input;
-          let min = parseInt(input.getAttribute('data-quantity-min') || '1', 10);
-          if (Number.isNaN(min) || min < 1) min = 1;
-
-          const maxAttr = input.getAttribute('data-quantity-max');
-          let max = maxAttr ? parseInt(maxAttr, 10) : null;
-          if (max !== null && Number.isNaN(max)) max = null;
-
-          let increment = parseInt(input.getAttribute('data-quantity-increment') || '1', 10);
-          if (Number.isNaN(increment) || increment < 1) increment = 1;
-
-          return { min, max, increment };
-        };
-
-        // 初始化：用当前 data- 属性和 value 做一次规范化
-        const initializeInput = () => {
-          const rules = getRules();
-          // clamp 当前值，但不强制重置为 min
-          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
-        };
-
-        initializeInput();
-
-        this.addEventListener('click', (event) => {
-          const input = this._input;
-          if (!input) return;
-
-          const button = event.target.closest('[data-quantity-delta]');
-          if (!button || button.disabled) return;
-
-          const rules = getRules();
-          const delta = button.getAttribute('data-quantity-delta');
-          const step = delta === 'increase' ? rules.increment : -rules.increment;
-
-          let currentValue = parseInt(input.value || String(rules.min), 10);
-          if (Number.isNaN(currentValue)) currentValue = rules.min;
-
-          let nextValue = currentValue + step;
-          if (nextValue < rules.min) nextValue = rules.min;
-          if (rules.max !== null && nextValue > rules.max) nextValue = rules.max;
-
-          input.value = String(nextValue);
-
-          let inputEvent;
-          let changeEvent;
-
-          try {
-            inputEvent = new Event('input', { bubbles: true });
-            changeEvent = new Event('change', { bubbles: true });
-          } catch (e) {
-            inputEvent = document.createEvent('Event');
-            inputEvent.initEvent('input', true, true);
-
-            changeEvent = document.createEvent('Event');
-            changeEvent.initEvent('change', true, true);
-          }
-
-          input.dispatchEvent(inputEvent);
-          input.dispatchEvent(changeEvent);
-        });
-      }
-    }
-
-    customElements.define('am-quantity-input', AmQuantityInput);
-  })();
-{% endjavascript %}
