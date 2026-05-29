@@ -97,16 +97,16 @@
         {%
           render 'am-quantity-input',
           name: 'quantity',
-          min: 1,
-          increment: 1,
-          value: 1,
-          disabled: true,
+          min: quantity_rule.min | default: 1,
+          max: quantity_rule.max,
+          increment: quantity_rule.increment | default: 1,
+          value: quantity_rule.min | default: 1,
           base_class: 'product-main__quantity',
           button_class: 'product-main__quantity-button',
           input_class: 'product-main__quantity-input',
-          decrease_label: 'products.product.quantity.decrease' | t: product: 'Product' | escape,
-          increase_label: 'products.product.quantity.increase' | t: product: 'Product' | escape,
-          input_label: 'products.product.quantity.input_label' | t: product: 'Product' | escape
+          decrease_label: 'products.product.quantity.decrease' | t: product: product.title | escape,
+          increase_label: 'products.product.quantity.increase' | t: product: product.title | escape,
+          input_label: 'products.product.quantity.input_label' | t: product: product.title | escape
         %}
         <button
           type="submit"
