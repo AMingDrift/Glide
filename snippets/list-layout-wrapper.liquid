@@ -17,22 +17,6 @@
   @param {string} [loop] - 'true' | 'false'，默认 'false'
   @param {string} [show_arrows] - 'true' | 'false'，默认 'true'
   @param {string} [drag] - 'true' | 'false'，默认 'true'
-
-  @example
-  {% capture list_items %}
-    {% for product in collection.products limit: 8 %}
-      {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
-    {% endfor %}
-  {% endcapture %}
-
-  {% render 'list-layout-wrapper',
-    items_html: list_items,
-    namespace: 'featured-collection-v2',
-    section_id: section.id,
-    desktop_layout: section.settings.desktop_layout,
-    enable_autoplay: section.settings.enable_autoplay,
-    autoplay_interval: section.settings.autoplay_interval
-  %}
 {% enddoc %}
 
 {%- liquid
@@ -62,17 +46,16 @@
   endif
 -%}
 
-<div
+<carousel-core
   class="{{ root_classes }}"
   {% if section_id %}
     data-section-id="{{ section_id }}"
   {% endif %}
-  data-carousel
   data-namespace="{{ namespace }}"
   data-layout="{{ layout }}"
   data-autoplay="{{ autoplay }}"
   data-autoplay-interval="{{ interval }}"
-  data-carousel-loop="  {{- loop_val -}}"
+  data-carousel-loop="{{ loop_val }}"
   data-carousel-show-arrows="{{ arrows }}"
   data-carousel-drag="{{ drag }}"
 >
@@ -84,16 +67,12 @@
     {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: prev_arrow_classes %}
     {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: next_arrow_classes %}
   </div>
-</div>
+</carousel-core>
 
-{% render 'carousel-core' %}
 {% stylesheet %}
-  /* 基础：所有 carousel 的容器占满宽度 */
   .carousel-core {
     width: 100%;
   }
-
-  /* ---------- Desktop: grid 模式下的通用行为 ---------- */
 
   @media (min-width: 768px) {
     .carousel-core.carousel-core--grid .carousel-core__track {
@@ -121,18 +100,14 @@
     }
   }
 
-  /* ---------- Mobile: 列数 + item 宽度 + 箭头位置 ---------- */
-
   @media (max-width: 767px) {
-    /* mobile 1 列：一屏一个 item */
     .carousel-core.carousel-core--mobile-cols-1 .carousel-core__item {
       width: 100%;
       flex: 0 0 100%;
     }
 
-    /* mobile 2 列：两个 item + 一个 gap = viewport 宽度 */
     .carousel-core.carousel-core--mobile-cols-2 .carousel-core__track {
-      column-gap: 6px; /* 三个 section 本来手机端都是 6px gap */
+      column-gap: 6px;
     }
 
     .carousel-core.carousel-core--mobile-cols-2 .carousel-core__item {
@@ -140,8 +115,6 @@
       width: calc((100% - 6px) / 2);
     }
   }
-
-  /* ---------- Arrow 基础样式（所有使用 list-layout-wrapper 的 section 共用） ---------- */
 
   .carousel-core__arrow {
     position: absolute;

@@ -5,7 +5,7 @@
   for any carousel markup that follows the expected DOM
   structure:
 
-  - Root element: [data-carousel]
+  - Root element: <carousel-core>
   - Viewport: .carousel-core__viewport
   - Track: [data-carousel-track]
   - Item(s): .carousel-core__item
@@ -20,7 +20,7 @@
   - data-carousel-show-arrows="true" | "false" (hides arrow controls)
   - data-carousel-drag="true" | "false" (enables pointer drag/swipe)
 
-  Additionally, list-layout-wrapper should provide:
+  Additionally, root can provide:
   - data-namespace="{{ namespace }}" (section/snippet namespace, optional)
 
   Arrow vertical alignment:
@@ -92,13 +92,14 @@
     outline-offset: 2px;
   }
 
-  [data-carousel][data-carousel-show-arrows='false'] .carousel-core__arrow {
+  carousel-core[data-carousel-show-arrows='false'] .carousel-core__arrow {
     display: none !important;
   }
 {%- endstylesheet -%}
 
 {% javascript %}
-  if (!window.ShopifyCarouselCoreInitialized) {
+  (function () {
+    if (window.ShopifyCarouselCoreInitialized) return;
     window.ShopifyCarouselCoreInitialized = true;
 
     class ShopifyCarouselCore {
@@ -114,7 +115,6 @@
         this.prevButton = root.querySelector('.carousel-core__arrow--prev');
         this.nextButton = root.querySelector('.carousel-core__arrow--next');
 
-        // 当前 carousel 属于哪个命名空间（例如 'featured-collection-v2'）
         this.namespace = root.dataset.namespace || null;
 
         if (!this.showArrows) {
@@ -133,9 +133,9 @@
         this.prevTranslate = 0;
         this.dragThreshold = 10;
         this.hasDragged = false;
-        this.itemWidth = 0; // 纯 item 宽度（不含 gap）
-        this.itemGap = 0; // 水平 gap
-        this.stepSize = 0; // item 跨度（宽度 + gap）
+        this.itemWidth = 0;
+        this.itemGap = 0;
+        this.stepSize = 0;
         this.activePointerId = null;
 
         this.autoplayEnabled = root.dataset.autoplay === 'true';
@@ -146,8 +146,6 @@
 
         this.updateItemWidth();
         this.bindEvents();
-
-        // 初始化时对齐一次箭头垂直位置
         this.updateArrowVerticalPosition();
 
         window.addEventListener('resize', () => {
@@ -155,7 +153,6 @@
           this.updateArrowVerticalPosition();
         });
 
-        // 等图片加载后，再校正一次箭头垂直位置（懒加载场景）
         try {
           const firstItem = this.items[0];
           if (firstItem) {
@@ -166,9 +163,7 @@
               });
             }
           }
-        } catch (e) {
-          // 忽略错误，不影响主流程
-        }
+        } catch (e) {}
 
         if (this.autoplayEnabled) {
           this.startAutoplay();
@@ -177,35 +172,19 @@
 
       updateItemWidth() {
         const firstItem = this.items[0];
+        if (!firstItem) return;
+
         const itemRect = firstItem.getBoundingClientRect();
 
         const sliderStyle = window.getComputedStyle(this.slider);
         const gapValue = parseFloat(sliderStyle.columnGap || sliderStyle.gap || '0') || 0;
 
-        // 纯 item 宽度（可见宽度，不含右侧 gap）
         this.itemWidth = itemRect.width;
-        // 当前布局下的水平 gap
         this.itemGap = gapValue;
-        // 平移一个 item 所需的逻辑步长：左边缘 → 下一个左边缘
         this.stepSize = this.itemWidth + this.itemGap;
 
         this.goToIndex(this.currentIndex, false);
-
         this.updateDynamicArrowVisibility();
-
-        // // Debug: 仅在小屏设备时输出
-        // try {
-        //   if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
-        //     console.log('[carousel-core] updateItemWidth', {
-        //       namespace: this.namespace,
-        //       viewportWidth: this.viewport && this.viewport.clientWidth,
-        //       itemWidth: this.itemWidth,
-        //       itemGap: this.itemGap,
-        //       stepSize: this.stepSize,
-        //       itemsCount: this.items.length,
-        //     });
-        //   }
-        // } catch (e) {}
       }
 
       updateDynamicArrowVisibility() {
@@ -259,16 +238,11 @@
           return 1;
         }
 
-        // 允许一个很小的浮点误差，只在 “刚好等于整数”的边界防止 1.999999 被视为 < 2
-        const epsilon = 0.5; // 0.5px 容差，物理上几乎不可见
-
+        const epsilon = 0.5;
         let maxVisible = 1;
-
-        // 理论上 visibleCount 不会超过 items.length，但也不会很大，循环是安全的
         const maxN = this.items.length;
 
         for (let n = 1; n <= maxN; n++) {
-          // totalWidth = N * step - gap
           const totalWidth = n * step - gap;
 
           if (totalWidth <= viewportWidth + epsilon) {
@@ -487,20 +461,11 @@
             const visibleCount = this.getVisibleCount();
             const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
-            // 向前翻一整页
             let targetIndex = this.currentIndex - visibleCount;
 
             if (this.currentIndex === 0) {
               targetIndex = maxStartIndex;
             }
-
-            // console.log('[carousel-core] prev click', {
-            //   namespace: this.namespace,
-            //   currentIndex: this.currentIndex,
-            //   visibleCount,
-            //   maxStartIndex,
-            //   targetIndex,
-            // });
 
             this.goToIndex(targetIndex, true);
           });
@@ -512,31 +477,18 @@
 
             const visibleCount = this.getVisibleCount();
 
-            // items 不够一整屏时，不需要翻页
             if (this.items.length <= visibleCount) {
               return;
             }
 
             const maxStartIndex = Math.max(0, this.items.length - visibleCount);
 
-            // 向后翻一整页
             let targetIndex = this.currentIndex + visibleCount;
-
-            // 不能超过最后一屏起始索引
             targetIndex = Math.min(maxStartIndex, targetIndex);
 
             if (this.currentIndex >= maxStartIndex) {
-              // 当前已经是最末尾，再点 next 回到最开头
               targetIndex = 0;
             }
-
-            // console.log('[carousel-core] next click', {
-            //   namespace: this.namespace,
-            //   currentIndex: this.currentIndex,
-            //   visibleCount,
-            //   maxStartIndex,
-            //   targetIndex,
-            // });
 
             this.goToIndex(targetIndex, true);
           });
@@ -607,31 +559,10 @@
 
         this.prevTranslate = this.currentTranslate;
 
-        // console.log('[carousel-core] goToIndex', {
-        //   namespace: this.namespace,
-        //   index: this.currentIndex,
-        //   step,
-        //   translate: this.currentTranslate,
-        //   minTranslate,
-        //   maxTranslate,
-        //   visibleCount,
-        //   maxStartIndex,
-        // });
-
         this.slider.style.transition = this.slider.style.transition || 'transform 280ms ease-out';
         this.slider.style.transform = `translateX(${this.currentTranslate}px)`;
       }
 
-      /**
-       * 智能垂直对齐箭头：
-       * - 在每个 item 内查找“图片容器”作为参考
-       * - 当前策略：
-       *   1）优先 [data-arrow-anchor]
-       *   2）然后匹配类名中包含：
-       *      - "__image-wrapper"
-       *      - "__image-link"
-       *      - "__media"
-       */
       updateArrowVerticalPosition() {
         if ((!this.prevButton && !this.nextButton) || !this.viewport) {
           return;
@@ -666,16 +597,10 @@
         }
       }
 
-      /**
-       * 辅助：在 item 内根据规则寻找“图片区域”容器
-       * 优先 data-arrow-anchor，其次 class 命名约定
-       */
       _findImageWrapper(item) {
-        // 1. 优先使用你手动标记的 data-arrow-anchor
         let ref = item.querySelector('[data-arrow-anchor]');
         if (ref) return ref;
 
-        // 2. 自动匹配常见 BEM 命名的图片区域容器
         const candidates = Array.from(
           item.querySelectorAll('[class*="__image-wrapper"], [class*="__image-link"], [class*="__media"]')
         );
@@ -688,35 +613,24 @@
       }
     }
 
-    function initShopifyCarouselCore(context = document) {
-      context.querySelectorAll('[data-carousel]').forEach((root) => {
-        if (root.__shopifyCarouselCoreInitialized) return;
+    if (window.customElements && !customElements.get('carousel-core')) {
+      class CarouselCoreElement extends HTMLElement {
+        connectedCallback() {
+          if (this.__shopifyCarouselCoreInitialized) return;
 
-        const layout = root.dataset.layout || 'carousel';
-        const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+          const layout = this.dataset.layout || 'carousel';
+          const isDesktop = window.matchMedia('(min-width: 768px)').matches;
 
-        if (layout === 'grid' && isDesktop) {
-          return;
+          if (layout === 'grid' && isDesktop) {
+            return;
+          }
+
+          this.__shopifyCarouselCoreInitialized = true;
+          new ShopifyCarouselCore(this);
         }
+      }
 
-        root.__shopifyCarouselCoreInitialized = true;
-        new ShopifyCarouselCore(root);
-      });
+      customElements.define('carousel-core', CarouselCoreElement);
     }
-
-    window.carouselCore = window.carouselCore || {
-      init: function (context) {
-        initShopifyCarouselCore(context || document);
-      },
-      destroy: function () {},
-    };
-
-    document.addEventListener('DOMContentLoaded', () => {
-      initShopifyCarouselCore(document);
-    });
-
-    document.addEventListener('shopify:section:load', (event) => {
-      initShopifyCarouselCore(event.target);
-    });
-  }
+  })();
 {% endjavascript %}

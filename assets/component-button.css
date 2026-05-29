@@ -208,21 +208,21 @@ button[disabled],
 
 /*
   键盘导航时的高亮逻辑：
-  - 只在所属的 <details> 处于 open 状态时，才给出更强的背景和 ring
+  - 只在所属的 <popup-pill> 处于 open 状态时，才给出更强的背景和 ring
   - 鼠标点击只会触发 :focus，不一定是 :focus-visible，因此不会出现 ring
 */
-details[open] .button--pill:focus,
-details[open] .button--pill:focus-visible {
+popup-pill[open] .button--pill {
   background-color: rgba(var(--color-foreground), 0.1);
   color: rgba(var(--color-foreground), 0.96);
 }
 
 /* 只有键盘导航 (:focus-visible) 时，才加 ring */
-details[open] .button--pill:focus-visible {
+popup-pill[open] .button--pill:focus-visible {
   box-shadow:
     0 0 0 1px rgba(var(--color-background), 1),
     0 0 0 3px rgba(var(--color-foreground), 0.35);
 }
+
 /* 基础 toggle pill 按钮，未激活状态 */
 .button--pill-toggle {
   display: inline-flex;

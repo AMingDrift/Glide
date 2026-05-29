@@ -24,9 +24,9 @@
 
   function getOpenFilterKeys(container) {
     var openFilterKeys = [];
-    var openPopups = container.querySelectorAll("details[data-popup-pill][open]");
-    openPopups.forEach(function (detailsEl) {
-      var filterEl = detailsEl.closest(".collection-controls__filter");
+    var openPills = container.querySelectorAll("popup-pill[open]");
+    openPills.forEach(function (pillEl) {
+      var filterEl = pillEl.closest(".collection-controls__filter");
       if (filterEl && filterEl.dataset.filterKey) {
         openFilterKeys.push(filterEl.dataset.filterKey);
       }
@@ -75,18 +75,6 @@
 
         window.history.replaceState({}, "", currentUrl.toString());
 
-        if (typeof window.initAllPriceRangeFilters === "function") {
-          window.initAllPriceRangeFilters(newSection);
-        }
-
-        if (typeof window.initCollectionControlsFilterToggles === "function") {
-          window.initCollectionControlsFilterToggles(newSection);
-        }
-
-        if (typeof window.initPopupPills === "function") {
-          window.initPopupPills(newSection);
-        }
-
         newSection.__mainCollectionV2Initialized = false;
         initMainCollectionV2Section(newSection);
 
@@ -96,7 +84,7 @@
 
             if (!newFilterEl) return;
 
-            var newPopup = newFilterEl.querySelector("details[data-popup-pill]");
+            var newPopup = newFilterEl.querySelector("popup-pill");
             if (newPopup) {
               newPopup.dataset.skipNextPopupAnimate = "true";
               newPopup.open = true;
@@ -252,22 +240,14 @@
         event.preventDefault();
 
         var resetType = resetButton.getAttribute("data-filter-reset");
-        var popup = resetButton.closest("details[data-popup-pill]");
-        if (!popup) return;
+        var popupComponent = resetButton.closest("popup-pill");
+        if (!popupComponent) return;
 
-        if (resetType === "list") {
-          var checkboxes = popup.querySelectorAll('input[type="checkbox"]');
-          checkboxes.forEach(function (checkbox) {
-            checkbox.checked = false;
-          });
-        } else if (resetType === "price") {
-          var numberInputs = popup.querySelectorAll('input[type="number"]');
-          numberInputs.forEach(function (input) {
-            input.value = "";
-          });
+        if (typeof popupComponent.reset === "function") {
+          popupComponent.reset(resetType);
         }
 
-        popup.open = false;
+        popupComponent.open = false;
         scheduleAutoSubmit();
         return;
       }
@@ -297,7 +277,7 @@
         var targetUrl = new URL(clearHref, window.location.origin);
         var currentUrl = new URL(targetUrl.toString());
 
-        fetchAndReplaceSection(targetUrl, currentUrl, []);
+        fetchAndReplaceSection(targetUrl, currentUrl, container, []);
       }
     });
 
