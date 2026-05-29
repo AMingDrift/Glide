@@ -1,47 +1,67 @@
 <section
-  id="main-cart-items-v2"
-  class="main-cart-items-v2 page-width-v2"
+  id="am-main-cart-items"
+  class="am-main-cart-items page-width-v2"
   data-cart-section
-  data-section-type="main-cart-items-v2"
+  data-section-type="am-main-cart-items"
 >
-  <div class="main-cart-items-v2__inner">
-    <h1 class="main-cart-items-v2__heading">{{ 'cart.items.heading' | t }}</h1>
+  <div class="am-main-cart-items__inner">
+    <h1 class="am-main-cart-items__heading">{{ 'cart.items.heading' | t }}</h1>
+
     {% if cart == empty %}
-      <p class="main-cart-items-v2__empty">{{ 'cart.items.empty' | t }}</p>
+      <p class="am-main-cart-items__empty">
+        {{ 'cart.items.empty' | t }}
+      </p>
     {% else %}
       <form
         action="{{ routes.cart_url }}"
         method="post"
         novalidate
-        class="main-cart-items-v2__form"
+        class="am-main-cart-items__form"
         data-cart-form
       >
         <input type="hidden" name="_method" value="patch">
-        <table class="main-cart-items-v2__table" role="table">
-          <thead class="main-cart-items-v2__header" role="rowgroup">
+
+        <table class="am-main-cart-items__table" role="table">
+          <thead class="am-main-cart-items__header" role="rowgroup">
             <tr role="row">
-              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--product">
+              <th
+                scope="col"
+                class="am-main-cart-items__column am-main-cart-items__column--product"
+              >
                 {{ 'cart.items.column_product' | t }}
               </th>
-              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--quantity">
+              <th
+                scope="col"
+                class="am-main-cart-items__column am-main-cart-items__column--quantity"
+              >
                 {{ 'cart.items.column_quantity' | t }}
               </th>
-              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--total">
+              <th
+                scope="col"
+                class="am-main-cart-items__column am-main-cart-items__column--total"
+              >
                 {{ 'cart.items.column_total' | t }}
               </th>
-              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--actions">
+              <th
+                scope="col"
+                class="am-main-cart-items__column am-main-cart-items__column--actions"
+              >
                 {{ 'cart.items.column_actions' | t }}
               </th>
             </tr>
           </thead>
-          <tbody class="main-cart-items-v2__body" role="rowgroup">
+
+          <tbody class="am-main-cart-items__body" role="rowgroup">
             {% for item in cart.items %}
               <tr
                 role="row"
-                class="main-cart-items-v2__row"
+                class="am-main-cart-items__row"
                 data-cart-item
               >
-                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--product">
+                {%- comment -%}
+                  Product cell
+                {%- endcomment -%}
+                <td class="am-main-cart-items__cell am-main-cart-items__cell--product">
                   <cart-line-item
                     class="cart-line-item"
                     data-line-index="{{ forloop.index0 }}"
@@ -53,8 +73,12 @@
                         {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
                       {% endif %}
                     </div>
+
                     <div class="cart-line-item__details">
-                      <a href="{{ item.url }}" class="cart-line-item__title">
+                      <a
+                        href="{{ item.url }}"
+                        class="cart-line-item__title"
+                      >
                         {{ item.product.title }}
                       </a>
 
@@ -88,7 +112,10 @@
                   </cart-line-item>
                 </td>
 
-                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--quantity">
+                {%- comment -%}
+                  Quantity cell
+                {%- endcomment -%}
+                <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
                   <div class="cart-line-item__quantity" data-quantity-wrapper>
                     <button
                       type="button"
@@ -98,6 +125,7 @@
                     >
                       −
                     </button>
+
                     <input
                       type="number"
                       name="updates[]"
@@ -109,6 +137,7 @@
                       aria-label="{{ 'cart.items.quantity_label' | t }}"
                       data-quantity-input
                     >
+
                     <button
                       type="button"
                       class="cart-line-item__quantity-button"
@@ -120,13 +149,19 @@
                   </div>
                 </td>
 
-                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--total">
+                {%- comment -%}
+                  Line total cell
+                {%- endcomment -%}
+                <td class="am-main-cart-items__cell am-main-cart-items__cell--total">
                   <span class="cart-line-item__price" data-line-price>
                     {{ item.final_line_price | money_with_currency }}
                   </span>
                 </td>
 
-                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--actions">
+                {%- comment -%}
+                  Actions cell
+                {%- endcomment -%}
+                <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
                   <button
                     type="button"
                     class="cart-line-item__remove"
@@ -146,31 +181,35 @@
 </section>
 
 {% stylesheet %}
-  .main-cart-items-v2__inner {
+  .am-main-cart-items {
+    /* 横向宽度与左右 padding 由 .page-width-v2 提供，这里不重复 */
   }
 
-  .main-cart-items-v2__heading {
+  .am-main-cart-items__inner {
+  }
+
+  .am-main-cart-items__heading {
     font-size: 2rem;
     font-weight: 600;
     margin-bottom: 1.5rem;
     color: rgba(var(--color-foreground), 1);
   }
 
-  .main-cart-items-v2__empty {
+  .am-main-cart-items__empty {
     font-size: 1rem;
     color: rgba(var(--color-foreground), 0.75);
   }
 
-  .main-cart-items-v2__table {
+  .am-main-cart-items__table {
     width: 100%;
     border-collapse: collapse;
   }
 
-  .main-cart-items-v2__header {
+  .am-main-cart-items__header {
     border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
-  .main-cart-items-v2__column {
+  .am-main-cart-items__column {
     text-align: left;
     padding: 0.75rem 0.5rem;
     font-size: 0.875rem;
@@ -178,15 +217,15 @@
     color: rgba(var(--color-foreground), 0.7);
   }
 
-  .main-cart-items-v2__body {
+  .am-main-cart-items__body {
     border-bottom: 1px solid rgba(var(--color-foreground), 0.05);
   }
 
-  .main-cart-items-v2__row:nth-child(2n) {
+  .am-main-cart-items__row:nth-child(2n) {
     background-color: rgba(var(--color-background-contrast), 0.04);
   }
 
-  .main-cart-items-v2__cell {
+  .am-main-cart-items__cell {
     padding: 1rem 0.5rem;
     vertical-align: top;
   }
@@ -306,24 +345,24 @@
   }
 
   @media (max-width: 768px) {
-    .main-cart-items-v2__table,
-    .main-cart-items-v2__header,
-    .main-cart-items-v2__row,
-    .main-cart-items-v2__cell {
+    .am-main-cart-items__table,
+    .am-main-cart-items__header,
+    .am-main-cart-items__row,
+    .am-main-cart-items__cell {
       display: block;
     }
 
-    .main-cart-items-v2__header {
+    .am-main-cart-items__header {
       display: none;
     }
 
-    .main-cart-items-v2__cell {
+    .am-main-cart-items__cell {
       padding: 0.75rem 0;
     }
 
-    .main-cart-items-v2__cell--quantity,
-    .main-cart-items-v2__cell--total,
-    .main-cart-items-v2__cell--actions {
+    .am-main-cart-items__cell--quantity,
+    .am-main-cart-items__cell--total,
+    .am-main-cart-items__cell--actions {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -334,7 +373,7 @@
 
 {% javascript %}
   (() => {
-    const SECTION_TYPE = 'main-cart-items-v2';
+    const SECTION_TYPE = 'am-main-cart-items';
 
     if (!window.themeSectionRegistry) {
       window.themeSectionRegistry = {
@@ -361,16 +400,19 @@
 
     function defineCartLineItemElement() {
       if (customElements.get('cart-line-item')) return;
+
       class CartLineItem extends HTMLElement {
         connectedCallback() {
           this.dataset.ready = 'true';
         }
       }
+
       customElements.define('cart-line-item', CartLineItem);
     }
 
     function initCartSection(container) {
       defineCartLineItemElement();
+
       const form = container.querySelector('[data-cart-form]');
       if (!form) return;
 
@@ -383,7 +425,8 @@
 
         const changeAndSync = (delta) => {
           const current = parseInt(input.value || '0', 10);
-          const next = Math.max(0, Number.isNaN(current) ? 0 : current + delta);
+          const base = Number.isNaN(current) ? 0 : current;
+          const next = Math.max(0, base + delta);
           input.value = String(next);
           handleQuantityChange(input);
         };
@@ -420,8 +463,10 @@
       async function handleQuantityChange(input) {
         const row = input.closest('[data-cart-item]');
         if (!row) return;
+
         const tbody = row.parentElement;
         if (!tbody) return;
+
         const lineIndex = Array.from(tbody.children).indexOf(row) + 1;
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
@@ -440,6 +485,7 @@
             },
             body: JSON.stringify(payload),
           });
+
           if (!response.ok) return;
 
           const refresh = () => {
@@ -454,7 +500,9 @@
           } else {
             refresh();
           }
-        } catch (e) {}
+        } catch (e) {
+          // 静默失败，保持当前 UI 状态
+        }
       }
     }
 
@@ -462,7 +510,9 @@
       onLoad(container) {
         initCartSection(container);
       },
-      onUnload(container) {},
+      onUnload(_container) {
+        // 目前没有需要清理的资源，如后续增加事件监听等，可以在此解绑
+      },
     });
 
     document.addEventListener('shopify:section:load', (event) => {
@@ -487,12 +537,12 @@
 
 {% schema %}
 {
-  "name": "Cart items aming",
+  "name": "Cart items",
   "settings": [],
   "blocks": [],
   "presets": [
     {
-      "name": "Cart items aming"
+      "name": "Cart items"
     }
   ]
 }
