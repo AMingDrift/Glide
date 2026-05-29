@@ -158,7 +158,13 @@
                   decoding: 'async',
                   widths: '400, 800, 1200, 1600',
                   sizes: '(min-width: 1024px) 66vw, 100vw'
-              }}
+              -}}
+            {%- elsif media.media_type == 'video' %}
+              {%- render 'product-main-video-player',
+                media: media,
+                media_index: forloop.index0,
+                enable_video_looping: enable_video_looping
+              -%}
             {% else %}
               {{
                 media
