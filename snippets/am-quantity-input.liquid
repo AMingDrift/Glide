@@ -124,8 +124,8 @@
     type="button"
     class="product__quantity-button product__quantity-button--increase{% if button_extra_class != blank %} {{ button_extra_class }}{% endif %}"
     data-quantity-delta="increase"
-    {% if increase_label %}
-      aria-label="{{ increase_label }}"
+    {% if increase_label_resolved %}
+      aria-label="{{ increase_label_resolved }}"
     {% endif %}
     {% if is_disabled %}
       disabled
