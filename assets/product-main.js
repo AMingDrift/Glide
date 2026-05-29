@@ -163,7 +163,7 @@ window.ProductMain = (function () {
       if (max !== null && currentValue > max) {
         currentValue = max;
       }
-      quantityInput.value = String(currentValue);
+      quantityInput.value = String(min);
     }
 
     function updateStockStatus(variant) {
