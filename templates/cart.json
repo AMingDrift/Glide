@@ -9,14 +9,22 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "am-main-cart-items",
-      "settings": { }
-    },
     "cart-footer": {
       "type": "main-cart-footer",
-      "settings": { }
+      "settings": {
+        "color_scheme": "",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "am_main_cart_items_PiBgEw": {
+      "type": "am-main-cart-items",
+      "name": "Cart items",
+      "settings": {}
     }
   },
-  "order": ["main", "cart-footer"]
+  "order": [
+    "cart-footer",
+    "am_main_cart_items_PiBgEw"
+  ]
 }
