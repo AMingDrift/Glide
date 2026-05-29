@@ -131,15 +131,11 @@ window.ProductMain = (function () {
 
     var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
 
+    // 数量组件：只支持新写法
     var quantityComponent = form.querySelector("am-quantity-input");
-    var quantityInput = null;
+    if (!quantityComponent) return;
 
-    if (quantityComponent) {
-      quantityInput = quantityComponent.querySelector("[data-quantity-input]");
-    } else {
-      // 回退兼容：老 layout 还没用组件时
-      quantityInput = form.querySelector(".product-main__quantity-input");
-    }
+    var quantityInput = quantityComponent.querySelector("[data-quantity-input]");
     if (!quantityInput) return;
 
     function applyQuantityRuleForVariant(variant) {
