@@ -46,7 +46,6 @@ window.ProductMain = (function () {
   }
 
   function markUnavailableValues(variantPickerEl, variants) {
-    console.log(variants);
     var fieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
     if (!fieldsets.length) return;
 
