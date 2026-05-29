@@ -139,7 +139,7 @@ window.ProductMain = (function () {
     if (!quantityInput) return;
 
     function applyQuantityRuleForVariant(variant) {
-      if (!variant || !variant.quantity_rule) return;
+      if (!quantityComponent || !variant || !variant.quantity_rule) return;
 
       var rule = variant.quantity_rule;
       var min = typeof rule.min === "number" ? rule.min : 1;
@@ -155,26 +155,12 @@ window.ProductMain = (function () {
         increment: increment,
       };
 
-      // 优先使用组件 API
-      if (quantityComponent && typeof quantityComponent.applyRule === "function") {
-        // 当前行为：变体切换时重置到最小值
-        quantityComponent.applyRule(normalizedRule, { resetToMin: true });
-      } else if (quantityInput) {
-        // 回退逻辑（没有组件时，沿用旧写法）
-        quantityInput.setAttribute("data-quantity-min", String(min));
-        quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
-        quantityInput.setAttribute("data-quantity-increment", String(increment));
+      // 当前策略：变体切换时重置到 min
+      quantityComponent.applyRule(normalizedRule, { resetToMin: true });
 
-        quantityInput.min = String(min);
-        quantityInput.step = String(increment);
-        if (max !== null) {
-          quantityInput.max = String(max);
-        } else {
-          quantityInput.removeAttribute("max");
-        }
-
-        quantityInput.value = String(min);
-      }
+      // TODO（将来联动/套餐场景）：
+      // 某些情况下如果希望“仅更新规则、不重置数量”，可以在调用处改为：
+      // quantityComponent.applyRule(normalizedRule, { clampCurrent: true });
     }
 
     function updateStockStatus(variant) {
