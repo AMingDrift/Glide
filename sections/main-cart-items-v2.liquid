@@ -1,10 +1,21 @@
-<section id="main-cart-items-v2" class="cart-items-v2" data-cart-section data-section-type="main-cart-items-v2">
+<section
+  id="main-cart-items-v2"
+  class="cart-items-v2"
+  data-cart-section
+  data-section-type="main-cart-items-v2"
+>
   <div class="cart-items-v2__inner">
     <h1 class="cart-items-v2__heading">{{ 'cart.items.heading' | t }}</h1>
     {% if cart == empty %}
       <p class="cart-items-v2__empty">{{ 'cart.items.empty' | t }}</p>
     {% else %}
-      <form action="{{ routes.cart_url }}" method="post" novalidate class="cart-items-v2__form" data-cart-form>
+      <form
+        action="{{ routes.cart_url }}"
+        method="post"
+        novalidate
+        class="cart-items-v2__form"
+        data-cart-form
+      >
         <input type="hidden" name="_method" value="patch">
         <table class="cart-items-v2__table" role="table">
           <thead class="cart-items-v2__header" role="rowgroup">
@@ -43,20 +54,31 @@
                       {% endif %}
                     </div>
                     <div class="cart-line-item__details">
-                      <a href="{{ item.url }}" class="cart-line-item__title">{{ item.product.title }}</a>
+                      <a href="{{ item.url }}" class="cart-line-item__title">
+                        {{ item.product.title }}
+                      </a>
+
                       {% if item.variant.title and item.variant.title != 'Default Title' %}
-                        <p class="cart-line-item__variant">{{ item.variant.title }}</p>
+                        <p class="cart-line-item__variant">
+                          {{ item.variant.title }}
+                        </p>
                       {% endif %}
+
                       {% if item.selling_plan_allocation %}
-                        <p class="cart-line-item__selling-plan">{{ item.selling_plan_allocation.selling_plan.name }}</p>
+                        <p class="cart-line-item__selling-plan">
+                          {{ item.selling_plan_allocation.selling_plan.name }}
+                        </p>
                       {% endif %}
+
                       {% if item.properties != empty %}
                         <dl class="cart-line-item__properties">
                           {% for property in item.properties %}
                             {% if property.last != blank %}
                               <div class="cart-line-item__property">
                                 <dt class="cart-line-item__property-label">{{ property.first }}:</dt>
-                                <dd class="cart-line-item__property-value">{{ property.last }}</dd>
+                                <dd class="cart-line-item__property-value">
+                                  {{ property.last }}
+                                </dd>
                               </div>
                             {% endif %}
                           {% endfor %}
@@ -65,6 +87,7 @@
                     </div>
                   </cart-line-item>
                 </td>
+
                 <td class="cart-items-v2__cell cart-items-v2__cell--quantity">
                   <div class="cart-line-item__quantity" data-quantity-wrapper>
                     <button
@@ -96,11 +119,13 @@
                     </button>
                   </div>
                 </td>
+
                 <td class="cart-items-v2__cell cart-items-v2__cell--total">
                   <span class="cart-line-item__price" data-line-price>
                     {{ item.final_line_price | money_with_currency }}
                   </span>
                 </td>
+
                 <td class="cart-items-v2__cell cart-items-v2__cell--actions">
                   <button
                     type="button"
@@ -134,10 +159,13 @@
     font-size: 2rem;
     font-weight: 600;
     margin-bottom: 1.5rem;
+    /* 文字颜色跟随全局前景色 */
+    color: rgba(var(--color-foreground), 1);
   }
 
   .cart-items-v2__empty {
     font-size: 1rem;
+    color: rgba(var(--color-foreground), 0.75);
   }
 
   .cart-items-v2__table {
@@ -146,7 +174,7 @@
   }
 
   .cart-items-v2__header {
-    border-bottom: 1px solid rgb(229, 231, 235);
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
   .cart-items-v2__column {
@@ -154,15 +182,16 @@
     padding: 0.75rem 0.5rem;
     font-size: 0.875rem;
     font-weight: 500;
-    color: rgb(75, 85, 99);
+    color: rgba(var(--color-foreground), 0.7);
   }
 
   .cart-items-v2__body {
-    border-bottom: 1px solid rgb(243, 244, 246);
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.05);
   }
 
   .cart-items-v2__row:nth-child(2n) {
-    background-color: rgb(249, 250, 251);
+    /* 使用对比背景色的轻微透明度作为斑马条纹 */
+    background-color: rgba(var(--color-background-contrast), 0.04);
   }
 
   .cart-items-v2__cell {
@@ -198,7 +227,7 @@
   .cart-line-item__title {
     font-size: 1rem;
     font-weight: 500;
-    color: rgb(17, 24, 39);
+    color: rgba(var(--color-foreground), 1);
     text-decoration: none;
   }
 
@@ -209,7 +238,7 @@
   .cart-line-item__variant,
   .cart-line-item__selling-plan {
     font-size: 0.875rem;
-    color: rgb(107, 114, 128);
+    color: rgba(var(--color-foreground), 0.65);
   }
 
   .cart-line-item__properties {
@@ -221,7 +250,7 @@
     display: flex;
     gap: 0.25rem;
     font-size: 0.75rem;
-    color: rgb(107, 114, 128);
+    color: rgba(var(--color-foreground), 0.6);
   }
 
   .cart-line-item__property-label {
@@ -232,17 +261,23 @@
     display: inline-flex;
     align-items: center;
     border-radius: 999px;
-    border: 1px solid rgb(209, 213, 219);
+    border: 1px solid rgba(var(--color-foreground), 0.2);
     overflow: hidden;
+    background-color: rgba(var(--color-background), 1);
   }
 
   .cart-line-item__quantity-button {
-    background-color: white;
+    background-color: transparent;
     border: none;
     padding: 0.5rem 0.75rem;
     cursor: pointer;
     font-size: 1rem;
     line-height: 1;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .cart-line-item__quantity-button:hover {
+    background-color: rgba(var(--color-foreground), 0.06);
   }
 
   .cart-line-item__quantity-input {
@@ -251,20 +286,32 @@
     text-align: center;
     font-size: 0.875rem;
     padding: 0.5rem 0.25rem;
+    color: rgba(var(--color-foreground), 0.9);
+    background: transparent;
+  }
+
+  .cart-line-item__quantity-input:focus {
+    outline: none;
   }
 
   .cart-line-item__price {
     font-weight: 500;
     font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 1);
   }
 
   .cart-line-item__remove {
     background: none;
     border: none;
-    color: rgb(185, 28, 28);
     cursor: pointer;
     font-size: 0.875rem;
     text-decoration: underline;
+    /* 使用 link / secondary button 文本颜色更符合全局设计 */
+    color: rgba(var(--color-link, var(--color-foreground)), 1);
+  }
+
+  .cart-line-item__remove:hover {
+    opacity: 0.8;
   }
 
   @media (max-width: 768px) {
