@@ -116,37 +116,19 @@
                   Quantity cell
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
-                  <div class="cart-line-item__quantity" data-quantity-wrapper>
-                    <button
-                      type="button"
-                      class="cart-line-item__quantity-button"
-                      data-quantity-decrease
-                      aria-label="{{ 'cart.items.quantity_decrease' | t }}"
-                    >
-                      −
-                    </button>
-
-                    <input
-                      type="number"
-                      name="updates[]"
-                      value="{{ item.quantity }}"
-                      min="0"
-                      step="1"
-                      inputmode="numeric"
-                      class="cart-line-item__quantity-input"
-                      aria-label="{{ 'cart.items.quantity_label' | t }}"
-                      data-quantity-input
-                    >
-
-                    <button
-                      type="button"
-                      class="cart-line-item__quantity-button"
-                      data-quantity-increase
-                      aria-label="{{ 'cart.items.quantity_increase' | t }}"
-                    >
-                      +
-                    </button>
-                  </div>
+                  {%
+                    render 'am-quantity-input',
+                    name: 'updates[]',
+                    min: 0,
+                    value: item.quantity,
+                    increment: 1,
+                    base_class: 'cart-line-item__quantity',
+                    button_class: 'cart-line-item__quantity-button',
+                    input_class: 'cart-line-item__quantity-input',
+                    decrease_label: 'cart.items.quantity_decrease' | t,
+                    increase_label: 'cart.items.quantity_increase' | t,
+                    input_label: 'cart.items.quantity_label' | t
+                  %}
                 </td>
 
                 {%- comment -%}
