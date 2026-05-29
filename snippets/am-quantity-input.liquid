@@ -1,0 +1,193 @@
+{% doc %}
+  Renders a reusable quantity input with increase/decrease buttons,
+  implemented as an <am-quantity-input> web component that manages its own
+  state and emits standard input/change events on the inner <input>.
+
+  The snippet only renders markup and registers the web component.
+  Visual styles should be provided by the context using the snippet
+  (for example am-main-product, am-main-cart-items, drawers) via
+  the passed classes.
+
+  @param {string} name - Name attribute for the quantity input
+  @param {string} [id] - Optional id for the quantity input
+  @param {number} min - Minimum allowed quantity
+  @param {number} [max] - Optional maximum allowed quantity
+  @param {number} [increment] - Step size for quantity changes (default 1)
+  @param {number} [value] - Initial value (defaults to min when missing)
+  @param {boolean} [disabled] - When true, disables the whole control
+  @param {string} [base_class] - Base class for the wrapper element
+  @param {string} [button_class] - Base class for the buttons
+  @param {string} [input_class] - Class for the input element
+  @param {string} [decrease_label] - Accessible label for decrease button
+  @param {string} [increase_label] - Accessible label for increase button
+  @param {string} [input_label] - Accessible label for the input
+
+  @example
+  {% render 'am-quantity-input',
+    name: 'quantity',
+    min: 1,
+    max: product.selected_or_first_available_variant.quantity_rule.max,
+    increment: product.selected_or_first_available_variant.quantity_rule.increment,
+    value: product.selected_or_first_available_variant.quantity_rule.min,
+    base_class: 'product-main__quantity',
+    button_class: 'product-main__quantity-button',
+    input_class: 'product-main__quantity-input',
+    decrease_label: 'products.product.quantity.decrease' | t: product: product.title | escape,
+    increase_label: 'products.product.quantity.increase' | t: product: product.title | escape,
+    input_label: 'products.product.quantity.input_label' | t: product: product.title | escape
+  %}
+{% enddoc %}
+
+{% liquid
+  assign q_name = name
+  assign q_id = id
+  assign q_min = min | default: 1
+  assign q_increment = increment | default: 1
+  assign q_value = value | default: q_min
+  assign q_max = max
+  assign is_disabled = disabled | default: false
+
+  assign wrapper_class = base_class | default: ''
+  assign button_base_class = button_class | default: ''
+  assign input_base_class = input_class | default: ''
+%}
+
+<am-quantity-input
+  class="{{ wrapper_class }}"
+  data-quantity-wrapper
+  {% if is_disabled %}
+    aria-disabled="true"
+  {% endif %}
+>
+  <button
+    type="button"
+    class="{{ button_base_class }} {% if button_base_class != blank %}{{ button_base_class }}--decrease{% endif %}"
+    data-quantity-delta="decrease"
+    {% if decrease_label %}
+      aria-label="{{ decrease_label }}"
+    {% endif %}
+    {% if is_disabled %}
+      disabled
+    {% endif %}
+  >
+    &minus;
+  </button>
+
+  <input
+    class="{{ input_base_class }}"
+    type="number"
+    name="{{ q_name }}"
+    {% if q_id %}
+      id="{{ q_id }}"
+    {% endif %}
+    min="{{ q_min }}"
+    value="{{ q_value }}"
+    inputmode="numeric"
+    pattern="[0-9]*"
+    {% if input_label %}
+      aria-label="{{ input_label }}"
+    {% endif %}
+    data-quantity-input
+    data-quantity-min="{{ q_min }}"
+    {% if q_max %}
+      data-quantity-max="{{ q_max }}"
+    {% endif %}
+    data-quantity-increment="{{ q_increment }}"
+    {% if is_disabled %}
+      disabled
+    {% endif %}
+  >
+
+  <button
+    type="button"
+    class="{{ button_base_class }} {% if button_base_class != blank %}{{ button_base_class }}--increase{% endif %}"
+    data-quantity-delta="increase"
+    {% if increase_label %}
+      aria-label="{{ increase_label }}"
+    {% endif %}
+    {% if is_disabled %}
+      disabled
+    {% endif %}
+  >
+    +
+  </button>
+</am-quantity-input>
+
+{% javascript %}
+  (() => {
+    if (customElements.get('am-quantity-input')) return;
+
+    class AmQuantityInput extends HTMLElement {
+      connectedCallback() {
+        if (this._initialized) return;
+        this._initialized = true;
+
+        const input = this.querySelector('[data-quantity-input]');
+        if (!input) return;
+
+        const getRules = () => {
+          let min = parseInt(input.getAttribute('data-quantity-min') || '1', 10);
+          if (Number.isNaN(min) || min < 1) min = 1;
+
+          const maxAttr = input.getAttribute('data-quantity-max');
+          let max = maxAttr ? parseInt(maxAttr, 10) : null;
+          if (max !== null && Number.isNaN(max)) max = null;
+
+          let increment = parseInt(input.getAttribute('data-quantity-increment') || '1', 10);
+          if (Number.isNaN(increment) || increment < 1) increment = 1;
+
+          return { min, max, increment };
+        };
+
+        const initializeInput = () => {
+          const rules = getRules();
+          input.min = String(rules.min);
+
+          let initial = parseInt(input.value || String(rules.min), 10);
+          if (Number.isNaN(initial) || initial < rules.min) initial = rules.min;
+          if (rules.max !== null && initial > rules.max) initial = rules.max;
+          input.value = String(initial);
+        };
+
+        initializeInput();
+
+        this.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-quantity-delta]');
+          if (!button || button.disabled) return;
+
+          const rules = getRules();
+          const delta = button.getAttribute('data-quantity-delta');
+          const step = delta === 'increase' ? rules.increment : -rules.increment;
+
+          let currentValue = parseInt(input.value || String(rules.min), 10);
+          if (Number.isNaN(currentValue)) currentValue = rules.min;
+
+          let nextValue = currentValue + step;
+          if (nextValue < rules.min) nextValue = rules.min;
+          if (rules.max !== null && nextValue > rules.max) nextValue = rules.max;
+
+          input.value = String(nextValue);
+
+          let inputEvent;
+          let changeEvent;
+
+          try {
+            inputEvent = new Event('input', { bubbles: true });
+            changeEvent = new Event('change', { bubbles: true });
+          } catch (e) {
+            inputEvent = document.createEvent('Event');
+            inputEvent.initEvent('input', true, true);
+
+            changeEvent = document.createEvent('Event');
+            changeEvent.initEvent('change', true, true);
+          }
+
+          input.dispatchEvent(inputEvent);
+          input.dispatchEvent(changeEvent);
+        });
+      }
+    }
+
+    customElements.define('am-quantity-input', AmQuantityInput);
+  })();
+{% endjavascript %}
