@@ -95,7 +95,7 @@
 
       <div class="product-main__actions-row">
         <p>
-          {{ 'products.product.quantity.decrease' | t: product: product.title }}
+          {{ 'products.product.quantity.decrease' | t: product: product.title | escape }}
         </p>
         {%
           render 'am-quantity-input',
