@@ -113,7 +113,7 @@
                 </td>
 
                 {%- comment -%}
-                  Quantity cell
+                  Quantity cell – 使用 am-quantity-input Web Component
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
                   {%
@@ -398,38 +398,14 @@
       const form = container.querySelector('[data-cart-form]');
       if (!form) return;
 
-      const quantityWrappers = container.querySelectorAll('[data-quantity-wrapper]');
-      quantityWrappers.forEach((wrapper) => {
-        const input = wrapper.querySelector('[data-quantity-input]');
-        const decrease = wrapper.querySelector('[data-quantity-decrease]');
-        const increase = wrapper.querySelector('[data-quantity-increase]');
-        if (!input || !decrease || !increase) return;
-
-        const changeAndSync = (delta) => {
-          const current = parseInt(input.value || '0', 10);
-          const base = Number.isNaN(current) ? 0 : current;
-          const next = Math.max(0, base + delta);
-          input.value = String(next);
-          handleQuantityChange(input);
-        };
-
-        decrease.addEventListener('click', () => {
-          changeAndSync(-1);
-        });
-
-        increase.addEventListener('click', () => {
-          changeAndSync(1);
-        });
-
-        input.addEventListener('change', () => {
-          const value = parseInt(input.value || '0', 10);
-          if (Number.isNaN(value) || value < 0) {
-            input.value = '0';
-          }
-          handleQuantityChange(input);
-        });
+      // 监听数量变化（am-quantity-input 在点击 +/- 时会触发 change）
+      form.addEventListener('change', (event) => {
+        const input = event.target.closest('[data-quantity-input]');
+        if (!input) return;
+        handleQuantityChange(input);
       });
 
+      // 处理“移除”按钮：将数量设为 0，然后复用 handleQuantityChange
       const removeButtons = container.querySelectorAll('[data-remove-line]');
       removeButtons.forEach((button) => {
         button.addEventListener('click', () => {
