@@ -291,7 +291,6 @@ window.ProductMain = (function () {
       });
 
       button.classList.add("is-selected");
-      console.log("clicked");
       updateForSelection();
     });
 
