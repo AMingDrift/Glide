@@ -156,13 +156,6 @@ window.ProductMain = (function () {
       // 可选：同步原生属性和当前值
       quantityInput.min = String(min);
 
-      var currentValue = parseInt(quantityInput.value, 10);
-      if (isNaN(currentValue) || currentValue < min) {
-        currentValue = min;
-      }
-      if (max !== null && currentValue > max) {
-        currentValue = max;
-      }
       quantityInput.value = String(min);
     }
 
