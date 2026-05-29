@@ -85,8 +85,8 @@
     type="button"
     class="product__quantity-button product__quantity-button--decrease{% if button_extra_class != blank %} {{ button_extra_class }}{% endif %}"
     data-quantity-delta="decrease"
-    {% if decrease_label %}
-      aria-label="{{ decrease_label }}"
+    {% if decrease_label_resolved %}
+      aria-label="{{ decrease_label_resolved }}"
     {% endif %}
     {% if is_disabled %}
       disabled
@@ -106,8 +106,8 @@
     value="{{ q_value }}"
     inputmode="numeric"
     pattern="[0-9]*"
-    {% if input_label %}
-      aria-label="{{ input_label }}"
+    {% if input_label_resolved %}
+      aria-label="{{ input_label_resolved }}"
     {% endif %}
     data-quantity-input
     data-quantity-min="{{ q_min }}"
