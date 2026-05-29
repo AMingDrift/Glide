@@ -142,8 +142,8 @@ window.ProductMain = (function () {
     }
     if (!quantityInput) return;
 
-    function applyQuantityRuleForVariant(variant, options) {
-      if (!quantityInput || !variant || !variant.quantity_rule) return;
+    function applyQuantityRuleForVariant(variant) {
+      if (!variant || !variant.quantity_rule) return;
 
       var rule = variant.quantity_rule;
       var min = typeof rule.min === "number" ? rule.min : 1;
@@ -153,34 +153,31 @@ window.ProductMain = (function () {
       var increment = typeof rule.increment === "number" ? rule.increment : 1;
       if (increment < 1) increment = 1;
 
-      // 写回 data 属性，供 <am-quantity-input> 使用
-      quantityInput.setAttribute("data-quantity-min", String(min));
-      quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
-      quantityInput.setAttribute("data-quantity-increment", String(increment));
+      var normalizedRule = {
+        min: min,
+        max: max,
+        increment: increment,
+      };
 
-      // 同步原生属性
-      quantityInput.min = String(min);
-      quantityInput.step = String(increment);
-      if (max !== null) {
-        quantityInput.max = String(max);
-      } else {
-        quantityInput.removeAttribute("max");
-      }
+      // 优先使用组件 API
+      if (quantityComponent && typeof quantityComponent.applyRule === "function") {
+        // 当前行为：变体切换时重置到最小值
+        quantityComponent.applyRule(normalizedRule, { resetToMin: true });
+      } else if (quantityInput) {
+        // 回退逻辑（没有组件时，沿用旧写法）
+        quantityInput.setAttribute("data-quantity-min", String(min));
+        quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
+        quantityInput.setAttribute("data-quantity-increment", String(increment));
 
-      var shouldResetToMin = !options || options.resetToMin !== false;
-      if (shouldResetToMin) {
-        // 当前策略：变体切换时重置到最小值
+        quantityInput.min = String(min);
+        quantityInput.step = String(increment);
+        if (max !== null) {
+          quantityInput.max = String(max);
+        } else {
+          quantityInput.removeAttribute("max");
+        }
+
         quantityInput.value = String(min);
-      } else {
-        // 未来：只做 clamp，不强制重置
-        var currentValue = parseInt(quantityInput.value, 10);
-        if (isNaN(currentValue) || currentValue < min) {
-          currentValue = min;
-        }
-        if (max !== null && currentValue > max) {
-          currentValue = max;
-        }
-        quantityInput.value = String(currentValue);
       }
     }
 
