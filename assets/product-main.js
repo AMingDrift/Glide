@@ -137,7 +137,7 @@ window.ProductMain = (function () {
     var quantityInput = quantityComponent.querySelector("[data-quantity-input]");
     if (!quantityInput) return;
 
-    function applyQuantityRuleForVariant(variant) {
+    function applyQuantityRuleForVariant(variant, options) {
       if (!quantityInput || !variant || !variant.quantity_rule) return;
 
       var rule = variant.quantity_rule;
@@ -148,17 +148,35 @@ window.ProductMain = (function () {
       var increment = typeof rule.increment === "number" ? rule.increment : 1;
       if (increment < 1) increment = 1;
 
-      // 统一写回组件内部 input 的 data 属性，供 <am-quantity-input> 逻辑使用
+      // 写回 data 属性，供 <am-quantity-input> 使用
       quantityInput.setAttribute("data-quantity-min", String(min));
       quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
       quantityInput.setAttribute("data-quantity-increment", String(increment));
 
-      // 可选：同步原生属性和当前值
-      // TODO: 比如之后你在别的地方（某种联动、套餐、限购逻辑）也有代码修改 quantityInput.value 并期望 applyQuantityRuleForVariant 只做 clamp 而不是重置，那现在的写法就会“写死最小值”。
+      // 同步原生属性
       quantityInput.min = String(min);
       quantityInput.step = String(increment);
-      quantityInput.max = String(max);
-      quantityInput.value = String(min);
+      if (max !== null) {
+        quantityInput.max = String(max);
+      } else {
+        quantityInput.removeAttribute("max");
+      }
+
+      var shouldResetToMin = !options || options.resetToMin !== false;
+      if (shouldResetToMin) {
+        // 当前策略：变体切换时重置到最小值
+        quantityInput.value = String(min);
+      } else {
+        // 未来：只做 clamp，不强制重置
+        var currentValue = parseInt(quantityInput.value, 10);
+        if (isNaN(currentValue) || currentValue < min) {
+          currentValue = min;
+        }
+        if (max !== null && currentValue > max) {
+          currentValue = max;
+        }
+        quantityInput.value = String(currentValue);
+      }
     }
 
     function updateStockStatus(variant) {
