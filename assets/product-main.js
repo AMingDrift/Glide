@@ -155,6 +155,8 @@ window.ProductMain = (function () {
 
       // 可选：同步原生属性和当前值
       quantityInput.min = String(min);
+      quantityInput.step = String(increment);
+      quantityInput.max = String(max);
 
       quantityInput.value = String(min);
     }
