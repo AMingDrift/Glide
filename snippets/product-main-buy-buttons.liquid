@@ -94,40 +94,20 @@
       >
 
       <div class="product-main__actions-row">
-        <div class="product-main__quantity" data-quantity-wrapper>
-          <button
-            type="button"
-            class="product-main__quantity-button product-main__quantity-button--decrease"
-            data-quantity-delta="decrease"
-            aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}"
-          >
-            &minus;
-          </button>
-
-          <input
-            class="product-main__quantity-input"
-            type="number"
-            name="quantity"
-            min="{{ quantity_rule.min | default: 1 }}"
-            value="{{ quantity_rule.min | default: 1 }}"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            aria-label="{{ 'products.product.quantity.input_label' | t: product: product.title | escape }}"
-            data-quantity-min="{{ quantity_rule.min | default: 1 }}"
-            data-quantity-max="{% if quantity_rule.max %}{{ quantity_rule.max }}{% endif %}"
-            data-quantity-increment="{{ quantity_rule.increment | default: 1 }}"
-          >
-
-          <button
-            type="button"
-            class="product-main__quantity-button product-main__quantity-button--increase"
-            data-quantity-delta="increase"
-            aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}"
-          >
-            +
-          </button>
-        </div>
-
+        {%
+          render 'am-quantity-input',
+          name: 'quantity',
+          min: 1,
+          increment: 1,
+          value: 1,
+          disabled: true,
+          base_class: 'product-main__quantity',
+          button_class: 'product-main__quantity-button',
+          input_class: 'product-main__quantity-input',
+          decrease_label: 'products.product.quantity.decrease' | t: product: 'Product' | escape,
+          increase_label: 'products.product.quantity.increase' | t: product: 'Product' | escape,
+          input_label: 'products.product.quantity.input_label' | t: product: 'Product' | escape
+        %}
         <button
           type="submit"
           class="product-main__add-to-cart button button--invert-on-hover"
