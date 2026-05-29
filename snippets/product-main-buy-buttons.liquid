@@ -101,9 +101,6 @@
           max: quantity_rule.max,
           increment: quantity_rule.increment | default: 1,
           value: quantity_rule.min | default: 1,
-          base_class: 'product-main__quantity',
-          button_class: 'product-main__quantity-button',
-          input_class: 'product-main__quantity-input',
           decrease_label: 'products.product.quantity.decrease' | t: product: product.title | escape,
           increase_label: 'products.product.quantity.increase' | t: product: product.title | escape,
           input_label: 'products.product.quantity.input_label' | t: product: product.title | escape
