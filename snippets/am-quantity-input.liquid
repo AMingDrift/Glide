@@ -122,10 +122,56 @@
         if (this._initialized) return;
         this._initialized = true;
 
-        const input = this.querySelector('[data-quantity-input]');
-        if (!input) return;
+        this._input = this.querySelector('[data-quantity-input]');
+        if (!this._input) return;
 
+        // 公共方法：根据规则更新 data- 属性和原生属性
+        // rule: { min?: number, max?: number|null, increment?: number }
+        // options: { resetToMin?: boolean, clampCurrent?: boolean }
+        this.applyRule = (rule, options) => {
+          const input = this._input;
+          if (!input || !rule) return;
+
+          let min = typeof rule.min === 'number' ? rule.min : 1;
+          if (min < 1) min = 1;
+
+          let max = typeof rule.max === 'number' ? rule.max : null;
+          let increment = typeof rule.increment === 'number' ? rule.increment : 1;
+          if (increment < 1) increment = 1;
+
+          // 写回 data 属性，供内部按钮逻辑使用
+          input.setAttribute('data-quantity-min', String(min));
+          input.setAttribute('data-quantity-max', max !== null ? String(max) : '');
+          input.setAttribute('data-quantity-increment', String(increment));
+
+          // 同步原生属性
+          input.min = String(min);
+          input.step = String(increment);
+          if (max !== null) {
+            input.max = String(max);
+          } else {
+            input.removeAttribute('max');
+          }
+
+          const opts = options || {};
+          const resetToMin = opts.resetToMin === true;
+          const clampCurrent = opts.clampCurrent === true;
+
+          if (resetToMin) {
+            // 场景：变体切换时，强制重置为最小值
+            input.value = String(min);
+          } else if (clampCurrent) {
+            // 场景：只希望保持当前值在[min, max]范围内
+            let currentValue = parseInt(input.value || String(min), 10);
+            if (Number.isNaN(currentValue) || currentValue < min) currentValue = min;
+            if (max !== null && currentValue > max) currentValue = max;
+            input.value = String(currentValue);
+          }
+        };
+
+        // 内部辅助函数：从当前 data 属性读规则
         const getRules = () => {
+          const input = this._input;
           let min = parseInt(input.getAttribute('data-quantity-min') || '1', 10);
           if (Number.isNaN(min) || min < 1) min = 1;
 
@@ -139,19 +185,22 @@
           return { min, max, increment };
         };
 
+        // 初始时用现有 data-*（以及当前 value）做一次规范化
         const initializeInput = () => {
+          const input = this._input;
           const rules = getRules();
-          input.min = String(rules.min);
 
-          let initial = parseInt(input.value || String(rules.min), 10);
-          if (Number.isNaN(initial) || initial < rules.min) initial = rules.min;
-          if (rules.max !== null && initial > rules.max) initial = rules.max;
-          input.value = String(initial);
+          // 使用 applyRule 写回 data 属性和原生属性，但不重置 value，
+          // 只做一次 clamp 保证初始值有效
+          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
         };
 
         initializeInput();
 
         this.addEventListener('click', (event) => {
+          const input = this._input;
+          if (!input) return;
+
           const button = event.target.closest('[data-quantity-delta]');
           if (!button || button.disabled) return;
 
