@@ -157,7 +157,6 @@ window.ProductMain = (function () {
       quantityInput.min = String(min);
       quantityInput.step = String(increment);
       quantityInput.max = String(max);
-
       quantityInput.value = String(min);
     }
 
