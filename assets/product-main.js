@@ -247,6 +247,7 @@ window.ProductMain = (function () {
       addToCartButton.setAttribute("data-default-label", defaultLabel);
 
       if (matchedVariant.available === false) {
+        console.log("11111");
         addToCartButton.disabled = true;
         addToCartButton.textContent = soldOutLabel;
         addToCartButton.classList.add("is-sold-out");
