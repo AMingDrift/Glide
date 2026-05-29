@@ -3,13 +3,13 @@
   implemented as an <am-quantity-input> web component that manages its own
   state and emits standard input/change events on the inner <input>.
 
-  Default classes (when not overridden):
+  Default classes:
     - Wrapper: product__quantity
     - Buttons: product__quantity-button (+ modifier --decrease / --increase)
     - Input:   product__quantity-input
 
-  You can optionally pass extra classes to extend or override styles
-  in different contexts (for example in cart).
+  Translation is resolved inside this snippet using the provided label keys.
+  The caller should pass translation keys instead of plain labels.
 
   @param {string} name - Name attribute for the quantity input
   @param {string} [id] - Optional id for the quantity input
@@ -21,9 +21,10 @@
   @param {string} [base_class] - Extra class for the wrapper element
   @param {string} [button_class] - Extra class for the buttons
   @param {string} [input_class] - Extra class for the input element
-  @param {string} [decrease_label_key] - Accessible label for decrease button
-  @param {string} [increase_label_key] - Accessible label for increase button
-  @param {string} [input_label_key] - Accessible label for the input
+  @param {string} [decrease_label_key] - i18n key for decrease button
+  @param {string} [increase_label_key] - i18n key for increase button
+  @param {string} [input_label_key] - i18n key for quantity input
+  @param {string} [product_title] - Optional product title for interpolation
 {% enddoc %}
 
 {% liquid
@@ -43,9 +44,7 @@
   assign increase_label_resolved = blank
   assign input_label_resolved = blank
 
-  if decrease_label != blank
-    assign decrease_label_resolved = decrease_label
-  elsif decrease_label_key != blank
+  if decrease_label_key != blank
     if product_title != blank
       assign decrease_label_resolved = decrease_label_key | t: product: product_title | escape
     else
@@ -53,9 +52,7 @@
     endif
   endif
 
-  if increase_label != blank
-    assign increase_label_resolved = increase_label
-  elsif increase_label_key != blank
+  if increase_label_key != blank
     if product_title != blank
       assign increase_label_resolved = increase_label_key | t: product: product_title | escape
     else
@@ -63,9 +60,7 @@
     endif
   endif
 
-  if input_label != blank
-    assign input_label_resolved = input_label
-  elsif input_label_key != blank
+  if input_label_key != blank
     if product_title != blank
       assign input_label_resolved = input_label_key | t: product: product_title | escape
     else
@@ -239,11 +234,6 @@
         this._input = this.querySelector('[data-quantity-input]');
         if (!this._input) return;
 
-        /**
-         * 公共方法：根据 quantity rule 更新 data-* 和原生属性
-         * rule: { min?: number, max?: number|null, increment?: number }
-         * options: { resetToMin?: boolean, clampCurrent?: boolean }
-         */
         this.applyRule = (rule, options) => {
           const input = this._input;
           if (!input || !rule) return;
@@ -255,12 +245,10 @@
           let increment = typeof rule.increment === 'number' ? rule.increment : 1;
           if (increment < 1) increment = 1;
 
-          // 写回 data 属性，供内部按钮逻辑使用
           input.setAttribute('data-quantity-min', String(min));
           input.setAttribute('data-quantity-max', max !== null ? String(max) : '');
           input.setAttribute('data-quantity-increment', String(increment));
 
-          // 同步原生 HTML 属性
           input.min = String(min);
           input.step = String(increment);
           if (max !== null) {
@@ -274,10 +262,8 @@
           const clampCurrent = opts.clampCurrent === true;
 
           if (resetToMin) {
-            // 场景：变体切换时，强制重置为最小值
             input.value = String(min);
           } else if (clampCurrent) {
-            // 场景：只希望保持当前值在[min, max]范围内
             let currentValue = parseInt(input.value || String(min), 10);
             if (Number.isNaN(currentValue) || currentValue < min) currentValue = min;
             if (max !== null && currentValue > max) currentValue = max;
@@ -300,10 +286,8 @@
           return { min, max, increment };
         };
 
-        // 初始化：用当前 data- 属性和 value 做一次规范化
         const initializeInput = () => {
           const rules = getRules();
-          // clamp 当前值，但不强制重置为 min
           this.applyRule(rules, { resetToMin: false, clampCurrent: true });
         };
 
