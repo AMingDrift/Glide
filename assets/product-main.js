@@ -131,16 +131,11 @@ window.ProductMain = (function () {
 
     var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
 
-    // 尝试优先使用组件标签 am-quantity-input
     var quantityComponent = form.querySelector("am-quantity-input");
-    var quantityInput = null;
+    if (!quantityComponent) return;
 
-    if (quantityComponent) {
-      quantityInput = quantityComponent.querySelector("[data-quantity-input]");
-    } else {
-      // 回退到旧实现（以防有布局没迁完）
-      quantityInput = form.querySelector(".product-main__quantity-input");
-    }
+    var quantityInput = quantityComponent.querySelector("[data-quantity-input]");
+    if (!quantityInput) return;
 
     function applyQuantityRuleForVariant(variant) {
       if (!quantityInput || !variant || !variant.quantity_rule) return;
