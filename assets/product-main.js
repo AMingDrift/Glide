@@ -148,12 +148,14 @@ window.ProductMain = (function () {
       var increment = typeof rule.increment === "number" ? rule.increment : 1;
       if (increment < 1) increment = 1;
 
+      // 统一写回组件内部 input 的 data 属性，供 <am-quantity-input> 逻辑使用
       quantityInput.setAttribute("data-quantity-min", String(min));
       quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
       quantityInput.setAttribute("data-quantity-increment", String(increment));
 
-      // 可选：同步 input.min 和当前值，下面这块保留也没问题
+      // 可选：同步原生属性和当前值
       quantityInput.min = String(min);
+
       var currentValue = parseInt(quantityInput.value, 10);
       if (isNaN(currentValue) || currentValue < min) {
         currentValue = min;
