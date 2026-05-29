@@ -154,6 +154,7 @@ window.ProductMain = (function () {
       quantityInput.setAttribute("data-quantity-increment", String(increment));
 
       // 可选：同步原生属性和当前值
+      // TODO: 比如之后你在别的地方（某种联动、套餐、限购逻辑）也有代码修改 quantityInput.value 并期望 applyQuantityRuleForVariant 只做 clamp 而不是重置，那现在的写法就会“写死最小值”。
       quantityInput.min = String(min);
       quantityInput.step = String(increment);
       quantityInput.max = String(max);
