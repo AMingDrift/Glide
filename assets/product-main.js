@@ -120,7 +120,6 @@ window.ProductMain = (function () {
 
     if (!Array.isArray(variants) || !variants.length) return;
 
-    // 表单和核心元素
     var form = rootEl.querySelector(".product-main__form");
     if (!form) return;
 
@@ -131,7 +130,17 @@ window.ProductMain = (function () {
     if (!addToCartButton) return;
 
     var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
-    var quantityInput = form.querySelector(".product-main__quantity-input");
+
+    // 尝试优先使用组件标签 am-quantity-input
+    var quantityComponent = form.querySelector("am-quantity-input");
+    var quantityInput = null;
+
+    if (quantityComponent) {
+      quantityInput = quantityComponent.querySelector("[data-quantity-input]");
+    } else {
+      // 回退到旧实现（以防有布局没迁完）
+      quantityInput = form.querySelector(".product-main__quantity-input");
+    }
 
     function applyQuantityRuleForVariant(variant) {
       if (!quantityInput || !variant || !variant.quantity_rule) return;
