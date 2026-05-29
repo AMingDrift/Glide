@@ -9,22 +9,14 @@
  */
 {
   "sections": {
+    "main": {
+      "type": "am-main-cart-items",
+      "settings": { }
+    },
     "cart-footer": {
       "type": "main-cart-footer",
-      "settings": {
-        "color_scheme": "",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
-    },
-    "am_main_cart_items_HLFwNx": {
-      "type": "am-main-cart-items",
-      "name": "Cart items aming",
-      "settings": {}
+      "settings": { }
     }
   },
-  "order": [
-    "cart-footer",
-    "am_main_cart_items_HLFwNx"
-  ]
+  "order": ["main", "cart-footer"]
 }
