@@ -278,7 +278,7 @@ window.ProductMain = (function () {
         }
       }
 
-      applyQuantityRuleForVariant(matchedVariant);
+      applyQuantityRuleForVariant(matchedVariant, { resetToMin: true });
       markUnavailableValues(variantPickerEl, variants);
       updateStockStatus(matchedVariant);
       updatePrice(matchedVariant);
