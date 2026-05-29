@@ -1,0 +1,499 @@
+<section
+  id="main-cart-items-v2"
+  class="main-cart-items-v2 page-width-v2"
+  data-cart-section
+  data-section-type="main-cart-items-v2"
+>
+  <div class="main-cart-items-v2__inner">
+    <h1 class="main-cart-items-v2__heading">{{ 'cart.items.heading' | t }}</h1>
+    {% if cart == empty %}
+      <p class="main-cart-items-v2__empty">{{ 'cart.items.empty' | t }}</p>
+    {% else %}
+      <form
+        action="{{ routes.cart_url }}"
+        method="post"
+        novalidate
+        class="main-cart-items-v2__form"
+        data-cart-form
+      >
+        <input type="hidden" name="_method" value="patch">
+        <table class="main-cart-items-v2__table" role="table">
+          <thead class="main-cart-items-v2__header" role="rowgroup">
+            <tr role="row">
+              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--product">
+                {{ 'cart.items.column_product' | t }}
+              </th>
+              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--quantity">
+                {{ 'cart.items.column_quantity' | t }}
+              </th>
+              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--total">
+                {{ 'cart.items.column_total' | t }}
+              </th>
+              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--actions">
+                {{ 'cart.items.column_actions' | t }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="main-cart-items-v2__body" role="rowgroup">
+            {% for item in cart.items %}
+              <tr
+                role="row"
+                class="main-cart-items-v2__row"
+                data-cart-item
+              >
+                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--product">
+                  <cart-line-item
+                    class="cart-line-item"
+                    data-line-index="{{ forloop.index0 }}"
+                    data-line-key="{{ item.key }}"
+                    data-line-quantity="{{ item.quantity }}"
+                  >
+                    <div class="cart-line-item__media">
+                      {% if item.image %}
+                        {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
+                      {% endif %}
+                    </div>
+                    <div class="cart-line-item__details">
+                      <a href="{{ item.url }}" class="cart-line-item__title">
+                        {{ item.product.title }}
+                      </a>
+
+                      {% if item.variant.title and item.variant.title != 'Default Title' %}
+                        <p class="cart-line-item__variant">
+                          {{ item.variant.title }}
+                        </p>
+                      {% endif %}
+
+                      {% if item.selling_plan_allocation %}
+                        <p class="cart-line-item__selling-plan">
+                          {{ item.selling_plan_allocation.selling_plan.name }}
+                        </p>
+                      {% endif %}
+
+                      {% if item.properties != empty %}
+                        <dl class="cart-line-item__properties">
+                          {% for property in item.properties %}
+                            {% if property.last != blank %}
+                              <div class="cart-line-item__property">
+                                <dt class="cart-line-item__property-label">{{ property.first }}:</dt>
+                                <dd class="cart-line-item__property-value">
+                                  {{ property.last }}
+                                </dd>
+                              </div>
+                            {% endif %}
+                          {% endfor %}
+                        </dl>
+                      {% endif %}
+                    </div>
+                  </cart-line-item>
+                </td>
+
+                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--quantity">
+                  <div class="cart-line-item__quantity" data-quantity-wrapper>
+                    <button
+                      type="button"
+                      class="cart-line-item__quantity-button"
+                      data-quantity-decrease
+                      aria-label="{{ 'cart.items.quantity_decrease' | t }}"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      name="updates[]"
+                      value="{{ item.quantity }}"
+                      min="0"
+                      step="1"
+                      inputmode="numeric"
+                      class="cart-line-item__quantity-input"
+                      aria-label="{{ 'cart.items.quantity_label' | t }}"
+                      data-quantity-input
+                    >
+                    <button
+                      type="button"
+                      class="cart-line-item__quantity-button"
+                      data-quantity-increase
+                      aria-label="{{ 'cart.items.quantity_increase' | t }}"
+                    >
+                      +
+                    </button>
+                  </div>
+                </td>
+
+                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--total">
+                  <span class="cart-line-item__price" data-line-price>
+                    {{ item.final_line_price | money_with_currency }}
+                  </span>
+                </td>
+
+                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--actions">
+                  <button
+                    type="button"
+                    class="cart-line-item__remove"
+                    data-remove-line
+                    aria-label="{{ 'cart.items.remove' | t }}"
+                  >
+                    {{ 'cart.items.remove' | t }}
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .main-cart-items-v2__inner {
+  }
+
+  .main-cart-items-v2__heading {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .main-cart-items-v2__empty {
+    font-size: 1rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  .main-cart-items-v2__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .main-cart-items-v2__header {
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+  }
+
+  .main-cart-items-v2__column {
+    text-align: left;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .main-cart-items-v2__body {
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.05);
+  }
+
+  .main-cart-items-v2__row:nth-child(2n) {
+    background-color: rgba(var(--color-background-contrast), 0.04);
+  }
+
+  .main-cart-items-v2__cell {
+    padding: 1rem 0.5rem;
+    vertical-align: top;
+  }
+
+  .cart-line-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .cart-line-item__media {
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .cart-line-item__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+
+  .cart-line-item__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .cart-line-item__title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+    text-decoration: none;
+  }
+
+  .cart-line-item__title:hover {
+    text-decoration: underline;
+  }
+
+  .cart-line-item__variant,
+  .cart-line-item__selling-plan {
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 0.65);
+  }
+
+  .cart-line-item__properties {
+    margin: 0.25rem 0 0;
+    padding: 0;
+  }
+
+  .cart-line-item__property {
+    display: flex;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .cart-line-item__property-label {
+    font-weight: 500;
+  }
+
+  .cart-line-item__quantity {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.2);
+    overflow: hidden;
+    background-color: rgba(var(--color-background), 1);
+  }
+
+  .cart-line-item__quantity-button {
+    background-color: transparent;
+    border: none;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .cart-line-item__quantity-button:hover {
+    background-color: rgba(var(--color-foreground), 0.06);
+  }
+
+  .cart-line-item__quantity-input {
+    width: 3rem;
+    border: none;
+    text-align: center;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.25rem;
+    color: rgba(var(--color-foreground), 0.9);
+    background: transparent;
+  }
+
+  .cart-line-item__quantity-input:focus {
+    outline: none;
+  }
+
+  .cart-line-item__price {
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .cart-line-item__remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    color: rgba(var(--color-link, var(--color-foreground)), 1);
+  }
+
+  .cart-line-item__remove:hover {
+    opacity: 0.8;
+  }
+
+  @media (max-width: 768px) {
+    .main-cart-items-v2__table,
+    .main-cart-items-v2__header,
+    .main-cart-items-v2__row,
+    .main-cart-items-v2__cell {
+      display: block;
+    }
+
+    .main-cart-items-v2__header {
+      display: none;
+    }
+
+    .main-cart-items-v2__cell {
+      padding: 0.75rem 0;
+    }
+
+    .main-cart-items-v2__cell--quantity,
+    .main-cart-items-v2__cell--total,
+    .main-cart-items-v2__cell--actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const SECTION_TYPE = 'main-cart-items-v2';
+
+    if (!window.themeSectionRegistry) {
+      window.themeSectionRegistry = {
+        types: {},
+        register(type, hooks) {
+          this.types[type] = hooks;
+        },
+        init(container) {
+          const type = container.getAttribute('data-section-type') || SECTION_TYPE;
+          const hooks = this.types[type];
+          if (hooks && typeof hooks.onLoad === 'function') {
+            hooks.onLoad(container);
+          }
+        },
+        unload(container) {
+          const type = container.getAttribute('data-section-type') || SECTION_TYPE;
+          const hooks = this.types[type];
+          if (hooks && typeof hooks.onUnload === 'function') {
+            hooks.onUnload(container);
+          }
+        },
+      };
+    }
+
+    function defineCartLineItemElement() {
+      if (customElements.get('cart-line-item')) return;
+      class CartLineItem extends HTMLElement {
+        connectedCallback() {
+          this.dataset.ready = 'true';
+        }
+      }
+      customElements.define('cart-line-item', CartLineItem);
+    }
+
+    function initCartSection(container) {
+      defineCartLineItemElement();
+      const form = container.querySelector('[data-cart-form]');
+      if (!form) return;
+
+      const quantityWrappers = container.querySelectorAll('[data-quantity-wrapper]');
+      quantityWrappers.forEach((wrapper) => {
+        const input = wrapper.querySelector('[data-quantity-input]');
+        const decrease = wrapper.querySelector('[data-quantity-decrease]');
+        const increase = wrapper.querySelector('[data-quantity-increase]');
+        if (!input || !decrease || !increase) return;
+
+        const changeAndSync = (delta) => {
+          const current = parseInt(input.value || '0', 10);
+          const next = Math.max(0, Number.isNaN(current) ? 0 : current + delta);
+          input.value = String(next);
+          handleQuantityChange(input);
+        };
+
+        decrease.addEventListener('click', () => {
+          changeAndSync(-1);
+        });
+
+        increase.addEventListener('click', () => {
+          changeAndSync(1);
+        });
+
+        input.addEventListener('change', () => {
+          const value = parseInt(input.value || '0', 10);
+          if (Number.isNaN(value) || value < 0) {
+            input.value = '0';
+          }
+          handleQuantityChange(input);
+        });
+      });
+
+      const removeButtons = container.querySelectorAll('[data-remove-line]');
+      removeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const row = button.closest('[data-cart-item]');
+          if (!row) return;
+          const input = row.querySelector('[data-quantity-input]');
+          if (!input) return;
+          input.value = '0';
+          handleQuantityChange(input);
+        });
+      });
+
+      async function handleQuantityChange(input) {
+        const row = input.closest('[data-cart-item]');
+        if (!row) return;
+        const tbody = row.parentElement;
+        if (!tbody) return;
+        const lineIndex = Array.from(tbody.children).indexOf(row) + 1;
+        const quantity = parseInt(input.value || '0', 10);
+        if (Number.isNaN(quantity) || lineIndex < 1) return;
+
+        const payload = {
+          line: lineIndex,
+          quantity,
+        };
+
+        try {
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) return;
+
+          const refresh = () => {
+            const url = new URL(window.location.href);
+            window.location.assign(url.toString());
+          };
+
+          if (document.startViewTransition) {
+            document.startViewTransition(() => {
+              refresh();
+            });
+          } else {
+            refresh();
+          }
+        } catch (e) {}
+      }
+    }
+
+    window.themeSectionRegistry.register(SECTION_TYPE, {
+      onLoad(container) {
+        initCartSection(container);
+      },
+      onUnload(container) {},
+    });
+
+    document.addEventListener('shopify:section:load', (event) => {
+      const container = event.target.querySelector('[data-cart-section]');
+      if (!container) return;
+      window.themeSectionRegistry.init(container);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.querySelector('[data-cart-section]');
+      if (!container) return;
+      window.themeSectionRegistry.init(container);
+    });
+
+    document.addEventListener('shopify:section:unload', (event) => {
+      const container = event.target.querySelector('[data-cart-section]');
+      if (!container) return;
+      window.themeSectionRegistry.unload(container);
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Cart items aming",
+  "settings": [],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Cart items aming"
+    }
+  ]
+}
+{% endschema %}
