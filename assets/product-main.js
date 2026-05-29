@@ -167,7 +167,7 @@ window.ProductMain = (function () {
         // 当前策略：变体切换时重置到最小值
         quantityInput.value = String(min);
       } else {
-        // TODO: 未来：只做 clamp，不强制重置
+        // 未来：只做 clamp，不强制重置
         var currentValue = parseInt(quantityInput.value, 10);
         if (isNaN(currentValue) || currentValue < min) {
           currentValue = min;
