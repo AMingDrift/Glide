@@ -247,7 +247,6 @@ window.ProductMain = (function () {
       addToCartButton.setAttribute("data-default-label", defaultLabel);
 
       if (matchedVariant.available === false) {
-        console.log("11111");
         addToCartButton.disabled = true;
         addToCartButton.textContent = soldOutLabel;
         addToCartButton.classList.add("is-sold-out");
@@ -255,7 +254,6 @@ window.ProductMain = (function () {
           dynamicCheckout.style.display = "none";
         }
       } else {
-        console.log("2222");
         addToCartButton.disabled = false;
         addToCartButton.textContent = defaultLabel;
         addToCartButton.classList.remove("is-sold-out");
