@@ -278,6 +278,9 @@ window.ProductMain = (function () {
         }
       }
 
+      // TODO: // 某种联动逻辑里：更新规则，但尽量保留当前数量（只 clamp）
+      // applyQuantityRuleForVariant(matchedVariant, { resetToMin: false });
+
       applyQuantityRuleForVariant(matchedVariant, { resetToMin: true });
       markUnavailableValues(variantPickerEl, variants);
       updateStockStatus(matchedVariant);
