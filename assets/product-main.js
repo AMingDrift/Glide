@@ -148,8 +148,8 @@ window.ProductMain = (function () {
       quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
       quantityInput.setAttribute("data-quantity-increment", String(increment));
 
+      // 可选：同步 input.min 和当前值，下面这块保留也没问题
       quantityInput.min = String(min);
-
       var currentValue = parseInt(quantityInput.value, 10);
       if (isNaN(currentValue) || currentValue < min) {
         currentValue = min;
