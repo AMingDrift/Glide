@@ -255,6 +255,7 @@ window.ProductMain = (function () {
           dynamicCheckout.style.display = "none";
         }
       } else {
+        console.log("2222");
         addToCartButton.disabled = false;
         addToCartButton.textContent = defaultLabel;
         addToCartButton.classList.remove("is-sold-out");
