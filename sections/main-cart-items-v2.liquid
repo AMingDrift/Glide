@@ -1,47 +1,47 @@
 <section
   id="main-cart-items-v2"
-  class="cart-items-v2"
+  class="main-cart-items-v2 page-width-v2"
   data-cart-section
   data-section-type="main-cart-items-v2"
 >
-  <div class="cart-items-v2__inner">
-    <h1 class="cart-items-v2__heading">{{ 'cart.items.heading' | t }}</h1>
+  <div class="main-cart-items-v2__inner">
+    <h1 class="main-cart-items-v2__heading">{{ 'cart.items.heading' | t }}</h1>
     {% if cart == empty %}
-      <p class="cart-items-v2__empty">{{ 'cart.items.empty' | t }}</p>
+      <p class="main-cart-items-v2__empty">{{ 'cart.items.empty' | t }}</p>
     {% else %}
       <form
         action="{{ routes.cart_url }}"
         method="post"
         novalidate
-        class="cart-items-v2__form"
+        class="main-cart-items-v2__form"
         data-cart-form
       >
         <input type="hidden" name="_method" value="patch">
-        <table class="cart-items-v2__table" role="table">
-          <thead class="cart-items-v2__header" role="rowgroup">
+        <table class="main-cart-items-v2__table" role="table">
+          <thead class="main-cart-items-v2__header" role="rowgroup">
             <tr role="row">
-              <th scope="col" class="cart-items-v2__column cart-items-v2__column--product">
+              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--product">
                 {{ 'cart.items.column_product' | t }}
               </th>
-              <th scope="col" class="cart-items-v2__column cart-items-v2__column--quantity">
+              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--quantity">
                 {{ 'cart.items.column_quantity' | t }}
               </th>
-              <th scope="col" class="cart-items-v2__column cart-items-v2__column--total">
+              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--total">
                 {{ 'cart.items.column_total' | t }}
               </th>
-              <th scope="col" class="cart-items-v2__column cart-items-v2__column--actions">
+              <th scope="col" class="main-cart-items-v2__column main-cart-items-v2__column--actions">
                 {{ 'cart.items.column_actions' | t }}
               </th>
             </tr>
           </thead>
-          <tbody class="cart-items-v2__body" role="rowgroup">
+          <tbody class="main-cart-items-v2__body" role="rowgroup">
             {% for item in cart.items %}
               <tr
                 role="row"
-                class="cart-items-v2__row"
+                class="main-cart-items-v2__row"
                 data-cart-item
               >
-                <td class="cart-items-v2__cell cart-items-v2__cell--product">
+                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--product">
                   <cart-line-item
                     class="cart-line-item"
                     data-line-index="{{ forloop.index0 }}"
@@ -88,7 +88,7 @@
                   </cart-line-item>
                 </td>
 
-                <td class="cart-items-v2__cell cart-items-v2__cell--quantity">
+                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--quantity">
                   <div class="cart-line-item__quantity" data-quantity-wrapper>
                     <button
                       type="button"
@@ -120,13 +120,13 @@
                   </div>
                 </td>
 
-                <td class="cart-items-v2__cell cart-items-v2__cell--total">
+                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--total">
                   <span class="cart-line-item__price" data-line-price>
                     {{ item.final_line_price | money_with_currency }}
                   </span>
                 </td>
 
-                <td class="cart-items-v2__cell cart-items-v2__cell--actions">
+                <td class="main-cart-items-v2__cell main-cart-items-v2__cell--actions">
                   <button
                     type="button"
                     class="cart-line-item__remove"
@@ -146,38 +146,31 @@
 </section>
 
 {% stylesheet %}
-  .cart-items-v2 {
-    padding: 2rem 1.5rem;
+  .main-cart-items-v2__inner {
   }
 
-  .cart-items-v2__inner {
-    max-width: 960px;
-    margin: 0 auto;
-  }
-
-  .cart-items-v2__heading {
+  .main-cart-items-v2__heading {
     font-size: 2rem;
     font-weight: 600;
     margin-bottom: 1.5rem;
-    /* 文字颜色跟随全局前景色 */
     color: rgba(var(--color-foreground), 1);
   }
 
-  .cart-items-v2__empty {
+  .main-cart-items-v2__empty {
     font-size: 1rem;
     color: rgba(var(--color-foreground), 0.75);
   }
 
-  .cart-items-v2__table {
+  .main-cart-items-v2__table {
     width: 100%;
     border-collapse: collapse;
   }
 
-  .cart-items-v2__header {
+  .main-cart-items-v2__header {
     border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
-  .cart-items-v2__column {
+  .main-cart-items-v2__column {
     text-align: left;
     padding: 0.75rem 0.5rem;
     font-size: 0.875rem;
@@ -185,16 +178,15 @@
     color: rgba(var(--color-foreground), 0.7);
   }
 
-  .cart-items-v2__body {
+  .main-cart-items-v2__body {
     border-bottom: 1px solid rgba(var(--color-foreground), 0.05);
   }
 
-  .cart-items-v2__row:nth-child(2n) {
-    /* 使用对比背景色的轻微透明度作为斑马条纹 */
+  .main-cart-items-v2__row:nth-child(2n) {
     background-color: rgba(var(--color-background-contrast), 0.04);
   }
 
-  .cart-items-v2__cell {
+  .main-cart-items-v2__cell {
     padding: 1rem 0.5rem;
     vertical-align: top;
   }
@@ -306,7 +298,6 @@
     cursor: pointer;
     font-size: 0.875rem;
     text-decoration: underline;
-    /* 使用 link / secondary button 文本颜色更符合全局设计 */
     color: rgba(var(--color-link, var(--color-foreground)), 1);
   }
 
@@ -315,28 +306,24 @@
   }
 
   @media (max-width: 768px) {
-    .cart-items-v2 {
-      padding: 1.5rem 1rem;
-    }
-
-    .cart-items-v2__table,
-    .cart-items-v2__header,
-    .cart-items-v2__row,
-    .cart-items-v2__cell {
+    .main-cart-items-v2__table,
+    .main-cart-items-v2__header,
+    .main-cart-items-v2__row,
+    .main-cart-items-v2__cell {
       display: block;
     }
 
-    .cart-items-v2__header {
+    .main-cart-items-v2__header {
       display: none;
     }
 
-    .cart-items-v2__cell {
+    .main-cart-items-v2__cell {
       padding: 0.75rem 0;
     }
 
-    .cart-items-v2__cell--quantity,
-    .cart-items-v2__cell--total,
-    .cart-items-v2__cell--actions {
+    .main-cart-items-v2__cell--quantity,
+    .main-cart-items-v2__cell--total,
+    .main-cart-items-v2__cell--actions {
       display: flex;
       justify-content: space-between;
       align-items: center;
