@@ -395,14 +395,14 @@
       const form = container.querySelector('[data-cart-form]');
       if (!form) return;
 
-      // 监听数量变化（am-quantity-input 在点击 +/- 时会触发 change）
+      // 监听数量变化
       form.addEventListener('change', (event) => {
         const input = event.target.closest('[data-quantity-input]');
         if (!input) return;
         handleQuantityChange(input);
       });
 
-      // 处理“移除”按钮：将数量设为 0，然后复用 handleQuantityChange
+      // 移除按钮：把数量设为 0，然后走同一套逻辑
       const removeButtons = container.querySelectorAll('[data-remove-line]');
       removeButtons.forEach((button) => {
         button.addEventListener('click', () => {
@@ -415,6 +415,7 @@
         });
       });
 
+      // ★★★ 核心：只刷新 section，而不是整页 ★★★
       async function handleQuantityChange(input) {
         const row = input.closest('[data-cart-item]');
         if (!row) return;
@@ -426,12 +427,12 @@
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
 
-        // 1. 构造 payload，带上 sections / sections_url
+        // 1. 构造 payload，带上 sections 与 sections_url
         const payload = {
           line: lineIndex,
           quantity,
-          sections: ['am-main-cart-items'], // 这里是要刷新的 section ID，可根据需要加更多
-          sections_url: window.location.pathname, // 保证在当前页面上下文渲染 section
+          sections: ['am-main-cart-items'],
+          sections_url: window.location.pathname,
         };
 
         try {
@@ -448,29 +449,29 @@
 
           const data = await response.json();
 
-          // 2. 根据返回的 sections HTML，替换页面上的对应容器
-          if (data.sections && data.sections['am-main-cart-items']) {
-            const newSectionHtml = data.sections['am-main-cart-items'];
-
-            // 外层 shopify-section 容器（一般是 #shopify-section-<section-id>）
-            const sectionContainer = document.getElementById('shopify-section-am-main-cart-items');
-
-            if (sectionContainer) {
-              // 用字符串替换整个 section 容器的内部
-              sectionContainer.innerHTML = newSectionHtml;
-
-              // 3. 由于你有自定义的 section JS 初始化逻辑，需要重新 init 一下
-              const newInnerContainer = sectionContainer.querySelector('[data-cart-section]');
-              if (newInnerContainer && window.themeSectionRegistry) {
-                window.themeSectionRegistry.init(newInnerContainer);
-              }
-            }
+          // 2. 从返回中取出 am-main-cart-items section 的 HTML
+          if (!data.sections || !data.sections['am-main-cart-items']) {
+            return;
           }
 
-          // 如果你还请求了其他 section，比如 cart icon / summary，也可以在这里一起更新
+          const newSectionHtml = data.sections['am-main-cart-items'];
+
+          // 3. 找到页面上对应的 section 容器（shopify-section-am-main-cart-items）
+          const sectionContainer = document.getElementById('shopify-section-am-main-cart-items');
+          if (!sectionContainer) {
+            return;
+          }
+
+          // 4. 用新的 HTML 替换掉原来的内容
+          sectionContainer.innerHTML = newSectionHtml;
+
+          // 5. 重新初始化这个 section（因为事件监听都丢了）
+          const newInnerContainer = sectionContainer.querySelector('[data-cart-section]');
+          if (newInnerContainer && window.themeSectionRegistry) {
+            window.themeSectionRegistry.init(newInnerContainer);
+          }
         } catch (e) {
-          // 静默失败，保持当前 UI 状态
-          console.error(e);
+          // 可以根据需要加 console.error 调试
         }
       }
     }
@@ -479,9 +480,7 @@
       onLoad(container) {
         initCartSection(container);
       },
-      onUnload(_container) {
-        // 目前没有需要清理的资源，如后续增加事件监听等，可以在此解绑
-      },
+      onUnload(_container) {},
     });
 
     document.addEventListener('shopify:section:load', (event) => {
