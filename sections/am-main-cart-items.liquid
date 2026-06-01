@@ -464,6 +464,7 @@
 
           // 4. 用新的 HTML 替换掉原来的内容
           sectionContainer.innerHTML = newSectionHtml;
+          console.log(newSectionHtml);
 
           // 5. 重新初始化这个 section（因为事件监听都丢了）
           const newInnerContainer = sectionContainer.querySelector('[data-cart-section]');
