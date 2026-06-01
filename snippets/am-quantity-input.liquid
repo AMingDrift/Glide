@@ -233,6 +233,14 @@
   .product__quantity--cart {
     --am-quantity-height: 40px;
   }
+
+  @media (max-width: 768px) {
+    .product__quantity--cart {
+      --am-quantity-height: 36px;
+      flex: 0 0 100px;
+      width: 100px;
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
