@@ -426,9 +426,12 @@
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
 
+        // 1. 构造 payload，带上 sections / sections_url
         const payload = {
           line: lineIndex,
           quantity,
+          sections: ['am-main-cart-items'], // 这里是要刷新的 section ID，可根据需要加更多
+          sections_url: window.location.pathname, // 保证在当前页面上下文渲染 section
         };
 
         try {
@@ -443,20 +446,31 @@
 
           if (!response.ok) return;
 
-          const refresh = () => {
-            const url = new URL(window.location.href);
-            window.location.assign(url.toString());
-          };
+          const data = await response.json();
 
-          if (document.startViewTransition) {
-            document.startViewTransition(() => {
-              refresh();
-            });
-          } else {
-            refresh();
+          // 2. 根据返回的 sections HTML，替换页面上的对应容器
+          if (data.sections && data.sections['am-main-cart-items']) {
+            const newSectionHtml = data.sections['am-main-cart-items'];
+
+            // 外层 shopify-section 容器（一般是 #shopify-section-<section-id>）
+            const sectionContainer = document.getElementById('shopify-section-am-main-cart-items');
+
+            if (sectionContainer) {
+              // 用字符串替换整个 section 容器的内部
+              sectionContainer.innerHTML = newSectionHtml;
+
+              // 3. 由于你有自定义的 section JS 初始化逻辑，需要重新 init 一下
+              const newInnerContainer = sectionContainer.querySelector('[data-cart-section]');
+              if (newInnerContainer && window.themeSectionRegistry) {
+                window.themeSectionRegistry.init(newInnerContainer);
+              }
+            }
           }
+
+          // 如果你还请求了其他 section，比如 cart icon / summary，也可以在这里一起更新
         } catch (e) {
           // 静默失败，保持当前 UI 状态
+          console.error(e);
         }
       }
     }
