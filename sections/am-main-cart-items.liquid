@@ -395,14 +395,17 @@
       const form = container.querySelector('[data-cart-form]');
       if (!form) return;
 
-      // 监听数量变化
+      // 动态获取当前 section 实例 ID 和外层容器
+      const sectionWrapper = container.closest('.shopify-section');
+      const sectionDomId = sectionWrapper ? sectionWrapper.id : null; // e.g. 'shopify-section-template--xxx__main'
+      const sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
+
       form.addEventListener('change', (event) => {
         const input = event.target.closest('[data-quantity-input]');
         if (!input) return;
         handleQuantityChange(input);
       });
 
-      // 移除按钮：把数量设为 0，然后走同一套逻辑
       const removeButtons = container.querySelectorAll('[data-remove-line]');
       removeButtons.forEach((button) => {
         button.addEventListener('click', () => {
@@ -415,7 +418,6 @@
         });
       });
 
-      // ★★★ 核心：只刷新 section，而不是整页 ★★★
       async function handleQuantityChange(input) {
         const row = input.closest('[data-cart-item]');
         if (!row) return;
@@ -427,11 +429,17 @@
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
 
-        // 1. 构造 payload，带上 sections 与 sections_url
+        // 如果拿不到 sectionId，就没法用 bundled section rendering，只能退回整页刷新（可选）
+        if (!sectionId || !sectionWrapper) {
+          // 如果你想在这种极端情况继续用整页刷新，可以保留这段：
+          // window.location.reload();
+          return;
+        }
+
         const payload = {
           line: lineIndex,
           quantity,
-          sections: ['am-main-cart-items'],
+          sections: [sectionId],
           sections_url: window.location.pathname,
         };
 
@@ -449,35 +457,22 @@
 
           const data = await response.json();
 
-          console.log(data);
-
-          // 2. 从返回中取出 am-main-cart-items section 的 HTML
-          if (!data.sections || !data.sections['am-main-cart-items']) {
+          if (!data.sections || !data.sections[sectionId]) {
             return;
           }
 
-          const newSectionHtml = data.sections['am-main-cart-items'];
+          const newSectionHtml = data.sections[sectionId];
 
-          // 3. 找到页面上对应的 section 容器（shopify-section-am-main-cart-items）
-          const sectionContainer = document.getElementById('shopify-section-am-main-cart-items');
+          // 用新的 HTML 替换掉外层 shopify-section 容器的内容
+          sectionWrapper.innerHTML = newSectionHtml;
 
-          console.log(sectionContainer);
-          if (!sectionContainer) {
-            return;
-          }
-
-          // 4. 用新的 HTML 替换掉原来的内容
-          sectionContainer.innerHTML = newSectionHtml;
-          console.log(111);
-          console.log(newSectionHtml);
-
-          // 5. 重新初始化这个 section（因为事件监听都丢了）
-          const newInnerContainer = sectionContainer.querySelector('[data-cart-section]');
+          // 替换后，需要重新选出内部 [data-cart-section]，再 init 一次
+          const newInnerContainer = sectionWrapper.querySelector('[data-cart-section]');
           if (newInnerContainer && window.themeSectionRegistry) {
             window.themeSectionRegistry.init(newInnerContainer);
           }
         } catch (e) {
-          // 可以根据需要加 console.error 调试
+          // 这里可以 console.error(e) 调试
         }
       }
     }
