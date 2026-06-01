@@ -449,6 +449,8 @@
 
           const data = await response.json();
 
+          console.log(data);
+
           // 2. 从返回中取出 am-main-cart-items section 的 HTML
           if (!data.sections || !data.sections['am-main-cart-items']) {
             return;
