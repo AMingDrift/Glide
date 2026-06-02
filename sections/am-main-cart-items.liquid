@@ -429,10 +429,12 @@
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
 
-        // 如果拿不到 sectionId，就没法用 bundled section rendering，只能退回整页刷新（可选）
-        if (!sectionId || !sectionWrapper) {
-          // 如果你想在这种极端情况继续用整页刷新，可以保留这段：
-          // window.location.reload();
+        const sectionWrapper = container.closest('.shopify-section');
+        const sectionDomId = sectionWrapper ? sectionWrapper.id : null; // e.g. 'shopify-section-template--xxx__main'
+        const sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
+
+        if (!window.themeUtils || !sectionWrapper || !sectionId) {
+          window.location.reload();
           return;
         }
 
@@ -443,37 +445,32 @@
           sections_url: window.location.pathname,
         };
 
-        try {
-          const response = await fetch('/cart/change.js', {
-            method: 'POST',
-            headers: {
-              Accept: 'application/json',
-              'Content-Type': 'application/json',
+        window.themeUtils.updateCartSections({
+          endpoint: '/cart/change.js',
+          payload: payload,
+          sectionWrappers: [
+            {
+              wrapperEl: sectionWrapper,
+              sectionId: sectionId,
+              onReinit: function (wrapper) {
+                const newInnerContainer = wrapper.querySelector('[data-cart-section]');
+                if (newInnerContainer && window.themeSectionRegistry) {
+                  window.themeSectionRegistry.init(newInnerContainer);
+                }
+              },
             },
-            body: JSON.stringify(payload),
-          });
-
-          if (!response.ok) return;
-
-          const data = await response.json();
-
-          if (!data.sections || !data.sections[sectionId]) {
-            return;
-          }
-
-          const newSectionHtml = data.sections[sectionId];
-
-          // 用新的 HTML 替换掉外层 shopify-section 容器的内容
-          sectionWrapper.innerHTML = newSectionHtml;
-
-          // 替换后，需要重新选出内部 [data-cart-section]，再 init 一次
-          const newInnerContainer = sectionWrapper.querySelector('[data-cart-section]');
-          if (newInnerContainer && window.themeSectionRegistry) {
-            window.themeSectionRegistry.init(newInnerContainer);
-          }
-        } catch (e) {
-          // 这里可以 console.error(e) 调试
-        }
+          ],
+          onBeforeUpdate: function () {
+            // 按需给 cart 区域加 loading 样式，这里演示简单写法：
+            sectionWrapper.classList.add('cart-section--loading');
+          },
+          onAfterUpdate: function () {
+            sectionWrapper.classList.remove('cart-section--loading');
+          },
+          onErrorFallback: function () {
+            window.location.reload();
+          },
+        });
       }
     }
 
