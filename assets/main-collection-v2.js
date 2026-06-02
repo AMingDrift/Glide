@@ -168,6 +168,11 @@
     }
 
     var productsArea = container.querySelector("[data-products-area]");
+
+    if (productsArea && productsArea.classList.contains("is-loading")) {
+      productsArea.classList.remove("is-loading");
+    }
+
     if (productsArea && productsArea.classList.contains("is-initial")) {
       productsArea.classList.remove("is-initial");
     }
