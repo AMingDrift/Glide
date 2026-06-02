@@ -1,3 +1,5 @@
+// main-collection-v2.js
+
 (function () {
   var STORAGE_KEY = "facet-product-layout";
   var MOBILE_BREAKPOINT = 767;
