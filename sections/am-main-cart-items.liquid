@@ -379,26 +379,24 @@
   /* ====== 移动端适配 ====== */
 
   @media (max-width: 768px) {
-    /* 整个表头隐藏（简单粗暴的移动布局） */
-    .am-main-cart-items__header {
+    /* 保留表头，但只显示 Product / Total 两个表头 */
+    .am-main-cart-items__column--quantity,
+    .am-main-cart-items__column--actions {
       display: none;
     }
 
-    .am-main-cart-items__table,
-    .am-main-cart-items__row,
-    .am-main-cart-items__cell {
-      display: block;
-    }
-
-    .am-main-cart-items__cell {
-      padding: 0.75rem 0;
-    }
-
-    /* 隐藏桌面用的数量/操作列单元格（数量和删除下移到详情下面） */
+    /* 隐藏 Quantity / Actions 两列的单元格，只保留 Product / Total 两列 */
     .am-main-cart-items__cell--quantity,
     .am-main-cart-items__cell--actions {
       display: none;
     }
+
+    /* 适当缩小行 padding */
+    .am-main-cart-items__cell {
+      padding: 0.75rem 0.5rem;
+    }
+
+    /* Product cell 里的详情 + 移动端 controls 垂直排列，默认样式即可 */
 
     /* 显示移动端数量 + 删除区域（位于 product details 下方） */
     .cart-line-item__mobile-controls {
@@ -418,15 +416,17 @@
       font-size: 0.875rem;
     }
 
-    /* 移动端 total 左对齐，和 label 并排（可按需要微调） */
+    /* Total 列在移动端右对齐（和标题 "Total" 对应），可按你喜好调整 */
     .am-main-cart-items__cell--total {
-      text-align: left;
+      text-align: right;
     }
 
     .am-main-cart-items__cell--total .am-main-cart-items__cell-inner {
-      display: flex;
-      justify-content: space-between;
+      display: inline-flex;
+      justify-content: flex-end;
       align-items: center;
+      width: 100%;
+      gap: 0.25rem;
     }
   }
 {% endstylesheet %}
