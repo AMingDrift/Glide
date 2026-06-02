@@ -294,7 +294,7 @@ ol {
   transition: opacity 0.2s ease;
 }
 
-.is-initial > * {
+.is-loading--initial > * {
   opacity: 0;
   transition: opacity 0.2s ease;
 }
