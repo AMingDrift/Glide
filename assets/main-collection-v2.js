@@ -37,13 +37,13 @@
   }
 
   function setProductsLoading(container, isLoading) {
-    var productsArea = container.querySelector("[data-products-area]");
-    if (!productsArea) return;
-    if (isLoading) {
-      productsArea.classList.add("main-collection-v2__results-wrapper--loading");
-    } else {
-      productsArea.classList.remove("main-collection-v2__results-wrapper--loading");
-    }
+    if (!window.themeUtils) return;
+
+    window.themeUtils.setSectionLoading(container, {
+      areaSelector: "[data-products-area]",
+      loadingClass: "main-collection-v2__results-wrapper--loading",
+      isLoading: isLoading,
+    });
   }
 
   function fetchAndReplaceSection(fetchUrl, currentUrl, container, openFilterKeys) {
