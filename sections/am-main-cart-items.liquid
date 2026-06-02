@@ -58,97 +58,57 @@
                 class="am-main-cart-items__row"
                 data-cart-item
               >
-                {%- comment -%}
-                  Product cell
-                {%- endcomment -%}
-                <td class="am-main-cart-items__cell am-main-cart-items__cell--product">
-                  <cart-line-item
-                    class="cart-line-item"
-                    data-line-index="{{ forloop.index0 }}"
-                    data-line-key="{{ item.key }}"
-                    data-line-quantity="{{ item.quantity }}"
-                  >
-                    <div class="cart-line-item__media">
-                      {% if item.image %}
-                        {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
-                      {% endif %}
-                    </div>
-
-                    <div class="cart-line-item__details">
-                      <a
-                        href="{{ item.url }}"
-                        class="cart-line-item__title"
+                <td class="am-main-cart-items__cell am-main-cart-items__cell--full" colspan="4">
+                  <div class="am-main-cart-items__row-inner">
+                    <div class="am-main-cart-items__cell am-main-cart-items__cell--product">
+                      <cart-line-item
+                        class="cart-line-item"
+                        data-line-index="{{ forloop.index0 }}"
+                        data-line-key="{{ item.key }}"
+                        data-line-quantity="{{ item.quantity }}"
                       >
-                        {{ item.product.title }}
-                      </a>
+                        <!-- 这里保留你原来的产品图片、标题、属性结构 -->
+                        <div class="cart-line-item__media">
+                          {% if item.image %}
+                            {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
+                          {% endif %}
+                        </div>
 
-                      {% if item.variant.title and item.variant.title != 'Default Title' %}
-                        <p class="cart-line-item__variant">
-                          {{ item.variant.title }}
-                        </p>
-                      {% endif %}
-
-                      {% if item.selling_plan_allocation %}
-                        <p class="cart-line-item__selling-plan">
-                          {{ item.selling_plan_allocation.selling_plan.name }}
-                        </p>
-                      {% endif %}
-
-                      {% if item.properties != empty %}
-                        <dl class="cart-line-item__properties">
-                          {% for property in item.properties %}
-                            {% if property.last != blank %}
-                              <div class="cart-line-item__property">
-                                <dt class="cart-line-item__property-label">{{ property.first }}:</dt>
-                                <dd class="cart-line-item__property-value">
-                                  {{ property.last }}
-                                </dd>
-                              </div>
-                            {% endif %}
-                          {% endfor %}
-                        </dl>
-                      {% endif %}
+                        <div class="cart-line-item__details">
+                          <!-- 标题 / variant / selling plan / properties -->
+                        </div>
+                      </cart-line-item>
                     </div>
-                  </cart-line-item>
-                </td>
 
-                {%- comment -%}
-                  Quantity cell – 使用 am-quantity-input Web Component
-                {%- endcomment -%}
-                <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
-                  {% render 'am-quantity-input',
-                    name: 'updates[]',
-                    min: 0,
-                    value: item.quantity,
-                    increment: 1,
-                    decrease_label_key: 'cart.items.quantity_decrease',
-                    increase_label_key: 'cart.items.quantity_increase',
-                    input_label_key: 'cart.items.quantity_label',
-                    base_class: 'product__quantity--cart'
-                  %}
-                </td>
+                    <div class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
+                      {% render 'am-quantity-input',
+                        name: 'updates[]',
+                        min: 0,
+                        value: item.quantity,
+                        increment: 1,
+                        decrease_label_key: 'cart.items.quantity_decrease',
+                        increase_label_key: 'cart.items.quantity_increase',
+                        input_label_key: 'cart.items.quantity_label'
+                      %}
+                    </div>
 
-                {%- comment -%}
-                  Line total cell
-                {%- endcomment -%}
-                <td class="am-main-cart-items__cell am-main-cart-items__cell--total">
-                  <span class="cart-line-item__price" data-line-price>
-                    {{ item.final_line_price | money_with_currency }}
-                  </span>
-                </td>
+                    <div class="am-main-cart-items__cell am-main-cart-items__cell--total">
+                      <span class="cart-line-item__price" data-line-price>
+                        {{ item.final_line_price | money_with_currency }}
+                      </span>
+                    </div>
 
-                {%- comment -%}
-                  Actions cell
-                {%- endcomment -%}
-                <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
-                  <button
-                    type="button"
-                    class="cart-line-item__remove"
-                    data-remove-line
-                    aria-label="{{ 'cart.items.remove' | t }}"
-                  >
-                    {{ 'cart.items.remove' | t }}
-                  </button>
+                    <div class="am-main-cart-items__cell am-main-cart-items__cell--actions">
+                      <button
+                        type="button"
+                        class="cart-line-item__remove"
+                        data-remove-line
+                        aria-label="{{ 'cart.items.remove' | t }}"
+                      >
+                        {{ 'cart.items.remove' | t }}
+                      </button>
+                    </div>
+                  </div>
                 </td>
               </tr>
             {% endfor %}
