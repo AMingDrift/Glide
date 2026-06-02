@@ -311,11 +311,11 @@ ol {
   border-top-color: rgba(var(--color-foreground), 0.7);
   transform: translate(-50%, -50%) rotate(0deg);
   transform-origin: center;
-  animation: base-v2-spinner 0.7s linear infinite;
+  animation: base-spinner 0.7s linear infinite;
   pointer-events: none;
 }
 
-@keyframes base-v2-spinner {
+@keyframes base-spinner {
   to {
     transform: translate(-50%, -50%) rotate(360deg);
   }
