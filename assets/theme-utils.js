@@ -11,7 +11,7 @@
    * 使用方式：
    *   themeUtils.setSectionLoading(sectionEl, {
    *     areaSelector: '[data-products-area]',              // 可选，不传则作用于整个 section
-   *     loadingClass: 'main-collection-v2__results-wrapper--loading',
+   *     loadingClass: 'is-loading',
    *     isLoading: true
    *   });
    */

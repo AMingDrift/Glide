@@ -41,7 +41,7 @@
 
     window.themeUtils.setSectionLoading(container, {
       areaSelector: "[data-products-area]",
-      loadingClass: "main-collection-v2__results-wrapper--loading",
+      loadingClass: "is-loading",
       isLoading: isLoading,
     });
   }
