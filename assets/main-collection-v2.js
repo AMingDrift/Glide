@@ -170,12 +170,7 @@
     var productsArea = container.querySelector("[data-products-area]");
 
     if (productsArea) {
-      if (productsArea.classList.contains("is-loading")) {
-        productsArea.classList.remove("is-loading");
-      }
-      if (productsArea.classList.contains("is-initial")) {
-        productsArea.classList.remove("is-initial");
-      }
+      productsArea.classList.remove("is-loading", "is-initial");
     }
 
     var filtersForm = container.querySelector("[data-main-collection-filters]");
