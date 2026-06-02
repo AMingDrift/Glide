@@ -168,8 +168,8 @@
     }
 
     var productsArea = container.querySelector("[data-products-area]");
-    if (productsArea && productsArea.classList.contains("main-collection-v2__results-wrapper--initial")) {
-      productsArea.classList.remove("main-collection-v2__results-wrapper--initial");
+    if (productsArea && productsArea.classList.contains("is-initial")) {
+      productsArea.classList.remove("is-initial");
     }
 
     var filtersForm = container.querySelector("[data-main-collection-filters]");
