@@ -62,93 +62,101 @@
                   Product cell
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--product">
-                  <cart-line-item
-                    class="cart-line-item"
-                    data-line-index="{{ forloop.index0 }}"
-                    data-line-key="{{ item.key }}"
-                    data-line-quantity="{{ item.quantity }}"
-                  >
-                    <div class="cart-line-item__media">
-                      {% if item.image %}
-                        {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
-                      {% endif %}
-                    </div>
+                  <div class="am-main-cart-items__cell-inner">
+                    <cart-line-item
+                      class="cart-line-item"
+                      data-line-index="{{ forloop.index0 }}"
+                      data-line-key="{{ item.key }}"
+                      data-line-quantity="{{ item.quantity }}"
+                    >
+                      <div class="cart-line-item__media">
+                        {% if item.image %}
+                          {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
+                        {% endif %}
+                      </div>
 
-                    <div class="cart-line-item__details">
-                      <a
-                        href="{{ item.url }}"
-                        class="cart-line-item__title"
-                      >
-                        {{ item.product.title }}
-                      </a>
+                      <div class="cart-line-item__details">
+                        <a
+                          href="{{ item.url }}"
+                          class="cart-line-item__title"
+                        >
+                          {{ item.product.title }}
+                        </a>
 
-                      {% if item.variant.title and item.variant.title != 'Default Title' %}
-                        <p class="cart-line-item__variant">
-                          {{ item.variant.title }}
-                        </p>
-                      {% endif %}
+                        {% if item.variant.title and item.variant.title != 'Default Title' %}
+                          <p class="cart-line-item__variant">
+                            {{ item.variant.title }}
+                          </p>
+                        {% endif %}
 
-                      {% if item.selling_plan_allocation %}
-                        <p class="cart-line-item__selling-plan">
-                          {{ item.selling_plan_allocation.selling_plan.name }}
-                        </p>
-                      {% endif %}
+                        {% if item.selling_plan_allocation %}
+                          <p class="cart-line-item__selling-plan">
+                            {{ item.selling_plan_allocation.selling_plan.name }}
+                          </p>
+                        {% endif %}
 
-                      {% if item.properties != empty %}
-                        <dl class="cart-line-item__properties">
-                          {% for property in item.properties %}
-                            {% if property.last != blank %}
-                              <div class="cart-line-item__property">
-                                <dt class="cart-line-item__property-label">{{ property.first }}:</dt>
-                                <dd class="cart-line-item__property-value">
-                                  {{ property.last }}
-                                </dd>
-                              </div>
-                            {% endif %}
-                          {% endfor %}
-                        </dl>
-                      {% endif %}
-                    </div>
-                  </cart-line-item>
+                        {% if item.properties != empty %}
+                          <dl class="cart-line-item__properties">
+                            {% for property in item.properties %}
+                              {% if property.last != blank %}
+                                <div class="cart-line-item__property">
+                                  <dt class="cart-line-item__property-label">{{ property.first }}:</dt>
+                                  <dd class="cart-line-item__property-value">
+                                    {{ property.last }}
+                                  </dd>
+                                </div>
+                              {% endif %}
+                            {% endfor %}
+                          </dl>
+                        {% endif %}
+                      </div>
+                    </cart-line-item>
+                  </div>
                 </td>
 
                 {%- comment -%}
                   Quantity cell – 使用 am-quantity-input Web Component
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
-                  {% render 'am-quantity-input',
-                    name: 'updates[]',
-                    min: 0,
-                    value: item.quantity,
-                    increment: 1,
-                    decrease_label_key: 'cart.items.quantity_decrease',
-                    increase_label_key: 'cart.items.quantity_increase',
-                    input_label_key: 'cart.items.quantity_label',
-                    base_class: 'product__quantity--cart'
-                  %}
+                  <div class="am-main-cart-items__cell-inner">
+                    {% render 'am-quantity-input',
+                      name: 'updates[]',
+                      min: 0,
+                      value: item.quantity,
+                      increment: 1,
+                      decrease_label_key: 'cart.items.quantity_decrease',
+                      increase_label_key: 'cart.items.quantity_increase',
+                      input_label_key: 'cart.items.quantity_label',
+                      base_class: 'product__quantity--cart'
+                    %}
+                  </div>
                 </td>
 
                 {%- comment -%}
                   Line total cell
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--total">
-                  <span class="cart-line-item__price" data-line-price>
-                    {{ item.final_line_price | money_with_currency }}
-                  </span>
+                  <div class="am-main-cart-items__cell-inner">
+                    <span class="cart-line-item__price" data-line-price>
+                      {{ item.final_line_price | money_with_currency }}
+                    </span>
+                  </div>
                 </td>
 
                 {%- comment -%}
                   Actions cell
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
-                  <button
-                    type="button"
-                    class="cart-line-item__remove"
-                    data-remove-line
-                    aria-label="{{ 'cart.items.remove' | t }}"
-                  >
-                    {{ 'cart.items.remove' | t }}
-                  </button>
+                  <div class="am-main-cart-items__cell-inner">
+                    <button
+                      type="button"
+                      class="cart-line-item__remove"
+                      data-remove-line
+                      aria-label="{{ 'cart.items.remove' | t }}"
+                    >
+                      {{ 'cart.items.remove' | t }}
+                    </button>
+                  </div>
                 </td>
               </tr>
             {% endfor %}
@@ -200,19 +208,61 @@
     border-bottom: 1px solid rgba(var(--color-foreground), 0.05);
   }
 
-  .am-main-cart-items__row:nth-child(2n) {
+  /* 交替行背景 */
+  .am-main-cart-items__row:nth-child(2n) .am-main-cart-items__cell {
     background-color: rgba(var(--color-background-contrast), 0.04);
   }
 
-  .am-main-cart-items__row.is-loading::before {
-    width: 24px;
-    height: 24px;
-  }
-
+  /* 基础单元格样式 */
   .am-main-cart-items__cell {
     padding: 1rem 0.5rem;
     vertical-align: top;
   }
+
+  /* 每个 td 内的包装层，用于承载 overlay 和内容透明度 */
+  .am-main-cart-items__cell-inner {
+    position: relative;
+  }
+
+  /* ====== 行级 loading：整行半透明 + 行内居中 spinner ====== */
+
+  /* 禁用这一行所有交互 */
+  .am-main-cart-items__row.is-loading {
+    pointer-events: none;
+  }
+
+  /* 行内所有 cell 内容半透明 */
+  .am-main-cart-items__row.is-loading .am-main-cart-items__cell-inner {
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+  }
+
+  /*
+    在“产品”这一列的 cell-inner 上画 overlay + spinner。
+    注意：不在 tr 上用 ::before/::after，避免插入额外 table cell 破坏列对齐。
+  */
+  .am-main-cart-items__row.is-loading .am-main-cart-items__cell--product .am-main-cart-items__cell-inner::before {
+    content: '';
+    position: absolute;
+    inset: 0; /* 覆盖这个单元格区域 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .am-main-cart-items__row.is-loading .am-main-cart-items__cell--product .am-main-cart-items__cell-inner::after {
+    content: '';
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 3px solid rgba(var(--color-foreground), 0.15);
+    border-top-color: rgba(var(--color-foreground), 0.7);
+    animation: base-v2-spinner 0.7s linear infinite;
+    pointer-events: none;
+  }
+
+  /* ====== 产品信息块（保留你原有的 cart-line-item 样式） ====== */
 
   .cart-line-item {
     display: grid;
@@ -272,47 +322,26 @@
     font-weight: 500;
   }
 
-  .cart-line-item__quantity {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.2);
-    overflow: hidden;
-    background-color: rgba(var(--color-background), 1);
-  }
+  /* ====== 数量区域：am-quantity-input 已经用 product__quantity-* 控制高度，这里只需对齐 ====== */
 
-  .cart-line-item__quantity-button {
-    background-color: transparent;
-    border: none;
-    padding: 0.5rem 0.75rem;
-    cursor: pointer;
-    font-size: 1rem;
-    line-height: 1;
-    color: rgba(var(--color-foreground), 0.9);
-  }
-
-  .cart-line-item__quantity-button:hover {
-    background-color: rgba(var(--color-foreground), 0.06);
-  }
-
-  .cart-line-item__quantity-input {
-    width: 3rem;
-    border: none;
+  .am-main-cart-items__cell--quantity {
     text-align: center;
-    font-size: 0.875rem;
-    padding: 0.5rem 0.25rem;
-    color: rgba(var(--color-foreground), 0.9);
-    background: transparent;
   }
 
-  .cart-line-item__quantity-input:focus {
-    outline: none;
-  }
+  /* ====== 行小计、删除按钮 ====== */
 
   .cart-line-item__price {
     font-weight: 500;
     font-size: 0.875rem;
     color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-main-cart-items__cell--total {
+    text-align: right;
+  }
+
+  .am-main-cart-items__cell--actions {
+    text-align: right;
   }
 
   .cart-line-item__remove {
@@ -327,6 +356,8 @@
   .cart-line-item__remove:hover {
     opacity: 0.8;
   }
+
+  /* ====== 移动端适配 ====== */
 
   @media (max-width: 768px) {
     .am-main-cart-items__table,
@@ -344,6 +375,10 @@
       padding: 0.75rem 0;
     }
 
+    .am-main-cart-items__cell--product {
+      /* 产品信息占据一块，上方 */
+    }
+
     .am-main-cart-items__cell--quantity,
     .am-main-cart-items__cell--total,
     .am-main-cart-items__cell--actions {
@@ -351,6 +386,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
+    }
+
+    .am-main-cart-items__cell--total,
+    .am-main-cart-items__cell--actions {
+      text-align: left;
     }
   }
 {% endstylesheet %}
