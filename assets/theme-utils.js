@@ -181,23 +181,23 @@
           return;
         }
 
-        // sectionWrappers.forEach(function (item) {
-        //   if (!item) return;
+        sectionWrappers.forEach(function (item) {
+          if (!item) return;
 
-        //   var id = item.sectionId;
-        //   var wrapperEl = item.wrapperEl;
-        //   var onReinit = item.onReinit || function () {};
+          var id = item.sectionId;
+          var wrapperEl = item.wrapperEl;
+          var onReinit = item.onReinit || function () {};
 
-        //   if (!id || !wrapperEl || !data.sections[id]) return;
+          if (!id || !wrapperEl || !data.sections[id]) return;
 
-        //   // 替换 wrapperEl 内部 HTML
-        //   wrapperEl.innerHTML = data.sections[id];
+          // 替换 wrapperEl 内部 HTML
+          wrapperEl.innerHTML = data.sections[id];
 
-        //   // 让调用方重新绑定事件、init section 脚本
-        //   onReinit(wrapperEl);
-        // });
+          // 让调用方重新绑定事件、init section 脚本
+          onReinit(wrapperEl);
+        });
 
-        // onAfterUpdate(data);
+        onAfterUpdate(data);
       })
       .catch(function (error) {
         console.error("Cart AJAX error:", error);
