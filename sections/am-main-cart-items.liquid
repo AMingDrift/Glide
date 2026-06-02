@@ -462,10 +462,10 @@
           ],
           onBeforeUpdate: function () {
             // 按需给 cart 区域加 loading 样式，这里演示简单写法：
-            sectionWrapper.classList.add('cart-section--loading');
+            sectionWrapper.classList.add('is-loading');
           },
           onAfterUpdate: function () {
-            sectionWrapper.classList.remove('cart-section--loading');
+            sectionWrapper.classList.remove('is-loading');
           },
           onErrorFallback: function () {
             window.location.reload();
