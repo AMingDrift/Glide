@@ -173,10 +173,9 @@
       if (productsArea.classList.contains("is-loading")) {
         productsArea.classList.remove("is-loading");
       }
-    }
-
-    if (productsArea && productsArea.classList.contains("is-initial")) {
-      productsArea.classList.remove("is-initial");
+      if (productsArea.classList.contains("is-initial")) {
+        productsArea.classList.remove("is-initial");
+      }
     }
 
     var filtersForm = container.querySelector("[data-main-collection-filters]");
