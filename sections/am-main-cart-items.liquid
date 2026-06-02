@@ -109,13 +109,40 @@
                             {% endfor %}
                           </dl>
                         {% endif %}
+
+                        {%- comment -%}
+                          移动端专用：数量 + 删除
+                        {%- endcomment -%}
+                        <div class="cart-line-item__mobile-controls">
+                          <div class="cart-line-item__mobile-quantity">
+                            {% render 'am-quantity-input',
+                              name: 'updates[]',
+                              min: 0,
+                              value: item.quantity,
+                              increment: 1,
+                              decrease_label_key: 'cart.items.quantity_decrease',
+                              increase_label_key: 'cart.items.quantity_increase',
+                              input_label_key: 'cart.items.quantity_label',
+                              base_class: 'product__quantity--cart'
+                            %}
+                          </div>
+
+                          <button
+                            type="button"
+                            class="cart-line-item__remove cart-line-item__remove--mobile"
+                            data-remove-line
+                            aria-label="{{ 'cart.items.remove' | t }}"
+                          >
+                            {{ 'cart.items.remove' | t }}
+                          </button>
+                        </div>
                       </div>
                     </cart-line-item>
                   </div>
                 </td>
 
                 {%- comment -%}
-                  Quantity cell – 使用 am-quantity-input Web Component
+                  Quantity cell – 桌面端使用
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
                   <div class="am-main-cart-items__cell-inner">
@@ -133,7 +160,7 @@
                 </td>
 
                 {%- comment -%}
-                  Line total cell
+                  Line total cell – PC & 移动端都显示
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--total">
                   <div class="am-main-cart-items__cell-inner">
@@ -144,13 +171,13 @@
                 </td>
 
                 {%- comment -%}
-                  Actions cell
+                  Actions cell – 桌面端使用
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
                   <div class="am-main-cart-items__cell-inner">
                     <button
                       type="button"
-                      class="cart-line-item__remove"
+                      class="cart-line-item__remove cart-line-item__remove--desktop"
                       data-remove-line
                       aria-label="{{ 'cart.items.remove' | t }}"
                     >
@@ -169,7 +196,7 @@
 
 {% stylesheet %}
   .am-main-cart-items {
-    /* 横向宽度与左右 padding 由 .page-width-v2 提供，这里不重复 */
+    /* 横向宽度与左右 padding 由 .page-width-v2 提供 */
   }
 
   .am-main-cart-items__inner {
@@ -196,10 +223,6 @@
     border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
-  .am-main-cart-items__row .am-main-cart-items__cell {
-    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
-  }
-
   .am-main-cart-items__column {
     text-align: left;
     padding: 0.75rem 0.5rem;
@@ -212,9 +235,15 @@
     border-bottom: 1px solid rgba(var(--color-foreground), 0.05);
   }
 
+  /* 去掉交替行背景，只用边线分隔 */
+  /* .am-main-cart-items__row:nth-child(2n) .am-main-cart-items__cell {
+    background-color: rgba(var(--color-background-contrast), 0.04);
+  } */
+
   /* 基础单元格样式 */
   .am-main-cart-items__cell {
     padding: 1rem 0.5rem;
+    vertical-align: top;
   }
 
   /* 每个 td 内的包装层，用于承载 overlay 和内容透明度 */
@@ -222,9 +251,14 @@
     position: relative;
   }
 
-  /* ====== 行级 loading：整行半透明 + 行内居中 spinner ====== */
+  /* 行与行之间的分隔线（风格类似表头下方） */
+  .am-main-cart-items__row + .am-main-cart-items__row .am-main-cart-items__cell {
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
+  }
 
-  /* 禁用这一行所有交互 */
+  /* ====== 行级 loading：整行半透明 + spinner（挂在 product cell 上） ====== */
+
+  /* 禁用这一行所有交互（pointer-events 基于全局 .is-loading 语义） */
   .am-main-cart-items__row.is-loading {
     pointer-events: none;
   }
@@ -235,20 +269,7 @@
     transition: opacity 0.2s ease;
   }
 
-  /*
-    在“产品”这一列的 cell-inner 上画 overlay + spinner。
-    注意：不在 tr 上用 ::before/::after，避免插入额外 table cell 破坏列对齐。
-  */
-  .am-main-cart-items__row.is-loading .am-main-cart-items__cell--product .am-main-cart-items__cell-inner::before {
-    content: '';
-    position: absolute;
-    inset: 0; /* 覆盖这个单元格区域 */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-  }
-
+  /* 你当前使用的 spinner 样式（右侧偏移一点） */
   .am-main-cart-items__row.is-loading .am-main-cart-items__cell--product .am-main-cart-items__cell-inner::after {
     display: block;
     position: absolute;
@@ -266,7 +287,7 @@
     pointer-events: none;
   }
 
-  /* ====== 产品信息块（保留你原有的 cart-line-item 样式） ====== */
+  /* ====== 产品信息块 ====== */
 
   .cart-line-item {
     display: grid;
@@ -288,10 +309,11 @@
   }
 
   .cart-line-item__details {
-    width: fit-content;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    width: fit-content;
+    max-width: 100%;
   }
 
   .cart-line-item__title {
@@ -299,6 +321,7 @@
     font-weight: 500;
     color: rgba(var(--color-foreground), 1);
     text-decoration: none;
+    display: inline-flex;
   }
 
   .cart-line-item__title:hover {
@@ -327,10 +350,15 @@
     font-weight: 500;
   }
 
-  /* ====== 数量区域：am-quantity-input 已经用 product__quantity-* 控制高度，这里只需对齐 ====== */
+  /* ====== 数量区域 ====== */
 
   .am-main-cart-items__cell--quantity {
     text-align: center;
+  }
+
+  /* 移动端专用数量+删除控件（默认 PC 隐藏） */
+  .cart-line-item__mobile-controls {
+    display: none;
   }
 
   /* ====== 行小计、删除按钮 ====== */
@@ -339,6 +367,14 @@
     font-weight: 500;
     font-size: 0.875rem;
     color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-main-cart-items__cell--total {
+    text-align: right;
+  }
+
+  .am-main-cart-items__cell--actions {
+    text-align: right;
   }
 
   .cart-line-item__remove {
@@ -357,37 +393,54 @@
   /* ====== 移动端适配 ====== */
 
   @media (max-width: 768px) {
+    /* 整个表头隐藏（简单粗暴的移动布局） */
+    .am-main-cart-items__header {
+      display: none;
+    }
+
     .am-main-cart-items__table,
-    .am-main-cart-items__header,
     .am-main-cart-items__row,
     .am-main-cart-items__cell {
       display: block;
-    }
-
-    .am-main-cart-items__header {
-      display: none;
     }
 
     .am-main-cart-items__cell {
       padding: 0.75rem 0;
     }
 
-    .am-main-cart-items__cell--product {
-      /* 产品信息占据一块，上方 */
+    /* 隐藏桌面用的数量/操作列单元格（数量和删除下移到详情下面） */
+    .am-main-cart-items__cell--quantity,
+    .am-main-cart-items__cell--actions {
+      display: none;
     }
 
-    .am-main-cart-items__cell--quantity,
-    .am-main-cart-items__cell--total,
-    .am-main-cart-items__cell--actions {
+    /* 显示移动端数量 + 删除区域（位于 product details 下方） */
+    .cart-line-item__mobile-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cart-line-item__mobile-quantity {
+      flex: 0 0 auto;
+    }
+
+    .cart-line-item__remove--mobile {
+      font-size: 0.875rem;
+    }
+
+    /* 移动端 total 左对齐，和 label 并排（可按需要微调） */
+    .am-main-cart-items__cell--total {
+      text-align: left;
+    }
+
+    .am-main-cart-items__cell--total .am-main-cart-items__cell-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
-    }
-
-    .am-main-cart-items__cell--total,
-    .am-main-cart-items__cell--actions {
-      text-align: left;
     }
   }
 {% endstylesheet %}
@@ -437,16 +490,19 @@
       const form = container.querySelector('[data-cart-form]');
       if (!form) return;
 
+      // 动态获取当前 section 实例 ID 和外层容器
       const sectionWrapper = container.closest('.shopify-section');
-      const sectionDomId = sectionWrapper ? sectionWrapper.id : null;
+      const sectionDomId = sectionWrapper ? sectionWrapper.id : null; // e.g. 'shopify-section-template--xxx__main'
       const sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
 
+      // 监听数量变化
       form.addEventListener('change', (event) => {
         const input = event.target.closest('[data-quantity-input]');
         if (!input) return;
         handleQuantityChange(input);
       });
 
+      // 移除按钮：把数量设为 0，然后走同一套逻辑
       const removeButtons = container.querySelectorAll('[data-remove-line]');
       removeButtons.forEach((button) => {
         button.addEventListener('click', () => {
@@ -470,13 +526,13 @@
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
 
-        // 如果拿不到 sectionId，就退回整页刷新
-        if (!window.themeUtils || !sectionWrapper || !sectionId) {
+        // 如果拿不到 sectionId，就没法用 bundled section rendering，只能退回整页刷新
+        if (!sectionId || !sectionWrapper) {
           window.location.reload();
           return;
         }
 
-        // ★ 1. 行级 loading：当前这一行加 is-loading
+        // 行级 loading
         row.classList.add('is-loading');
 
         const payload = {
@@ -486,35 +542,43 @@
           sections_url: window.location.pathname,
         };
 
-        window.themeUtils.updateCartSections({
-          endpoint: '/cart/change.js',
-          payload: payload,
-          sectionWrappers: [
-            {
-              wrapperEl: sectionWrapper,
-              sectionId: sectionId,
-              onReinit: function (wrapper) {
-                const newInnerContainer = wrapper.querySelector('[data-cart-section]');
-                if (newInnerContainer && window.themeSectionRegistry) {
-                  window.themeSectionRegistry.init(newInnerContainer);
-                }
-              },
+        try {
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
             },
-          ],
-          onBeforeUpdate: function () {
-            // 这里不用对整个 section 再加 is-loading 了
-          },
-          onAfterUpdate: function () {
-            // ★ 2. 正常情况下不用手动移除行级 is-loading，
-            // 因为整个 sectionWrapper.innerHTML 已经被替换，
-            // 原来的 row 元素已经不存在了，spinner 自然消失
-          },
-          onErrorFallback: function () {
-            // 如果失败，旧 DOM 还在，这时候需要把行上的 is-loading 去掉
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
             row.classList.remove('is-loading');
-            window.location.reload();
-          },
-        });
+            return;
+          }
+
+          const data = await response.json();
+
+          if (!data.sections || !data.sections[sectionId]) {
+            row.classList.remove('is-loading');
+            return;
+          }
+
+          const newSectionHtml = data.sections[sectionId];
+
+          // 用新的 HTML 替换掉外层 shopify-section 容器的内容
+          sectionWrapper.innerHTML = newSectionHtml;
+
+          // 替换后，需要重新选出内部 [data-cart-section]，再 init 一次
+          const newInnerContainer = sectionWrapper.querySelector('[data-cart-section]');
+          if (newInnerContainer && window.themeSectionRegistry) {
+            window.themeSectionRegistry.init(newInnerContainer);
+          }
+        } catch (e) {
+          // 出错时移除当前行 loading，再整页刷新兜底
+          row.classList.remove('is-loading');
+          window.location.reload();
+        }
       }
     }
 
