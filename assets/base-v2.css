@@ -299,7 +299,7 @@ ol {
   transition: opacity 0.2s ease;
 }
 
-.is-loading:not(tr)::before {
+.is-loading::before {
   content: '';
   position: absolute;
   top: var(--loading-spinner-top, 50%);
