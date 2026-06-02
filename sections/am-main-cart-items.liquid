@@ -199,6 +199,26 @@
     gap: 0.25rem;
   }
 
+  /* 每一行的“内部布局容器” */
+  .am-main-cart-items__row-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto auto auto; /* 产品列宽一点，后面三列紧凑 */
+    gap: 0.5rem 1rem;
+    align-items: center;
+    position: relative; /* 为行级 spinner 的绝对定位提供参照 */
+  }
+
+  /* 内部 cell 保留 padding 行为 */
+  .am-main-cart-items__cell--full {
+    padding: 1rem 0.5rem; /* 和原来的 am-main-cart-items__cell 一致 */
+  }
+
+  .am-main-cart-items__row-inner > .am-main-cart-items__cell {
+    /* 如果需要单独控制内部 cell 的 padding，可以这里加 */
+  }
+
+  /* 原来的 .am-main-cart-items__cell--product / --quantity / --total / --actions 的样式基本可以沿用 */
+
   .cart-line-item__title {
     font-size: 1rem;
     font-weight: 500;
