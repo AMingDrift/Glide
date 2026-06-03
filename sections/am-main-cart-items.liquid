@@ -454,15 +454,14 @@
   /* ====== 移动端适配 ====== */
 
   @media (max-width: 768px) {
-    /* 保留表头，但只显示 Product / Total 两个表头 */
-    .am-main-cart-items__column--quantity,
-    .am-main-cart-items__column--actions {
+    /* 仅在移动端显示 Product / Total（summary）两列，隐藏 Price 和桌面 Quantity 列 */
+    .am-main-cart-items__column--price,
+    .am-main-cart-items__column--quantity {
       display: none;
     }
 
-    /* 隐藏 Quantity / Actions 两列的单元格，只保留 Product / Total 两列 */
-    .am-main-cart-items__cell--quantity,
-    .am-main-cart-items__cell--actions {
+    .am-main-cart-items__cell--price,
+    .am-main-cart-items__cell--quantity {
       display: none;
     }
 
@@ -470,8 +469,6 @@
     .am-main-cart-items__cell {
       padding: 0.75rem 0.5rem;
     }
-
-    /* Product cell 里的详情 + 移动端 controls 垂直排列，默认样式即可 */
 
     /* 显示移动端数量 + 删除区域（位于 product details 下方） */
     .cart-line-item__mobile-controls {
@@ -491,18 +488,26 @@
       font-size: 0.875rem;
     }
 
-    /* Total 列在移动端右对齐（和标题 "Total" 对应），可按你喜好调整 */
-    .am-main-cart-items__cell--total {
+    /* Summary 列（Total + 删除按钮）在移动端右对齐 */
+    .am-main-cart-items__cell--summary {
       text-align: right;
     }
 
-    .am-main-cart-items__cell--total .am-main-cart-items__cell-inner {
+    .am-main-cart-items__cell--summary .am-main-cart-items__cell-inner {
       display: inline-flex;
+      flex-direction: column;
       justify-content: flex-end;
-      align-items: center;
+      align-items: flex-end;
       width: 100%;
       gap: 0.25rem;
     }
+
+    /* 桌面端删除按钮可以保持显示，也可以在移动端隐藏掉，依赖于你是否只想用 mobile controls */
+    /* 如需隐藏桌面删除按钮，可以启用下面这一段：
+  .cart-line-item__remove--desktop {
+    display: none;
+  }
+  */
   }
 {% endstylesheet %}
 
