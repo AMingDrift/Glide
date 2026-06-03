@@ -289,6 +289,32 @@
     width: auto;
   }
 
+  .cart-line-item__unit-prices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+  }
+
+  .cart-line-item__unit-price--current {
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .cart-line-item__unit-price--compare {
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+    text-decoration: line-through;
+  }
+
+  /* Summary 列：右对齐价格，删除按钮靠右排列 */
+  .cart-line-item__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
   /* 每个 td 内的包装层，用于承载 overlay 和内容透明度 */
   .am-main-cart-items__cell-inner {
     position: relative;
