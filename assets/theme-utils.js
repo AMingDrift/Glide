@@ -139,10 +139,13 @@
    *       {
    *         wrapperEl: 外层 .shopify-section 容器元素（例如 #shopify-section-template--xxx__main）
    *         sectionId: Cart API 返回 JSON.sections 中的 key（通常是去掉前缀后的 template ID，例如 'template--xxx__main'）
-   *         onReinit:  (可选) 替换该 wrapper 后的回调，用于重新 init 对应 JS
+   *         onReinit:  (可选) 替换该 wrapper 后的回调，用于重新 init 对应 JS（仅在整块替换时调用）
+   *         patchHandler: (可选) 局部更新回调。如果提供，则不会整块 innerHTML 替换，
+   *                      而是交给 patchHandler 自己操作 DOM：
+   *                      function ({ wrapperEl, newRoot, data }) { ... }
    *       }
    *   - onBeforeUpdate:  (可选) 发送请求前调用，例如加 loading 样式
-   *   - onAfterUpdate:   (可选) 所有 section 更新完后调用
+   *   - onAfterUpdate:   (可选) 所有 section 更新完后调用，参数为 data（Cart Ajax 返回 JSON）
    *   - onErrorFallback: (可选) 出错兜底，默认行为：window.location.reload()
    */
   function updateCartSections(config) {
@@ -187,14 +190,31 @@
           var id = item.sectionId;
           var wrapperEl = item.wrapperEl;
           var onReinit = item.onReinit || function () {};
+          var patchHandler = item.patchHandler; // 新增：局部 patch 回调
 
           if (!id || !wrapperEl || !data.sections[id]) return;
 
-          // 替换 wrapperEl 内部 HTML
-          wrapperEl.innerHTML = data.sections[id];
+          // 如果提供了 patchHandler，则交给它做局部 DOM 更新
+          if (typeof patchHandler === "function") {
+            // 1. 把返回的 section HTML 字符串解析成一个临时 DOM 树
+            var temp = document.createElement("div");
+            temp.innerHTML = data.sections[id];
 
-          // 让调用方重新绑定事件、init section 脚本
-          onReinit(wrapperEl);
+            // 2. 交给调用方处理（调用方负责在 wrapperEl 上做局部修改）
+            patchHandler({
+              wrapperEl: wrapperEl,
+              newRoot: temp,
+              data: data,
+            });
+
+            // 局部 patch 一般不需要整体重新 init，如果需要，调用方可在 patchHandler 里自行处理
+          } else {
+            // 默认行为：整块 innerHTML 替换
+            wrapperEl.innerHTML = data.sections[id];
+
+            // 让调用方重新绑定事件、init section 脚本
+            onReinit(wrapperEl);
+          }
         });
 
         onAfterUpdate(data);
