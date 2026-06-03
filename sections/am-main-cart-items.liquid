@@ -142,7 +142,7 @@
                 </td>
 
                 {%- comment -%}
-                  Price cell – 单价（现价 + 划线原价）
+                  Price cell – 单价：现价 + 划线原价
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--price">
                   <div class="am-main-cart-items__cell-inner">
@@ -179,18 +179,7 @@
                 </td>
 
                 {%- comment -%}
-                  Line total cell – PC & 移动端都显示
-                {%- endcomment -%}
-                <td class="am-main-cart-items__cell am-main-cart-items__cell--total">
-                  <div class="am-main-cart-items__cell-inner">
-                    <span class="cart-line-item__price" data-line-price>
-                      {{ item.final_line_price | money_with_currency }}
-                    </span>
-                  </div>
-                </td>
-
-                {%- comment -%}
-                  Summary cell – 行小计 + 删除（桌面端）
+                  Summary cell – 行小计 + 删除按钮（桌面端）
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
                   <div class="am-main-cart-items__cell-inner cart-line-item__summary">
@@ -213,9 +202,6 @@
           </tbody>
         </table>
       </form>
-      <span data-cart-total>
-        {{ cart.total_price | money_with_currency }}
-      </span>
     {% endif %}
   </div>
 </section>
@@ -267,6 +253,44 @@
     padding: 1rem 0.5rem;
   }
 
+  /* 每个 td 内的包装层，用于承载 overlay 和内容透明度 */
+  .am-main-cart-items__cell-inner {
+    position: relative;
+  }
+
+  /* 行与行之间的分隔线（风格类似表头下方） */
+  .am-main-cart-items__row + .am-main-cart-items__row .am-main-cart-items__cell {
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
+  }
+
+  /* ====== 行级 loading：整行半透明 + spinner（挂在 product cell 上） ====== */
+
+  .am-main-cart-items__row.is-loading {
+    pointer-events: none;
+  }
+
+  .am-main-cart-items__row.is-loading .am-main-cart-items__cell-inner {
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+  }
+
+  .am-main-cart-items__row.is-loading .am-main-cart-items__cell--product .am-main-cart-items__cell-inner::after {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    content: '';
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 3px solid rgba(var(--color-foreground), 0.15);
+    border-top-color: rgba(var(--color-foreground), 0.7);
+    transform: translate(-50%, -50%) rotate(0deg);
+    transform-origin: center;
+    animation: base-spinner 0.7s linear infinite;
+    pointer-events: none;
+  }
+
   /* ====== 列宽设置（桌面端） ====== */
 
   .am-main-cart-items__column--product,
@@ -286,74 +310,7 @@
 
   .am-main-cart-items__column--summary,
   .am-main-cart-items__cell--summary {
-    width: auto;
-  }
-
-  .cart-line-item__unit-prices {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    font-size: 0.875rem;
-  }
-
-  .cart-line-item__unit-price--current {
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .cart-line-item__unit-price--compare {
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-    text-decoration: line-through;
-  }
-
-  /* Summary 列：右对齐价格，删除按钮靠右排列 */
-  .cart-line-item__summary {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.5rem;
-  }
-
-  /* 每个 td 内的包装层，用于承载 overlay 和内容透明度 */
-  .am-main-cart-items__cell-inner {
-    position: relative;
-  }
-
-  /* 行与行之间的分隔线（风格类似表头下方） */
-  .am-main-cart-items__row + .am-main-cart-items__row .am-main-cart-items__cell {
-    border-top: 1px solid rgba(var(--color-foreground), 0.08);
-  }
-
-  /* ====== 行级 loading：整行半透明 + spinner（挂在 product cell 上） ====== */
-
-  /* 禁用这一行所有交互（pointer-events 基于全局 .is-loading 语义） */
-  .am-main-cart-items__row.is-loading {
-    pointer-events: none;
-  }
-
-  /* 行内所有 cell 内容半透明 */
-  .am-main-cart-items__row.is-loading .am-main-cart-items__cell-inner {
-    opacity: 0.6;
-    transition: opacity 0.2s ease;
-  }
-
-  /* 你当前使用的 spinner 样式（右侧偏移一点） */
-  .am-main-cart-items__row.is-loading .am-main-cart-items__cell--product .am-main-cart-items__cell-inner::after {
-    display: block;
-    position: absolute;
-    top: 50%;
-    right: 0;
-    content: '';
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    border: 3px solid rgba(var(--color-foreground), 0.15);
-    border-top-color: rgba(var(--color-foreground), 0.7);
-    transform: translate(-50%, -50%) rotate(0deg);
-    transform-origin: center;
-    animation: base-spinner 0.7s linear infinite;
-    pointer-events: none;
+    width: auto; /* 占剩余空间 */
   }
 
   /* ====== 产品信息块 ====== */
@@ -419,6 +376,26 @@
     font-weight: 500;
   }
 
+  /* ====== 单价 Price 区块 ====== */
+
+  .cart-line-item__unit-prices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+  }
+
+  .cart-line-item__unit-price--current {
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .cart-line-item__unit-price--compare {
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+    text-decoration: line-through;
+  }
+
   /* ====== 数量区域 ====== */
 
   .am-main-cart-items__cell--quantity {
@@ -451,10 +428,17 @@
     opacity: 0.8;
   }
 
+  .cart-line-item__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
   /* ====== 移动端适配 ====== */
 
   @media (max-width: 768px) {
-    /* 仅在移动端显示 Product / Total（summary）两列，隐藏 Price 和桌面 Quantity 列 */
+    /* 移动端：隐藏 Price 和桌面 Quantity 列，仅保留 Product + Summary 两列 */
     .am-main-cart-items__column--price,
     .am-main-cart-items__column--quantity {
       display: none;
@@ -488,7 +472,7 @@
       font-size: 0.875rem;
     }
 
-    /* Summary 列（Total + 删除按钮）在移动端右对齐 */
+    /* Summary 列在移动端右对齐 */
     .am-main-cart-items__cell--summary {
       text-align: right;
     }
@@ -502,12 +486,11 @@
       gap: 0.25rem;
     }
 
-    /* 桌面端删除按钮可以保持显示，也可以在移动端隐藏掉，依赖于你是否只想用 mobile controls */
-    /* 如需隐藏桌面删除按钮，可以启用下面这一段：
-  .cart-line-item__remove--desktop {
-    display: none;
-  }
-  */
+    /* 如果不想在移动端显示桌面删除按钮，可取消注释：
+    .cart-line-item__remove--desktop {
+      display: none;
+    }
+    */
   }
 {% endstylesheet %}
 
