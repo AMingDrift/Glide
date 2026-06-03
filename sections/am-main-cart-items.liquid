@@ -238,65 +238,6 @@
     table-layout: fixed;
   }
 
-  .am-main-cart-items__header {
-    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
-  }
-
-  .am-main-cart-items__column {
-    text-align: left;
-    padding: 0.75rem 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 0.7);
-  }
-
-  .am-main-cart-items__body {
-    border-bottom: 1px solid rgba(var(--color-foreground), 0.05);
-  }
-
-  /* 基础单元格样式 */
-  .am-main-cart-items__cell {
-    padding: 1rem 0.5rem;
-  }
-
-  /* 每个 td 内的包装层，用于承载 overlay 和内容透明度 */
-  .am-main-cart-items__cell-inner {
-    position: relative;
-  }
-
-  /* 行与行之间的分隔线（风格类似表头下方） */
-  .am-main-cart-items__row + .am-main-cart-items__row .am-main-cart-items__cell {
-    border-top: 1px solid rgba(var(--color-foreground), 0.08);
-  }
-
-  /* ====== 行级 loading：整行半透明 + spinner（挂在 product cell 上） ====== */
-
-  .am-main-cart-items__row.is-loading {
-    pointer-events: none;
-  }
-
-  .am-main-cart-items__row.is-loading .am-main-cart-items__cell-inner {
-    opacity: 0.6;
-    transition: opacity 0.2s ease;
-  }
-
-  .am-main-cart-items__row.is-loading .am-main-cart-items__cell--product .am-main-cart-items__cell-inner::after {
-    display: block;
-    position: absolute;
-    top: 50%;
-    right: 0;
-    content: '';
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    border: 3px solid rgba(var(--color-foreground), 0.15);
-    border-top-color: rgba(var(--color-foreground), 0.7);
-    transform: translate(-50%, -50%) rotate(0deg);
-    transform-origin: center;
-    animation: base-spinner 0.7s linear infinite;
-    pointer-events: none;
-  }
-
   /* ====== 列宽设置（桌面端） ====== */
 
   .am-main-cart-items__column--product,
@@ -316,104 +257,22 @@
 
   .am-main-cart-items__column--summary,
   .am-main-cart-items__cell--summary {
-    width: auto; /* 占剩余空间 */
+    width: auto; /* 占据剩余空间 */
   }
 
-  /* ====== 产品信息块 ====== */
-
-  .cart-line-item {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1rem;
-    align-items: flex-start;
-  }
-
-  .cart-line-item__media {
-    width: 80px;
-    flex-shrink: 0;
-  }
-
-  .cart-line-item__media img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 0.5rem;
-  }
-
-  .cart-line-item__details {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    width: fit-content;
-    max-width: 100%;
-  }
-
-  .cart-line-item__title {
-    font-size: 1rem;
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 1);
-    text-decoration: none;
-    display: inline-flex;
-  }
-
-  .cart-line-item__title:hover {
-    text-decoration: underline;
-  }
-
-  .cart-line-item__variant,
-  .cart-line-item__selling-plan {
-    font-size: 0.875rem;
-    color: rgba(var(--color-foreground), 0.65);
-  }
-
-  .cart-line-item__properties {
-    margin: 0.25rem 0 0;
-    padding: 0;
-  }
-
-  .cart-line-item__property {
-    display: flex;
-    gap: 0.25rem;
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-  }
-
-  .cart-line-item__property-label {
-    font-weight: 500;
-  }
-
-  /* ====== 单价 Price 区块 ====== */
-
-  .cart-line-item__unit-prices {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    font-size: 0.875rem;
-  }
-
-  .cart-line-item__unit-price--current {
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .cart-line-item__unit-price--compare {
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-    text-decoration: line-through;
-  }
-
-  /* ====== 数量区域 ====== */
-
-  .am-main-cart-items__cell--quantity {
+  .am-main-cart-items__column--actions,
+  .am-main-cart-items__cell--actions {
+    width: 24px;
     text-align: center;
   }
 
-  /* 移动端专用数量+删除控件（默认 PC 隐藏） */
-  .cart-line-item__mobile-controls {
-    display: none;
+  /* Summary 列：左对齐小计金额 */
+  .cart-line-item__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
-
-  /* ====== 行小计、删除按钮 ====== */
 
   .cart-line-item__price {
     font-weight: 500;
@@ -421,11 +280,12 @@
     color: rgba(var(--color-foreground), 1);
   }
 
-  .cart-line-item__summary {
+  /* Actions 列：图标删除按钮 */
+
+  .cart-line-item__actions {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start; /* 左对齐 */
-    gap: 0.5rem;
+    justify-content: center;
+    align-items: center;
   }
 
   .cart-line-item__remove {
@@ -435,7 +295,7 @@
     font-size: 0.875rem;
     text-decoration: none;
     padding: 0;
-    color: rgba(var(--color-foreground), 1); /* 按你要求，使用前景文字色 */
+    color: rgba(var(--color-foreground), 1); /* 供 SVG currentColor 使用 */
   }
 
   .cart-line-item__remove:hover {
@@ -443,8 +303,8 @@
   }
 
   .cart-line-item__remove-icon {
-    width: 1rem;
-    height: 1rem;
+    width: 16px;
+    height: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -459,23 +319,24 @@
   /* ====== 移动端适配 ====== */
 
   @media (max-width: 768px) {
-    /* 移动端：隐藏 Price 和桌面 Quantity 列，仅保留 Product + Summary 两列 */
+    /* 移动端：隐藏 Price、Quantity、Actions 列，仅保留 Product + Summary 两列 */
     .am-main-cart-items__column--price,
-    .am-main-cart-items__column--quantity {
+    .am-main-cart-items__column--quantity,
+    .am-main-cart-items__column--actions {
       display: none;
     }
 
     .am-main-cart-items__cell--price,
-    .am-main-cart-items__cell--quantity {
+    .am-main-cart-items__cell--quantity,
+    .am-main-cart-items__cell--actions {
       display: none;
     }
 
-    /* 适当缩小行 padding */
     .am-main-cart-items__cell {
       padding: 0.75rem 0.5rem;
     }
 
-    /* 显示移动端数量 + 删除区域（位于 product details 下方） */
+    /* 移动端数量控件（仍在 Product cell 内） */
     .cart-line-item__mobile-controls {
       display: flex;
       flex-wrap: wrap;
@@ -489,7 +350,7 @@
       flex: 0 0 auto;
     }
 
-    /* Summary 列在移动端右对齐 */
+    /* Summary 列在移动端右对齐（如果你仍希望右对齐） */
     .am-main-cart-items__cell--summary {
       text-align: right;
     }
@@ -502,12 +363,6 @@
       width: 100%;
       gap: 0.25rem;
     }
-
-    /* 如果不想在移动端显示桌面删除按钮，可取消注释：
-    .cart-line-item__remove--desktop {
-      display: none;
-    }
-    */
   }
 {% endstylesheet %}
 
