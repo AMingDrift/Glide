@@ -190,10 +190,14 @@
                 </td>
 
                 {%- comment -%}
-                  Actions cell – 桌面端使用
+                  Summary cell – 行小计 + 删除（桌面端）
                 {%- endcomment -%}
-                <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
-                  <div class="am-main-cart-items__cell-inner">
+                <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
+                  <div class="am-main-cart-items__cell-inner cart-line-item__summary">
+                    <span class="cart-line-item__price" data-line-price>
+                      {{ item.final_line_price | money_with_currency }}
+                    </span>
+
                     <button
                       type="button"
                       class="cart-line-item__remove cart-line-item__remove--desktop"
