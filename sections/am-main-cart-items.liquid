@@ -129,11 +129,13 @@
 
                           <button
                             type="button"
-                            class="cart-line-item__remove cart-line-item__remove--mobile"
+                            class="cart-line-item__remove cart-line-item__remove--desktop"
                             data-remove-line
                             aria-label="{{ 'cart.items.remove' | t }}"
                           >
-                            {{ 'cart.items.remove' | t }}
+                            <span class="cart-line-item__remove-icon">
+                              {% render 'icon-delete' %}
+                            </span>
                           </button>
                         </div>
                       </div>
