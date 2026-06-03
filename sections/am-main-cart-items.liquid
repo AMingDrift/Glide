@@ -87,10 +87,37 @@
                           {{ item.product.title }}
                         </a>
 
-                        {% if item.variant.title and item.variant.title != 'Default Title' %}
-                          <p class="cart-line-item__variant">
-                            {{ item.variant.title }}
-                          </p>
+                        {%- comment -%}
+                          Variant options – 按选项逐行展示，例如：
+                          颜色: White
+                          尺寸: L
+                        {%- endcomment -%}
+                        {% if item.variant and item.product.options_with_values.size > 0 %}
+                          {% assign variant_values = item.variant.options %}
+                          <ul class="cart-line-item__options">
+                            {% for option in item.product.options_with_values %}
+                              {% assign option_index = forloop.index0 %}
+                              {% assign option_value = variant_values[option_index] %}
+
+                              {% if option_value %}
+                                <li class="cart-line-item__option">
+                                  <span class="cart-line-item__option-label">
+                                    {% case option.name %}
+                                      {% when 'Color' %}
+                                        {{ 'cart.items.option_color' | t }}
+                                      {% when 'Size' %}
+                                        {{ 'cart.items.option_size' | t }}
+                                      {% else %}
+                                        {{ option.name }}
+                                    {% endcase %}
+                                  </span>
+                                  <span class="cart-line-item__option-value">
+                                    {{ option_value }}
+                                  </span>
+                                </li>
+                              {% endif %}
+                            {% endfor %}
+                          </ul>
                         {% endif %}
 
                         {% if item.selling_plan_allocation %}
