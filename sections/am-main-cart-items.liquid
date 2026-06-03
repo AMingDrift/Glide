@@ -195,7 +195,9 @@
                       data-remove-line
                       aria-label="{{ 'cart.items.remove' | t }}"
                     >
-                      {{ 'cart.items.remove' | t }}
+                      <span class="cart-line-item__remove-icon">
+                        {% render 'icon-delete' %}
+                      </span>
                     </button>
                   </div>
                 </td>
@@ -435,34 +437,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
-  }
-
-  .cart-line-item__remove {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 0.875rem;
-    text-decoration: none;
-    color: rgba(var(--color-link, var(--color-foreground)), 1);
-    padding: 0;
-  }
-
-  .cart-line-item__remove:hover {
-    opacity: 0.8;
-  }
-
-  .cart-line-item__remove-icon {
-    width: 1rem;
-    height: 1rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .cart-line-item__remove-icon .icon-delete {
-    width: 100%;
-    height: 100%;
-    display: block;
   }
 
   /* ====== 移动端适配 ====== */
