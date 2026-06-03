@@ -142,6 +142,25 @@
                 </td>
 
                 {%- comment -%}
+                  Price cell – 单价（现价 + 划线原价）
+                {%- endcomment -%}
+                <td class="am-main-cart-items__cell am-main-cart-items__cell--price">
+                  <div class="am-main-cart-items__cell-inner">
+                    <div class="cart-line-item__unit-prices">
+                      <span class="cart-line-item__unit-price--current">
+                        {{ item.final_price | money_with_currency }}
+                      </span>
+
+                      {% if item.original_price > item.final_price %}
+                        <span class="cart-line-item__unit-price--compare">
+                          {{ item.original_price | money_with_currency }}
+                        </span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+
+                {%- comment -%}
                   Quantity cell – 桌面端使用
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
