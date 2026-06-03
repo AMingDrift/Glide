@@ -473,6 +473,55 @@
       customElements.define('cart-line-item', CartLineItem);
     }
 
+    function createCartPatchHandler({ row, lineKey, quantity }) {
+      return function patchHandler({ wrapperEl, newRoot }) {
+        try {
+          if (quantity === 0) {
+            row.remove();
+          } else if (lineKey) {
+            const newRowCartLineItem = newRoot.querySelector(`cart-line-item[data-line-key="${lineKey}"]`);
+            const newRow = newRowCartLineItem ? newRowCartLineItem.closest('[data-cart-item]') : null;
+
+            if (newRow) {
+              const newLinePrice = newRow.querySelector('[data-line-price]');
+              const currentLinePrice = row.querySelector('[data-line-price]');
+              if (newLinePrice && currentLinePrice) {
+                currentLinePrice.innerHTML = newLinePrice.innerHTML;
+              }
+
+              const newQtyInput = newRow.querySelector('[data-quantity-input]');
+              const currentQtyInput = row.querySelector('[data-quantity-input]');
+              if (newQtyInput && currentQtyInput) {
+                currentQtyInput.value = newQtyInput.value;
+              }
+            } else {
+              row.remove();
+            }
+          }
+
+          const newTotal = newRoot.querySelector('[data-cart-total]');
+          const currentTotal = wrapperEl.querySelector('[data-cart-total]');
+          if (newTotal && currentTotal) {
+            currentTotal.innerHTML = newTotal.innerHTML;
+          }
+
+          const newTbody = newRoot.querySelector('[data-cart-section] tbody');
+          const currentTbody = wrapperEl.querySelector('[data-cart-section] tbody');
+          const newIsEmpty = !newTbody || newTbody.children.length === 0;
+
+          if (newIsEmpty && currentTbody) {
+            const newSectionInner = newRoot.querySelector('[data-cart-section]');
+            const currentSectionInner = wrapperEl.querySelector('[data-cart-section]');
+            if (newSectionInner && currentSectionInner) {
+              currentSectionInner.innerHTML = newSectionInner.innerHTML;
+            }
+          }
+        } finally {
+          row.classList.remove('is-loading');
+        }
+      };
+    }
+
     function initCartSection(container) {
       defineCartLineItemElement();
 
@@ -531,7 +580,8 @@
           sections_url: window.location.pathname,
         };
 
-        const lineKey = row.querySelector('cart-line-item')?.getAttribute('data-line-key') || null;
+        const cartLineItemEl = row.querySelector('cart-line-item');
+        const lineKey = cartLineItemEl ? cartLineItemEl.getAttribute('data-line-key') : null;
 
         window.themeUtils.updateCartSections({
           payload,
@@ -546,85 +596,12 @@
               }),
             },
           ],
-          onAfterUpdate() {
-            // 这里通常不需要再做事，大部分逻辑在 patchHandler 里
-          },
+          onAfterUpdate() {},
           onErrorFallback() {
             row.classList.remove('is-loading');
             window.location.reload();
           },
         });
-      }
-
-      /**
-       * 创建一个专用的 patchHandler，用于：
-       *  - 只更新当前行的小计价格和数量
-       *  - 更新整车总价（data-cart-total）
-       *  - 对于数量变 0 的行，直接从 DOM 中移除该 <tr>
-       *
-       * @param {Object} options
-       * @param {HTMLTableRowElement} options.row      当前被操作的行 <tr data-cart-item>
-       * @param {string|null} options.lineKey          当前行对应的 line key（来自 cart-line-item 的 data-line-key）
-       * @param {number} options.quantity              目标数量（已从 input 解析后的数字）
-       * @returns {Function} patchHandler
-       */
-      function createCartPatchHandler({ row, lineKey, quantity }) {
-        return function patchHandler({ wrapperEl, newRoot /*, data*/ }) {
-          try {
-            // ===== 1. 处理当前行 =====
-            if (quantity === 0) {
-              // 用户把数量改为 0，视为删除 -> 直接从 DOM 中移除这一行
-              row.remove();
-            } else if (lineKey) {
-              // 在新的 HTML (newRoot) 中找到同一行
-              const newRowCartLineItem = newRoot.querySelector(`cart-line-item[data-line-key="${lineKey}"]`);
-              const newRow = newRowCartLineItem ? newRowCartLineItem.closest('[data-cart-item]') : null;
-
-              if (newRow) {
-                // 1-1. 更新当前行的小计价格
-                const newLinePrice = newRow.querySelector('[data-line-price]');
-                const currentLinePrice = row.querySelector('[data-line-price]');
-                if (newLinePrice && currentLinePrice) {
-                  currentLinePrice.innerHTML = newLinePrice.innerHTML;
-                }
-
-                // 1-2. （可选）同步数量 input，保证和服务端一致
-                const newQtyInput = newRow.querySelector('[data-quantity-input]');
-                const currentQtyInput = row.querySelector('[data-quantity-input]');
-                if (newQtyInput && currentQtyInput) {
-                  currentQtyInput.value = newQtyInput.value;
-                }
-              } else {
-                // new HTML 里找不到这行，说明在服务端它已经不存在了（可能是被删掉）
-                row.remove();
-              }
-            }
-
-            // ===== 2. 更新整车总价（如果有 data-cart-total） =====
-            const newTotal = newRoot.querySelector('[data-cart-total]');
-            const currentTotal = wrapperEl.querySelector('[data-cart-total]');
-            if (newTotal && currentTotal) {
-              currentTotal.innerHTML = newTotal.innerHTML;
-            }
-
-            // ===== 3. 如果购物车变空了，切换为空态 =====
-            const newTbody = newRoot.querySelector('[data-cart-section] tbody');
-            const currentTbody = wrapperEl.querySelector('[data-cart-section] tbody');
-            const newIsEmpty = !newTbody || newTbody.children.length === 0;
-
-            if (newIsEmpty && currentTbody) {
-              // 简单做法：用新 HTML 的 cart section 内容替换当前 section 内部
-              const newSectionInner = newRoot.querySelector('[data-cart-section]');
-              const currentSectionInner = wrapperEl.querySelector('[data-cart-section]');
-              if (newSectionInner && currentSectionInner) {
-                currentSectionInner.innerHTML = newSectionInner.innerHTML;
-              }
-            }
-          } finally {
-            // 无论成功或失败，都移除当前行的 loading 状态
-            row.classList.remove('is-loading');
-          }
-        };
       }
     }
 
