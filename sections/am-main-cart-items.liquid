@@ -531,7 +531,7 @@
           sections_url: window.location.pathname,
         };
 
-        const lineKey = row.querySelector('cart-line-item')?.getAttribute('data-line-key');
+        const lineKey = row.querySelector('cart-line-item')?.getAttribute('data-line-key') || null;
 
         window.themeUtils.updateCartSections({
           payload,
@@ -547,7 +547,7 @@
             },
           ],
           onAfterUpdate() {
-            // 其它事情（如果有的话）
+            // 这里通常不需要再做事，大部分逻辑在 patchHandler 里
           },
           onErrorFallback() {
             row.classList.remove('is-loading');
