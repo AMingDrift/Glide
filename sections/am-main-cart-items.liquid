@@ -115,7 +115,7 @@
                         {% endif %}
 
                         {%- comment -%}
-                          移动端专用：仅数量（已去掉 mobile remove）
+                          移动端专用：数量 + 删除图标（在数量右侧）
                         {%- endcomment -%}
                         <div class="cart-line-item__mobile-controls">
                           <div class="cart-line-item__mobile-quantity">
@@ -130,6 +130,17 @@
                               base_class: 'product__quantity--cart'
                             %}
                           </div>
+
+                          <button
+                            type="button"
+                            class="cart-line-item__remove cart-line-item__remove--mobile"
+                            data-remove-line
+                            aria-label="{{ 'cart.items.remove' | t }}"
+                          >
+                            <span class="cart-line-item__remove-icon">
+                              {% render 'icon-delete' %}
+                            </span>
+                          </button>
                         </div>
                       </div>
                     </cart-line-item>
