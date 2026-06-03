@@ -531,22 +531,23 @@
           sections_url: window.location.pathname,
         };
 
+        const lineKey = row.querySelector('cart-line-item')?.getAttribute('data-line-key');
+
         window.themeUtils.updateCartSections({
           payload,
           sectionWrappers: [
             {
               wrapperEl: sectionWrapper,
               sectionId,
-              onReinit(wrapper) {
-                const newInnerContainer = wrapper.querySelector('[data-cart-section]');
-                if (newInnerContainer && window.themeSectionRegistry) {
-                  window.themeSectionRegistry.init(newInnerContainer);
-                }
-              },
+              patchHandler: createCartPatchHandler({
+                row,
+                lineKey,
+                quantity,
+              }),
             },
           ],
           onAfterUpdate() {
-            // is-loading 的那一行已经被新 HTML 替换掉，不需要手动移除
+            // 其它事情（如果有的话）
           },
           onErrorFallback() {
             row.classList.remove('is-loading');
