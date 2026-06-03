@@ -476,19 +476,16 @@
       const form = container.querySelector('[data-cart-form]');
       if (!form) return;
 
-      // 动态获取当前 section 实例 ID 和外层容器
       const sectionWrapper = container.closest('.shopify-section');
-      const sectionDomId = sectionWrapper ? sectionWrapper.id : null; // e.g. 'shopify-section-template--xxx__main'
+      const sectionDomId = sectionWrapper ? sectionWrapper.id : null;
       const sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
 
-      // 监听数量变化
       form.addEventListener('change', (event) => {
         const input = event.target.closest('[data-quantity-input]');
         if (!input) return;
         handleQuantityChange(input);
       });
 
-      // 移除按钮：把数量设为 0，然后走同一套逻辑
       const removeButtons = container.querySelectorAll('[data-remove-line]');
       removeButtons.forEach((button) => {
         button.addEventListener('click', () => {
@@ -501,7 +498,7 @@
         });
       });
 
-      async function handleQuantityChange(input) {
+      function handleQuantityChange(input) {
         const row = input.closest('[data-cart-item]');
         if (!row) return;
 
@@ -512,14 +509,17 @@
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
 
-        // 如果拿不到 sectionId，就没法用 bundled section rendering，只能退回整页刷新
         if (!sectionId || !sectionWrapper) {
           window.location.reload();
           return;
         }
 
-        // 行级 loading
         row.classList.add('is-loading');
+
+        if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
+          window.location.reload();
+          return;
+        }
 
         const payload = {
           line: lineIndex,
@@ -528,43 +528,28 @@
           sections_url: window.location.pathname,
         };
 
-        try {
-          const response = await fetch('/cart/change.js', {
-            method: 'POST',
-            headers: {
-              Accept: 'application/json',
-              'Content-Type': 'application/json',
+        window.themeUtils.updateCartSections({
+          payload,
+          sectionWrappers: [
+            {
+              wrapperEl: sectionWrapper,
+              sectionId,
+              onReinit(wrapper) {
+                const newInnerContainer = wrapper.querySelector('[data-cart-section]');
+                if (newInnerContainer && window.themeSectionRegistry) {
+                  window.themeSectionRegistry.init(newInnerContainer);
+                }
+              },
             },
-            body: JSON.stringify(payload),
-          });
-
-          if (!response.ok) {
+          ],
+          onAfterUpdate() {
+            // is-loading 的那一行已经被新 HTML 替换掉，不需要手动移除
+          },
+          onErrorFallback() {
             row.classList.remove('is-loading');
-            return;
-          }
-
-          const data = await response.json();
-
-          if (!data.sections || !data.sections[sectionId]) {
-            row.classList.remove('is-loading');
-            return;
-          }
-
-          const newSectionHtml = data.sections[sectionId];
-
-          // 用新的 HTML 替换掉外层 shopify-section 容器的内容
-          sectionWrapper.innerHTML = newSectionHtml;
-
-          // 替换后，需要重新选出内部 [data-cart-section]，再 init 一次
-          const newInnerContainer = sectionWrapper.querySelector('[data-cart-section]');
-          if (newInnerContainer && window.themeSectionRegistry) {
-            window.themeSectionRegistry.init(newInnerContainer);
-          }
-        } catch (e) {
-          // 出错时移除当前行 loading，再整页刷新兜底
-          row.classList.remove('is-loading');
-          window.location.reload();
-        }
+            window.location.reload();
+          },
+        });
       }
     }
 
