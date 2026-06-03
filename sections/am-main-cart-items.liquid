@@ -88,9 +88,7 @@
                         </a>
 
                         {%- comment -%}
-                          Variant options – 按选项逐行展示，例如：
-                          颜色: White
-                          尺寸: L
+                          Variant options – 按选项逐行展示，跳过没有意义的 Title/Default Title
                         {%- endcomment -%}
                         {% if item.variant and item.product.options_with_values.size > 0 %}
                           {% assign variant_values = item.variant.options %}
@@ -99,7 +97,10 @@
                               {% assign option_index = forloop.index0 %}
                               {% assign option_value = variant_values[option_index] %}
 
-                              {% if option_value %}
+                              {%- comment -%}
+                                跳过 name 为 "Title" 的选项，以及值为 "Default Title" 的情况
+                              {%- endcomment -%}
+                              {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
                                 <li class="cart-line-item__option">
                                   <span class="cart-line-item__option-label"> {{ option.name }}: </span>
                                   <span class="cart-line-item__option-value">
