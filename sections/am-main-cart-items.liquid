@@ -190,6 +190,9 @@
           </tbody>
         </table>
       </form>
+      <span data-cart-total>
+        {{ cart.total_price | money_with_currency }}
+      </span>
     {% endif %}
   </div>
 </section>
