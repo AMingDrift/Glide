@@ -267,6 +267,28 @@
     padding: 1rem 0.5rem;
   }
 
+  /* ====== 列宽设置（桌面端） ====== */
+
+  .am-main-cart-items__column--product,
+  .am-main-cart-items__cell--product {
+    width: 50%;
+  }
+
+  .am-main-cart-items__column--price,
+  .am-main-cart-items__cell--price {
+    width: calc(16.6% + 16px);
+  }
+
+  .am-main-cart-items__column--quantity,
+  .am-main-cart-items__cell--quantity {
+    width: calc(20% + 16px);
+  }
+
+  .am-main-cart-items__column--summary,
+  .am-main-cart-items__cell--summary {
+    width: auto;
+  }
+
   /* 每个 td 内的包装层，用于承载 overlay 和内容透明度 */
   .am-main-cart-items__cell-inner {
     position: relative;
