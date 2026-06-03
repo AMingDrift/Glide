@@ -115,7 +115,7 @@
                         {% endif %}
 
                         {%- comment -%}
-                          移动端专用：数量（删除按钮不再出现在这里）
+                          移动端专用：仅数量（已去掉 mobile remove）
                         {%- endcomment -%}
                         <div class="cart-line-item__mobile-controls">
                           <div class="cart-line-item__mobile-quantity">
@@ -174,14 +174,21 @@
                 </td>
 
                 {%- comment -%}
-                  Summary cell – 行小计 + 删除按钮（桌面端）
+                  Summary cell – 行小计（不再包含删除按钮）
                 {%- endcomment -%}
                 <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
                   <div class="am-main-cart-items__cell-inner cart-line-item__summary">
                     <span class="cart-line-item__price" data-line-price>
                       {{ item.final_line_price | money_with_currency }}
                     </span>
+                  </div>
+                </td>
 
+                {%- comment -%}
+                  Actions cell – 仅 delete SVG 按钮
+                {%- endcomment -%}
+                <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
+                  <div class="am-main-cart-items__cell-inner cart-line-item__actions">
                     <button
                       type="button"
                       class="cart-line-item__remove cart-line-item__remove--desktop"
