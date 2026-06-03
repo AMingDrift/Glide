@@ -102,14 +102,7 @@
                               {% if option_value %}
                                 <li class="cart-line-item__option">
                                   <span class="cart-line-item__option-label">
-                                    {% case option.name %}
-                                      {% when 'Color' %}
-                                        {{ 'cart.items.option_color' | t }}
-                                      {% when 'Size' %}
-                                        {{ 'cart.items.option_size' | t }}
-                                      {% else %}
-                                        {{ option.name }}
-                                    {% endcase %}
+                                    {{ option.name }}
                                   </span>
                                   <span class="cart-line-item__option-value">
                                     {{ option_value }}
