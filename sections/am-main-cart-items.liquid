@@ -424,6 +424,7 @@
                 const quantityAvailable = parseInt(match[1], 10);
                 userMessage = stockErrorTemplate.replace('%{quantity}', String(quantityAvailable));
               } else if (rawMsg) {
+                // TODO:如果你希望对“非库存类错误”也显示更具体的信息，可以在 onErrorFallback 里针对 error.rawError / 其它 status 再细分逻辑，我们也可以再一起优化。
                 // 为了统一体验，这里仍然使用 genericErrorMsg
                 // 如果你希望尽量展示后端的 message，可以改成：userMessage = rawMsg;
                 userMessage = genericErrorMsg;
