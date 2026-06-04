@@ -412,6 +412,7 @@
           onErrorFallback(error) {
             // 控制台打印详细错误信息，方便调试
             console.error('Cart update error:', error);
+            showToast(`Cart update error: ${error.message}`, { type: 'error', duration: 5000 });
 
             if (error && error.data) {
               const data = error.data;
