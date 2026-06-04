@@ -607,6 +607,7 @@
   (() => {
     const SECTION_TYPE = 'am-main-cart-items';
 
+    // 统一的 section 注册／生命周期管理
     if (!window.themeSectionRegistry) {
       window.themeSectionRegistry = {
         types: {},
@@ -630,11 +631,22 @@
       };
     }
 
+    /**
+     * 自定义元素：<am-cart-line-item>
+     *
+     * 封装行级的一些工具方法：
+     * - lineKey / lineIndex / quantity getter/setter
+     * - rowElement：对应的 <tr data-cart-item>
+     * - quantityInputs：当前行所有数量 input
+     * - linePriceElement：当前行小计金额节点
+     * - setLoading(isLoading)：开关行级 loading 样式
+     */
     function defineCartLineItemElement() {
       if (customElements.get('am-cart-line-item')) return;
 
       class AmCartLineItem extends HTMLElement {
         connectedCallback() {
+          // 标记已初始化（如果以后需要）
           this.dataset.ready = 'true';
         }
 
@@ -642,9 +654,24 @@
           return this.getAttribute('data-line-key') || null;
         }
 
+        set lineKey(value) {
+          if (value == null) {
+            this.removeAttribute('data-line-key');
+          } else {
+            this.setAttribute('data-line-key', String(value));
+          }
+        }
+
         get lineIndex() {
           const idx = parseInt(this.getAttribute('data-line-index') || '-1', 10);
           return Number.isNaN(idx) ? -1 : idx;
+        }
+
+        set lineIndex(value) {
+          const idx = parseInt(value || '-1', 10);
+          if (!Number.isNaN(idx)) {
+            this.setAttribute('data-line-index', String(idx));
+          }
         }
 
         get quantity() {
@@ -689,38 +716,58 @@
       customElements.define('am-cart-line-item', AmCartLineItem);
     }
 
+    /**
+     * 局部刷新当前行 + 总价的 patch handler
+     *
+     * - 只更新当前行的小计 + 数量
+     * - 更新全局总价（如果有 data-cart-total）
+     * - 若购物车空了，用新 section 内容替换当前 section 内部
+     */
     function createCartPatchHandler({ row, lineKey, quantity }) {
       return function patchHandler({ wrapperEl, newRoot }) {
         try {
+          // 当前行组件实例（如果存在）
+          const currentCartLineItem = row.querySelector('am-cart-line-item');
+
           if (quantity === 0) {
+            // 数量为 0，视为删除该行
             row.remove();
           } else if (lineKey) {
+            // 在新的 HTML 里找到相同行
             const newRowCartLineItem = newRoot.querySelector(`am-cart-line-item[data-line-key="${lineKey}"]`);
             const newRow = newRowCartLineItem ? newRowCartLineItem.closest('[data-cart-item]') : null;
 
             if (newRow) {
+              // 行小计更新
               const newLinePrice = newRow.querySelector('[data-line-price]');
-              const currentLinePrice = row.querySelector('[data-line-price]');
+              const currentLinePrice = currentCartLineItem
+                ? currentCartLineItem.linePriceElement
+                : row.querySelector('[data-line-price]');
+
               if (newLinePrice && currentLinePrice) {
                 currentLinePrice.innerHTML = newLinePrice.innerHTML;
               }
 
+              // 数量 input 与服务端保持一致（防止被后端调整）
               const newQtyInput = newRow.querySelector('[data-quantity-input]');
               const currentQtyInput = row.querySelector('[data-quantity-input]');
               if (newQtyInput && currentQtyInput) {
                 currentQtyInput.value = newQtyInput.value;
               }
             } else {
+              // 新 HTML 中找不到这行，说明在服务端行已不存在
               row.remove();
             }
           }
 
+          // 更新整车总价（如果有 data-cart-total）
           const newTotal = newRoot.querySelector('[data-cart-total]');
           const currentTotal = wrapperEl.querySelector('[data-cart-total]');
           if (newTotal && currentTotal) {
             currentTotal.innerHTML = newTotal.innerHTML;
           }
 
+          // 如果购物车变空，替换整个 cart section 内部为最新空态
           const newTbody = newRoot.querySelector('[data-cart-section] tbody');
           const currentTbody = wrapperEl.querySelector('[data-cart-section] tbody');
           const newIsEmpty = !newTbody || newTbody.children.length === 0;
@@ -733,7 +780,13 @@
             }
           }
         } finally {
-          row.classList.remove('is-loading');
+          // 无论如何，都移除当前行 loading 状态
+          const cartLineItemEl = row.querySelector('am-cart-line-item');
+          if (cartLineItemEl && typeof cartLineItemEl.setLoading === 'function') {
+            cartLineItemEl.setLoading(false);
+          } else {
+            row.classList.remove('is-loading');
+          }
         }
       };
     }
@@ -748,12 +801,14 @@
       const sectionDomId = sectionWrapper ? sectionWrapper.id : null;
       const sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
 
+      // 监听数量变化
       form.addEventListener('change', (event) => {
         const input = event.target.closest('[data-quantity-input]');
         if (!input) return;
         handleQuantityChange(input);
       });
 
+      // 删除按钮：数量设为 0，复用同一套逻辑
       const removeButtons = container.querySelectorAll('[data-remove-line]');
       removeButtons.forEach((button) => {
         button.addEventListener('click', () => {
@@ -782,11 +837,16 @@
           return;
         }
 
-        // 记录变化前的数量，用于出错时回滚
-        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
-        let previousQuantity = null;
+        const cartLineItemEl = row.querySelector('am-cart-line-item');
+        if (!cartLineItemEl) {
+          window.location.reload();
+          return;
+        }
 
-        if (allQtyInputs.length) {
+        // 记录变化前数量，用于出错回滚
+        const allQtyInputs = cartLineItemEl.quantityInputs;
+        let previousQuantity = cartLineItemEl.quantity;
+        if (!previousQuantity && allQtyInputs.length) {
           const firstInput = allQtyInputs[0];
           const prev = parseInt(firstInput.value || firstInput.getAttribute('value') || '0', 10);
           if (!Number.isNaN(prev)) {
@@ -794,7 +854,8 @@
           }
         }
 
-        row.classList.add('is-loading');
+        // 开启行级 loading
+        cartLineItemEl.setLoading(true);
 
         if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
           window.location.reload();
@@ -808,8 +869,7 @@
           sections_url: window.location.pathname,
         };
 
-        const cartLineItemEl = row.querySelector('am-cart-line-item');
-        const lineKey = cartLineItemEl ? cartLineItemEl.getAttribute('data-line-key') : null;
+        const lineKey = cartLineItemEl.lineKey;
 
         window.themeUtils.updateCartSections({
           payload,
@@ -825,21 +885,14 @@
             },
           ],
           onAfterUpdate(data) {
-            // 同步 data-line-quantity，方便之后回滚
-            if (cartLineItemEl) {
-              cartLineItemEl.setAttribute('data-line-quantity', String(quantity));
-            }
-            // 你也可以在这里根据 data.cart.total_price 更新其它 UI
+            // 同步组件里存的 quantity，便于下次回滚
+            cartLineItemEl.quantity = quantity;
+            // 如有需要，可以根据 data 更新其它 UI
           },
           onErrorFallback(error) {
-            // error 形如：
-            // { status: 422, data: {...}, rawError: null }
-            // 或 { status: 0, data: null, rawError: Error }
-
-            // 控制台打印详细错误信息，方便调试
+            // 后端业务错误（如库存不足）、网络错误等都会走这里
             console.error('Cart update error:', error);
 
-            // 如果是库存不足等业务错误，后端一般会在 data.message / data.description 里给出提示
             if (error && error.data) {
               const data = error.data;
               if (data.description || data.message) {
@@ -848,24 +901,21 @@
             }
 
             // 回滚当前行数量（桌面 + 移动端 input 一起）
-            if (previousQuantity !== null) {
+            if (!Number.isNaN(previousQuantity)) {
               allQtyInputs.forEach((el) => {
                 el.value = previousQuantity;
               });
+              cartLineItemEl.quantity = previousQuantity;
             }
 
-            // 去掉 loading 状态
-            row.classList.remove('is-loading');
-
-            // 如果你以后做 toast，可以在这里调用 showCartToast(...)
-            // 例如：
-            // const message = (error && error.data && (error.data.description || error.data.message)) || '库存不足';
-            // showCartToast(message);
+            // 关闭行级 loading
+            cartLineItemEl.setLoading(false);
           },
         });
       }
     }
 
+    // 注册 section 行为
     window.themeSectionRegistry.register(SECTION_TYPE, {
       onLoad(container) {
         initCartSection(container);
@@ -873,6 +923,7 @@
       onUnload(_container) {},
     });
 
+    // 监听 Shopify section 事件和 DOMContentLoaded，初始化 / 卸载
     document.addEventListener('shopify:section:load', (event) => {
       const container = event.target.querySelector('[data-cart-section]');
       if (!container) return;
