@@ -174,35 +174,33 @@
       body: JSON.stringify(payload),
     })
       .then(function (response) {
-        // 尝试解析 JSON（无论成功与否都尝试）
+        // 1) 永远尝试解析 JSON
         return response
           .json()
           .catch(function () {
             return null;
           })
           .then(function (data) {
+            // 2) 统一在这里判断是否成功，否则抛“结构化错误对象”
             if (!response.ok) {
-              // 非 2xx，把错误信息传给 onErrorFallback
-              onErrorFallback({
+              // 不在这里调用 onErrorFallback，只构造错误，交给 catch 统一处理
+              throw {
                 status: response.status,
                 data: data,
                 rawError: null,
-              });
-              // 中止后续处理
-              throw new Error("Cart AJAX error: " + response.status);
+              };
             }
 
             // 成功但没有 sections 字段，也视为异常
             if (!data || !data.sections) {
-              onErrorFallback({
+              throw {
                 status: response.status,
                 data: data,
-                rawError: null,
-              });
-              throw new Error("Cart AJAX error: missing sections in response");
+                rawError: new Error("Missing sections in response"),
+              };
             }
 
-            // 正常情况：返回 { response, data }
+            // 正常情况
             return {
               response: response,
               data: data,
@@ -241,14 +239,19 @@
         onAfterUpdate(data);
       })
       .catch(function (error) {
-        // 前面的 then 里已经在 onErrorFallback 里处理过逻辑错误；
-        // 这里只处理真正的网络 / JS 异常
+        // 只在这里统一调用 onErrorFallback，一次
         if (typeof onErrorFallback === "function") {
-          onErrorFallback({
-            status: 0,
-            data: null,
-            rawError: error,
-          });
+          // 如果是我们上面抛出的结构化错误对象，error.status / error.data 会存在
+          if (error && (typeof error.status !== "undefined" || error.data || error.rawError)) {
+            onErrorFallback(error);
+          } else {
+            // 对于其他未预期的异常，包一层
+            onErrorFallback({
+              status: 0,
+              data: null,
+              rawError: error,
+            });
+          }
         } else {
           console.error("Cart AJAX error:", error);
           window.location.reload();
