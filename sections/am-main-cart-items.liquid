@@ -631,7 +631,7 @@
     }
 
     function defineCartLineItemElement() {
-      if (customElements.get('cart-line-item')) return;
+      if (customElements.get('am-cart-line-item')) return;
 
       class CartLineItem extends HTMLElement {
         connectedCallback() {
@@ -639,7 +639,7 @@
         }
       }
 
-      customElements.define('cart-line-item', CartLineItem);
+      customElements.define('am-cart-line-item', CartLineItem);
     }
 
     function createCartPatchHandler({ row, lineKey, quantity }) {
@@ -761,7 +761,7 @@
           sections_url: window.location.pathname,
         };
 
-        const cartLineItemEl = row.querySelector('cart-line-item');
+        const cartLineItemEl = row.querySelector('am-cart-line-item');
         const lineKey = cartLineItemEl ? cartLineItemEl.getAttribute('data-line-key') : null;
 
         window.themeUtils.updateCartSections({
