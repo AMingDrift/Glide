@@ -225,13 +225,16 @@
   }
 {% endstylesheet %}
 
+<script type="application/json" id="cart-translations-{{ section.id }}">
+  {
+    "update_error": {{ 'cart.toast.update_error' | t | json }},
+    "quantity_exceeds_stock": {{ 'cart.toast.quantity_exceeds_stock' | t | json }}
+  }
+</script>
+
 {% javascript %}
   (() => {
     const SECTION_TYPE = 'am-main-cart-items';
-    const CART_TOAST_MESSAGES = {
-      update_error: {{ 'cart.toast.update_error' | t | json }},
-      quantity_exceeds_stock: {{ 'cart.toast.quantity_exceeds_stock' | t | json }},
-    };
 
     // 统一的 section 注册／生命周期管理
     if (!window.themeSectionRegistry) {
