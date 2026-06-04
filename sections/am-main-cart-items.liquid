@@ -632,91 +632,6 @@
     }
 
     /**
-     * 自定义元素：<am-cart-line-item>
-     *
-     * 封装行级的一些工具方法：
-     * - lineKey / lineIndex / quantity getter/setter
-     * - rowElement：对应的 <tr data-cart-item>
-     * - quantityInputs：当前行所有数量 input
-     * - linePriceElement：当前行小计金额节点
-     * - setLoading(isLoading)：开关行级 loading 样式
-     */
-    function defineCartLineItemElement() {
-      if (customElements.get('am-cart-line-item')) return;
-
-      class AmCartLineItem extends HTMLElement {
-        connectedCallback() {
-          // 标记已初始化（如果以后需要）
-          this.dataset.ready = 'true';
-        }
-
-        get lineKey() {
-          return this.getAttribute('data-line-key') || null;
-        }
-
-        set lineKey(value) {
-          if (value == null) {
-            this.removeAttribute('data-line-key');
-          } else {
-            this.setAttribute('data-line-key', String(value));
-          }
-        }
-
-        get lineIndex() {
-          const idx = parseInt(this.getAttribute('data-line-index') || '-1', 10);
-          return Number.isNaN(idx) ? -1 : idx;
-        }
-
-        set lineIndex(value) {
-          const idx = parseInt(value || '-1', 10);
-          if (!Number.isNaN(idx)) {
-            this.setAttribute('data-line-index', String(idx));
-          }
-        }
-
-        get quantity() {
-          const q = parseInt(this.getAttribute('data-line-quantity') || '0', 10);
-          return Number.isNaN(q) ? 0 : q;
-        }
-
-        set quantity(value) {
-          const q = parseInt(value || '0', 10);
-          if (!Number.isNaN(q)) {
-            this.setAttribute('data-line-quantity', String(q));
-          }
-        }
-
-        get rowElement() {
-          return this.closest('[data-cart-item]');
-        }
-
-        get quantityInputs() {
-          const row = this.rowElement;
-          if (!row) return [];
-          return Array.from(row.querySelectorAll('[data-quantity-input]'));
-        }
-
-        get linePriceElement() {
-          const row = this.rowElement;
-          if (!row) return null;
-          return row.querySelector('[data-line-price]');
-        }
-
-        setLoading(isLoading) {
-          const row = this.rowElement;
-          if (!row) return;
-          if (isLoading) {
-            row.classList.add('is-loading');
-          } else {
-            row.classList.remove('is-loading');
-          }
-        }
-      }
-
-      customElements.define('am-cart-line-item', AmCartLineItem);
-    }
-
-    /**
      * 局部刷新当前行 + 总价的 patch handler
      *
      * - 只更新当前行的小计 + 数量
@@ -792,7 +707,9 @@
     }
 
     function initCartSection(container) {
-      defineCartLineItemElement();
+      if (window.defineAmCartLineItemElement) {
+        window.defineAmCartLineItemElement();
+      }
 
       const form = container.querySelector('[data-cart-form]');
       if (!form) return;
