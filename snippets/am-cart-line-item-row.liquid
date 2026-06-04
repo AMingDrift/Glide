@@ -338,11 +338,11 @@
     color: rgba(var(--color-foreground), 1); /* 供 SVG currentColor 使用 */
   }
 
-  .cart-line-item__remove:hover {
+  .am-cart-line-item__remove:hover {
     opacity: 0.8;
   }
 
-  .cart-line-item__remove-icon {
+  .am-cart-line-item__remove-icon {
     width: 16px;
     height: 16px;
     display: inline-flex;
@@ -350,7 +350,7 @@
     justify-content: center;
   }
 
-  .cart-line-item__remove-icon .icon-delete {
+  .am-cart-line-item__remove-icon .icon-delete {
     width: 100%;
     height: 100%;
     display: block;
@@ -358,19 +358,19 @@
 
   /* 移动端数量 + 删除控件，默认 PC 隐藏 */
 
-  .cart-line-item__mobile-controls {
+  .am-cart-line-item__mobile-controls {
     display: none;
   }
 
   @media (max-width: 768px) {
-    .cart-line-item__media {
+    .am-cart-line-item__media {
       width: 90px;
       height: 90px;
       align-items: flex-start;
       justify-content: center;
     }
 
-    .cart-line-item__mobile-controls {
+    .am-cart-line-item__mobile-controls {
       display: flex;
       flex-wrap: nowrap;
       gap: 0.5rem;
@@ -379,11 +379,11 @@
       justify-content: flex-start;
     }
 
-    .cart-line-item__mobile-quantity {
+    .am-cart-line-item__mobile-quantity {
       flex: 0 1 auto;
     }
 
-    .cart-line-item__remove--mobile {
+    .am-cart-line-item__remove--mobile {
       flex: 0 0 auto;
     }
   }
