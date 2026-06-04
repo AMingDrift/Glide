@@ -127,26 +127,26 @@
    * Cart 专用：通过 Cart Ajax API（/cart/change.js, /cart/add.js, /cart/update.js）
    * 加上 bundled sections 来刷新一个或多个 section
    *
-   * 适用场景：
-   *   - 购物车页面：数量变化后刷新 cart 列表 / 总价区域
-   *   - 头部 cart 图标的 bubble 数量刷新
-   *   - 侧边 mini cart / drawer cart 刷新
-   *
    * config 参数：
-   *   - endpoint:  可选，默认 '/cart/change.js'。也可以传 '/cart/add.js' 等。
-   *   - payload:   发送给 Cart API 的 JSON 对象，包括 line / quantity / items / sections / sections_url 等
+   *   - endpoint:  可选，默认 '/cart/change.js'
+   *   - payload:   发送给 Cart API 的 JSON 对象
    *   - sectionWrappers: 数组，每个元素形如：
    *       {
-   *         wrapperEl: 外层 .shopify-section 容器元素（例如 #shopify-section-template--xxx__main）
-   *         sectionId: Cart API 返回 JSON.sections 中的 key（通常是去掉前缀后的 template ID，例如 'template--xxx__main'）
-   *         onReinit:  (可选) 替换该 wrapper 后的回调，用于重新 init 对应 JS（仅在整块替换时调用）
-   *         patchHandler: (可选) 局部更新回调。如果提供，则不会整块 innerHTML 替换，
-   *                      而是交给 patchHandler 自己操作 DOM：
-   *                      function ({ wrapperEl, newRoot, data }) { ... }
+   *         wrapperEl: 外层 .shopify-section 容器元素
+   *         sectionId: data.sections 中的 key
+   *         onReinit:  (可选) 整块替换后的回调
+   *         patchHandler: (可选) 局部更新回调 function ({ wrapperEl, newRoot, data }) { ... }
    *       }
-   *   - onBeforeUpdate:  (可选) 发送请求前调用，例如加 loading 样式
-   *   - onAfterUpdate:   (可选) 所有 section 更新完后调用，参数为 data（Cart Ajax 返回 JSON）
-   *   - onErrorFallback: (可选) 出错兜底，默认行为：window.location.reload()
+   *   - onBeforeUpdate:  (可选)
+   *   - onAfterUpdate:   (可选) 成功后调用，参数为 data（Cart Ajax 返回 JSON）
+   *   - onErrorFallback: (可选) 出错兜底，签名为 function (error) {}
+   *                      error 形如：
+   *                      {
+   *                        status: number,         // HTTP 状态码
+   *                        data: object|null,      // 后端返回的 JSON（如果能解析）
+   *                        rawError: Error|null    // fetch/catch 中的 Error（如果有）
+   *                      }
+   *                      未传则默认整页刷新
    */
   function updateCartSections(config) {
     if (!config) return;
@@ -174,15 +174,44 @@
       body: JSON.stringify(payload),
     })
       .then(function (response) {
-        if (!response.ok) throw new Error("Network response was not ok");
-        return response.json();
+        // 尝试解析 JSON（无论成功与否都尝试）
+        return response
+          .json()
+          .catch(function () {
+            return null;
+          })
+          .then(function (data) {
+            if (!response.ok) {
+              // 非 2xx，把错误信息传给 onErrorFallback
+              onErrorFallback({
+                status: response.status,
+                data: data,
+                rawError: null,
+              });
+              // 中止后续处理
+              throw new Error("Cart AJAX error: " + response.status);
+            }
+
+            // 成功但没有 sections 字段，也视为异常
+            if (!data || !data.sections) {
+              onErrorFallback({
+                status: response.status,
+                data: data,
+                rawError: null,
+              });
+              throw new Error("Cart AJAX error: missing sections in response");
+            }
+
+            // 正常情况：返回 { response, data }
+            return {
+              response: response,
+              data: data,
+            };
+          });
       })
-      .then(function (data) {
-        if (!data.sections) {
-          // 没有 sections，说明服务端没按预期返回，交给 fallback 处理
-          onErrorFallback();
-          return;
-        }
+      .then(function (result) {
+        if (!result) return;
+        var data = result.data;
 
         sectionWrappers.forEach(function (item) {
           if (!item) return;
@@ -190,29 +219,21 @@
           var id = item.sectionId;
           var wrapperEl = item.wrapperEl;
           var onReinit = item.onReinit || function () {};
-          var patchHandler = item.patchHandler; // 新增：局部 patch 回调
+          var patchHandler = item.patchHandler;
 
           if (!id || !wrapperEl || !data.sections[id]) return;
 
-          // 如果提供了 patchHandler，则交给它做局部 DOM 更新
           if (typeof patchHandler === "function") {
-            // 1. 把返回的 section HTML 字符串解析成一个临时 DOM 树
             var temp = document.createElement("div");
             temp.innerHTML = data.sections[id];
 
-            // 2. 交给调用方处理（调用方负责在 wrapperEl 上做局部修改）
             patchHandler({
               wrapperEl: wrapperEl,
               newRoot: temp,
               data: data,
             });
-
-            // 局部 patch 一般不需要整体重新 init，如果需要，调用方可在 patchHandler 里自行处理
           } else {
-            // 默认行为：整块 innerHTML 替换
             wrapperEl.innerHTML = data.sections[id];
-
-            // 让调用方重新绑定事件、init section 脚本
             onReinit(wrapperEl);
           }
         });
@@ -220,8 +241,18 @@
         onAfterUpdate(data);
       })
       .catch(function (error) {
-        console.error("Cart AJAX error:", error);
-        onErrorFallback();
+        // 前面的 then 里已经在 onErrorFallback 里处理过逻辑错误；
+        // 这里只处理真正的网络 / JS 异常
+        if (typeof onErrorFallback === "function") {
+          onErrorFallback({
+            status: 0,
+            data: null,
+            rawError: error,
+          });
+        } else {
+          console.error("Cart AJAX error:", error);
+          window.location.reload();
+        }
       });
   }
 
