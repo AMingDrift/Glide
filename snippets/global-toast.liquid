@@ -19,8 +19,8 @@
     position: fixed;
     z-index: 9999;
     left: 50%;
-    top: 80px; /* ✅ 改这里：改成 top */
-    bottom: auto; /* ✅ 防止和 bottom 同时生效 */
+    top: 80px;
+    bottom: auto;
     transform: translateX(-50%);
     display: flex;
     flex-direction: column;
@@ -40,15 +40,19 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+
+    /* 初始：完全在容器上方，看不到 */
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translate3d(0, -120%, 0) scale(0.98); /* ✅ 比较大幅度向上 + 稍微缩小 */
+
     pointer-events: auto;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    will-change: transform, opacity;
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .global-toast--visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1); /* ✅ 落到自身位置并略微放大到 1 */
   }
 
   .global-toast--success {
