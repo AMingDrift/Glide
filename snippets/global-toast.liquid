@@ -3,6 +3,11 @@
 
   @example
   {% render 'global-toast' %}
+  
+  {% comment %} TODO:队列 / 多个 toast：现在实现是可以叠加显示多个，如果你想限制最多 X 个，可以在插入时检查 container.children.length。
+  支持图标：在 createToastElement 里根据 type 加一个小 SVG。
+  支持点击回调：在 options.onClick 里传个函数，toast 整块或按钮点击时调用。
+  多语言：用 Liquid 的翻译 key 替换固定文本，比如 {{ 'cart.added' | t | json }}。 {% endcomment %}
 {% enddoc %}
 
 <div id="global-toast-container" class="global-toast-container" aria-live="polite" aria-atomic="true"></div>
