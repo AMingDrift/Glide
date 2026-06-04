@@ -631,39 +631,26 @@
       };
     }
 
-    /**
-     * 局部刷新当前行 + 总价的 patch handler
-     *
-     * - 只更新当前行的小计 + 数量
-     * - 更新全局总价（如果有 data-cart-total）
-     * - 若购物车空了，用新 section 内容替换当前 section 内部
-     */
     function createCartPatchHandler({ row, lineKey, quantity }) {
       return function patchHandler({ wrapperEl, newRoot }) {
         try {
-          // 当前行组件实例（如果存在）
-          const currentCartLineItem = row.querySelector('am-cart-line-item');
-
           if (quantity === 0) {
             // 数量为 0，视为删除该行
             row.remove();
           } else if (lineKey) {
-            // 在新的 HTML 里找到相同行
             const newRowCartLineItem = newRoot.querySelector(`am-cart-line-item[data-line-key="${lineKey}"]`);
             const newRow = newRowCartLineItem ? newRowCartLineItem.closest('[data-cart-item]') : null;
 
             if (newRow) {
               // 行小计更新
               const newLinePrice = newRow.querySelector('[data-line-price]');
-              const currentLinePrice = currentCartLineItem
-                ? currentCartLineItem.linePriceElement
-                : row.querySelector('[data-line-price]');
+              const currentLinePrice = row.querySelector('[data-line-price]');
 
               if (newLinePrice && currentLinePrice) {
                 currentLinePrice.innerHTML = newLinePrice.innerHTML;
               }
 
-              // 数量 input 与服务端保持一致（防止被后端调整）
+              // 数量与服务端一致（防止后端调整）
               const newQtyInput = newRow.querySelector('[data-quantity-input]');
               const currentQtyInput = row.querySelector('[data-quantity-input]');
               if (newQtyInput && currentQtyInput) {
@@ -696,17 +683,13 @@
           }
         } finally {
           // 无论如何，都移除当前行 loading 状态
-          const cartLineItemEl = row.querySelector('am-cart-line-item');
-          if (cartLineItemEl && typeof cartLineItemEl.setLoading === 'function') {
-            cartLineItemEl.setLoading(false);
-          } else {
-            row.classList.remove('is-loading');
-          }
+          row.classList.remove('is-loading');
         }
       };
     }
 
     function initCartSection(container) {
+      // 全局定义 <am-cart-line-item> 自定义元素（如果可用）
       if (window.defineAmCartLineItemElement) {
         window.defineAmCartLineItemElement();
       }
@@ -725,7 +708,7 @@
         handleQuantityChange(input);
       });
 
-      // 删除按钮：数量设为 0，复用同一套逻辑
+      // 删除按钮：将数量设为 0，然后复用相同逻辑
       const removeButtons = container.querySelectorAll('[data-remove-line]');
       removeButtons.forEach((button) => {
         button.addEventListener('click', () => {
@@ -754,16 +737,11 @@
           return;
         }
 
-        const cartLineItemEl = row.querySelector('am-cart-line-item');
-        if (!cartLineItemEl) {
-          window.location.reload();
-          return;
-        }
-
         // 记录变化前数量，用于出错回滚
-        const allQtyInputs = cartLineItemEl.quantityInputs;
-        let previousQuantity = cartLineItemEl.quantity;
-        if (!previousQuantity && allQtyInputs.length) {
+        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
+        let previousQuantity = null;
+
+        if (allQtyInputs.length) {
           const firstInput = allQtyInputs[0];
           const prev = parseInt(firstInput.value || firstInput.getAttribute('value') || '0', 10);
           if (!Number.isNaN(prev)) {
@@ -771,8 +749,8 @@
           }
         }
 
-        // 开启行级 loading
-        cartLineItemEl.setLoading(true);
+        // 行级 loading
+        row.classList.add('is-loading');
 
         if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
           window.location.reload();
@@ -786,7 +764,8 @@
           sections_url: window.location.pathname,
         };
 
-        const lineKey = cartLineItemEl.lineKey;
+        const cartLineItemEl = row.querySelector('am-cart-line-item');
+        const lineKey = cartLineItemEl ? cartLineItemEl.getAttribute('data-line-key') : null;
 
         window.themeUtils.updateCartSections({
           payload,
@@ -802,12 +781,14 @@
             },
           ],
           onAfterUpdate(data) {
-            // 同步组件里存的 quantity，便于下次回滚
-            cartLineItemEl.quantity = quantity;
-            // 如有需要，可以根据 data 更新其它 UI
+            // 同步 data-line-quantity，方便之后回滚
+            if (cartLineItemEl) {
+              cartLineItemEl.setAttribute('data-line-quantity', String(quantity));
+            }
+            // 你也可以在这里根据 data.cart.total_price 更新其它 UI
           },
           onErrorFallback(error) {
-            // 后端业务错误（如库存不足）、网络错误等都会走这里
+            // 控制台打印详细错误信息，方便调试
             console.error('Cart update error:', error);
 
             if (error && error.data) {
@@ -818,15 +799,14 @@
             }
 
             // 回滚当前行数量（桌面 + 移动端 input 一起）
-            if (!Number.isNaN(previousQuantity)) {
+            if (previousQuantity !== null) {
               allQtyInputs.forEach((el) => {
                 el.value = previousQuantity;
               });
-              cartLineItemEl.quantity = previousQuantity;
             }
 
-            // 关闭行级 loading
-            cartLineItemEl.setLoading(false);
+            // 去掉 loading 状态
+            row.classList.remove('is-loading');
           },
         });
       }
