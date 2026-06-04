@@ -633,13 +633,60 @@
     function defineCartLineItemElement() {
       if (customElements.get('am-cart-line-item')) return;
 
-      class CartLineItem extends HTMLElement {
+      class AmCartLineItem extends HTMLElement {
         connectedCallback() {
           this.dataset.ready = 'true';
         }
+
+        get lineKey() {
+          return this.getAttribute('data-line-key') || null;
+        }
+
+        get lineIndex() {
+          const idx = parseInt(this.getAttribute('data-line-index') || '-1', 10);
+          return Number.isNaN(idx) ? -1 : idx;
+        }
+
+        get quantity() {
+          const q = parseInt(this.getAttribute('data-line-quantity') || '0', 10);
+          return Number.isNaN(q) ? 0 : q;
+        }
+
+        set quantity(value) {
+          const q = parseInt(value || '0', 10);
+          if (!Number.isNaN(q)) {
+            this.setAttribute('data-line-quantity', String(q));
+          }
+        }
+
+        get rowElement() {
+          return this.closest('[data-cart-item]');
+        }
+
+        get quantityInputs() {
+          const row = this.rowElement;
+          if (!row) return [];
+          return Array.from(row.querySelectorAll('[data-quantity-input]'));
+        }
+
+        get linePriceElement() {
+          const row = this.rowElement;
+          if (!row) return null;
+          return row.querySelector('[data-line-price]');
+        }
+
+        setLoading(isLoading) {
+          const row = this.rowElement;
+          if (!row) return;
+          if (isLoading) {
+            row.classList.add('is-loading');
+          } else {
+            row.classList.remove('is-loading');
+          }
+        }
       }
 
-      customElements.define('am-cart-line-item', CartLineItem);
+      customElements.define('am-cart-line-item', AmCartLineItem);
     }
 
     function createCartPatchHandler({ row, lineKey, quantity }) {
