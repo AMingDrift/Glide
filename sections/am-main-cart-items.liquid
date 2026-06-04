@@ -735,6 +735,18 @@
           return;
         }
 
+        // 1. 记录变化前的数量（从 row 中任一 data-quantity-input 拿当前值）
+        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
+        let previousQuantity = null;
+
+        if (allQtyInputs.length) {
+          const firstInput = allQtyInputs[0];
+          const prev = parseInt(firstInput.value || firstInput.getAttribute('value') || '0', 10);
+          if (!Number.isNaN(prev)) {
+            previousQuantity = prev;
+          }
+        }
+
         row.classList.add('is-loading');
 
         if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
@@ -765,10 +777,28 @@
               }),
             },
           ],
-          onAfterUpdate() {},
+          onAfterUpdate() {
+            // 成功时，如果你想同步 data-line-quantity 之类，可以在这里做
+            if (cartLineItemEl) {
+              cartLineItemEl.setAttribute('data-line-quantity', String(quantity));
+            }
+          },
           onErrorFallback() {
+            // 2. 出错兜底：只回退当前行，不刷新整个页面
+
+            // 回滚数量：桌面和移动端的 input 一起恢复
+            if (previousQuantity !== null) {
+              allQtyInputs.forEach((el) => {
+                el.value = previousQuantity;
+              });
+            }
+
+            // 去掉 loading 状态
             row.classList.remove('is-loading');
-            window.location.reload();
+
+            // 简单提示一下，后面你可以换成 toast
+            // alert('当前商品库存不足，无法添加更多数量。');
+            // 或者调用你自己的 showCartToast('库存不足...');
           },
         });
       }
