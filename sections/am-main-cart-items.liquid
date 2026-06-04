@@ -368,40 +368,20 @@
     width: 100px;
     height: 100px;
     flex-shrink: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.04); /* 类似 product-card 的浅背景 */
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .cart-line-item__product-card.product-card {
-    width: 100%;
-    max-width: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .cart-line-item__product-card .product-card__image-link {
+  .cart-line-item__media img {
     display: block;
     width: 100%;
     height: 100%;
-  }
-
-  .cart-line-item__product-card .product-card__media {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    aspect-ratio: auto;
-  }
-
-  .cart-line-item__product-card .product-card__image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .cart-line-item__product-card .product-card__info {
-    display: none;
+    object-fit: cover; /* 图片裁切成正方形填满容器 */
+    border-radius: 0; /* 由容器控制圆角 */
   }
 
   .cart-line-item__details {
@@ -569,12 +549,6 @@
     /* 适当缩小行 padding */
     .am-main-cart-items__cell {
       padding: 0.75rem 0.5rem;
-    }
-
-    .cart-line-item__media {
-      width: 90px;
-      height: 90px;
-      align-items: flex-start;
     }
 
     /* 移动端数量控件（在 Product cell 内） */
