@@ -1,0 +1,185 @@
+{% comment %}
+  Renders a single cart line item row inside the cart items table.
+
+  Expects:
+    - line_item: the current line item (e.g. `item` from `cart.items`)
+    - line_index: zero-based index (e.g. `forloop.index0`)
+
+  Usage:
+  {% for item in cart.items %}
+    {% render 'am-cart-line-item-row', line_item: item, line_index: forloop.index0 %}
+  {% endfor %}
+{% endcomment %}
+
+{% assign item = line_item %}
+{% assign index0 = line_index | default: forloop.index0 %}
+
+<tr
+  role="row"
+  class="am-main-cart-items__row"
+  data-cart-item
+>
+  {%- comment -%}
+    Product cell
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--product">
+    <div class="am-main-cart-items__cell-inner">
+      <am-cart-line-item
+        class="cart-line-item"
+        data-line-index="{{ index0 }}"
+        data-line-key="{{ item.key }}"
+        data-line-quantity="{{ item.quantity }}"
+      >
+        <div class="cart-line-item__media">
+          {% if item.image %}
+            {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
+          {% endif %}
+        </div>
+
+        <div class="cart-line-item__details">
+          <a
+            href="{{ item.url }}"
+            class="cart-line-item__title"
+          >
+            {{ item.product.title }}
+          </a>
+
+          {%- comment -%}
+            Variant options – 每个 option 一行显示，跳过 "Title"/"Default Title"
+          {%- endcomment -%}
+          {% if item.variant and item.product.options_with_values.size > 0 %}
+            {% assign variant_values = item.variant.options %}
+            <ul class="cart-line-item__options">
+              {% for option in item.product.options_with_values %}
+                {% assign option_index = forloop.index0 %}
+                {% assign option_value = variant_values[option_index] %}
+
+                {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
+                  <li class="cart-line-item__option">
+                    <span class="cart-line-item__option-label"> {{ option.name }}: </span>
+                    <span class="cart-line-item__option-value">
+                      {{ option_value }}
+                    </span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% if item.selling_plan_allocation %}
+            <p class="cart-line-item__selling-plan">
+              {{ item.selling_plan_allocation.selling_plan.name }}
+            </p>
+          {% endif %}
+
+          {% if item.properties != empty %}
+            <dl class="cart-line-item__properties">
+              {% for property in item.properties %}
+                {% if property.last != blank %}
+                  <div class="cart-line-item__property">
+                    <dt class="cart-line-item__property-label">{{ property.first }}:</dt>
+                    <dd class="cart-line-item__property-value">
+                      {{ property.last }}
+                    </dd>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </dl>
+          {% endif %}
+
+          {%- comment -%}
+            移动端：数量 + 删除图标在数量右边
+          {%- endcomment -%}
+          <div class="cart-line-item__mobile-controls">
+            <div class="cart-line-item__mobile-quantity">
+              {% render 'am-quantity-input',
+                name: 'updates[]',
+                min: 0,
+                value: item.quantity,
+                increment: 1,
+                decrease_label_key: 'cart.items.quantity_decrease',
+                increase_label_key: 'cart.items.quantity_increase',
+                input_label_key: 'cart.items.quantity_label',
+                base_class: 'product__quantity--cart'
+              %}
+            </div>
+
+            <button
+              type="button"
+              class="cart-line-item__remove cart-line-item__remove--mobile"
+              data-remove-line
+              aria-label="{{ 'cart.items.remove' | t }}"
+            >
+              <span class="cart-line-item__remove-icon">
+                {% render 'icon-delete' %}
+              </span>
+            </button>
+          </div>
+        </div>
+      </am-cart-line-item>
+    </div>
+  </td>
+
+  {%- comment -%}
+    Price cell – 单价：现价 + 划线原价
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--price">
+    <div class="am-main-cart-items__cell-inner">
+      <div class="cart-line-item__unit-prices">
+        <span class="cart-line-item__unit-price--current">
+          {{ item.final_price | money_with_currency }}
+        </span>
+
+        {% if item.original_price > item.final_price %}
+          <span class="cart-line-item__unit-price--compare">
+            {{ item.original_price | money_with_currency }}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+  </td>
+
+  {%- comment -%}
+    Quantity cell – 桌面端（数量 + delete 图标）
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
+    <div class="am-main-cart-items__cell-inner am-main-cart-items__cell-inner--quantity">
+      <div class="cart-line-item__quantity-row">
+        <div class="cart-line-item__quantity-control">
+          {% render 'am-quantity-input',
+            name: 'updates[]',
+            min: 0,
+            value: item.quantity,
+            increment: 1,
+            decrease_label_key: 'cart.items.quantity_decrease',
+            increase_label_key: 'cart.items.quantity_increase',
+            input_label_key: 'cart.items.quantity_label',
+            base_class: 'product__quantity--cart'
+          %}
+        </div>
+
+        <button
+          type="button"
+          class="cart-line-item__remove cart-line-item__remove--desktop"
+          data-remove-line
+          aria-label="{{ 'cart.items.remove' | t }}"
+        >
+          <span class="cart-line-item__remove-icon">
+            {% render 'icon-delete' %}
+          </span>
+        </button>
+      </div>
+    </div>
+  </td>
+
+  {%- comment -%}
+    Summary cell – 行小计
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
+    <div class="am-main-cart-items__cell-inner cart-line-item__summary">
+      <span class="cart-line-item__price" data-line-price>
+        {{ item.final_line_price | money_with_currency }}
+      </span>
+    </div>
+  </td>
+</tr>
