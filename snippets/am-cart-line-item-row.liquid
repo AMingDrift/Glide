@@ -25,21 +25,21 @@
   <td class="am-main-cart-items__cell am-main-cart-items__cell--product">
     <div class="am-main-cart-items__cell-inner">
       <am-cart-line-item
-        class="cart-line-item"
+        class="am-cart-line-item"
         data-line-index="{{ index0 }}"
         data-line-key="{{ item.key }}"
         data-line-quantity="{{ item.quantity }}"
       >
-        <div class="cart-line-item__media">
+        <div class="am-cart-line-item__media">
           {% if item.image %}
             {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
           {% endif %}
         </div>
 
-        <div class="cart-line-item__details">
+        <div class="am-cart-line-item__details">
           <a
             href="{{ item.url }}"
-            class="cart-line-item__title"
+            class="am-cart-line-item__title"
           >
             {{ item.product.title }}
           </a>
@@ -49,7 +49,7 @@
           {%- endcomment -%}
           {% if item.variant and item.product.options_with_values.size > 0 %}
             {% assign variant_values = item.variant.options %}
-            <ul class="cart-line-item__options">
+            <ul class="am-cart-line-item__options">
               {% for option in item.product.options_with_values %}
                 {% assign option_index = forloop.index0 %}
                 {% assign option_value = variant_values[option_index] %}
@@ -58,9 +58,9 @@
                   跳过 name 为 "Title" 的选项，以及值为 "Default Title" 的情况
                 {% endcomment %}
                 {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
-                  <li class="cart-line-item__option">
-                    <span class="cart-line-item__option-label"> {{ option.name }}: </span>
-                    <span class="cart-line-item__option-value">
+                  <li class="am-cart-line-item__option">
+                    <span class="am-cart-line-item__option-label"> {{ option.name }}: </span>
+                    <span class="am-cart-line-item__option-value">
                       {{ option_value }}
                     </span>
                   </li>
@@ -70,18 +70,18 @@
           {% endif %}
 
           {% if item.selling_plan_allocation %}
-            <p class="cart-line-item__selling-plan">
+            <p class="am-cart-line-item__selling-plan">
               {{ item.selling_plan_allocation.selling_plan.name }}
             </p>
           {% endif %}
 
           {% if item.properties != empty %}
-            <dl class="cart-line-item__properties">
+            <dl class="am-cart-line-item__properties">
               {% for property in item.properties %}
                 {% if property.last != blank %}
-                  <div class="cart-line-item__property">
-                    <dt class="cart-line-item__property-label">{{ property.first }}:</dt>
-                    <dd class="cart-line-item__property-value">
+                  <div class="am-cart-line-item__property">
+                    <dt class="am-cart-line-item__property-label">{{ property.first }}:</dt>
+                    <dd class="am-cart-line-item__property-value">
                       {{ property.last }}
                     </dd>
                   </div>
@@ -93,8 +93,8 @@
           {%- comment -%}
             移动端专用：数量 + 删除图标（在数量右侧）
           {%- endcomment -%}
-          <div class="cart-line-item__mobile-controls">
-            <div class="cart-line-item__mobile-quantity">
+          <div class="am-cart-line-item__mobile-controls">
+            <div class="am-cart-line-item__mobile-quantity">
               {% render 'am-quantity-input',
                 name: 'updates[]',
                 min: 0,
@@ -109,11 +109,11 @@
 
             <button
               type="button"
-              class="cart-line-item__remove cart-line-item__remove--mobile"
+              class="am-cart-line-item__remove am-cart-line-item__remove--mobile"
               data-remove-line
               aria-label="{{ 'cart.items.remove' | t }}"
             >
-              <span class="cart-line-item__remove-icon">
+              <span class="am-cart-line-item__remove-icon">
                 {% render 'icon-delete' %}
               </span>
             </button>
@@ -128,14 +128,14 @@
   {%- endcomment -%}
   <td class="am-main-cart-items__cell am-main-cart-items__cell--price">
     <div class="am-main-cart-items__cell-inner">
-      <div class="cart-line-item__unit-prices">
-        <span class="cart-line-item__unit-price--current">
+      <div class="am-cart-line-item__unit-prices">
+        <span class="am-cart-line-item__unit-price--current">
           {{ item.final_price | money_with_currency }}
         </span>
 
         {% comment %} FIXME: 原价划线显示问题 {% endcomment %}
         {% if item.original_price > item.final_price %}
-          <span class="cart-line-item__unit-price--compare">
+          <span class="am-cart-line-item__unit-price--compare">
             {{ item.original_price | money_with_currency }}
           </span>
         {% endif %}
@@ -165,8 +165,8 @@
     Summary cell – 行小计
   {%- endcomment -%}
   <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
-    <div class="am-main-cart-items__cell-inner cart-line-item__summary">
-      <span class="cart-line-item__price" data-line-price>
+    <div class="am-main-cart-items__cell-inner am-cart-line-item__summary">
+      <span class="am-cart-line-item__price" data-line-price>
         {% comment %} FIXME: 原价划线显示问题 {% endcomment %}
         {{ item.final_line_price | money_with_currency }}
       </span>
@@ -177,14 +177,14 @@
     Actions cell – 桌面端删除按钮（SVG）
   {%- endcomment -%}
   <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
-    <div class="am-main-cart-items__cell-inner cart-line-item__actions">
+    <div class="am-main-cart-items__cell-inner am-cart-line-item__actions">
       <button
         type="button"
-        class="cart-line-item__remove cart-line-item__remove--desktop"
+        class="am-cart-line-item__remove am-cart-line-item__remove--desktop"
         data-remove-line
         aria-label="{{ 'cart.items.remove' | t }}"
       >
-        <span class="cart-line-item__remove-icon">
+        <span class="am-cart-line-item__remove-icon">
           {% render 'icon-delete' %}
         </span>
       </button>
@@ -193,16 +193,16 @@
 </tr>
 
 {% stylesheet %}
-  /* ====== 行级组件样式：仅作用于 .cart-line-item 及其子元素 ====== */
+  /* ====== 行级组件样式：仅作用于 .am-cart-line-item 及其子元素 ====== */
 
-  .cart-line-item {
+  .am-cart-line-item {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 1rem;
     align-items: flex-start;
   }
 
-  .cart-line-item__media {
+  .am-cart-line-item__media {
     width: 100px;
     height: 100px;
     flex-shrink: 0;
@@ -214,7 +214,7 @@
     justify-content: center;
   }
 
-  .cart-line-item__media img {
+  .am-cart-line-item__media img {
     display: block;
     width: 100%;
     height: 100%;
@@ -222,7 +222,7 @@
     border-radius: 0;
   }
 
-  .cart-line-item__details {
+  .am-cart-line-item__details {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -230,7 +230,7 @@
     max-width: 100%;
   }
 
-  .cart-line-item__title {
+  .am-cart-line-item__title {
     font-size: 1rem;
     font-weight: 500;
     color: rgba(var(--color-foreground), 1);
@@ -238,17 +238,17 @@
     display: inline-flex;
   }
 
-  .cart-line-item__title:hover {
+  .am-cart-line-item__title:hover {
     text-decoration: underline;
   }
 
-  .cart-line-item__options {
+  .am-cart-line-item__options {
     margin: 0.25rem 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .cart-line-item__option {
+  .am-cart-line-item__option {
     display: flex;
     gap: 0.25rem;
     font-size: 0.75rem;
@@ -256,50 +256,50 @@
     line-height: 1.4;
   }
 
-  .cart-line-item__option-label {
+  .am-cart-line-item__option-label {
     font-weight: 500;
   }
 
-  .cart-line-item__option-value {
+  .am-cart-line-item__option-value {
     word-break: break-word;
   }
 
-  .cart-line-item__selling-plan {
+  .am-cart-line-item__selling-plan {
     font-size: 0.875rem;
     color: rgba(var(--color-foreground), 0.65);
   }
 
-  .cart-line-item__properties {
+  .am-cart-line-item__properties {
     margin: 0.25rem 0 0;
     padding: 0;
   }
 
-  .cart-line-item__property {
+  .am-cart-line-item__property {
     display: flex;
     gap: 0.25rem;
     font-size: 0.75rem;
     color: rgba(var(--color-foreground), 0.6);
   }
 
-  .cart-line-item__property-label {
+  .am-cart-line-item__property-label {
     font-weight: 500;
   }
 
   /* 单价 Price 区块 */
 
-  .cart-line-item__unit-prices {
+  .am-cart-line-item__unit-prices {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
     font-size: 0.875rem;
   }
 
-  .cart-line-item__unit-price--current {
+  .am-cart-line-item__unit-price--current {
     font-weight: 500;
     color: rgba(var(--color-foreground), 1);
   }
 
-  .cart-line-item__unit-price--compare {
+  .am-cart-line-item__unit-price--compare {
     font-size: 0.75rem;
     color: rgba(var(--color-foreground), 0.6);
     text-decoration: line-through;
@@ -307,13 +307,13 @@
 
   /* 行小计 */
 
-  .cart-line-item__price {
+  .am-cart-line-item__price {
     font-weight: 500;
     font-size: 0.875rem;
     color: rgba(var(--color-foreground), 1);
   }
 
-  .cart-line-item__summary {
+  .am-cart-line-item__summary {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -322,13 +322,13 @@
 
   /* 删除按钮 */
 
-  .cart-line-item__actions {
+  .am-cart-line-item__actions {
     display: flex;
     justify-content: flex-end;
     align-items: center;
   }
 
-  .cart-line-item__remove {
+  .am-cart-line-item__remove {
     background: none;
     border: none;
     cursor: pointer;
