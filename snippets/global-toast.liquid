@@ -41,7 +41,7 @@
     justify-content: space-between;
     gap: 12px;
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(-10px);
     pointer-events: auto;
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
@@ -82,6 +82,7 @@
   (function () {
     var containerId = 'global-toast-container';
     var defaultDuration = 3000;
+    var maxToasts = 3; // ✅ 最多保留的 toast 数量，可以按需改
 
     function createToastElement(message, type, duration) {
       var container = document.getElementById(containerId);
@@ -104,9 +105,21 @@
 
       toast.appendChild(messageEl);
       toast.appendChild(closeBtn);
+
+      // ✅ 最新的 toast 插在最上面
       container.prepend(toast);
 
-      // 触发一次 reflow，保证过渡动画生效
+      // ✅ 限制最多 maxToasts 个，多了就移除最旧的（最后一个子节点）
+      while (container.children.length > maxToasts) {
+        var lastChild = container.lastElementChild;
+        if (lastChild && lastChild !== toast) {
+          container.removeChild(lastChild);
+        } else {
+          break;
+        }
+      }
+
+      // 触发一次 reflow，让过渡动画生效
       window.getComputedStyle(toast).opacity;
       toast.classList.add('global-toast--visible');
 
@@ -129,10 +142,9 @@
       hideTimeout = setTimeout(hideToast, duration || defaultDuration);
     }
 
-    // 暴露全局方法，集中管理逻辑
     window.showToast = function (message, options) {
       options = options || {};
-      var type = options.type || 'info'; // 'success' | 'error' | 'info'
+      var type = options.type || 'info';
       var duration = options.duration || defaultDuration;
       createToastElement(message, type, duration);
     };
