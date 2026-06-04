@@ -317,6 +317,19 @@
       };
     }
 
+    // 根据 section.id 动态找对应的翻译 JSON 节点
+    function getCartTranslations(sectionId) {
+      var el = document.getElementById('cart-translations-' + sectionId);
+      if (!el) return {};
+      try {
+        var jsonText = el.textContent || el.innerText || '{}';
+        return JSON.parse(jsonText);
+      } catch (e) {
+        console.error('Failed to parse cart translations JSON:', e);
+        return {};
+      }
+    }
+
     function initCartSection(container) {
       // 全局定义 <am-cart-line-item> 自定义元素（如果可用）
       if (window.defineAmCartLineItemElement) {
