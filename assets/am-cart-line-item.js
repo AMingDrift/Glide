@@ -13,14 +13,71 @@
 
     class AmCartLineItem extends HTMLElement {
       connectedCallback() {
-        // 标记已就绪；以后如果你要在这里做行级初始化，也可以加
+        // 标记已初始化（如果以后需要）
         this.dataset.ready = "true";
       }
 
-      // 若以后需要，可以在这里加行级工具方法，例如：
-      // get lineKey() { ... }
-      // get rowElement() { ... }
-      // setLoading(isLoading) { ... }
+      get lineKey() {
+        return this.getAttribute("data-line-key") || null;
+      }
+
+      set lineKey(value) {
+        if (value == null) {
+          this.removeAttribute("data-line-key");
+        } else {
+          this.setAttribute("data-line-key", String(value));
+        }
+      }
+
+      get lineIndex() {
+        const idx = parseInt(this.getAttribute("data-line-index") || "-1", 10);
+        return Number.isNaN(idx) ? -1 : idx;
+      }
+
+      set lineIndex(value) {
+        const idx = parseInt(value || "-1", 10);
+        if (!Number.isNaN(idx)) {
+          this.setAttribute("data-line-index", String(idx));
+        }
+      }
+
+      get quantity() {
+        const q = parseInt(this.getAttribute("data-line-quantity") || "0", 10);
+        return Number.isNaN(q) ? 0 : q;
+      }
+
+      set quantity(value) {
+        const q = parseInt(value || "0", 10);
+        if (!Number.isNaN(q)) {
+          this.setAttribute("data-line-quantity", String(q));
+        }
+      }
+
+      get rowElement() {
+        return this.closest("[data-cart-item]");
+      }
+
+      get quantityInputs() {
+        const row = this.rowElement;
+        if (!row) return [];
+        return Array.from(row.querySelectorAll("[data-quantity-input]"));
+      }
+
+      get linePriceElement() {
+        const row = this.rowElement;
+        if (!row) return null;
+        return row.querySelector("[data-line-price]");
+      }
+
+      setLoading(isLoading) {
+        const row = this.rowElement;
+        if (!row) return;
+        if (isLoading) {
+          row.classList.add("is-loading");
+        } else {
+          row.classList.remove("is-loading");
+        }
+      }
     }
 
     customElements.define("am-cart-line-item", AmCartLineItem);
