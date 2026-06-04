@@ -104,7 +104,7 @@
 
       toast.appendChild(messageEl);
       toast.appendChild(closeBtn);
-      container.appendChild(toast);
+      container.prepend(toast);
 
       // 触发一次 reflow，保证过渡动画生效
       window.getComputedStyle(toast).opacity;
