@@ -735,7 +735,7 @@
           return;
         }
 
-        // 1. 记录变化前的数量（从 row 中任一 data-quantity-input 拿当前值）
+        // 记录变化前的数量，用于出错时回滚
         const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
         let previousQuantity = null;
 
@@ -777,16 +777,30 @@
               }),
             },
           ],
-          onAfterUpdate() {
-            // 成功时，如果你想同步 data-line-quantity 之类，可以在这里做
+          onAfterUpdate(data) {
+            // 同步 data-line-quantity，方便之后回滚
             if (cartLineItemEl) {
               cartLineItemEl.setAttribute('data-line-quantity', String(quantity));
             }
+            // 你也可以在这里根据 data.cart.total_price 更新其它 UI
           },
-          onErrorFallback() {
-            // 2. 出错兜底：只回退当前行，不刷新整个页面
+          onErrorFallback(error) {
+            // error 形如：
+            // { status: 422, data: {...}, rawError: null }
+            // 或 { status: 0, data: null, rawError: Error }
 
-            // 回滚数量：桌面和移动端的 input 一起恢复
+            // 控制台打印详细错误信息，方便调试
+            console.error('Cart update error:', error);
+
+            // 如果是库存不足等业务错误，后端一般会在 data.message / data.description 里给出提示
+            if (error && error.data) {
+              const data = error.data;
+              if (data.description || data.message) {
+                console.error('Cart update message:', data.description || data.message);
+              }
+            }
+
+            // 回滚当前行数量（桌面 + 移动端 input 一起）
             if (previousQuantity !== null) {
               allQtyInputs.forEach((el) => {
                 el.value = previousQuantity;
@@ -796,9 +810,10 @@
             // 去掉 loading 状态
             row.classList.remove('is-loading');
 
-            // 简单提示一下，后面你可以换成 toast
-            // alert('当前商品库存不足，无法添加更多数量。');
-            // 或者调用你自己的 showCartToast('库存不足...');
+            // 如果你以后做 toast，可以在这里调用 showCartToast(...)
+            // 例如：
+            // const message = (error && error.data && (error.data.description || error.data.message)) || '库存不足';
+            // showCartToast(message);
           },
         });
       }
