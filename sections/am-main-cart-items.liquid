@@ -648,7 +648,7 @@
           if (quantity === 0) {
             row.remove();
           } else if (lineKey) {
-            const newRowCartLineItem = newRoot.querySelector(`cart-line-item[data-line-key="${lineKey}"]`);
+            const newRowCartLineItem = newRoot.querySelector(`am-cart-line-item[data-line-key="${lineKey}"]`);
             const newRow = newRowCartLineItem ? newRowCartLineItem.closest('[data-cart-item]') : null;
 
             if (newRow) {
