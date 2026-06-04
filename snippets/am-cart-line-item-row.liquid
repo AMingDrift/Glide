@@ -13,7 +13,6 @@
 
 {% assign item = line_item %}
 {% assign index0 = line_index | default: forloop.index0 %}
-
 <tr
   role="row"
   class="am-main-cart-items__row"
@@ -88,7 +87,7 @@
           {% endif %}
 
           {%- comment -%}
-            移动端：数量 + 删除图标在数量右边
+            移动端：数量 + 删除图标（数量右边）
           {%- endcomment -%}
           <div class="cart-line-item__mobile-controls">
             <div class="cart-line-item__mobile-quantity">
@@ -140,7 +139,7 @@
   </td>
 
   {%- comment -%}
-    Quantity cell – 桌面端（数量 + delete 图标）
+    Quantity cell – 桌面端仅数量（删除按钮已移到 Actions 列）
   {%- endcomment -%}
   <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
     <div class="am-main-cart-items__cell-inner am-main-cart-items__cell-inner--quantity">
@@ -157,17 +156,6 @@
             base_class: 'product__quantity--cart'
           %}
         </div>
-
-        <button
-          type="button"
-          class="cart-line-item__remove cart-line-item__remove--desktop"
-          data-remove-line
-          aria-label="{{ 'cart.items.remove' | t }}"
-        >
-          <span class="cart-line-item__remove-icon">
-            {% render 'icon-delete' %}
-          </span>
-        </button>
       </div>
     </div>
   </td>
@@ -180,6 +168,24 @@
       <span class="cart-line-item__price" data-line-price>
         {{ item.final_line_price | money_with_currency }}
       </span>
+    </div>
+  </td>
+
+  {%- comment -%}
+    Actions cell – 桌面端删除按钮（SVG）
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
+    <div class="am-main-cart-items__cell-inner cart-line-item__actions">
+      <button
+        type="button"
+        class="cart-line-item__remove cart-line-item__remove--desktop"
+        data-remove-line
+        aria-label="{{ 'cart.items.remove' | t }}"
+      >
+        <span class="cart-line-item__remove-icon">
+          {% render 'icon-delete' %}
+        </span>
+      </button>
     </div>
   </td>
 </tr>
