@@ -74,10 +74,9 @@
                       data-line-quantity="{{ item.quantity }}"
                     >
                       <div class="cart-line-item__media">
-                        {% render 'product-card',
-                          product: item.product,
-                          wrapper_class: 'cart-line-item__product-card'
-                        %}
+                        {% if item.image %}
+                          {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
+                        {% endif %}
                       </div>
 
                       <div class="cart-line-item__details">
