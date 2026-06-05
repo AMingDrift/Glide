@@ -763,7 +763,7 @@
       window.themeSectionRegistry.unload(container);
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
+   document.addEventListener('DOMContentLoaded', () => {
       var container = document.querySelector('[data-cart-section]');
       if (!container) return;
       initCartDiscountCode(container);
@@ -789,11 +789,15 @@
         var code = (input.value || '').trim();
         if (!code) return;
 
-        var redirectPath = window.location.pathname || '{{ routes.cart_url }}';
-        var url = '/discount/' + encodeURIComponent(code) + '?redirect=' + encodeURIComponent(redirectPath);
+        // 这里只用 JS，不再写 Liquid
+        var cartUrl = container.getAttribute('data-cart-url') || '/cart';
+        var redirectPath = window.location.pathname || cartUrl;
+
+        var url = '/discount/' + encodeURIComponent(code) +
+          '?redirect=' + encodeURIComponent(redirectPath);
+
         window.location.href = url;
       });
-    }
   })();
 {% endjavascript %}
 
