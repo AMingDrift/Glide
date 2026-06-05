@@ -184,20 +184,30 @@
     align-items: center;
   }
 
-  .am-main-cart-items__discount-input {
+  /* 这里的输入框同时有 am-main-cart-items__discount-input 和 product__quantity-input
+     先复用 product__quantity-input 基础样式，再在这个 snippet 里叠加 cart 特有的视觉 */
+  .am-main-cart-items__discount-input.product__quantity-input {
     flex: 1 1 auto;
     min-width: 0;
+    text-align: left;
     padding: 0.55rem 0.75rem;
     border-radius: 999px;
     border: 1px solid rgba(var(--color-foreground), 0.16);
-    font-size: 0.875rem;
-    outline: none;
     background-color: rgba(var(--color-background), 1);
     color: rgba(var(--color-foreground), 1);
+    font-size: 0.875rem;
   }
 
-  .am-main-cart-items__discount-input:focus-visible {
+  .am-main-cart-items__discount-input.product__quantity-input:focus-visible {
     border-color: rgba(var(--color-foreground), 0.4);
+    outline: none;
+  }
+
+  .am-main-cart-items__discount-help {
+    margin-top: 0.35rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
   }
 
   .am-main-cart-items__discount-apply {
