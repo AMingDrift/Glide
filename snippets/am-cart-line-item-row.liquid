@@ -133,7 +133,6 @@
           {{ item.final_price | money_with_currency }}
         </span>
 
-        {% comment %} FIXME: 原价划线显示问题 {% endcomment %}
         {% if item.original_price > item.final_price %}
           <span class="am-cart-line-item__unit-price--compare">
             {{ item.original_price | money_with_currency }}
