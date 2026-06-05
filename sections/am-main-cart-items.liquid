@@ -26,49 +26,116 @@
         novalidate
         class="am-main-cart-items__form"
         data-cart-form
+        id="am-main-cart-form"
       >
         <input type="hidden" name="_method" value="patch">
 
-        <table class="am-main-cart-items__table" role="table">
-          <thead class="am-main-cart-items__header" role="rowgroup">
-            <tr role="row">
-              <th
-                scope="col"
-                class="am-main-cart-items__column am-main-cart-items__column--product"
-              >
-                {{ 'cart.items.column_product' | t }}
-              </th>
-              <th
-                scope="col"
-                class="am-main-cart-items__column am-main-cart-items__column--price"
-              >
-                {{ 'cart.items.column_price' | t }}
-              </th>
-              <th
-                scope="col"
-                class="am-main-cart-items__column am-main-cart-items__column--quantity"
-              >
-                {{ 'cart.items.column_quantity' | t }}
-              </th>
-              <th
-                scope="col"
-                class="am-main-cart-items__column am-main-cart-items__column--summary"
-              >
-                {{ 'cart.items.column_total' | t }}
-              </th>
-              <th
-                scope="col"
-                class="am-main-cart-items__column am-main-cart-items__column--actions"
-              ></th>
-            </tr>
-          </thead>
+        <div class="am-main-cart-items__content">
+          <div class="am-main-cart-items__content-main">
+            <table class="am-main-cart-items__table" role="table">
+              <thead class="am-main-cart-items__header" role="rowgroup">
+                <tr role="row">
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--product"
+                  >
+                    {{ 'cart.items.column_product' | t }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--price"
+                  >
+                    {{ 'cart.items.column_price' | t }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--quantity"
+                  >
+                    {{ 'cart.items.column_quantity' | t }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--summary"
+                  >
+                    {{ 'cart.items.column_total' | t }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--actions"
+                  ></th>
+                </tr>
+              </thead>
 
-          <tbody class="am-main-cart-items__body" role="rowgroup">
-            {% for item in cart.items %}
-              {% render 'am-cart-line-item-row', line_item: item, line_index: forloop.index0 %}
-            {% endfor %}
-          </tbody>
-        </table>
+              <tbody class="am-main-cart-items__body" role="rowgroup">
+                {% for item in cart.items %}
+                  {% render 'am-cart-line-item-row', line_item: item, line_index: forloop.index0 %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <aside
+            class="am-main-cart-items__summary"
+            aria-label="{{ 'cart.summary.aria_label' | t }}"
+          >
+            <h2 class="am-main-cart-items__summary-heading">
+              {{ 'cart.summary.heading' | t }}
+            </h2>
+
+            <div class="am-main-cart-items__summary-box">
+              <div class="am-main-cart-items__summary-totals" data-cart-total>
+                <div class="am-main-cart-items__summary-row">
+                  <span class="am-main-cart-items__summary-label">
+                    {{ 'cart.summary.subtotal' | t }}
+                  </span>
+                  <span class="am-main-cart-items__summary-value">
+                    {{ cart.items_subtotal_price | money }}
+                  </span>
+                </div>
+
+                {% if cart.total_discount > 0 %}
+                  <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--discount">
+                    <span class="am-main-cart-items__summary-label">
+                      {{ 'cart.summary.discount' | t }}
+                    </span>
+                    <span class="am-main-cart-items__summary-value"> -{{ cart.total_discount | money }} </span>
+                  </div>
+                {% endif %}
+
+                <div class="am-main-cart-items__summary-divider"></div>
+
+                <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--estimated">
+                  <span class="am-main-cart-items__summary-label">
+                    {{ 'cart.summary.estimated_total' | t }}
+                  </span>
+                  <span class="am-main-cart-items__summary-value">
+                    {{ cart.total_price | money }}
+                  </span>
+                </div>
+
+                <p class="am-main-cart-items__summary-note">
+                  {% if cart.taxes_included and shop.shipping_policy.body != blank %}
+                    {{ 'cart.summary.taxes_included_and_shipping_at_checkout' | t }}
+                  {% elsif cart.taxes_included %}
+                    {{ 'cart.summary.taxes_included' | t }}
+                  {% elsif shop.shipping_policy.body != blank %}
+                    {{ 'cart.summary.taxes_and_shipping_at_checkout' | t }}
+                  {% else %}
+                    {{ 'cart.summary.taxes_and_shipping' | t }}
+                  {% endif %}
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                name="checkout"
+                class="button am-main-cart-items__summary-checkout"
+              >
+                {{ 'cart.summary.checkout' | t }}
+              </button>
+            </div>
+          </aside>
+        </div>
       </form>
     {% endif %}
   </div>
