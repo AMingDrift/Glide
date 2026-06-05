@@ -262,17 +262,19 @@
 
   .am-main-cart-items__content {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: flex-start;
     gap: 1.75rem;
   }
 
   .am-main-cart-items__content-main {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
   }
 
   .am-main-cart-items__summary {
-    flex: 0 0 auto;
+    flex: 0 0 320px;
+    margin-left: 2rem;
   }
 
   .am-main-cart-items__summary-heading {
