@@ -125,17 +125,18 @@
                   {% endif %}
                 </p>
               </div>
+
+              <button
+                type="submit"
+                name="checkout"
+                class="button am-main-cart-items__summary-checkout"
+              >
+                {{ 'cart.summary.checkout' | t }}
+              </button>
             </div>
           </aside>
         </div>
       </form>
-      <button
-        type="submit"
-        name="checkout"
-        class="button am-main-cart-items__summary-checkout"
-      >
-        {{ 'cart.summary.checkout' | t }}
-      </button>
     {% endif %}
   </div>
 </section>
