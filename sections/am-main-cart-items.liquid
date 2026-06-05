@@ -302,7 +302,7 @@
       };
     }
 
-    function createCartPatchHandler({ row, lineKey, quantity }) {
+    function createCartPatchHandler({ row, lineKey, quantity, lineIndex }) {
       return function patchHandler({ wrapperEl, newRoot }) {
         try {
           if (quantity === 0) {
