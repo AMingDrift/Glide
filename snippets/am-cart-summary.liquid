@@ -184,15 +184,15 @@
     align-items: center;
   }
 
-  /* 这里的输入框同时有 am-main-cart-items__discount-input 和 product__quantity-input
-     先复用 product__quantity-input 基础样式，再在这个 snippet 里叠加 cart 特有的视觉 */
+  /* 折扣输入框复用 product__quantity-input 的基础样式，
+     再在这里覆盖成 cart summary 需要的视觉效果 */
   .am-main-cart-items__discount-input.product__quantity-input {
     flex: 1 1 auto;
     min-width: 0;
     text-align: left;
     padding: 0.55rem 0.75rem;
     border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.16);
+    border: 1px solid rgba(var(--color-foreground), 0.15);
     background-color: rgba(var(--color-background), 1);
     color: rgba(var(--color-foreground), 1);
     font-size: 0.875rem;
@@ -201,13 +201,6 @@
   .am-main-cart-items__discount-input.product__quantity-input:focus-visible {
     border-color: rgba(var(--color-foreground), 0.4);
     outline: none;
-  }
-
-  .am-main-cart-items__discount-help {
-    margin-top: 0.35rem;
-    margin-bottom: 0;
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
   }
 
   .am-main-cart-items__discount-apply {
@@ -233,7 +226,7 @@
     }
   }
 
-  /* In cart summary context, make collapsible-block visually blend into the card */
+  /* 在 cart summary 里，让 collapsible-block 的卡片边框弱化，跟 summary 卡片融合 */
   .am-main-cart-items__summary .collapsible-block__inner {
     border: none;
     padding-left: 0;
