@@ -94,6 +94,7 @@
     color: rgba(var(--color-foreground), 1);
   }
 
+  /* 空购物车状态 */
   .am-main-cart-items__empty-state {
     min-height: 320px;
     display: flex;
@@ -109,6 +110,25 @@
     color: rgba(var(--color-foreground), 0.75);
   }
 
+  /* 主内容布局：左侧列表 + 右侧 summary（summary 本身的样式在 snippet 中） */
+  .am-main-cart-items__content {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.75rem;
+  }
+
+  .am-main-cart-items__content-main {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .am-main-cart-items__summary {
+    flex: 0 0 320px;
+    margin-left: 2rem;
+  }
+
+  /* 表格和行样式 */
   .am-main-cart-items__table {
     width: 100%;
     border-collapse: collapse;
@@ -199,138 +219,8 @@
     text-align: center;
   }
 
-  .am-main-cart-items__content {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 1.75rem;
-  }
-
-  .am-main-cart-items__content-main {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .am-main-cart-items__summary {
-    flex: 0 0 320px;
-    margin-left: 2rem;
-  }
-
-  .am-main-cart-items__summary-heading {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 0.75rem;
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .am-main-cart-items__summary-box {
-    border-radius: 0.75rem;
-    border: 1px solid rgba(var(--color-foreground), 0.08);
-    padding: 1.25rem 1.25rem 1.5rem;
-    background-color: rgba(var(--color-background), 1);
-  }
-
-  .am-main-cart-items__summary-totals {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-
-  .am-main-cart-items__summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.9375rem;
-  }
-
-  .am-main-cart-items__summary-row--discount .am-main-cart-items__summary-value {
-    color: rgba(var(--color-accent), 1);
-  }
-
-  .am-main-cart-items__summary-row--estimated {
-    font-weight: 600;
-    font-size: 1rem;
-  }
-
-  .am-main-cart-items__summary-label {
-    color: rgba(var(--color-foreground), 0.75);
-  }
-
-  .am-main-cart-items__summary-value {
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .am-main-cart-items__summary-divider {
-    height: 1px;
-    margin: 0.5rem 0;
-    background-color: rgba(var(--color-foreground), 0.06);
-  }
-
-  .am-main-cart-items__summary-note {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: rgba(var(--color-foreground), 0.7);
-  }
-
-  .am-main-cart-items__summary-checkout {
-    width: 100%;
-    margin-top: 0.75rem;
-  }
-
-  .am-main-cart-items__discount {
-    margin-bottom: 1.25rem;
-  }
-
-  .am-main-cart-items__discount-label {
-    display: block;
-    margin-bottom: 0.4rem;
-    font-size: 0.875rem;
-    color: rgba(var(--color-foreground), 0.75);
-  }
-
-  .am-main-cart-items__discount-input-row {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
-
-  .am-main-cart-items__discount-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 0.55rem 0.75rem;
-    border-radius: 999px;
-    border: 1px solid rgba(var(--color-foreground), 0.16);
-    font-size: 0.875rem;
-    outline: none;
-    background-color: rgba(var(--color-background), 1);
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .am-main-cart-items__discount-input:focus-visible {
-    border-color: rgba(var(--color-foreground), 0.4);
-  }
-
-  .am-main-cart-items__discount-apply {
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
-
-  .am-main-cart-items__discount-help {
-    margin-top: 0.35rem;
-    margin-bottom: 0;
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-  }
-
-  .am-main-cart-items__summary .collapsible-block__inner {
-    border: none;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
   @media (max-width: 768px) {
+    /* 列显示控制：移动端隐藏部分列 */
     .am-main-cart-items__column--price,
     .am-main-cart-items__column--quantity,
     .am-main-cart-items__column--actions {
@@ -364,6 +254,7 @@
       gap: 0.25rem;
     }
 
+    /* 移动端：上下布局（列表上，summary 下） */
     .am-main-cart-items__content {
       flex-direction: column;
       gap: 1.5rem;
@@ -372,15 +263,6 @@
     .am-main-cart-items__summary {
       flex: 0 0 auto;
       margin-left: 0;
-      width: 100%;
-    }
-
-    .am-main-cart-items__discount-input-row {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .am-main-cart-items__discount-apply {
       width: 100%;
     }
   }
