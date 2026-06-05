@@ -259,8 +259,9 @@
           const input = this._input;
           if (!input || !rule) return;
 
+          // 默认 min 是 1，但允许显式传入 0（Cart 场景）
           let min = typeof rule.min === 'number' ? rule.min : 1;
-          if (min < 1) min = 1;
+          if (min < 0) min = 0;
 
           let max = typeof rule.max === 'number' ? rule.max : null;
           let increment = typeof rule.increment === 'number' ? rule.increment : 1;
