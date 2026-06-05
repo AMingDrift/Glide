@@ -21,7 +21,7 @@
       <input
         id="CartDiscountCode"
         type="text"
-        class="am-main-cart-items__discount-input product__quantity-input"
+        class="am-main-cart-items__discount-input"
         name="discount"
         autocomplete="off"
         placeholder="{{ 'cart.summary.discount_code_placeholder' | t }}"
@@ -184,9 +184,7 @@
     align-items: center;
   }
 
-  /* 折扣输入框复用 product__quantity-input 的基础样式，
-     再在这里覆盖成 cart summary 需要的视觉效果 */
-  .am-main-cart-items__discount-input.product__quantity-input {
+  .am-main-cart-items__discount-input {
     flex: 1 1 auto;
     min-width: 0;
     text-align: left;
