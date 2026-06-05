@@ -180,7 +180,7 @@
 
     function handleAjaxSubmit(event) {
       if (event) {
-        //event.preventDefault();
+        event.preventDefault();
       }
 
       var openFilterKeys = getOpenFilterKeys(container);
@@ -220,14 +220,14 @@
 
     filtersForm.addEventListener("keydown", function (event) {
       if (event.key === "Enter") {
-        //event.preventDefault();
+        event.preventDefault();
       }
     });
 
     container.addEventListener("click", function (event) {
       var resetButton = event.target.closest("[data-filter-reset]");
       if (resetButton) {
-        //event.preventDefault();
+        event.preventDefault();
 
         var resetType = resetButton.getAttribute("data-filter-reset");
         var popupComponent = resetButton.closest("popup-pill");
@@ -247,7 +247,7 @@
         var facetHref = facetButton.getAttribute("href");
         if (!facetHref) return;
 
-        //event.preventDefault();
+        event.preventDefault();
 
         var openFilterKeys = getOpenFilterKeys(container);
         var targetUrl = new URL(facetHref, window.location.origin);
@@ -262,7 +262,7 @@
         var clearHref = clearLink.getAttribute("href");
         if (!clearHref) return;
 
-        //event.preventDefault();
+        event.preventDefault();
 
         var targetUrl = new URL(clearHref, window.location.origin);
         var currentUrl = new URL(targetUrl.toString());
