@@ -72,6 +72,35 @@
             </table>
           </div>
 
+          {%- capture cart_discount_collapsible_content -%}
+            <div class="am-main-cart-items__discount">
+              <label for="CartDiscountCode" class="am-main-cart-items__discount-label">
+                {{ 'cart.summary.discount_code_label' | t }}
+              </label>
+              <div class="am-main-cart-items__discount-input-row">
+                <input
+                  id="CartDiscountCode"
+                  type="text"
+                  class="am-main-cart-items__discount-input"
+                  name="discount"
+                  autocomplete="off"
+                  placeholder="{{ 'cart.summary.discount_code_placeholder' | t }}"
+                  data-cart-discount-input
+                >
+                <button
+                  type="button"
+                  class="button button--secondary am-main-cart-items__discount-apply"
+                  data-cart-discount-apply
+                >
+                  {{ 'cart.summary.discount_code_apply' | t }}
+                </button>
+              </div>
+              <p class="am-main-cart-items__discount-help">
+                {{ 'cart.summary.discount_code_help' | t }}
+              </p>
+            </div>
+          {%- endcapture -%}
+
           <aside
             class="am-main-cart-items__summary"
             aria-label="{{ 'cart.summary.aria_label' | t }}"
@@ -81,16 +110,15 @@
             </h2>
 
             <div class="am-main-cart-items__summary-box">
-              <div class="am-main-cart-items__summary-totals" data-cart-total>
-                <div class="am-main-cart-items__summary-row">
-                  <span class="am-main-cart-items__summary-label">
-                    {{ 'cart.summary.subtotal' | t }}
-                  </span>
-                  <span class="am-main-cart-items__summary-value">
-                    {{ cart.items_subtotal_price | money }}
-                  </span>
-                </div>
+              {%-
+                render 'collapsible-block',
+                heading: 'cart.summary.discount_code' | t,
+                icon: 'none',
+                open: false,
+                content: cart_discount_collapsible_content
+              -%}
 
+              <div class="am-main-cart-items__summary-totals" data-cart-total>
                 {% if cart.total_discount > 0 %}
                   <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--discount">
                     <span class="am-main-cart-items__summary-label">
