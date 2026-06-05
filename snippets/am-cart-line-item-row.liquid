@@ -166,7 +166,7 @@
   <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
     <div class="am-main-cart-items__cell-inner am-cart-line-item__summary">
       <span class="am-cart-line-item__price" data-line-price>
-        {% comment %} FIXME: 原价划线显示问题 {% endcomment %}
+        {% comment %} FIXME: Total也要跟Price一样有划线原价 {% endcomment %}
         {{ item.final_line_price | money_with_currency }}
       </span>
     </div>
