@@ -44,6 +44,7 @@
             {{ item.product.title }}
           </a>
 
+          {% comment %} TODO:显示应用于此Product的Discount code {% endcomment %}
           {%- comment -%}
             Variant options – 按选项逐行展示，跳过没有意义的 Title/Default Title
           {%- endcomment -%}
@@ -166,7 +167,7 @@
   <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
     <div class="am-main-cart-items__cell-inner am-cart-line-item__summary">
       <span class="am-cart-line-item__price" data-line-price>
-        {% comment %} FIXME: Total也要跟Price一样有划线原价 {% endcomment %}
+        {% comment %} TODO: Total也要跟Price一样有划线原价 {% endcomment %}
         {{ item.final_line_price | money_with_currency }}
       </span>
     </div>
