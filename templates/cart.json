@@ -11,12 +11,33 @@
   "sections": {
     "main": {
       "type": "am-main-cart-items",
-      "settings": { }
+      "settings": {}
     },
     "cart-footer": {
       "type": "main-cart-footer",
-      "settings": { }
+      "blocks": {
+        "subtotal_7Xt8Me": {
+          "type": "subtotal",
+          "settings": {}
+        },
+        "buttons_3DHDga": {
+          "type": "buttons",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "subtotal_7Xt8Me",
+        "buttons_3DHDga"
+      ],
+      "settings": {
+        "color_scheme": "",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
     }
   },
-  "order": ["main", "cart-footer"]
+  "order": [
+    "main",
+    "cart-footer"
+  ]
 }
