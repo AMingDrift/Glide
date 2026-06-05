@@ -306,12 +306,29 @@
       return function patchHandler({ wrapperEl, newRoot }) {
         try {
           if (quantity === 0) {
+            // 数量为 0，确实应该删除这一行
             row.remove();
-          } else if (lineKey) {
-            const newRowCartLineItem = newRoot.querySelector(`am-cart-line-item[data-line-key="${lineKey}"]`);
-            const newRow = newRowCartLineItem ? newRowCartLineItem.closest('[data-cart-item]') : null;
+          } else {
+            let newRow = null;
+
+            // 1) 优先尝试用旧的 lineKey 匹配（如果 key 没变化，这是最精确的）
+            if (lineKey) {
+              const newRowCartLineItem = newRoot.querySelector(`am-cart-line-item[data-line-key="${lineKey}"]`);
+              if (newRowCartLineItem) {
+                newRow = newRowCartLineItem.closest('[data-cart-item]');
+              }
+            }
+
+            // 2) 如果 key 匹配不到，fallback 到 lineIndex（1-based）
+            if (!newRow && lineIndex != null) {
+              const newTbody = newRoot.querySelector('[data-cart-section] tbody');
+              if (newTbody && newTbody.children.length >= lineIndex) {
+                newRow = newTbody.children[lineIndex - 1];
+              }
+            }
 
             if (newRow) {
+              // ---- 同你原来的逻辑：同步行小计、数量等 ----
               const newLinePrice = newRow.querySelector('[data-line-price]');
               const currentLinePrice = row.querySelector('[data-line-price]');
 
@@ -324,11 +341,24 @@
               if (newQtyInput && currentQtyInput) {
                 currentQtyInput.value = newQtyInput.value;
               }
+
+              // 如有需要，也可以在这里同步 data-line-key 到旧 DOM 的 am-cart-line-item 上
+              const newLineItemEl = newRow.querySelector('am-cart-line-item');
+              const currentLineItemEl = row.querySelector('am-cart-line-item');
+              if (newLineItemEl && currentLineItemEl) {
+                const newKey = newLineItemEl.getAttribute('data-line-key');
+                if (newKey) {
+                  currentLineItemEl.setAttribute('data-line-key', newKey);
+                }
+              }
             } else {
+              // 3) 既没有通过 key 找到，也没有通过 index 找到，
+              //    说明这一行在新 cart 里确实不存在了（比如被后端合并或删除）
               row.remove();
             }
           }
 
+          // 下面这块是你原来的：更新总价 & 空状态逻辑，不变
           const newTotal = newRoot.querySelector('[data-cart-total]');
           const currentTotal = wrapperEl.querySelector('[data-cart-total]');
           if (newTotal && currentTotal) {
