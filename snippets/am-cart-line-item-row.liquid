@@ -52,9 +52,6 @@
               {% for discount_allocation in item.line_level_discount_allocations %}
                 <span class="am-cart-line-item__discount-badge">
                   {{ discount_allocation.discount_application.title }}
-                  {% if discount_allocation.amount > 0 %}
-                    &nbsp;−{{ discount_allocation.amount | money }}
-                  {% endif %}
                 </span>
               {% endfor %}
             </div>
