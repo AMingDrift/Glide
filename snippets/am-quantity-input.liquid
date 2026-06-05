@@ -295,8 +295,11 @@
 
         const getRules = () => {
           const input = this._input;
-          let min = parseInt(input.getAttribute('data-quantity-min') || '1', 10);
-          if (Number.isNaN(min) || min < 1) min = 1;
+
+          const minAttr = input.getAttribute('data-quantity-min');
+          let min = minAttr !== null ? parseInt(minAttr, 10) : 1;
+          if (Number.isNaN(min)) min = 1;
+          if (min < 0) min = 0; // 允许 0，但不允许负数
 
           const maxAttr = input.getAttribute('data-quantity-max');
           let max = maxAttr ? parseInt(maxAttr, 10) : null;
