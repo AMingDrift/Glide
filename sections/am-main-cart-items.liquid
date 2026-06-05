@@ -8,9 +8,17 @@
     <h1 class="am-main-cart-items__heading">{{ 'cart.items.heading' | t }}</h1>
 
     {% if cart == empty %}
-      <p class="am-main-cart-items__empty">
-        {{ 'cart.items.empty' | t }}
-      </p>
+      <div class="am-main-cart-items__empty-state">
+        <p class="am-main-cart-items__empty-text">
+          {{ 'cart.items.empty' | t }}
+        </p>
+        <a
+          href="{{ routes.all_products_collection_url | default: routes.root_url }}"
+          class="am-main-cart-items__empty-button"
+        >
+          {{ 'cart.items.continue_shopping' | t }}
+        </a>
+      </div>
     {% else %}
       <form
         action="{{ routes.cart_url }}"
