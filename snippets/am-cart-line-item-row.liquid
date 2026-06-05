@@ -44,7 +44,22 @@
             {{ item.product.title }}
           </a>
 
-          {% comment %} TODO:显示应用于此Product的Discount code {% endcomment %}
+          {%- comment -%}
+            行级折扣标签（per-line）
+          {%- endcomment -%}
+          {% if item.line_level_discount_allocations.size > 0 %}
+            <div class="am-cart-line-item__discounts">
+              {% for discount_allocation in item.line_level_discount_allocations %}
+                <span class="am-cart-line-item__discount-badge">
+                  {{ discount_allocation.discount_application.title }}
+                  {% if discount_allocation.amount > 0 %}
+                    &nbsp;−{{ discount_allocation.amount | money }}
+                  {% endif %}
+                </span>
+              {% endfor %}
+            </div>
+          {% endif %}
+
           {%- comment -%}
             Variant options – 按选项逐行展示，跳过没有意义的 Title/Default Title
           {%- endcomment -%}
