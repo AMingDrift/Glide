@@ -260,6 +260,39 @@
     list-style: none;
   }
 
+  .am-cart-line-item__title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+    text-decoration: none;
+    display: inline-flex;
+  }
+
+  .am-cart-line-item__title:hover {
+    text-decoration: underline;
+  }
+
+  /* 行级折扣标签容器 */
+  .am-cart-line-item__discounts {
+    margin-top: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  /* 单个折扣标签 */
+  .am-cart-line-item__discount-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.4rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    background: rgba(var(--color-accent, 0, 128, 96), 0.08);
+    color: rgba(var(--color-accent-foreground, var(--color-foreground)), 0.9);
+    white-space: nowrap;
+  }
+
   .am-cart-line-item__option {
     display: flex;
     gap: 0.25rem;
