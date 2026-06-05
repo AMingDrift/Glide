@@ -255,11 +255,12 @@
         this._input = this.querySelector('[data-quantity-input]');
         if (!this._input) return;
 
+        // 根据传入规则应用 min/max/step，并根据 options 决定如何处理当前值
         this.applyRule = (rule, options) => {
           const input = this._input;
           if (!input || !rule) return;
 
-          // 默认 min 是 1，但允许显式传入 0（Cart 场景）
+          // 默认最小 1，但允许外部显式传入 0（Cart 场景）
           let min = typeof rule.min === 'number' ? rule.min : 1;
           if (min < 0) min = 0;
 
@@ -293,13 +294,14 @@
           }
         };
 
+        // 从 DOM 属性获取当前规则（min/max/increment）
         const getRules = () => {
           const input = this._input;
 
           const minAttr = input.getAttribute('data-quantity-min');
           let min = minAttr !== null ? parseInt(minAttr, 10) : 1;
           if (Number.isNaN(min)) min = 1;
-          if (min < 0) min = 0; // 允许 0，但不允许负数
+          if (min < 0) min = 0;
 
           const maxAttr = input.getAttribute('data-quantity-max');
           let max = maxAttr ? parseInt(maxAttr, 10) : null;
@@ -311,6 +313,7 @@
           return { min, max, increment };
         };
 
+        // 初始化：根据当前 DOM 上的 min/max/increment 规则，夹一遍当前值
         const initializeInput = () => {
           const rules = getRules();
           this.applyRule(rules, { resetToMin: false, clampCurrent: true });
@@ -318,6 +321,23 @@
 
         initializeInput();
 
+        // ========= 新增：对“手动输入”的校验 =========
+        const input = this._input;
+
+        // 当用户结束输入（失焦）时，按规则修正值
+        input.addEventListener('blur', () => {
+          const rules = getRules();
+          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
+        });
+
+        // 当触发原生 change 时（比如按回车、表单提交前），也修正一次
+        input.addEventListener('change', () => {
+          const rules = getRules();
+          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
+        });
+        // ========= 手动输入校验结束 =========
+
+        // 点击 + / - 按钮的逻辑
         this.addEventListener('click', (event) => {
           const input = this._input;
           if (!input) return;
