@@ -761,6 +761,38 @@
       if (!container) return;
       window.themeSectionRegistry.unload(container);
     });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      var container = document.querySelector('[data-cart-section]');
+      if (!container) return;
+      initCartDiscountCode(container);
+    });
+
+    document.addEventListener('shopify:section:load', (event) => {
+      var container = event.target.querySelector('[data-cart-section]');
+      if (!container) return;
+      initCartDiscountCode(container);
+    });
+
+    function initCartDiscountCode(container) {
+      var applyButton = container.querySelector('[data-cart-discount-apply]');
+      if (!applyButton) return;
+
+      if (applyButton.__discountInitialized) return;
+      applyButton.__discountInitialized = true;
+
+      applyButton.addEventListener('click', function () {
+        var input = container.querySelector('[data-cart-discount-input]');
+        if (!input) return;
+
+        var code = (input.value || '').trim();
+        if (!code) return;
+
+        var redirectPath = window.location.pathname || '{{ routes.cart_url }}';
+        var url = '/discount/' + encodeURIComponent(code) + '?redirect=' + encodeURIComponent(redirectPath);
+        window.location.href = url;
+      });
+    }
   })();
 {% endjavascript %}
 
