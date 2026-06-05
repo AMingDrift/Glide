@@ -442,6 +442,7 @@
           sections_url: window.location.pathname,
         };
 
+        const lineIndex = Array.from(tbody.children).indexOf(row) + 1;
         const cartLineItemEl = row.querySelector('am-cart-line-item');
         const lineKey = cartLineItemEl ? cartLineItemEl.getAttribute('data-line-key') : null;
 
@@ -455,6 +456,7 @@
                 row,
                 lineKey,
                 quantity,
+                lineIndex,
               }),
             },
           ],
