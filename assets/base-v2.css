@@ -320,3 +320,26 @@ ol {
     transform: translate(-50%, -50%) rotate(360deg);
   }
 }
+
+/* 按钮专用 loading spinner */
+.am-btn-spinner {
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0 auto; /* 居中；如果按钮内部有 flex 布局，可以微调对齐方式 */
+}
+
+.am-btn-spinner::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  border: 2px solid rgba(var(--color-foreground), 0.15);
+  border-top-color: rgba(var(--color-foreground), 0.9);
+  transform: translate(-50%, -50%) rotate(0deg);
+  transform-origin: center;
+  animation: base-spinner 0.7s linear infinite;
+}
