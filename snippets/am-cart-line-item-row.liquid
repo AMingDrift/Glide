@@ -103,151 +103,6 @@
 </tr>
 
 {% stylesheet %}
-  /* ====== 行级组件样式：仅作用于 .am-cart-line-item 及其子元素 ====== */
-
-  .am-cart-line-item {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1rem;
-    align-items: flex-start;
-  }
-
-  .am-cart-line-item__media {
-    width: 100px;
-    height: 100px;
-    flex-shrink: 0;
-    border-radius: 10px;
-    overflow: hidden;
-    background: rgba(0, 0, 0, 0.04);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .am-cart-line-item__media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 0;
-  }
-
-  .am-cart-line-item__details {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    width: fit-content;
-    max-width: 100%;
-  }
-
-  .am-cart-line-item__title {
-    font-size: 1rem;
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 1);
-    text-decoration: none;
-    display: inline-flex;
-  }
-
-  .am-cart-line-item__title:hover {
-    text-decoration: underline;
-  }
-
-  .am-cart-line-item__options {
-    margin: 0.25rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .am-cart-line-item__title {
-    font-size: 1rem;
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 1);
-    text-decoration: none;
-    display: inline-flex;
-  }
-
-  .am-cart-line-item__title:hover {
-    text-decoration: underline;
-  }
-
-  /* 行级折扣标签容器 */
-  .am-cart-line-item__discounts {
-    margin-top: 0.25rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  /* 单个折扣标签 */
-  .am-cart-line-item__discount-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.125rem 0.4rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    line-height: 1.2;
-    background: rgba(var(--color-accent, 0, 128, 96), 0.08);
-    color: rgba(var(--color-accent-foreground, var(--color-foreground)), 0.9);
-    white-space: nowrap;
-  }
-
-  .am-cart-line-item__option {
-    display: flex;
-    gap: 0.25rem;
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.65);
-    line-height: 1.4;
-  }
-
-  .am-cart-line-item__option-label {
-    font-weight: 500;
-  }
-
-  .am-cart-line-item__option-value {
-    word-break: break-word;
-  }
-
-  .am-cart-line-item__selling-plan {
-    font-size: 0.875rem;
-    color: rgba(var(--color-foreground), 0.65);
-  }
-
-  .am-cart-line-item__properties {
-    margin: 0.25rem 0 0;
-    padding: 0;
-  }
-
-  .am-cart-line-item__property {
-    display: flex;
-    gap: 0.25rem;
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-  }
-
-  .am-cart-line-item__property-label {
-    font-weight: 500;
-  }
-
-  /* 单价 Price 区块 */
-
-  .am-cart-line-item__unit-prices {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    font-size: 0.875rem;
-  }
-
-  .am-cart-line-item__unit-price--current {
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .am-cart-line-item__unit-price--compare {
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-    text-decoration: line-through;
-  }
-
   /* 行小计 */
 
   .am-cart-line-item__price {
@@ -313,25 +168,12 @@
 
   /* 移动端数量 + 删除控件，默认 PC 隐藏 */
 
-  .am-cart-line-item__mobile-controls {
-    display: none;
-  }
-
   @media (max-width: 768px) {
     .am-cart-line-item__media {
       width: 90px;
       height: 90px;
       align-items: flex-start;
       justify-content: center;
-    }
-
-    .am-cart-line-item__mobile-controls {
-      display: flex;
-      flex-wrap: nowrap;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-      align-items: center;
-      justify-content: flex-start;
     }
 
     .am-cart-line-item__mobile-quantity {
