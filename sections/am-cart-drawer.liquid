@@ -51,19 +51,6 @@
                   <div class="am-main-cart-drawer__item-main">
                     {% render 'am-cart-line-item-product', item: item, index0: forloop.index0, mode: 'drawer' %}
                   </div>
-
-                  <div class="am-main-cart-drawer__line-summary">
-                    <span class="am-cart-line-item__price" data-line-price>
-                      <span class="am-cart-line-item__price--current">
-                        {{ item.final_line_price | money_with_currency }}
-                      </span>
-                      {% if item.original_line_price > item.final_line_price %}
-                        <span class="am-cart-line-item__price--compare">
-                          {{ item.original_line_price | money_with_currency }}
-                        </span>
-                      {% endif %}
-                    </span>
-                  </div>
                 </li>
               {% endfor %}
             </ul>
@@ -208,11 +195,6 @@
 
   .am-main-cart-drawer__item-main {
     /* 内部就是 am-cart-line-item 的布局 */
-  }
-
-  .am-main-cart-drawer__line-summary {
-    margin-left: 116px; /* 约等于 media 宽度(100px) + grid gap，可按实际视觉微调 */
-    font-size: 0.875rem;
   }
 
   .am-main-cart-drawer__footer {
