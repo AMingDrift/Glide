@@ -316,12 +316,14 @@
         drawerRoot.classList.add('am-main-cart-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'false');
         document.documentElement.classList.add('am-main-cart-drawer-open');
+        document.body.classList.add('am-main-cart-drawer-open');
       }
 
       function closeDrawer() {
         drawerRoot.classList.remove('am-main-cart-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'true');
         document.documentElement.classList.remove('am-main-cart-drawer-open');
+        document.body.classList.remove('am-main-cart-drawer-open');
       }
 
       drawerRoot.__openDrawer = openDrawer;
