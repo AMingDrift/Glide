@@ -12,6 +12,7 @@
 {% assign item = item | default: line_item %}
 {% assign index0 = index0 | default: 0 %}
 {% assign mode = mode | default: 'table' %}
+
 {% assign is_drawer = false %}
 {% if mode == 'drawer' %}
   {% assign is_drawer = true %}
@@ -56,7 +57,7 @@
     {%- comment -%}
       行级折扣标签：在 Drawer 模式下隐藏
     {%- endcomment -%}
-    {% if item.line_level_discount_allocations.size > 0 and not is_drawer %}
+    {% if item.line_level_discount_allocations.size > 0 and is_drawer == false %}
       <div class="am-cart-line-item__discounts">
         {% for discount_allocation in item.line_level_discount_allocations %}
           <span class="am-cart-line-item__discount-badge">
@@ -111,8 +112,8 @@
 
     {%- comment -%}
       移动端数量 + 删除控件：
-      - 在 table 模式里，目前仅移动端 CSS 下 display:flex；
-      - 在 drawer 模式下，我们希望它总是展示（PC 也用这块控件）。
+      - table 模式下，默认只在移动端展示（受原有媒体查询控制）
+      - drawer 模式下，我们希望它在所有视口下都展示，所以加一个强制显示的类
     {%- endcomment -%}
     <div class="am-cart-line-item__mobile-controls{% if is_drawer %} am-cart-line-item__mobile-controls--force-show{% endif %}">
       <div class="am-cart-line-item__mobile-quantity">
@@ -143,7 +144,235 @@
 </am-cart-line-item>
 
 {% stylesheet %}
-  /* Drawer 强制显示移动端控件 */
+  /* ====== 行级组件样式：仅作用于 .am-cart-line-item 及其子元素 ====== */
+
+  .am-cart-line-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .am-cart-line-item__media {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .am-cart-line-item__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  .am-cart-line-item__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .am-cart-line-item__title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+    text-decoration: none;
+    display: inline-flex;
+  }
+
+  .am-cart-line-item__title:hover {
+    text-decoration: underline;
+  }
+
+  .am-cart-line-item__options {
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 行级折扣标签容器 */
+  .am-cart-line-item__discounts {
+    margin-top: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  /* 单个折扣标签 */
+  .am-cart-line-item__discount-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.4rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    background: rgba(var(--color-accent, 0, 128, 96), 0.08);
+    color: rgba(var(--color-accent-foreground, var(--color-foreground)), 0.9);
+    white-space: nowrap;
+  }
+
+  .am-cart-line-item__option {
+    display: flex;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.65);
+    line-height: 1.4;
+  }
+
+  .am-cart-line-item__option-label {
+    font-weight: 500;
+  }
+
+  .am-cart-line-item__option-value {
+    word-break: break-word;
+  }
+
+  .am-cart-line-item__selling-plan {
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 0.65);
+  }
+
+  .am-cart-line-item__properties {
+    margin: 0.25rem 0 0;
+    padding: 0;
+  }
+
+  .am-cart-line-item__property {
+    display: flex;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .am-cart-line-item__property-label {
+    font-weight: 500;
+  }
+
+  /* 单价 Price 区块 */
+
+  .am-cart-line-item__unit-prices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+  }
+
+  .am-cart-line-item__unit-price--current {
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-cart-line-item__unit-price--compare {
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+    text-decoration: line-through;
+  }
+
+  /* 行小计 */
+
+  .am-cart-line-item__price {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+  }
+
+  .am-cart-line-item__price--current {
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-cart-line-item__price--compare {
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+    text-decoration: line-through;
+  }
+
+  .am-cart-line-item__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  /* 删除按钮 */
+
+  .am-cart-line-item__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .am-cart-line-item__remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    text-decoration: none;
+    padding: 0;
+    color: rgba(var(--color-foreground), 1); /* 供 SVG currentColor 使用 */
+  }
+
+  .am-cart-line-item__remove:hover {
+    opacity: 0.8;
+  }
+
+  .am-cart-line-item__remove-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .am-cart-line-item__remove-icon .icon-delete {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 移动端数量 + 删除控件，默认 PC 隐藏 */
+
+  .am-cart-line-item__mobile-controls {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .am-cart-line-item__media {
+      width: 90px;
+      height: 90px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .am-cart-line-item__mobile-controls {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .am-cart-line-item__mobile-quantity {
+      flex: 0 1 auto;
+    }
+
+    .am-cart-line-item__remove--mobile {
+      flex: 0 0 auto;
+    }
+  }
+
+  /* Drawer 模式下强制显示移动控件 */
   .am-cart-line-item__mobile-controls--force-show {
     display: flex !important;
     flex-wrap: nowrap;
