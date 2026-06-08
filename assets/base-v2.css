@@ -313,6 +313,7 @@ ol {
   transform-origin: center;
   animation: base-spinner 0.7s linear infinite;
   pointer-events: none;
+  z-index: 2;
 }
 
 @keyframes base-spinner {
