@@ -1,0 +1,157 @@
+{% comment %} snippets/am-cart-line-item-inner.liquid {% endcomment %}
+{% comment %}
+  通用行内内容渲染，仅负责 <am-cart-line-item> 及其内部布局，
+  外层是 table 的 <tr> 或 drawer list 的 <li> 由调用方控制。
+
+  接收参数：
+    - item: line item 对象（必需）
+    - index0: 行 index（可选，默认 0）
+    - mode: 'table' | 'drawer'，决定部分内容显示策略
+{% endcomment %}
+
+{% assign item = item | default: line_item %}
+{% assign index0 = index0 | default: 0 %}
+{% assign mode = mode | default: 'table' %}
+{% assign is_drawer = mode == 'drawer' %}
+
+<am-cart-line-item
+  class="am-cart-line-item"
+  data-line-index="{{ index0 }}"
+  data-line-key="{{ item.key }}"
+  data-line-quantity="{{ item.quantity }}"
+>
+  <div class="am-cart-line-item__media">
+    {% if item.image %}
+      {{ item.image | image_url: width: 200 | image_tag: loading: 'lazy' }}
+    {% endif %}
+  </div>
+
+  <div class="am-cart-line-item__details">
+    <a
+      href="{{ item.url }}"
+      class="am-cart-line-item__title"
+    >
+      {{ item.product.title }}
+    </a>
+
+    {%- comment -%}
+      Drawer 模式下：在标题下面直接加一行当前单价
+    {%- endcomment -%}
+    {% if is_drawer %}
+      <div class="am-cart-line-item__unit-prices am-cart-line-item__unit-prices--drawer">
+        <span class="am-cart-line-item__unit-price--current">
+          {{ item.final_price | money_with_currency }}
+        </span>
+        {% if item.original_price > item.final_price %}
+          <span class="am-cart-line-item__unit-price--compare">
+            {{ item.original_price | money_with_currency }}
+          </span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {%- comment -%}
+      行级折扣标签：在 Drawer 模式下隐藏
+    {%- endcomment -%}
+    {% if item.line_level_discount_allocations.size > 0 and not is_drawer %}
+      <div class="am-cart-line-item__discounts">
+        {% for discount_allocation in item.line_level_discount_allocations %}
+          <span class="am-cart-line-item__discount-badge">
+            {{ discount_allocation.discount_application.title }}
+          </span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {%- comment -%}
+      Variant options – 按选项逐行展示，跳过没有意义的 Title/Default Title
+    {%- endcomment -%}
+    {% if item.variant and item.product.options_with_values.size > 0 %}
+      {% assign variant_values = item.variant.options %}
+      <ul class="am-cart-line-item__options">
+        {% for option in item.product.options_with_values %}
+          {% assign option_index = forloop.index0 %}
+          {% assign option_value = variant_values[option_index] %}
+
+          {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
+            <li class="am-cart-line-item__option">
+              <span class="am-cart-line-item__option-label">{{ option.name }}:</span>
+              <span class="am-cart-line-item__option-value">
+                {{ option_value }}
+              </span>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if item.selling_plan_allocation %}
+      <p class="am-cart-line-item__selling-plan">
+        {{ item.selling_plan_allocation.selling_plan.name }}
+      </p>
+    {% endif %}
+
+    {% if item.properties != empty %}
+      <dl class="am-cart-line-item__properties">
+        {% for property in item.properties %}
+          {% if property.last != blank %}
+            <div class="am-cart-line-item__property">
+              <dt class="am-cart-line-item__property-label">{{ property.first }}:</dt>
+              <dd class="am-cart-line-item__property-value">
+                {{ property.last }}
+              </dd>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </dl>
+    {% endif %}
+
+    {%- comment -%}
+      移动端数量 + 删除控件：
+      - 在 table 模式里，目前仅移动端 CSS 下 display:flex；
+      - 在 drawer 模式下，我们希望它总是展示（PC 也用这块控件）。
+    {%- endcomment -%}
+    <div class="am-cart-line-item__mobile-controls{% if is_drawer %} am-cart-line-item__mobile-controls--force-show{% endif %}">
+      <div class="am-cart-line-item__mobile-quantity">
+        {% render 'am-quantity-input',
+          name: 'updates[]',
+          min: 0,
+          value: item.quantity,
+          increment: 1,
+          decrease_label_key: 'cart.items.quantity_decrease',
+          increase_label_key: 'cart.items.quantity_increase',
+          input_label_key: 'cart.items.quantity_label',
+          base_class: 'product__quantity--cart'
+        %}
+      </div>
+
+      <button
+        type="button"
+        class="am-cart-line-item__remove am-cart-line-item__remove--mobile"
+        data-remove-line
+        aria-label="{{ 'cart.items.remove' | t }}"
+      >
+        <span class="am-cart-line-item__remove-icon">
+          {% render 'icon-delete' %}
+        </span>
+      </button>
+    </div>
+  </div>
+</am-cart-line-item>
+
+{% stylesheet %}
+  /* Drawer 强制显示移动端控件 */
+  .am-cart-line-item__mobile-controls--force-show {
+    display: flex !important;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  /* Drawer 模式下的单价块紧贴标题 */
+  .am-cart-line-item__unit-prices--drawer {
+    margin-top: 0.15rem;
+  }
+{% endstylesheet %}
