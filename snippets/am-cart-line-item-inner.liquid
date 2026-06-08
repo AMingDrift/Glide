@@ -12,7 +12,10 @@
 {% assign item = item | default: line_item %}
 {% assign index0 = index0 | default: 0 %}
 {% assign mode = mode | default: 'table' %}
-{% assign is_drawer = mode == 'drawer' %}
+{% assign is_drawer = false %}
+{% if mode == 'drawer' %}
+  {% assign is_drawer = true %}
+{% endif %}
 
 <am-cart-line-item
   class="am-cart-line-item"
