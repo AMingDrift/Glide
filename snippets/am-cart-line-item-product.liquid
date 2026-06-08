@@ -47,11 +47,6 @@
         <span class="am-cart-line-item__unit-price--current">
           {{ item.final_price | money_with_currency }}
         </span>
-        {% if item.original_price > item.final_price %}
-          <span class="am-cart-line-item__unit-price--compare">
-            {{ item.original_price | money_with_currency }}
-          </span>
-        {% endif %}
       </div>
     {% endif %}
 
