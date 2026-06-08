@@ -1,12 +1,13 @@
-{% comment %} snippets/am-cart-line-item-inner.liquid {% endcomment %}
+{% comment %} snippets/am-cart-line-item-product.liquid {% endcomment %}
 {% comment %}
-  通用行内内容渲染，仅负责 <am-cart-line-item> 及其内部布局，
-  外层是 table 的 <tr> 或 drawer list 的 <li> 由调用方控制。
+  负责渲染 cart line item 的「商品信息部分」，用于：
+    - Cart 页面 product 列（mode: 'table'）
+    - Cart Drawer 列表行（mode: 'drawer'）
 
-  接收参数：
-    - item: line item 对象（必需）
-    - index0: 行 index（可选，默认 0）
-    - mode: 'table' | 'drawer'，决定部分内容显示策略
+  参数：
+    - item: line item 对象（必填）
+    - index0: 行索引（可选，默认 0）
+    - mode: 'table' | 'drawer'
 {% endcomment %}
 
 {% assign item = item | default: line_item %}
@@ -39,7 +40,7 @@
     </a>
 
     {%- comment -%}
-      Drawer 模式下：在标题下面直接加一行当前单价
+      Drawer 模式：在标题下方显示当前单价（现价 + 划线原价）
     {%- endcomment -%}
     {% if is_drawer %}
       <div class="am-cart-line-item__unit-prices am-cart-line-item__unit-prices--drawer">
@@ -55,7 +56,7 @@
     {% endif %}
 
     {%- comment -%}
-      行级折扣标签：在 Drawer 模式下隐藏
+      行级折扣标签：Drawer 模式下隐藏
     {%- endcomment -%}
     {% if item.line_level_discount_allocations.size > 0 and is_drawer == false %}
       <div class="am-cart-line-item__discounts">
@@ -112,8 +113,8 @@
 
     {%- comment -%}
       移动端数量 + 删除控件：
-      - table 模式下，默认只在移动端展示（受原有媒体查询控制）
-      - drawer 模式下，我们希望它在所有视口下都展示，所以加一个强制显示的类
+      - table 模式：默认只在小屏 CSS 下显示
+      - drawer 模式：所有视口都显示，所以添加强制显示的类
     {%- endcomment -%}
     <div class="am-cart-line-item__mobile-controls{% if is_drawer %} am-cart-line-item__mobile-controls--force-show{% endif %}">
       <div class="am-cart-line-item__mobile-quantity">
@@ -144,7 +145,7 @@
 </am-cart-line-item>
 
 {% stylesheet %}
-  /* ====== 行级组件样式：仅作用于 .am-cart-line-item 及其子元素 ====== */
+  /* ====== Cart line item — 产品部分通用样式 ====== */
 
   .am-cart-line-item {
     display: grid;
@@ -199,7 +200,7 @@
     list-style: none;
   }
 
-  /* 行级折扣标签容器 */
+  /* 行级折扣标签容器（Drawer 下不会输出这块 DOM） */
   .am-cart-line-item__discounts {
     margin-top: 0.25rem;
     display: flex;
@@ -207,7 +208,6 @@
     gap: 0.25rem;
   }
 
-  /* 单个折扣标签 */
   .am-cart-line-item__discount-badge {
     display: inline-flex;
     align-items: center;
@@ -257,7 +257,10 @@
     font-weight: 500;
   }
 
-  /* 单价 Price 区块 */
+  .am-cart-line-item__property-value {
+  }
+
+  /* 单价块，Drawer 会额外加 --drawer 类 */
 
   .am-cart-line-item__unit-prices {
     display: flex;
@@ -277,67 +280,8 @@
     text-decoration: line-through;
   }
 
-  /* 行小计 */
-
-  .am-cart-line-item__price {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    font-size: 0.875rem;
-  }
-
-  .am-cart-line-item__price--current {
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .am-cart-line-item__price--compare {
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-    text-decoration: line-through;
-  }
-
-  .am-cart-line-item__summary {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  /* 删除按钮 */
-
-  .am-cart-line-item__actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-  }
-
-  .am-cart-line-item__remove {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 0.875rem;
-    text-decoration: none;
-    padding: 0;
-    color: rgba(var(--color-foreground), 1); /* 供 SVG currentColor 使用 */
-  }
-
-  .am-cart-line-item__remove:hover {
-    opacity: 0.8;
-  }
-
-  .am-cart-line-item__remove-icon {
-    width: 16px;
-    height: 16px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .am-cart-line-item__remove-icon .icon-delete {
-    width: 100%;
-    height: 100%;
-    display: block;
+  .am-cart-line-item__unit-prices--drawer {
+    margin-top: 0.15rem;
   }
 
   /* 移动端数量 + 删除控件，默认 PC 隐藏 */
@@ -372,7 +316,7 @@
     }
   }
 
-  /* Drawer 模式下强制显示移动控件 */
+  /* Drawer 模式下强制显示移动控件（适用于所有视口） */
   .am-cart-line-item__mobile-controls--force-show {
     display: flex !important;
     flex-wrap: nowrap;
@@ -380,10 +324,5 @@
     margin-top: 0.5rem;
     align-items: center;
     justify-content: flex-start;
-  }
-
-  /* Drawer 模式下的单价块紧贴标题 */
-  .am-cart-line-item__unit-prices--drawer {
-    margin-top: 0.15rem;
   }
 {% endstylesheet %}
