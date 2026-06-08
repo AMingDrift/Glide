@@ -1,0 +1,472 @@
+{% comment %} sections/main-cart-drawer.liquid {% endcomment %}
+<div
+  class="am-main-cart-drawer"
+  data-main-cart-drawer
+  aria-hidden="true"
+>
+  <div class="am-main-cart-drawer__overlay" data-main-cart-drawer-overlay></div>
+
+  <aside class="am-main-cart-drawer__panel" data-main-cart-drawer-panel>
+    <div
+      class="am-main-cart-drawer__inner"
+      data-cart-section
+      data-section-type="main-cart-drawer"
+      data-cart-url="{{ routes.cart_url }}"
+    >
+      <header class="am-main-cart-drawer__header">
+        <h2 class="am-main-cart-drawer__title">
+          {{ 'cart.items.heading' | t }}
+        </h2>
+        <button
+          type="button"
+          class="am-main-cart-drawer__close"
+          data-main-cart-drawer-close
+          aria-label="{{ 'cart.items.close_drawer' | default: 'Close cart' }}"
+        >
+          &times;
+        </button>
+      </header>
+
+      {% if cart == empty %}
+        <div class="am-main-cart-drawer__empty-state">
+          <p class="am-main-cart-drawer__empty-text">
+            {{ 'cart.items.empty' | t }}
+          </p>
+          <a
+            href="{{ routes.all_products_collection_url | default: routes.root_url }}"
+            class="button"
+          >
+            {{ 'cart.items.continue_shopping' | t }}
+          </a>
+        </div>
+      {% else %}
+        <div class="am-main-cart-drawer__body">
+          <div class="am-main-cart-drawer__items">
+            <ul class="am-main-cart-drawer__list">
+              {% for item in cart.items %}
+                <li
+                  class="am-main-cart-drawer__item"
+                  data-cart-item
+                >
+                  <div class="am-main-cart-drawer__item-main">
+                    {% render 'am-cart-line-item-product', item: item, index0: forloop.index0, mode: 'drawer' %}
+                  </div>
+
+                  <div class="am-main-cart-drawer__line-summary">
+                    <span class="am-cart-line-item__price" data-line-price>
+                      <span class="am-cart-line-item__price--current">
+                        {{ item.final_line_price | money_with_currency }}
+                      </span>
+                      {% if item.original_line_price > item.final_line_price %}
+                        <span class="am-cart-line-item__price--compare">
+                          {{ item.original_line_price | money_with_currency }}
+                        </span>
+                      {% endif %}
+                    </span>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <footer class="am-main-cart-drawer__footer">
+            <div class="am-main-cart-drawer__totals">
+              <span class="am-main-cart-drawer__totals-label">
+                {{ 'cart.items.subtotal' | default: 'Subtotal' | t }}
+              </span>
+              <span class="am-main-cart-drawer__totals-value" data-cart-total>
+                {{ cart.total_price | money_with_currency }}
+              </span>
+            </div>
+
+            <div class="am-main-cart-drawer__actions">
+              <a
+                href="{{ routes.cart_url }}"
+                class="button button--secondary"
+              >
+                {{ 'cart.items.view_cart' | default: 'View cart' | t }}
+              </a>
+
+              <form
+                action="{{ routes.cart_url }}"
+                method="post"
+                class="am-main-cart-drawer__checkout"
+              >
+                <button type="submit" name="checkout" class="button button--primary">
+                  {{ 'cart.items.checkout' | default: 'Checkout' | t }}
+                </button>
+              </form>
+            </div>
+          </footer>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+
+{% stylesheet %}
+  .am-main-cart-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  .am-main-cart-drawer__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .am-main-cart-drawer__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(420px, 100%);
+    background: rgba(var(--color-background), 1);
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.18);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .am-main-cart-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .am-main-cart-drawer__header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .am-main-cart-drawer__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .am-main-cart-drawer__close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .am-main-cart-drawer__empty-state {
+    flex: 1 1 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .am-main-cart-drawer__empty-text {
+    font-size: 0.95rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  .am-main-cart-drawer__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem;
+    gap: 1rem;
+    overflow: hidden;
+  }
+
+  .am-main-cart-drawer__items {
+    flex: 1 1 auto;
+    overflow-y: auto;
+  }
+
+  .am-main-cart-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .am-main-cart-drawer__item {
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .am-main-cart-drawer__item-main {
+    /* 内部就是 am-cart-line-item 的布局 */
+  }
+
+  .am-main-cart-drawer__line-summary {
+    margin-left: 116px; /* 约等于 media 宽度(100px) + grid gap，可按实际视觉微调 */
+    font-size: 0.875rem;
+  }
+
+  .am-main-cart-drawer__footer {
+    padding: 0.75rem 1.25rem 1.25rem;
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .am-main-cart-drawer__totals {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+  }
+
+  .am-main-cart-drawer__totals-label {
+    color: rgba(var(--color-foreground), 0.8);
+  }
+
+  .am-main-cart-drawer__totals-value {
+    font-weight: 600;
+  }
+
+  .am-main-cart-drawer__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .am-main-cart-drawer--open {
+    pointer-events: auto;
+  }
+
+  .am-main-cart-drawer--open .am-main-cart-drawer__overlay {
+    opacity: 1;
+  }
+
+  .am-main-cart-drawer--open .am-main-cart-drawer__panel {
+    transform: translateX(0%);
+  }
+
+  @media (max-width: 768px) {
+    .am-main-cart-drawer__panel {
+      width: min(100%, 420px);
+    }
+
+    .am-main-cart-drawer__line-summary {
+      margin-left: 0;
+      align-self: flex-end;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const DRAWER_SECTION_TYPE = 'main-cart-drawer';
+
+    if (!window.themeSectionRegistry) {
+      window.themeSectionRegistry = {
+        types: {},
+        register(type, hooks) {
+          this.types[type] = hooks;
+        },
+        init(container) {
+          const type = container.getAttribute('data-section-type');
+          const hooks = this.types[type];
+          if (hooks && typeof hooks.onLoad === 'function') {
+            hooks.onLoad(container);
+          }
+        },
+        unload(container) {
+          const type = container.getAttribute('data-section-type');
+          const hooks = this.types[type];
+          if (hooks && typeof hooks.onUnload === 'function') {
+            hooks.onUnload(container);
+          }
+        },
+      };
+    }
+
+    function initDrawerSection(container) {
+      const drawerRoot = document.querySelector('[data-main-cart-drawer]');
+      if (!drawerRoot) return;
+
+      const overlay = drawerRoot.querySelector('[data-main-cart-drawer-overlay]');
+      const panel = drawerRoot.querySelector('[data-main-cart-drawer-panel]');
+      const closeBtn = drawerRoot.querySelector('[data-main-cart-drawer-close]');
+
+      function openDrawer() {
+        drawerRoot.classList.add('am-main-cart-drawer--open');
+        drawerRoot.setAttribute('aria-hidden', 'false');
+        document.documentElement.classList.add('am-main-cart-drawer-open');
+      }
+
+      function closeDrawer() {
+        drawerRoot.classList.remove('am-main-cart-drawer--open');
+        drawerRoot.setAttribute('aria-hidden', 'true');
+        document.documentElement.classList.remove('am-main-cart-drawer-open');
+      }
+
+      drawerRoot.__openDrawer = openDrawer;
+      drawerRoot.__closeDrawer = closeDrawer;
+
+      if (overlay) overlay.addEventListener('click', closeDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+
+      const list = container.querySelector('.am-main-cart-drawer__list');
+      if (!list) return;
+
+      list.addEventListener('change', (event) => {
+        const input = event.target.closest('[data-quantity-input]');
+        if (!input) return;
+        handleQuantityChange(input);
+      });
+
+      list.addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-remove-line]');
+        if (!removeBtn) return;
+
+        const row = removeBtn.closest('[data-cart-item]');
+        if (!row) return;
+
+        const input = row.querySelector('[data-quantity-input]');
+        if (!input) return;
+
+        input.value = '0';
+        handleQuantityChange(input);
+      });
+
+      async function handleQuantityChange(input) {
+        const row = input.closest('[data-cart-item]');
+        if (!row) return;
+
+        const lineIndex = Array.from(list.children).indexOf(row) + 1;
+        const quantity = parseInt(input.value || '0', 10);
+        if (Number.isNaN(quantity) || lineIndex < 1) return;
+
+        const sectionWrapper = drawerRoot.closest('.shopify-section');
+        if (!sectionWrapper) {
+          window.location.reload();
+          return;
+        }
+
+        row.classList.add('is-loading');
+
+        try {
+          await updateDrawerCartLine({
+            line: lineIndex,
+            quantity,
+            sectionId: sectionWrapper.id.replace('shopify-section-', ''),
+          });
+        } finally {
+          row.classList.remove('is-loading');
+        }
+      }
+
+      async function refreshDrawerSection() {
+        const sectionWrapper = drawerRoot.closest('.shopify-section');
+        if (!sectionWrapper) return;
+
+        const sectionId = sectionWrapper.id.replace('shopify-section-', '');
+        const url = new URL(window.location.href);
+        url.searchParams.set('section_id', sectionId);
+
+        const response = await fetch(url.toString(), {
+          method: 'GET',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+
+        if (!response.ok) {
+          console.error('Failed to refresh cart drawer section');
+          return;
+        }
+
+        const html = await response.text();
+        const temp = document.createElement('div');
+        temp.innerHTML = html;
+
+        const newDrawerRoot = temp.querySelector('[data-main-cart-drawer]');
+        if (!newDrawerRoot) return;
+
+        const newPanel = newDrawerRoot.querySelector('[data-main-cart-drawer-panel]');
+        if (newPanel && panel) {
+          panel.innerHTML = newPanel.innerHTML;
+        }
+
+        const newContainer = drawerRoot.querySelector('[data-cart-section]');
+        if (newContainer) {
+          initDrawerSection(newContainer);
+        }
+      }
+
+      async function updateDrawerCartLine({ line, quantity, sectionId }) {
+        try {
+          const payload = {
+            line,
+            quantity,
+            sections: [sectionId],
+            sections_url: window.location.pathname,
+          };
+
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => null);
+            console.error('Cart change error', errorData || response.status);
+            return;
+          }
+
+          await refreshDrawerSection();
+        } catch (error) {
+          console.error('updateDrawerCartLine error', error);
+          window.location.reload();
+        }
+      }
+
+      window.openMainCartDrawer = async function () {
+        await refreshDrawerSection();
+        openDrawer();
+      };
+    }
+
+    window.themeSectionRegistry.register(DRAWER_SECTION_TYPE, {
+      onLoad(container) {
+        initDrawerSection(container);
+      },
+      onUnload(_container) {},
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.querySelector('[data-section-type="' + DRAWER_SECTION_TYPE + '"]');
+      if (!container) return;
+      window.themeSectionRegistry.init(container);
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Main cart drawer",
+  "settings": [],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Main cart drawer"
+    }
+  ]
+}
+{% endschema %}
