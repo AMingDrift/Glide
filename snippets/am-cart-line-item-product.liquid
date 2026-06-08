@@ -290,6 +290,24 @@
     display: none;
   }
 
+  .am-cart-line-item__price {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.875rem;
+  }
+
+  .am-cart-line-item__price--current {
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-cart-line-item__price--compare {
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+    text-decoration: line-through;
+  }
+
   /* 删除按钮 */
   .am-cart-line-item__remove {
     background: none;
