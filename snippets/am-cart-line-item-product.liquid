@@ -290,6 +290,29 @@
     display: none;
   }
 
+  /* 删除按钮 */
+  .am-cart-line-item__remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    text-decoration: none;
+    padding: 0;
+    color: rgba(var(--color-foreground), 1); /* 供 SVG currentColor 使用 */
+  }
+
+  .am-cart-line-item__remove:hover {
+    opacity: 0.8;
+  }
+
+  .am-cart-line-item__remove-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   @media (max-width: 768px) {
     .am-cart-line-item__media {
       width: 90px;
