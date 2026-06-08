@@ -111,10 +111,10 @@
           class="product-main__add-to-cart button button--invert-on-hover"
           data-default-label="{{ 'products.product.add_to_cart' | t }}"
           data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+          data-add-to-cart
           {% unless current_variant.available %}
             disabled
           {% endunless %}
-          data-add-to-cart
         >
           {%- if current_variant.available -%}
             {{ 'products.product.add_to_cart' | t }}
