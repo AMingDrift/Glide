@@ -237,6 +237,34 @@
     transform: translateX(0%);
   }
 
+  html.am-main-cart-drawer-open,
+  body.am-main-cart-drawer-open {
+    overflow: hidden;
+    height: 100%;
+  }
+
+  /* Drawer 面板本身内部滚动，你现在大致已经这样写了： */
+  .am-main-cart-drawer__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(420px, 100%);
+    background: rgba(var(--color-background), 1);
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.18);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    /* 不要加 overflow-y: auto 在这里，而是给内部 content 用 */
+  }
+
+  .am-main-cart-drawer__items {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch; /* 移动端顺滑滚动 */
+  }
+
   @media (max-width: 768px) {
     .am-main-cart-drawer__panel {
       width: min(100%, 420px);
