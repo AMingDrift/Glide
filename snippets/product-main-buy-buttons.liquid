@@ -114,6 +114,7 @@
           {% unless current_variant.available %}
             disabled
           {% endunless %}
+          data-add-to-cart
         >
           {%- if current_variant.available -%}
             {{ 'products.product.add_to_cart' | t }}
