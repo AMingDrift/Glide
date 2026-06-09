@@ -1,4 +1,4 @@
-// assets/am-cart-drawer-trigger.js
+// assets/main-cart-drawer-trigger.js
 document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-add-to-cart]");
@@ -9,61 +9,77 @@ document.addEventListener("DOMContentLoaded", () => {
 
     event.preventDefault();
 
-    // 如果已经在 loading 状态，直接忽略后续点击，避免重复请求
-    if (button.classList.contains("is-loading")) {
+    // 避免重复点击
+    if (button.dataset.loading === "true") {
       return;
     }
 
-    // 加载中效果：复用 base-v2.css 中的 .is-loading
-    button.classList.add("is-loading");
-    // 可选：为了语义和无障碍，再加 disabled
+    button.dataset.loading = "true";
+
+    // 禁用按钮
     button.setAttribute("disabled", "disabled");
 
-    // const formData = new FormData(form);
+    // 如果按钮内部已经有 spinner，就不要重复插入
+    let spinner = button.querySelector(".am-btn-spinner-inline");
+    if (!spinner) {
+      spinner = document.createElement("span");
+      spinner.className = "am-btn-spinner-inline";
+      spinner.setAttribute("aria-hidden", "true");
 
-    // try {
-    //   const response = await fetch("/cart/add.js", {
-    //     method: "POST",
-    //     headers: {
-    //       Accept: "application/json",
-    //     },
-    //     body: formData,
-    //   });
+      // 插入到按钮内容最前面
+      if (button.firstChild) {
+        button.insertBefore(spinner, button.firstChild);
+      } else {
+        button.appendChild(spinner);
+      }
+    }
 
-    //   if (!response.ok) {
-    //     const errorData = await response.json().catch(() => null);
-    //     console.error("Add to cart failed", errorData || response.status);
+    const formData = new FormData(form);
 
-    //     // 失败时也要恢复按钮状态
-    //     button.classList.remove("is-loading");
-    //     button.removeAttribute("disabled");
+    try {
+      const response = await fetch("/cart/add.js", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+        },
+        body: formData,
+      });
 
-    //     // 如果你有全局 toast，可以在这里调用 window.showToast
-    //     if (typeof window.showToast === "function") {
-    //       window.showToast("Unable to add to cart. Please try again.", {
-    //         type: "error",
-    //         duration: 4000,
-    //       });
-    //     }
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        console.error("Add to cart failed", errorData || response.status);
 
-    //     return;
-    //   }
+        restoreButton(button);
+        if (typeof window.showToast === "function") {
+          window.showToast("Unable to add to cart. Please try again.", {
+            type: "error",
+            duration: 4000,
+          });
+        }
+        return;
+      }
 
-    //   // 添加成功后刷新并打开 Drawer
-    //   if (typeof window.openMainCartDrawer === "function") {
-    //     await window.openMainCartDrawer();
-    //   }
-    // } catch (error) {
-    //   console.error("Add to cart error", error);
-    //   // 出错也不要忘了恢复按钮
-    //   button.classList.remove("is-loading");
-    //   button.removeAttribute("disabled");
-    //   window.location.reload();
-    //   return;
-    // }
+      // 添加成功后刷新并打开 Drawer
+      if (typeof window.openMainCartDrawer === "function") {
+        await window.openMainCartDrawer();
+      }
 
-    // // 正常情况下：Drawer 已经刷新并打开，这里再清理 loading
-    // button.classList.remove("is-loading");
-    // button.removeAttribute("disabled");
+      // Drawer 打开后恢复按钮
+      restoreButton(button);
+    } catch (error) {
+      console.error("Add to cart error", error);
+      restoreButton(button);
+      window.location.reload();
+    }
   });
+
+  function restoreButton(button) {
+    button.dataset.loading = "false";
+    button.removeAttribute("disabled");
+
+    const spinner = button.querySelector(".am-btn-spinner-inline");
+    if (spinner) {
+      spinner.remove();
+    }
+  }
 });
