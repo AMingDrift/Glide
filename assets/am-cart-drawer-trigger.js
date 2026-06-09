@@ -36,41 +36,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const formData = new FormData(form);
 
-    try {
-      const response = await fetch("/cart/add.js", {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-        },
-        body: formData,
-      });
+    // try {
+    //   const response = await fetch("/cart/add.js", {
+    //     method: "POST",
+    //     headers: {
+    //       Accept: "application/json",
+    //     },
+    //     body: formData,
+    //   });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        console.error("Add to cart failed", errorData || response.status);
+    //   if (!response.ok) {
+    //     const errorData = await response.json().catch(() => null);
+    //     console.error("Add to cart failed", errorData || response.status);
 
-        restoreButton(button);
-        if (typeof window.showToast === "function") {
-          window.showToast("Unable to add to cart. Please try again.", {
-            type: "error",
-            duration: 4000,
-          });
-        }
-        return;
-      }
+    //     restoreButton(button);
+    //     if (typeof window.showToast === "function") {
+    //       window.showToast("Unable to add to cart. Please try again.", {
+    //         type: "error",
+    //         duration: 4000,
+    //       });
+    //     }
+    //     return;
+    //   }
 
-      // 添加成功后刷新并打开 Drawer
-      if (typeof window.openMainCartDrawer === "function") {
-        await window.openMainCartDrawer();
-      }
+    //   // 添加成功后刷新并打开 Drawer
+    //   if (typeof window.openMainCartDrawer === "function") {
+    //     await window.openMainCartDrawer();
+    //   }
 
-      // Drawer 打开后恢复按钮
-      restoreButton(button);
-    } catch (error) {
-      console.error("Add to cart error", error);
-      restoreButton(button);
-      window.location.reload();
-    }
+    //   // Drawer 打开后恢复按钮
+    //   restoreButton(button);
+    // } catch (error) {
+    //   console.error("Add to cart error", error);
+    //   restoreButton(button);
+    //   window.location.reload();
+    // }
   });
 
   function restoreButton(button) {
