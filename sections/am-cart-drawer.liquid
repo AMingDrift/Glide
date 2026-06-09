@@ -258,7 +258,7 @@
       return window.innerWidth - document.documentElement.clientWidth;
     }
 
-    // 锁定 body 滚动，并用 padding-right 补偿
+    // 锁定 body 滚动，并用 padding-right 补偿滚动条消失的宽度
     function lockBodyScroll() {
       const scrollBarWidth = getScrollbarWidth();
       document.body.classList.add('am-main-cart-drawer-open');
@@ -439,6 +439,7 @@
         }
       }
 
+      // 供 Add to cart 调用
       window.openMainCartDrawer = async function () {
         await refreshDrawerSection();
         openDrawer();
