@@ -93,7 +93,7 @@
 
 {% stylesheet %}
   body.am-main-cart-drawer-open {
-    overflow: hidden;
+    pointer-events: none;
   }
   .am-main-cart-drawer {
     position: fixed;
@@ -103,7 +103,7 @@
   }
 
   .am-main-cart-drawer__overlay {
-    position: absolute;
+    position: fixed;
     display: block !important;
     inset: 0;
     background: rgba(0, 0, 0, 0.4);
