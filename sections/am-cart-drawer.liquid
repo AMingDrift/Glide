@@ -92,10 +92,9 @@
 </div>
 
 {% stylesheet %}
-  /* 锁 body 滚动 + 简单补偿滚动条消失的宽度（按 6px 估算） */
+  /* 锁 body 滚动 */
   body.am-main-cart-drawer-open {
     overflow: hidden;
-    width: calc(100% - 6px);
   }
 
   .am-main-cart-drawer {
@@ -277,6 +276,25 @@
       };
     }
 
+    // 计算滚动条宽度
+    function getScrollbarWidth() {
+      return window.innerWidth - document.documentElement.clientWidth;
+    }
+
+    // 锁定 body 滚动，并用 padding-right 补偿滚动条消失的宽度，避免布局抖动
+    function lockBodyScroll() {
+      const scrollBarWidth = getScrollbarWidth();
+      document.body.classList.add('am-main-cart-drawer-open');
+      if (scrollBarWidth > 0) {
+        document.body.style.paddingRight = scrollBarWidth + 'px';
+      }
+    }
+
+    // 恢复 body 滚动和 padding-right
+    function unlockBodyScroll() {
+      document.body.classList.remove('am-main-cart-drawer-open');
+      document.body.style.paddingRight = '';
+    }
     function initDrawerSection(container) {
       const drawerRoot = document.querySelector('[data-main-cart-drawer]');
       if (!drawerRoot) return;
