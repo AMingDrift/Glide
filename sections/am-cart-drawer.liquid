@@ -92,7 +92,6 @@
 </div>
 
 {% stylesheet %}
-  /* 锁 body 滚动 */
   body.am-main-cart-drawer-open {
     overflow: hidden;
   }
@@ -106,7 +105,6 @@
 
   .am-main-cart-drawer__overlay {
     position: fixed;
-    display: block !important;
     inset: 0;
     background: rgba(0, 0, 0, 0.4);
     opacity: 0;
@@ -114,20 +112,21 @@
     overscroll-behavior: none;
   }
 
+  /* 修改后的 panel：桌面端有留白 + 圆角 */
   .am-main-cart-drawer__panel {
     position: absolute;
-    top: 1.5rem; /* 距离顶部留白 */
-    right: 1.5rem; /* 距离右侧留白 */
-    bottom: 1.5rem; /* 距离底部留白 */
-    width: min(420px, 100% - 3rem); /* 宽度再扣掉左右 margin，避免超出 */
+    top: 1.5rem;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: min(420px, 100% - 3rem);
     background: rgba(var(--color-background), 1);
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
     transform: translateX(100%);
     transition: transform 0.25s ease;
     display: flex;
     flex-direction: column;
-    border-radius: 16px; /* 圆角 */
-    overflow: hidden; /* 让内部内容跟着圆角裁切 */
+    border-radius: 16px;
+    overflow: hidden;
   }
 
   .am-main-cart-drawer__inner {
@@ -187,7 +186,7 @@
     flex: 1 1 auto;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain; /* 防止滚动穿透到页面 */
+    overscroll-behavior: contain;
   }
 
   .am-main-cart-drawer__list {
