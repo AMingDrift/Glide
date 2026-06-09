@@ -6,6 +6,78 @@
   if (window.themeUtils) return;
 
   /**
+   * 全局 Section 注册中心：
+   * - 用于在各个 section 脚本中注册 onLoad/onUnload 等钩子
+   * - 避免在每个 section 文件里重复定义
+   */
+  if (!window.themeSectionRegistry) {
+    window.themeSectionRegistry = {
+      types: {},
+      /**
+       * 注册一个 section 类型
+       * @param {string} type - 比如 'am-main-cart-items'、'main-cart-drawer'
+       * @param {{onLoad?: Function, onUnload?: Function}} hooks
+       */
+      register(type, hooks) {
+        this.types[type] = hooks || {};
+      },
+      /**
+       * 初始化指定容器（单个 section 实例）
+       */
+      init(container) {
+        if (!container) return;
+        var type = container.getAttribute("data-section-type");
+        if (!type) return;
+        var hooks = this.types[type];
+        if (hooks && typeof hooks.onLoad === "function") {
+          hooks.onLoad(container);
+        }
+      },
+      /**
+       * 卸载指定容器（在 theme editor 中 section 被卸载时使用）
+       */
+      unload(container) {
+        if (!container) return;
+        var type = container.getAttribute("data-section-type");
+        if (!type) return;
+        var hooks = this.types[type];
+        if (hooks && typeof hooks.onUnload === "function") {
+          hooks.onUnload(container);
+        }
+      },
+      /**
+       * 初始化当前文档中所有带 data-section-type 的容器
+       * 可用于 DOMContentLoaded 之后一次性调用
+       */
+      initAll(root) {
+        var scope = root || document;
+        var containers = scope.querySelectorAll("[data-section-type]");
+        for (var i = 0; i < containers.length; i++) {
+          this.init(containers[i]);
+        }
+      },
+    };
+
+    // 通用事件绑定：针对 theme editor 的 section load/unload 事件
+    document.addEventListener("shopify:section:load", function (event) {
+      var container = event.target.querySelector("[data-section-type]");
+      if (!container) return;
+      window.themeSectionRegistry.init(container);
+    });
+
+    document.addEventListener("shopify:section:unload", function (event) {
+      var container = event.target.querySelector("[data-section-type]");
+      if (!container) return;
+      window.themeSectionRegistry.unload(container);
+    });
+
+    // 首次页面加载时初始化所有 section 容器
+    document.addEventListener("DOMContentLoaded", function () {
+      window.themeSectionRegistry.initAll();
+    });
+  }
+
+  /**
    * 通用工具：给某个 section 或它内部的某个区域加 / 去 loading 样式
    *
    * 使用方式：
