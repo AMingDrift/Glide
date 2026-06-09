@@ -277,6 +277,7 @@
 
 {% javascript %}
   (() => {
+    const SECTION_TYPE = 'am-main-cart-items';
 
     function createCartPatchHandler({ row, lineKey, quantity, lineIndex }) {
       return function patchHandler({ wrapperEl, newRoot }) {
@@ -527,7 +528,6 @@
       }
     }
 
-    const SECTION_TYPE = 'am-main-cart-items';
     window.themeSectionRegistry?.register(SECTION_TYPE, {
       onLoad(container) {
         initCartSection(container);
