@@ -279,29 +279,6 @@
   (() => {
     const SECTION_TYPE = 'am-main-cart-items';
 
-    if (!window.themeSectionRegistry) {
-      window.themeSectionRegistry = {
-        types: {},
-        register(type, hooks) {
-          this.types[type] = hooks;
-        },
-        init(container) {
-          const type = container.getAttribute('data-section-type') || SECTION_TYPE;
-          const hooks = this.types[type];
-          if (hooks && typeof hooks.onLoad === 'function') {
-            hooks.onLoad(container);
-          }
-        },
-        unload(container) {
-          const type = container.getAttribute('data-section-type') || SECTION_TYPE;
-          const hooks = this.types[type];
-          if (hooks && typeof hooks.onUnload === 'function') {
-            hooks.onUnload(container);
-          }
-        },
-      };
-    }
-
     function createCartPatchHandler({ row, lineKey, quantity, lineIndex }) {
       return function patchHandler({ wrapperEl, newRoot }) {
         try {
@@ -551,29 +528,11 @@
       }
     }
 
-    window.themeSectionRegistry.register(SECTION_TYPE, {
+    window.themeSectionRegistry?.register(SECTION_TYPE, {
       onLoad(container) {
         initCartSection(container);
       },
       onUnload(_container) {},
-    });
-
-    document.addEventListener('shopify:section:load', (event) => {
-      const container = event.target.querySelector('[data-cart-section]');
-      if (!container) return;
-      window.themeSectionRegistry.init(container);
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const container = document.querySelector('[data-cart-section]');
-      if (!container) return;
-      window.themeSectionRegistry.init(container);
-    });
-
-    document.addEventListener('shopify:section:unload', (event) => {
-      const container = event.target.querySelector('[data-cart-section]');
-      if (!container) return;
-      window.themeSectionRegistry.unload(container);
     });
   })();
 {% endjavascript %}
