@@ -253,10 +253,12 @@
     /* 不要加 overflow-y: auto 在这里，而是给内部 content 用 */
   }
 
+  /* Drawer 内部滚动区域，禁止 scroll chaining */
   .am-main-cart-drawer__items {
     flex: 1 1 auto;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch; /* 移动端顺滑滚动 */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 
   @media (max-width: 768px) {
