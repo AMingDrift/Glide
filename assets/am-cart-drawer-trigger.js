@@ -15,18 +15,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     button.dataset.loading = "true";
-
-    // 禁用按钮
     button.setAttribute("disabled", "disabled");
 
-    // 如果按钮内部已经有 spinner，就不要重复插入
     let spinner = button.querySelector(".am-btn-spinner-inline");
     if (!spinner) {
       spinner = document.createElement("span");
       spinner.className = "am-btn-spinner-inline";
       spinner.setAttribute("aria-hidden", "true");
 
-      // 插入到按钮内容最前面
       if (button.firstChild) {
         button.insertBefore(spinner, button.firstChild);
       } else {
@@ -37,7 +33,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const formData = new FormData(form);
 
     try {
-      const response = await fetch("/cart/add.js", {
+      // 这里的 'am-cart-drawer' 要和你的 section 里使用的 sectionId 对应
+      const drawerSectionId = "am-cart-drawer";
+
+      const response = await fetch(`/cart/add.js?sections=${encodeURIComponent(drawerSectionId)}`, {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -45,9 +44,10 @@ document.addEventListener("DOMContentLoaded", () => {
         body: formData,
       });
 
+      const data = await response.json().catch(() => null);
+
       if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        console.error("Add to cart failed", errorData || response.status);
+        console.error("Add to cart failed", data || response.status);
 
         restoreButton(button);
         if (typeof window.showToast === "function") {
@@ -59,18 +59,23 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // 添加成功后刷新并打开 Drawer
-      if (typeof window.openMainCartDrawer === "function") {
-        await window.openMainCartDrawer();
+      // 用返回的 sections 更新 Drawer
+      if (data && data.sections && typeof window.updateCartDrawerFromSections === "function") {
+        window.updateCartDrawerFromSections(data.sections, drawerSectionId);
       }
 
-      // Drawer 打开后恢复按钮
-      restoreButton(button);
+      // 打开 Drawer
+      if (typeof window.openMainCartDrawer === "function") {
+        window.openMainCartDrawer();
+      }
     } catch (error) {
       console.error("Add to cart error", error);
       restoreButton(button);
       window.location.reload();
+      return;
     }
+
+    restoreButton(button);
   });
 
   function restoreButton(button) {
