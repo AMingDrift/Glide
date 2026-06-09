@@ -344,6 +344,9 @@
       const list = container.querySelector('.am-main-cart-drawer__list');
       if (!list) return;
 
+      // 防止并发更新（用户暴力连点 + / -）
+      let isUpdating = false;
+
       list.addEventListener('change', (event) => {
         const input = event.target.closest('[data-quantity-input]');
         if (!input) return;
@@ -364,7 +367,7 @@
         handleQuantityChange(input);
       });
 
-      function handleQuantityChange(input) {
+      async function handleQuantityChange(input) {
         const row = input.closest('[data-cart-item]');
         if (!row) return;
 
@@ -372,49 +375,63 @@
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
 
-        if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
-          window.location.reload();
-          return;
-        }
-
         row.classList.add('is-loading');
 
-        const payload = {
-          line: lineIndex,
-          quantity,
-          sections: [sectionId],
-          sections_url: window.location.pathname,
-        };
+        try {
+          await updateDrawerCartLine({
+            line: lineIndex,
+            quantity,
+            sectionId,
+          });
+        } finally {
+          row.classList.remove('is-loading');
+        }
+      }
 
-        window.themeUtils.updateCartSections({
-          endpoint: '/cart/change.js',
-          payload,
-          sectionWrappers: [
-            {
-              wrapperEl: sectionWrapper,
-              sectionId,
-              // 用整段 section HTML 更新 Drawer（和 am-main-cart-items 中 cart 区域类似）
-              onReinit(wrapperEl) {
-                const html = (wrapperEl && wrapperEl.innerHTML) || null;
-                if (!html) return;
-                // 这里 wrapperEl.innerHTML 已经是 data.sections[sectionId] 的内容
-                applyDrawerSectionHTML(html);
-              },
+      async function updateDrawerCartLine({ line, quantity, sectionId }) {
+        if (isUpdating) return;
+        isUpdating = true;
+
+        try {
+          const payload = {
+            line,
+            quantity,
+            sections: [sectionId],
+            sections_url: window.location.pathname,
+          };
+
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
             },
-          ],
-          onBeforeUpdate() {
-            // 这里已经在上面 row 加了 is-loading，如果你希望整个 section loading，可以在此再加 class
-          },
-          onAfterUpdate() {
-            // 这里可以做一些额外处理（如果需要）
-          },
-          onErrorFallback(error) {
-            console.error('Drawer cart update error:', error);
-            row.classList.remove('is-loading');
-            // 出错时直接整页刷新，保证状态正确
-            window.location.reload();
-          },
-        });
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json().catch(() => null);
+
+          if (!response.ok) {
+            console.error('Cart change error', data || response.status);
+            return;
+          }
+
+          if (!data || !data.sections || !data.sections[sectionId]) {
+            console.error('Cart change: missing section HTML in response');
+            return;
+          }
+
+          // 用 /cart/change.js 返回的 section HTML 更新 Drawer
+          applyDrawerSectionHTML(data.sections[sectionId]);
+
+          // 保证 Drawer 仍然保持打开状态（万一新的 HTML 默认是关闭的样式）
+          openDrawer();
+        } catch (error) {
+          console.error('updateDrawerCartLine error', error);
+          window.location.reload();
+        } finally {
+          isUpdating = false;
+        }
       }
 
       // === 全局 API，供外部脚本使用 ===
@@ -429,6 +446,7 @@
         const targetId = targetSectionId || sectionId;
         if (!sections || !sections[targetId]) return;
         applyDrawerSectionHTML(sections[targetId]);
+        openDrawer();
       };
     }
 
