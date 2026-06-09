@@ -116,16 +116,18 @@
 
   .am-main-cart-drawer__panel {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(420px, 100%);
+    top: 1.5rem; /* 距离顶部留白 */
+    right: 1.5rem; /* 距离右侧留白 */
+    bottom: 1.5rem; /* 距离底部留白 */
+    width: min(420px, 100% - 3rem); /* 宽度再扣掉左右 margin，避免超出 */
     background: rgba(var(--color-background), 1);
-    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
     transform: translateX(100%);
     transition: transform 0.25s ease;
     display: flex;
     flex-direction: column;
+    border-radius: 16px; /* 圆角 */
+    overflow: hidden; /* 让内部内容跟着圆角裁切 */
   }
 
   .am-main-cart-drawer__inner {
