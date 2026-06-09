@@ -1,4 +1,4 @@
-// assets/main-cart-drawer-trigger.js
+// assets/am-cart-drawer-trigger.js
 document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-add-to-cart]");
