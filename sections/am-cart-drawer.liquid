@@ -92,6 +92,7 @@
 </div>
 
 {% stylesheet %}
+  /* 锁 body 滚动 + 简单补偿滚动条消失的宽度（按 6px 估算） */
   body.am-main-cart-drawer-open {
     overflow: hidden;
     width: calc(100% - 6px);
@@ -106,7 +107,6 @@
 
   .am-main-cart-drawer__overlay {
     position: fixed;
-    display: block !important;
     inset: 0;
     background: rgba(0, 0, 0, 0.4);
     opacity: 0;
@@ -184,6 +184,8 @@
   .am-main-cart-drawer__items {
     flex: 1 1 auto;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; /* 防止滚动穿透到页面 */
   }
 
   .am-main-cart-drawer__list {
@@ -198,10 +200,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-  }
-
-  .am-main-cart-drawer__item-main {
-    /* 内部就是 am-cart-line-item 的布局 */
   }
 
   .am-main-cart-drawer__footer {
@@ -244,38 +242,9 @@
     transform: translateX(0%);
   }
 
-  /* Drawer 面板本身内部滚动，你现在大致已经这样写了： */
-  .am-main-cart-drawer__panel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(420px, 100%);
-    background: rgba(var(--color-background), 1);
-    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.18);
-    transform: translateX(100%);
-    transition: transform 0.25s ease;
-    display: flex;
-    flex-direction: column;
-    /* 不要加 overflow-y: auto 在这里，而是给内部 content 用 */
-  }
-
-  /* Drawer 内部滚动区域，禁止 scroll chaining */
-  .am-main-cart-drawer__items {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-  }
-
   @media (max-width: 768px) {
     .am-main-cart-drawer__panel {
       width: min(100%, 420px);
-    }
-
-    .am-main-cart-drawer__line-summary {
-      margin-left: 0;
-      align-self: flex-end;
     }
   }
 {% endstylesheet %}
