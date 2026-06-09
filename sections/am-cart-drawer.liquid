@@ -253,6 +253,26 @@
   (() => {
     const DRAWER_SECTION_TYPE = 'main-cart-drawer';
 
+    // 计算滚动条宽度
+    function getScrollbarWidth() {
+      return window.innerWidth - document.documentElement.clientWidth;
+    }
+
+    // 锁定 body 滚动，并用 padding-right 补偿
+    function lockBodyScroll() {
+      const scrollBarWidth = getScrollbarWidth();
+      document.body.classList.add('am-main-cart-drawer-open');
+      if (scrollBarWidth > 0) {
+        document.body.style.paddingRight = scrollBarWidth + 'px';
+      }
+    }
+
+    // 恢复 body 滚动和 padding-right
+    function unlockBodyScroll() {
+      document.body.classList.remove('am-main-cart-drawer-open');
+      document.body.style.paddingRight = '';
+    }
+
     if (!window.themeSectionRegistry) {
       window.themeSectionRegistry = {
         types: {},
@@ -276,26 +296,6 @@
       };
     }
 
-    // 计算滚动条宽度
-    function getScrollbarWidth() {
-      return window.innerWidth - document.documentElement.clientWidth;
-    }
-
-    // 锁定 body 滚动，并用 padding-right 补偿滚动条消失的宽度，避免布局抖动
-    function lockBodyScroll() {
-      const scrollBarWidth = getScrollbarWidth();
-      document.body.classList.add('am-main-cart-drawer-open');
-      if (scrollBarWidth > 0) {
-        document.body.style.paddingRight = scrollBarWidth + 'px';
-      }
-    }
-
-    // 恢复 body 滚动和 padding-right
-    function unlockBodyScroll() {
-      document.body.classList.remove('am-main-cart-drawer-open');
-      document.body.style.paddingRight = '';
-    }
-
     function initDrawerSection(container) {
       const drawerRoot = document.querySelector('[data-main-cart-drawer]');
       if (!drawerRoot) return;
@@ -307,21 +307,14 @@
       function openDrawer() {
         drawerRoot.classList.add('am-main-cart-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'false');
-
-        // 如果你仍希望在 html 上加一个标记 class，可以保留这行
         document.documentElement.classList.add('am-main-cart-drawer-open');
-
-        // 真正锁滚动 & 补偿宽度交给这个 helper
         lockBodyScroll();
       }
 
       function closeDrawer() {
         drawerRoot.classList.remove('am-main-cart-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'true');
-
         document.documentElement.classList.remove('am-main-cart-drawer-open');
-
-        // 解除锁定 & 还原 padding-right
         unlockBodyScroll();
       }
 
