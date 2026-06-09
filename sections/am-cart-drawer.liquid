@@ -94,6 +94,12 @@
 {% stylesheet %}
   body.am-main-cart-drawer-open {
     pointer-events: none;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge 旧版 */
+  }
+
+  body.am-main-cart-drawer-open::-webkit-scrollbar {
+    display: none;
   }
   .am-main-cart-drawer {
     position: fixed;
