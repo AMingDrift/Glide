@@ -279,29 +279,6 @@
       document.body.style.paddingRight = '';
     }
 
-    if (!window.themeSectionRegistry) {
-      window.themeSectionRegistry = {
-        types: {},
-        register(type, hooks) {
-          this.types[type] = hooks;
-        },
-        init(container) {
-          const type = container.getAttribute('data-section-type');
-          const hooks = this.types[type];
-          if (hooks && typeof hooks.onLoad === 'function') {
-            hooks.onLoad(container);
-          }
-        },
-        unload(container) {
-          const type = container.getAttribute('data-section-type');
-          const hooks = this.types[type];
-          if (hooks && typeof hooks.onUnload === 'function') {
-            hooks.onUnload(container);
-          }
-        },
-      };
-    }
-
     function initDrawerSection(container) {
       const drawerRoot = document.querySelector('[data-main-cart-drawer]');
       if (!drawerRoot) return;
@@ -452,17 +429,11 @@
       };
     }
 
-    window.themeSectionRegistry.register(DRAWER_SECTION_TYPE, {
+    window.themeSectionRegistry?.register(DRAWER_SECTION_TYPE, {
       onLoad(container) {
         initDrawerSection(container);
       },
       onUnload(_container) {},
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const container = document.querySelector('[data-section-type="' + DRAWER_SECTION_TYPE + '"]');
-      if (!container) return;
-      window.themeSectionRegistry.init(container);
     });
   })();
 {% endjavascript %}
