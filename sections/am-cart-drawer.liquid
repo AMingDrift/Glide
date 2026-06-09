@@ -471,25 +471,25 @@
       window.themeSectionRegistry.init(container);
     });
 
-    document.addEventListener(
-      'wheel',
-      (event) => {
-        const drawerRoot = document.querySelector('[data-main-cart-drawer]');
-        if (!drawerRoot) return;
+    // document.addEventListener(
+    //   'wheel',
+    //   (event) => {
+    //     const drawerRoot = document.querySelector('[data-main-cart-drawer]');
+    //     if (!drawerRoot) return;
 
-        const isOpen = drawerRoot.classList.contains('am-main-cart-drawer--open');
-        if (!isOpen) return;
+    //     const isOpen = drawerRoot.classList.contains('am-main-cart-drawer--open');
+    //     if (!isOpen) return;
 
-        // 如果滚轮事件不是发生在 Drawer 面板或其子元素上，则阻止默认（不滚动页面）
-        const panel = drawerRoot.querySelector('[data-main-cart-drawer-panel]');
-        if (!panel) return;
+    //     // 如果滚轮事件不是发生在 Drawer 面板或其子元素上，则阻止默认（不滚动页面）
+    //     const panel = drawerRoot.querySelector('[data-main-cart-drawer-panel]');
+    //     if (!panel) return;
 
-        if (!panel.contains(event.target)) {
-          event.preventDefault();
-        }
-      },
-      { passive: false }
-    );
+    //     if (!panel.contains(event.target)) {
+    //       event.preventDefault();
+    //     }
+    //   },
+    //   { passive: false }
+    // );
   })();
 {% endjavascript %}
 
