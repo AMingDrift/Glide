@@ -287,6 +287,35 @@
       const panel = drawerRoot.querySelector('[data-main-cart-drawer-panel]');
       const closeBtn = drawerRoot.querySelector('[data-main-cart-drawer-close]');
 
+      if (!panel) return;
+
+      // 通用：用一段 section HTML 更新 Drawer panel，并重新绑定事件
+      function applyDrawerSectionHTML(sectionHTML) {
+        const temp = document.createElement('div');
+        temp.innerHTML = sectionHTML;
+
+        const newDrawerRoot = temp.querySelector('[data-main-cart-drawer]');
+        if (!newDrawerRoot) {
+          console.error('Drawer: [data-main-cart-drawer] not found in section HTML');
+          return;
+        }
+
+        const newPanel = newDrawerRoot.querySelector('[data-main-cart-drawer-panel]');
+        if (!newPanel) {
+          console.error('Drawer: [data-main-cart-drawer-panel] not found in section HTML');
+          return;
+        }
+
+        // 替换当前 panel 内容
+        panel.innerHTML = newPanel.innerHTML;
+
+        // 重新初始化 Drawer 内部行为（事件绑定等）
+        const newContainer = drawerRoot.querySelector('[data-cart-section]');
+        if (newContainer) {
+          initDrawerSection(newContainer);
+        }
+      }
+
       function openDrawer() {
         drawerRoot.classList.add('am-main-cart-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'false');
@@ -392,29 +421,8 @@
             return;
           }
 
-          // 使用 /cart/change.js 返回的 section HTML 更新 Drawer panel
-          const temp = document.createElement('div');
-          temp.innerHTML = data.sections[sectionId];
-
-          const newDrawerRoot = temp.querySelector('[data-main-cart-drawer]');
-          if (!newDrawerRoot) {
-            console.error('Cart change: [data-main-cart-drawer] not found in section HTML');
-            return;
-          }
-
-          const newPanel = newDrawerRoot.querySelector('[data-main-cart-drawer-panel]');
-          if (!newPanel) {
-            console.error('Cart change: [data-main-cart-drawer-panel] not found in section HTML');
-            return;
-          }
-
-          panel.innerHTML = newPanel.innerHTML;
-
-          // 重新绑定新 DOM 中的事件
-          const newContainer = drawerRoot.querySelector('[data-cart-section]');
-          if (newContainer) {
-            initDrawerSection(newContainer);
-          }
+          // 用 /cart/change.js 返回的 section HTML 更新 Drawer
+          applyDrawerSectionHTML(data.sections[sectionId]);
         } catch (error) {
           console.error('updateDrawerCartLine error', error);
           window.location.reload();
@@ -423,43 +431,17 @@
         }
       }
 
-      // 全局函数：Add to cart 后调用，先刷新 Drawer，再打开
-      window.openMainCartDrawer = async function () {
-        const sectionWrapper = drawerRoot.closest('.shopify-section');
-        if (sectionWrapper) {
-          const sectionId = sectionWrapper.id.replace('shopify-section-', '');
-          const url = new URL(window.location.href);
-          url.searchParams.set('section_id', sectionId);
+      // === 全局 API，供外部脚本使用 ===
 
-          try {
-            const response = await fetch(url.toString(), {
-              method: 'GET',
-              headers: { 'X-Requested-With': 'XMLHttpRequest' },
-            });
-
-            if (response.ok) {
-              const html = await response.text();
-              const temp = document.createElement('div');
-              temp.innerHTML = html;
-
-              const newDrawerRoot = temp.querySelector('[data-main-cart-drawer]');
-              const newPanel = newDrawerRoot?.querySelector('[data-main-cart-drawer-panel]');
-              if (newDrawerRoot && newPanel) {
-                panel.innerHTML = newPanel.innerHTML;
-                const newContainer = drawerRoot.querySelector('[data-cart-section]');
-                if (newContainer) {
-                  initDrawerSection(newContainer);
-                }
-              }
-            } else {
-              console.error('Failed to refresh cart drawer section', response.status);
-            }
-          } catch (error) {
-            console.error('Failed to refresh cart drawer section', error);
-          }
-        }
-
+      // 只打开 Drawer（不再发请求），Add to cart 成功后调用
+      window.openMainCartDrawer = function () {
         openDrawer();
+      };
+
+      // 从 Ajax Cart API 返回的 sections 中更新 Drawer 内容
+      window.updateCartDrawerFromSections = function (sections, sectionId) {
+        if (!sections || !sections[sectionId]) return;
+        applyDrawerSectionHTML(sections[sectionId]);
       };
     }
 
