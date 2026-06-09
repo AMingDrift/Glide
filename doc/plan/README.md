@@ -241,13 +241,13 @@
 
 **目标**
 
-- （可选）实现一个 cart-drawer-v2，支持基础 Add to cart 后抽屉弹出
-- 优化 main-cart-v2 的样式与响应式体验
+- （可选）实现一个 am-cart-drawer，支持基础 Add to cart 后抽屉弹出
+- 优化 am-main-cart 的样式与响应式体验
 
 **任务列表**
 
 - ⭐ cart-drawer-v2（如有时间）
-  - [ ] 创建 sections/cart-drawer-v2.liquid 或 app-embed
+  - [ ] 创建 sections/am-cart-drawer.liquid 或 app-embed
   - [ ] 设计简洁的抽屉布局（商品列表、小计、按钮）
   - [ ] 使用 JS 监听 add-to-cart 事件，打开/关闭 drawer（可先走简单方案）
 - ✅ main-cart-v2 UX 微调
