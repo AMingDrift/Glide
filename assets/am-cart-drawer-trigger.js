@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const formData = new FormData(form);
 
     try {
-      // 这里的 'am-cart-drawer' 要和你的 section 里使用的 sectionId 对应
+      // 这里的 'am-cart-drawer' 要和 section 里的 sectionId 对应
       const drawerSectionId = "am-cart-drawer";
 
       const response = await fetch(`/cart/add.js?sections=${encodeURIComponent(drawerSectionId)}`, {
@@ -59,15 +59,12 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // 用返回的 sections 更新 Drawer
+      // 用返回的 sections 更新 Drawer（内部会自己调用 drawerRoot.open()）
       if (data && data.sections && typeof window.updateCartDrawerFromSections === "function") {
         window.updateCartDrawerFromSections(data.sections, drawerSectionId);
       }
 
-      // 打开 Drawer
-      if (typeof window.openMainCartDrawer === "function") {
-        window.openMainCartDrawer();
-      }
+      // 不再额外调用 openMainCartDrawer()，避免重复 open
     } catch (error) {
       console.error("Add to cart error", error);
       restoreButton(button);
