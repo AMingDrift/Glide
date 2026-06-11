@@ -1,6 +1,15 @@
 {% doc %}
   全局 Overlay 组件。所有需要遮罩的 Drawer / Modal 共用。
-通过 data-am-overlay 选择器和 JS 管理显示/隐藏。
+  通过 data-am-overlay 选择器和 JS 管理显示/隐藏。
+
+  JS 全局 API:
+    window.AmOverlay.show(component)
+    window.AmOverlay.hide(component)
+
+  约定：
+    - component 是一个 DOM 根节点（例如 drawer root 或 modal root）
+    - 组件在初始化时应实现 component.__amClose = function() { ... }，
+      以便点击 overlay 时能关闭栈顶组件
 
   @example
   {% render 'am-overlay' %}
@@ -24,3 +33,62 @@
     pointer-events: auto;
   }
 {% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const overlay = document.querySelector('[data-am-overlay]');
+    if (!overlay) {
+      // 没有 overlay DOM 时，直接返回（例如某些特殊模板不渲染 overlay）
+      return;
+    }
+
+    // 当前占用 overlay 的组件栈（LIFO）
+    const overlayStack = [];
+
+    function show(component) {
+      if (!component) return;
+
+      // 如果该组件尚未在栈中，加入栈顶
+      if (!overlayStack.includes(component)) {
+        overlayStack.push(component);
+      }
+
+      // 显示 overlay
+      overlay.hidden = false;
+      overlay.classList.add('am-overlay--visible');
+    }
+
+    function hide(component) {
+      if (!component) return;
+
+      const index = overlayStack.lastIndexOf(component);
+      if (index !== -1) {
+        overlayStack.splice(index, 1);
+      }
+
+      // 当没有组件占用时，隐藏 overlay
+      if (overlayStack.length === 0) {
+        overlay.classList.remove('am-overlay--visible');
+        overlay.hidden = true;
+      }
+    }
+
+    // 点击 overlay：关闭栈顶组件（如果它实现了 __amClose）
+    overlay.addEventListener('click', () => {
+      const top = overlayStack[overlayStack.length - 1];
+      if (!top) return;
+
+      if (typeof top.__amClose === 'function') {
+        top.__amClose();
+      }
+    });
+
+    // 暴露全局 API，供 Drawer / Modal 等调用
+    window.AmOverlay = {
+      show,
+      hide,
+      // 调试时方便查看当前栈
+      _stack: overlayStack,
+    };
+  })();
+{% endjavascript %}
