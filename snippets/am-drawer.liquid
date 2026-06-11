@@ -19,36 +19,34 @@
 %}
 {% enddoc %}
 
-<div
+<aside
   class="am-main-drawer"
   id="{{ id }}"
   data-am-drawer
   aria-hidden="true"
 >
-  <aside class="am-main-drawer__panel" data-am-drawer-panel>
-    <div class="am-main-drawer__inner">
-      <header class="am-main-drawer__header">
-        {% if title_t %}
-          <h2 class="am-main-drawer__title">
-            {{ title_t | t }}
-          </h2>
-        {% endif %}
-        <button
-          type="button"
-          class="am-main-drawer__close"
-          data-am-drawer-close
-          aria-label="{% if close_label_t %}{{ close_label_t | t }}{% endif %}"
-        >
-          &times;
-        </button>
-      </header>
+  <div class="am-main-drawer__inner">
+    <header class="am-main-drawer__header">
+      {% if title_t %}
+        <h2 class="am-main-drawer__title">
+          {{ title_t | t }}
+        </h2>
+      {% endif %}
+      <button
+        type="button"
+        class="am-main-drawer__close"
+        data-am-drawer-close
+        aria-label="{% if close_label_t %}{{ close_label_t | t }}{% endif %}"
+      >
+        &times;
+      </button>
+    </header>
 
-      <div class="am-main-drawer__body">
-        {{ body }}
-      </div>
+    <div class="am-main-drawer__body">
+      {{ body }}
     </div>
-  </aside>
-</div>
+  </div>
+</aside>
 
 {% stylesheet %}
   body.am-main-drawer-open {
