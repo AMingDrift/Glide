@@ -202,7 +202,8 @@
 
     function initCartDrawerSection(container) {
       // container: data-cart-section 的节点
-      const drawerRoot = container.closest('[data-am-drawer]');
+      // Drawer 根节点：<am-drawer ...>（自定义元素）
+      const drawerRoot = container.closest('am-drawer');
       if (!drawerRoot) return;
 
       const sectionWrapper = drawerRoot.closest('.shopify-section');
@@ -291,8 +292,11 @@
           }
 
           applyDrawerSectionHTML(data.sections[sectionId]);
-          // 更新完保持 drawer 打开
-          if (window.AmDrawer) {
+
+          // 更新完保持 drawer 打开（直接调用 Web Component 实例的方法）
+          if (typeof drawerRoot.open === 'function') {
+            drawerRoot.open();
+          } else if (window.AmDrawer) {
             window.AmDrawer.open(drawerRoot.id);
           }
         } catch (error) {
@@ -307,31 +311,30 @@
         const temp = document.createElement('div');
         temp.innerHTML = sectionHTML;
 
-        const newDrawerRoot = temp.querySelector('[data-am-drawer]');
+        // 找到新的 am-drawer（仅用于取内部 HTML）
+        const newDrawerRoot = temp.querySelector('am-drawer');
         if (!newDrawerRoot) {
-          console.error('Drawer: [data-am-drawer] not found in section HTML');
+          console.error('Cart drawer: <am-drawer> not found in updated section HTML');
           return;
         }
 
-        // 替换当前 drawerRoot 的内容
+        // 只替换当前 drawerRoot 的内部内容，保留自定义元素实例
         drawerRoot.innerHTML = newDrawerRoot.innerHTML;
 
-        // 重新初始化 cart 行为
+        // 重新初始化 cart 行为（列表事件等）
         const newContainer = drawerRoot.querySelector('[data-cart-section]');
         if (newContainer) {
           initCartDrawerSection(newContainer);
-        }
-
-        // 确保 AmDrawer 管理器也包含这个（HTML 被替换后需要重新 init）
-        if (window.AmDrawer && typeof window.AmDrawer.init === 'function') {
-          window.AmDrawer.init(drawerRoot);
         }
       }
 
       // 对外暴露：打开 cart drawer（不发请求）
       window.openMainCartDrawer = function () {
-        if (!window.AmDrawer) return;
-        window.AmDrawer.open(drawerRoot.id);
+        if (typeof drawerRoot.open === 'function') {
+          drawerRoot.open();
+        } else if (window.AmDrawer) {
+          window.AmDrawer.open(drawerRoot.id);
+        }
       };
 
       // 对外暴露：通过 sections 数据更新 cart drawer
@@ -339,7 +342,10 @@
         const targetId = targetSectionId || sectionId;
         if (!sections || !sections[targetId]) return;
         applyDrawerSectionHTML(sections[targetId]);
-        if (window.AmDrawer) {
+
+        if (typeof drawerRoot.open === 'function') {
+          drawerRoot.open();
+        } else if (window.AmDrawer) {
           window.AmDrawer.open(drawerRoot.id);
         }
       };
