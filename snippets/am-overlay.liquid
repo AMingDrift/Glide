@@ -41,15 +41,9 @@
 {% javascript %}
   (() => {
     const overlay = document.querySelector('[data-am-overlay]');
-    if (!overlay) {
-      // 没有 overlay DOM 时，直接返回（例如某些特殊模板不渲染 overlay）
-      return;
-    }
+    if (!overlay) return;
 
-    // =========================
-    // 1. 全局滚动锁（带计数）
-    // =========================
-
+    // --- Scroll lock ---
     let bodyLockCount = 0;
 
     function getScrollbarWidth() {
@@ -75,64 +69,48 @@
       }
     }
 
-    // 暴露全局滚动锁 API（供需要的组件自行调用）
     window.AmScrollLock = {
       lock: lockBodyScroll,
       unlock: unlockBodyScroll,
-      // 调试用：查看当前锁计数
       _count: () => bodyLockCount,
     };
 
-    // =========================
-    // 2. Overlay 管理（栈 + 点击关闭）
-    // =========================
-
-    // 当前占用 overlay 的组件栈（LIFO）
+    // --- Overlay stack ---
     const overlayStack = [];
 
     function showOverlay(component) {
       if (!component) return;
-
-      // 如果该组件尚未在栈中，加入栈顶
       if (!overlayStack.includes(component)) {
         overlayStack.push(component);
       }
-
-      // 显示 overlay
       overlay.hidden = false;
       overlay.classList.add('am-overlay--visible');
     }
 
     function hideOverlay(component) {
       if (!component) return;
-
       const index = overlayStack.lastIndexOf(component);
       if (index !== -1) {
         overlayStack.splice(index, 1);
       }
-
-      // 当没有组件占用时，隐藏 overlay
       if (overlayStack.length === 0) {
         overlay.classList.remove('am-overlay--visible');
         overlay.hidden = true;
       }
     }
 
-    // 点击 overlay：关闭栈顶组件（如果它实现了 __amClose）
     overlay.addEventListener('click', () => {
       const top = overlayStack[overlayStack.length - 1];
       if (!top) return;
-
       if (typeof top.__amClose === 'function') {
         top.__amClose();
       }
     });
 
-    // 暴露全局 Overlay API，供 Drawer / Modal 等调用
     window.AmOverlay = {
       show: showOverlay,
       hide: hideOverlay,
-      _stack: overlayStack, // 调试用
+      _stack: overlayStack,
     };
   })();
 {% endjavascript %}
