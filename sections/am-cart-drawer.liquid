@@ -87,70 +87,19 @@
 %}
 
 {% stylesheet %}
-  body.am-main-cart-drawer-open {
-    overflow: hidden;
-  }
+  /* ========================
+   * Cart Drawer 内部结构样式
+   * 依赖：
+   * - 外层使用 am-drawer snippet 渲染
+   * - 中间内容放在 am-main-drawer__body 中
+   * - 底部 totals + 按钮通过 footer 传入 am-drawer
+   * =======================*/
 
-  .am-main-cart-drawer {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    pointer-events: none;
-  }
-
-  .am-main-cart-drawer__overlay {
-    position: fixed;
-    display: block !important;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    overscroll-behavior: none;
-  }
-
-  /* 修改后的 panel：桌面端有留白 + 圆角 */
-  .am-main-cart-drawer__panel {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    bottom: 1.5rem;
-    width: min(420px, 100% - 3rem);
-    background: rgba(var(--color-background), 1);
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
-    transform: translateX(100%);
-    transition: transform 0.25s ease;
-    display: flex;
-    flex-direction: column;
-    border-radius: 16px;
-    overflow: hidden;
-  }
-
-  .am-main-cart-drawer__inner {
+  /* 空状态（无商品时） */
+  .am-main-cart-drawer__inner-body {
     display: flex;
     flex-direction: column;
     height: 100%;
-  }
-
-  .am-main-cart-drawer__header {
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .am-main-cart-drawer__title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin: 0;
-  }
-
-  .am-main-cart-drawer__close {
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    line-height: 1;
-    cursor: pointer;
   }
 
   .am-main-cart-drawer__empty-state {
@@ -169,20 +118,9 @@
     color: rgba(var(--color-foreground), 0.75);
   }
 
-  .am-main-cart-drawer__body {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    padding: 1rem 1.25rem;
-    gap: 1rem;
-    overflow: hidden;
-  }
-
+  /* 有商品时的内容区：列表区域放在 body 中，body 本身由 am-drawer 控制滚动 */
   .am-main-cart-drawer__items {
     flex: 1 1 auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
   }
 
   .am-main-cart-drawer__list {
@@ -199,9 +137,19 @@
     gap: 0.25rem;
   }
 
-  .am-main-cart-drawer__footer {
-    padding: 0.75rem 1.25rem 1.25rem;
-    border-top: 1px solid rgba(var(--color-foreground), 0.08);
+  .am-main-cart-drawer__item.is-loading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .am-main-cart-drawer__item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  /* 底部区域：小计 + 按钮，由 footer 插槽渲染 */
+  .am-main-cart-drawer__footer-inner {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -227,25 +175,23 @@
     gap: 0.5rem;
   }
 
-  .am-main-cart-drawer--open {
-    pointer-events: auto;
+  .am-main-cart-drawer__checkout {
+    width: 100%;
   }
 
-  .am-main-cart-drawer--open .am-main-cart-drawer__overlay {
-    opacity: 1;
+  .am-main-cart-drawer__actions .button {
+    width: 100%;
+    text-align: center;
   }
 
-  .am-main-cart-drawer--open .am-main-cart-drawer__panel {
-    transform: translateX(0%);
-  }
-
+  /* 一些简单的响应式微调（可根据需要调整） */
   @media (max-width: 768px) {
-    .am-main-cart-drawer__panel {
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      border-radius: 0;
+    .am-main-cart-drawer__empty-state {
+      padding: 1.5rem 1.25rem;
+    }
+
+    .am-main-cart-drawer__item {
+      padding: 0.75rem 0;
     }
   }
 {% endstylesheet %}
