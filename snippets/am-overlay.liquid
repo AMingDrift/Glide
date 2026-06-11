@@ -3,8 +3,12 @@
   通过 data-am-overlay 选择器和 JS 管理显示/隐藏。
 
   JS 全局 API:
-    window.AmOverlay.show(component)
-    window.AmOverlay.hide(component)
+    window.AmOverlay.show(component)   // 显示遮罩，压入栈
+    window.AmOverlay.hide(component)   // 隐藏遮罩，从栈移除
+    window.AmOverlay._stack            // (调试用) 当前占用遮罩的组件栈
+
+    window.AmScrollLock.lock()         // 锁定 body 滚动（带引用计数）
+    window.AmScrollLock.unlock()       // 解除 body 滚动锁（计数归零时才真正解锁）
 
   约定：
     - component 是一个 DOM 根节点（例如 drawer root 或 modal root）
@@ -42,10 +46,51 @@
       return;
     }
 
+    // =========================
+    // 1. 全局滚动锁（带计数）
+    // =========================
+
+    let bodyLockCount = 0;
+
+    function getScrollbarWidth() {
+      return window.innerWidth - document.documentElement.clientWidth;
+    }
+
+    function lockBodyScroll() {
+      if (bodyLockCount === 0) {
+        const scrollBarWidth = getScrollbarWidth();
+        document.body.classList.add('am-main-drawer-open');
+        if (scrollBarWidth > 0) {
+          document.body.style.paddingRight = `${scrollBarWidth}px`;
+        }
+      }
+      bodyLockCount += 1;
+    }
+
+    function unlockBodyScroll() {
+      bodyLockCount = Math.max(0, bodyLockCount - 1);
+      if (bodyLockCount === 0) {
+        document.body.classList.remove('am-main-drawer-open');
+        document.body.style.paddingRight = '';
+      }
+    }
+
+    // 暴露全局滚动锁 API（供需要的组件自行调用）
+    window.AmScrollLock = {
+      lock: lockBodyScroll,
+      unlock: unlockBodyScroll,
+      // 调试用：查看当前锁计数
+      _count: () => bodyLockCount,
+    };
+
+    // =========================
+    // 2. Overlay 管理（栈 + 点击关闭）
+    // =========================
+
     // 当前占用 overlay 的组件栈（LIFO）
     const overlayStack = [];
 
-    function show(component) {
+    function showOverlay(component) {
       if (!component) return;
 
       // 如果该组件尚未在栈中，加入栈顶
@@ -58,7 +103,7 @@
       overlay.classList.add('am-overlay--visible');
     }
 
-    function hide(component) {
+    function hideOverlay(component) {
       if (!component) return;
 
       const index = overlayStack.lastIndexOf(component);
@@ -83,12 +128,11 @@
       }
     });
 
-    // 暴露全局 API，供 Drawer / Modal 等调用
+    // 暴露全局 Overlay API，供 Drawer / Modal 等调用
     window.AmOverlay = {
-      show,
-      hide,
-      // 调试时方便查看当前栈
-      _stack: overlayStack,
+      show: showOverlay,
+      hide: hideOverlay,
+      _stack: overlayStack, // 调试用
     };
   })();
 {% endjavascript %}
