@@ -390,8 +390,9 @@
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
 
+    {%- render 'am-overlay' -%}
+    {% section 'am-cart-drawer' %}
     {% render 'carousel-core' %}
     {%- render 'global-toast' -%}
-    {% section 'am-cart-drawer' %}
   </body>
 </html>
