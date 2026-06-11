@@ -145,7 +145,7 @@
     class AmDrawerElement extends HTMLElement {
       constructor() {
         super();
-        this.handleInternalClose = this.handleInternalClose.bind(this);
+        this.handleInternalClick = this.handleInternalClick.bind(this);
         this.handleKeydown = this.handleKeydown.bind(this);
       }
 
@@ -153,19 +153,14 @@
         if (this._initialized) return;
         this._initialized = true;
 
-        // 统一初始状态
+        // 初始状态（根据 open 属性决定是否一开始就是打开）
         this.setAttribute('aria-hidden', this.hasAttribute('open') ? 'false' : 'true');
         if (this.hasAttribute('open')) {
           this.classList.add('am-main-drawer--open');
         }
 
-        // 内部关闭按钮
-        var closeBtn = this.querySelector('[data-am-drawer-close]');
-        if (closeBtn) {
-          closeBtn.addEventListener('click', this.handleInternalClose);
-        }
-
-        // 键盘支持：Esc 关闭
+        // 事件委托：在整个 drawer 上监听 click，而不是只绑在某个按钮上
+        this.addEventListener('click', this.handleInternalClick);
         this.addEventListener('keydown', this.handleKeydown);
 
         // 提供给 overlay 调用
@@ -173,14 +168,14 @@
       }
 
       disconnectedCallback() {
-        var closeBtn = this.querySelector('[data-am-drawer-close]');
-        if (closeBtn) {
-          closeBtn.removeEventListener('click', this.handleInternalClose);
-        }
+        this.removeEventListener('click', this.handleInternalClick);
         this.removeEventListener('keydown', this.handleKeydown);
       }
 
-      handleInternalClose() {
+      handleInternalClick(event) {
+        // 只有点击带 data-am-drawer-close 的元素（或其子元素）才关闭
+        var closeBtn = event.target.closest('[data-am-drawer-close]');
+        if (!closeBtn || !this.contains(closeBtn)) return;
         this.close();
       }
 
@@ -193,16 +188,6 @@
       open() {
         var alreadyOpen = this.classList.contains('am-main-drawer--open');
 
-        console.log(
-          '[am-drawer] open() called',
-          'id=',
-          this.id,
-          'alreadyOpen=',
-          alreadyOpen,
-          'lockCount(before)=',
-          window.AmScrollLock && window.AmScrollLock._count && window.AmScrollLock._count()
-        );
-
         this.classList.add('am-main-drawer--open');
         this.setAttribute('aria-hidden', 'false');
 
@@ -212,13 +197,6 @@
           }
           if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
             window.AmScrollLock.lock();
-            console.log(
-              '[am-drawer] lock after open()',
-              'id=',
-              this.id,
-              'lockCount(after)=',
-              window.AmScrollLock._count()
-            );
           }
         }
       }
