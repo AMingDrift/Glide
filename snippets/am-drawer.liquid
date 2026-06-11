@@ -185,14 +185,20 @@
       if (drawers.has(drawerRoot.id)) return;
 
       function open() {
+        const alreadyOpen = drawerRoot.classList.contains('am-main-drawer--open');
+
+        // 先设置为打开状态
         drawerRoot.classList.add('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'false');
 
-        if (window.AmOverlay) {
-          window.AmOverlay.show(drawerRoot);
-        }
-        if (window.AmScrollLock) {
-          window.AmScrollLock.lock();
+        // 只有「从关闭 → 打开」这个瞬间才真正 lock/overlay
+        if (!alreadyOpen) {
+          if (window.AmOverlay) {
+            window.AmOverlay.show(drawerRoot);
+          }
+          if (window.AmScrollLock) {
+            window.AmScrollLock.lock();
+          }
         }
       }
 
