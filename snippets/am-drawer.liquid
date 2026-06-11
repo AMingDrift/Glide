@@ -1,27 +1,45 @@
 {%- comment -%}
-  通用 Drawer 组件（无业务逻辑）
+  通用 Drawer 组件（支持自定义 header / body / footer）
 
-  用法：
-  1. 全局只渲染一次 overlay snippet（例如在 layout/theme.liquid）：
-     {% render 'am-overlay' %}
+  用法示例（只自定义 body，header 用默认）：
+    {% capture body %}
+      <p>Content</p>
+    {% endcapture %}
 
-  2. 在具体业务 section/snippet 中使用 drawer：
-     {% capture drawer_body %}
-       <!-- 这里是 drawer 内部的 HTML 内容，例如购物车列表 -->
-     {% endcapture %}
+    {% render 'am-drawer',
+      id: 'example-drawer',
+      title_t: 'cart.items.heading',
+      close_label_t: 'cart.items.close_drawer',
+      body: body
+    %}
 
-     {% render 'am-drawer',
-       id: 'am-main-cart-drawer',
-       title_t: 'cart.items.heading',
-       close_label_t: 'cart.items.close_drawer',
-       body: drawer_body
-     %}
+  用法示例（自定义 header & footer）：
+    {% capture header %}
+      <div class="custom-header">My Header</div>
+    {% endcapture %}
+
+    {% capture body %}
+      <div>My Body</div>
+    {% endcapture %}
+
+    {% capture footer %}
+      <div class="custom-footer">My Footer</div>
+    {% endcapture %}
+
+    {% render 'am-drawer',
+      id: 'example-drawer',
+      header: header,
+      body: body,
+      footer: footer
+    %}
 
   参数：
-  - id           : Drawer 的 DOM id（建议唯一），例如 "am-main-cart-drawer"
-  - title_t      : 标题的翻译 key，例如 "cart.items.heading"
-  - close_label_t: 关闭按钮 aria-label 的翻译 key，例如 "cart.items.close_drawer"
-  - body         : Drawer 内部的 HTML 内容（用 capture 生成后传入）
+  - id            : Drawer DOM id
+  - title_t       : 标题翻译 key（只在未传 header 时生效）
+  - close_label_t : 关闭按钮 aria-label 翻译 key（只在未传 header 时生效）
+  - header        : 可选，自定义 header HTML
+  - body          : 中间内容 HTML（必传）
+  - footer        : 可选，底部 HTML（例如小计 / 按钮）
 {%- endcomment -%}
 
 <aside
@@ -31,27 +49,42 @@
   aria-hidden="true"
 >
   <div class="am-main-drawer__inner">
-    <header class="am-main-drawer__header">
-      {% if title_t %}
-        <h2 class="am-main-drawer__title">
-          {{ title_t | t }}
-        </h2>
-      {% endif %}
-      <button
-        type="button"
-        class="am-main-drawer__close"
-        data-am-drawer-close
-        {% if close_label_t %}
-          aria-label="{{ close_label_t | t }}"
+    {%- comment -%} Header {%- endcomment -%}
+    {% if header %}
+      <div class="am-main-drawer__header">
+        {{ header }}
+      </div>
+    {% else %}
+      <header class="am-main-drawer__header">
+        {% if title_t %}
+          <h2 class="am-main-drawer__title">
+            {{ title_t | t }}
+          </h2>
         {% endif %}
-      >
-        &times;
-      </button>
-    </header>
+        <button
+          type="button"
+          class="am-main-drawer__close"
+          data-am-drawer-close
+          {% if close_label_t %}
+            aria-label="{{ close_label_t | t }}"
+          {% endif %}
+        >
+          &times;
+        </button>
+      </header>
+    {% endif %}
 
+    {%- comment -%} 中间可滚动区域 {%- endcomment -%}
     <div class="am-main-drawer__body">
       {{ body }}
     </div>
+
+    {%- comment -%} 底部固定区域 {%- endcomment -%}
+    {% if footer %}
+      <footer class="am-main-drawer__footer">
+        {{ footer }}
+      </footer>
+    {% endif %}
   </div>
 </aside>
 
@@ -96,6 +129,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0; /* 不参与收缩，固定高度 */
   }
 
   .am-main-drawer__title {
@@ -112,13 +146,23 @@
     cursor: pointer;
   }
 
+  /* 中间内容区域：唯一的滚动容器 */
   .am-main-drawer__body {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     padding: 1rem 1.25rem;
     gap: 1rem;
-    overflow: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* 底部固定区域：不滚动 */
+  .am-main-drawer__footer {
+    padding: 0.75rem 1.25rem 1.25rem;
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
+    flex-shrink: 0; /* 不参与收缩 */
   }
 
   @media (max-width: 768px) {
