@@ -1,5 +1,6 @@
 {% comment %} sections/am-cart-drawer.liquid {% endcomment %}
 
+{%- comment -%} 中间滚动内容：列表部分 {%- endcomment -%}
 {% capture cart_body %}
   <div
     class="am-main-cart-drawer__inner-body"
@@ -20,65 +21,69 @@
         </a>
       </div>
     {% else %}
-      <div class="am-main-cart-drawer__body-inner">
-        <div class="am-main-cart-drawer__items">
-          <ul class="am-main-cart-drawer__list">
-            {% for item in cart.items %}
-              <li
-                class="am-main-cart-drawer__item"
-                data-cart-item
-              >
-                <div class="am-main-cart-drawer__item-main">
-                  {% render 'am-cart-line-item-product',
-                    item: item,
-                    index0: forloop.index0,
-                    mode: 'drawer'
-                  %}
-                </div>
-              </li>
-            {% endfor %}
-          </ul>
-        </div>
-
-        <footer class="am-main-cart-drawer__footer">
-          <div class="am-main-cart-drawer__totals">
-            <span class="am-main-cart-drawer__totals-label">
-              {{ 'cart.items.subtotal' | t }}
-            </span>
-            <span class="am-main-cart-drawer__totals-value" data-cart-total>
-              {{ cart.total_price | money_with_currency }}
-            </span>
-          </div>
-
-          <div class="am-main-cart-drawer__actions">
-            <a
-              href="{{ routes.cart_url }}"
-              class="button button--secondary"
+      <div class="am-main-cart-drawer__items">
+        <ul class="am-main-cart-drawer__list">
+          {% for item in cart.items %}
+            <li
+              class="am-main-cart-drawer__item"
+              data-cart-item
             >
-              {{ 'cart.items.view_cart' | t }}
-            </a>
-
-            <form
-              action="{{ routes.cart_url }}"
-              method="post"
-              class="am-main-cart-drawer__checkout"
-            >
-              <button type="submit" name="checkout" class="button button--primary">
-                {{ 'cart.items.checkout' | t }}
-              </button>
-            </form>
-          </div>
-        </footer>
+              <div class="am-main-cart-drawer__item-main">
+                {% render 'am-cart-line-item-product',
+                  item: item,
+                  index0: forloop.index0,
+                  mode: 'drawer'
+                %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
       </div>
     {% endif %}
   </div>
+{% endcapture %}
+
+{%- comment -%} 底部固定的 totals + actions {%- endcomment -%}
+{% capture cart_footer %}
+  {% unless cart == empty %}
+    <div class="am-main-cart-drawer__footer-inner">
+      <div class="am-main-cart-drawer__totals">
+        <span class="am-main-cart-drawer__totals-label">
+          {{ 'cart.items.subtotal' | t }}
+        </span>
+        <span class="am-main-cart-drawer__totals-value" data-cart-total>
+          {{ cart.total_price | money_with_currency }}
+        </span>
+      </div>
+
+      <div class="am-main-cart-drawer__actions">
+        <a
+          href="{{ routes.cart_url }}"
+          class="button button--secondary"
+        >
+          {{ 'cart.items.view_cart' | t }}
+        </a>
+
+        <form
+          action="{{ routes.cart_url }}"
+          method="post"
+          class="am-main-cart-drawer__checkout"
+        >
+          <button type="submit" name="checkout" class="button button--primary">
+            {{ 'cart.items.checkout' | t }}
+          </button>
+        </form>
+      </div>
+    </div>
+  {% endunless %}
 {% endcapture %}
 
 {% render 'am-drawer',
   id: 'am-main-cart-drawer',
   title_t: 'cart.items.heading',
   close_label_t: 'cart.items.close_drawer',
-  body: cart_body
+  body: cart_body,
+  footer: cart_footer
 %}
 
 {% stylesheet %}
