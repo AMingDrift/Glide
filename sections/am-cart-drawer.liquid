@@ -296,8 +296,6 @@
           // 更新完保持 drawer 打开（直接调用 Web Component 实例的方法）
           if (typeof drawerRoot.open === 'function') {
             drawerRoot.open();
-          } else if (window.AmDrawer) {
-            window.AmDrawer.open(drawerRoot.id);
           }
         } catch (error) {
           console.error('updateDrawerCartLine error', error);
@@ -332,8 +330,8 @@
       window.openMainCartDrawer = function () {
         if (typeof drawerRoot.open === 'function') {
           drawerRoot.open();
-        } else if (window.AmDrawer) {
-          window.AmDrawer.open(drawerRoot.id);
+        } else {
+          console.warn('openMainCartDrawer: drawerRoot has no .open()', drawerRoot);
         }
       };
 
@@ -341,12 +339,13 @@
       window.updateCartDrawerFromSections = function (sections, targetSectionId) {
         const targetId = targetSectionId || sectionId;
         if (!sections || !sections[targetId]) return;
+
         applyDrawerSectionHTML(sections[targetId]);
 
         if (typeof drawerRoot.open === 'function') {
           drawerRoot.open();
-        } else if (window.AmDrawer) {
-          window.AmDrawer.open(drawerRoot.id);
+        } else {
+          console.warn('updateCartDrawerFromSections: drawerRoot has no .open()', drawerRoot);
         }
       };
     }
