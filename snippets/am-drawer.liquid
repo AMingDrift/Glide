@@ -1,37 +1,5 @@
 {%- comment -%}
-  通用 Drawer 组件（支持自定义 header / body / footer）
-
-  用法示例（只自定义 body，header 用默认）：
-    {% capture body %}
-      <p>Content</p>
-    {% endcapture %}
-
-    {% render 'am-drawer',
-      id: 'example-drawer',
-      title_t: 'cart.items.heading',
-      close_label_t: 'cart.items.close_drawer',
-      body: body
-    %}
-
-  用法示例（自定义 header & footer）：
-    {% capture header %}
-      <div class="custom-header">My Header</div>
-    {% endcapture %}
-
-    {% capture body %}
-      <div>My Body</div>
-    {% endcapture %}
-
-    {% capture footer %}
-      <div class="custom-footer">My Footer</div>
-    {% endcapture %}
-
-    {% render 'am-drawer',
-      id: 'example-drawer',
-      header: header,
-      body: body,
-      footer: footer
-    %}
+  通用 Drawer 组件（支持 header/body/footer、使用 <am-drawer> 元素）
 
   参数：
   - id            : Drawer DOM id
@@ -42,10 +10,10 @@
   - footer        : 可选，底部 HTML（例如小计 / 按钮）
 {%- endcomment -%}
 
-<aside
+<am-drawer
   class="am-main-drawer"
   id="{{ id }}"
-  data-am-drawer
+  data-lock-scroll="true"
   aria-hidden="true"
 >
   <div class="am-main-drawer__inner">
@@ -86,15 +54,13 @@
       </footer>
     {% endif %}
   </div>
-</aside>
+</am-drawer>
 
 {% stylesheet %}
-  /* 打开 drawer 时锁定 body 滚动（由 JS 添加这个 class） */
   body.am-main-drawer-open {
     overflow: hidden;
   }
 
-  /* Drawer 自身就是 panel，不再有外层全屏容器 */
   .am-main-drawer {
     position: fixed;
     top: 1.5rem;
@@ -112,7 +78,6 @@
     transition: transform 0.25s ease;
   }
 
-  /* 打开状态：右侧滑入 */
   .am-main-drawer--open {
     transform: translateX(0%);
   }
@@ -129,7 +94,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-shrink: 0; /* 不参与收缩，固定高度 */
+    flex-shrink: 0;
   }
 
   .am-main-drawer__title {
@@ -146,7 +111,6 @@
     cursor: pointer;
   }
 
-  /* 中间内容区域：唯一的滚动容器 */
   .am-main-drawer__body {
     flex: 1 1 auto;
     display: flex;
@@ -158,11 +122,10 @@
     overscroll-behavior: contain;
   }
 
-  /* 底部固定区域：不滚动 */
   .am-main-drawer__footer {
     padding: 0.75rem 1.25rem 1.25rem;
     border-top: 1px solid rgba(var(--color-foreground), 0.08);
-    flex-shrink: 0; /* 不参与收缩 */
+    flex-shrink: 0;
   }
 
   @media (max-width: 768px) {
@@ -175,102 +138,3 @@
     }
   }
 {% endstylesheet %}
-
-{% javascript %}
-  (() => {
-    const drawers = new Map();
-
-    function initDrawer(drawerRoot) {
-      if (!drawerRoot || !drawerRoot.id) return;
-      if (drawers.has(drawerRoot.id)) return;
-
-      function open() {
-        const alreadyOpen = drawerRoot.classList.contains('am-main-drawer--open');
-
-        // 先设置为打开状态
-        drawerRoot.classList.add('am-main-drawer--open');
-        drawerRoot.setAttribute('aria-hidden', 'false');
-
-        // 只有「从关闭 → 打开」这个瞬间才真正 lock/overlay
-        if (!alreadyOpen) {
-          if (window.AmOverlay) {
-            window.AmOverlay.show(drawerRoot);
-          }
-          if (window.AmScrollLock) {
-            window.AmScrollLock.lock();
-          }
-        }
-      }
-
-      function close() {
-        drawerRoot.classList.remove('am-main-drawer--open');
-        drawerRoot.setAttribute('aria-hidden', 'true');
-
-        if (window.AmOverlay) {
-          window.AmOverlay.hide(drawerRoot);
-        }
-        if (window.AmScrollLock) {
-          window.AmScrollLock.unlock();
-        }
-      }
-
-      drawerRoot.__amOpen = open;
-      drawerRoot.__amClose = close;
-
-      const internalCloseBtn = drawerRoot.querySelector('[data-am-drawer-close]');
-      if (internalCloseBtn) {
-        internalCloseBtn.addEventListener('click', close);
-      }
-
-      drawers.set(drawerRoot.id, { root: drawerRoot, open, close });
-    }
-
-    document.querySelectorAll('[data-am-drawer]').forEach((drawerRoot) => {
-      initDrawer(drawerRoot);
-    });
-
-    document.addEventListener('click', (event) => {
-      const openTrigger = event.target.closest('[data-am-drawer-open]');
-      const closeTrigger = event.target.closest('[data-am-drawer-close-external]');
-
-      if (openTrigger) {
-        const drawerId = openTrigger.getAttribute('data-am-drawer-open');
-        if (!drawerId) return;
-        const drawer = drawers.get(drawerId);
-        if (drawer) {
-          event.preventDefault();
-          drawer.open();
-        }
-      }
-
-      if (closeTrigger) {
-        const drawerId = closeTrigger.getAttribute('data-am-drawer-close-external');
-        if (!drawerId) return;
-        const drawer = drawers.get(drawerId);
-        if (drawer) {
-          event.preventDefault();
-          drawer.close();
-        }
-      }
-    });
-
-    window.AmDrawer = {
-      open(id) {
-        const drawer = drawers.get(id);
-        if (drawer) drawer.open();
-      },
-      close(id) {
-        const drawer = drawers.get(id);
-        if (drawer) drawer.close();
-      },
-      init(root) {
-        if (!root || !root.id) return;
-        drawers.delete(root.id);
-        initDrawer(root);
-      },
-      _all() {
-        return drawers;
-      },
-    };
-  })();
-{% endjavascript %}
