@@ -241,21 +241,5 @@
     }
 
     customElements.define('am-drawer', AmDrawerElement);
-
-    // 可选：全局管理器，方便 JS 里通过 id 控制 drawer
-    window.AmDrawer = {
-      open: function (id) {
-        var el = document.getElementById(id);
-        if (el && typeof el.open === 'function') {
-          el.open();
-        }
-      },
-      close: function (id) {
-        var el = document.getElementById(id);
-        if (el && typeof el.close === 'function') {
-          el.close();
-        }
-      },
-    };
   })();
 {% endjavascript %}
