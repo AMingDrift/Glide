@@ -138,3 +138,107 @@
     }
   }
 {% endstylesheet %}
+{% javascript %}
+  (function () {
+    if (!window.customElements || customElements.get('am-drawer')) return;
+
+    class AmDrawerElement extends HTMLElement {
+      constructor() {
+        super();
+        this.handleInternalClose = this.handleInternalClose.bind(this);
+        this.handleKeydown = this.handleKeydown.bind(this);
+      }
+
+      connectedCallback() {
+        if (this._initialized) return;
+        this._initialized = true;
+
+        // 统一初始状态
+        this.setAttribute('aria-hidden', this.hasAttribute('open') ? 'false' : 'true');
+        if (this.hasAttribute('open')) {
+          this.classList.add('am-main-drawer--open');
+        }
+
+        // 内部关闭按钮
+        var closeBtn = this.querySelector('[data-am-drawer-close]');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', this.handleInternalClose);
+        }
+
+        // 键盘支持：Esc 关闭
+        this.addEventListener('keydown', this.handleKeydown);
+
+        // 提供给 overlay 调用
+        this.__amClose = this.close.bind(this);
+      }
+
+      disconnectedCallback() {
+        var closeBtn = this.querySelector('[data-am-drawer-close]');
+        if (closeBtn) {
+          closeBtn.removeEventListener('click', this.handleInternalClose);
+        }
+        this.removeEventListener('keydown', this.handleKeydown);
+      }
+
+      handleInternalClose() {
+        this.close();
+      }
+
+      handleKeydown(event) {
+        if (event.key === 'Escape') {
+          this.close();
+        }
+      }
+
+      open() {
+        var alreadyOpen = this.classList.contains('am-main-drawer--open');
+
+        this.classList.add('am-main-drawer--open');
+        this.setAttribute('aria-hidden', 'false');
+
+        if (!alreadyOpen) {
+          if (window.AmOverlay && window.AmOverlay.show) {
+            window.AmOverlay.show(this);
+          }
+          if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+            window.AmScrollLock.lock();
+          }
+        }
+      }
+
+      close() {
+        var wasOpen = this.classList.contains('am-main-drawer--open');
+
+        this.classList.remove('am-main-drawer--open');
+        this.setAttribute('aria-hidden', 'true');
+
+        if (wasOpen) {
+          if (window.AmOverlay && window.AmOverlay.hide) {
+            window.AmOverlay.hide(this);
+          }
+          if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+            window.AmScrollLock.unlock();
+          }
+        }
+      }
+    }
+
+    customElements.define('am-drawer', AmDrawerElement);
+
+    // 可选：全局管理器，方便 JS 里通过 id 控制 drawer
+    window.AmDrawer = {
+      open: function (id) {
+        var el = document.getElementById(id);
+        if (el && typeof el.open === 'function') {
+          el.open();
+        }
+      },
+      close: function (id) {
+        var el = document.getElementById(id);
+        if (el && typeof el.close === 'function') {
+          el.close();
+        }
+      },
+    };
+  })();
+{% endjavascript %}
