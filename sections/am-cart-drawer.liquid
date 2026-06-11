@@ -249,6 +249,10 @@
   (() => {
     const SECTION_TYPE = 'main-cart-drawer';
 
+    // =========================
+    // 通用工具：锁定 / 解锁 body 滚动
+    // =========================
+
     function getScrollbarWidth() {
       return window.innerWidth - document.documentElement.clientWidth;
     }
@@ -266,7 +270,11 @@
       document.body.style.paddingRight = '';
     }
 
-    // 可选：全局 overlay 管理器（以后 modal 也可以用）
+    // =========================
+    // 全局 Overlay 管理器（共用给 Drawer / Modal 等）
+    // 依赖全局 snippet: <div class="am-overlay" data-am-overlay>
+    // =========================
+
     const overlay = document.querySelector('[data-am-overlay]');
     const layerStack = [];
 
@@ -300,48 +308,27 @@
       });
     }
 
+    // =========================
+    // Cart Drawer 初始化逻辑（针对 main-cart-drawer section）
+    // =========================
+
     function initDrawerSection(container) {
-      // 通用 drawer: 支持页面上多个 drawer，只要 data-am-drawer 匹配即可
+      // container 即 data-cart-section 对应的 DOM
+      // Drawer 根节点：<aside class="am-main-drawer" data-am-drawer ...>
       const drawerRoot = container.closest('[data-am-drawer]');
       if (!drawerRoot) return;
 
-      const panel = drawerRoot.querySelector('[data-am-drawer-panel]');
       const closeBtn = drawerRoot.querySelector('[data-am-drawer-close]');
-
-      if (!panel) return;
 
       const sectionWrapper = drawerRoot.closest('.shopify-section');
       if (!sectionWrapper) return;
 
-      const sectionDomId = sectionWrapper.id;
-      const sectionId = sectionDomId.replace('shopify-section-', '');
+      const sectionDomId = sectionWrapper.id; // e.g. "shopify-section-am-cart-drawer"
+      const sectionId = sectionDomId.replace('shopify-section-', ''); // "am-cart-drawer"
 
-      function applyDrawerSectionHTML(sectionHTML) {
-        const temp = document.createElement('div');
-        temp.innerHTML = sectionHTML;
-
-        const newDrawerRoot = temp.querySelector('[data-am-drawer]');
-        if (!newDrawerRoot) {
-          console.error('Drawer: [data-am-drawer] not found in section HTML');
-          return;
-        }
-
-        const newPanel = newDrawerRoot.querySelector('[data-am-drawer-panel]');
-        if (!newPanel) {
-          console.error('Drawer: [data-am-drawer-panel] not found in section HTML');
-          return;
-        }
-
-        panel.innerHTML = newPanel.innerHTML;
-
-        const newContainer = drawerRoot.querySelector('[data-cart-section]');
-        if (newContainer) {
-          initDrawerSection(newContainer);
-        }
-      }
+      // -------------- Drawer 开关 --------------
 
       function openDrawer() {
-        console.log('Open drawer');
         drawerRoot.classList.add('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'false');
         lockBodyScroll();
@@ -349,22 +336,26 @@
       }
 
       function closeDrawer() {
-        console.log('Close drawer');
         drawerRoot.classList.remove('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'true');
         unlockBodyScroll();
         hideOverlay(drawerRoot);
       }
 
-      // 暴露给外部和 overlay 管理器
+      // 暴露给全局和 overlay 管理器使用
       drawerRoot.__openDrawer = openDrawer;
       drawerRoot.__closeDrawer = closeDrawer;
 
-      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeDrawer);
+      }
+
+      // -------------- Cart 列表行为 --------------
 
       const list = container.querySelector('.am-main-cart-drawer__list');
       if (!list) return;
 
+      // 防止并发更新（用户频繁加减）
       let isUpdating = false;
 
       list.addEventListener('change', (event) => {
@@ -441,7 +432,9 @@
             return;
           }
 
+          // 用 /cart/change.js 返回的 section HTML 更新 Drawer
           applyDrawerSectionHTML(data.sections[sectionId]);
+          // 保证 Drawer 仍保持打开
           openDrawer();
         } catch (error) {
           console.error('updateDrawerCartLine error', error);
@@ -451,11 +444,36 @@
         }
       }
 
-      // === 全局 API（仍然保留给其它地方调用） ===
+      // -------------- 用 section HTML 更新 Drawer 内容 --------------
+
+      function applyDrawerSectionHTML(sectionHTML) {
+        const temp = document.createElement('div');
+        temp.innerHTML = sectionHTML;
+
+        const newDrawerRoot = temp.querySelector('[data-am-drawer]');
+        if (!newDrawerRoot) {
+          console.error('Drawer: [data-am-drawer] not found in section HTML');
+          return;
+        }
+
+        // 替换当前 drawerRoot 的内部结构
+        drawerRoot.innerHTML = newDrawerRoot.innerHTML;
+
+        // 重新初始化 Drawer 内部行为（事件绑定等）
+        const newContainer = drawerRoot.querySelector('[data-cart-section]');
+        if (newContainer) {
+          initDrawerSection(newContainer);
+        }
+      }
+
+      // -------------- 全局 API（供外部调用） --------------
+
+      // 只打开 Drawer（不发新的请求），例如 Add to cart 成功后调用
       window.openMainCartDrawer = function () {
         openDrawer();
       };
 
+      // 从 Ajax Cart API 返回的 sections 中更新 Drawer 内容（如果你在别处需要）
       window.updateCartDrawerFromSections = function (sections, targetSectionId) {
         const targetId = targetSectionId || sectionId;
         if (!sections || !sections[targetId]) return;
@@ -464,11 +482,17 @@
       };
     }
 
+    // =========================
+    // 注册到 section registry
+    // =========================
+
     window.themeSectionRegistry?.register(SECTION_TYPE, {
       onLoad(container) {
         initDrawerSection(container);
       },
-      onUnload(_container) {},
+      onUnload(_container) {
+        // 若需要，后续可在这里解绑事件、清理状态
+      },
     });
   })();
 {% endjavascript %}
