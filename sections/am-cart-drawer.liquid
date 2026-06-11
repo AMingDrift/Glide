@@ -200,76 +200,10 @@
   (() => {
     const SECTION_TYPE = 'main-cart-drawer';
 
-    // =========================
-    // 通用工具：锁定 / 解锁 body 滚动
-    // =========================
-
-    function getScrollbarWidth() {
-      return window.innerWidth - document.documentElement.clientWidth;
-    }
-
-    function lockBodyScroll() {
-      const scrollBarWidth = getScrollbarWidth();
-      document.body.classList.add('am-main-drawer-open');
-      if (scrollBarWidth > 0) {
-        document.body.style.paddingRight = `${scrollBarWidth}px`;
-      }
-    }
-
-    function unlockBodyScroll() {
-      document.body.classList.remove('am-main-drawer-open');
-      document.body.style.paddingRight = '';
-    }
-
-    // =========================
-    // 全局 Overlay 管理器（共用给 Drawer / Modal 等）
-    // 依赖全局 snippet: <div class="am-overlay" data-am-overlay>
-    // =========================
-
-    const overlay = document.querySelector('[data-am-overlay]');
-    const layerStack = [];
-
-    function showOverlay(component) {
-      if (!overlay) return;
-      if (!layerStack.includes(component)) {
-        layerStack.push(component);
-      }
-      overlay.hidden = false;
-      overlay.classList.add('am-overlay--visible');
-    }
-
-    function hideOverlay(component) {
-      if (!overlay) return;
-      const index = layerStack.lastIndexOf(component);
-      if (index !== -1) {
-        layerStack.splice(index, 1);
-      }
-      if (layerStack.length === 0) {
-        overlay.classList.remove('am-overlay--visible');
-        overlay.hidden = true;
-      }
-    }
-
-    if (overlay) {
-      overlay.addEventListener('click', () => {
-        const top = layerStack[layerStack.length - 1];
-        if (top && typeof top.__closeDrawer === 'function') {
-          top.__closeDrawer();
-        }
-      });
-    }
-
-    // =========================
-    // Cart Drawer 初始化逻辑（针对 main-cart-drawer section）
-    // =========================
-
-    function initDrawerSection(container) {
-      // container 即 data-cart-section 对应的 DOM
-      // Drawer 根节点：<aside class="am-main-drawer" data-am-drawer ...>
+    function initCartDrawerSection(container) {
+      // container: data-cart-section 的节点
       const drawerRoot = container.closest('[data-am-drawer]');
       if (!drawerRoot) return;
-
-      const closeBtn = drawerRoot.querySelector('[data-am-drawer-close]');
 
       const sectionWrapper = drawerRoot.closest('.shopify-section');
       if (!sectionWrapper) return;
@@ -277,36 +211,9 @@
       const sectionDomId = sectionWrapper.id; // e.g. "shopify-section-am-cart-drawer"
       const sectionId = sectionDomId.replace('shopify-section-', ''); // "am-cart-drawer"
 
-      // -------------- Drawer 开关 --------------
-
-      function openDrawer() {
-        drawerRoot.classList.add('am-main-drawer--open');
-        drawerRoot.setAttribute('aria-hidden', 'false');
-        lockBodyScroll();
-        showOverlay(drawerRoot);
-      }
-
-      function closeDrawer() {
-        drawerRoot.classList.remove('am-main-drawer--open');
-        drawerRoot.setAttribute('aria-hidden', 'true');
-        unlockBodyScroll();
-        hideOverlay(drawerRoot);
-      }
-
-      // 暴露给全局和 overlay 管理器使用
-      drawerRoot.__openDrawer = openDrawer;
-      drawerRoot.__closeDrawer = closeDrawer;
-
-      if (closeBtn) {
-        closeBtn.addEventListener('click', closeDrawer);
-      }
-
-      // -------------- Cart 列表行为 --------------
-
       const list = container.querySelector('.am-main-cart-drawer__list');
       if (!list) return;
 
-      // 防止并发更新（用户频繁加减）
       let isUpdating = false;
 
       list.addEventListener('change', (event) => {
@@ -383,10 +290,11 @@
             return;
           }
 
-          // 用 /cart/change.js 返回的 section HTML 更新 Drawer
           applyDrawerSectionHTML(data.sections[sectionId]);
-          // 保证 Drawer 仍保持打开
-          openDrawer();
+          // 更新完保持 drawer 打开
+          if (window.AmDrawer) {
+            window.AmDrawer.open(drawerRoot.id);
+          }
         } catch (error) {
           console.error('updateDrawerCartLine error', error);
           window.location.reload();
@@ -394,8 +302,6 @@
           isUpdating = false;
         }
       }
-
-      // -------------- 用 section HTML 更新 Drawer 内容 --------------
 
       function applyDrawerSectionHTML(sectionHTML) {
         const temp = document.createElement('div');
@@ -407,42 +313,45 @@
           return;
         }
 
-        // 替换当前 drawerRoot 的内部结构
+        // 替换当前 drawerRoot 的内容
         drawerRoot.innerHTML = newDrawerRoot.innerHTML;
 
-        // 重新初始化 Drawer 内部行为（事件绑定等）
+        // 重新初始化 cart 行为
         const newContainer = drawerRoot.querySelector('[data-cart-section]');
         if (newContainer) {
-          initDrawerSection(newContainer);
+          initCartDrawerSection(newContainer);
+        }
+
+        // 确保 AmDrawer 管理器也包含这个（HTML 被替换后需要重新 init）
+        if (window.AmDrawer && typeof window.AmDrawer.init === 'function') {
+          window.AmDrawer.init(drawerRoot);
         }
       }
 
-      // -------------- 全局 API（供外部调用） --------------
-
-      // 只打开 Drawer（不发新的请求），例如 Add to cart 成功后调用
+      // 对外暴露：打开 cart drawer（不发请求）
       window.openMainCartDrawer = function () {
-        openDrawer();
+        if (!window.AmDrawer) return;
+        window.AmDrawer.open(drawerRoot.id);
       };
 
-      // 从 Ajax Cart API 返回的 sections 中更新 Drawer 内容（如果你在别处需要）
+      // 对外暴露：通过 sections 数据更新 cart drawer
       window.updateCartDrawerFromSections = function (sections, targetSectionId) {
         const targetId = targetSectionId || sectionId;
         if (!sections || !sections[targetId]) return;
         applyDrawerSectionHTML(sections[targetId]);
-        openDrawer();
+        if (window.AmDrawer) {
+          window.AmDrawer.open(drawerRoot.id);
+        }
       };
     }
 
-    // =========================
     // 注册到 section registry
-    // =========================
-
     window.themeSectionRegistry?.register(SECTION_TYPE, {
       onLoad(container) {
-        initDrawerSection(container);
+        initCartDrawerSection(container);
       },
       onUnload(_container) {
-        // 若需要，后续可在这里解绑事件、清理状态
+        // 如有需要可以在此处清理事件
       },
     });
   })();
