@@ -63,8 +63,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (data && data.sections && typeof window.updateCartDrawerFromSections === "function") {
         window.updateCartDrawerFromSections(data.sections, drawerSectionId);
       }
-
-      // 不再额外调用 openMainCartDrawer()，避免重复 open
     } catch (error) {
       console.error("Add to cart error", error);
       restoreButton(button);
