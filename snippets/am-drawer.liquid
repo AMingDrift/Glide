@@ -250,33 +250,39 @@
     const drawers = new Map();
 
     function initDrawer(drawerRoot) {
-      if (!drawerRoot || drawers.has(drawerRoot.id)) return;
-
       function open() {
         drawerRoot.classList.add('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'false');
-        lockBodyScroll();
-        showOverlay(drawerRoot);
+
+        // 使用全局 overlay
+        if (window.AmOverlay) {
+          window.AmOverlay.show(drawerRoot);
+        }
+        // 使用全局滚动锁（如果你实现了 AmScrollLock）
+        if (window.AmScrollLock) {
+          window.AmScrollLock.lock();
+        }
       }
 
       function close() {
         drawerRoot.classList.remove('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'true');
-        unlockBodyScroll();
-        hideOverlay(drawerRoot);
+
+        if (window.AmOverlay) {
+          window.AmOverlay.hide(drawerRoot);
+        }
+        if (window.AmScrollLock) {
+          window.AmScrollLock.unlock();
+        }
       }
 
-      // 暴露给 overlay 管理器和外部使用
       drawerRoot.__amOpen = open;
       drawerRoot.__amClose = close;
 
-      // 内部关闭按钮
       const internalCloseBtn = drawerRoot.querySelector('[data-am-drawer-close]');
       if (internalCloseBtn) {
         internalCloseBtn.addEventListener('click', close);
       }
-
-      drawers.set(drawerRoot.id, { root: drawerRoot, open, close });
     }
 
     // 初始化当前页面已有的所有 drawer
