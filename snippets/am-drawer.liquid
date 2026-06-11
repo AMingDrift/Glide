@@ -193,6 +193,16 @@
       open() {
         var alreadyOpen = this.classList.contains('am-main-drawer--open');
 
+        console.log(
+          '[am-drawer] open() called',
+          'id=',
+          this.id,
+          'alreadyOpen=',
+          alreadyOpen,
+          'lockCount(before)=',
+          window.AmScrollLock && window.AmScrollLock._count && window.AmScrollLock._count()
+        );
+
         this.classList.add('am-main-drawer--open');
         this.setAttribute('aria-hidden', 'false');
 
@@ -202,6 +212,13 @@
           }
           if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
             window.AmScrollLock.lock();
+            console.log(
+              '[am-drawer] lock after open()',
+              'id=',
+              this.id,
+              'lockCount(after)=',
+              window.AmScrollLock._count()
+            );
           }
         }
       }
