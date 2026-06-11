@@ -1,0 +1,151 @@
+{% doc %}
+  通用 Drawer 组件，只负责外层结构、overlay 和基本布局。
+使用时通过 body 参数传入内部 HTML 内容。
+
+  @param {string} id - Drawer 外层唯一 id，用于选择器和 ARIA
+  @param {string} [title_t] - 标题的翻译 key，例如 "cart.items.heading"
+  @param {string} [close_label_t] - 关闭按钮 aria-label 的翻译 key
+  @param {string} body - Drawer 内部 HTML 内容（用 capture 生成后传入）
+
+  @example
+  {% capture body %}
+  <p>Drawer content</p>
+{% endcapture %}
+{% render 'am-drawer',
+  id: 'example-drawer',
+  title_t: 'cart.items.heading',
+  close_label_t: 'cart.items.close_drawer',
+  body: body
+%}
+{% enddoc %}
+
+<div
+  class="am-main-drawer"
+  id="{{ id }}"
+  data-am-drawer
+  aria-hidden="true"
+>
+  <div class="am-main-drawer__overlay" data-am-drawer-overlay></div>
+
+  <aside class="am-main-drawer__panel" data-am-drawer-panel>
+    <div class="am-main-drawer__inner">
+      <header class="am-main-drawer__header">
+        {% if title_t %}
+          <h2 class="am-main-drawer__title">
+            {{ title_t | t }}
+          </h2>
+        {% endif %}
+        <button
+          type="button"
+          class="am-main-drawer__close"
+          data-am-drawer-close
+          aria-label="{% if close_label_t %}{{ close_label_t | t }}{% endif %}"
+        >
+          &times;
+        </button>
+      </header>
+
+      <div class="am-main-drawer__body">
+        {{ body }}
+      </div>
+    </div>
+  </aside>
+</div>
+
+{% stylesheet %}
+  body.am-main-drawer-open {
+    overflow: hidden;
+  }
+
+  .am-main-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  .am-main-drawer__overlay {
+    position: fixed;
+    display: block !important;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    overscroll-behavior: none;
+  }
+
+  .am-main-drawer__panel {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: min(420px, 100% - 3rem);
+    background: rgba(var(--color-background), 1);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .am-main-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .am-main-drawer__header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .am-main-drawer__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .am-main-drawer__close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .am-main-drawer__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem;
+    gap: 1rem;
+    overflow: hidden;
+  }
+
+  .am-main-drawer--open {
+    pointer-events: auto;
+  }
+
+  .am-main-drawer--open .am-main-drawer__overlay {
+    opacity: 1;
+  }
+
+  .am-main-drawer--open .am-main-drawer__panel {
+    transform: translateX(0%);
+  }
+
+  @media (max-width: 768px) {
+    .am-main-drawer__panel {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      border-radius: 0;
+    }
+  }
+{% endstylesheet %}
