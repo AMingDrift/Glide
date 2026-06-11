@@ -1,0 +1,27 @@
+{% doc %}
+  全局 Overlay 组件。所有需要遮罩的 Drawer / Modal 共用。
+通过 data-am-overlay 选择器和 JS 管理显示/隐藏。
+
+  @example
+  {% render 'am-overlay' %}
+{% enddoc %}
+
+<div class="am-overlay" data-am-overlay hidden></div>
+
+{% stylesheet %}
+  .am-overlay {
+    position: fixed;
+    display: block !important;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .am-overlay--visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+{% endstylesheet %}
