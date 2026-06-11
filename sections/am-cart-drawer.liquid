@@ -249,63 +249,91 @@
   (() => {
     const SECTION_TYPE = 'main-cart-drawer';
 
-    // 计算滚动条宽度
     function getScrollbarWidth() {
       return window.innerWidth - document.documentElement.clientWidth;
     }
 
-    // 锁定 body 滚动，并用 padding-right 补偿滚动条消失的宽度，避免布局抖动
     function lockBodyScroll() {
       const scrollBarWidth = getScrollbarWidth();
-      document.body.classList.add('am-main-cart-drawer-open');
+      document.body.classList.add('am-main-drawer-open');
       if (scrollBarWidth > 0) {
         document.body.style.paddingRight = `${scrollBarWidth}px`;
       }
     }
 
-    // 恢复 body 滚动和 padding-right
     function unlockBodyScroll() {
-      document.body.classList.remove('am-main-cart-drawer-open');
+      document.body.classList.remove('am-main-drawer-open');
       document.body.style.paddingRight = '';
     }
 
+    // 可选：全局 overlay 管理器（以后 modal 也可以用）
+    const overlay = document.querySelector('[data-am-overlay]');
+    const layerStack = [];
+
+    function showOverlay(component) {
+      if (!overlay) return;
+      if (!layerStack.includes(component)) {
+        layerStack.push(component);
+      }
+      overlay.hidden = false;
+      overlay.classList.add('am-overlay--visible');
+    }
+
+    function hideOverlay(component) {
+      if (!overlay) return;
+      const index = layerStack.lastIndexOf(component);
+      if (index !== -1) {
+        layerStack.splice(index, 1);
+      }
+      if (layerStack.length === 0) {
+        overlay.classList.remove('am-overlay--visible');
+        overlay.hidden = true;
+      }
+    }
+
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        const top = layerStack[layerStack.length - 1];
+        if (top && typeof top.__closeDrawer === 'function') {
+          top.__closeDrawer();
+        }
+      });
+    }
+
     function initDrawerSection(container) {
-      const drawerRoot = document.querySelector('[data-main-cart-drawer]');
+      // 通用 drawer: 支持页面上多个 drawer，只要 data-am-drawer 匹配即可
+      const drawerRoot = container.closest('[data-am-drawer]');
       if (!drawerRoot) return;
 
-      const overlay = drawerRoot.querySelector('[data-main-cart-drawer-overlay]');
-      const panel = drawerRoot.querySelector('[data-main-cart-drawer-panel]');
-      const closeBtn = drawerRoot.querySelector('[data-main-cart-drawer-close]');
+      const panel = drawerRoot.querySelector('[data-am-drawer-panel]');
+      const closeBtn = drawerRoot.querySelector('[data-am-drawer-close]');
 
       if (!panel) return;
 
       const sectionWrapper = drawerRoot.closest('.shopify-section');
       if (!sectionWrapper) return;
 
-      const sectionDomId = sectionWrapper.id; // e.g. "shopify-section-am-cart-drawer"
-      const sectionId = sectionDomId.replace('shopify-section-', ''); // "am-cart-drawer"
+      const sectionDomId = sectionWrapper.id;
+      const sectionId = sectionDomId.replace('shopify-section-', '');
 
-      // 用一段 section HTML 更新 Drawer panel，并重新绑定事件
       function applyDrawerSectionHTML(sectionHTML) {
         const temp = document.createElement('div');
         temp.innerHTML = sectionHTML;
 
-        const newDrawerRoot = temp.querySelector('[data-main-cart-drawer]');
+        const newDrawerRoot = temp.querySelector('[data-am-drawer]');
         if (!newDrawerRoot) {
-          console.error('Drawer: [data-main-cart-drawer] not found in section HTML');
+          console.error('Drawer: [data-am-drawer] not found in section HTML');
           return;
         }
 
-        const newPanel = newDrawerRoot.querySelector('[data-main-cart-drawer-panel]');
+        const newPanel = newDrawerRoot.querySelector('[data-am-drawer-panel]');
         if (!newPanel) {
-          console.error('Drawer: [data-main-cart-drawer-panel] not found in section HTML');
+          console.error('Drawer: [data-am-drawer-panel] not found in section HTML');
           return;
         }
 
-        // 替换当前 panel 内容
         panel.innerHTML = newPanel.innerHTML;
 
-        // 重新初始化 Drawer 内部行为（事件绑定等）
         const newContainer = drawerRoot.querySelector('[data-cart-section]');
         if (newContainer) {
           initDrawerSection(newContainer);
@@ -313,28 +341,28 @@
       }
 
       function openDrawer() {
-        drawerRoot.classList.add('am-main-cart-drawer--open');
+        drawerRoot.classList.add('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'false');
         lockBodyScroll();
+        showOverlay(drawerRoot);
       }
 
       function closeDrawer() {
-        drawerRoot.classList.remove('am-main-cart-drawer--open');
+        drawerRoot.classList.remove('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'true');
         unlockBodyScroll();
+        hideOverlay(drawerRoot);
       }
 
-      // 暴露给外部调用（例如 Add to cart 完成后）
+      // 暴露给外部和 overlay 管理器
       drawerRoot.__openDrawer = openDrawer;
       drawerRoot.__closeDrawer = closeDrawer;
 
-      if (overlay) overlay.addEventListener('click', closeDrawer);
       if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
 
       const list = container.querySelector('.am-main-cart-drawer__list');
       if (!list) return;
 
-      // 防止并发更新（用户暴力连点 + / -）
       let isUpdating = false;
 
       list.addEventListener('change', (event) => {
@@ -411,10 +439,7 @@
             return;
           }
 
-          // 用 /cart/change.js 返回的 section HTML 更新 Drawer
           applyDrawerSectionHTML(data.sections[sectionId]);
-
-          // 保证 Drawer 仍然保持打开状态（万一新的 HTML 默认是关闭的样式）
           openDrawer();
         } catch (error) {
           console.error('updateDrawerCartLine error', error);
@@ -424,14 +449,11 @@
         }
       }
 
-      // === 全局 API，供外部脚本使用 ===
-
-      // 只打开 Drawer（不再发请求），Add to cart 成功后调用
+      // === 全局 API（仍然保留给其它地方调用） ===
       window.openMainCartDrawer = function () {
         openDrawer();
       };
 
-      // 从 Ajax Cart API 返回的 sections 中更新 Drawer 内容（如果你在别处需要）
       window.updateCartDrawerFromSections = function (sections, targetSectionId) {
         const targetId = targetSectionId || sectionId;
         if (!sections || !sections[targetId]) return;
@@ -440,7 +462,6 @@
       };
     }
 
-    // 注册到全局 section registry（ES6 可选链）
     window.themeSectionRegistry?.register(SECTION_TYPE, {
       onLoad(container) {
         initDrawerSection(container);
