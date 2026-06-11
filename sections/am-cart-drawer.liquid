@@ -1,95 +1,85 @@
 {% comment %} sections/am-cart-drawer.liquid {% endcomment %}
-<div
-  class="am-main-cart-drawer"
-  data-main-cart-drawer
-  aria-hidden="true"
->
-  <div class="am-main-cart-drawer__overlay" data-main-cart-drawer-overlay></div>
 
-  <aside class="am-main-cart-drawer__panel" data-main-cart-drawer-panel>
-    <div
-      class="am-main-cart-drawer__inner"
-      data-cart-section
-      data-section-type="main-cart-drawer"
-      data-cart-url="{{ routes.cart_url }}"
-    >
-      <header class="am-main-cart-drawer__header">
-        <h2 class="am-main-cart-drawer__title">
-          {{ 'cart.items.heading' | t }}
-        </h2>
-        <button
-          type="button"
-          class="am-main-cart-drawer__close"
-          data-main-cart-drawer-close
-          aria-label="{{ 'cart.items.close_drawer' | default: 'Close cart' }}"
+{% capture cart_body %}
+  <div
+    class="am-main-cart-drawer__inner-body"
+    data-cart-section
+    data-section-type="main-cart-drawer"
+    data-cart-url="{{ routes.cart_url }}"
+  >
+    {% if cart == empty %}
+      <div class="am-main-cart-drawer__empty-state">
+        <p class="am-main-cart-drawer__empty-text">
+          {{ 'cart.items.empty' | t }}
+        </p>
+        <a
+          href="{{ routes.all_products_collection_url | default: routes.root_url }}"
+          class="button"
         >
-          &times;
-        </button>
-      </header>
-
-      {% if cart == empty %}
-        <div class="am-main-cart-drawer__empty-state">
-          <p class="am-main-cart-drawer__empty-text">
-            {{ 'cart.items.empty' | t }}
-          </p>
-          <a
-            href="{{ routes.all_products_collection_url | default: routes.root_url }}"
-            class="button"
-          >
-            {{ 'cart.items.continue_shopping' | t }}
-          </a>
+          {{ 'cart.items.continue_shopping' | t }}
+        </a>
+      </div>
+    {% else %}
+      <div class="am-main-cart-drawer__body-inner">
+        <div class="am-main-cart-drawer__items">
+          <ul class="am-main-cart-drawer__list">
+            {% for item in cart.items %}
+              <li
+                class="am-main-cart-drawer__item"
+                data-cart-item
+              >
+                <div class="am-main-cart-drawer__item-main">
+                  {% render 'am-cart-line-item-product',
+                    item: item,
+                    index0: forloop.index0,
+                    mode: 'drawer'
+                  %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
         </div>
-      {% else %}
-        <div class="am-main-cart-drawer__body">
-          <div class="am-main-cart-drawer__items">
-            <ul class="am-main-cart-drawer__list">
-              {% for item in cart.items %}
-                <li
-                  class="am-main-cart-drawer__item"
-                  data-cart-item
-                >
-                  <div class="am-main-cart-drawer__item-main">
-                    {% render 'am-cart-line-item-product', item: item, index0: forloop.index0, mode: 'drawer' %}
-                  </div>
-                </li>
-              {% endfor %}
-            </ul>
+
+        <footer class="am-main-cart-drawer__footer">
+          <div class="am-main-cart-drawer__totals">
+            <span class="am-main-cart-drawer__totals-label">
+              {{ 'cart.items.subtotal' | t }}
+            </span>
+            <span class="am-main-cart-drawer__totals-value" data-cart-total>
+              {{ cart.total_price | money_with_currency }}
+            </span>
           </div>
 
-          <footer class="am-main-cart-drawer__footer">
-            <div class="am-main-cart-drawer__totals">
-              <span class="am-main-cart-drawer__totals-label">
-                {{ 'cart.items.subtotal' | default: 'Subtotal' | t }}
-              </span>
-              <span class="am-main-cart-drawer__totals-value" data-cart-total>
-                {{ cart.total_price | money_with_currency }}
-              </span>
-            </div>
+          <div class="am-main-cart-drawer__actions">
+            <a
+              href="{{ routes.cart_url }}"
+              class="button button--secondary"
+            >
+              {{ 'cart.items.view_cart' | t }}
+            </a>
 
-            <div class="am-main-cart-drawer__actions">
-              <a
-                href="{{ routes.cart_url }}"
-                class="button button--secondary"
-              >
-                {{ 'cart.items.view_cart' | default: 'View cart' | t }}
-              </a>
+            <form
+              action="{{ routes.cart_url }}"
+              method="post"
+              class="am-main-cart-drawer__checkout"
+            >
+              <button type="submit" name="checkout" class="button button--primary">
+                {{ 'cart.items.checkout' | t }}
+              </button>
+            </form>
+          </div>
+        </footer>
+      </div>
+    {% endif %}
+  </div>
+{% endcapture %}
 
-              <form
-                action="{{ routes.cart_url }}"
-                method="post"
-                class="am-main-cart-drawer__checkout"
-              >
-                <button type="submit" name="checkout" class="button button--primary">
-                  {{ 'cart.items.checkout' | default: 'Checkout' | t }}
-                </button>
-              </form>
-            </div>
-          </footer>
-        </div>
-      {% endif %}
-    </div>
-  </aside>
-</div>
+{% render 'am-drawer',
+  id: 'am-main-cart-drawer',
+  title_t: 'cart.items.heading',
+  close_label_t: 'cart.items.close_drawer',
+  body: cart_body
+%}
 
 {% stylesheet %}
   body.am-main-cart-drawer-open {
