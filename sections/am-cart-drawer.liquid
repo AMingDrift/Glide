@@ -325,29 +325,6 @@
           initCartDrawerSection(newContainer);
         }
       }
-
-      // 对外暴露：打开 cart drawer（不发请求）
-      window.openMainCartDrawer = function () {
-        if (typeof drawerRoot.open === 'function') {
-          drawerRoot.open();
-        } else {
-          console.warn('openMainCartDrawer: drawerRoot has no .open()', drawerRoot);
-        }
-      };
-
-      // 对外暴露：通过 sections 数据更新 cart drawer
-      window.updateCartDrawerFromSections = function (sections, targetSectionId) {
-        const targetId = targetSectionId || sectionId;
-        if (!sections || !sections[targetId]) return;
-
-        applyDrawerSectionHTML(sections[targetId]);
-
-        if (typeof drawerRoot.open === 'function') {
-          drawerRoot.open();
-        } else {
-          console.warn('updateCartDrawerFromSections: drawerRoot has no .open()', drawerRoot);
-        }
-      };
     }
 
     // 注册到 section registry
