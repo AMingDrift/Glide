@@ -175,29 +175,22 @@
     }
   }
 {% endstylesheet %}
+
 {% javascript %}
   (() => {
-    // 全局 Map，记录所有已初始化的 drawer
     const drawers = new Map();
 
-    /**
-     * 初始化单个 drawer 根节点
-     * @param {HTMLElement} drawerRoot - 带 data-am-drawer 的根元素（<aside class="am-main-drawer" ...>）
-     */
     function initDrawer(drawerRoot) {
-      if (!drawerRoot) return;
-      if (!drawerRoot.id) return; // 必须有 id，方便通过 AmDrawer.open(id) 控制
-      if (drawers.has(drawerRoot.id)) return; // 避免重复初始化
+      if (!drawerRoot || !drawerRoot.id) return;
+      if (drawers.has(drawerRoot.id)) return;
 
       function open() {
         drawerRoot.classList.add('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'false');
 
-        // 显示全局遮罩
         if (window.AmOverlay) {
           window.AmOverlay.show(drawerRoot);
         }
-        // 锁定 body 滚动（Drawer 需要）
         if (window.AmScrollLock) {
           window.AmScrollLock.lock();
         }
@@ -207,39 +200,29 @@
         drawerRoot.classList.remove('am-main-drawer--open');
         drawerRoot.setAttribute('aria-hidden', 'true');
 
-        // 隐藏遮罩 / 从 overlay 栈中移除自身
         if (window.AmOverlay) {
           window.AmOverlay.hide(drawerRoot);
         }
-        // 解锁 body 滚动
         if (window.AmScrollLock) {
           window.AmScrollLock.unlock();
         }
       }
 
-      // 暴露给 overlay 点击逻辑和外部使用
       drawerRoot.__amOpen = open;
       drawerRoot.__amClose = close;
 
-      // 内部关闭按钮
       const internalCloseBtn = drawerRoot.querySelector('[data-am-drawer-close]');
       if (internalCloseBtn) {
         internalCloseBtn.addEventListener('click', close);
       }
 
-      // 记录到全局 Map 中
       drawers.set(drawerRoot.id, { root: drawerRoot, open, close });
     }
 
-    // 初始化当前页面已有的所有 drawer（使用 am-drawer snippet 渲染出来的）
     document.querySelectorAll('[data-am-drawer]').forEach((drawerRoot) => {
       initDrawer(drawerRoot);
     });
 
-    // 提供 data 属性触发方式（例如在 header 里放按钮）
-    //
-    // <button type="button" data-am-drawer-open="am-main-cart-drawer">Open cart</button>
-    // <button type="button" data-am-drawer-close-external="am-main-cart-drawer">Close cart</button>
     document.addEventListener('click', (event) => {
       const openTrigger = event.target.closest('[data-am-drawer-open]');
       const closeTrigger = event.target.closest('[data-am-drawer-close-external]');
@@ -247,7 +230,6 @@
       if (openTrigger) {
         const drawerId = openTrigger.getAttribute('data-am-drawer-open');
         if (!drawerId) return;
-
         const drawer = drawers.get(drawerId);
         if (drawer) {
           event.preventDefault();
@@ -258,7 +240,6 @@
       if (closeTrigger) {
         const drawerId = closeTrigger.getAttribute('data-am-drawer-close-external');
         if (!drawerId) return;
-
         const drawer = drawers.get(drawerId);
         if (drawer) {
           event.preventDefault();
@@ -267,44 +248,20 @@
       }
     });
 
-    // 暴露全局 API：AmDrawer
     window.AmDrawer = {
-      /**
-       * 打开指定 id 的 drawer
-       * @param {string} id - drawer 的 DOM id，例如 "am-main-cart-drawer"
-       */
       open(id) {
         const drawer = drawers.get(id);
-        if (drawer) {
-          drawer.open();
-        }
+        if (drawer) drawer.open();
       },
-
-      /**
-       * 关闭指定 id 的 drawer
-       * @param {string} id - drawer 的 DOM id
-       */
       close(id) {
         const drawer = drawers.get(id);
-        if (drawer) {
-          drawer.close();
-        }
+        if (drawer) drawer.close();
       },
-
-      /**
-       * 在通过 Ajax 替换 drawer HTML 后，手动重新初始化该 drawer
-       * @param {HTMLElement} root - drawer 根节点（带 data-am-drawer 且有 id）
-       */
       init(root) {
-        // 注意：如果你在替换 HTML 前没有清掉旧的 entry，这里可以选择先 delete 再 init
         if (!root || !root.id) return;
-
-        // 如果想确保重新绑定，可以先删除旧记录
         drawers.delete(root.id);
         initDrawer(root);
       },
-
-      // 调试用，可以在控制台查看当前已注册的 drawers
       _all() {
         return drawers;
       },
