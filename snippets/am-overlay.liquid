@@ -1,17 +1,18 @@
 {% doc %}
   全局 Overlay 组件。所有需要遮罩的 Drawer / Modal 共用。
-  通过 data-am-overlay 选择器和 JS 管理显示/隐藏。
+  使用 <am-overlay></am-overlay> 自定义元素。
 
   JS 全局 API:
-    window.AmOverlay.show(component)   // 显示遮罩，压入栈
-    window.AmOverlay.hide(component)   // 隐藏遮罩，从栈移除
-    window.AmOverlay._stack            // (调试用) 当前占用遮罩的组件栈
+    window.AmScrollLock.lock()
+    window.AmScrollLock.unlock()
+    window.AmScrollLock._count()
 
-    window.AmScrollLock.lock()         // 锁定 body 滚动（带引用计数）
-    window.AmScrollLock.unlock()       // 解除 body 滚动锁（计数归零时才真正解锁）
+    window.AmOverlay.show(component)
+    window.AmOverlay.hide(component)
+    window.AmOverlay._stack // 调试用
 
   约定：
-    - component 是一个 DOM 根节点（例如 drawer root 或 modal root）
+    - component 是一个 DOM 根节点（例如 <am-drawer>）
     - 组件在初始化时应实现 component.__amClose = function() { ... }，
       以便点击 overlay 时能关闭栈顶组件
 
@@ -19,10 +20,10 @@
   {% render 'am-overlay' %}
 {% enddoc %}
 
-<div class="am-overlay" data-am-overlay hidden></div>
+<am-overlay></am-overlay>
 
 {% stylesheet %}
-  .am-overlay {
+  am-overlay {
     position: fixed;
     inset: 0;
     z-index: 40;
@@ -30,21 +31,21 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
+    display: block;
   }
 
-  .am-overlay--visible {
+  am-overlay.is-visible {
     opacity: 1;
     pointer-events: auto;
   }
 {% endstylesheet %}
 
 {% javascript %}
-  (() => {
-    const overlay = document.querySelector('[data-am-overlay]');
-    if (!overlay) return;
+  (function () {
+    if (!window.customElements || customElements.get('am-overlay')) return;
 
-    // --- Scroll lock ---
-    let bodyLockCount = 0;
+    // 全局滚动锁（引用计数）
+    var bodyLockCount = 0;
 
     function getScrollbarWidth() {
       return window.innerWidth - document.documentElement.clientWidth;
@@ -52,10 +53,10 @@
 
     function lockBodyScroll() {
       if (bodyLockCount === 0) {
-        const scrollBarWidth = getScrollbarWidth();
+        var scrollBarWidth = getScrollbarWidth();
         document.body.classList.add('am-main-drawer-open');
         if (scrollBarWidth > 0) {
-          document.body.style.paddingRight = `${scrollBarWidth}px`;
+          document.body.style.paddingRight = scrollBarWidth + 'px';
         }
       }
       bodyLockCount += 1;
@@ -72,45 +73,75 @@
     window.AmScrollLock = {
       lock: lockBodyScroll,
       unlock: unlockBodyScroll,
-      _count: () => bodyLockCount,
+      _count: function () {
+        return bodyLockCount;
+      },
     };
 
-    // --- Overlay stack ---
-    const overlayStack = [];
-
-    function showOverlay(component) {
-      if (!component) return;
-      if (!overlayStack.includes(component)) {
-        overlayStack.push(component);
+    class AmOverlayElement extends HTMLElement {
+      constructor() {
+        super();
+        this._stack = [];
+        this.handleClick = this.handleClick.bind(this);
       }
-      overlay.hidden = false;
-      overlay.classList.add('am-overlay--visible');
+
+      connectedCallback() {
+        if (this._initialized) return;
+        this._initialized = true;
+
+        this.hidden = true;
+        this.addEventListener('click', this.handleClick);
+
+        // 全局引用，方便其他组件使用
+        window.amOverlay = this;
+
+        // 同时挂一个简洁的 API
+        window.AmOverlay = {
+          show: this.show.bind(this),
+          hide: this.hide.bind(this),
+          _stack: this._stack,
+        };
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('click', this.handleClick);
+        if (window.amOverlay === this) {
+          window.amOverlay = null;
+        }
+      }
+
+      handleClick() {
+        var stack = this._stack;
+        var top = stack[stack.length - 1];
+        if (!top) return;
+        if (typeof top.__amClose === 'function') {
+          top.__amClose();
+        }
+      }
+
+      show(component) {
+        if (!component) return;
+        if (this._stack.indexOf(component) === -1) {
+          this._stack.push(component);
+        }
+        this.hidden = false;
+        this.classList.add('is-visible');
+      }
+
+      hide(component) {
+        if (!component) return;
+        var stack = this._stack;
+        var index = stack.lastIndexOf(component);
+        if (index !== -1) {
+          stack.splice(index, 1);
+        }
+        if (stack.length === 0) {
+          this.classList.remove('is-visible');
+          this.hidden = true;
+        }
+      }
     }
 
-    function hideOverlay(component) {
-      if (!component) return;
-      const index = overlayStack.lastIndexOf(component);
-      if (index !== -1) {
-        overlayStack.splice(index, 1);
-      }
-      if (overlayStack.length === 0) {
-        overlay.classList.remove('am-overlay--visible');
-        overlay.hidden = true;
-      }
-    }
-
-    overlay.addEventListener('click', () => {
-      const top = overlayStack[overlayStack.length - 1];
-      if (!top) return;
-      if (typeof top.__amClose === 'function') {
-        top.__amClose();
-      }
-    });
-
-    window.AmOverlay = {
-      show: showOverlay,
-      hide: hideOverlay,
-      _stack: overlayStack,
-    };
+    customElements.define('am-overlay', AmOverlayElement);
   })();
 {% endjavascript %}
