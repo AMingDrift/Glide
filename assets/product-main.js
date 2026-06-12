@@ -327,6 +327,7 @@ window.ProductMain = (function () {
     });
 
     // 初始化一次
+    // TODO: 需要继续测试，进入不同变体时，是否更新为对应变体的图片
     setTimeout(function () {
       updateForSelection();
     }, 0);
