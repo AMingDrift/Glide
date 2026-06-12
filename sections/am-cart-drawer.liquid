@@ -244,6 +244,18 @@
         handleQuantityChange(input);
       });
 
+      function getCartTranslations(sectionId) {
+        var el = document.getElementById('cart-translations-' + sectionId);
+        if (!el) return {};
+        try {
+          var jsonText = el.textContent || el.innerText || '{}';
+          return JSON.parse(jsonText);
+        } catch (e) {
+          console.error('Failed to parse cart translations JSON:', e);
+          return {};
+        }
+      }
+
       async function handleQuantityChange(input) {
         const row = input.closest('[data-cart-item]');
         if (!row) return;
