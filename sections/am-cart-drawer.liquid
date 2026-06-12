@@ -271,39 +271,6 @@
             line: lineIndex,
             quantity,
             sectionId,
-          });
-        } finally {
-          row.classList.remove('is-loading');
-        }
-      }
-
-      async function handleQuantityChange(input) {
-        const row = input.closest('[data-cart-item]');
-        if (!row) return;
-
-        const lineIndex = Array.from(list.children).indexOf(row) + 1;
-        const quantity = parseInt(input.value || '0', 10);
-        if (Number.isNaN(quantity) || lineIndex < 1) return;
-
-        // 和 main cart 一样，记录当前行所有数量 input 和之前的数量
-        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
-        let previousQuantity = null;
-
-        if (allQtyInputs.length) {
-          const firstInput = allQtyInputs[0];
-          const prev = parseInt(firstInput.getAttribute('value') || firstInput.value || '0', 10);
-          if (!Number.isNaN(prev)) {
-            previousQuantity = prev;
-          }
-        }
-
-        row.classList.add('is-loading');
-
-        try {
-          await updateDrawerCartLine({
-            line: lineIndex,
-            quantity,
-            sectionId,
             translations,
             previousQuantity,
             allQtyInputs,
@@ -311,6 +278,82 @@
           });
         } finally {
           row.classList.remove('is-loading');
+        }
+      }
+
+      async function updateDrawerCartLine({
+        line,
+        quantity,
+        sectionId,
+        translations,
+        previousQuantity,
+        allQtyInputs,
+        row,
+      }) {
+        if (isUpdating) return;
+        isUpdating = true;
+
+        try {
+          const payload = {
+            line,
+            quantity,
+            sections: [sectionId],
+            sections_url: window.location.pathname,
+          };
+
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json().catch(() => null);
+
+          if (!response.ok) {
+            // 使用通用错误处理逻辑：提示 + 回滚数量
+            if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
+              const onError = window.AmCartErrors.buildCartErrorHandler({
+                translations,
+                previousQuantity,
+                allQtyInputs,
+              });
+              onError({ data: data || {} });
+            } else {
+              console.error('Cart change error', data || response.status);
+            }
+            return;
+          }
+
+          if (!data || !data.sections || !data.sections[sectionId]) {
+            console.error('Cart change: missing section HTML in response');
+            return;
+          }
+
+          applyDrawerSectionHTML(data.sections[sectionId]);
+
+          // 更新完保持 drawer 打开
+          if (typeof drawerRoot.open === 'function') {
+            drawerRoot.open();
+          }
+        } catch (error) {
+          console.error('updateDrawerCartLine error', error);
+
+          // 网络等异常时也走通用错误处理，保持行为一致
+          if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
+            const onError = window.AmCartErrors.buildCartErrorHandler({
+              translations,
+              previousQuantity,
+              allQtyInputs,
+            });
+            onError({ rawError: error });
+          } else {
+            window.location.reload();
+          }
+        } finally {
+          isUpdating = false;
         }
       }
 
