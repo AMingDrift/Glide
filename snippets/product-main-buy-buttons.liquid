@@ -86,55 +86,57 @@
   {%- assign quantity_rule = current_variant.quantity_rule -%}
 
   <div class="product-main__buy" {{ block.shopify_attributes }}>
-    {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
-      <input
-        type="hidden"
-        name="id"
-        value="{{ current_variant.id }}"
-      >
-      <input
-        type="hidden"
-        name="inventory_quantity"
-        value="{{ current_variant.inventory_quantity }}"
-      >
-
-      <div class="product-main__actions-row">
-        {%
-          render 'am-quantity-input',
-          name: 'quantity',
-          min: quantity_rule.min | default: 1,
-          max: quantity_rule.max,
-          increment: quantity_rule.increment | default: 1,
-          value: quantity_rule.min | default: 1,
-          decrease_label_key: 'products.product.quantity.decrease',
-          increase_label_key: 'products.product.quantity.increase',
-          input_label_key: 'products.product.quantity.input_label',
-          product_title: product.title
-        %}
-        <button
-          type="submit"
-          class="product-main__add-to-cart button button--invert-on-hover"
-          data-default-label="{{ 'products.product.add_to_cart' | t }}"
-          data-sold-out-label="{{ 'products.product.sold_out' | t }}"
-          data-add-to-cart
-          {% unless current_variant.available %}
-            disabled
-          {% endunless %}
+    <am-cart-drawer-form>
+      {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
+        <input
+          type="hidden"
+          name="id"
+          value="{{ current_variant.id }}"
         >
-          {%- if current_variant.available -%}
-            {{ 'products.product.add_to_cart' | t }}
-          {%- else -%}
-            {{ 'products.product.sold_out' | t }}
-          {%- endif -%}
-        </button>
-      </div>
+        <input
+          type="hidden"
+          name="inventory_quantity"
+          value="{{ current_variant.inventory_quantity }}"
+        >
 
-      {%- if current_variant.available -%}
-        <div class="product-main__dynamic-checkout" data-dynamic-checkout>
-          {{ form | payment_button }}
+        <div class="product-main__actions-row">
+          {%
+            render 'am-quantity-input',
+            name: 'quantity',
+            min: quantity_rule.min | default: 1,
+            max: quantity_rule.max,
+            increment: quantity_rule.increment | default: 1,
+            value: quantity_rule.min | default: 1,
+            decrease_label_key: 'products.product.quantity.decrease',
+            increase_label_key: 'products.product.quantity.increase',
+            input_label_key: 'products.product.quantity.input_label',
+            product_title: product.title
+          %}
+          <button
+            type="submit"
+            class="product-main__add-to-cart button button--invert-on-hover"
+            data-default-label="{{ 'products.product.add_to_cart' | t }}"
+            data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+            data-add-to-cart
+            {% unless current_variant.available %}
+              disabled
+            {% endunless %}
+          >
+            {%- if current_variant.available -%}
+              {{ 'products.product.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- endif -%}
+          </button>
         </div>
-      {%- endif -%}
-    {%- endform -%}
+
+        {%- if current_variant.available -%}
+          <div class="product-main__dynamic-checkout" data-dynamic-checkout>
+            {{ form | payment_button }}
+          </div>
+        {%- endif -%}
+      {%- endform -%}
+    </am-cart-drawer-form>
   </div>
 {%- endif -%}
 
