@@ -103,9 +103,11 @@ window.ProductMain = (function () {
   function init(rootEl, options) {
     if (!rootEl) return;
 
+    // variant picker 容器
     var variantPickerEl = rootEl.querySelector("[data-variant-picker]");
     if (!variantPickerEl) return;
 
+    // 获取变体数据
     var variants = (options && options.variants) || null;
     if (!variants) {
       var variantsScript = rootEl.querySelector("script[data-product-main-variants]");
@@ -158,11 +160,14 @@ window.ProductMain = (function () {
         increment: increment,
       };
 
+      // 优先使用组件 API（组件已准备好时）
       if (quantityComponent && typeof quantityComponent.applyRule === "function") {
         quantityComponent.applyRule(normalizedRule, { resetToMin: true });
         return;
       }
 
+      // 组件尚未初始化完成时的兜底逻辑：
+      // 这里不是兼容旧 layout，而是处理“实例上暂时还没有 applyRule”这种时序。
       if (!quantityInput) return;
 
       quantityInput.setAttribute("data-quantity-min", String(min));
@@ -177,6 +182,7 @@ window.ProductMain = (function () {
         quantityInput.removeAttribute("max");
       }
 
+      // 当前策略：变体切换时重置到最小值
       quantityInput.value = String(min);
     }
 
@@ -263,7 +269,9 @@ window.ProductMain = (function () {
           bubbles: true,
         });
         rootEl.dispatchEvent(variantChangeEvent);
-      } catch (e) {}
+      } catch (e) {
+        // IE 等不支持 CustomEvent 的环境可以忽略或做降级（视需求而定）
+      }
 
       var defaultLabel = addToCartButton.getAttribute("data-default-label") || addToCartButton.textContent;
       var soldOutLabel = addToCartButton.getAttribute("data-sold-out-label") || defaultLabel;
@@ -286,17 +294,22 @@ window.ProductMain = (function () {
         }
       }
 
+      // TODO: // 某种联动逻辑里：更新规则，但尽量保留当前数量（只 clamp）
+      // applyQuantityRuleForVariant(matchedVariant, { resetToMin: false });
+
       applyQuantityRuleForVariant(matchedVariant, { resetToMin: true });
       markUnavailableValues(variantPickerEl, variants);
       updateStockStatus(matchedVariant);
       updatePrice(matchedVariant);
     }
 
+    // 监听 dropdown 变体选择
     variantPickerEl.addEventListener("change", function (event) {
       if (!event.target.classList.contains("variant-picker__select")) return;
       updateForSelection();
     });
 
+    // 监听按钮式变体选择
     variantPickerEl.addEventListener("click", function (event) {
       var button = event.target.closest(".variant-picker__value");
       if (!button) return;
@@ -313,6 +326,7 @@ window.ProductMain = (function () {
       updateForSelection();
     });
 
+    // 初始化一次
     updateForSelection();
   }
 
