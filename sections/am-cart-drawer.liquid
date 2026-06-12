@@ -196,6 +196,13 @@
   }
 {% endstylesheet %}
 
+<script type="application/json" id="cart-translations-{{ section.id }}">
+  {
+    "update_error": {{ 'cart.toast.update_error' | t | json }},
+    "quantity_exceeds_stock": {{ 'cart.toast.quantity_exceeds_stock' | t | json }}
+  }
+</script>
+
 {% javascript %}
   (() => {
     const SECTION_TYPE = 'main-cart-drawer';
