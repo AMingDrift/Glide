@@ -37,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const variantIdRaw = formData.get("id");
       const quantityRaw = formData.get("quantity") || "1";
       const variantId = variantIdRaw ? parseInt(variantIdRaw.toString(), 10) : NaN;
+      console.log(variantId);
       const quantityToAdd = parseInt(quantityRaw.toString(), 10) || 1;
 
       // 2. 从 form 的 data-inventory 读取库存（由 Liquid 模板提供）
