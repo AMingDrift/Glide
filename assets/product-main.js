@@ -327,7 +327,9 @@ window.ProductMain = (function () {
     });
 
     // 初始化一次
-    updateForSelection();
+    setTimeout(function () {
+      updateForSelection();
+    }, 0);
   }
 
   return {
