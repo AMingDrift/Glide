@@ -240,6 +240,7 @@ window.ProductMain = (function () {
     }
 
     function updateForSelection() {
+      console.log("[product-main] updateForSelection");
       var selectedOptions = getSelectedOptions(variantPickerEl);
       if (!selectedOptions.length) return;
 
