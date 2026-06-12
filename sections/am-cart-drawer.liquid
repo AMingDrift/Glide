@@ -282,6 +282,7 @@
           const data = await response.json().catch(() => null);
 
           if (!response.ok) {
+            // TODO: 参照在main-cart中如果超过存货数量，应该要回退quantity选择器的数量
             console.error('Cart change error', data || response.status);
             return;
           }
