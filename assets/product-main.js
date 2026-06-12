@@ -1,6 +1,5 @@
 // assets/product-main.js
 
-// TODO: 点击Add to cart时会检测当前的variant和已经在购物车中的数量，如果存货不足则提示用户数量不足
 // TODO: 从cart中点击对应variant进入时，图片也会显示对应图片，如点击的绿色T恤，图片也会显示绿色T恤
 
 window.ProductMain = (function () {
