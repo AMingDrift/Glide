@@ -222,6 +222,8 @@
       const list = container.querySelector('.am-main-cart-drawer__list');
       if (!list) return;
 
+      const translations = getCartTranslations(sectionId);
+
       let isUpdating = false;
 
       list.addEventListener('change', (event) => {
