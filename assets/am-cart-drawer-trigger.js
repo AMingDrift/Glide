@@ -33,7 +33,49 @@ document.addEventListener("DOMContentLoaded", () => {
     const formData = new FormData(form);
 
     try {
-      // 这里的 'am-cart-drawer' 要和 section 里的 sectionId 对应
+      // 1. 读取当前 variant 和本次要添加的数量
+      const variantIdRaw = formData.get("id");
+      const quantityRaw = formData.get("quantity") || "1";
+      const variantId = variantIdRaw ? parseInt(variantIdRaw.toString(), 10) : NaN;
+      const quantityToAdd = parseInt(quantityRaw.toString(), 10) || 1;
+
+      // 2. 从 form 的 data-inventory 读取库存（由 Liquid 模板提供）
+      const inventoryRaw = form.dataset.inventory;
+      const inventoryAvailable = inventoryRaw ? parseInt(inventoryRaw, 10) : NaN;
+
+      // 只有在 variantId 和库存都有效时才做校验
+      if (!Number.isNaN(variantId) && !Number.isNaN(inventoryAvailable)) {
+        // 3. 读取当前购物车，查找同一个 variant 已有数量
+        const cartResponse = await fetch("/cart.js", {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+          },
+        });
+
+        if (cartResponse.ok) {
+          const cart = await cartResponse.json();
+          const existingLine = Array.isArray(cart.items) ? cart.items.find((item) => item.id === variantId) : null;
+
+          const existingQty = existingLine && typeof existingLine.quantity === "number" ? existingLine.quantity : 0;
+
+          // 4. 如果 已有数量 + 本次数量 > 库存，阻止加车
+          if (existingQty + quantityToAdd > inventoryAvailable) {
+            restoreButton(button);
+
+            if (typeof window.showToast === "function") {
+              window.showToast("库存不足，无法添加更多该商品。", {
+                type: "error",
+                duration: 4000,
+              });
+            }
+
+            return;
+          }
+        }
+      }
+
+      // 通过库存校验，再正常调用 /cart/add.js
       const drawerSectionId = "am-cart-drawer";
 
       const response = await fetch(`/cart/add.js?sections=${encodeURIComponent(drawerSectionId)}`, {
