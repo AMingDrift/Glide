@@ -86,7 +86,13 @@
   {%- assign quantity_rule = current_variant.quantity_rule -%}
 
   <div class="product-main__buy" {{ block.shopify_attributes }}>
-    {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
+    {%- form 'product',
+      product,
+      class: 'product-main__form',
+      novalidate: 'novalidate',
+      data-variant-id: current_variant.id,
+      data-inventory: current_variant.inventory_quantity
+    -%}
       <input
         type="hidden"
         name="id"
