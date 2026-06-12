@@ -471,18 +471,22 @@
               cartLineItemEl.setAttribute('data-line-quantity', String(quantity));
             }
           },
-          onErrorFallback: window.AmCartQuantity
-            ? window.AmCartQuantity.buildCartErrorHandler({
+          onErrorFallback(error) {
+            if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
+              const handler = window.AmCartErrors.buildCartErrorHandler({
                 translations,
                 previousQuantity,
                 allQtyInputs,
-                rowEl: row,
-              })
-            : function (error) {
-                // 兜底：如果工具没加载，就用你原来的逻辑或简单刷新
-                console.error('Cart update error:', error);
-                window.location.reload();
-              },
+              });
+              handler(error);
+            } else {
+              console.error('Cart update error:', error);
+              window.location.reload();
+            }
+
+            // main cart 这里还需要单独去掉 loading 状态
+            row.classList.remove('is-loading');
+          },
         });
       }
     }
