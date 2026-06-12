@@ -252,6 +252,18 @@
         const quantity = parseInt(input.value || '0', 10);
         if (Number.isNaN(quantity) || lineIndex < 1) return;
 
+        // 和 main cart 一样，记录当前行所有数量 input 和之前的数量
+        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
+        let previousQuantity = null;
+
+        if (allQtyInputs.length) {
+          const firstInput = allQtyInputs[0];
+          const prev = parseInt(firstInput.getAttribute('value') || firstInput.value || '0', 10);
+          if (!Number.isNaN(prev)) {
+            previousQuantity = prev;
+          }
+        }
+
         row.classList.add('is-loading');
 
         try {
