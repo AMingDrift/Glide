@@ -131,20 +131,21 @@
 
   @media (max-width: 768px) {
     .am-main-drawer {
-      /* 固定在底部，左右贴边 */
+      /* 位置和尺寸改成底部 sheet */
       left: 0;
       right: 0;
       bottom: 0;
-
-      /* 高度 = 视口高度 - 1.5rem，让顶部留出 1.5rem 间隙 */
       top: auto;
       height: calc(100% - 1.5rem);
-
       width: 100%;
       border-radius: 16px 16px 0 0;
 
       /* 从底部滑入：初始位置在视口下方 + 1.5rem */
       transform: translateY(calc(100% + 1.5rem));
+
+      /* 覆盖桌面端的四边 border，只保留顶部一条 */
+      border: 0;
+      border-top: 1px solid rgba(var(--color-foreground), 0.08);
     }
 
     /* 覆盖桌面的 X 方向动画：移动端打开时向上滑入 */
