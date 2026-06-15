@@ -53,7 +53,7 @@
     {%- comment -%}
       行级折扣标签：Drawer 模式下隐藏
     {%- endcomment -%}
-    {% if item.line_level_discount_allocations.size > 0 and is_drawer == false %}
+    {% if item.line_level_discount_allocations.size > 0 %}
       <div class="am-cart-line-item__discounts">
         {% for discount_allocation in item.line_level_discount_allocations %}
           <span class="am-cart-line-item__discount-badge">
