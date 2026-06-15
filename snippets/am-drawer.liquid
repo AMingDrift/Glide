@@ -1,0 +1,253 @@
+{%- comment -%}
+  通用 Drawer 组件（支持 header/body/footer、使用 <am-drawer> 元素）
+
+  参数：
+  - id            : Drawer DOM id
+  - title_t       : 标题翻译 key（只在未传 header 时生效）
+  - close_label_t : 关闭按钮 aria-label 翻译 key（只在未传 header 时生效）
+  - header        : 可选，自定义 header HTML
+  - body          : 中间内容 HTML（必传）
+  - footer        : 可选，底部 HTML（例如小计 / 按钮）
+{%- endcomment -%}
+
+<am-drawer
+  class="am-main-drawer"
+  id="{{ id }}"
+  data-lock-scroll="true"
+  aria-hidden="true"
+>
+  <div class="am-main-drawer__inner">
+    {%- comment -%} Header {%- endcomment -%}
+    {% if header %}
+      <div class="am-main-drawer__header">
+        {{ header }}
+      </div>
+    {% else %}
+      <header class="am-main-drawer__header">
+        {% if title_t %}
+          <h2 class="am-main-drawer__title">
+            {{ title_t | t }}
+          </h2>
+        {% endif %}
+        <button
+          type="button"
+          class="am-main-drawer__close"
+          data-am-drawer-close
+          {% if close_label_t %}
+            aria-label="{{ close_label_t | t }}"
+          {% endif %}
+        >
+          &times;
+        </button>
+      </header>
+    {% endif %}
+
+    {%- comment -%} 中间可滚动区域 {%- endcomment -%}
+    <div class="am-main-drawer__body">
+      {{ body }}
+    </div>
+
+    {%- comment -%} 底部固定区域 {%- endcomment -%}
+    {% if footer %}
+      <footer class="am-main-drawer__footer">
+        {{ footer }}
+      </footer>
+    {% endif %}
+  </div>
+</am-drawer>
+
+{% stylesheet %}
+  body.am-main-drawer-open {
+    overflow: hidden;
+  }
+
+  .am-main-drawer {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: min(420px, 100% - 3rem);
+    z-index: 50;
+    background: rgba(var(--color-background), 1);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    /* 关闭态的 transform 统一用一个 CSS 变量控制 */
+    --am-drawer-transform-closed: translate3d(calc(100% + 1.5rem), 0, 0);
+    transform: var(--am-drawer-transform-closed);
+
+    /* 采用和 shadcn / vaul 一致的时长和缓动曲线 */
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+
+    border: 1px solid rgba(var(--color-foreground), 0.08);
+
+    touch-action: none;
+    will-change: transform;
+  }
+
+  /* 打开态统一是回到 0 */
+  .am-main-drawer--open {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .am-main-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .am-main-drawer__header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .am-main-drawer__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .am-main-drawer__close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .am-main-drawer__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem;
+    gap: 1rem;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .am-main-drawer__footer {
+    padding: 0.75rem 1.25rem 1.25rem;
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .am-main-drawer {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      height: calc(100% - 1.5rem);
+      width: 100%;
+      border-radius: 16px 16px 0 0;
+
+      /* 移动端改成从底部上来，只改变量，不改逻辑 */
+      --am-drawer-transform-closed: translate3d(0, calc(100% + 1.5rem), 0);
+
+      border: 0;
+      border-top: 1px solid rgba(var(--color-foreground), 0.08);
+    }
+
+    .am-main-drawer.am-main-drawer--open {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .am-main-drawer {
+      user-select: none;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (!window.customElements || customElements.get('am-drawer')) return;
+
+    class AmDrawerElement extends HTMLElement {
+      constructor() {
+        super();
+        this.handleInternalClick = this.handleInternalClick.bind(this);
+        this.handleKeydown = this.handleKeydown.bind(this);
+      }
+
+      connectedCallback() {
+        if (this._initialized) return;
+        this._initialized = true;
+
+        // 初始状态（根据 open 属性决定是否一开始就是打开）
+        this.setAttribute('aria-hidden', this.hasAttribute('open') ? 'false' : 'true');
+        if (this.hasAttribute('open')) {
+          this.classList.add('am-main-drawer--open');
+        }
+
+        // 事件委托：在整个 drawer 上监听 click，而不是只绑在某个按钮上
+        this.addEventListener('click', this.handleInternalClick);
+        this.addEventListener('keydown', this.handleKeydown);
+
+        // 提供给 overlay 调用
+        this.__amClose = this.close.bind(this);
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('click', this.handleInternalClick);
+        this.removeEventListener('keydown', this.handleKeydown);
+      }
+
+      handleInternalClick(event) {
+        // 只有点击带 data-am-drawer-close 的元素（或其子元素）才关闭
+        var closeBtn = event.target.closest('[data-am-drawer-close]');
+        if (!closeBtn || !this.contains(closeBtn)) return;
+        this.close();
+      }
+
+      handleKeydown(event) {
+        if (event.key === 'Escape') {
+          this.close();
+        }
+      }
+
+      open() {
+        var alreadyOpen = this.classList.contains('am-main-drawer--open');
+
+        this.classList.add('am-main-drawer--open');
+        this.setAttribute('aria-hidden', 'false');
+
+        if (!alreadyOpen) {
+          if (window.AmOverlay && window.AmOverlay.show) {
+            window.AmOverlay.show(this);
+          }
+          if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+            window.AmScrollLock.lock();
+          }
+        }
+      }
+
+      close() {
+        var wasOpen = this.classList.contains('am-main-drawer--open');
+
+        this.classList.remove('am-main-drawer--open');
+        this.setAttribute('aria-hidden', 'true');
+
+        if (wasOpen) {
+          if (window.AmOverlay && window.AmOverlay.hide) {
+            window.AmOverlay.hide(this);
+          }
+          if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+            window.AmScrollLock.unlock();
+          }
+        }
+      }
+    }
+
+    customElements.define('am-drawer', AmDrawerElement);
+  })();
+{% endjavascript %}

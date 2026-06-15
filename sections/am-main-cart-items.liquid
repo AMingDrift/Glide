@@ -1,0 +1,514 @@
+<section
+  id="am-main-cart-items"
+  class="am-main-cart-items page-width-v2"
+  data-cart-section
+  data-section-type="am-main-cart-items"
+  data-cart-url="{{ routes.cart_url }}"
+>
+  <div class="am-main-cart-items__inner">
+    <h1 class="am-main-cart-items__heading">{{ 'cart.items.heading' | t }}</h1>
+
+    {% if cart == empty %}
+      <div class="am-main-cart-items__empty-state">
+        <p class="am-main-cart-items__empty-text">
+          {{ 'cart.items.empty' | t }}
+        </p>
+        <a
+          href="{{ routes.all_products_collection_url | default: routes.root_url }}"
+          class="button"
+        >
+          {{ 'cart.items.continue_shopping' | t }}
+        </a>
+      </div>
+    {% else %}
+      <form
+        action="{{ routes.cart_url }}"
+        method="post"
+        novalidate
+        class="am-main-cart-items__form"
+        data-cart-form
+        id="am-main-cart-form"
+      >
+        <div class="am-main-cart-items__content">
+          <div class="am-main-cart-items__content-main">
+            <table class="am-main-cart-items__table" role="table">
+              <thead class="am-main-cart-items__header" role="rowgroup">
+                <tr role="row">
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--product"
+                  >
+                    {{ 'cart.items.column_product' | t }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--price"
+                  >
+                    {{ 'cart.items.column_price' | t }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--quantity"
+                  >
+                    {{ 'cart.items.column_quantity' | t }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--summary"
+                  >
+                    {{ 'cart.items.column_total' | t }}
+                  </th>
+                  <th
+                    scope="col"
+                    class="am-main-cart-items__column am-main-cart-items__column--actions"
+                  ></th>
+                </tr>
+              </thead>
+
+              <tbody class="am-main-cart-items__body" role="rowgroup">
+                {% for item in cart.items %}
+                  {% render 'am-cart-line-item-row', line_item: item, line_index: forloop.index0 %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          {% render 'am-cart-summary' %}
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .am-main-cart-items {
+  }
+
+  .am-main-cart-items__inner {
+  }
+
+  .am-main-cart-items__heading {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  /* 空购物车状态 */
+  .am-main-cart-items__empty-state {
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .am-main-cart-items__empty-text {
+    font-size: 1rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  /* 主内容布局：左侧列表 + 右侧 summary（summary 本身的样式在 snippet 中） */
+  .am-main-cart-items__content {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.75rem;
+  }
+
+  .am-main-cart-items__content-main {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .am-main-cart-items__summary {
+    flex: 0 0 320px;
+    margin-left: 2rem;
+  }
+
+  /* 表格和行样式 */
+  .am-main-cart-items__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .am-main-cart-items__header {
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+  }
+
+  .am-main-cart-items__column {
+    text-align: left;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .am-main-cart-items__body {
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.05);
+  }
+
+  .am-main-cart-items__cell {
+    padding: 1rem 0.5rem;
+  }
+
+  .am-main-cart-items__cell-inner {
+    position: relative;
+  }
+
+  .am-main-cart-items__row + .am-main-cart-items__row .am-main-cart-items__cell {
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
+  }
+
+  .am-main-cart-items__row.is-loading {
+    pointer-events: none;
+  }
+
+  .am-main-cart-items__row.is-loading .am-main-cart-items__cell-inner {
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+  }
+
+  .am-main-cart-items__row.is-loading .am-main-cart-items__cell--product .am-main-cart-items__cell-inner::after {
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    content: '';
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 3px solid rgba(var(--color-foreground), 0.15);
+    border-top-color: rgba(var(--color-foreground), 0.7);
+    transform: translate(-50%, -50%) rotate(0deg);
+    transform-origin: center;
+    animation: base-spinner 0.7s linear infinite;
+    pointer-events: none;
+  }
+
+  .am-main-cart-items__column--product,
+  .am-main-cart-items__cell--product {
+    width: 50%;
+  }
+
+  .am-main-cart-items__column--price,
+  .am-main-cart-items__cell--price {
+    width: calc(16.6% + 16px);
+  }
+
+  .am-main-cart-items__column--quantity,
+  .am-main-cart-items__cell--quantity {
+    width: calc(20% + 16px);
+  }
+
+  .am-main-cart-items__column--summary,
+  .am-main-cart-items__cell--summary {
+    width: auto;
+  }
+
+  .am-main-cart-items__column--actions,
+  .am-main-cart-items__cell--actions {
+    width: 24px;
+    text-align: center;
+  }
+
+  .am-main-cart-items__cell--quantity {
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    /* 列显示控制：移动端隐藏部分列 */
+    .am-main-cart-items__column--price,
+    .am-main-cart-items__column--quantity,
+    .am-main-cart-items__column--actions {
+      display: none;
+    }
+
+    .am-main-cart-items__cell--price,
+    .am-main-cart-items__cell--quantity,
+    .am-main-cart-items__cell--actions {
+      display: none;
+    }
+
+    .am-main-cart-items__cell {
+      padding: 0.75rem 0.5rem;
+    }
+
+    .am-main-cart-items__column--summary {
+      text-align: right;
+    }
+
+    .am-main-cart-items__cell--summary {
+      text-align: right;
+    }
+
+    .am-main-cart-items__cell--summary .am-main-cart-items__cell-inner {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      width: 100%;
+      gap: 0.25rem;
+    }
+
+    /* 移动端：上下布局（列表上，summary 下） */
+    .am-main-cart-items__content {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .am-main-cart-items__summary {
+      flex: 0 0 auto;
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+<script type="application/json" id="cart-translations-{{ section.id }}">
+  {
+    "update_error": {{ 'cart.toast.update_error' | t | json }},
+    "quantity_exceeds_stock": {{ 'cart.toast.quantity_exceeds_stock' | t | json }}
+  }
+</script>
+
+{% javascript %}
+  (() => {
+    const SECTION_TYPE = 'am-main-cart-items';
+
+    function createCartPatchHandler({ row, lineKey, quantity, lineIndex }) {
+      return function patchHandler({ wrapperEl, newRoot }) {
+        try {
+          if (quantity === 0) {
+            // 数量为 0，确实应该删除这一行
+            row.remove();
+          } else {
+            let newRow = null;
+
+            // 1) 优先尝试用旧的 lineKey 匹配（如果 key 没变化，这是最精确的）
+            if (lineKey) {
+              const newRowCartLineItem = newRoot.querySelector(`am-cart-line-item[data-line-key="${lineKey}"]`);
+              if (newRowCartLineItem) {
+                newRow = newRowCartLineItem.closest('[data-cart-item]');
+              }
+            }
+
+            // 2) 如果 key 匹配不到，fallback 到 lineIndex（1-based）
+            if (!newRow && lineIndex != null) {
+              const newTbody = newRoot.querySelector('[data-cart-section] tbody');
+              if (newTbody && newTbody.children.length >= lineIndex) {
+                newRow = newTbody.children[lineIndex - 1];
+              }
+            }
+
+            if (newRow) {
+              // ---- 同你原来的逻辑：同步行小计、数量等 ----
+              const newLinePrice = newRow.querySelector('[data-line-price]');
+              const currentLinePrice = row.querySelector('[data-line-price]');
+
+              if (newLinePrice && currentLinePrice) {
+                currentLinePrice.innerHTML = newLinePrice.innerHTML;
+              }
+
+              const newQtyInput = newRow.querySelector('[data-quantity-input]');
+              const currentQtyInput = row.querySelector('[data-quantity-input]');
+              if (newQtyInput && currentQtyInput) {
+                currentQtyInput.value = newQtyInput.value;
+              }
+
+              // 如有需要，也可以在这里同步 data-line-key 到旧 DOM 的 am-cart-line-item 上
+              const newLineItemEl = newRow.querySelector('am-cart-line-item');
+              const currentLineItemEl = row.querySelector('am-cart-line-item');
+              if (newLineItemEl && currentLineItemEl) {
+                const newKey = newLineItemEl.getAttribute('data-line-key');
+                if (newKey) {
+                  currentLineItemEl.setAttribute('data-line-key', newKey);
+                }
+              }
+            } else {
+              // 3) 既没有通过 key 找到，也没有通过 index 找到，
+              //    说明这一行在新 cart 里确实不存在了（比如被后端合并或删除）
+              row.remove();
+            }
+          }
+
+          // 下面这块是你原来的：更新总价 & 空状态逻辑，不变
+          const newTotal = newRoot.querySelector('[data-cart-total]');
+          const currentTotal = wrapperEl.querySelector('[data-cart-total]');
+          if (newTotal && currentTotal) {
+            currentTotal.innerHTML = newTotal.innerHTML;
+          }
+
+          const newTbody = newRoot.querySelector('[data-cart-section] tbody');
+          const currentTbody = wrapperEl.querySelector('[data-cart-section] tbody');
+          const newIsEmpty = !newTbody || newTbody.children.length === 0;
+
+          if (newIsEmpty && currentTbody) {
+            const newSectionInner = newRoot.querySelector('[data-cart-section]');
+            const currentSectionInner = wrapperEl.querySelector('[data-cart-section]');
+            if (newSectionInner && currentSectionInner) {
+              currentSectionInner.innerHTML = newSectionInner.innerHTML;
+            }
+          }
+        } finally {
+          row.classList.remove('is-loading');
+        }
+      };
+    }
+
+    // 从 <script type="application/json"> 读取翻译
+    function getCartTranslations(sectionId) {
+      var el = document.getElementById('cart-translations-' + sectionId);
+      if (!el) return {};
+      try {
+        var jsonText = el.textContent || el.innerText || '{}';
+        return JSON.parse(jsonText);
+      } catch (e) {
+        console.error('Failed to parse cart translations JSON:', e);
+        return {};
+      }
+    }
+
+    function initCartSection(container) {
+      if (window.defineAmCartLineItemElement) {
+        window.defineAmCartLineItemElement();
+      }
+
+      const form = container.querySelector('[data-cart-form]');
+      if (!form) return;
+
+      const sectionWrapper = container.closest('.shopify-section');
+      const sectionDomId = sectionWrapper ? sectionWrapper.id : null;
+      const sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
+
+      // 读取多语言翻译文本
+      const translations = sectionId ? getCartTranslations(sectionId) : {};
+      const genericErrorMsg = translations.update_error || 'Cart update failed. Please try again.';
+      const stockErrorTemplate =
+        translations.quantity_exceeds_stock || 'The quantity you selected exceeds available stock.';
+
+      form.addEventListener('change', (event) => {
+        const input = event.target.closest('[data-quantity-input]');
+        if (!input) return;
+        handleQuantityChange(input);
+      });
+
+      const removeButtons = container.querySelectorAll('[data-remove-line]');
+      removeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const row = button.closest('[data-cart-item]');
+          if (!row) return;
+          const input = row.querySelector('[data-quantity-input]');
+          if (!input) return;
+          input.value = '0';
+          handleQuantityChange(input);
+        });
+      });
+
+      function handleQuantityChange(input) {
+        const row = input.closest('[data-cart-item]');
+        if (!row) return;
+
+        const tbody = row.parentElement;
+        if (!tbody) return;
+
+        const lineIndex = Array.from(tbody.children).indexOf(row) + 1;
+        const quantity = parseInt(input.value || '0', 10);
+        if (Number.isNaN(quantity) || lineIndex < 1) return;
+
+        if (!sectionId || !sectionWrapper) {
+          window.location.reload();
+          return;
+        }
+
+        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
+        let previousQuantity = null;
+
+        if (allQtyInputs.length) {
+          const firstInput = allQtyInputs[0];
+          const prev = parseInt(firstInput.value || firstInput.getAttribute('value') || '0', 10);
+          if (!Number.isNaN(prev)) {
+            previousQuantity = prev;
+          }
+        }
+
+        row.classList.add('is-loading');
+
+        if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
+          window.location.reload();
+          return;
+        }
+
+        const payload = {
+          line: lineIndex,
+          quantity,
+          sections: [sectionId],
+          sections_url: window.location.pathname,
+        };
+
+        const cartLineItemEl = row.querySelector('am-cart-line-item');
+        const lineKey = cartLineItemEl ? cartLineItemEl.getAttribute('data-line-key') : null;
+
+        window.themeUtils.updateCartSections({
+          payload,
+          sectionWrappers: [
+            {
+              wrapperEl: sectionWrapper,
+              sectionId,
+              patchHandler: createCartPatchHandler({
+                row,
+                lineKey,
+                quantity,
+                lineIndex,
+              }),
+            },
+          ],
+          onAfterUpdate(data) {
+            if (cartLineItemEl) {
+              cartLineItemEl.setAttribute('data-line-quantity', String(quantity));
+            }
+          },
+          onErrorFallback(error) {
+            if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
+              const handler = window.AmCartErrors.buildCartErrorHandler({
+                translations,
+                previousQuantity,
+                allQtyInputs,
+              });
+              handler(error);
+            } else {
+              console.error('Cart update error:', error);
+              window.location.reload();
+            }
+
+            // main cart 这里还需要单独去掉 loading 状态
+            row.classList.remove('is-loading');
+          },
+        });
+      }
+    }
+
+    window.themeSectionRegistry?.register(SECTION_TYPE, {
+      onLoad(container) {
+        initCartSection(container);
+      },
+      onUnload(_container) {},
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Cart items",
+  "settings": [],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Cart items"
+    }
+  ]
+}
+{% endschema %}

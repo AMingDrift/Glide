@@ -241,18 +241,31 @@
 
 **目标**
 
-- （可选）实现一个 cart-drawer-v2，支持基础 Add to cart 后抽屉弹出
-- 优化 main-cart-v2 的样式与响应式体验
+- （可选）实现一个 am-cart-drawer，支持基础 Add to cart 后抽屉弹出
+- 优化 am-main-cart 的样式与响应式体验
 
 **任务列表**
 
 - ⭐ cart-drawer-v2（如有时间）
-  - [ ] 创建 sections/cart-drawer-v2.liquid 或 app-embed
-  - [ ] 设计简洁的抽屉布局（商品列表、小计、按钮）
-  - [ ] 使用 JS 监听 add-to-cart 事件，打开/关闭 drawer（可先走简单方案）
+  - [x] 创建 sections/am-cart-drawer.liquid 或 app-embed
+  - [x] 设计简洁的抽屉布局（商品列表、小计、按钮）
+  - [x] 使用 JS 监听 add-to-cart 事件，打开/关闭 drawer（可先走简单方案）
+  - [x] 重构cart-drawer
+    - [x] 尝试drawer是否能抽离成一个公共snippet，并用web components
+    - [x] overlay层也要单独抽离成snippet，供modal和drawer共同使用
+    - [x] 把拦截弹出cart-drawer的逻辑抽离成web component
+  - [x] 显示折扣码
+  - [ ] 优化样式
+  - [x] 移动端
+    - [x] 改为从下往上弹出，上方留一点空白
+  - [x] Bug:
+    - [x] 点击Add to cart时会检测当前的variant和已经在购物车中的数量，如果存货不足则提示用户数量不足
+    - [x] 在当前的cart-drawer中增加variant的数量，如果存货不足则提示用户数量不足
+    - [x] 从cart中点击对应variant进入时，图片也会显示对应图片，如点击的绿色T恤，图片也会显示绿色T恤
+    - [x] 点击Add to cart时，会触发两次openDrawer
 - ✅ main-cart-v2 UX 微调
-  - [ ] 更好的移动端布局（单列堆叠）
-  - [ ] 错误提示/表单反馈（例如数量无效时的提示）
+  - [x] 更好的移动端布局（单列堆叠）
+  - [x] 错误提示/表单反馈（例如数量无效时的提示）
 - 🕒 Backlog：
   - [ ] 完全 AJAX cart 更新
   - [ ] 与折扣/优惠券/礼品卡的 UI 结合

@@ -1,0 +1,178 @@
+{% doc %}
+  全局 Overlay 组件。所有需要遮罩的 Drawer / Modal 共用。
+  使用 <am-overlay></am-overlay> 自定义元素。
+
+  JS 全局 API:
+    window.AmScrollLock.lock()
+    window.AmScrollLock.unlock()
+    window.AmScrollLock._count()
+
+    window.AmOverlay.show(component)
+    window.AmOverlay.hide(component)
+    window.AmOverlay._stack // 调试用
+
+  约定：
+    - component 是一个 DOM 根节点（例如 <am-drawer>）
+    - 组件在初始化时应实现 component.__amClose = function() { ... }，
+      以便点击 overlay 时能关闭栈顶组件
+
+  全局样式设置：
+    - settings.overlay_style == 'dim'  使用半透明遮罩
+    - settings.overlay_style == 'blur' 使用毛玻璃遮罩（带降级）
+
+  @example
+  {% render 'am-overlay' %}
+{% enddoc %}
+
+{%- liquid
+  assign overlay_style = settings.overlay_style | default: 'dim'
+-%}
+
+<am-overlay
+  class="
+    {% if overlay_style == 'blur' %}
+      am-overlay--blur
+    {% else %}
+      am-overlay--dim
+    {% endif %}
+  "
+></am-overlay>
+
+{% stylesheet %}
+  am-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    display: block;
+  }
+
+  am-overlay.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* 半透明遮罩：默认方案，性能消耗最小 */
+  am-overlay.am-overlay--dim {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  /* 毛玻璃遮罩：叠加轻微暗化 + 背景模糊 */
+  am-overlay.am-overlay--blur {
+    background-color: rgba(0, 0, 0, 0.25);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  /* 对不支持 backdrop-filter 的浏览器，降级为普通半透明 */
+  @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+    am-overlay.am-overlay--blur {
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (!window.customElements || customElements.get('am-overlay')) return;
+
+    var bodyLockCount = 0;
+
+    function getScrollbarWidth() {
+      return window.innerWidth - document.documentElement.clientWidth;
+    }
+
+    function lockBodyScroll() {
+      if (bodyLockCount === 0) {
+        var scrollBarWidth = getScrollbarWidth();
+        document.body.classList.add('am-main-drawer-open');
+        if (scrollBarWidth > 0) {
+          document.body.style.paddingRight = scrollBarWidth + 'px';
+        }
+      }
+      bodyLockCount += 1;
+    }
+
+    function unlockBodyScroll() {
+      bodyLockCount = Math.max(0, bodyLockCount - 1);
+      if (bodyLockCount === 0) {
+        document.body.classList.remove('am-main-drawer-open');
+        document.body.style.paddingRight = '';
+      }
+    }
+
+    window.AmScrollLock = {
+      lock: lockBodyScroll,
+      unlock: unlockBodyScroll,
+      _count: function () {
+        return bodyLockCount;
+      },
+    };
+
+    class AmOverlayElement extends HTMLElement {
+      constructor() {
+        super();
+        this._stack = [];
+        this.handleClick = this.handleClick.bind(this);
+      }
+
+      connectedCallback() {
+        if (this._initialized) return;
+        this._initialized = true;
+
+        this.hidden = true;
+        this.addEventListener('click', this.handleClick);
+
+        window.amOverlay = this;
+
+        window.AmOverlay = {
+          show: this.show.bind(this),
+          hide: this.hide.bind(this),
+          _stack: this._stack,
+        };
+      }
+
+      disconnectedCallback() {
+        this.removeEventListener('click', this.handleClick);
+        if (window.amOverlay === this) {
+          window.amOverlay = null;
+        }
+      }
+
+      handleClick() {
+        var stack = this._stack;
+        var top = stack[stack.length - 1];
+        if (!top) return;
+        if (typeof top.__amClose === 'function') {
+          top.__amClose();
+        }
+      }
+
+      show(component) {
+        if (!component) return;
+        if (this._stack.indexOf(component) === -1) {
+          this._stack.push(component);
+        }
+        this.hidden = false;
+        this.classList.add('is-visible');
+      }
+
+      hide(component) {
+        if (!component) return;
+        var stack = this._stack;
+        var index = stack.lastIndexOf(component);
+        if (index !== -1) {
+          stack.splice(index, 1);
+        }
+        if (stack.length === 0) {
+          this.classList.remove('is-visible');
+          this.hidden = true;
+        }
+      }
+    }
+
+    customElements.define('am-overlay', AmOverlayElement);
+  })();
+{% endjavascript %}

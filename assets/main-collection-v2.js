@@ -1,3 +1,5 @@
+// main-collection-v2.js
+
 (function () {
   var STORAGE_KEY = "facet-product-layout";
   var MOBILE_BREAKPOINT = 767;
@@ -35,53 +37,40 @@
   }
 
   function setProductsLoading(container, isLoading) {
-    var productsArea = container.querySelector("[data-products-area]");
-    if (!productsArea) return;
-    if (isLoading) {
-      productsArea.classList.add("main-collection-v2__results-wrapper--loading");
-    } else {
-      productsArea.classList.remove("main-collection-v2__results-wrapper--loading");
-    }
+    if (!window.themeUtils) return;
+
+    window.themeUtils.setSectionLoading(container, {
+      areaSelector: "[data-products-area]",
+      loadingClass: "is-loading",
+      isLoading: isLoading,
+    });
   }
 
   function fetchAndReplaceSection(fetchUrl, currentUrl, container, openFilterKeys) {
-    var sectionId = container.getAttribute("data-section-id");
-    var urlWithSection = new URL(fetchUrl.toString());
-    urlWithSection.searchParams.set("section_id", sectionId);
+    if (!window.themeUtils) {
+      window.location.assign(currentUrl.toString());
+      return;
+    }
 
     setProductsLoading(container, true);
 
-    fetch(urlWithSection.toString(), {
-      method: "GET",
-      headers: {
-        "X-Requested-With": "XMLHttpRequest",
+    window.themeUtils.fetchAndReplaceSection({
+      url: currentUrl,
+      currentSectionEl: container,
+      sectionTypeSelector: '[data-section-type="main-collection-v2"]',
+
+      onBeforeReplace: function () {
+        // 这里目前没额外处理也可以，只是预留扩展点
       },
-    })
-      .then(function (response) {
-        if (!response.ok) throw new Error("Network response was not ok");
-        return response.text();
-      })
-      .then(function (html) {
-        var temp = document.createElement("div");
-        temp.innerHTML = html;
 
-        var newSection = temp.querySelector('[data-section-type="main-collection-v2"]');
-        if (!newSection) return;
-
-        var parent = container.parentNode;
-        if (!parent) return;
-
-        parent.replaceChild(newSection, container);
-
-        window.history.replaceState({}, "", currentUrl.toString());
-
+      onAfterReplace: function (newSection) {
         newSection.__mainCollectionV2Initialized = false;
         initMainCollectionV2Section(newSection);
 
+        // 恢复打开的 filters
         if (openFilterKeys && openFilterKeys.length > 0) {
           openFilterKeys.forEach(function (key) {
             var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
-
             if (!newFilterEl) return;
 
             var newPopup = newFilterEl.querySelector("popup-pill");
@@ -91,14 +80,14 @@
             }
           });
         }
-      })
-      .catch(function (error) {
-        console.error("Collection AJAX error:", error);
-        window.location.assign(currentUrl.toString());
-      })
-      .finally(function () {
-        setProductsLoading(container, false);
-      });
+
+        setProductsLoading(newSection, false);
+      },
+
+      onErrorFallback: function (fallbackUrl) {
+        window.location.assign(fallbackUrl);
+      },
+    });
   }
 
   function initMainCollectionV2Section(container) {
@@ -179,8 +168,9 @@
     }
 
     var productsArea = container.querySelector("[data-products-area]");
-    if (productsArea && productsArea.classList.contains("main-collection-v2__results-wrapper--initial")) {
-      productsArea.classList.remove("main-collection-v2__results-wrapper--initial");
+
+    if (productsArea) {
+      productsArea.classList.remove("is-loading", "is-loading--initial");
     }
 
     var filtersForm = container.querySelector("[data-main-collection-filters]");

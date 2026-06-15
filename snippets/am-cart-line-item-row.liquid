@@ -1,0 +1,118 @@
+{% comment %}
+  Renders a single cart line item row inside the cart items table.
+
+  Expects:
+    - line_item: the current line item (e.g. `item` from `cart.items`)
+    - line_index: zero-based index (e.g. `forloop.index0`)
+
+  Usage:
+  {% for item in cart.items %}
+    {% render 'am-cart-line-item-row', line_item: item, line_index: forloop.index0 %}
+  {% endfor %}
+{% endcomment %}
+
+{% assign item = line_item %}
+{% assign index0 = line_index | default: forloop.index0 %}
+
+<tr
+  role="row"
+  class="am-main-cart-items__row"
+  data-cart-item
+>
+  {%- comment -%}
+    Product cell
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--product">
+    <div class="am-main-cart-items__cell-inner">
+      {% render 'am-cart-line-item-product', item: item, index0: index0, mode: 'table' %}
+    </div>
+  </td>
+
+  {%- comment -%}
+    Price cell – 单价：现价 + 划线原价
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--price">
+    <div class="am-main-cart-items__cell-inner">
+      <div class="am-cart-line-item__unit-prices">
+        <span class="am-cart-line-item__unit-price--current">
+          {{ item.final_price | money_with_currency }}
+        </span>
+
+        {% if item.original_price > item.final_price %}
+          <span class="am-cart-line-item__unit-price--compare">
+            {{ item.original_price | money_with_currency }}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+  </td>
+
+  {%- comment -%}
+    Quantity cell – 桌面端使用
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
+    <div class="am-main-cart-items__cell-inner">
+      {% render 'am-quantity-input',
+        name: 'updates[]',
+        min: 0,
+        value: item.quantity,
+        increment: 1,
+        decrease_label_key: 'cart.items.quantity_decrease',
+        increase_label_key: 'cart.items.quantity_increase',
+        input_label_key: 'cart.items.quantity_label',
+        base_class: 'product__quantity--cart'
+      %}
+    </div>
+  </td>
+
+  {%- comment -%}
+    Summary cell – 行小计
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
+    <div class="am-main-cart-items__cell-inner am-cart-line-item__summary">
+      <span class="am-cart-line-item__price" data-line-price>
+        <span class="am-cart-line-item__price--current">
+          {{ item.final_line_price | money_with_currency }}
+        </span>
+        {% if item.original_line_price > item.final_line_price %}
+          <span class="am-cart-line-item__price--compare">
+            {{ item.original_line_price | money_with_currency }}
+          </span>
+        {% endif %}
+      </span>
+    </div>
+  </td>
+
+  {%- comment -%}
+    Actions cell – 桌面端删除按钮（SVG）
+  {%- endcomment -%}
+  <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
+    <div class="am-main-cart-items__cell-inner am-cart-line-item__actions">
+      <button
+        type="button"
+        class="am-cart-line-item__remove am-cart-line-item__remove--desktop"
+        data-remove-line
+        aria-label="{{ 'cart.items.remove' | t }}"
+      >
+        <span class="am-cart-line-item__remove-icon">
+          {% render 'icon-delete' %}
+        </span>
+      </button>
+    </div>
+  </td>
+</tr>
+
+{% stylesheet %}
+  .am-cart-line-item__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .am-cart-line-item__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+{% endstylesheet %}

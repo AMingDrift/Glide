@@ -1,0 +1,433 @@
+{% comment %} sections/am-cart-drawer.liquid {% endcomment %}
+
+{%- comment -%} 中间滚动内容：列表部分 {%- endcomment -%}
+{% capture cart_body %}
+  <div
+    class="am-main-cart-drawer__inner-body"
+    data-cart-section
+    data-section-type="main-cart-drawer"
+    data-cart-url="{{ routes.cart_url }}"
+  >
+    {% if cart == empty %}
+      <div class="am-main-cart-drawer__empty-state">
+        <p class="am-main-cart-drawer__empty-text">
+          {{ 'cart.items.empty' | t }}
+        </p>
+        <a
+          href="{{ routes.all_products_collection_url | default: routes.root_url }}"
+          class="button"
+        >
+          {{ 'cart.items.continue_shopping' | t }}
+        </a>
+      </div>
+    {% else %}
+      <div class="am-main-cart-drawer__items">
+        <ul class="am-main-cart-drawer__list">
+          {% for item in cart.items %}
+            <li
+              class="am-main-cart-drawer__item"
+              data-cart-item
+            >
+              <div class="am-main-cart-drawer__item-main">
+                {% render 'am-cart-line-item-product',
+                  item: item,
+                  index0: forloop.index0,
+                  mode: 'drawer'
+                %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+{% endcapture %}
+
+{%- comment -%} 底部固定的 totals + actions {%- endcomment -%}
+{% capture cart_footer %}
+  {% unless cart == empty %}
+    <div class="am-main-cart-drawer__footer-inner">
+      <div class="am-main-cart-drawer__totals">
+        <span class="am-main-cart-drawer__totals-label">
+          {{ 'cart.items.subtotal' | t }}
+        </span>
+        <span class="am-main-cart-drawer__totals-value" data-cart-total>
+          {{ cart.total_price | money_with_currency }}
+        </span>
+      </div>
+
+      <div class="am-main-cart-drawer__actions">
+        <a
+          href="{{ routes.cart_url }}"
+          class="button button--secondary"
+        >
+          {{ 'cart.items.view_cart' | t }}
+        </a>
+
+        <form
+          action="{{ routes.cart_url }}"
+          method="post"
+          class="am-main-cart-drawer__checkout"
+        >
+          <button type="submit" name="checkout" class="button button--primary">
+            {{ 'cart.items.checkout' | t }}
+          </button>
+        </form>
+      </div>
+    </div>
+  {% endunless %}
+{% endcapture %}
+
+{% render 'am-drawer',
+  id: 'am-main-cart-drawer',
+  title_t: 'cart.items.heading',
+  close_label_t: 'cart.items.close_drawer',
+  body: cart_body,
+  footer: cart_footer
+%}
+
+{% stylesheet %}
+  /* ========================
+   * Cart Drawer 内部结构样式
+   * 依赖：
+   * - 外层使用 am-drawer snippet 渲染
+   * - 中间内容放在 am-main-drawer__body 中
+   * - 底部 totals + 按钮通过 footer 传入 am-drawer
+   * =======================*/
+
+  /* 空状态（无商品时） */
+  .am-main-cart-drawer__inner-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .am-main-cart-drawer__empty-state {
+    flex: 1 1 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .am-main-cart-drawer__empty-text {
+    font-size: 0.95rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  /* 有商品时的内容区：列表区域放在 body 中，body 本身由 am-drawer 控制滚动 */
+  .am-main-cart-drawer__items {
+    flex: 1 1 auto;
+  }
+
+  .am-main-cart-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .am-main-cart-drawer__item {
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .am-main-cart-drawer__item.is-loading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .am-main-cart-drawer__item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  /* 底部区域：小计 + 按钮，由 footer 插槽渲染 */
+  .am-main-cart-drawer__footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .am-main-cart-drawer__totals {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+  }
+
+  .am-main-cart-drawer__totals-label {
+    color: rgba(var(--color-foreground), 0.8);
+  }
+
+  .am-main-cart-drawer__totals-value {
+    font-weight: 600;
+  }
+
+  .am-main-cart-drawer__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .am-main-cart-drawer__checkout {
+    width: 100%;
+  }
+
+  .am-main-cart-drawer__actions .button {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* 一些简单的响应式微调（可根据需要调整） */
+  @media (max-width: 768px) {
+    .am-main-cart-drawer__empty-state {
+      padding: 1.5rem 1.25rem;
+    }
+
+    .am-main-cart-drawer__item {
+      padding: 0.75rem 0;
+    }
+  }
+{% endstylesheet %}
+
+<script type="application/json" id="cart-translations-{{ section.id }}">
+  {
+    "update_error": {{ 'cart.toast.update_error' | t | json }},
+    "quantity_exceeds_stock": {{ 'cart.toast.quantity_exceeds_stock' | t | json }}
+  }
+</script>
+
+{% javascript %}
+  (() => {
+    const SECTION_TYPE = 'main-cart-drawer';
+
+    function initCartDrawerSection(container) {
+      // container: data-cart-section 的节点
+      // Drawer 根节点：<am-drawer ...>（自定义元素）
+      const drawerRoot = container.closest('am-drawer');
+      if (!drawerRoot) return;
+
+      const sectionWrapper = drawerRoot.closest('.shopify-section');
+      if (!sectionWrapper) return;
+
+      const sectionDomId = sectionWrapper.id; // e.g. "shopify-section-am-cart-drawer"
+      const sectionId = sectionDomId.replace('shopify-section-', ''); // "am-cart-drawer"
+
+      const list = container.querySelector('.am-main-cart-drawer__list');
+      if (!list) return;
+
+      const translations = getCartTranslations(sectionId);
+
+      let isUpdating = false;
+
+      list.addEventListener('change', (event) => {
+        const input = event.target.closest('[data-quantity-input]');
+        if (!input) return;
+        handleQuantityChange(input);
+      });
+
+      list.addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-remove-line]');
+        if (!removeBtn) return;
+
+        const row = removeBtn.closest('[data-cart-item]');
+        if (!row) return;
+
+        const input = row.querySelector('[data-quantity-input]');
+        if (!input) return;
+
+        input.value = '0';
+        handleQuantityChange(input);
+      });
+
+      function getCartTranslations(sectionId) {
+        var el = document.getElementById('cart-translations-' + sectionId);
+        if (!el) return {};
+        try {
+          var jsonText = el.textContent || el.innerText || '{}';
+          return JSON.parse(jsonText);
+        } catch (e) {
+          console.error('Failed to parse cart translations JSON:', e);
+          return {};
+        }
+      }
+
+      async function handleQuantityChange(input) {
+        const row = input.closest('[data-cart-item]');
+        if (!row) return;
+
+        const lineIndex = Array.from(list.children).indexOf(row) + 1;
+        const quantity = parseInt(input.value || '0', 10);
+        if (Number.isNaN(quantity) || lineIndex < 1) return;
+
+        // 和 main cart 一样，记录当前行所有数量 input 和之前的数量
+        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
+        let previousQuantity = null;
+
+        if (allQtyInputs.length) {
+          const firstInput = allQtyInputs[0];
+          const prev = parseInt(firstInput.getAttribute('value') || firstInput.value || '0', 10);
+          if (!Number.isNaN(prev)) {
+            previousQuantity = prev;
+          }
+        }
+
+        row.classList.add('is-loading');
+
+        try {
+          await updateDrawerCartLine({
+            line: lineIndex,
+            quantity,
+            sectionId,
+            translations,
+            previousQuantity,
+            allQtyInputs,
+            row,
+          });
+        } finally {
+          row.classList.remove('is-loading');
+        }
+      }
+
+      async function updateDrawerCartLine({
+        line,
+        quantity,
+        sectionId,
+        translations,
+        previousQuantity,
+        allQtyInputs,
+        row,
+      }) {
+        if (isUpdating) return;
+        isUpdating = true;
+
+        try {
+          const payload = {
+            line,
+            quantity,
+            sections: [sectionId],
+            sections_url: window.location.pathname,
+          };
+
+          const response = await fetch('/cart/change.js', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json().catch(() => null);
+
+          if (!response.ok) {
+            // 使用通用错误处理逻辑：提示 + 回滚数量
+            if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
+              const onError = window.AmCartErrors.buildCartErrorHandler({
+                translations,
+                previousQuantity,
+                allQtyInputs,
+              });
+              onError({ data: data || {} });
+            } else {
+              console.error('Cart change error', data || response.status);
+            }
+            return;
+          }
+
+          if (!data || !data.sections || !data.sections[sectionId]) {
+            console.error('Cart change: missing section HTML in response');
+            return;
+          }
+
+          applyDrawerSectionHTML(data.sections[sectionId]);
+
+          // 更新完保持 drawer 打开
+          if (typeof drawerRoot.open === 'function') {
+            drawerRoot.open();
+          }
+        } catch (error) {
+          console.error('updateDrawerCartLine error', error);
+
+          // 网络等异常时也走通用错误处理，保持行为一致
+          if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
+            const onError = window.AmCartErrors.buildCartErrorHandler({
+              translations,
+              previousQuantity,
+              allQtyInputs,
+            });
+            onError({ rawError: error });
+          } else {
+            window.location.reload();
+          }
+        } finally {
+          isUpdating = false;
+        }
+      }
+
+      function applyDrawerSectionHTML(sectionHTML) {
+        const temp = document.createElement('div');
+        temp.innerHTML = sectionHTML;
+
+        // 找到新的 am-drawer（仅用于取内部 HTML）
+        const newDrawerRoot = temp.querySelector('am-drawer');
+        if (!newDrawerRoot) {
+          console.error('Cart drawer: <am-drawer> not found in updated section HTML');
+          return;
+        }
+
+        // 只替换当前 drawerRoot 的内部内容，保留自定义元素实例
+        drawerRoot.innerHTML = newDrawerRoot.innerHTML;
+
+        // 重新初始化 cart 行为（列表事件等）
+        const newContainer = drawerRoot.querySelector('[data-cart-section]');
+        if (newContainer) {
+          initCartDrawerSection(newContainer);
+        }
+      }
+
+      // 对外暴露：通过 sections 数据更新 cart drawer
+      window.updateCartDrawerFromSections = function (sections, targetSectionId) {
+        const targetId = targetSectionId || sectionId;
+        if (!sections || !sections[targetId]) return;
+
+        applyDrawerSectionHTML(sections[targetId]);
+
+        if (typeof drawerRoot.open === 'function') {
+          drawerRoot.open();
+        } else {
+          console.warn('updateCartDrawerFromSections: drawerRoot has no .open()', drawerRoot);
+        }
+      };
+    }
+
+    // 注册到 section registry
+    window.themeSectionRegistry?.register(SECTION_TYPE, {
+      onLoad(container) {
+        initCartDrawerSection(container);
+      },
+      onUnload(_container) {
+        // 如有需要可以在此处清理事件
+      },
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Main cart drawer",
+  "settings": [],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Main cart drawer"
+    }
+  ]
+}
+{% endschema %}

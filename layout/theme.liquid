@@ -28,6 +28,7 @@
 
     {% render 'meta-tags' %}
 
+    <script src="{{ 'theme-utils.js' | asset_url }}" defer></script>
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
@@ -36,6 +37,9 @@
     <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'product-main.js' | asset_url }}" defer></script>
     <script src="{{ 'product-main-init.js' | asset_url }}" defer></script>
+    <script src="{{ 'am-cart-line-item.js' | asset_url }}" defer></script>
+    <script src="{{ 'am-cart-drawer-form.js' | asset_url }}" defer></script>
+    <script src="{{ 'am-cart-errors.js' | asset_url }}" defer></script>
 
     {%- if settings.animations_reveal_on_scroll -%}
       <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
@@ -388,6 +392,9 @@
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
 
+    {%- render 'am-overlay' -%}
+    {% section 'am-cart-drawer' %}
     {% render 'carousel-core' %}
+    {%- render 'global-toast' -%}
   </body>
 </html>

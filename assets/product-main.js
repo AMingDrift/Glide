@@ -1,5 +1,7 @@
 // assets/product-main.js
 
+// TODO: 从cart中点击对应variant进入时，图片也会显示对应图片，如点击的绿色T恤，图片也会显示绿色T恤
+
 window.ProductMain = (function () {
   function getSelectedOptions(variantPickerEl) {
     var options = [];
@@ -120,21 +122,28 @@ window.ProductMain = (function () {
 
     if (!Array.isArray(variants) || !variants.length) return;
 
-    // 表单和核心元素
     var form = rootEl.querySelector(".product-main__form");
     if (!form) return;
 
     var idInput = form.querySelector('input[name="id"]');
     if (!idInput) return;
 
+    // 新增：获取库存隐藏字段
+    var inventoryInput = form.querySelector('input[name="inventory_quantity"]');
+
     var addToCartButton = form.querySelector(".product-main__add-to-cart");
     if (!addToCartButton) return;
 
     var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
-    var quantityInput = form.querySelector(".product-main__quantity-input");
+
+    var quantityComponent = form.querySelector("am-quantity-input");
+    if (!quantityComponent) return;
+
+    var quantityInput = quantityComponent.querySelector("[data-quantity-input]");
+    if (!quantityInput) return;
 
     function applyQuantityRuleForVariant(variant) {
-      if (!quantityInput || !variant || !variant.quantity_rule) return;
+      if (!variant || !variant.quantity_rule) return;
 
       var rule = variant.quantity_rule;
       var min = typeof rule.min === "number" ? rule.min : 1;
@@ -144,20 +153,36 @@ window.ProductMain = (function () {
       var increment = typeof rule.increment === "number" ? rule.increment : 1;
       if (increment < 1) increment = 1;
 
+      var normalizedRule = {
+        min: min,
+        max: max,
+        increment: increment,
+      };
+
+      // 优先使用组件 API（组件已准备好时）
+      if (quantityComponent && typeof quantityComponent.applyRule === "function") {
+        quantityComponent.applyRule(normalizedRule, { resetToMin: true });
+        return;
+      }
+
+      // 组件尚未初始化完成时的兜底逻辑：
+      // 这里不是兼容旧 layout，而是处理“实例上暂时还没有 applyRule”这种时序。
+      if (!quantityInput) return;
+
       quantityInput.setAttribute("data-quantity-min", String(min));
       quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
       quantityInput.setAttribute("data-quantity-increment", String(increment));
 
       quantityInput.min = String(min);
+      quantityInput.step = String(increment);
+      if (max !== null) {
+        quantityInput.max = String(max);
+      } else {
+        quantityInput.removeAttribute("max");
+      }
 
-      var currentValue = parseInt(quantityInput.value, 10);
-      if (isNaN(currentValue) || currentValue < min) {
-        currentValue = min;
-      }
-      if (max !== null && currentValue > max) {
-        currentValue = max;
-      }
-      quantityInput.value = String(currentValue);
+      // 当前策略：变体切换时重置到最小值
+      quantityInput.value = String(min);
     }
 
     function updateStockStatus(variant) {
@@ -215,6 +240,7 @@ window.ProductMain = (function () {
     }
 
     function updateForSelection() {
+      console.log("[product-main] updateForSelection");
       var selectedOptions = getSelectedOptions(variantPickerEl);
       if (!selectedOptions.length) return;
 
@@ -223,6 +249,15 @@ window.ProductMain = (function () {
 
       // 更新表单中的变体 id
       idInput.value = matchedVariant.id;
+
+      // 新增：同步更新库存隐藏字段
+      if (inventoryInput) {
+        if (typeof matchedVariant.inventory_quantity === "number") {
+          inventoryInput.value = String(matchedVariant.inventory_quantity);
+        } else {
+          inventoryInput.value = "";
+        }
+      }
 
       // 广播变体变更事件，携带 featured_media_id
       try {
@@ -259,7 +294,10 @@ window.ProductMain = (function () {
         }
       }
 
-      applyQuantityRuleForVariant(matchedVariant);
+      // TODO: // 某种联动逻辑里：更新规则，但尽量保留当前数量（只 clamp）
+      // applyQuantityRuleForVariant(matchedVariant, { resetToMin: false });
+
+      applyQuantityRuleForVariant(matchedVariant, { resetToMin: true });
       markUnavailableValues(variantPickerEl, variants);
       updateStockStatus(matchedVariant);
       updatePrice(matchedVariant);
@@ -289,7 +327,10 @@ window.ProductMain = (function () {
     });
 
     // 初始化一次
-    updateForSelection();
+    // TODO: 需要继续测试，进入不同变体时，是否更新为对应变体的图片
+    setTimeout(function () {
+      updateForSelection();
+    }, 0);
   }
 
   return {

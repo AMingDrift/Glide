@@ -1,0 +1,156 @@
+{% doc %}
+  全局 Toast 容器与逻辑
+
+  @example
+  {% render 'global-toast' %}
+  
+  {% comment %} 
+    TODO:
+    1. 队列 / 多个 toast：现在实现是可以叠加显示多个，如果你想限制最多 X 个，可以在插入时检查 container.children.length。 仿照shadcn中Sonner这个toast的动画。
+    2. 支持图标：在 createToastElement 里根据 type 加一个小 SVG。
+    3. 支持点击回调：在 options.onClick 里传个函数，toast 整块或按钮点击时调用。
+    4. 多语言：用 Liquid 的翻译 key 替换固定文本，比如 {{ 'cart.added' | t | json }}。 {% endcomment %}
+{% enddoc %}
+
+<div id="global-toast-container" class="global-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+{% stylesheet %}
+  .global-toast-container {
+    position: fixed;
+    z-index: 9999;
+    left: 50%;
+    top: 80px;
+    bottom: auto;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .global-toast {
+    min-width: 240px;
+    max-width: 90vw;
+    padding: 10px 16px;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    /* 初始：完全在容器上方，看不到 */
+    opacity: 0;
+    transform: translate3d(0, -120%, 0) scale(0.98); /* ✅ 比较大幅度向上 + 稍微缩小 */
+
+    pointer-events: auto;
+    will-change: transform, opacity;
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .global-toast--visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1); /* ✅ 落到自身位置并略微放大到 1 */
+  }
+
+  .global-toast--success {
+    background-color: #22c55e;
+  }
+
+  .global-toast--error {
+    background-color: #ef4444;
+  }
+
+  .global-toast--info {
+    background-color: #374151;
+  }
+
+  .global-toast__message {
+    flex: 1;
+  }
+
+  .global-toast__close {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 16px;
+    padding: 0;
+    line-height: 1;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var containerId = 'global-toast-container';
+    var defaultDuration = 3000;
+    var maxToasts = 3; // ✅ 最多保留的 toast 数量，可以按需改
+
+    function createToastElement(message, type, duration) {
+      var container = document.getElementById(containerId);
+      if (!container) {
+        console.warn('Global toast container not found');
+        return;
+      }
+
+      var toast = document.createElement('div');
+      toast.className = 'global-toast global-toast--' + (type || 'info');
+
+      var messageEl = document.createElement('div');
+      messageEl.className = 'global-toast__message';
+      messageEl.textContent = message;
+
+      var closeBtn = document.createElement('button');
+      closeBtn.className = 'global-toast__close';
+      closeBtn.setAttribute('aria-label', 'Close notification');
+      closeBtn.innerHTML = '\u00d7';
+
+      toast.appendChild(messageEl);
+      toast.appendChild(closeBtn);
+
+      // ✅ 最新的 toast 插在最上面
+      container.prepend(toast);
+
+      // ✅ 限制最多 maxToasts 个，多了就移除最旧的（最后一个子节点）
+      while (container.children.length > maxToasts) {
+        var lastChild = container.lastElementChild;
+        if (lastChild && lastChild !== toast) {
+          container.removeChild(lastChild);
+        } else {
+          break;
+        }
+      }
+
+      // 触发一次 reflow，让过渡动画生效
+      window.getComputedStyle(toast).opacity;
+      toast.classList.add('global-toast--visible');
+
+      var hideTimeout;
+
+      function hideToast() {
+        toast.classList.remove('global-toast--visible');
+        setTimeout(function () {
+          if (toast && toast.parentNode === container) {
+            container.removeChild(toast);
+          }
+        }, 200);
+      }
+
+      closeBtn.addEventListener('click', function () {
+        clearTimeout(hideTimeout);
+        hideToast();
+      });
+
+      hideTimeout = setTimeout(hideToast, duration || defaultDuration);
+    }
+
+    window.showToast = function (message, options) {
+      options = options || {};
+      var type = options.type || 'info';
+      var duration = options.duration || defaultDuration;
+      createToastElement(message, type, duration);
+    };
+  })();
+{% endjavascript %}

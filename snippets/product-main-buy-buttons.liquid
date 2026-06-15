@@ -86,71 +86,57 @@
   {%- assign quantity_rule = current_variant.quantity_rule -%}
 
   <div class="product-main__buy" {{ block.shopify_attributes }}>
-    {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
-      <input
-        type="hidden"
-        name="id"
-        value="{{ current_variant.id }}"
-      >
-
-      <div class="product-main__actions-row">
-        <div class="product-main__quantity" data-quantity-wrapper>
-          <button
-            type="button"
-            class="product-main__quantity-button product-main__quantity-button--decrease"
-            data-quantity-delta="decrease"
-            aria-label="{{ 'products.product.quantity.decrease' | t: product: product.title | escape }}"
-          >
-            &minus;
-          </button>
-
-          <input
-            class="product-main__quantity-input"
-            type="number"
-            name="quantity"
-            min="{{ quantity_rule.min | default: 1 }}"
-            value="{{ quantity_rule.min | default: 1 }}"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            aria-label="{{ 'products.product.quantity.input_label' | t: product: product.title | escape }}"
-            data-quantity-min="{{ quantity_rule.min | default: 1 }}"
-            data-quantity-max="{% if quantity_rule.max %}{{ quantity_rule.max }}{% endif %}"
-            data-quantity-increment="{{ quantity_rule.increment | default: 1 }}"
-          >
-
-          <button
-            type="button"
-            class="product-main__quantity-button product-main__quantity-button--increase"
-            data-quantity-delta="increase"
-            aria-label="{{ 'products.product.quantity.increase' | t: product: product.title | escape }}"
-          >
-            +
-          </button>
-        </div>
-
-        <button
-          type="submit"
-          class="product-main__add-to-cart button button--invert-on-hover"
-          data-default-label="{{ 'products.product.add_to_cart' | t }}"
-          data-sold-out-label="{{ 'products.product.sold_out' | t }}"
-          {% unless current_variant.available %}
-            disabled
-          {% endunless %}
+    <am-cart-drawer-form>
+      {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
+        <input
+          type="hidden"
+          name="id"
+          value="{{ current_variant.id }}"
         >
-          {%- if current_variant.available -%}
-            {{ 'products.product.add_to_cart' | t }}
-          {%- else -%}
-            {{ 'products.product.sold_out' | t }}
-          {%- endif -%}
-        </button>
-      </div>
+        <input
+          type="hidden"
+          name="inventory_quantity"
+          value="{{ current_variant.inventory_quantity }}"
+        >
 
-      {%- if current_variant.available -%}
-        <div class="product-main__dynamic-checkout" data-dynamic-checkout>
-          {{ form | payment_button }}
+        <div class="product-main__actions-row">
+          {%
+            render 'am-quantity-input',
+            name: 'quantity',
+            min: quantity_rule.min | default: 1,
+            max: quantity_rule.max,
+            increment: quantity_rule.increment | default: 1,
+            value: quantity_rule.min | default: 1,
+            decrease_label_key: 'products.product.quantity.decrease',
+            increase_label_key: 'products.product.quantity.increase',
+            input_label_key: 'products.product.quantity.input_label',
+            product_title: product.title
+          %}
+          <button
+            type="submit"
+            class="product-main__add-to-cart button button--invert-on-hover"
+            data-default-label="{{ 'products.product.add_to_cart' | t }}"
+            data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+            data-add-to-cart
+            {% unless current_variant.available %}
+              disabled
+            {% endunless %}
+          >
+            {%- if current_variant.available -%}
+              {{ 'products.product.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- endif -%}
+          </button>
         </div>
-      {%- endif -%}
-    {%- endform -%}
+
+        {%- if current_variant.available -%}
+          <div class="product-main__dynamic-checkout" data-dynamic-checkout>
+            {{ form | payment_button }}
+          </div>
+        {%- endif -%}
+      {%- endform -%}
+    </am-cart-drawer-form>
   </div>
 {%- endif -%}
 
@@ -167,96 +153,6 @@
     gap: 12px;
   }
 
-  .product-main__quantity {
-    display: flex;
-    align-items: stretch;
-    flex: 0 0 120px;
-    width: 120px;
-    border-radius: 999px;
-    overflow: hidden;
-    border: 1px solid
-      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 25%, rgb(var(--color-background, 0, 0, 0)) 75%);
-    background-color: color-mix(
-      in srgb,
-      rgb(var(--color-background, 0, 0, 0)) 92%,
-      rgb(var(--color-foreground, 255, 255, 255)) 8%
-    );
-    transition: box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
-    color: rgb(var(--color-foreground, 255, 255, 255));
-  }
-
-  .product-main__quantity-button {
-    flex: 0 0 auto;
-    width: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    font-size: 1.1rem;
-    line-height: 1;
-    color: inherit;
-    outline: none;
-  }
-
-  .product-main__quantity-button[disabled] {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-
-  .product-main__quantity-button--decrease {
-    border-right: 0;
-  }
-
-  .product-main__quantity-button--increase {
-    border-left: 0;
-  }
-
-  .product-main__quantity-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    text-align: center;
-    border: 0;
-    outline: none;
-    box-shadow: none;
-    background: transparent;
-    padding: 8px 4px;
-    font-size: 0.9rem;
-    color: inherit;
-    -moz-appearance: textfield;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  .product-main__quantity-input:focus {
-    border: 0;
-    outline: none;
-    box-shadow: none;
-    background: transparent;
-  }
-
-  .product-main__quantity-input::-webkit-outer-spin-button,
-  .product-main__quantity-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  .product-main__quantity:focus-within {
-    border-color: color-mix(
-      in srgb,
-      rgb(var(--color-foreground, 255, 255, 255)) 55%,
-      rgb(var(--color-background, 0, 0, 0)) 45%
-    );
-    box-shadow: 0 0 0 1px
-      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 40%, rgb(var(--color-background, 0, 0, 0)) 60%);
-    background-color: color-mix(
-      in srgb,
-      rgb(var(--color-background, 0, 0, 0)) 88%,
-      rgb(var(--color-foreground, 255, 255, 255)) 12%
-    );
-  }
-
   .product-main__add-to-cart {
     flex: 1 1 auto;
   }
@@ -269,93 +165,3 @@
     cursor: not-allowed;
   }
 {% endstylesheet %}
-
-{% javascript %}
-  (function () {
-    var wrappers = document.querySelectorAll('.product-main__quantity[data-quantity-wrapper]');
-    if (!wrappers.length) return;
-
-    wrappers.forEach(function (wrapper) {
-      var input = wrapper.querySelector('.product-main__quantity-input');
-      if (!input) return;
-
-      function getRules() {
-        var min = parseInt(input.getAttribute('data-quantity-min'), 10);
-        if (isNaN(min) || min < 1) {
-          min = 1;
-        }
-
-        var maxAttr = input.getAttribute('data-quantity-max');
-        var max = maxAttr ? parseInt(maxAttr, 10) : null;
-        if (max !== null && isNaN(max)) {
-          max = null;
-        }
-
-        var increment = parseInt(input.getAttribute('data-quantity-increment'), 10);
-        if (isNaN(increment) || increment < 1) {
-          increment = 1;
-        }
-
-        return { min: min, max: max, increment: increment };
-      }
-
-      (function initializeInput() {
-        var rules = getRules();
-        input.min = rules.min.toString();
-
-        var initial = parseInt(input.value, 10);
-        if (isNaN(initial) || initial < rules.min) {
-          initial = rules.min;
-        }
-        if (rules.max !== null && initial > rules.max) {
-          initial = rules.max;
-        }
-        input.value = initial.toString();
-      })();
-
-      wrapper.addEventListener('click', function (event) {
-        var button = event.target.closest('.product-main__quantity-button');
-        if (!button || button.disabled) return;
-
-        var rules = getRules();
-
-        var delta = button.getAttribute('data-quantity-delta');
-        var step = delta === 'increase' ? rules.increment : -rules.increment;
-
-        var currentValue = parseInt(input.value, 10);
-        if (isNaN(currentValue)) {
-          currentValue = rules.min;
-        }
-
-        var nextValue = currentValue + step;
-
-        if (nextValue < rules.min) {
-          nextValue = rules.min;
-        }
-
-        if (rules.max !== null && nextValue > rules.max) {
-          nextValue = rules.max;
-        }
-
-        input.value = nextValue.toString();
-
-        var inputEvent;
-        var changeEvent;
-
-        try {
-          inputEvent = new Event('input', { bubbles: true });
-          changeEvent = new Event('change', { bubbles: true });
-        } catch (e) {
-          inputEvent = document.createEvent('Event');
-          inputEvent.initEvent('input', true, true);
-
-          changeEvent = document.createEvent('Event');
-          changeEvent.initEvent('change', true, true);
-        }
-
-        input.dispatchEvent(inputEvent);
-        input.dispatchEvent(changeEvent);
-      });
-    });
-  })();
-{% endjavascript %}

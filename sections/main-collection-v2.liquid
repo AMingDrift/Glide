@@ -34,7 +34,7 @@
     </form>
 
     {% paginate collection.products by section.settings.products_per_page %}
-      <div class="main-collection-v2__results-wrapper main-collection-v2__results-wrapper--initial" data-products-area>
+      <div class="main-collection-v2__results-wrapper is-loading is-loading--initial" data-products-area>
         {% if collection.products_count > 0 %}
           <div class="main-collection-v2__results">
             <div class="main-collection-v2__grid">
@@ -262,42 +262,8 @@
     white-space: nowrap !important;
   }
 
-  /* 初始化 & 加载状态 */
-  .main-collection-v2__results-wrapper--initial,
-  .main-collection-v2__results-wrapper--loading {
-    position: relative;
-    pointer-events: none;
-  }
-
-  .main-collection-v2__results-wrapper--initial > * {
-    opacity: 0;
-  }
-
-  .main-collection-v2__results-wrapper--loading > * {
-    opacity: 0.6;
-  }
-
-  .main-collection-v2__results-wrapper--initial::before,
-  .main-collection-v2__results-wrapper--loading::before {
-    content: '';
-    position: absolute;
-    top: 0.75rem;
-    left: 50%;
-    width: 32px;
-    height: 32px;
-    border-radius: 999px;
-    border: 3px solid rgba(var(--color-foreground), 0.15);
-    border-top-color: rgba(var(--color-foreground), 0.7);
-    transform: translateX(-50%) rotate(0deg);
-    transform-origin: center;
-    animation: main-collection-v2-spinner 0.7s linear infinite;
-    pointer-events: none;
-  }
-
-  @keyframes main-collection-v2-spinner {
-    to {
-      transform: translateX(-50%) rotate(360deg);
-    }
+  .main-collection-v2__results-wrapper {
+    --loading-spinner-top: 0.75rem;
   }
 
   @media (max-width: 767px) {

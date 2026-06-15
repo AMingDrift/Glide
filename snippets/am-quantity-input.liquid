@@ -1,0 +1,383 @@
+{% doc %}
+  Renders a reusable quantity input with increase/decrease buttons,
+  implemented as an <am-quantity-input> web component that manages its own
+  state and emits standard input/change events on the inner <input>.
+
+  Default classes:
+    - Wrapper: product__quantity
+    - Buttons: product__quantity-button (+ modifier --decrease / --increase)
+    - Input:   product__quantity-input
+
+  Translation is resolved inside this snippet using the provided label keys.
+  The caller should pass translation keys instead of plain labels.
+
+  @param {string} name - Name attribute for the quantity input
+  @param {string} [id] - Optional id for the quantity input
+  @param {number} min - Minimum allowed quantity
+  @param {number} [max] - Optional maximum allowed quantity
+  @param {number} [increment] - Step size for quantity changes (default 1)
+  @param {number} [value] - Initial value (defaults to min when missing)
+  @param {boolean} [disabled] - When true, disables the whole control
+  @param {string} [base_class] - Extra class for the wrapper element
+  @param {string} [button_class] - Extra class for the buttons
+  @param {string} [input_class] - Extra class for the input element
+  @param {string} [decrease_label_key] - i18n key for decrease button
+  @param {string} [increase_label_key] - i18n key for increase button
+  @param {string} [input_label_key] - i18n key for quantity input
+  @param {string} [product_title] - Optional product title for interpolation
+{% enddoc %}
+
+{% liquid
+  assign q_name = name
+  assign q_id = id
+  assign q_min = min | default: 1
+  assign q_increment = increment | default: 1
+  assign q_value = value | default: q_min
+  assign q_max = max
+  assign is_disabled = disabled | default: false
+
+  assign wrapper_extra_class = base_class | default: ''
+  assign button_extra_class = button_class | default: ''
+  assign input_extra_class = input_class | default: ''
+
+  assign decrease_label_resolved = blank
+  assign increase_label_resolved = blank
+  assign input_label_resolved = blank
+
+  if decrease_label_key != blank
+    if product_title != blank
+      assign decrease_label_resolved = decrease_label_key | t: product: product_title | escape
+    else
+      assign decrease_label_resolved = decrease_label_key | t | escape
+    endif
+  endif
+
+  if increase_label_key != blank
+    if product_title != blank
+      assign increase_label_resolved = increase_label_key | t: product: product_title | escape
+    else
+      assign increase_label_resolved = increase_label_key | t | escape
+    endif
+  endif
+
+  if input_label_key != blank
+    if product_title != blank
+      assign input_label_resolved = input_label_key | t: product: product_title | escape
+    else
+      assign input_label_resolved = input_label_key | t | escape
+    endif
+  endif
+%}
+
+<am-quantity-input
+  class="product__quantity{% if wrapper_extra_class != blank %} {{ wrapper_extra_class }}{% endif %}"
+  data-quantity-wrapper
+  {% if is_disabled %}
+    aria-disabled="true"
+  {% endif %}
+>
+  <button
+    type="button"
+    class="product__quantity-button product__quantity-button--decrease{% if button_extra_class != blank %} {{ button_extra_class }}{% endif %}"
+    data-quantity-delta="decrease"
+    {% if decrease_label_resolved %}
+      aria-label="{{ decrease_label_resolved }}"
+    {% endif %}
+    {% if is_disabled %}
+      disabled
+    {% endif %}
+  >
+    &minus;
+  </button>
+
+  <input
+    class="product__quantity-input{% if input_extra_class != blank %} {{ input_extra_class }}{% endif %}"
+    type="number"
+    name="{{ q_name }}"
+    {% if q_id %}
+      id="{{ q_id }}"
+    {% endif %}
+    min="{{ q_min }}"
+    value="{{ q_value }}"
+    inputmode="numeric"
+    pattern="[0-9]*"
+    {% if input_label_resolved %}
+      aria-label="{{ input_label_resolved }}"
+    {% endif %}
+    data-quantity-input
+    data-quantity-min="{{ q_min }}"
+    {% if q_max %}
+      data-quantity-max="{{ q_max }}"
+    {% endif %}
+    data-quantity-increment="{{ q_increment }}"
+    {% if is_disabled %}
+      disabled
+    {% endif %}
+  >
+
+  <button
+    type="button"
+    class="product__quantity-button product__quantity-button--increase{% if button_extra_class != blank %} {{ button_extra_class }}{% endif %}"
+    data-quantity-delta="increase"
+    {% if increase_label_resolved %}
+      aria-label="{{ increase_label_resolved }}"
+    {% endif %}
+    {% if is_disabled %}
+      disabled
+    {% endif %}
+  >
+    +
+  </button>
+</am-quantity-input>
+
+{% stylesheet %}
+  .product__quantity {
+    --am-quantity-height: auto;
+
+    display: flex;
+    align-items: stretch;
+    flex: 0 0 120px;
+    width: 120px;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid
+      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 25%, rgb(var(--color-background, 0, 0, 0)) 75%);
+    background-color: color-mix(
+      in srgb,
+      rgb(var(--color-background, 0, 0, 0)) 92%,
+      rgb(var(--color-foreground, 255, 255, 255)) 8%
+    );
+    transition: box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    color: rgb(var(--color-foreground, 255, 255, 255));
+  }
+
+  .product__quantity-button {
+    flex: 0 0 auto;
+    width: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: inherit;
+    outline: none;
+    height: var(--am-quantity-height);
+  }
+
+  .product__quantity-button[disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .product__quantity-button--decrease {
+    border-right: 0;
+  }
+
+  .product__quantity-button--increase {
+    border-left: 0;
+  }
+
+  .product__quantity-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    padding: 0 4px;
+    font-size: 0.9rem;
+    color: inherit;
+    -moz-appearance: textfield;
+    -webkit-appearance: none;
+    appearance: none;
+    height: var(--am-quantity-height);
+    line-height: var(--am-quantity-height);
+  }
+
+  .product__quantity-input:focus {
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .product__quantity-input::-webkit-outer-spin-button,
+  .product__quantity-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .product__quantity:focus-within {
+    border-color: color-mix(
+      in srgb,
+      rgb(var(--color-foreground, 255, 255, 255)) 55%,
+      rgb(var(--color-background, 0, 0, 0)) 45%
+    );
+    box-shadow: 0 0 0 1px
+      color-mix(in srgb, rgb(var(--color-foreground, 255, 255, 255)) 40%, rgb(var(--color-background, 0, 0, 0)) 60%);
+    background-color: color-mix(
+      in srgb,
+      rgb(var(--color-background, 0, 0, 0)) 88%,
+      rgb(var(--color-foreground, 255, 255, 255)) 12%
+    );
+  }
+
+  .product__quantity--product {
+    --am-quantity-height: auto;
+  }
+
+  .product__quantity--cart {
+    --am-quantity-height: 40px;
+  }
+
+  @media (max-width: 768px) {
+    .product__quantity--cart {
+      --am-quantity-height: 36px;
+      flex: 0 0 100px;
+      width: 100px;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    if (customElements.get('am-quantity-input')) return;
+
+    class AmQuantityInput extends HTMLElement {
+      connectedCallback() {
+        if (this._initialized) return;
+        this._initialized = true;
+
+        this._input = this.querySelector('[data-quantity-input]');
+        if (!this._input) return;
+
+        // 根据传入规则应用 min/max/step，并根据 options 决定如何处理当前值
+        this.applyRule = (rule, options) => {
+          const input = this._input;
+          if (!input || !rule) return;
+
+          // 默认最小 1，但允许外部显式传入 0（Cart 场景）
+          let min = typeof rule.min === 'number' ? rule.min : 1;
+          if (min < 0) min = 0;
+
+          let max = typeof rule.max === 'number' ? rule.max : null;
+          let increment = typeof rule.increment === 'number' ? rule.increment : 1;
+          if (increment < 1) increment = 1;
+
+          input.setAttribute('data-quantity-min', String(min));
+          input.setAttribute('data-quantity-max', max !== null ? String(max) : '');
+          input.setAttribute('data-quantity-increment', String(increment));
+
+          input.min = String(min);
+          input.step = String(increment);
+          if (max !== null) {
+            input.max = String(max);
+          } else {
+            input.removeAttribute('max');
+          }
+
+          const opts = options || {};
+          const resetToMin = opts.resetToMin === true;
+          const clampCurrent = opts.clampCurrent === true;
+
+          if (resetToMin) {
+            input.value = String(min);
+          } else if (clampCurrent) {
+            let currentValue = parseInt(input.value || String(min), 10);
+            if (Number.isNaN(currentValue) || currentValue < min) currentValue = min;
+            if (max !== null && currentValue > max) currentValue = max;
+            input.value = String(currentValue);
+          }
+        };
+
+        // 从 DOM 属性获取当前规则（min/max/increment）
+        const getRules = () => {
+          const input = this._input;
+
+          const minAttr = input.getAttribute('data-quantity-min');
+          let min = minAttr !== null ? parseInt(minAttr, 10) : 1;
+          if (Number.isNaN(min)) min = 1;
+          if (min < 0) min = 0;
+
+          const maxAttr = input.getAttribute('data-quantity-max');
+          let max = maxAttr ? parseInt(maxAttr, 10) : null;
+          if (max !== null && Number.isNaN(max)) max = null;
+
+          let increment = parseInt(input.getAttribute('data-quantity-increment') || '1', 10);
+          if (Number.isNaN(increment) || increment < 1) increment = 1;
+
+          return { min, max, increment };
+        };
+
+        // 初始化：根据当前 DOM 上的 min/max/increment 规则，夹一遍当前值
+        const initializeInput = () => {
+          const rules = getRules();
+          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
+        };
+
+        initializeInput();
+
+        // ========= 新增：对“手动输入”的校验 =========
+        const input = this._input;
+
+        // 当用户结束输入（失焦）时，按规则修正值
+        input.addEventListener('blur', () => {
+          const rules = getRules();
+          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
+        });
+
+        // 当触发原生 change 时（比如按回车、表单提交前），也修正一次
+        input.addEventListener('change', () => {
+          const rules = getRules();
+          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
+        });
+        // ========= 手动输入校验结束 =========
+
+        // 点击 + / - 按钮的逻辑
+        this.addEventListener('click', (event) => {
+          const input = this._input;
+          if (!input) return;
+
+          const button = event.target.closest('[data-quantity-delta]');
+          if (!button || button.disabled) return;
+
+          const rules = getRules();
+          const delta = button.getAttribute('data-quantity-delta');
+          const step = delta === 'increase' ? rules.increment : -rules.increment;
+
+          let currentValue = parseInt(input.value || String(rules.min), 10);
+          if (Number.isNaN(currentValue)) currentValue = rules.min;
+
+          let nextValue = currentValue + step;
+          if (nextValue < rules.min) nextValue = rules.min;
+          if (rules.max !== null && nextValue > rules.max) nextValue = rules.max;
+
+          input.value = String(nextValue);
+
+          let inputEvent;
+          let changeEvent;
+
+          try {
+            inputEvent = new Event('input', { bubbles: true });
+            changeEvent = new Event('change', { bubbles: true });
+          } catch (e) {
+            inputEvent = document.createEvent('Event');
+            inputEvent.initEvent('input', true, true);
+
+            changeEvent = document.createEvent('Event');
+            changeEvent.initEvent('change', true, true);
+          }
+
+          input.dispatchEvent(inputEvent);
+          input.dispatchEvent(changeEvent);
+        });
+      }
+    }
+
+    customElements.define('am-quantity-input', AmQuantityInput);
+  })();
+{% endjavascript %}

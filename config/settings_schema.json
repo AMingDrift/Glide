@@ -1183,6 +1183,27 @@
     ]
   },
   {
+    "name": "Overlays",
+    "settings": [
+      {
+        "type": "select",
+        "id": "overlay_style",
+        "label": "Overlay background style",
+        "default": "dim",
+        "options": [
+          {
+            "value": "dim",
+            "label": "Dim background (semi-transparent)"
+          },
+          {
+            "value": "blur",
+            "label": "Blurred background (glassmorphism)"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.drawers.name",
     "settings": [
       {
