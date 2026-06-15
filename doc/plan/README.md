@@ -248,13 +248,13 @@
 
 - ⭐ cart-drawer-v2（如有时间）
   - [x] 创建 sections/am-cart-drawer.liquid 或 app-embed
-  - [x] 设计简洁的抽屉布局（商品列表、小计、按钮）    
+  - [x] 设计简洁的抽屉布局（商品列表、小计、按钮）
   - [x] 使用 JS 监听 add-to-cart 事件，打开/关闭 drawer（可先走简单方案）
   - [x] 重构cart-drawer
     - [x] 尝试drawer是否能抽离成一个公共snippet，并用web components
     - [x] overlay层也要单独抽离成snippet，供modal和drawer共同使用
     - [x] 把拦截弹出cart-drawer的逻辑抽离成web component
-  - [ ] 显示折扣码
+  - [x] 显示折扣码
   - [ ] 优化样式
   - [x] 移动端
     - [x] 改为从下往上弹出，上方留一点空白
