@@ -16,18 +16,33 @@
     - 组件在初始化时应实现 component.__amClose = function() { ... }，
       以便点击 overlay 时能关闭栈顶组件
 
+  全局样式设置：
+    - settings.overlay_style == 'dim'  使用半透明遮罩
+    - settings.overlay_style == 'blur' 使用毛玻璃遮罩（带降级）
+
   @example
   {% render 'am-overlay' %}
 {% enddoc %}
 
-<am-overlay></am-overlay>
+{%- liquid
+  assign overlay_style = settings.overlay_style | default: 'dim'
+-%}
+
+<am-overlay
+  class="
+    {% if overlay_style == 'blur' %}
+      am-overlay--blur
+    {% else %}
+      am-overlay--dim
+    {% endif %}
+  "
+></am-overlay>
 
 {% stylesheet %}
   am-overlay {
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(0, 0, 0, 0.4);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -38,13 +53,31 @@
     opacity: 1;
     pointer-events: auto;
   }
+
+  /* 半透明遮罩：默认方案，性能消耗最小 */
+  am-overlay.am-overlay--dim {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  /* 毛玻璃遮罩：叠加轻微暗化 + 背景模糊 */
+  am-overlay.am-overlay--blur {
+    background-color: rgba(0, 0, 0, 0.25);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* 对不支持 backdrop-filter 的浏览器，降级为普通半透明 */
+  @supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    am-overlay.am-overlay--blur {
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
   (function () {
     if (!window.customElements || customElements.get('am-overlay')) return;
 
-    // 全局滚动锁（引用计数）
     var bodyLockCount = 0;
 
     function getScrollbarWidth() {
@@ -92,10 +125,8 @@
         this.hidden = true;
         this.addEventListener('click', this.handleClick);
 
-        // 全局引用，方便其他组件使用
         window.amOverlay = this;
 
-        // 同时挂一个简洁的 API
         window.AmOverlay = {
           show: this.show.bind(this),
           hide: this.hide.bind(this),
