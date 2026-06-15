@@ -71,16 +71,26 @@
     background: rgba(var(--color-background), 1);
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
     border-radius: 16px;
-    border: 1px solid rgba(var(--color-foreground), 0.08);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transform: translateX(calc(100% + 1.5rem));
-    transition: transform 0.25s ease;
+
+    /* 关闭态的 transform 统一用一个 CSS 变量控制 */
+    --am-drawer-transform-closed: translate3d(calc(100% + 1.5rem), 0, 0);
+    transform: var(--am-drawer-transform-closed);
+
+    /* 采用和 shadcn / vaul 一致的时长和缓动曲线 */
+    transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+
+    border: 1px solid rgba(var(--color-foreground), 0.08);
+
+    touch-action: none;
+    will-change: transform;
   }
 
+  /* 打开态统一是回到 0 */
   .am-main-drawer--open {
-    transform: translateX(0%);
+    transform: translate3d(0, 0, 0);
   }
 
   .am-main-drawer__inner {
@@ -131,7 +141,6 @@
 
   @media (max-width: 768px) {
     .am-main-drawer {
-      /* 位置和尺寸改成底部 sheet */
       left: 0;
       right: 0;
       bottom: 0;
@@ -140,17 +149,21 @@
       width: 100%;
       border-radius: 16px 16px 0 0;
 
-      /* 从底部滑入：初始位置在视口下方 + 1.5rem */
-      transform: translateY(calc(100% + 1.5rem));
+      /* 移动端改成从底部上来，只改变量，不改逻辑 */
+      --am-drawer-transform-closed: translate3d(0, calc(100% + 1.5rem), 0);
 
-      /* 覆盖桌面端的四边 border，只保留顶部一条 */
       border: 0;
       border-top: 1px solid rgba(var(--color-foreground), 0.08);
     }
 
-    /* 覆盖桌面的 X 方向动画：移动端打开时向上滑入 */
     .am-main-drawer.am-main-drawer--open {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .am-main-drawer {
+      user-select: none;
     }
   }
 {% endstylesheet %}
