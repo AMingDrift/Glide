@@ -62,12 +62,12 @@
   /* 毛玻璃遮罩：叠加轻微暗化 + 背景模糊 */
   am-overlay.am-overlay--blur {
     background-color: rgba(0, 0, 0, 0.25);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(45pxpx);
   }
 
   /* 对不支持 backdrop-filter 的浏览器，降级为普通半透明 */
-  @supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
     am-overlay.am-overlay--blur {
       background-color: rgba(0, 0, 0, 0.4);
     }
