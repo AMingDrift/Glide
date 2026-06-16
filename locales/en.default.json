@@ -284,6 +284,16 @@
       "quantity_exceeds_stock": "Only %{quantity} items are available in stock."
     }
   },
+  "footer": {
+    "group": {
+      "name": "Footer"
+    },
+    "name": "Footer",
+    "preset": {
+      "default": "Footer"
+    },
+    "default_text": "Add your footer content here."
+  },
   "templates": {
     "search": {
       "no_results": "No results found for “{{ terms }}”. Check the spelling or use a different word or phrase.",
