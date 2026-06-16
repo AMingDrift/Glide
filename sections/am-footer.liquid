@@ -1,12 +1,78 @@
 <footer class="am-footer" data-section-id="{{ section.id }}" data-section-type="am-footer">
   <div class="am-footer__inner">
-    <p class="am-footer__text">{{ 'footer.default_text' | t }}</p>
+    {% if section.blocks.size > 0 %}
+      <div class="am-footer__blocks" role="list">
+        {% for block in section.blocks %}
+          <div class="am-footer__block am-footer__block--{{ block.type }}"" role="listitem" {{ block.shopify_attributes }}>
+            {% case block.type %}
+              {% when 'menu' %}
+                {% if block.settings.heading != blank %}
+                  <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
+                {% endif %}
+                {% if block.settings.menu != blank %}
+                  <ul class="am-footer__menu" aria-label="{{ block.settings.heading | default: 'footer.menu.aria_label' | t }}">
+                    {% for link in block.settings.menu.links %}
+                      <li class="am-footer__menu-item">
+                        <a href="{{ link.url }}" class="am-footer__menu-link">{{ link.title }}</a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+
+              {% when 'text' %}
+                {% if block.settings.heading != blank %}
+                  <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
+                {% endif %}
+                {% if block.settings.subtext != blank %}
+                  <div class="am-footer__text rte">{{ block.settings.subtext }}</div>
+                {% endif %}
+
+              {% when 'newsletter' %}
+                {% if block.settings.heading != blank %}
+                  <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
+                {% endif %}
+                {% if block.settings.subtext != blank %}
+                  <div class="am-footer__text rte">{{ block.settings.subtext }}</div>
+                {% endif %}
+                {% form 'customer', class: 'am-footer__newsletter-form' %}
+                  {{ form.errors | default_errors }}
+                  {% if form.posted_successfully? %}
+                    <p class="am-footer__newsletter-success">{{ 'footer.newsletter.success' | t }}</p>
+                  {% else %}
+                    <div class="am-footer__newsletter-fields">
+                      <label class="visually-hidden" for="FooterEmail-{{ section.id }}">{{ 'footer.newsletter.email_label' | t }}</label>
+                      <input
+                        id="FooterEmail-{{ section.id }}"
+                        type="email"
+                        name="contact[email]"
+                        class="am-footer__newsletter-input"
+                        autocomplete="email"
+                        required
+                        placeholder="{{ 'footer.newsletter.email_placeholder' | t }}"
+                      >
+                      <button type="submit" class="am-footer__newsletter-button">
+                        {{ 'footer.newsletter.submit' | t }}
+                      </button>
+                    </div>
+                  {% endif %}
+                {% endform %}
+            {% endcase %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="am-footer__bottom">
+      <p class="am-footer__copyright">
+        {{ 'footer.default_text' | t }}
+      </p>
+    </div>
   </div>
 </footer>
 
 {% stylesheet %}
   .am-footer {
-    padding: 2rem 1.5rem;
+    padding: 2.5rem 1.5rem 1.5rem;
   }
 
   .am-footer__inner {
@@ -14,8 +80,90 @@
     margin: 0 auto;
   }
 
+  .am-footer__blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .am-footer__heading {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin: 0 0 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .am-footer__menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .am-footer__menu-item + .am-footer__menu-item {
+    margin-top: 0.35rem;
+  }
+
+  .am-footer__menu-link {
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
   .am-footer__text {
     font-size: 0.875rem;
+  }
+
+  .am-footer__bottom {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    padding-top: 1rem;
+  }
+
+  .am-footer__copyright {
+    font-size: 0.75rem;
+    margin: 0;
+  }
+
+  .am-footer__newsletter-form {
+    margin-top: 0.75rem;
+  }
+
+  .am-footer__newsletter-fields {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .am-footer__newsletter-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .am-footer__newsletter-button {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.9rem;
+  }
+
+  .am-footer__newsletter-success {
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 749px) {
+    .am-footer {
+      padding-inline: 1rem;
+    }
+
+    .am-footer__blocks {
+      gap: 1.5rem;
+    }
+
+    .am-footer__newsletter-fields {
+      flex-direction: column;
+    }
+
+    .am-footer__newsletter-button {
+      width: 100%;
+    }
   }
 {% endstylesheet %}
 
@@ -23,13 +171,75 @@
 {
   "name": "t:sections.footer.name",
   "settings": [],
-  "blocks": [],
-  "presets": [
+  "blocks": [
     {
-      "name": "Footer – Simple"
+      "type": "menu",
+      "name": "t:sections.am_footer.blocks.menu.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.am_footer.blocks.menu.settings.heading.label",
+          "default": "t:sections.am_footer.blocks.menu.settings.heading.default"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "t:sections.am_footer.blocks.menu.settings.menu.label"
+        }
+      ]
     },
     {
-      "name": "Footer – With newsletter"
+      "type": "text",
+      "name": "t:sections.am_footer.blocks.text.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.am_footer.blocks.text.settings.heading.label",
+          "default": "t:sections.am_footer.blocks.text.settings.heading.default"
+        },
+        {
+          "type": "richtext",
+          "id": "subtext",
+          "label": "t:sections.am_footer.blocks.text.settings.subtext.label",
+          "default": "t:sections.am_footer.blocks.text.settings.subtext.default"
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "t:sections.am_footer.blocks.newsletter.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.am_footer.blocks.newsletter.settings.heading.label",
+          "default": "t:sections.am_footer.blocks.newsletter.settings.heading.default"
+        },
+        {
+          "type": "richtext",
+          "id": "subtext",
+          "label": "t:sections.am_footer.blocks.newsletter.settings.subtext.label",
+          "default": "t:sections.am_footer.blocks.newsletter.settings.subtext.default"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        {
+          "type": "newsletter"
+        },
+        {
+          "type": "menu"
+        },
+        {
+          "type": "text"
+        }
+      ]
     }
   ]
 }
