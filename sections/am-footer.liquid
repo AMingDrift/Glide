@@ -3,14 +3,21 @@
     {% if section.blocks.size > 0 %}
       <div class="am-footer__blocks" role="list">
         {% for block in section.blocks %}
-          <div class="am-footer__block am-footer__block--{{ block.type }}"" role="listitem" {{ block.shopify_attributes }}>
+          <div
+            class="am-footer__block am-footer__block--{{ block.type }}"
+            role="listitem"
+            {{ block.shopify_attributes }}
+          >
             {% case block.type %}
               {% when 'menu' %}
                 {% if block.settings.heading != blank %}
                   <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
                 {% endif %}
                 {% if block.settings.menu != blank %}
-                  <ul class="am-footer__menu" aria-label="{{ block.settings.heading | default: 'footer.menu.aria_label' | t }}">
+                  <ul
+                    class="am-footer__menu"
+                    aria-label="{{ block.settings.heading | default: 'footer.menu.aria_label' | t }}"
+                  >
                     {% for link in block.settings.menu.links %}
                       <li class="am-footer__menu-item">
                         <a href="{{ link.url }}" class="am-footer__menu-link">{{ link.title }}</a>
@@ -40,7 +47,9 @@
                     <p class="am-footer__newsletter-success">{{ 'footer.newsletter.success' | t }}</p>
                   {% else %}
                     <div class="am-footer__newsletter-fields">
-                      <label class="visually-hidden" for="FooterEmail-{{ section.id }}">{{ 'footer.newsletter.email_label' | t }}</label>
+                      <label class="visually-hidden" for="FooterEmail-{{ section.id }}">
+                        {{- 'footer.newsletter.email_label' | t -}}
+                      </label>
                       <input
                         id="FooterEmail-{{ section.id }}"
                         type="email"
