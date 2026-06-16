@@ -1,0 +1,33 @@
+<footer class="am-footer" data-section-id="{{ section.id }}" data-section-type="am-footer">
+  <div class="am-footer__inner">
+    <p class="am-footer__text">{{ 'am.footer.default_text' | t }}</p>
+  </div>
+</footer>
+
+{% stylesheet %}
+  .am-footer {
+    padding: 2rem 1.5rem;
+  }
+
+  .am-footer__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .am-footer__text {
+    font-size: 0.875rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:am.footer.name",
+  "settings": [],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "t:am.footer.preset.default"
+    }
+  ]
+}
+{% endschema %}
