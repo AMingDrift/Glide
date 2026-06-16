@@ -11,13 +11,41 @@
   "type": "footer",
   "name": "t:sections.footer.name",
   "sections": {
-    "am_footer_rKPrYB": {
+    "am_footer_Ymf73e": {
       "type": "am-footer",
+      "blocks": {
+        "newsletter_LezDae": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Subscribe to our emails",
+            "subtext": "<p>Be the first to know about new collections and exclusive offers.</p>"
+          }
+        },
+        "menu_TbDzJG": {
+          "type": "menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": ""
+          }
+        },
+        "text_qfbWxx": {
+          "type": "text",
+          "settings": {
+            "heading": "Heading",
+            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "newsletter_LezDae",
+        "menu_TbDzJG",
+        "text_qfbWxx"
+      ],
       "name": "Footer",
       "settings": {}
     }
   },
   "order": [
-    "am_footer_rKPrYB"
+    "am_footer_Ymf73e"
   ]
 }
