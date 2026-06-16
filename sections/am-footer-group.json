@@ -14,6 +14,13 @@
     "am_footer_Ymf73e": {
       "type": "am-footer",
       "blocks": {
+        "menu_6LnhEF": {
+          "type": "menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "link-list"
+          }
+        },
         "newsletter_LezDae": {
           "type": "newsletter",
           "settings": {
@@ -25,7 +32,7 @@
           "type": "menu",
           "settings": {
             "heading": "Quick links",
-            "menu": ""
+            "menu": "customer-account-main-menu"
           }
         },
         "text_qfbWxx": {
@@ -37,6 +44,7 @@
         }
       },
       "block_order": [
+        "menu_6LnhEF",
         "newsletter_LezDae",
         "menu_TbDzJG",
         "text_qfbWxx"
