@@ -183,7 +183,21 @@
 {% schema %}
 {
   "name": "t:sections.footer.name",
-  "settings": [],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "t:sections.am_footer.settings.use_custom_color_scheme.label",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.am_footer.settings.color_scheme.label",
+      "default": "scheme-3",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    }
+  ],
   "blocks": [
     {
       "type": "menu",
