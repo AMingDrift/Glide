@@ -284,8 +284,17 @@
       "quantity_exceeds_stock": "Only %{quantity} items are available in stock."
     }
   },
-  "footer": {
-    "default_text": "Add your footer content here."
+   "footer": {
+    "default_text": "© {{ shop_name }}. All rights reserved.",
+    "menu": {
+      "aria_label": "Footer menu"
+    },
+    "newsletter": {
+      "success": "Thanks for subscribing!",
+      "email_label": "Email",
+      "email_placeholder": "Enter your email",
+      "submit": "Subscribe"
+    }
   },
   "templates": {
     "search": {
