@@ -6,35 +6,85 @@ Renders a labeled input with an action button. It exposes the Web Component
 - Handles Enter key on the input (submits or triggers click).
 - Dispatches a custom event "components-input-button-group:submit" with { value }.
 
-Business logic (e.g. applying a cart discount) should be implemented outside
-this component by listening to the custom event.
+Translations:
+- Prefer passing translation keys (e.g. label_t: 'cart.summary.discount_code_label'),
+  and this component will call the t filter internally.
+- If you pass raw text (label), it will be rendered as-is.
 
 Params:
 - id:                Input id (and label for attribute)
-- label:             Visible label text (optional)
-- help_text:         Optional help text rendered below the control
+
+- label_t:           Translation key for label (preferred)
+- label:             Raw label text (fallback if label_t is blank)
+
+- help_text_t:       Translation key for help text (preferred)
+- help_text:         Raw help text (fallback)
+
 - input_type:        Input type (text, email, number...), default "text"
 - input_name:        Input name attribute
-- input_placeholder: Placeholder text
+
+- input_placeholder_t: Translation key for placeholder (preferred)
+- input_placeholder:   Raw placeholder text (fallback)
+
 - input_value:       Initial value (optional)
+
 - button_type:       Button type. For submit inside a form, use "submit".
                      Default "button".
-- button_label:      Button text
+
+- button_label_t:    Translation key for button text (preferred)
+- button_label:      Raw button text (fallback)
+
 - wrapper_class:     Extra classes for the outer wrapper (layout integration)
 - row_class:         Extra classes for the row wrapper (layout integration)
 {% enddoc %}
+
+{% liquid
+  comment
+    Resolve translations inside the component:
+    - If *_t is provided, use t filter on that key.
+    - Otherwise fall back to the raw text param.
+  endcomment
+
+  assign resolved_label = blank
+  if label_t != blank
+    assign resolved_label = label_t | t
+  else
+    assign resolved_label = label
+  endif
+
+  assign resolved_help_text = blank
+  if help_text_t != blank
+    assign resolved_help_text = help_text_t | t
+  else
+    assign resolved_help_text = help_text
+  endif
+
+  assign resolved_placeholder = blank
+  if input_placeholder_t != blank
+    assign resolved_placeholder = input_placeholder_t | t
+  else
+    assign resolved_placeholder = input_placeholder
+  endif
+
+  assign resolved_button_label = blank
+  if button_label_t != blank
+    assign resolved_button_label = button_label_t | t
+  else
+    assign resolved_button_label = button_label
+  endif
+%}
 
 <components-input-button-group
   class="components-input-button-group {{ wrapper_class }}"
   data-button-type="{{ button_type | default: 'button' | escape }}"
   data-input-type="{{ input_type | default: 'text' | escape }}"
 >
-  {% if label != blank %}
+  {% if resolved_label != blank %}
     <label
       for="{{ id }}"
       class="components-input-button-group__label"
     >
-      {{ label }}
+      {{ resolved_label }}
     </label>
   {% endif %}
 
@@ -44,20 +94,20 @@ Params:
       type="{{ input_type | default: 'text' }}"
       name="{{ input_name }}"
       class="components-input-button-group__input"
-      placeholder="{{ input_placeholder }}"
+      placeholder="{{ resolved_placeholder }}"
       value="{{ input_value }}"
     >
     <button
       type="{{ button_type | default: 'button' }}"
       class="components-input-button-group__button"
     >
-      {{ button_label }}
+      {{ resolved_button_label }}
     </button>
   </div>
 
-  {% if help_text != blank %}
+  {% if resolved_help_text != blank %}
     <p class="components-input-button-group__help">
-      {{ help_text }}
+      {{ resolved_help_text }}
     </p>
   {% endif %}
 </components-input-button-group>
