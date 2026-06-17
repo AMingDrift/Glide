@@ -432,11 +432,13 @@
 
     document.addEventListener('DOMContentLoaded', function () {
       var root = document.querySelector('[data-cart-section]') || document;
+      console.log('[cart-summary] DOMContentLoaded', root);
       initCartDiscountComponent(root);
     });
 
     document.addEventListener('shopify:section:load', function (event) {
       var root = event.target.querySelector('[data-cart-section]') || event.target;
+      console.log('[cart-summary] shopify:section:load', root);
       initCartDiscountComponent(root);
     });
   })();
