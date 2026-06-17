@@ -151,44 +151,14 @@
     margin-top: 0.75rem;
   }
 
-  /* Discount code block styling */
+  /* Discount block layout (input+button 细节交给 components-input-button-group 处理) */
   .am-main-cart-items__discount {
     margin-bottom: 1.25rem;
   }
 
-  .am-main-cart-items__discount-label {
-    display: block;
-    margin-bottom: 0.4rem;
-    font-size: 0.875rem;
-    color: rgba(var(--color-foreground), 0.75);
-  }
-
-  .am-main-cart-items__discount-input-row {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-  }
-
-  .am-main-cart-items__discount-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    text-align: left;
-    padding: 0.55rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid rgba(var(--color-foreground), 0.15);
-    background-color: rgba(var(--color-background), 1);
-    color: rgba(var(--color-foreground), 1);
-    font-size: 0.875rem;
-  }
-
-  .am-main-cart-items__discount-input:focus-visible {
-    border-color: rgba(var(--color-foreground), 0.4);
-    outline: none;
-  }
-
-  .am-main-cart-items__discount-apply {
-    flex: 0 0 auto;
-    white-space: nowrap;
+  /* 让通用组件在 cart summary 中继承原来的行布局行为 */
+  .am-main-cart-items__discount .components-input-button-group__row {
+    /* 可选：如果你想在 cart 中稍微改下行内间距，可以在这里覆盖 */
   }
 
   .am-main-cart-items__discount-help {
@@ -199,13 +169,11 @@
   }
 
   @media (max-width: 768px) {
-    .am-main-cart-items__discount-input-row {
-      flex-direction: column;
-      align-items: stretch;
-    }
+    /* 这里不再控制 input/button 的响应式方向，
+       由 components-input-button-group 自身的样式处理 */
 
-    .am-main-cart-items__discount-apply {
-      width: 100%;
+    .am-main-cart-items__summary-box {
+      padding: 1.1rem 1rem 1.35rem;
     }
   }
 
