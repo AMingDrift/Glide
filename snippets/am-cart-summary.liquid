@@ -214,6 +214,7 @@
      */
     function getCurrentDiscountCodesFromCart(sectionId) {
       var data = getCartDiscountData(sectionId);
+      console.log('[cart-summary] Cart discounts:', data);
       var codes = [];
 
       data.cart_level_discounts.forEach(function (app) {
