@@ -4,7 +4,7 @@
 Renders a labeled input with an action button. It exposes the Web Component
 <components-input-button-group>, which:
 - Handles Enter key on the input (submits or triggers click).
-- Dispatches a custom event "components-input-button-group:submit" with { value }.
+- Dispatches a custom event "components-input-button-group:submit" with { value, button }.
 
 Translations:
 - Prefer passing translation keys (e.g. label_t: 'cart.summary.discount_code_label'),
@@ -39,12 +39,6 @@ Params:
 {% enddoc %}
 
 {% liquid
-  comment
-    Resolve translations inside the component:
-    - If *_t is provided, use t filter on that key.
-    - Otherwise fall back to the raw text param.
-  endcomment
-
   assign resolved_label = blank
   if label_t != blank
     assign resolved_label = label_t | t
@@ -100,6 +94,7 @@ Params:
     <button
       type="{{ button_type | default: 'button' }}"
       class="components-input-button-group__button"
+      data-input-button-group-submit
     >
       {{ resolved_button_label }}
     </button>
@@ -201,7 +196,7 @@ Params:
 
       connectedCallback() {
         this.input = this.querySelector('input');
-        this.button = this.querySelector('button');
+        this.button = this.querySelector('[data-input-button-group-submit]') || this.querySelector('button');
 
         if (!this.input || !this.button) return;
 
@@ -239,10 +234,9 @@ Params:
         const value = ((this.input && this.input.value) || '').trim();
         if (!value) return;
 
-        console.log('components-input-button-group:submit', value);
         this.dispatchEvent(
           new CustomEvent('components-input-button-group:submit', {
-            detail: { value },
+            detail: { value: value, button: this.button },
             bubbles: true,
           })
         );
