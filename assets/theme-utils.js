@@ -1,6 +1,19 @@
 // assets/theme-utils.js
 // 通用的主题工具集：Section Rendering + Cart Ajax section 更新 + UI 辅助（spinner）
 // 提供 window.themeUtils 对象
+// TODO: 目前 theme-utils.js 里同时包含了 section、cart、UI 等通用工具，
+//       暂时统一挂载在 window.themeUtils 平铺使用：
+//         - window.themeUtils.setSectionLoading
+//         - window.themeUtils.fetchAndReplaceSection
+//         - window.themeUtils.updateCartSections
+//         - window.themeUtils.showButtonSpinner / hideButtonSpinner
+//       如果后续工具函数继续增多或逻辑变复杂，建议分层 / 模块化，例如：
+//         window.themeUtils = {
+//           section: { ... },
+//           cart:    { ... },
+//           ui:      { ... },
+//         };
+//       届时再考虑拆分到多个文件或引入打包工具进行管理。
 
 (function () {
   if (window.themeUtils) return;
