@@ -293,6 +293,13 @@ ol {
   }
 }
 
+/* 通用：带 inline spinner 的按钮，让内部内容水平 + 垂直居中对齐 */
+.am-btn--with-spinner {
+  display: inline-flex;             /* 或者 flex，看你按钮本身布局需要 */
+  align-items: center;
+  justify-content: center;
+}
+
 /* 按钮左侧 inline loading spinner */
 .am-btn-spinner-inline {
   display: inline-flex;
