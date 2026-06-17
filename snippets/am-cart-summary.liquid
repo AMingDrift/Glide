@@ -188,39 +188,37 @@
 {% javascript %}
   (() => {
     /**
-     * 从 <script type="application/json" id="cart-discounts-\{\{ section.id }}"> 中读取当前 cart 的折扣应用。
-     * 只在 am-main-cart-items section 中存在该节点。
+     * 从 <script type="application/json" id="cart-discounts-{\{ section.id }}"> 中读取当前 cart 的折扣应用。
+     * 数据来自 line_level_discount_allocations 中的 discount_application，type == 'discount_code'。
      */
     function getCartDiscountData(sectionId) {
       var el = document.getElementById('cart-discounts-' + sectionId);
-      if (!el) return { cart_level_discounts: [] };
+      if (!el) return { line_level_discounts: [] };
 
       try {
         var jsonText = el.textContent || el.innerText || '{}';
         var data = JSON.parse(jsonText);
-        if (!data || !Array.isArray(data.cart_level_discounts)) {
-          return { cart_level_discounts: [] };
+        if (!data || !Array.isArray(data.line_level_discounts)) {
+          return { line_level_discounts: [] };
         }
         return data;
       } catch (e) {
         console.warn('[cart-summary] Failed to parse cart discounts JSON:', e);
-        return { cart_level_discounts: [] };
+        return { line_level_discounts: [] };
       }
     }
 
     /**
      * 从 cart-discounts JSON 中抽取当前「已生效的折扣码」列表。
-     * 仅使用 cart 上真实生效的折扣，不从 URL 等其它地方兜底。
+     * 只看 line_level_discounts 数组中的 code 字段。
      */
     function getCurrentDiscountCodesFromCart(sectionId) {
       var data = getCartDiscountData(sectionId);
-      console.log('[cart-summary] Cart discounts:', data);
       var codes = [];
 
-      data.cart_level_discounts.forEach(function (app) {
-        // 折扣码类型的应用会有 code 字段，自动折扣可能没有 code
-        if (app.code) {
-          codes.push(app.code);
+      data.line_level_discounts.forEach(function (entry) {
+        if (entry.code) {
+          codes.push(entry.code);
         }
       });
 
@@ -316,8 +314,6 @@
           redirect: 'manual', // 避免自动跳转离开 cart
         });
 
-        // heuristic：大部分浏览器在 redirect: 'manual' 下会返回 opaqueredirect，
-        // 或 status 3xx。把这种情况视为「Shopify 接受折扣，并准备跳转 checkout」。
         var isRedirect = response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
 
         if (isRedirect) {
@@ -347,7 +343,6 @@
         containers = [root];
       }
 
-      // 通过 closest('.shopify-section') 获取当前 section 的 DOM id，再还原出 sectionId
       var sectionWrapper = root.closest('.shopify-section');
       var sectionDomId = sectionWrapper ? sectionWrapper.id : null;
       var sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
@@ -360,7 +355,6 @@
           var target = event.target;
           if (!(target instanceof HTMLElement)) return;
 
-          // 只处理 cart summary 里的折扣组件
           var discountWrapper = target.closest('.am-main-cart-items__discount');
           if (!discountWrapper) return;
 
