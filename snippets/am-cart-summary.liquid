@@ -188,8 +188,8 @@
 {% javascript %}
   (() => {
     /**
-     * 从 <script type="application/json" id="cart-discounts-{\{ section.id }}"> 中读取当前 cart 的折扣应用。
-     * 数据来自 line_level_discount_allocations 中的 discount_application，type == 'discount_code'。
+     * 读取当前 section 的 line-level 折扣 JSON：
+     * 来自 <script type="application/json" id="cart-discounts-{{ section.id }}">。
      */
     function getCartDiscountData(sectionId) {
       var el = document.getElementById('cart-discounts-' + sectionId);
@@ -263,7 +263,7 @@
     }
 
     /**
-     * 统一使用全局 showToast 显示折扣错误信息。
+     * 使用全局 showToast 显示折扣错误信息。
      */
     function showDiscountErrorToast(message) {
       var finalMessage = message || 'Discount invalid. Please make sure the discount details are correct.';
@@ -292,50 +292,72 @@
     }
 
     /**
-     * 使用 XHR/fetch 调用 /checkout?skip_shop_pay=true&discount=...
-     * 不跳转页面，只根据响应 heuristic 判断成功/失败：
-     * - 成功：认为 Shopify 已接受折扣组合并准备重定向到 checkout。
-     * - 失败：使用 showToast 提示用户。
+     * 通过 /cart/update.js 应用 discount_codes，并用 themeUtils.updateCartSections
+     * 同时刷新 cart section HTML，这样：
+     * - data.discount_codes 中可以拿到每个 code 的 applicable 状态
+     * - cart DOM 中的 <script id="cart-discounts-..."> 也会同步更新
      */
-    async function applyCartDiscountFromElement(root, newCode, sectionId) {
+    function applyCartDiscountFromElement(root, newCode, sectionId, sectionWrapper) {
       var code = (newCode || '').trim();
       if (!code) return;
 
-      // 只依赖 cart 当前生效的折扣 + 新 code
       var combinedCodes = buildCombinedCodesFromCart(sectionId, code);
       if (!combinedCodes.length) return;
 
-      var discountParam = combinedCodes.join(',');
-      console.log('[cart-summary] Applying discount:', discountParam);
-      var url = '/checkout?skip_shop_pay=true&discount=' + encodeURIComponent(discountParam);
-
-      try {
-        var response = await fetch(url, {
-          method: 'GET',
-          redirect: 'manual', // 避免自动跳转离开 cart
-        });
-        console.log('[cart-summary] Discount response:', response);
-
-        var isRedirect = response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
-
-        if (isRedirect) {
-          // 折扣组合已被 Shopify 接受，可选：更新 URL 上的 discount 参数
-          updateUrlDiscountParam(combinedCodes);
-          // 不强制跳转到 checkout，用户仍留在 cart
-          return;
-        }
-
-        // 非重定向状态，可能是错误或其它异常情况
-        showDiscountErrorToast();
-      } catch (error) {
-        console.error('[cart-summary] Failed to apply discount via checkout', error);
-        showDiscountErrorToast();
+      if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
+        // 没有工具函数就直接 fallback 整页刷新（不推荐，但兜底）
+        window.location.reload();
+        return;
       }
+
+      var payload = {
+        discount_codes: combinedCodes,
+        sections: [sectionId],
+        sections_url: window.location.pathname,
+      };
+
+      window.themeUtils.updateCartSections({
+        endpoint: '/cart/update.js',
+        payload: payload,
+        sectionWrappers: [
+          {
+            wrapperEl: sectionWrapper,
+            sectionId: sectionId,
+            // 整块替换后，重新初始化该 section 内 JS
+            onReinit: function (wrapperEl) {
+              if (window.themeSectionRegistry && typeof window.themeSectionRegistry.initAll === 'function') {
+                window.themeSectionRegistry.initAll(wrapperEl);
+              }
+            },
+          },
+        ],
+        onAfterUpdate: function (data) {
+          // Cart Ajax API 会在 data.discount_codes 中返回 [{code, applicable, ...}, ...]
+          var discountCodes = data && data.discount_codes ? data.discount_codes : [];
+
+          // 在返回的 discount_codes 中定位这次新输入的 code（忽略大小写）
+          var upperNew = code.toUpperCase();
+          var matched = discountCodes.find(function (entry) {
+            return entry.code && entry.code.toUpperCase() === upperNew;
+          });
+
+          if (!matched || matched.applicable === false) {
+            showDiscountErrorToast();
+          } else {
+            // 成功：可选更新 URL 上的 discount 参数
+            updateUrlDiscountParam(combinedCodes);
+          }
+        },
+        onErrorFallback: function (error) {
+          console.error('[cart-summary] Cart update.js error for discount_codes:', error);
+          showDiscountErrorToast();
+        },
+      });
     }
 
     /**
      * 在 cart section 内初始化对 <components-input-button-group> 的监听。
-     * 只处理位于 .am-main-cart-items__discount 内的组件，避免干扰别处复用。
+     * 只处理位于 .am-main-cart-items__discount 内的组件。
      */
     function initCartDiscountComponent(root) {
       if (!root) return;
@@ -345,7 +367,10 @@
         containers = [root];
       }
 
-      var sectionWrapper = root.closest('.shopify-section');
+      // 当前 cart section 的 shopify-section 容器和 sectionId
+      var sectionWrapper =
+        root.closest('.shopify-section') ||
+        document.querySelector('.shopify-section[data-section-type="am-main-cart-items"]');
       var sectionDomId = sectionWrapper ? sectionWrapper.id : null;
       var sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
 
@@ -361,7 +386,7 @@
           if (!discountWrapper) return;
 
           var value = event.detail && event.detail.value;
-          applyCartDiscountFromElement(container, value, sectionId);
+          applyCartDiscountFromElement(container, value, sectionId, sectionWrapper);
         });
       });
     }
