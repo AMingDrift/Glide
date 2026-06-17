@@ -283,16 +283,12 @@
         {% for allocation in cart_item.line_level_discount_allocations %}
           {% assign app = allocation.discount_application %}
           {% if app.type == 'discount_code' and app.title != blank %}
-            {% comment %}
-              用一个简单的字符串包含检查避免在 JSON 中重复输出同一个 code。
-              注意：只用于减少输出，不用于业务逻辑上的去重（JS 里还会再去一次）。
-            {% endcomment %}
             {% unless found_codes contains app.title %}
               {% assign found_codes = found_codes | append: ',' | append: app.title %}
               {
                 "code": {{ app.title | json }},
                 "type": {{ app.type | json }}
-              }{% if forloop.parentloop.last and forloop.last == false %},{% endif %}
+              }{% unless forloop.parentloop.last and forloop.last %},{% endunless %}
             {% endunless %}
           {% endif %}
         {% endfor %}
