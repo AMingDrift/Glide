@@ -260,26 +260,43 @@
   }
 
   // ===== UI 工具：按钮 spinner =====
-  function showButtonSpinner(button) {
+  function showButtonSpinner(button, options) {
     if (!button || button.dataset.loading === "true") {
       return;
     }
 
+    var config = options || {};
+    var mode = config.mode || "inline"; // 'inline' 或 'replace'
+
     button.dataset.loading = "true";
     button.setAttribute("disabled", "disabled");
 
-    // 关键：让按钮内容用 flex 居中，方便 spinner 垂直对齐
+    // 让按钮内部用 flex 对齐，方便 spinner 垂直居中
     button.classList.add("am-btn--with-spinner");
 
+    // 如果是 replace 模式，并且还没保存过原始内容，则保存
+    if (mode === "replace" && !button.dataset.originalContent) {
+      button.dataset.originalContent = button.innerHTML;
+      button.innerHTML = "";
+    }
+
     var spinner = button.querySelector(".am-btn-spinner-inline");
+
+    // inline 模式：需要在现有内容前插入 spinner
+    // replace 模式：button 内容已经被清空，也只需插入一个 spinner
     if (!spinner) {
       spinner = document.createElement("span");
       spinner.className = "am-btn-spinner-inline";
       spinner.setAttribute("aria-hidden", "true");
 
-      if (button.firstChild) {
-        button.insertBefore(spinner, button.firstChild);
+      if (mode === "inline") {
+        if (button.firstChild) {
+          button.insertBefore(spinner, button.firstChild);
+        } else {
+          button.appendChild(spinner);
+        }
       } else {
+        // replace 模式下，button 内容已经被清空，直接 append 即可
         button.appendChild(spinner);
       }
     }
@@ -290,10 +307,16 @@
 
     button.dataset.loading = "false";
     button.removeAttribute("disabled");
-
-    // 移除 flex 对齐类，避免影响正常按钮布局
     button.classList.remove("am-btn--with-spinner");
 
+    // 如果有 originalContent，说明是 replace 模式，直接还原完整内容
+    if (button.dataset.originalContent) {
+      button.innerHTML = button.dataset.originalContent;
+      delete button.dataset.originalContent;
+      return;
+    }
+
+    // 否则是 inline 模式，移除单独的 spinner 即可
     var spinner = button.querySelector(".am-btn-spinner-inline");
     if (spinner) {
       spinner.remove();
