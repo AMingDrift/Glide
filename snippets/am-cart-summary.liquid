@@ -306,6 +306,7 @@
       if (!combinedCodes.length) return;
 
       var discountParam = combinedCodes.join(',');
+      console.log('[cart-summary] Applying discount:', discountParam);
       var url = '/checkout?skip_shop_pay=true&discount=' + encodeURIComponent(discountParam);
 
       try {
