@@ -307,9 +307,14 @@ ol {
   justify-content: center;
   width: 1rem;
   height: 1rem;
-  margin-right: 0.5rem; /* 与文字的间距，可以按视觉微调 */
+  margin-right: 0.5rem;
   position: relative;
 }
+
+.am-btn-spinner-inline:last-child {
+  margin-right: 0;
+}
+
 
 .am-btn-spinner-inline::before {
   content: "";
