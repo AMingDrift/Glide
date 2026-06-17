@@ -314,6 +314,7 @@
           method: 'GET',
           redirect: 'manual', // 避免自动跳转离开 cart
         });
+        console.log('[cart-summary] Discount response:', response);
 
         var isRedirect = response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
 
