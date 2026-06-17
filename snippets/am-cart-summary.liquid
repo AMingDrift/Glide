@@ -267,6 +267,7 @@
      * - 失败：弹出 toast 提示折扣无效。
      */
     async function applyCartDiscountFromElement(root, newCode) {
+      console.log('[cart-summary] Applying discount from element', newCode);
       var code = (newCode || '').trim();
       if (!code) return;
 
