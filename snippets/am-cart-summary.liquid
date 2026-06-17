@@ -363,12 +363,6 @@
         }
 
         var ok = await hitCheckoutWithDiscounts(combinedCodes);
-        if (!ok) {
-          if (button && hideButtonSpinner) {
-            hideButtonSpinner(button);
-          }
-          return;
-        }
 
         refreshCartSectionAndCheckDiscounts(sectionId, sectionWrapper, code, combinedCodes);
       } catch (e) {
