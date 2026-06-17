@@ -193,8 +193,10 @@
     function getCurrentDiscountCodesFromUrl() {
       var codes = [];
       try {
+        console.log('[cart-summary] Current URL:', window.location.href);
         var urlParams = new URLSearchParams(window.location.search);
         var existing = urlParams.get('discount');
+        console.log('[cart-summary] Existing discount codes', existing);
         if (existing) {
           codes = existing
             .split(',')
