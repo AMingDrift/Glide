@@ -418,6 +418,7 @@
         container.__amCartDiscountBound = true;
 
         container.addEventListener('components-input-button-group:submit', function (event) {
+          console.log('components-input-button-group:submit', event);
           var target = event.target;
           if (!(target instanceof HTMLElement)) return;
 
