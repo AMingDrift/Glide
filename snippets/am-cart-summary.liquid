@@ -431,16 +431,48 @@
       });
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-      var root = document.querySelector('[data-cart-section]') || document;
-      console.log('[cart-summary] DOMContentLoaded', root);
-      initCartDiscountComponent(root);
-    });
+    const DISCOUNT_SECTION_TYPE = 'am-main-cart-items';
 
-    document.addEventListener('shopify:section:load', function (event) {
-      var root = event.target.querySelector('[data-cart-section]') || event.target;
-      console.log('[cart-summary] shopify:section:load', root);
-      initCartDiscountComponent(root);
-    });
+    function registerCartDiscountWithSectionRegistry() {
+      if (!window.themeSectionRegistry) {
+        // 在 theme-utils.js 的 DOMContentLoaded 之后，themeSectionRegistry 一定存在，
+        // 但这里做一个兜底判断防止加载顺序异常。
+        return;
+      }
+
+      // 取出现有的 hooks（am-main-cart-items 自己的 JS 已经注册过 onLoad/onUnload）
+      var existingHooks =
+        (window.themeSectionRegistry.types && window.themeSectionRegistry.types[DISCOUNT_SECTION_TYPE]) || {};
+
+      var prevOnLoad = existingHooks.onLoad;
+      var prevOnUnload = existingHooks.onUnload;
+
+      // 使用新的 hooks 覆盖注册，但在内部调用原来的 onLoad/onUnload
+      window.themeSectionRegistry.register(DISCOUNT_SECTION_TYPE, {
+        onLoad(container) {
+          // 先执行原有逻辑（数量更新等）
+          if (typeof prevOnLoad === 'function') {
+            prevOnLoad(container);
+          }
+          // 再初始化折扣组件监听
+          initCartDiscountComponent(container);
+        },
+        onUnload(container) {
+          if (typeof prevOnUnload === 'function') {
+            prevOnUnload(container);
+          }
+          // 目前折扣组件的监听是绑在 container 上，
+          // 当 section 被卸载时整个 DOM 会被移除，无需额外解绑。
+        },
+      });
+    }
+
+    // 这里不再依赖 DOMContentLoaded 自己找 root，
+    // 而是在 theme-utils 初始化 registry 之后，扩展 hooks。
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', registerCartDiscountWithSectionRegistry);
+    } else {
+      registerCartDiscountWithSectionRegistry();
+    }
   })();
 {% endjavascript %}
