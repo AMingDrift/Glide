@@ -290,20 +290,6 @@
     }
 
     /**
-     * 可选：更新当前 URL 上的 ?discount=CODE1,CODE2,...，方便刷新后状态保持。
-     */
-    function updateUrlDiscountParam(codes) {
-      try {
-        if (!history.replaceState || !codes || !codes.length) return;
-        var url = new URL(window.location.href);
-        url.searchParams.set('discount', codes.join(','));
-        history.replaceState({}, '', url.toString());
-      } catch (e) {
-        console.warn('[cart-summary] Failed to update discount param in URL', e);
-      }
-    }
-
-    /**
      * 第一步：调用 /checkout?skip_shop_pay=true&discount=CODE1,CODE2,...
      * 用于真正让 Shopify 在 checkout context 中应用这组折扣码。
      * 使用 fetch + redirect: 'manual'，不跳转页面。
@@ -378,7 +364,6 @@
           if (!matched || matched.applicable === false) {
             showDiscountErrorToast();
           } else {
-            updateUrlDiscountParam(combinedCodes);
             showDiscountSuccessToast();
           }
         },
