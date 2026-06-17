@@ -274,29 +274,44 @@
     // 让按钮内部用 flex 对齐，方便 spinner 垂直居中
     button.classList.add("am-btn--with-spinner");
 
-    // 如果是 replace 模式，并且还没保存过原始内容，则保存
-    if (mode === "replace" && !button.dataset.originalContent) {
-      button.dataset.originalContent = button.innerHTML;
-      button.innerHTML = "";
+    // 如果是 replace 模式，需要在清空内容前，先锁定当前宽度
+    if (mode === "replace") {
+      // 只在第一次进入 loading 时记录原始内容和宽度
+      if (!button.dataset.originalContent) {
+        // 1. 记录原始内容
+        button.dataset.originalContent = button.innerHTML;
+
+        // 2. 记录并锁定当前宽度
+        var rect = button.getBoundingClientRect();
+        var currentWidth = rect && rect.width ? rect.width : button.offsetWidth;
+
+        if (currentWidth) {
+          button.dataset.originalWidth = String(currentWidth);
+          // 加 px 单位锁定宽度，防止文字消失后按钮变窄
+          button.style.width = currentWidth + "px";
+        }
+
+        // 3. 清空内容，准备只放 spinner
+        button.innerHTML = "";
+      }
     }
 
     var spinner = button.querySelector(".am-btn-spinner-inline");
 
-    // inline 模式：需要在现有内容前插入 spinner
-    // replace 模式：button 内容已经被清空，也只需插入一个 spinner
     if (!spinner) {
       spinner = document.createElement("span");
       spinner.className = "am-btn-spinner-inline";
       spinner.setAttribute("aria-hidden", "true");
 
       if (mode === "inline") {
+        // inline 模式：在现有内容前插入 spinner
         if (button.firstChild) {
           button.insertBefore(spinner, button.firstChild);
         } else {
           button.appendChild(spinner);
         }
       } else {
-        // replace 模式下，button 内容已经被清空，直接 append 即可
+        // replace 模式：内容已被清空，直接 append 即可
         button.appendChild(spinner);
       }
     }
@@ -309,14 +324,25 @@
     button.removeAttribute("disabled");
     button.classList.remove("am-btn--with-spinner");
 
-    // 如果有 originalContent，说明是 replace 模式，直接还原完整内容
-    if (button.dataset.originalContent) {
+    // 如果有 originalContent，说明是 replace 模式
+    if (button.dataset.originalContent !== undefined) {
+      // 1. 还原内容
       button.innerHTML = button.dataset.originalContent;
+
+      // 2. 还原宽度：移除强制宽度，让 CSS 接管
+      if (button.dataset.originalWidth !== undefined) {
+        // 清理内联样式
+        button.style.width = "";
+        delete button.dataset.originalWidth;
+      }
+
+      // 3. 删除原始内容记录
       delete button.dataset.originalContent;
+
       return;
     }
 
-    // 否则是 inline 模式，移除单独的 spinner 即可
+    // 否则是 inline 模式：只移除 spinner
     var spinner = button.querySelector(".am-btn-spinner-inline");
     if (spinner) {
       spinner.remove();
