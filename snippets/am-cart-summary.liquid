@@ -20,6 +20,7 @@
     input_type: 'text',
     input_name: 'discount',
     input_placeholder_t: 'cart.summary.discount_code_placeholder',
+    input_value: cart.discount_code,
     button_type: 'button',
     button_label_t: 'cart.summary.discount_code_apply',
     wrapper_class: 'am-main-cart-items__discount',
@@ -87,7 +88,6 @@
 </aside>
 
 {% stylesheet %}
-  /* Summary block layout inside cart page */
   .am-main-cart-items__summary-heading {
     font-size: 1.1rem;
     font-weight: 600;
@@ -151,14 +151,11 @@
     margin-top: 0.75rem;
   }
 
-  /* Discount block layout (input+button 细节交给 components-input-button-group 处理) */
   .am-main-cart-items__discount {
     margin-bottom: 1.25rem;
   }
 
-  /* 让通用组件在 cart summary 中继承原来的行布局行为 */
   .am-main-cart-items__discount .components-input-button-group__row {
-    /* 可选：如果你想在 cart 中稍微改下行内间距，可以在这里覆盖 */
   }
 
   .am-main-cart-items__discount-help {
@@ -169,15 +166,11 @@
   }
 
   @media (max-width: 768px) {
-    /* 这里不再控制 input/button 的响应式方向，
-       由 components-input-button-group 自身的样式处理 */
-
     .am-main-cart-items__summary-box {
       padding: 1.1rem 1rem 1.35rem;
     }
   }
 
-  /* 在 cart summary 里，让 collapsible-block 的卡片边框弱化，跟 summary 卡片融合 */
   .am-main-cart-items__summary .collapsible-block__inner {
     border: none;
     padding-left: 0;
@@ -187,10 +180,6 @@
 
 {% javascript %}
   (() => {
-    /**
-     * 读取当前 section 的 line-level 折扣 JSON：
-     * 来自 <script type="application/json" id="cart-discounts-{\{ section.id }}">。
-     */
     function getCartDiscountData(sectionId) {
       var el = document.getElementById('cart-discounts-' + sectionId);
       if (!el) return { line_level_discounts: [] };
@@ -218,7 +207,6 @@
         }
       });
 
-      // 去重（忽略大小写，保留顺序）
       var seen = {};
       var deduped = [];
       codes.forEach(function (code) {
@@ -233,18 +221,13 @@
       return deduped;
     }
 
-    /**
-     * 根据当前 cart 已生效的折扣码 + 用户新输入的 code，构建组合后的 codes 列表。
-     */
     function buildCombinedCodesFromCart(sectionId, newCode) {
-      console.log('[cart-summary] Building combined codes from cart...');
       var codes = getCurrentDiscountCodesFromCart(sectionId);
 
       if (newCode) {
         codes.push(newCode);
       }
 
-      // 再去重一次，防止新 code 与已有重复
       var seen = {};
       var deduped = [];
       codes.forEach(function (code) {
@@ -259,9 +242,6 @@
       return deduped;
     }
 
-    /**
-     * 使用全局 showToast 显示折扣错误信息。
-     */
     function showDiscountErrorToast(message) {
       var finalMessage = message || 'Discount invalid. Please make sure the discount details are correct.';
       if (window.showToast && typeof window.showToast === 'function') {
@@ -286,11 +266,6 @@
       }
     }
 
-    /**
-     * 第一步：调用 /checkout?skip_shop_pay=true&discount=CODE1,CODE2,...
-     * 用于真正让 Shopify 在 checkout context 中应用这组折扣码。
-     * 使用 fetch + redirect: 'manual'，不跳转页面。
-     */
     async function hitCheckoutWithDiscounts(combinedCodes) {
       var discountParam = combinedCodes.join(',');
       var url = '/checkout?skip_shop_pay=true&discount=' + encodeURIComponent(discountParam);
@@ -301,12 +276,9 @@
           redirect: 'manual',
         });
 
-        // 正常情况下，这里会是一个重定向到 checkout 的响应。
-        // 即使我们不跟随重定向，Shopify 也已经在内部记录了这组折扣码。
         var isRedirect = response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
 
         if (!isRedirect) {
-          // 不严格区分各种错误，这里统一当作失败处理
           showDiscountErrorToast();
           return false;
         }
@@ -319,10 +291,6 @@
       }
     }
 
-    /**
-     * 第二步：调用 /cart/update.js + sections，用 themeUtils.updateCartSections 刷新 cart section，
-     * 并从返回的 data.discount_codes 中读取每个 code 的 applicable 状态。
-     */
     function refreshCartSectionAndCheckDiscounts(sectionId, sectionWrapper, newCode, combinedCodes) {
       if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
         window.location.reload();
@@ -330,8 +298,6 @@
       }
 
       var payload = {
-        // 这里只请求 sections 刷新，不再主动设置 discount_codes，
-        // 折扣应用由上一步 /checkout?discount=... 决定。
         sections: [sectionId],
         sections_url: window.location.pathname,
       };
@@ -371,29 +337,50 @@
       });
     }
 
-    /**
-     * 综合流程：
-     * 1) 构建当前 cart 折扣码 + 新 code 的组合列表。
-     * 2) 先 hitCheckoutWithDiscounts，让 Shopify 应用这组折扣。
-     * 3) 再 refreshCartSectionAndCheckDiscounts，用 /cart/update.js 刷新 HTML 并读取 applicable 状态。
-     */
-    async function applyCartDiscountFromElement(root, newCode, sectionId, sectionWrapper) {
+    async function applyCartDiscountFromElement(root, newCode, sectionId, sectionWrapper, button) {
       var code = (newCode || '').trim();
       if (!code) return;
 
-      var combinedCodes = buildCombinedCodesFromCart(sectionId, code);
-      if (!combinedCodes.length) return;
+      var showButtonSpinner =
+        window.themeUtils && typeof window.themeUtils.showButtonSpinner === 'function'
+          ? window.themeUtils.showButtonSpinner
+          : null;
+      var hideButtonSpinner =
+        window.themeUtils && typeof window.themeUtils.hideButtonSpinner === 'function'
+          ? window.themeUtils.hideButtonSpinner
+          : null;
 
-      var ok = await hitCheckoutWithDiscounts(combinedCodes);
-      if (!ok) return;
+      if (button && showButtonSpinner) {
+        showButtonSpinner(button);
+      }
 
-      refreshCartSectionAndCheckDiscounts(sectionId, sectionWrapper, code, combinedCodes);
+      try {
+        var combinedCodes = buildCombinedCodesFromCart(sectionId, code);
+        if (!combinedCodes.length) {
+          if (button && hideButtonSpinner) {
+            hideButtonSpinner(button);
+          }
+          return;
+        }
+
+        var ok = await hitCheckoutWithDiscounts(combinedCodes);
+        if (!ok) {
+          if (button && hideButtonSpinner) {
+            hideButtonSpinner(button);
+          }
+          return;
+        }
+
+        refreshCartSectionAndCheckDiscounts(sectionId, sectionWrapper, code, combinedCodes);
+      } catch (e) {
+        console.error('[cart-summary] applyCartDiscountFromElement error', e);
+      } finally {
+        if (button && hideButtonSpinner) {
+          hideButtonSpinner(button);
+        }
+      }
     }
 
-    /**
-     * 在 cart section 内初始化对 <components-input-button-group> 的监听。
-     * 只处理位于 .am-main-cart-items__discount 内的组件。
-     */
     function initCartDiscountComponent(root) {
       if (!root) return;
 
@@ -413,7 +400,6 @@
         container.__amCartDiscountBound = true;
 
         container.addEventListener('components-input-button-group:submit', function (event) {
-          console.log('components-input-button-group:submit', event);
           var target = event.target;
           if (!(target instanceof HTMLElement)) return;
 
@@ -421,7 +407,9 @@
           if (!discountWrapper) return;
 
           var value = event.detail && event.detail.value;
-          applyCartDiscountFromElement(container, value, sectionId, sectionWrapper);
+          var button = event.detail && event.detail.button;
+
+          applyCartDiscountFromElement(container, value, sectionId, sectionWrapper, button);
         });
       });
     }
@@ -430,40 +418,30 @@
 
     function registerCartDiscountWithSectionRegistry() {
       if (!window.themeSectionRegistry) {
-        // 在 theme-utils.js 的 DOMContentLoaded 之后，themeSectionRegistry 一定存在，
-        // 但这里做一个兜底判断防止加载顺序异常。
         return;
       }
 
-      // 取出现有的 hooks（am-main-cart-items 自己的 JS 已经注册过 onLoad/onUnload）
       var existingHooks =
         (window.themeSectionRegistry.types && window.themeSectionRegistry.types[DISCOUNT_SECTION_TYPE]) || {};
 
       var prevOnLoad = existingHooks.onLoad;
       var prevOnUnload = existingHooks.onUnload;
 
-      // 使用新的 hooks 覆盖注册，但在内部调用原来的 onLoad/onUnload
       window.themeSectionRegistry.register(DISCOUNT_SECTION_TYPE, {
-        onLoad(container) {
-          // 先执行原有逻辑（数量更新等）
+        onLoad: function (container) {
           if (typeof prevOnLoad === 'function') {
             prevOnLoad(container);
           }
-          // 再初始化折扣组件监听
           initCartDiscountComponent(container);
         },
-        onUnload(container) {
+        onUnload: function (container) {
           if (typeof prevOnUnload === 'function') {
             prevOnUnload(container);
           }
-          // 目前折扣组件的监听是绑在 container 上，
-          // 当 section 被卸载时整个 DOM 会被移除，无需额外解绑。
         },
       });
     }
 
-    // 这里不再依赖 DOMContentLoaded 自己找 root，
-    // 而是在 theme-utils 初始化 registry 之后，扩展 hooks。
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', registerCartDiscountWithSectionRegistry);
     } else {
