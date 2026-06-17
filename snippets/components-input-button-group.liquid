@@ -239,6 +239,7 @@ Params:
         const value = ((this.input && this.input.value) || '').trim();
         if (!value) return;
 
+        console.log('components-input-button-group:submit', value);
         this.dispatchEvent(
           new CustomEvent('components-input-button-group:submit', {
             detail: { value },
