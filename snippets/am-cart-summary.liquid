@@ -219,48 +219,56 @@
 
 {% javascript %}
   (() => {
-    if (window.__AmCartDiscountInit) return;
-    window.__AmCartDiscountInit = true;
+    function applyCartDiscountFromElement(root, code) {
+      if (!code) return;
 
-    function initCartDiscountCode(root) {
+      var container = root.closest('[data-cart-section]') || root;
+      if (!container) {
+        container = document.querySelector('[data-cart-section]') || document;
+      }
+
+      var sectionEl = container.closest('[data-cart-section]') || container;
+      var cartUrl = sectionEl ? sectionEl.getAttribute('data-cart-url') : null;
+      if (!cartUrl) {
+        cartUrl = '/cart';
+      }
+
+      var redirectPath = window.location.pathname || cartUrl;
+      var url = '/discount/' + encodeURIComponent(code) + '?redirect=' + encodeURIComponent(redirectPath);
+      window.location.href = url;
+    }
+
+    function initCartDiscountComponent(root) {
       if (!root) return;
 
-      var applyButtons = root.querySelectorAll('[data-cart-discount-apply]');
-      if (!applyButtons.length) return;
+      var containers = root.querySelectorAll('[data-cart-section]');
+      if (!containers.length) {
+        containers = [root];
+      }
 
-      applyButtons.forEach(function (applyButton) {
-        if (applyButton.__discountInitialized) return;
-        applyButton.__discountInitialized = true;
+      containers.forEach(function (container) {
+        container.addEventListener('components-input-button-group:submit', function (event) {
+          var target = event.target;
+          if (!(target instanceof HTMLElement)) return;
 
-        applyButton.addEventListener('click', function () {
-          var container = root.closest('[data-cart-section]') || root;
-          var input = container.querySelector('[data-cart-discount-input]');
-          if (!input) return;
+          // 只处理在 discount 块中的组件，避免未来别的地方复用同组件时冲突
+          var discountWrapper = target.closest('.am-main-cart-items__discount');
+          if (!discountWrapper) return;
 
-          var code = (input.value || '').trim();
-          if (!code) return;
-
-          var sectionEl = container.closest('[data-cart-section]') || container;
-          var cartUrl = sectionEl ? sectionEl.getAttribute('data-cart-url') : null;
-          if (!cartUrl) {
-            cartUrl = '/cart';
-          }
-
-          var redirectPath = window.location.pathname || cartUrl;
-          var url = '/discount/' + encodeURIComponent(code) + '?redirect=' + encodeURIComponent(redirectPath);
-          window.location.href = url;
+          var code = event.detail && event.detail.value;
+          applyCartDiscountFromElement(container, code);
         });
       });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-      var root = document.querySelector('[data-cart-section]');
-      initCartDiscountCode(root);
+      var root = document.querySelector('[data-cart-section]') || document;
+      initCartDiscountComponent(root);
     });
 
     document.addEventListener('shopify:section:load', function (event) {
       var root = event.target.querySelector('[data-cart-section]') || event.target;
-      initCartDiscountCode(root);
+      initCartDiscountComponent(root);
     });
   })();
 {% endjavascript %}
