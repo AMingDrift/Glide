@@ -277,6 +277,18 @@
       }
     }
 
+    function showDiscountSuccessToast(message) {
+      var finalMessage = message || 'Discount applied!';
+      if (window.showToast && typeof window.showToast === 'function') {
+        window.showToast(finalMessage, {
+          type: 'success',
+          duration: 3000,
+        });
+      } else {
+        console.log('[cart-summary] Discount success:', finalMessage);
+      }
+    }
+
     /**
      * 可选：更新当前 URL 上的 ?discount=CODE1,CODE2,...，方便刷新后状态保持。
      */
