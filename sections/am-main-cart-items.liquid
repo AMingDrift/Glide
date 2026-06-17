@@ -275,6 +275,22 @@
   }
 </script>
 
+<script type="application/json" id="cart-discounts-{{ section.id }}">
+  {
+    "cart_level_discounts": [
+      {% for discount_application in cart.cart_level_discount_applications %}
+        {
+          "title": {{ discount_application.title | json }},
+          {% if discount_application.code %}
+            "code": {{ discount_application.code | json }},
+          {% endif %}
+          "type": {{ discount_application.type | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  }
+</script>
+
 {% javascript %}
   (() => {
     const SECTION_TYPE = 'am-main-cart-items';
