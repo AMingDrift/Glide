@@ -189,7 +189,7 @@
   (() => {
     /**
      * 读取当前 section 的 line-level 折扣 JSON：
-     * 来自 <script type="application/json" id="cart-discounts-{{ section.id }}">。
+     * 来自 <script type="application/json" id="cart-discounts-{\{ section.id }}">。
      */
     function getCartDiscountData(sectionId) {
       var el = document.getElementById('cart-discounts-' + sectionId);
