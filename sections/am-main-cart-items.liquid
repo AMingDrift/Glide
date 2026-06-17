@@ -276,23 +276,34 @@
 </script>
 
 <script type="application/json" id="cart-discounts-{{ section.id }}">
+  {%- liquid
+    assign discount_codes_all = '' | split: ','
+
+    for cart_item in cart.items
+      for allocation in cart_item.line_level_discount_allocations
+        assign app = allocation.discount_application
+        if app.type == 'discount_code' and app.title != blank
+          assign discount_codes_all = discount_codes_all | push: app.title
+        endif
+      endfor
+    endfor
+
+    # 去重，保留顺序
+    assign unique_discount_codes = '' | split: ','
+    for code in discount_codes_all
+      unless unique_discount_codes contains code
+        assign unique_discount_codes = unique_discount_codes | push: code
+      endunless
+    endfor
+  -%}
   {
     "line_level_discounts": [
-      {% assign found_codes = '' %}
-      {% for cart_item in cart.items %}
-        {% for allocation in cart_item.line_level_discount_allocations %}
-          {% assign app = allocation.discount_application %}
-          {% if app.type == 'discount_code' and app.title != blank %}
-            {% unless found_codes contains app.title %}
-              {% assign found_codes = found_codes | append: ',' | append: app.title %}
-              {
-                "code": {{ app.title | json }},
-                "type": {{ app.type | json }}
-              }{% unless forloop.parentloop.last and forloop.last %},{% endunless %}
-            {% endunless %}
-          {% endif %}
-        {% endfor %}
-      {% endfor %}
+    {%- for code in unique_discount_codes -%}
+      {
+        "code": {{ code | json }},
+        "type": "discount_code"
+      }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
     ]
   }
 </script>
