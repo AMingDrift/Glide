@@ -5,6 +5,7 @@
 (function () {
   if (window.themeUtils) return;
 
+  // TODO: 以后section尽量都用这个注册中心
   /**
    * 全局 Section 注册中心：
    * - 用于在各个 section 脚本中注册 onLoad/onUnload 等钩子
