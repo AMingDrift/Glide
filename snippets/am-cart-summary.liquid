@@ -15,13 +15,13 @@
 {%- capture cart_discount_collapsible_content -%}
   {% render 'components-input-button-group',
     id: 'CartDiscountCode',
-    label: 'cart.summary.discount_code_label' | t,
-    help_text: 'cart.summary.discount_code_help' | t,
+    label_t: 'cart.summary.discount_code_label',
+    help_text_t: 'cart.summary.discount_code_help',
     input_type: 'text',
     input_name: 'discount',
-    input_placeholder: 'cart.summary.discount_code_placeholder' | t,
+    input_placeholder_t: 'cart.summary.discount_code_placeholder',
     button_type: 'button',
-    button_label: 'cart.summary.discount_code_apply' | t,
+    button_label_t: 'cart.summary.discount_code_apply',
     wrapper_class: 'am-main-cart-items__discount',
     row_class: 'am-main-cart-items__discount-input-row'
   %}
