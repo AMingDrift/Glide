@@ -13,34 +13,19 @@
 {%- endcomment -%}
 
 {%- capture cart_discount_collapsible_content -%}
-  <div class="am-main-cart-items__discount">
-    <label for="CartDiscountCode" class="am-main-cart-items__discount-label">
-      {{ 'cart.summary.discount_code_label' | t }}
-    </label>
-    <div class="am-main-cart-items__discount-input-row">
-      <input
-        id="CartDiscountCode"
-        type="text"
-        class="am-main-cart-items__discount-input"
-        name="discount"
-        autocomplete="off"
-        placeholder="{{ 'cart.summary.discount_code_placeholder' | t }}"
-        data-cart-discount-input
-      >
-      <button
-        type="button"
-        class="button am-main-cart-items__discount-apply"
-        data-cart-discount-apply
-      >
-        {{ 'cart.summary.discount_code_apply' | t }}
-      </button>
-    </div>
-    <p class="am-main-cart-items__discount-help">
-      {{ 'cart.summary.discount_code_help' | t }}
-    </p>
-  </div>
+  {% render 'components-input-button-group',
+    id: 'CartDiscountCode',
+    label: 'cart.summary.discount_code_label' | t,
+    help_text: 'cart.summary.discount_code_help' | t,
+    input_type: 'text',
+    input_name: 'discount',
+    input_placeholder: 'cart.summary.discount_code_placeholder' | t,
+    button_type: 'button',
+    button_label: 'cart.summary.discount_code_apply' | t,
+    wrapper_class: 'am-main-cart-items__discount',
+    row_class: 'am-main-cart-items__discount-input-row'
+  %}
 {%- endcapture -%}
-
 <aside
   class="am-main-cart-items__summary"
   aria-label="{{ 'cart.summary.aria_label' | t }}"
