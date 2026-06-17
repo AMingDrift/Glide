@@ -207,10 +207,7 @@
         return { line_level_discounts: [] };
       }
     }
-    /**
-     * 从 cart-discounts JSON 中抽取当前「已生效的折扣码」列表。
-     * 只看 line_level_discounts 数组中的 code 字段。
-     */
+
     function getCurrentDiscountCodesFromCart(sectionId) {
       var data = getCartDiscountData(sectionId);
       var codes = [];
