@@ -187,25 +187,127 @@
 
 {% javascript %}
   (() => {
-    function applyCartDiscountFromElement(root, code) {
-      if (!code) return;
-
-      var container = root.closest('[data-cart-section]') || root;
-      if (!container) {
-        container = document.querySelector('[data-cart-section]') || document;
+    /**
+     * 解析当前 URL 上的 ?discount=CODE1,CODE2,...，得到一个 codes 数组。
+     */
+    function getCurrentDiscountCodesFromUrl() {
+      var codes = [];
+      try {
+        var urlParams = new URLSearchParams(window.location.search);
+        var existing = urlParams.get('discount');
+        if (existing) {
+          codes = existing
+            .split(',')
+            .map(function (c) {
+              return c.trim();
+            })
+            .filter(Boolean);
+        }
+      } catch (e) {
+        console.warn('[cart-summary] Failed to parse discount from URL', e);
       }
-
-      var sectionEl = container.closest('[data-cart-section]') || container;
-      var cartUrl = sectionEl ? sectionEl.getAttribute('data-cart-url') : null;
-      if (!cartUrl) {
-        cartUrl = '/cart';
-      }
-
-      var redirectPath = window.location.pathname || cartUrl;
-      var url = '/discount/' + encodeURIComponent(code) + '?redirect=' + encodeURIComponent(redirectPath);
-      window.location.href = url;
+      return codes;
     }
 
+    /**
+     * 组合现有 codes + 新 code，并去重。
+     */
+    function buildCombinedCodes(newCode) {
+      var codes = getCurrentDiscountCodesFromUrl();
+      if (newCode) {
+        codes.push(newCode);
+      }
+      // 去重，保留顺序
+      var seen = {};
+      var deduped = [];
+      codes.forEach(function (code) {
+        var key = code.toUpperCase();
+        if (seen[key]) return;
+        seen[key] = true;
+        deduped.push(code);
+      });
+      return deduped;
+    }
+
+    /**
+     * 显示错误 toast，优先使用全局 window.showToast。
+     */
+    function showDiscountErrorToast(message) {
+      var finalMessage = message || 'Discount invalid. Please make sure the discount details are correct.';
+      if (window.showToast && typeof window.showToast === 'function') {
+        window.showToast(finalMessage, {
+          type: 'error',
+          duration: 4000,
+        });
+      } else {
+        console.error('[cart-summary] Discount error:', finalMessage);
+      }
+    }
+
+    /**
+     * 成功时可选更新 URL 上的 discount 查询参数，方便后续请求复用。
+     */
+    function updateUrlDiscountParam(codes) {
+      try {
+        if (!history.replaceState || !codes || !codes.length) return;
+        var url = new URL(window.location.href);
+        url.searchParams.set('discount', codes.join(','));
+        history.replaceState({}, '', url.toString());
+      } catch (e) {
+        console.warn('[cart-summary] Failed to update discount param in URL', e);
+      }
+    }
+
+    /**
+     * 使用 XHR/fetch 调用 /checkout?skip_shop_pay=true&discount=...
+     * 不跳转页面，只根据响应 heuristic 判断成功/失败：
+     * - 成功：认为 Shopify 已接受折扣并准备重定向到 checkout。
+     * - 失败：弹出 toast 提示折扣无效。
+     */
+    async function applyCartDiscountFromElement(root, newCode) {
+      var code = (newCode || '').trim();
+      if (!code) return;
+
+      var combinedCodes = buildCombinedCodes(code);
+      if (!combinedCodes.length) return;
+
+      var discountParam = combinedCodes.join(',');
+
+      var url = '/checkout?skip_shop_pay=true&discount=' + encodeURIComponent(discountParam);
+
+      try {
+        var response = await fetch(url, {
+          method: 'GET',
+          redirect: 'manual', // 避免自动跳转
+        });
+
+        // 大部分现代浏览器在 redirect: 'manual' 下会返回 opaqueredirect，
+        // 这里用一个比较宽松的 heuristic：
+        // - 如果类型是 opaqueredirect，认为是「Shopify 接受并准备跳转 checkout」=> 成功
+        // - 如果 status 在 300-399，也视为重定向 => 成功
+        // 其它情况当作失败，提示用户。
+        var isRedirect = response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
+
+        if (isRedirect) {
+          // 认为折扣组合已被 Shopify 接受
+          updateUrlDiscountParam(combinedCodes);
+          // 成功这里我们不强制跳出 cart，只是让 checkout 按当前 session 使用这些 codes。
+          // 如果你未来想在 cart 上标记当前 codes，可以在这里触发 UI 更新。
+          return;
+        }
+
+        // 非重定向状态，可能是错误或其它异常情况
+        showDiscountErrorToast();
+      } catch (error) {
+        console.error('[cart-summary] Failed to apply discount via checkout', error);
+        showDiscountErrorToast();
+      }
+    }
+
+    /**
+     * 在 cart section 内初始化对 components-input-button-group 的监听。
+     * 当用户在折扣组件中提交时，调用 applyCartDiscountFromElement。
+     */
     function initCartDiscountComponent(root) {
       if (!root) return;
 
@@ -215,16 +317,20 @@
       }
 
       containers.forEach(function (container) {
+        // 避免重复绑定
+        if (container.__amCartDiscountBound) return;
+        container.__amCartDiscountBound = true;
+
         container.addEventListener('components-input-button-group:submit', function (event) {
           var target = event.target;
           if (!(target instanceof HTMLElement)) return;
 
-          // 只处理在 discount 块中的组件，避免未来别的地方复用同组件时冲突
+          // 只处理在折扣块中的组件，避免未来在别处复用该组件时干扰
           var discountWrapper = target.closest('.am-main-cart-items__discount');
           if (!discountWrapper) return;
 
-          var code = event.detail && event.detail.value;
-          applyCartDiscountFromElement(container, code);
+          var value = event.detail && event.detail.value;
+          applyCartDiscountFromElement(container, value);
         });
       });
     }
