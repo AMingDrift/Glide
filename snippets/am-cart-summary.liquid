@@ -187,6 +187,22 @@
 
 {% javascript %}
   (() => {
+    function getCartDiscountData(sectionId) {
+      var el = document.getElementById('cart-discounts-' + sectionId);
+      if (!el) return { cart_level_discounts: [] };
+      try {
+        var jsonText = el.textContent || el.innerText || '{}';
+        var data = JSON.parse(jsonText);
+        if (!data || !Array.isArray(data.cart_level_discounts)) {
+          return { cart_level_discounts: [] };
+        }
+        return data;
+      } catch (e) {
+        console.warn('[cart-summary] Failed to parse cart discounts JSON:', e);
+        return { cart_level_discounts: [] };
+      }
+    }
+
     /**
      * 解析当前 URL 上的 ?discount=CODE1,CODE2,...，得到一个 codes 数组。
      */
