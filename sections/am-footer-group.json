@@ -13,7 +13,38 @@
   "sections": {
     "am-footer": {
       "type": "am-footer",
-      "settings": {}
+      "blocks": {
+        "text_c4md4a": {
+          "type": "text",
+          "settings": {
+            "heading": "Heading",
+            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>"
+          }
+        },
+        "newsletter_YUec9q": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Subscribe to our emails",
+            "subtext": "<p>Be the first to know about new collections and exclusive offers.</p>"
+          }
+        },
+        "menu_JnKFer": {
+          "type": "menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": ""
+          }
+        }
+      },
+      "block_order": [
+        "text_c4md4a",
+        "newsletter_YUec9q",
+        "menu_JnKFer"
+      ],
+      "settings": {
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-3"
+      }
     }
   },
   "order": [
