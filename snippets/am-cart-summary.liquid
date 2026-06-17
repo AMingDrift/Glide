@@ -241,6 +241,7 @@
      * 根据当前 cart 已生效的折扣码 + 用户新输入的 code，构建组合后的 codes 列表。
      */
     function buildCombinedCodesFromCart(sectionId, newCode) {
+      console.log('[cart-summary] Building combined codes from cart...');
       var codes = getCurrentDiscountCodesFromCart(sectionId);
 
       if (newCode) {
