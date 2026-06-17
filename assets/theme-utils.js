@@ -268,6 +268,9 @@
     button.dataset.loading = "true";
     button.setAttribute("disabled", "disabled");
 
+    // 关键：让按钮内容用 flex 居中，方便 spinner 垂直对齐
+    button.classList.add("am-btn--with-spinner");
+
     var spinner = button.querySelector(".am-btn-spinner-inline");
     if (!spinner) {
       spinner = document.createElement("span");
@@ -287,6 +290,9 @@
 
     button.dataset.loading = "false";
     button.removeAttribute("disabled");
+
+    // 移除 flex 对齐类，避免影响正常按钮布局
+    button.classList.remove("am-btn--with-spinner");
 
     var spinner = button.querySelector(".am-btn-spinner-inline");
     if (spinner) {
