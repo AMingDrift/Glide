@@ -72,22 +72,7 @@
                   {%- comment -%}
                     如果提交成功，只弹一个 toast，不动 UI
                   {%- endcomment -%}
-                  <script>
-                    (function () {
-                      console.log('Newsletter form posted successfully.');
-                      var msg = '{{ "footer.newsletter.success" | t | escape }}';
 
-                      if (window.showToast && typeof window.showToast === 'function') {
-                        console.log('Showing success toast.');
-                        window.showToast(msg, { type: 'success', duration: 20000 });
-                      } else {
-                        console.log('Showing success toast failed.');
-                      }
-                      setTimeout(function () {
-                        window.showToast(msg, { type: 'success', duration: 20000 });
-                      }, 3000);
-                    })();
-                  </script>
                   {% if form.posted_successfully? %}
                     <script>
                       (function () {
