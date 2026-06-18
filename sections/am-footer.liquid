@@ -55,19 +55,19 @@
                   {% if form.posted_successfully? %}
                     <p class="am-footer__newsletter-success">Thanks for subscribing!</p>
                   {% else %}
-                    <div class="am-footer__newsletter-fields">
-                      <label class="visually-hidden" for="FooterEmail-{{ section.id }}">Email</label>
-                      <input
-                        id="FooterEmail-{{ section.id }}"
-                        type="email"
-                        name="contact[email]"
-                        class="am-footer__newsletter-input"
-                        autocomplete="email"
-                        required
-                        placeholder="Enter your email"
-                      >
-                      <button type="submit" class="am-footer__newsletter-button">Subscribe</button>
-                    </div>
+                    {%
+                      render 'components-input-button-group',
+                      id: 'FooterEmail-' | append: section.id,
+                      label_t: 'footer.newsletter.email_label',
+                      help_text_t: 'footer.newsletter.help_text',
+                      input_type: 'email',
+                      input_name: 'contact[email]',
+                      input_placeholder_t: 'footer.newsletter.placeholder',
+                      button_type: 'submit',
+                      button_label_t: 'footer.newsletter.button',
+                      wrapper_class: 'am-footer__newsletter-wrapper',
+                      row_class: 'am-footer__newsletter-fields'
+                    %}
                   {% endif %}
                 {% endform %}
             {% endcase %}
@@ -148,11 +148,14 @@
     margin-top: 0.75rem;
   }
 
+  /* 作为 components-input-button-group 的 row_class 使用 */
   .am-footer__newsletter-fields {
     display: flex;
     gap: 0.5rem;
   }
 
+  /* 以下旧的 input/button 样式目前不会再用到，
+     你可以保留，或者以后删掉 / 改成针对 components-input-button-group 的样式 */
   .am-footer__newsletter-input {
     flex: 1 1 auto;
     min-width: 0;
