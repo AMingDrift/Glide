@@ -52,9 +52,6 @@
                 {% form 'customer', class: 'am-footer__newsletter-form' %}
                   {{ form.errors | default_errors }}
 
-                  {%- comment -%}
-                    始终渲染 components-input-button-group，不再用 if/else 替换掉它
-                  {%- endcomment -%}
                   {%
                     render 'components-input-button-group',
                     id: 'FooterEmail-' | append: section.id,
@@ -69,16 +66,32 @@
                     row_class: 'am-footer__newsletter-fields'
                   %}
 
-                  {%- comment -%}
-                    如果提交成功，只弹一个 toast，不动 UI
-                  {%- endcomment -%}
-
                   {% if form.posted_successfully? %}
                     <script>
                       (function () {
                         var msg = '{{ "footer.newsletter.success" | t | escape }}';
+
+                        // 1. 先弹 toast
                         if (window.showToast && typeof window.showToast === 'function') {
                           window.showToast(msg, { type: 'success', duration: 4000 });
+                        }
+
+                        // 2. 然后把 URL 里的 customer_posted 参数清理掉，避免刷新时再次触发
+                        try {
+                          var url = new URL(window.location.href);
+
+                          // 删掉 ?customer_posted=true 这个查询参数
+                          url.searchParams.delete('customer_posted');
+
+                          {% comment %} // 可选：如果你不需要保留 #contact_form，可以把 hash 也清掉
+                          if (url.hash === '#contact_form') {
+                            url.hash = ''; // 或者你可以改成 '#footer-newsletter' 等自定义锚点
+                          } {% endcomment %}
+
+                          // 用 replaceState 替换当前地址栏，不会触发跳转
+                          window.history.replaceState({}, '', url.toString());
+                        } catch (e) {
+                          console.warn('Failed to clean customer_posted param from URL', e);
                         }
                       })();
                     </script>
