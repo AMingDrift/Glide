@@ -76,18 +76,10 @@
                   {% if form.posted_successfully? %}
                     <script>
                       (function () {
-                        console.log('Newsletter form posted successfully.');
                         var msg = '{{ "footer.newsletter.success" | t | escape }}';
-
                         if (window.showToast && typeof window.showToast === 'function') {
-                          console.log('Showing success toast.');
-                          window.showToast(msg, { type: 'success', duration: 20000 });
-                        } else {
-                          console.log('Showing success toast failed.');
+                          window.showToast(msg, { type: 'success', duration: 4000 });
                         }
-                        setTimeout(function () {
-                          window.showToast(msg, { type: 'success', duration: 20000 });
-                        }, 3000);
                       })();
                     </script>
                   {% endif %}
