@@ -285,7 +285,6 @@
     }
   },
   "footer": {
-    "default_text": "© {{ shop_name }}. All rights reserved.",
     "menu": {
       "aria_label": "Footer menu"
     },
@@ -295,7 +294,8 @@
       "submit": "Subscribe",
       "email_label": "Email address",
       "button": "Subscribe"
-    }
+    },
+    "footer_copyright": "© {{ year }}, {{ shop_name }}. Powered by Shopify"
   },
   "templates": {
     "search": {
