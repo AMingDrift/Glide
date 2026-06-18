@@ -27,6 +27,8 @@ Params:
 - input_placeholder:   Raw placeholder text (fallback)
 
 - input_value:       Initial value (optional)
+- input_autocomplete: Autocomplete hint, e.g. "email", "off" (optional)
+- input_inputmode:    Soft keyboard hint, e.g. "email", "numeric" (optional)
 
 - button_type:       Button type. For submit inside a form, use "submit".
                      Default "button".
@@ -90,6 +92,12 @@ Params:
       class="components-input-button-group__input"
       placeholder="{{ resolved_placeholder }}"
       value="{{ input_value }}"
+      {% if input_autocomplete != blank %}
+        autocomplete="{{ input_autocomplete }}"
+      {% endif %}
+      {% if input_inputmode != blank %}
+        inputmode="{{ input_inputmode }}"
+      {% endif %}
     >
     <button
       type="{{ button_type | default: 'button' }}"
