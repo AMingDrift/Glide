@@ -104,7 +104,12 @@
     {% endif %}
 
     <div class="am-footer__bottom">
-      <p class="am-footer__copyright">© {{ shop.name }}. All rights reserved.</p>
+      {% liquid
+        assign current_year = 'now' | date: '%Y'
+      %}
+      <p class="am-footer__copyright">
+        {{ 'footer.footer_copyright' | t: year: current_year, shop_name: shop.name }}
+      </p>
     </div>
   </div>
 </footer>
