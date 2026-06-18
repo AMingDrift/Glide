@@ -52,22 +52,35 @@
                 {% form 'customer', class: 'am-footer__newsletter-form' %}
                   {{ form.errors | default_errors }}
 
+                  {%- comment -%}
+                    始终渲染 components-input-button-group，不再用 if/else 替换掉它
+                  {%- endcomment -%}
+                  {%
+                    render 'components-input-button-group',
+                    id: 'FooterEmail-' | append: section.id,
+                    input_type: 'email',
+                    input_name: 'contact[email]',
+                    input_placeholder_t: 'footer.newsletter.email_placeholder',
+                    input_autocomplete: 'email',
+                    input_inputmode: 'email',
+                    button_type: 'submit',
+                    button_label_t: 'footer.newsletter.submit',
+                    wrapper_class: 'am-footer__newsletter-wrapper',
+                    row_class: 'am-footer__newsletter-fields'
+                  %}
+
+                  {%- comment -%}
+                    如果提交成功，只弹一个 toast，不动 UI
+                  {%- endcomment -%}
                   {% if form.posted_successfully? %}
-                    <p class="am-footer__newsletter-success">Thanks for subscribing!</p>
-                  {% else %}
-                    {%
-                      render 'components-input-button-group',
-                      id: 'FooterEmail-' | append: section.id,
-                      input_type: 'email',
-                      input_name: 'contact[email]',
-                      input_placeholder_t: 'footer.newsletter.email_placeholder',
-                      input_autocomplete: 'email',
-                      input_inputmode: 'email',
-                      button_type: 'submit',
-                      button_label_t: 'footer.newsletter.submit',
-                      wrapper_class: 'am-footer__newsletter-wrapper',
-                      row_class: 'am-footer__newsletter-fields'
-                    %}
+                    <script>
+                      (function () {
+                        var msg = '{{ "footer.newsletter.success" | t | escape }}';
+                        if (window.showToast && typeof window.showToast === 'function') {
+                          window.showToast(msg, { type: 'success', duration: 4000 });
+                        }
+                      })();
+                    </script>
                   {% endif %}
                 {% endform %}
             {% endcase %}
