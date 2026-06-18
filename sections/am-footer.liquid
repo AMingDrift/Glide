@@ -84,6 +84,9 @@
                         } else {
                           console.log('Showing success toast failed.');
                         }
+                        setTimeout(function () {
+                          window.showToast(msg, { type: 'success', duration: 20000 });
+                        }, 3000);
                       })();
                     </script>
                   {% endif %}
