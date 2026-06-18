@@ -58,13 +58,13 @@
                     {%
                       render 'components-input-button-group',
                       id: 'FooterEmail-' | append: section.id,
-                      label_t: 'footer.newsletter.email_label',
-                      help_text_t: 'footer.newsletter.help_text',
                       input_type: 'email',
                       input_name: 'contact[email]',
-                      input_placeholder_t: 'footer.newsletter.placeholder',
+                      input_placeholder_t: 'newsletter.email_placeholder',
+                      input_autocomplete: 'email',
+                      input_inputmode: 'email',
                       button_type: 'submit',
-                      button_label_t: 'footer.newsletter.button',
+                      button_label_t: 'newsletter.submit',
                       wrapper_class: 'am-footer__newsletter-wrapper',
                       row_class: 'am-footer__newsletter-fields'
                     %}
