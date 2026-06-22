@@ -3,7 +3,7 @@
   data-section-id="{{ section.id }}"
   data-section-type="am-footer"
 >
-  <div class="am-footer__inner">
+  <div class="am-footer__inner {{ section.settings.width }}">
     {% if section.blocks.size > 0 %}
       <div class="am-footer__blocks" role="list">
         {% for block in section.blocks %}
@@ -71,24 +71,13 @@
                       (function () {
                         var msg = '{{ "footer.newsletter.success" | t | escape }}';
 
-                        // 1. 先弹 toast
                         if (window.showToast && typeof window.showToast === 'function') {
                           window.showToast(msg, { type: 'success', duration: 4000 });
                         }
 
-                        // 2. 然后把 URL 里的 customer_posted 参数清理掉，避免刷新时再次触发
                         try {
                           var url = new URL(window.location.href);
-
-                          // 删掉 ?customer_posted=true 这个查询参数
                           url.searchParams.delete('customer_posted');
-
-                          {% comment %} // 可选：如果你不需要保留 #contact_form，可以把 hash 也清掉
-                          if (url.hash === '#contact_form') {
-                            url.hash = ''; // 或者你可以改成 '#footer-newsletter' 等自定义锚点
-                          } {% endcomment %}
-
-                          // 用 replaceState 替换当前地址栏，不会触发跳转
                           window.history.replaceState({}, '', url.toString());
                         } catch (e) {
                           console.warn('Failed to clean customer_posted param from URL', e);
@@ -121,7 +110,6 @@
     background-color: rgb(var(--color-background));
   }
 
-  /* 链接颜色跟随全局 link 变量 */
   .am-footer a {
     color: rgb(var(--color-link));
   }
@@ -129,11 +117,6 @@
   .am-footer a:hover,
   .am-footer a:focus-visible {
     text-decoration: underline;
-  }
-
-  .am-footer__inner {
-    max-width: 1200px;
-    margin: 0 auto;
   }
 
   .am-footer__blocks {
@@ -180,14 +163,11 @@
     margin-top: 0.75rem;
   }
 
-  /* 作为 components-input-button-group 的 row_class 使用 */
   .am-footer__newsletter-fields {
     display: flex;
     gap: 0.5rem;
   }
 
-  /* 以下旧的 input/button 样式目前不会再用到，
-     你可以保留，或者以后删掉 / 改成针对 components-input-button-group 的样式 */
   .am-footer__newsletter-input {
     flex: 1 1 auto;
     min-width: 0;
@@ -269,6 +249,22 @@
       "label": "Color scheme",
       "default": "scheme-1",
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "options": [
+        {
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
+        },
+        {
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
+        }
+      ],
+      "default": "am-page-width",
+      "label": "t:sections.all.settings.width.label"
     }
   ],
   "blocks": [
