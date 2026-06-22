@@ -119,7 +119,6 @@ ol {
   list-style: none;
 }
 
-/* TODO: 将 full-width-v2 也同样放入 base-v2.css, 写一份full-width-and-page-width.md文档说明full-width-v2和page-width-v2的使用 */
 /* ============================================
    Page width & card utilities (v2)
    ============================================ */
@@ -129,6 +128,20 @@ ol {
   margin-inline: auto;
   padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
   max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width) * var(--mobile-scale-section-padding));
+}
+
+
+/* Full-width 容器：融合参考主题与当前写法 */
+.am-full-width {
+  /* 上下内边距与 am-page-width 保持同一视觉节奏 */
+  padding-block: calc(24px * var(--mobile-scale-section-padding));
+  
+  /* 完全占满父级宽度 */
+  width: 100%;
+  max-width: 100vw;
+  
+  /* 左右 padding：用 full-width 专用变量，且随 scale 缩放 */
+  padding-inline: calc(var(--padding-content-full-width) * var(--mobile-scale-section-padding));
 }
 
 /* page-card:
