@@ -1,9 +1,9 @@
 <footer
-  class="{% render 'section-color-scheme', section: section, base_class: 'am-footer' %}"
+  class="{% render 'section-color-scheme', section: section, base_class: 'am-footer {{ section.settings.width }}' %}"
   data-section-id="{{ section.id }}"
   data-section-type="am-footer"
 >
-  <div class="am-footer__inner {{ section.settings.width }}">
+  <div class="am-footer__inner">
     {% if section.blocks.size > 0 %}
       <div class="am-footer__blocks" role="list">
         {% for block in section.blocks %}
