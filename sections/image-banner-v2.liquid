@@ -1,4 +1,4 @@
-{% comment %} image-banner-v2.liquid (with horizontal + vertical content offset, AM width system) {% endcomment %}
+{% comment %} image-banner-v2.liquid (with horizontal + vertical content offset, AM width system, no section class, full-width hero image overrides) {% endcomment %}
 
 {%- style -%}
   .image-banner-section-{{ section.id }} {
@@ -8,6 +8,12 @@
   .am-page-width.image-banner-section,
   .am-full-width.image-banner-section {
     position: relative;
+  }
+
+  /* Remove horizontal padding from AM layout for this hero section so the image can span edge-to-edge */
+  .am-page-width.image-banner-section,
+  .am-full-width.image-banner-section {
+    padding-inline: 0;
   }
 
   .image-banner-section__inner {
