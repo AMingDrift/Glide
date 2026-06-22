@@ -358,8 +358,11 @@
     "layout": {
       "name": "Layout",
       "settings": {
-        "page_width": {
+        "am_page_width": {
           "label": "Page width"
+        },
+        "page_width_deprecated": {
+          "label": "Page width (deprecated)"
         },
         "spacing_sections": {
           "label": "Space between template sections"
