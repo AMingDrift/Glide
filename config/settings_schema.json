@@ -191,6 +191,16 @@
     "settings": [
       {
         "type": "range",
+        "id": "am_page_width",
+        "min": 1000,
+        "max": 1600,
+        "step": 100,
+        "default": 1600,
+        "unit": "px",
+        "label": "t:settings_schema.layout.settings.am_page_width.label"
+      },
+      {
+        "type": "range",
         "id": "page_width",
         "min": 1000,
         "max": 1600,
