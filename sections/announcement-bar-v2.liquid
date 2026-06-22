@@ -1,11 +1,7 @@
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
 <section
-  class="
-    announcement-bar-v2
-    color-{{ section.settings.color_scheme }}
-    announcement-bar-v2--{{ section.settings.width | default: 'full_width' }}
-  "
+  class="announcement-bar-v2 color-{{ section.settings.color_scheme }} {{ section.settings.width }}"
   role="region"
   aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
   style="--section-padding-block: {{ section.settings.padding_block | default: 0 }}px"
@@ -54,6 +50,7 @@
                 role="group"
                 aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
                 aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+                {{ block.shopify_attributes }}
               >
                 {%- if block.settings.text != blank -%}
                   {%- if block.settings.link != blank -%}
@@ -135,15 +132,6 @@
     padding-block: var(--section-padding-block, 0);
     background-color: rgb(var(--color-background));
     color: rgba(var(--color-foreground), 1);
-  }
-
-  .announcement-bar-v2--page_width {
-    max-width: min(72rem, 100% - 2rem);
-    margin-inline: auto;
-  }
-
-  .announcement-bar-v2--full_width {
-    width: 100%;
   }
 
   .announcement-bar-v2__inner {
@@ -540,12 +528,18 @@
     {
       "type": "select",
       "id": "width",
-      "label": "Width",
+      "label": "t:sections.all.settings.width.label",
       "options": [
-        { "value": "page_width", "label": "Page width" },
-        { "value": "full_width", "label": "Full width" }
+        {
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
+        },
+        {
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
+        }
       ],
-      "default": "full_width"
+      "default": "am-full-width"
     },
     {
       "type": "range",
