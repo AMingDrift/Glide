@@ -460,7 +460,20 @@
         "label": "Image shape"
       },
       "media": "Media",
-      "media_info": "Media settings"
+      "media_info": "Media settings",
+      "settings": {
+        "width": {
+          "label": "Width",
+          "options": {
+            "page": {
+              "label": "Page width"
+            },
+            "full": {
+              "label": "Full width"
+            }
+          }
+        }
+      }
     },
     "announcement-bar": {
       "name": "Announcement bar",
