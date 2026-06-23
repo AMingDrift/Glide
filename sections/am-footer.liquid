@@ -12,32 +12,60 @@
         style="--am-footer-cols-desktop: {{ columns_desktop }};"
       >
         {% for block in section.blocks %}
-          <div
-            class="am-footer__block am-footer__block--{{ block.type }}"
-            role="listitem"
-            {{ block.shopify_attributes }}
-          >
-            {% case block.type %}
-              {% when 'menu' %}
-                {% if block.settings.heading != blank %}
-                  <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
-                {% endif %}
-                {% if block.settings.menu != blank %}
-                  <ul
-                    class="am-footer__menu"
-                    aria-label="{{ block.settings.heading | default: 'footer.menu_aria_label' | t }}"
-                  >
-                    {% for link in block.settings.menu.links %}
-                      <li class="am-footer__menu-item">
-                        <a href="{{ link.url }}" class="am-footer__menu-link">
-                          {{ link.title }}
-                        </a>
-                      </li>
-                    {% endfor %}
-                  </ul>
-                {% endif %}
+          {% case block.type %}
+            {% when 'menu' %}
+              {% assign menu_desktop_layout = block.settings.desktop_layout | default: 'vertical' %}
+              {% assign menu_columns_span = block.settings.columns_wide_desktop | default: 1 %}
 
-              {% when 'text' %}
+              <div
+                class="am-footer__block am-footer__block--menu"
+                role="listitem"
+                style="--am-footer-menu-cols-desktop: {{ menu_columns_span }};"
+                {{ block.shopify_attributes }}
+              >
+                {% capture footer_menu_list %}
+                  {% if block.settings.menu != blank %}
+                    <ul
+                      class="am-footer__menu am-footer__menu--{{ menu_desktop_layout }}"
+                      aria-label="{{ block.settings.heading | default: 'footer.menu_aria_label' | t }}"
+                    >
+                      {% for link in block.settings.menu.links %}
+                        <li class="am-footer__menu-item">
+                          <a href="{{ link.url }}" class="am-footer__menu-link">
+                            {{ link.title }}
+                          </a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                {% endcapture %}
+
+                <div class="am-footer__menu-collapsible">
+                  {% liquid
+                    assign menu_open_mobile = block.settings.open_by_default_mobile | default: false
+                  %}
+                  {% render 'collapsible-block',
+                    heading: block.settings.heading,
+                    icon: 'none',
+                    open: menu_open_mobile,
+                    content: footer_menu_list
+                  %}
+                </div>
+
+                <div class="am-footer__menu-static">
+                  {% if block.settings.heading != blank %}
+                    <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
+                  {% endif %}
+                  {{ footer_menu_list }}
+                </div>
+              </div>
+
+            {% when 'text' %}
+              <div
+                class="am-footer__block am-footer__block--text"
+                role="listitem"
+                {{ block.shopify_attributes }}
+              >
                 {% if block.settings.heading != blank %}
                   <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
                 {% endif %}
@@ -46,8 +74,14 @@
                     {{ block.settings.subtext }}
                   </div>
                 {% endif %}
+              </div>
 
-              {% when 'newsletter' %}
+            {% when 'newsletter' %}
+              <div
+                class="am-footer__block am-footer__block--newsletter"
+                role="listitem"
+                {{ block.shopify_attributes }}
+              >
                 {% if block.settings.heading != blank %}
                   <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
                 {% endif %}
@@ -94,8 +128,15 @@
                     </script>
                   {% endif %}
                 {% endform %}
-            {% endcase %}
-          </div>
+              </div>
+
+            {% else %}
+              <div
+                class="am-footer__block am-footer__block--{{ block.type }}"
+                role="listitem"
+                {{ block.shopify_attributes }}
+              ></div>
+          {% endcase %}
         {% endfor %}
       </div>
     {% endif %}
@@ -228,6 +269,14 @@
     color: rgba(var(--color-foreground), 0.7);
   }
 
+  .am-footer__menu-collapsible {
+    display: block;
+  }
+
+  .am-footer__menu-static {
+    display: none;
+  }
+
   @media (min-width: 768px) {
     .am-footer__blocks {
       display: grid;
@@ -244,6 +293,28 @@
   @media (min-width: 1024px) {
     .am-footer__blocks {
       grid-template-columns: repeat(var(--am-footer-cols-desktop, 3), minmax(0, 1fr));
+    }
+
+    .am-footer__block--menu {
+      grid-column: span var(--am-footer-menu-cols-desktop, 1);
+    }
+
+    .am-footer__menu-collapsible {
+      display: none;
+    }
+
+    .am-footer__menu-static {
+      display: block;
+    }
+
+    .am-footer__menu--horizontal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+    }
+
+    .am-footer__menu--horizontal .am-footer__menu-item {
+      margin: 0;
     }
   }
 
@@ -298,7 +369,7 @@
     {
       "type": "range",
       "id": "columns_desktop",
-      "label": "Number of columns on desktop",
+      "label": "Number of footer columns on desktop",
       "min": 2,
       "max": 5,
       "step": 1,
@@ -320,6 +391,37 @@
           "type": "link_list",
           "id": "menu",
           "label": "Menu"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default_mobile",
+          "label": "Open by default on mobile",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "columns_wide_desktop",
+          "label": "Number of columns spanned on desktop",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "select",
+          "id": "desktop_layout",
+          "label": "Menu layout on desktop",
+          "default": "vertical",
+          "options": [
+            {
+              "value": "vertical",
+              "label": "Vertical"
+            },
+            {
+              "value": "horizontal",
+              "label": "Horizontal"
+            }
+          ]
         }
       ]
     },
