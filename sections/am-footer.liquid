@@ -269,6 +269,7 @@
     color: rgba(var(--color-foreground), 0.7);
   }
 
+  /* 默认：mobile 使用 collapsible，desktop/static 隐藏 */
   .am-footer__menu-collapsible {
     display: block;
   }
@@ -277,6 +278,7 @@
     display: none;
   }
 
+  /* 768px 以上：使用静态菜单，关闭 collapsible */
   @media (min-width: 768px) {
     .am-footer__blocks {
       display: grid;
@@ -288,16 +290,6 @@
     .am-footer__block {
       margin-bottom: 0;
     }
-  }
-
-  @media (min-width: 1024px) {
-    .am-footer__blocks {
-      grid-template-columns: repeat(var(--am-footer-cols-desktop, 3), minmax(0, 1fr));
-    }
-
-    .am-footer__block--menu {
-      grid-column: span var(--am-footer-menu-cols-desktop, 1);
-    }
 
     .am-footer__menu-collapsible {
       display: none;
@@ -305,6 +297,17 @@
 
     .am-footer__menu-static {
       display: block;
+    }
+  }
+
+  /* 1024px 以上：桌面列数 & menu 跨列 & horizontal layout */
+  @media (min-width: 1024px) {
+    .am-footer__blocks {
+      grid-template-columns: repeat(var(--am-footer-cols-desktop, 3), minmax(0, 1fr));
+    }
+
+    .am-footer__block--menu {
+      grid-column: span var(--am-footer-menu-cols-desktop, 1);
     }
 
     .am-footer__menu--horizontal {
