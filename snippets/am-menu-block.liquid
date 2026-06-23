@@ -51,3 +51,59 @@
     {{ menu_block_list }}
   </div>
 </div>
+
+{% stylesheet %}
+  .am-footer__block--menu {
+    /* grid-column 跨列仍由变量控制，在 section 里使用：
+       grid-column: span var(--am-footer-menu-cols-desktop, 1);
+       这里只保持 block 自己的基础样式，不重复设置布局 */
+  }
+
+  .am-footer__menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .am-footer__menu-item + .am-footer__menu-item {
+    margin-top: 0.35rem;
+  }
+
+  .am-footer__menu-link {
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  /* mobile 默认使用 collapsible 版本，静态版本隐藏 */
+  .am-footer__menu-collapsible {
+    display: block;
+  }
+
+  .am-footer__menu-static {
+    display: none;
+  }
+
+  /* 768px 以上使用静态菜单，关闭 collapsible */
+  @media (min-width: 768px) {
+    .am-footer__menu-collapsible {
+      display: none;
+    }
+
+    .am-footer__menu-static {
+      display: block;
+    }
+  }
+
+  /* 1024px 以上的 horizontal 布局样式 */
+  @media (min-width: 1024px) {
+    .am-footer__menu--horizontal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+    }
+
+    .am-footer__menu--horizontal .am-footer__menu-item {
+      margin: 0;
+    }
+  }
+{% endstylesheet %}
