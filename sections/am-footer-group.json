@@ -14,6 +14,16 @@
     "am-footer": {
       "type": "am-footer",
       "blocks": {
+        "menu_JnKFer": {
+          "type": "menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "test-long-menu",
+            "open_by_default_mobile": true,
+            "columns_wide_desktop": 3,
+            "desktop_layout": "horizontal"
+          }
+        },
         "text_c4md4a": {
           "type": "text",
           "settings": {
@@ -27,19 +37,12 @@
             "heading": "Subscribe to our emails",
             "subtext": "<p>Be the first to know about new collections and exclusive offers.</p>"
           }
-        },
-        "menu_JnKFer": {
-          "type": "menu",
-          "settings": {
-            "heading": "Quick links",
-            "menu": "test-long-menu"
-          }
         }
       },
       "block_order": [
+        "menu_JnKFer",
         "text_c4md4a",
-        "newsletter_YUec9q",
-        "menu_JnKFer"
+        "newsletter_YUec9q"
       ],
       "settings": {
         "use_custom_color_scheme": false,
