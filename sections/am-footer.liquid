@@ -42,56 +42,56 @@
                 {{ block.shopify_attributes }}
               >
                 {% capture newsletter_inner_content %}
-      {% if block.settings.subtext != blank %}
-        <div class="am-footer__text rte">
-          {{ block.settings.subtext }}
-        </div>
-      {% endif %}
+                {% if block.settings.subtext != blank %}
+                  <div class="am-footer__text rte">
+                    {{ block.settings.subtext }}
+                  </div>
+                {% endif %}
 
-      {% form 'customer', class: 'am-footer__newsletter-form' %}
-        {{ form.errors | default_errors }}
+                {% form 'customer', class: 'am-footer__newsletter-form' %}
+                  {{ form.errors | default_errors }}
 
-        {%
-          render 'components-input-button-group',
-          id: 'FooterEmail-' | append: section.id,
-          input_type: 'email',
-          input_name: 'contact[email]',
-          input_placeholder_t: 'footer.newsletter.email_placeholder',
-          input_autocomplete: 'email',
-          input_inputmode: 'email',
-          button_type: 'submit',
-          button_label_t: 'footer.newsletter.submit',
-          wrapper_class: 'am-footer__newsletter-wrapper',
-          row_class: 'am-footer__newsletter-fields'
-        %}
+                  {%
+                    render 'components-input-button-group',
+                    id: 'FooterEmail-' | append: section.id,
+                    input_type: 'email',
+                    input_name: 'contact[email]',
+                    input_placeholder_t: 'footer.newsletter.email_placeholder',
+                    input_autocomplete: 'email',
+                    input_inputmode: 'email',
+                    button_type: 'submit',
+                    button_label_t: 'footer.newsletter.submit',
+                    wrapper_class: 'am-footer__newsletter-wrapper',
+                    row_class: 'am-footer__newsletter-fields'
+                  %}
 
-        {% if form.posted_successfully? %}
-          <script>
-            (function () {
-              var msg = '{{ "footer.newsletter.success" | t | escape }}';
+                  {% if form.posted_successfully? %}
+                    <script>
+                      (function () {
+                        var msg = '{{ "footer.newsletter.success" | t | escape }}';
 
-              if (window.showToast && typeof window.showToast === 'function') {
-                window.showToast(msg, { type: 'success', duration: 4000 });
-              }
+                        if (window.showToast && typeof window.showToast === 'function') {
+                          window.showToast(msg, { type: 'success', duration: 4000 });
+                        }
 
-              try {
-                var url = new URL(window.location.href);
-                url.searchParams.delete('customer_posted');
-                window.history.replaceState({}, '', url.toString());
-              } catch (e) {
-                console.warn('Failed to clean customer_posted param from URL', e);
-              }
-            })();
-          </script>
-        {% endif %}
-      {% endform %}
+                        try {
+                          var url = new URL(window.location.href);
+                          url.searchParams.delete('customer_posted');
+                          window.history.replaceState({}, '', url.toString());
+                        } catch (e) {
+                          console.warn('Failed to clean customer_posted param from URL', e);
+                        }
+                      })();
+                    </script>
+                  {% endif %}
+                {% endform %}
 
-      {% if block.settings.show_social_icons %}
-        <div class="am-footer__newsletter-social">
-          {% render 'am-social-icons' %}
-        </div>
-      {% endif %}
-    {% endcapture %}
+                {% if block.settings.show_social_icons %}
+                    <div class="am-footer__newsletter-social">
+                      {% render 'am-social-icons' %}
+                    </div>
+                  {% endif %}
+                {% endcapture %}
 
                 <div class="am-footer__newsletter-collapsible">
                   {% liquid
