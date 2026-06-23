@@ -290,13 +290,15 @@
   - [ ] 将 Announcement-bar-v2 与 Header 协同测试（sticky/高度）
 - ✅ Footer v2
   - [ ] 创建 footer-v2 section（或重构现有 footer）：
-    - [ ] menu
+    - [x] 1. <768px：列表 2. 768px–1023px：固定 2 列 grid 3. ≥1024px：用 schema 设置的列数
+    - [x] menu
     - [ ] text
-    - [ ] newsletter
+    - [x] newsletter
     - [ ] 联系方式
     - [ ] Social icons（把原来 announcement-bar 里删除的 social 功能，并入 footer）
     - [ ] payment icons
 - [x] Header & Footer 的color scheme设计
+- [x] Page width & Full width 重构设计
 - ✅ newsletter-v2 section
   - [ ] 创建 sections/newsletter-v2.liquid
   - [ ] 支持标题、副标题、输入框、提交按钮
