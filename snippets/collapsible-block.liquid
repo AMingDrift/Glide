@@ -8,6 +8,7 @@
   @param {boolean} [open=false] - Whether the block is open by default.
 
   @param {string} [content] - HTML content for the collapsible body.
+  @param {string} [inner_modifier] - Optional modifier class for the inner container, appended to `collapsible-block__inner`.
 
   @example
   {% render 'collapsible-block', heading_key: 'cart.summary.discount_code', icon: 'none', open: false, content: '<p>Content</p>' %}
@@ -18,6 +19,7 @@
 {%- assign cb_icon = icon | default: block.settings.icon | default: 'none' -%}
 {%- assign cb_open = open | default: block.settings.open_by_default -%}
 {%- assign cb_content = content | default: block.settings.content -%}
+{%- assign cb_inner_modifier = inner_modifier | default: '' -%}
 
 {%- if cb_heading_key -%}
   {%- assign cb_heading_translated = cb_heading_key | t -%}
