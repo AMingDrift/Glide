@@ -14,7 +14,7 @@
         {% for block in section.blocks %}
           {% case block.type %}
             {% when 'menu' %}
-              {% render 'menu-block', block: block %}
+              {% render 'am-menu-block', block: block %}
 
             {% when 'text' %}
               <div
@@ -145,21 +145,6 @@
     color: rgba(var(--color-foreground), 0.85);
   }
 
-  .am-footer__menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .am-footer__menu-item + .am-footer__menu-item {
-    margin-top: 0.35rem;
-  }
-
-  .am-footer__menu-link {
-    font-size: 0.875rem;
-    text-decoration: none;
-  }
-
   .am-footer__text {
     font-size: 0.875rem;
     color: rgba(var(--color-foreground), 0.8);
@@ -225,16 +210,6 @@
     color: rgba(var(--color-foreground), 0.7);
   }
 
-  /* 默认：mobile 使用 collapsible，desktop/static 隐藏 */
-  .am-footer__menu-collapsible {
-    display: block;
-  }
-
-  .am-footer__menu-static {
-    display: none;
-  }
-
-  /* 768px 以上：使用静态菜单，关闭 collapsible */
   @media (min-width: 768px) {
     .am-footer__blocks {
       display: grid;
@@ -246,17 +221,8 @@
     .am-footer__block {
       margin-bottom: 0;
     }
-
-    .am-footer__menu-collapsible {
-      display: none;
-    }
-
-    .am-footer__menu-static {
-      display: block;
-    }
   }
 
-  /* 1024px 以上：桌面列数 & menu 跨列 & horizontal layout */
   @media (min-width: 1024px) {
     .am-footer__blocks {
       grid-template-columns: repeat(var(--am-footer-cols-desktop, 3), minmax(0, 1fr));
@@ -264,16 +230,6 @@
 
     .am-footer__block--menu {
       grid-column: span var(--am-footer-menu-cols-desktop, 1);
-    }
-
-    .am-footer__menu--horizontal {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 1rem;
-    }
-
-    .am-footer__menu--horizontal .am-footer__menu-item {
-      margin: 0;
     }
   }
 
