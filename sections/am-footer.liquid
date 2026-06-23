@@ -295,18 +295,26 @@
       padding-inline: 1rem;
     }
 
+    /* 移动端：让 footer blocks 更紧凑 */
+    .am-footer__blocks {
+      margin-bottom: 1.5rem;
+    }
+
+    .am-footer__block {
+      margin-bottom: 1rem;
+    }
+
+    .am-footer__block:not(:first-child) {
+      border-top: 1px solid rgba(var(--color-foreground), 0.12);
+      padding-top: 1.5rem;
+    }
+
     .am-footer__newsletter-fields {
       flex-direction: column;
     }
 
     .am-footer__newsletter-button {
       width: 100%;
-    }
-
-    /* 移动端：每个 block 之间加分割线（第一个除外） */
-    .am-footer__block:not(:first-child) {
-      border-top: 1px solid rgba(var(--color-foreground), 0.12);
-      padding-top: 1.5rem;
     }
   }
 {% endstylesheet %}
