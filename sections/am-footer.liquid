@@ -240,19 +240,18 @@
     align-items: center;
   }
 
-  .am-footer__copyright {
-    font-size: 0.75rem;
-    margin: 0;
-    color: rgba(var(--color-foreground), 0.7);
-  }
-
-  /* newsletter: mobile 默认用 collapsible，静态隐藏 */
   .am-footer__newsletter-collapsible {
     display: block;
   }
 
   .am-footer__newsletter-static {
     display: none;
+  }
+
+  .am-footer__copyright {
+    font-size: 0.75rem;
+    margin: 0;
+    color: rgba(var(--color-foreground), 0.7);
   }
 
   @media (min-width: 768px) {
@@ -302,6 +301,12 @@
 
     .am-footer__newsletter-button {
       width: 100%;
+    }
+
+    /* 移动端：每个 block 之间加分割线（第一个除外） */
+    .am-footer__block:not(:first-child) {
+      border-top: 1px solid rgba(var(--color-foreground), 0.12);
+      padding-top: 1.5rem;
     }
   }
 {% endstylesheet %}
