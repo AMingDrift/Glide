@@ -5,7 +5,12 @@
 >
   <div class="am-footer__inner">
     {% if section.blocks.size > 0 %}
-      <div class="am-footer__blocks" role="list">
+      {% assign columns_desktop = section.settings.columns_desktop | default: 3 %}
+      <div
+        class="am-footer__blocks"
+        role="list"
+        style="--am-footer-cols-desktop: {{ columns_desktop }};"
+      >
         {% for block in section.blocks %}
           <div
             class="am-footer__block am-footer__block--{{ block.type }}"
@@ -18,7 +23,10 @@
                   <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
                 {% endif %}
                 {% if block.settings.menu != blank %}
-                  <ul class="am-footer__menu" aria-label="{{ block.settings.heading | default: 'Footer menu' }}">
+                  <ul
+                    class="am-footer__menu"
+                    aria-label="{{ block.settings.heading | default: 'footer.menu_aria_label' | t }}"
+                  >
                     {% for link in block.settings.menu.links %}
                       <li class="am-footer__menu-item">
                         <a href="{{ link.url }}" class="am-footer__menu-link">
@@ -120,10 +128,16 @@
   }
 
   .am-footer__blocks {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 2rem;
+    display: block;
     margin-bottom: 2rem;
+  }
+
+  .am-footer__block {
+    margin-bottom: 1.5rem;
+  }
+
+  .am-footer__block:last-child {
+    margin-bottom: 0;
   }
 
   .am-footer__heading {
@@ -214,13 +228,28 @@
     color: rgba(var(--color-foreground), 0.7);
   }
 
+  @media (min-width: 768px) {
+    .am-footer__blocks {
+      display: grid;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .am-footer__block {
+      margin-bottom: 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .am-footer__blocks {
+      grid-template-columns: repeat(var(--am-footer-cols-desktop, 3), minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 749px) {
     .am-footer {
       padding-inline: 1rem;
-    }
-
-    .am-footer__blocks {
-      gap: 1.5rem;
     }
 
     .am-footer__newsletter-fields {
@@ -235,18 +264,18 @@
 
 {% schema %}
 {
-  "name": "Footer",
+  "name": "t:sections.footer.name",
   "settings": [
     {
       "type": "checkbox",
       "id": "use_custom_color_scheme",
-      "label": "Use custom color scheme",
+      "label": "t:sections.footer.settings.use_custom_color_scheme.label",
       "default": true
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:sections.footer.settings.color_scheme.label",
       "default": "scheme-1",
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
@@ -265,58 +294,67 @@
       ],
       "default": "am-page-width",
       "label": "t:sections.all.settings.width.label"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:sections.footer.settings.columns_desktop.label",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3
     }
   ],
   "blocks": [
     {
       "type": "menu",
-      "name": "Menu",
+      "name": "t:sections.footer.blocks.menu.name",
       "settings": [
         {
           "type": "text",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:sections.footer.blocks.menu.settings.heading.label",
           "default": "Quick links"
         },
         {
           "type": "link_list",
           "id": "menu",
-          "label": "Menu"
+          "label": "t:sections.footer.blocks.menu.settings.menu.label"
         }
       ]
     },
     {
       "type": "text",
-      "name": "Text",
+      "name": "t:sections.footer.blocks.text.name",
       "settings": [
         {
           "type": "text",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:sections.footer.blocks.text.settings.heading.label",
           "default": "Heading"
         },
         {
           "type": "richtext",
           "id": "subtext",
-          "label": "Subtext",
+          "label": "t:sections.footer.blocks.text.settings.subtext.label",
           "default": "<p>Share contact information, store details, and brand content with your customers.</p>"
         }
       ]
     },
     {
       "type": "newsletter",
-      "name": "Newsletter",
+      "name": "t:sections.footer.blocks.newsletter.name",
       "settings": [
         {
           "type": "text",
           "id": "heading",
-          "label": "Heading",
+          "label": "t:sections.footer.blocks.newsletter.settings.heading.label",
           "default": "Subscribe to our emails"
         },
         {
           "type": "richtext",
           "id": "subtext",
-          "label": "Subtext",
+          "label": "t:sections.footer.blocks.newsletter.settings.subtext.label",
           "default": "<p>Be the first to know about new collections and exclusive offers.</p>"
         }
       ]
@@ -324,7 +362,7 @@
   ],
   "presets": [
     {
-      "name": "Footer",
+      "name": "t:sections.footer.name",
       "blocks": [
         {
           "type": "newsletter"
