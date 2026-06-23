@@ -35,7 +35,7 @@
     data-open="true"
   {% endif %}
 >
-  <div class="collapsible-block__inner">
+  <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier }}{% endif %}">
     <button class="collapsible-block__summary" type="button">
       <span class="collapsible-block__summary-left">
         {%- if cb_icon and cb_icon != 'none' -%}
