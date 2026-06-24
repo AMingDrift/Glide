@@ -33,7 +33,11 @@
 
 {%- liquid
   assign mode_value = mode | default: 'share'
-  assign is_share_mode = mode_value == 'share'
+
+  assign is_share_mode = false
+  if mode_value == 'share'
+    assign is_share_mode = true
+  endif
 
   assign resolved_show_label = show_label
 
