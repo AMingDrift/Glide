@@ -91,72 +91,6 @@
     padding-top: 1rem;
   }
 
-  .am-footer__newsletter-form {
-    margin-top: 0.75rem;
-  }
-
-  .am-footer__newsletter-fields {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .am-footer__newsletter-input {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: 0.875rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 4px;
-    border: 1px solid rgba(var(--color-foreground), 0.2);
-    background-color: rgba(var(--color-background-contrast), 0.04);
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .am-footer__newsletter-input::placeholder {
-    color: rgba(var(--color-foreground), 0.6);
-  }
-
-  .am-footer__newsletter-input:focus-visible {
-    outline: 2px solid rgba(var(--color-foreground), 0.7);
-    outline-offset: 1px;
-  }
-
-  .am-footer__newsletter-button {
-    font-size: 0.875rem;
-    padding: 0.5rem 0.9rem;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-    background-color: rgb(var(--color-button));
-    color: rgb(var(--color-button-text));
-  }
-
-  .am-footer__newsletter-button:hover,
-  .am-footer__newsletter-button:focus-visible {
-    filter: brightness(0.96);
-  }
-
-  .am-footer__newsletter-success {
-    font-size: 0.875rem;
-    color: rgba(var(--color-foreground), 0.9);
-  }
-
-  .am-footer__newsletter-social {
-    margin-top: 0.75rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    align-items: center;
-  }
-
-  /* newsletter: mobile 默认用 collapsible，静态隐藏 */
-  .am-footer__newsletter-collapsible {
-    display: block;
-  }
-
-  .am-footer__newsletter-static {
-    display: none;
-  }
-
   .am-footer__copyright {
     font-size: 0.75rem;
     margin: 0;
@@ -173,15 +107,6 @@
 
     .am-footer__block {
       margin-bottom: 0;
-    }
-
-    /* 768+ 使用静态 newsletter，关闭 collapsible */
-    .am-footer__newsletter-collapsible {
-      display: none;
-    }
-
-    .am-footer__newsletter-static {
-      display: block;
     }
   }
 
@@ -220,14 +145,6 @@
     .am-footer__block:not(:first-child) {
       border-top: 1px solid rgba(var(--color-foreground), 0.12);
       padding-top: 1.5rem;
-    }
-
-    .am-footer__newsletter-fields {
-      flex-direction: column;
-    }
-
-    .am-footer__newsletter-button {
-      width: 100%;
     }
   }
 {% endstylesheet %}
