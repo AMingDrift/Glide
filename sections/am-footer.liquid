@@ -227,11 +227,21 @@
     align-items: center;
   }
 
+  /* newsletter: mobile 默认用 collapsible，静态隐藏 */
   .am-footer__newsletter-collapsible {
     display: block;
   }
 
   .am-footer__newsletter-static {
+    display: none;
+  }
+
+  /* text_with_image: mobile 默认用 collapsible，静态隐藏 */
+  .am-footer__text-collapsible {
+    display: block;
+  }
+
+  .am-footer__text-static {
     display: none;
   }
 
@@ -261,6 +271,15 @@
     .am-footer__newsletter-static {
       display: block;
     }
+
+    /* 768+ 使用静态 text_with_image，关闭 collapsible */
+    .am-footer__text-collapsible {
+      display: none;
+    }
+
+    .am-footer__text-static {
+      display: block;
+    }
   }
 
   @media (min-width: 1024px) {
@@ -275,6 +294,10 @@
     .am-footer__block--newsletter {
       grid-column: span var(--am-footer-newsletter-cols-desktop, 1);
     }
+
+    .am-footer__block--text-with-image {
+      grid-column: span var(--am-footer-text-cols-desktop, 1);
+    }
   }
 
   @media (max-width: 767px) {
@@ -282,7 +305,7 @@
       padding-inline: 1rem;
     }
 
-    /* 移动端：让 footer blocks 更紧凑 */
+    /* 移动端：让 footer blocks 更紧凑 + 分割线 */
     .am-footer__blocks {
       margin-bottom: 1.5rem;
     }
