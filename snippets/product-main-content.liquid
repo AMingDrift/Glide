@@ -429,15 +429,13 @@
             {%- when 'collapsible_tab' -%}
               {%- unless is_placeholder -%}
                 <div class="product-main__extra" {{ block.shopify_attributes }}>
-                  {%- if block.settings.heading != blank -%}
-                    {%- render 'collapsible-block',
-                      heading: block.settings.heading,
-                      icon: block.settings.icon,
-                      open: block.settings.open_by_default,
-                      content: block.settings.content,
-                      block: block
-                    -%}
-                  {%- endif -%}
+                  {%- render 'collapsible-block',
+                    heading: block.settings.heading,
+                    icon: block.settings.icon,
+                    open: block.settings.open_by_default,
+                    content: block.settings.content,
+                    block: block
+                  -%}
                 </div>
               {%- endunless -%}
 
