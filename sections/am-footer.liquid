@@ -16,21 +16,8 @@
             {% when 'menu' %}
               {% render 'am-menu-block', block: block %}
 
-            {% when 'text' %}
-              <div
-                class="am-footer__block am-footer__block--text"
-                role="listitem"
-                {{ block.shopify_attributes }}
-              >
-                {% if block.settings.heading != blank %}
-                  <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
-                {% endif %}
-                {% if block.settings.subtext != blank %}
-                  <div class="am-footer__text rte">
-                    {{ block.settings.subtext }}
-                  </div>
-                {% endif %}
-              </div>
+            {% when 'text_with_image' %}
+              {% render 'am-text-with-image-block', block: block %}
 
             {% when 'newsletter' %}
               {% assign newsletter_columns_span = block.settings.columns_wide_desktop | default: 1 %}
