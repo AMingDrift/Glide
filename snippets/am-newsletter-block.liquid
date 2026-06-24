@@ -17,18 +17,18 @@
   @param {section} section - The parent section object (for unique form IDs).
 {% enddoc %}
 
-{%- liquid
+{% liquid
   assign newsletter_cols_span = block.settings.columns_wide_desktop | default: 1
--%}
+%}
 
-{%- capture newsletter_inner_content -%}
-  {%- if block.settings.subtext != blank -%}
+{% capture newsletter_inner_content %}
+  {% if block.settings.subtext != blank %}
     <div class="am-footer__text rte">
       {{ block.settings.subtext }}
     </div>
-  {%- endif -%}
+  {% endif %}
 
-  {%- form 'customer', class: 'am-footer__newsletter-form' -%}
+  {% form 'customer', class: 'am-footer__newsletter-form' %}
     {{ form.errors | default_errors }}
 
     {%
@@ -45,7 +45,7 @@
       row_class: 'am-footer__newsletter-fields'
     %}
 
-    {%- if form.posted_successfully? -%}
+    {% if form.posted_successfully? %}
       <script>
         (function () {
           var msg = '{{ "footer.newsletter.success" | t | escape }}';
@@ -63,15 +63,15 @@
           }
         })();
       </script>
-    {%- endif -%}
-  {%- endform -%}
+    {% endif %}
+  {% endform %}
 
-  {%- if block.settings.show_social_icons -%}
+  {% if block.settings.show_social_icons %}
     <div class="am-footer__newsletter-social">
       {% render 'am-social-icons', mode: 'links', show_label: false %}
     </div>
-  {%- endif -%}
-{%- endcapture -%}
+  {% endif %}
+{% endcapture %}
 
 <div
   class="am-footer__block am-footer__block--newsletter"
@@ -79,31 +79,23 @@
   style="--am-footer-newsletter-cols-desktop: {{ newsletter_cols_span }};"
   {{ block.shopify_attributes }}
 >
-  {%- comment -%}
-    Mobile: collapsible
-    - Heading 只在 collapsible-block 的 summary 按钮中显示
-  {%- endcomment -%}
   <div class="am-footer__newsletter-collapsible">
-    {%- liquid
+    {% liquid
       assign newsletter_open_mobile = block.settings.open_by_default_mobile | default: false
-    -%}
-    {%- render 'collapsible-block',
+    %}
+    {% render 'collapsible-block',
       heading: block.settings.heading,
       icon: 'none',
       open: newsletter_open_mobile,
       content: newsletter_inner_content,
       inner_modifier: 'collapsible-block__inner--flush'
-    -%}
+    %}
   </div>
 
-  {%- comment -%}
-    Desktop/Tablet: static
-    - 在这里补 heading，再渲染 inner 内容
-  {%- endcomment -%}
   <div class="am-footer__newsletter-static">
-    {%- if block.settings.heading != blank -%}
+    {% if block.settings.heading != blank %}
       <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
-    {%- endif -%}
+    {% endif %}
     {{ newsletter_inner_content }}
   </div>
 </div>
@@ -111,6 +103,63 @@
 {% stylesheet %}
   .am-footer__block--newsletter {
     /* grid-column 跨列在 section CSS 中通过变量控制，这里不重复设置布局 */
+  }
+
+  .am-footer__newsletter-form {
+    margin-top: 0.75rem;
+  }
+
+  .am-footer__newsletter-fields {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .am-footer__newsletter-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    border: 1px solid rgba(var(--color-foreground), 0.2);
+    background-color: rgba(var(--color-background-contrast), 0.04);
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-footer__newsletter-input::placeholder {
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .am-footer__newsletter-input:focus-visible {
+    outline: 2px solid rgba(var(--color-foreground), 0.7);
+    outline-offset: 1px;
+  }
+
+  .am-footer__newsletter-button {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    background-color: rgb(var(--color-button));
+    color: rgb(var(--color-button-text));
+  }
+
+  .am-footer__newsletter-button:hover,
+  .am-footer__newsletter-button:focus-visible {
+    filter: brightness(0.96);
+  }
+
+  .am-footer__newsletter-success {
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .am-footer__newsletter-social {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    align-items: center;
   }
 
   .am-footer__newsletter-collapsible {
@@ -128,6 +177,16 @@
 
     .am-footer__newsletter-static {
       display: block;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .am-footer__newsletter-fields {
+      flex-direction: column;
+    }
+
+    .am-footer__newsletter-button {
+      width: 100%;
     }
   }
 {% endstylesheet %}
