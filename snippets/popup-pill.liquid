@@ -154,8 +154,10 @@
     z-index: 10;
     text-align: left;
 
+    /* 初始状态：完全不可见（不影响布局，避免用户看到对齐切换的瞬间） */
     opacity: 0;
     transform: translateY(-4px);
+    visibility: hidden;
   }
 
   /* 左右对齐：默认根据 root class；
