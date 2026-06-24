@@ -11,50 +11,50 @@
   "type": "footer",
   "name": "t:sections.footer.name",
   "sections": {
-    "am-footer": {
+    "am_footer_jXEQaF": {
       "type": "am-footer",
       "blocks": {
-        "text_with_image_AFt8bb": {
-          "type": "text_with_image",
-          "settings": {
-            "heading": "",
-            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>",
-            "image": "shopify://shop_images/9022a705161ff42b7879d88f1fd6d0e8_87b445b9-4908-487a-8120-c28d0b06367a.png",
-            "image_width": 50,
-            "image_link": "shopify://pages/testtest",
-            "image_link_new_tab": true,
-            "open_by_default_mobile": false,
-            "columns_wide_desktop": 1
-          }
-        },
-        "menu_JnKFer": {
-          "type": "menu",
-          "settings": {
-            "heading": "Quick links",
-            "menu": "test-long-menu",
-            "open_by_default_mobile": true,
-            "columns_wide_desktop": 1,
-            "desktop_layout": "horizontal"
-          }
-        },
-        "newsletter_YUec9q": {
+        "newsletter_MBE4g7": {
           "type": "newsletter",
           "settings": {
             "heading": "Subscribe to our emails",
             "subtext": "<p>Be the first to know about new collections and exclusive offers.</p>",
-            "open_by_default_mobile": true,
+            "open_by_default_mobile": false,
             "columns_wide_desktop": 1,
-            "show_social_icons": true
+            "show_social_icons": false
+          }
+        },
+        "menu_zwwzcG": {
+          "type": "menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "",
+            "open_by_default_mobile": false,
+            "columns_wide_desktop": 1,
+            "desktop_layout": "vertical"
+          }
+        },
+        "text_with_image_8fD73m": {
+          "type": "text_with_image",
+          "settings": {
+            "heading": "Contact",
+            "subtext": "<p>Example Store</p><p>123 Example Street<br>City, State, Country</p><p>Tel: +1 234 567 890<br>Email: support@example.com</p><p>Mon–Fri: 9am–6pm</p>",
+            "image_width": 100,
+            "image_link": "",
+            "image_link_new_tab": false,
+            "open_by_default_mobile": false,
+            "columns_wide_desktop": 1
           }
         }
       },
       "block_order": [
-        "text_with_image_AFt8bb",
-        "menu_JnKFer",
-        "newsletter_YUec9q"
+        "newsletter_MBE4g7",
+        "menu_zwwzcG",
+        "text_with_image_8fD73m"
       ],
+      "name": "Footer",
       "settings": {
-        "use_custom_color_scheme": false,
+        "use_custom_color_scheme": true,
         "color_scheme": "scheme-4",
         "width": "am-full-width",
         "columns_desktop": 3
@@ -62,6 +62,6 @@
     }
   },
   "order": [
-    "am-footer"
+    "am_footer_jXEQaF"
   ]
 }
