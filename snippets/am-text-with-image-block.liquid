@@ -14,9 +14,6 @@
 -%}
 
 {%- capture text_with_image_inner -%}
-  {%- if block.settings.heading != blank -%}
-    <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
-  {%- endif -%}
 
   {%- if block.settings.image != blank -%}
     {%- assign image_width = block.settings.image_width | default: 100 -%}
