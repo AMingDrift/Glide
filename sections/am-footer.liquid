@@ -35,6 +35,50 @@
       </div>
     {% endif %}
 
+    {%- comment -%}
+      Secondary footer bar:
+      - 左侧：country/region selector + language selector（复用 localization snippets）
+      - 右侧：social icons（links 模式）
+    {%- endcomment -%}
+    {% liquid
+      assign has_footer_country = false
+      if section.settings.enable_footer_country_selector and localization.available_countries.size > 1
+        assign has_footer_country = true
+      endif
+
+      assign has_footer_language = false
+      if section.settings.enable_footer_language_selector and localization.available_languages.size > 1
+        assign has_footer_language = true
+      endif
+
+      assign show_footer_social = section.settings.show_footer_social_icons
+    %}
+
+    {% if has_footer_country or has_footer_language or show_footer_social %}
+      <div class="am-footer__secondary">
+        {% if has_footer_country or has_footer_language %}
+          <div class="am-footer__secondary-left">
+            {% if has_footer_country and has_footer_language %}
+              {% render 'localization-combined-v2', id: 'FooterLocalizationForm' %}
+            {% else %}
+              {% if has_footer_country %}
+                {% render 'country-localization-v2', id: 'FooterCountryForm' %}
+              {% endif %}
+              {% if has_footer_language %}
+                {% render 'language-localization-v2', id: 'FooterLanguageForm' %}
+              {% endif %}
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if show_footer_social %}
+          <div class="am-footer__secondary-right">
+            {% render 'am-social-icons', mode: 'links', show_label: false %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
     <div class="am-footer__bottom">
       {% liquid
         assign current_year = 'now' | date: '%Y'
@@ -88,9 +132,31 @@
     color: rgba(var(--color-foreground), 0.8);
   }
 
-  .am-footer__bottom {
+  .am-footer__secondary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
     border-top: 1px solid rgba(var(--color-foreground), 0.12);
-    padding-top: 1rem;
+  }
+
+  .am-footer__secondary-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .am-footer__secondary-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .am-footer__bottom {
+    padding-top: 0.75rem;
   }
 
   .am-footer__copyright {
@@ -148,6 +214,12 @@
       border-top: 1px solid rgba(var(--color-foreground), 0.12);
       padding-top: 1.5rem;
     }
+
+    .am-footer__secondary {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
   }
 {% endstylesheet %}
 
@@ -192,6 +264,32 @@
       "max": 5,
       "step": 1,
       "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Localization"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_footer_country_selector",
+      "label": "Enable country selector in footer",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_footer_language_selector",
+      "label": "Enable language selector in footer",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Social"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_footer_social_icons",
+      "label": "Show social icons in footer bar",
+      "default": false
     }
   ],
   "blocks": [
