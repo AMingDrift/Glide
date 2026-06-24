@@ -21,32 +21,38 @@
 
 {%- capture text_with_image_inner -%}
   {%- if block.settings.image != blank -%}
-    {%- assign image_width = block.settings.image_width | default: 100 -%}
-    {%- if image_width < 10 -%}
-      {%- assign image_width = 10 -%}
-    {%- endif -%}
-    {%- if image_width > 100 -%}
-      {%- assign image_width = 100 -%}
-    {%- endif -%}
+    {% assign image_width = block.settings.image_width | default: 100 %}
+{% if image_width < 10 %}
+  {% assign image_width = 10 %}
+{% endif %}
+{% if image_width > 100 %}
+  {% assign image_width = 100 %}
+{% endif %}
 
-    {%- assign image_style = 'max-width: ' | append: image_width | append: '%;' -%}
+{% assign link_style = 'max-width: ' | append: image_width | append: '%;' %}
 
-    <div class="am-footer__text-image">
-      {%- if block.settings.image_link != blank -%}
-        <a
-          href="{{ block.settings.image_link }}"
-          class="am-footer__text-image-link"
-          {%- if block.settings.image_link_new_tab -%}
-            target="_blank"
-            rel="noopener noreferrer"
-          {%- endif -%}
-        >
-          {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', style: image_style, loading: 'lazy' }}
-        </a>
-      {%- else -%}
-        {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', style: image_style, loading: 'lazy' }}
-      {%- endif -%}
-    </div>
+<div class="am-footer__text-image">
+  {% if block.settings.image_link != blank %}
+    <a
+      href="{{ block.settings.image_link }}"
+      class="am-footer__text-image-link"
+      style="{{ link_style }}"
+      {% if block.settings.image_link_new_tab %}
+        target="_blank"
+        rel="noopener noreferrer"
+      {% endif %}
+    >
+      {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', loading: 'lazy' }}
+    </a>
+  {% else %}
+    <span
+      class="am-footer__text-image-link"
+      style="{{ link_style }}"
+    >
+      {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', loading: 'lazy' }}
+    </span>
+  {% endif %}
+</div>
   {%- endif -%}
 
   {%- if block.settings.subtext != blank -%}
