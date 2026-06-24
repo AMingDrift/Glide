@@ -422,8 +422,8 @@
       ]
     },
     {
-      "type": "text",
-      "name": "Text",
+      "type": "text_with_image",
+      "name": "Text with image",
       "settings": [
         {
           "type": "text",
@@ -434,8 +434,52 @@
         {
           "type": "richtext",
           "id": "subtext",
-          "label": "Subtext",
+          "label": "Text",
           "default": "<p>Share contact information, store details, and brand content with your customers.</p>"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "label": "Image width",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 100,
+          "visible_if": "{{ block.settings.image != blank }}"
+        },
+        {
+          "type": "url",
+          "id": "image_link",
+          "label": "Image link",
+          "visible_if": "{{ block.settings.image != blank }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "image_link_new_tab",
+          "label": "Open this link in a new tab",
+          "default": false,
+          "visible_if": "{{ block.settings.image != blank }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_by_default_mobile",
+          "label": "Open by default on mobile",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "columns_wide_desktop",
+          "label": "Number of columns spanned on desktop",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 1
         }
       ]
     },
@@ -490,7 +534,7 @@
           "type": "menu"
         },
         {
-          "type": "text"
+          "type": "text_with_image"
         }
       ]
     }
