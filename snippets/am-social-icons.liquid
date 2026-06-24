@@ -1,10 +1,11 @@
 {% doc %}
-  Reusable social share icons component.
+  Reusable social icons component.
 
-  Shows a horizontal list of share icons:
-  [Facebook] [X] [Email] [Pinterest] [WhatsApp] [SMS]
+  Modes:
+  - mode: 'share' (default) → Share current product/page via Facebook, X, Email, Pinterest, WhatsApp, SMS.
+  - mode: 'links'          → Link to brand social profiles (Facebook, X, Instagram, etc.).
 
-  Which icons appear is controlled by global theme settings:
+  Share mode uses global settings:
   - settings.social_sharing_facebook
   - settings.social_sharing_x
   - settings.social_sharing_email
@@ -12,32 +13,27 @@
   - settings.social_sharing_whatsapp
   - settings.social_sharing_sms
 
+  Links mode expects URL settings (you should define these in theme settings_schema.json):
+  - settings.social_facebook_url
+  - settings.social_x_url
+  - settings.social_instagram_url
+  - settings.social_pinterest_url
+  - settings.social_youtube_url
+  - settings.social_tiktok_url
+  (You can adjust/add as needed.)
+
   @param {block} [block] - Optional block object (for {{ block.shopify_attributes }} and per-block settings).
-  @param {product} [product] - Optional product to derive share URL and title from.
-  @param {string} [url] - Optional explicit share URL. Falls back to canonical_url -> product.url -> request.origin.
-  @param {string} [title] - Optional explicit share title. Falls back to page_title -> product.title -> shop.name.
-  @param {boolean} [show_label] - Optional override to show/hide the leading label. Defaults to block.settings.show_label if available.
+  @param {product} [product] - Used in 'share' mode to derive share URL and title.
+  @param {string} [url] - Explicit share URL override (share mode). Falls back to canonical_url / product.url / request.origin.
+  @param {string} [title] - Explicit share title override (share mode). Falls back to page_title / product.title / shop.name.
+  @param {boolean} [show_label] - Override to show/hide label. Defaults to block.settings.show_label if available, else false.
+
+  @param {string} [mode='share'] - 'share' or 'links'.
 {% enddoc %}
 
 {%- liquid
-  assign share_url = url | default: canonical_url
-  assign share_title = title | default: page_title
-
-  if share_url == blank and product
-    assign share_url = product.url | within: collection
-  endif
-
-  if share_url == blank
-    assign share_url = request.origin
-  endif
-
-  if share_title == blank and product
-    assign share_title = product.title
-  endif
-
-  if share_title == blank
-    assign share_title = shop.name
-  endif
+  assign mode_value = mode | default: 'share'
+  assign is_share_mode = mode_value == 'share'
 
   assign resolved_show_label = show_label
 
@@ -48,6 +44,27 @@
   if resolved_show_label == blank
     assign resolved_show_label = false
   endif
+
+  assign share_url = url | default: canonical_url
+  assign share_title = title | default: page_title
+
+  if is_share_mode
+    if share_url == blank and product
+      assign share_url = product.url | within: collection
+    endif
+
+    if share_url == blank
+      assign share_url = request.origin
+    endif
+
+    if share_title == blank and product
+      assign share_title = product.title
+    endif
+
+    if share_title == blank
+      assign share_title = shop.name
+    endif
+  endif
 -%}
 
 <div
@@ -57,89 +74,182 @@
   {% endif %}
 >
   {%- if resolved_show_label -%}
-    <span class="am-social-icons__label">Share:</span>
+    <span class="am-social-icons__label">
+      {%- if is_share_mode -%}
+        Share:
+      {%- else -%}
+        Follow us:
+      {%- endif -%}
+    </span>
   {%- endif -%}
 
   <div class="am-social-icons__list">
-    {%- if settings.social_sharing_facebook -%}
-      <a
-        class="am-social-icons__icon am-social-icons__icon--facebook"
-        href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span class="am-social-icons__svg" aria-hidden="true">
-          {{- 'icon-facebook.svg' | inline_asset_content -}}
-        </span>
-        <span class="visually-hidden">Share on Facebook</span>
-      </a>
-    {%- endif -%}
+    {%- if is_share_mode -%}
+      {%- if settings.social_sharing_facebook -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--facebook"
+          href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-facebook.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Share on Facebook</span>
+        </a>
+      {%- endif -%}
 
-    {%- if settings.social_sharing_x -%}
-      <a
-        class="am-social-icons__icon am-social-icons__icon--x"
-        href="https://twitter.com/share?url={{ share_url | url_encode }}&text={{ share_title | url_encode }}"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span class="am-social-icons__svg" aria-hidden="true">
-          {{- 'icon-twitter.svg' | inline_asset_content -}}
-        </span>
-        <span class="visually-hidden">Share on X</span>
-      </a>
-    {%- endif -%}
+      {%- if settings.social_sharing_x -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--x"
+          href="https://twitter.com/share?url={{ share_url | url_encode }}&text={{ share_title | url_encode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-twitter.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Share on X</span>
+        </a>
+      {%- endif -%}
 
-    {%- if settings.social_sharing_email -%}
-      <a
-        class="am-social-icons__icon am-social-icons__icon--email"
-        href="mailto:?subject={{ share_title | url_encode }}&body={{ share_url | url_encode }}"
-      >
-        <span class="am-social-icons__svg" aria-hidden="true">
-          {{- 'icon-share.svg' | inline_asset_content -}}
-        </span>
-        <span class="visually-hidden">Share via email</span>
-      </a>
-    {%- endif -%}
+      {%- if settings.social_sharing_email -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--email"
+          href="mailto:?subject={{ share_title | url_encode }}&body={{ share_url | url_encode }}"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-share.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Share via email</span>
+        </a>
+      {%- endif -%}
 
-    {%- if settings.social_sharing_pinterest and product and product.featured_image -%}
-      {%- assign share_image = product.featured_image | image_url: width: 800 -%}
-      <a
-        class="am-social-icons__icon am-social-icons__icon--pinterest"
-        href="https://pinterest.com/pin/create/button/?url={{ share_url | url_encode }}&media={{ share_image | url_encode }}&description={{ share_title | url_encode }}"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span class="am-social-icons__svg" aria-hidden="true">
-          {{- 'icon-pinterest.svg' | inline_asset_content -}}
-        </span>
-        <span class="visually-hidden">Pin on Pinterest</span>
-      </a>
-    {%- endif -%}
+      {%- if settings.social_sharing_pinterest and product and product.featured_image -%}
+        {%- assign share_image = product.featured_image | image_url: width: 800 -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--pinterest"
+          href="https://pinterest.com/pin/create/button/?url={{ share_url | url_encode }}&media={{ share_image | url_encode }}&description={{ share_title | url_encode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-pinterest.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Pin on Pinterest</span>
+        </a>
+      {%- endif -%}
 
-    {%- if settings.social_sharing_whatsapp -%}
-      <a
-        class="am-social-icons__icon am-social-icons__icon--whatsapp"
-        href="https://api.whatsapp.com/send?text={{ share_title | append: ' - ' | append: share_url | url_encode }}"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span class="am-social-icons__svg" aria-hidden="true">
-          {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
-        </span>
-        <span class="visually-hidden">Share via WhatsApp</span>
-      </a>
-    {%- endif -%}
+      {%- if settings.social_sharing_whatsapp -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--whatsapp"
+          href="https://api.whatsapp.com/send?text={{ share_title | append: ' - ' | append: share_url | url_encode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Share via WhatsApp</span>
+        </a>
+      {%- endif -%}
 
-    {%- if settings.social_sharing_sms -%}
-      <a
-        class="am-social-icons__icon am-social-icons__icon--sms"
-        href="sms:?&body={{ share_title | append: ' - ' | append: share_url | url_encode }}"
-      >
-        <span class="am-social-icons__svg" aria-hidden="true">
-          {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
-        </span>
-        <span class="visually-hidden">Share via SMS</span>
-      </a>
+      {%- if settings.social_sharing_sms -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--sms"
+          href="sms:?&body={{ share_title | append: ' - ' | append: share_url | url_encode }}"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Share via SMS</span>
+        </a>
+      {%- endif -%}
+
+    {%- else -%}
+      {%- if settings.social_facebook_url != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--facebook"
+          href="{{ settings.social_facebook_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-facebook.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Facebook</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_x_url != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--x"
+          href="{{ settings.social_x_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-twitter.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">X</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_instagram_url != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--instagram"
+          href="{{ settings.social_instagram_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-instagram.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Instagram</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_pinterest_url != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--pinterest"
+          href="{{ settings.social_pinterest_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-pinterest.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Pinterest</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_youtube_url != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--youtube"
+          href="{{ settings.social_youtube_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-youtube.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">YouTube</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_tiktok_url != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--tiktok"
+          href="{{ settings.social_tiktok_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-tiktok.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">TikTok</span>
+        </a>
+      {%- endif -%}
     {%- endif -%}
   </div>
 </div>
