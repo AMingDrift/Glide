@@ -44,14 +44,14 @@
     >
       {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', loading: 'lazy' }}
     </a>
-  {% else %}
-    <span
-      class="am-footer__text-image-link"
-      style="{{ link_style }}"
-    >
-      {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', loading: 'lazy' }}
-    </span>
-  {% endif %}
+    {% else %}
+        <span
+        class="am-footer__text-image-link"
+        style="{{ link_style }}"
+        >
+        {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', loading: 'lazy' }}
+        </span>
+    {% endif %}
 </div>
   {%- endif -%}
 
