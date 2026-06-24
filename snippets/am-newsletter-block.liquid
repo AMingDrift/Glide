@@ -1,0 +1,133 @@
+{% doc %}
+  Reusable footer newsletter block with mobile collapsible behavior.
+
+  Layout:
+  - Heading
+  - Text
+  - Newsletter form
+  - Optional social icons
+
+  Mobile:
+  - Collapsible, heading shown only in the summary button.
+
+  Desktop/Tablet:
+  - Static layout with heading above content.
+
+  @param {block} block - The newsletter block object from a section loop.
+  @param {section} section - The parent section object (for unique form IDs).
+{% enddoc %}
+
+{%- liquid
+  assign newsletter_cols_span = block.settings.columns_wide_desktop | default: 1
+-%}
+
+{%- capture newsletter_inner_content -%}
+  {%- if block.settings.subtext != blank -%}
+    <div class="am-footer__text rte">
+      {{ block.settings.subtext }}
+    </div>
+  {%- endif -%}
+
+  {%- form 'customer', class: 'am-footer__newsletter-form' -%}
+    {{ form.errors | default_errors }}
+
+    {%
+      render 'components-input-button-group',
+      id: 'FooterEmail-' | append: section.id,
+      input_type: 'email',
+      input_name: 'contact[email]',
+      input_placeholder_t: 'footer.newsletter.email_placeholder',
+      input_autocomplete: 'email',
+      input_inputmode: 'email',
+      button_type: 'submit',
+      button_label_t: 'footer.newsletter.submit',
+      wrapper_class: 'am-footer__newsletter-wrapper',
+      row_class: 'am-footer__newsletter-fields'
+    %}
+
+    {%- if form.posted_successfully? -%}
+      <script>
+        (function () {
+          var msg = '{{ "footer.newsletter.success" | t | escape }}';
+
+          if (window.showToast && typeof window.showToast === 'function') {
+            window.showToast(msg, { type: 'success', duration: 4000 });
+          }
+
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.delete('customer_posted');
+            window.history.replaceState({}, '', url.toString());
+          } catch (e) {
+            console.warn('Failed to clean customer_posted param from URL', e);
+          }
+        })();
+      </script>
+    {%- endif -%}
+  {%- endform -%}
+
+  {%- if block.settings.show_social_icons -%}
+    <div class="am-footer__newsletter-social">
+      {% render 'am-social-icons', mode: 'links', show_label: false %}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+
+<div
+  class="am-footer__block am-footer__block--newsletter"
+  role="listitem"
+  style="--am-footer-newsletter-cols-desktop: {{ newsletter_cols_span }};"
+  {{ block.shopify_attributes }}
+>
+  {%- comment -%}
+    Mobile: collapsible
+    - Heading 只在 collapsible-block 的 summary 按钮中显示
+  {%- endcomment -%}
+  <div class="am-footer__newsletter-collapsible">
+    {%- liquid
+      assign newsletter_open_mobile = block.settings.open_by_default_mobile | default: false
+    -%}
+    {%- render 'collapsible-block',
+      heading: block.settings.heading,
+      icon: 'none',
+      open: newsletter_open_mobile,
+      content: newsletter_inner_content,
+      inner_modifier: 'collapsible-block__inner--flush'
+    -%}
+  </div>
+
+  {%- comment -%}
+    Desktop/Tablet: static
+    - 在这里补 heading，再渲染 inner 内容
+  {%- endcomment -%}
+  <div class="am-footer__newsletter-static">
+    {%- if block.settings.heading != blank -%}
+      <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
+    {%- endif -%}
+    {{ newsletter_inner_content }}
+  </div>
+</div>
+
+{% stylesheet %}
+  .am-footer__block--newsletter {
+    /* grid-column 跨列在 section CSS 中通过变量控制，这里不重复设置布局 */
+  }
+
+  .am-footer__newsletter-collapsible {
+    display: block;
+  }
+
+  .am-footer__newsletter-static {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .am-footer__newsletter-collapsible {
+      display: none;
+    }
+
+    .am-footer__newsletter-static {
+      display: block;
+    }
+  }
+{% endstylesheet %}
