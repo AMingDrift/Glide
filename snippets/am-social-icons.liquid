@@ -3,9 +3,9 @@
 
   Modes:
   - mode: 'share' (default) → Share current product/page via Facebook, X, Email, Pinterest, WhatsApp, SMS.
-  - mode: 'links'          → Link to brand social profiles (Facebook, X, Instagram, etc.).
+  - mode: 'links'          → Link to brand social profiles.
 
-  Share mode uses global settings:
+  Share mode uses global settings from settings_schema.json:
   - settings.social_sharing_facebook
   - settings.social_sharing_x
   - settings.social_sharing_email
@@ -13,14 +13,16 @@
   - settings.social_sharing_whatsapp
   - settings.social_sharing_sms
 
-  Links mode expects URL settings (you should define these in theme settings_schema.json):
-  - settings.social_facebook_url
-  - settings.social_x_url
-  - settings.social_instagram_url
-  - settings.social_pinterest_url
-  - settings.social_youtube_url
-  - settings.social_tiktok_url
-  (You can adjust/add as needed.)
+  Links mode uses profile link settings from settings_schema.json:
+  - settings.social_facebook_link
+  - settings.social_instagram_link
+  - settings.social_youtube_link
+  - settings.social_tiktok_link
+  - settings.social_twitter_link
+  - settings.social_snapchat_link
+  - settings.social_pinterest_link
+  - settings.social_tumblr_link
+  - settings.social_vimeo_link
 
   @param {block} [block] - Optional block object (for {{ block.shopify_attributes }} and per-block settings).
   @param {product} [product] - Used in 'share' mode to derive share URL and title.
@@ -73,7 +75,6 @@
 
 <div
   class="am-social-icons"
-  mode="{{ mode_value }}"
   {% if block %}
     {{- block.shopify_attributes -}}
   {% endif %}
@@ -172,10 +173,10 @@
       {%- endif -%}
 
     {%- else -%}
-      {%- if settings.social_facebook_url != blank -%}
+      {%- if settings.social_facebook_link != blank -%}
         <a
           class="am-social-icons__icon am-social-icons__icon--facebook"
-          href="{{ settings.social_facebook_url }}"
+          href="{{ settings.social_facebook_link }}"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -186,10 +187,10 @@
         </a>
       {%- endif -%}
 
-      {%- if settings.social_x_url != blank -%}
+      {%- if settings.social_twitter_link != blank -%}
         <a
           class="am-social-icons__icon am-social-icons__icon--x"
-          href="{{ settings.social_x_url }}"
+          href="{{ settings.social_twitter_link }}"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -200,10 +201,10 @@
         </a>
       {%- endif -%}
 
-      {%- if settings.social_instagram_url != blank -%}
+      {%- if settings.social_instagram_link != blank -%}
         <a
           class="am-social-icons__icon am-social-icons__icon--instagram"
-          href="{{ settings.social_instagram_url }}"
+          href="{{ settings.social_instagram_link }}"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -214,24 +215,10 @@
         </a>
       {%- endif -%}
 
-      {%- if settings.social_pinterest_url != blank -%}
-        <a
-          class="am-social-icons__icon am-social-icons__icon--pinterest"
-          href="{{ settings.social_pinterest_url }}"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="am-social-icons__svg" aria-hidden="true">
-            {{- 'icon-pinterest.svg' | inline_asset_content -}}
-          </span>
-          <span class="visually-hidden">Pinterest</span>
-        </a>
-      {%- endif -%}
-
-      {%- if settings.social_youtube_url != blank -%}
+      {%- if settings.social_youtube_link != blank -%}
         <a
           class="am-social-icons__icon am-social-icons__icon--youtube"
-          href="{{ settings.social_youtube_url }}"
+          href="{{ settings.social_youtube_link }}"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -242,10 +229,10 @@
         </a>
       {%- endif -%}
 
-      {%- if settings.social_tiktok_url != blank -%}
+      {%- if settings.social_tiktok_link != blank -%}
         <a
           class="am-social-icons__icon am-social-icons__icon--tiktok"
-          href="{{ settings.social_tiktok_url }}"
+          href="{{ settings.social_tiktok_link }}"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -253,6 +240,62 @@
             {{- 'icon-tiktok.svg' | inline_asset_content -}}
           </span>
           <span class="visually-hidden">TikTok</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_snapchat_link != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--snapchat"
+          href="{{ settings.social_snapchat_link }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-snapchat.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Snapchat</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_pinterest_link != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--pinterest"
+          href="{{ settings.social_pinterest_link }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-pinterest.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Pinterest</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_tumblr_link != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--tumblr"
+          href="{{ settings.social_tumblr_link }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-tumblr.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Tumblr</span>
+        </a>
+      {%- endif -%}
+
+      {%- if settings.social_vimeo_link != blank -%}
+        <a
+          class="am-social-icons__icon am-social-icons__icon--vimeo"
+          href="{{ settings.social_vimeo_link }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="am-social-icons__svg" aria-hidden="true">
+            {{- 'icon-vimeo.svg' | inline_asset_content -}}
+          </span>
+          <span class="visually-hidden">Vimeo</span>
         </a>
       {%- endif -%}
     {%- endif -%}
