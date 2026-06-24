@@ -14,6 +14,19 @@
     "am-footer": {
       "type": "am-footer",
       "blocks": {
+        "text_with_image_AFt8bb": {
+          "type": "text_with_image",
+          "settings": {
+            "heading": "Heading",
+            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>",
+            "image": "shopify://shop_images/9022a705161ff42b7879d88f1fd6d0e8_87b445b9-4908-487a-8120-c28d0b06367a.png",
+            "image_width": 50,
+            "image_link": "shopify://pages/testtest",
+            "image_link_new_tab": false,
+            "open_by_default_mobile": true,
+            "columns_wide_desktop": 1
+          }
+        },
         "menu_JnKFer": {
           "type": "menu",
           "settings": {
@@ -22,13 +35,6 @@
             "open_by_default_mobile": true,
             "columns_wide_desktop": 1,
             "desktop_layout": "horizontal"
-          }
-        },
-        "text_c4md4a": {
-          "type": "text",
-          "settings": {
-            "heading": "Heading",
-            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>"
           }
         },
         "newsletter_YUec9q": {
@@ -43,8 +49,8 @@
         }
       },
       "block_order": [
+        "text_with_image_AFt8bb",
         "menu_JnKFer",
-        "text_c4md4a",
         "newsletter_YUec9q"
       ],
       "settings": {
