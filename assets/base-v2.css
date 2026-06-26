@@ -23,53 +23,10 @@
    ============================================= */
 
 * {
-  /* 粗细：auto / thin / none */
   scrollbar-width: thin;
-
-  /* thumb 颜色 + track 颜色 */
-  scrollbar-color: blue transparent;
+  scrollbar-color: white transparent;
 }
 
-/* =============================================
-   WebKit/Blink 细节增强（Chrome / Safari / Edge）
-   不与 scrollbar-color 冲突，只做形状增强
-   ============================================= */
-
-/* 可选：用 @supports 包一层，明确只在支持 ::-webkit-scrollbar 的浏览器里启用 */
-@supports selector(::-webkit-scrollbar) {
-  *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  /* *::-webkit-scrollbar-track {
-    background: transparent;
-  } */
-
-  /* 这里可以不再设置 background-color，避免和 scrollbar-color 打架，
-     主要用来调圆角/边框等细节 */
-  *::-webkit-scrollbar-thumb {
-    background-clip: padding-box;
-    border-radius: 9999px;
-    border: 1px solid transparent;
-  }
-
-  /* 需要 hover 态更深一点，可以用 alpha 叠加，但注意不要和 scrollbar-color 冲突太大 */
-  *::-webkit-scrollbar-thumb:hover {
-    /* 可以略微加深，或直接不写，保持和 scrollbar-color 一致 */
-  }
-
-  /* 隐藏箭头按钮（标准 CSS 目前做不到，只能靠这个） */
-  *::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-
-  *::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-}
 
 :root {
   --mobile-scale-section-padding: 1;
