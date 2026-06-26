@@ -27,10 +27,11 @@
   --color-scrollbar: 230 231 233 / 1;
   --color-scrollbar-no-alpha: 230 231 233;
 }
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--color-background, 255, 255, 255)) transparent;
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: white transparent;
+  }
 }
 
 *::-webkit-scrollbar {
