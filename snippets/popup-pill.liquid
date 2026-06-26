@@ -12,6 +12,7 @@
   @param {string} [variant_class] - Extra class name to apply to the root component for styling variants.
   @param {string} [popup_alignment] - Alignment of the popup: "start" or "end". Defaults to "end".
   @param {string} [content] - 已经渲染好的 popup 内容（通过 capture 传入）。
+  @param {number} [max_height] - 可选的弹层最大高度（像素）。传入时会启用内部滚动；不传则不限制高度。
 
   @example
   {% capture popup_content %}
@@ -23,6 +24,7 @@
     summary_text: localization.country.name,
     summary_icon: 'globe',
     popup_label: 'localization.country_label' | t,
+    max_height: 260,
     content: popup_content
   %}
 {% enddoc %}
