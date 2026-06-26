@@ -22,15 +22,15 @@
    适用于：Firefox + 支持 scrollbar-color 的 Chrome/Edge/Safari
    ============================================= */
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--color-background, 255, 255, 255)) transparent;
-}
-
 :root {
   --color-text-no-alpha: 230 231 233;
   --color-scrollbar: 230 231 233 / 1;
   --color-scrollbar-no-alpha: 230 231 233;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-background, 255, 255, 255)) transparent;
 }
 
 *::-webkit-scrollbar {
