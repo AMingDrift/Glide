@@ -1,0 +1,57 @@
+{% doc %}
+  Renders enabled payment method icons for the footer.
+
+  Uses shop.enabled_payment_types and payment_type_svg_tag, similar to Dawn.
+
+  @example
+  {% render 'am-payments' %}
+{% enddoc %}
+
+{% if shop.enabled_payment_types.size > 0 %}
+  <div class="am-footer__payments" role="region" aria-label="{{ 'sections.footer.payment' | t }}">
+    <span class="visually-hidden">{{ 'sections.footer.payment' | t }}</span>
+    <ul class="am-footer__payments-list" role="list">
+      {% for type in shop.enabled_payment_types %}
+        <li class="am-footer__payments-item">
+          {{ type | payment_type_svg_tag: class: 'am-footer__payments-icon' }}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .am-footer__payments {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .am-footer__payments-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .am-footer__payments-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .am-footer__payments-icon {
+    width: 32px;
+    height: 20px;
+    display: block;
+  }
+
+  @media (max-width: 767px) {
+    .am-footer__payments {
+      justify-content: flex-start;
+      margin-top: 0.5rem;
+    }
+  }
+{% endstylesheet %}
