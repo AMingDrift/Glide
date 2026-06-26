@@ -1,7 +1,7 @@
 {% comment %} TODO: 视需求考虑增加专用 Contact info block（结构化字段：address/phone/email/hours），避免商家手动用 richtext 排版这些信息。 {% endcomment %}
 
 <footer
-  class="{% render 'section-color-scheme', section: section, base_class: 'am-footer' %} {{ section.settings.width }}"
+  class="{% render 'section-color-scheme', section: section, base_class: 'am-footer' %} {{ section.settings.width }}{% unless section.settings.show_footer_top_border %} am-footer--no-top-border{% endunless %}"
   data-section-id="{{ section.id }}"
   data-section-type="am-footer"
 >
