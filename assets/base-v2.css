@@ -27,6 +27,12 @@
   scrollbar-color: rgb(var(--color-background, 255, 255, 255)) transparent;
 }
 
+*::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
 
 :root {
   --mobile-scale-section-padding: 1;
