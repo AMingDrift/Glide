@@ -42,9 +42,9 @@
     height: 8px;
   }
 
-  *::-webkit-scrollbar-track {
+  /* *::-webkit-scrollbar-track {
     background: transparent;
-  }
+  } */
 
   /* 这里可以不再设置 background-color，避免和 scrollbar-color 打架，
      主要用来调圆角/边框等细节 */
