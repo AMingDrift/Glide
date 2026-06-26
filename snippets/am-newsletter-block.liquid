@@ -64,24 +64,6 @@
       </script>
     {% endif %}
   {% endform %}
-
-  {% if block.settings.show_social_icons %}
-    {%- comment -%}
-      TODO: social icons 布局调整
-
-      当前：social icons 内嵌在 newsletter block 中，由 block.settings.show_social_icons 控制。
-      计划：参考三层 footer 布局，将 social icons 迁移到第二层（country/region + language 旁边的全局 social bar），
-           减少在各个 block 中单独思考 social icons 位置的复杂度。
-
-      后续步骤设想：
-      1. 在 am-footer 中增加 am-footer__secondary，集中渲染 localization form + am-social-icons。
-      2. 视设计情况，逐步弱化或删除 newsletter block 内的 social icons（保留向下兼容时可隐藏 setting）。
-      3. 完善 am-social-icons 图标与样式，使其适配 header/footer 多处使用。
-    {%- endcomment -%}
-    <div class="am-footer__newsletter-social">
-      {% render 'am-social-icons', mode: 'links', show_label: false %}
-    </div>
-  {% endif %}
 {% endcapture %}
 
 <div
