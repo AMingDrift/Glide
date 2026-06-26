@@ -27,27 +27,29 @@
   scrollbar-color: rgb(var(--color-background, 255, 255, 255)) transparent;
 } */
 
-:root { 
-      --color-text-no-alpha: 230 231 233;
+:root {
+  --color-text-no-alpha: 230 231 233;
+  --color-scrollbar: 230 231 233 / 1;
+  --color-scrollbar-no-alpha: 230 231 233;
 }
 
-*::-webkit-scrollbar, *::-webkit-scrollbar {
-    width: 3px;
-    height: 3px;
+*::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
 }
 
 *::-webkit-scrollbar-thumb {
-    background: rgba(var(--color-scrollbar));
+  background: rgba(var(--color-scrollbar));
 }
 
 *::-webkit-scrollbar-thumb {
-    background: rgba(var(--color-text-no-alpha) / .06);
+  background: rgba(var(--color-text-no-alpha) / 0.06);
 }
 
 *.scrollbar-body::-webkit-scrollbar-track {
-    background: rgba(var(--color-text-no-alpha) / .06);
+  background: rgba(var(--color-text-no-alpha) / 0.06);
 }
-
 
 :root {
   --mobile-scale-section-padding: 1;
