@@ -25,6 +25,13 @@
   --color-scrollbar-rgb: 230 231 233;
 }
 
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--color-scrollbar-rgb) / 1) transparent;
+  }
+}
+
 *::-webkit-scrollbar {
   width: 5px;
   height: 3px;
@@ -37,13 +44,6 @@
 
 *::-webkit-scrollbar-track {
   background: rgba(var(--color-scrollbar-rgb) / 0.06);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(var(--color-scrollbar-rgb) / 1) transparent;
-  }
 }
 
 :root {
