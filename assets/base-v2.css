@@ -29,7 +29,7 @@
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: white transparent;
+    scrollbar-color: rgba(var(--color-scrollbar)) transparent;
   }
 }
 
