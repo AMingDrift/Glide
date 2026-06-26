@@ -43,10 +43,6 @@
   border-radius: 9999px;
 }
 
-*::-webkit-scrollbar-thumb {
-  background: rgba(var(--color-text-no-alpha) / 0.6);
-}
-
 *::-webkit-scrollbar-track {
   background: rgba(var(--color-text-no-alpha) / 0.06);
 }
