@@ -22,15 +22,7 @@
    ============================================= */
 
 :root {
-  --color-text-no-alpha: 230 231 233;
-  --color-scrollbar: 230 231 233 / 1;
-  --color-scrollbar-no-alpha: 230 231 233;
-}
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(var(--color-scrollbar)) transparent;
-  }
+  --color-scrollbar-rgb: 230 231 233;
 }
 
 *::-webkit-scrollbar {
@@ -39,12 +31,19 @@
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(var(--color-scrollbar));
+  background: rgba(var(--color-scrollbar-rgb) / 1);
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-track {
-  background: rgba(var(--color-text-no-alpha) / 0.06);
+  background: rgba(var(--color-scrollbar-rgb) / 0.06);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--color-scrollbar-rgb) / 0.6) transparent;
+  }
 }
 
 :root {
