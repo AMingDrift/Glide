@@ -72,7 +72,14 @@
       </span>
     </summary>
 
-    <div class="popup-pill__popup" role="dialog" aria-label="{{ popup_label }}">
+    <div
+      class="popup-pill__popup"
+      role="dialog"
+      aria-label="{{ popup_label }}"
+      {% if max_height %}
+        style="max-height: {{ max_height }}px; overflow-y: auto;"
+      {% endif %}
+    >
       {{ content }}
     </div>
   </details>
