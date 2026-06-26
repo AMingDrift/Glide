@@ -17,73 +17,59 @@
 /* 统一滚动条样式 - 包括编辑器预览 */
 /* 统一滚动条样式 - 编辑器和前台一致 */
 
-/* Chrome / Safari / Edge */
-::-webkit-scrollbar {
-  width: 6px;   /* 垂直滚动条宽度 */
-  height: 6px;  /* 水平滚动条高度 */
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.3);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.5);
-}
-
-::-webkit-scrollbar-button {
-  display: none;
-}
-
-
-/* TODO: 全局滚动条样式有bug */
 /* =============================================
-   全局滚动条样式（WebKit：Chrome / Safari / Edge）
+   全局滚动条样式（标准 CSS Scrollbars）
+   适用于：Firefox + 支持 scrollbar-color 的 Chrome/Edge/Safari
    ============================================= */
 
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+* {
+  /* 粗细：auto / thin / none */
+  scrollbar-width: thin;
+
+  /* thumb 颜色 + track 颜色 */
+  scrollbar-color: rgb(var(--color-foreground) / 0.4) transparent;
 }
 
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* =============================================
+   WebKit/Blink 细节增强（Chrome / Safari / Edge）
+   不与 scrollbar-color 冲突，只做形状增强
+   ============================================= */
 
-*::-webkit-scrollbar-thumb {
-  /* 修复：Shopify CSS 变量是 "R G B" 格式，用 rgb() 而非 rgba() */
-  background-color: red !important;
-  background-clip: padding-box;
-  border: 1px solid transparent;
-  border-radius: 9999px;
-}
+/* 可选：用 @supports 包一层，明确只在支持 ::-webkit-scrollbar 的浏览器里启用 */
+@supports selector(::-webkit-scrollbar) {
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-*::-webkit-scrollbar-thumb:hover {
-  background-color: green !important;
-}
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-/* 关键修复：用 :decrement / :increment 精确隐藏箭头按钮 */
-*::-webkit-scrollbar-button:single-button:vertical:decrement,
-*::-webkit-scrollbar-button:single-button:vertical:increment,
-*::-webkit-scrollbar-button:single-button:horizontal:decrement,
-*::-webkit-scrollbar-button:single-button:horizontal:increment,
-*::-webkit-scrollbar-button:double-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
+  /* 这里可以不再设置 background-color，避免和 scrollbar-color 打架，
+     主要用来调圆角/边框等细节 */
+  *::-webkit-scrollbar-thumb {
+    background-clip: padding-box;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+  }
 
-*::-webkit-scrollbar-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
+  /* 需要 hover 态更深一点，可以用 alpha 叠加，但注意不要和 scrollbar-color 冲突太大 */
+  *::-webkit-scrollbar-thumb:hover {
+    /* 可以略微加深，或直接不写，保持和 scrollbar-color 一致 */
+  }
 
+  /* 隐藏箭头按钮（标准 CSS 目前做不到，只能靠这个） */
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
 *::-webkit-scrollbar-corner {
   background: transparent !important;
 }
