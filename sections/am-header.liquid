@@ -47,7 +47,9 @@
             class="am-header__icon am-header__icon--cart"
             aria-label="Cart"
           >
-            <span class="am-header__icon-inner">C</span>
+            <span class="am-header__icon-inner">
+              {% render 'icon-cart' %}
+            </span>
             <span class="am-header__icon-badge" aria-hidden="true">
               {{ cart.item_count }}
             </span>
