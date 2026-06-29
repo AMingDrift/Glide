@@ -1,0 +1,94 @@
+{% comment %} snippets/am-header-nav-mobile.liquid {% endcomment %}
+{% doc %}
+  Mobile navigation drawer content for header.
+{% enddoc %}
+
+{% if menu != blank and menu.links.size > 0 %}
+  <nav class="am-header__nav-mobile" aria-label="Main navigation">
+    <ul class="am-header__nav-mobile-list" role="list">
+      {% for link in menu.links %}
+        {% assign has_children = link.links.size > 0 %}
+        <li class="am-header__nav-mobile-item{% if has_children %} am-header__nav-mobile-item--has-children{% endif %}">
+          {% if has_children %}
+            <details class="am-header__nav-mobile-details">
+              <summary class="am-header__nav-mobile-summary">
+                <span class="am-header__nav-mobile-link-text">{{ link.title }}</span>
+                <span class="am-header__nav-mobile-summary-icon">+</span>
+              </summary>
+              <ul class="am-header__nav-mobile-sublist" role="list">
+                {% for child in link.links %}
+                  <li class="am-header__nav-mobile-subitem">
+                    <a
+                      href="{{ child.url }}"
+                      class="am-header__nav-mobile-sublink"
+                      {% if child.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{ child.title }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </details>
+          {% else %}
+            <a
+              href="{{ link.url }}"
+              class="am-header__nav-mobile-link"
+              {% if link.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{ link.title }}
+            </a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% stylesheet %}
+  .am-header__nav-mobile-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .am-header__nav-mobile-link,
+  .am-header__nav-mobile-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.5rem 0;
+    font-size: 0.95rem;
+    text-decoration: none;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .am-header__nav-mobile-details {
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
+  }
+
+  .am-header__nav-mobile-sublist {
+    list-style: none;
+    padding: 0.25rem 0 0.5rem;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .am-header__nav-mobile-sublink {
+    display: block;
+    padding: 0.25rem 0;
+    padding-left: 1rem;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: rgba(var(--color-foreground), 0.85);
+  }
+{% endstylesheet %}
