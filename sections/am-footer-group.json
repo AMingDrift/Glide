@@ -1,0 +1,72 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "t:sections.footer.name",
+  "sections": {
+    "am_footer_jXEQaF": {
+      "type": "am-footer",
+      "blocks": {
+        "text_with_image_8fD73m": {
+          "type": "text_with_image",
+          "settings": {
+            "heading": "Contact",
+            "subtext": "<p>Example Store</p><p>123 Example Street<br/>City, State, Country</p><p>Tel: +1 234 567 890<br/>Email: support@example.com</p><p>Mon–Fri: 9am–6pm</p>",
+            "image": "shopify://shop_images/woman-in-park-afternoon.jpeg",
+            "image_width": 50,
+            "image_link": "shopify://pages/testtest",
+            "image_link_new_tab": false,
+            "open_by_default_mobile": false,
+            "columns_wide_desktop": 1
+          }
+        },
+        "newsletter_MBE4g7": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Subscribe to our emails",
+            "subtext": "<p>Be the first to know about new collections and exclusive offers.</p>",
+            "open_by_default_mobile": false,
+            "columns_wide_desktop": 1
+          }
+        },
+        "menu_zwwzcG": {
+          "type": "menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "",
+            "open_by_default_mobile": false,
+            "columns_wide_desktop": 1,
+            "desktop_layout": "vertical"
+          }
+        }
+      },
+      "block_order": [
+        "text_with_image_8fD73m",
+        "newsletter_MBE4g7",
+        "menu_zwwzcG"
+      ],
+      "name": "Footer",
+      "settings": {
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-4",
+        "width": "am-full-width",
+        "columns_desktop": 3,
+        "show_footer_top_border": true,
+        "enable_footer_country_selector": true,
+        "enable_footer_language_selector": true,
+        "show_footer_social_icons": true,
+        "show_footer_payment_icons": true
+      }
+    }
+  },
+  "order": [
+    "am_footer_jXEQaF"
+  ]
+}

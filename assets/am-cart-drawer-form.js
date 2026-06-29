@@ -4,6 +4,16 @@
   if (!window.customElements) return;
   if (customElements.get("am-cart-drawer-form")) return;
 
+  // 从全局工具集中获取 spinner 工具
+  var showButtonSpinner =
+    window.themeUtils && typeof window.themeUtils.showButtonSpinner === "function"
+      ? window.themeUtils.showButtonSpinner
+      : null;
+  var hideButtonSpinner =
+    window.themeUtils && typeof window.themeUtils.hideButtonSpinner === "function"
+      ? window.themeUtils.hideButtonSpinner
+      : null;
+
   class AmCartDrawerFormElement extends HTMLElement {
     constructor() {
       super();
@@ -36,20 +46,8 @@
         return;
       }
 
-      button.dataset.loading = "true";
-      button.setAttribute("disabled", "disabled");
-
-      let spinner = button.querySelector(".am-btn-spinner-inline");
-      if (!spinner) {
-        spinner = document.createElement("span");
-        spinner.className = "am-btn-spinner-inline";
-        spinner.setAttribute("aria-hidden", "true");
-
-        if (button.firstChild) {
-          button.insertBefore(spinner, button.firstChild);
-        } else {
-          button.appendChild(spinner);
-        }
+      if (showButtonSpinner) {
+        showButtonSpinner(button);
       }
 
       const formData = new FormData(this.form);
@@ -64,11 +62,11 @@
           quantityToAdd = 1;
         }
 
-        // 2. 读取库存（来自隐藏字段 inventory_quantity）
+        // 2. 读取库存
         const inventoryRaw = formData.get("inventory_quantity");
         const inventoryAvailable = inventoryRaw ? parseInt(inventoryRaw.toString(), 10) : NaN;
 
-        // 3. 如果有有效的 variantId 和库存，先做库存校验
+        // 3. 库存校验
         if (!Number.isNaN(variantId) && !Number.isNaN(inventoryAvailable)) {
           const cartResponse = await fetch("/cart.js", {
             method: "GET",
@@ -84,7 +82,9 @@
             const existingQty = existingLine && typeof existingLine.quantity === "number" ? existingLine.quantity : 0;
 
             if (existingQty + quantityToAdd > inventoryAvailable) {
-              this._restoreButton(button);
+              if (hideButtonSpinner) {
+                hideButtonSpinner(button);
+              }
 
               if (typeof window.showToast === "function") {
                 window.showToast("库存不足，无法添加更多该商品。", {
@@ -98,7 +98,7 @@
           }
         }
 
-        // 4. 通过库存校验后，正常调用 /cart/add.js
+        // 4. 调用 /cart/add.js
         const drawerSectionId = "am-cart-drawer";
 
         const response = await fetch(`/cart/add.js?sections=${encodeURIComponent(drawerSectionId)}`, {
@@ -119,7 +119,9 @@
         if (!response.ok) {
           console.error("Add to cart failed", data || response.status);
 
-          this._restoreButton(button);
+          if (hideButtonSpinner) {
+            hideButtonSpinner(button);
+          }
           if (typeof window.showToast === "function") {
             window.showToast("Unable to add to cart. Please try again.", {
               type: "error",
@@ -134,21 +136,15 @@
         }
       } catch (error) {
         console.error("Add to cart error", error);
-        this._restoreButton(button);
+        if (hideButtonSpinner) {
+          hideButtonSpinner(button);
+        }
         window.location.reload();
         return;
       }
 
-      this._restoreButton(button);
-    }
-
-    _restoreButton(button) {
-      button.dataset.loading = "false";
-      button.removeAttribute("disabled");
-
-      const spinner = button.querySelector(".am-btn-spinner-inline");
-      if (spinner) {
-        spinner.remove();
+      if (hideButtonSpinner) {
+        hideButtonSpinner(button);
       }
     }
   }

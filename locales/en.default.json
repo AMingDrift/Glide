@@ -284,6 +284,19 @@
       "quantity_exceeds_stock": "Only %{quantity} items are available in stock."
     }
   },
+  "footer": {
+    "menu": {
+      "aria_label": "Footer menu"
+    },
+    "newsletter": {
+      "success": "Thanks for subscribing!",
+      "email_placeholder": "Your email",
+      "submit": "Subscribe",
+      "email_label": "Email address",
+      "button": "Subscribe"
+    },
+    "footer_copyright": "© {{ year }}, {{ shop_name }}. Powered by Shopify"
+  },
   "templates": {
     "search": {
       "no_results": "No results found for “{{ terms }}”. Check the spelling or use a different word or phrase.",

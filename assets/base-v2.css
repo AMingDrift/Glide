@@ -16,35 +16,35 @@
 /* 仅在编辑器预览中隐藏 */
 /* 统一滚动条样式 - 包括编辑器预览 */
 /* 统一滚动条样式 - 编辑器和前台一致 */
-/* Firefox */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
+
+/* =============================================
+   全局滚动条样式（标准 CSS Scrollbars）
+   ============================================= */
+
+:root {
+  --color-scrollbar-rgb: 230 231 233;
 }
 
-/* Chrome / Safari / Edge */
-::-webkit-scrollbar {
-  width: 6px;   /* 垂直滚动条宽度 */
-  height: 6px;  /* 水平滚动条高度 */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--color-scrollbar-rgb) / 1) transparent;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 3px;
 }
 
-::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.3);
-  border-radius: 3px;
+*::-webkit-scrollbar-thumb {
+  background: rgba(var(--color-scrollbar-rgb) / 1);
+  border-radius: 9999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0, 0, 0, 0.5);
+*::-webkit-scrollbar-track {
+  background: rgba(var(--color-scrollbar-rgb) / 0.06);
 }
-
-::-webkit-scrollbar-button {
-  display: none;
-}
-
 
 :root {
   --mobile-scale-section-padding: 1;
@@ -52,7 +52,7 @@ html {
   --mobile-scale-body-font: 1;
   --mobile-scale-heading-font: 1;
   --page-width: 1600px;
-  
+
   font-size: 16px;
   --heading-base-size: 2rem;
   --body-base-size: 0.875rem;
@@ -62,7 +62,7 @@ html {
   --spacing-block-small: 12px;
   --max-width-block-text: 950px;
   /* TODO: use {{}} to get font-family from shopify theme.liquid */
-  --body-font-family: 'DM Sans', sans-serif;
+  --body-font-family: "DM Sans", sans-serif;
   --body-font-style: normal;
   --body-font-weight: 400;
   --heading-font-size-small: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 0.7);
@@ -77,7 +77,7 @@ html {
   --line-height-heading: 1.4;
   --line-height-body: 1.6;
   --line-height-button: 1.4;
-  
+
   --section-page-radius: 16px;
 }
 
@@ -101,6 +101,7 @@ body {
   font-weight: var(--body-font-weight);
   line-height: var(--line-height-body);
   overflow-x: hidden;
+  overflow-y: scroll; /* 固定纵向滚动条，避免弹层展开/收起时因滚动条出现或消失导致的 layout shift */
   max-width: 100vw;
 }
 
@@ -119,20 +120,28 @@ ol {
   list-style: none;
 }
 
-/* TODO: 将 full-width-v2 也同样放入 base-v2.css, 写一份full-width-and-page-width.md文档说明full-width-v2和page-width-v2的使用 */
 /* ============================================
    Page width & card utilities (v2)
    ============================================ */
 
-/* page-width-v2:
-   - 限制内容在 page width 内
-   - 提供统一的左右 padding 和居中布局
-*/
-.page-width-v2 {
-  padding-block: 24px;
+.am-page-width {
+  padding-block: calc(24px * var(--mobile-scale-section-padding));
   margin-inline: auto;
   padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-  max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
+  max-width: calc(var(--am-page-width) + 2 * var(--padding-content-page-width) * var(--mobile-scale-section-padding));
+}
+
+/* Full-width 容器：融合参考主题与当前写法 */
+.am-full-width {
+  /* 上下内边距与 am-page-width 保持同一视觉节奏 */
+  padding-block: calc(24px * var(--mobile-scale-section-padding));
+
+  /* 完全占满父级宽度 */
+  width: 100%;
+  max-width: 100vw;
+
+  /* 左右 padding：用 full-width 专用变量，且随 scale 缩放 */
+  padding-inline: calc(var(--padding-content-full-width) * var(--mobile-scale-section-padding));
 }
 
 /* page-card:
@@ -201,61 +210,6 @@ ol {
   text-transform: uppercase;
 }
 
-/* TODO: 全局滚动条样式有bug */
-/* =============================================
-   全局滚动条样式（WebKit：Chrome / Safari / Edge）
-   ============================================= */
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  /* 修复：Shopify CSS 变量是 "R G B" 格式，用 rgb() 而非 rgba() */
-  background-color: rgb(var(--color-foreground) / 0.25);
-  background-clip: padding-box;
-  border: 1px solid transparent;
-  border-radius: 9999px;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(var(--color-foreground) / 0.35);
-}
-
-/* 关键修复：用 :decrement / :increment 精确隐藏箭头按钮 */
-*::-webkit-scrollbar-button:single-button:vertical:decrement,
-*::-webkit-scrollbar-button:single-button:vertical:increment,
-*::-webkit-scrollbar-button:single-button:horizontal:decrement,
-*::-webkit-scrollbar-button:single-button:horizontal:increment,
-*::-webkit-scrollbar-button:double-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-*::-webkit-scrollbar-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-*::-webkit-scrollbar-corner {
-  background: transparent !important;
-}
-
-/* =============================================
-   Firefox
-   ============================================= */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(var(--color-foreground) / 0.35) transparent;
-}
-
 .is-loading {
   position: relative;
   pointer-events: none;
@@ -272,7 +226,7 @@ ol {
 }
 
 .is-loading:not(tr)::before {
-  content: '';
+  content: "";
   position: absolute;
   top: var(--loading-spinner-top, 50%);
   left: 50%;
@@ -293,6 +247,13 @@ ol {
   }
 }
 
+/* 通用：带 inline spinner 的按钮，让内部内容水平 + 垂直居中对齐 */
+.am-btn--with-spinner {
+  display: inline-flex; /* 或者 flex，看你按钮本身布局需要 */
+  align-items: center;
+  justify-content: center;
+}
+
 /* 按钮左侧 inline loading spinner */
 .am-btn-spinner-inline {
   display: inline-flex;
@@ -300,8 +261,12 @@ ol {
   justify-content: center;
   width: 1rem;
   height: 1rem;
-  margin-right: 0.5rem; /* 与文字的间距，可以按视觉微调 */
+  margin-right: 0.5rem;
   position: relative;
+}
+
+.am-btn-spinner-inline:last-child {
+  margin-right: 0;
 }
 
 .am-btn-spinner-inline::before {
@@ -318,4 +283,3 @@ ol {
   transform-origin: center;
   animation: base-spinner 0.7s linear infinite;
 }
-

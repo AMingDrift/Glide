@@ -12,6 +12,7 @@
   @param {string} [variant_class] - Extra class name to apply to the root component for styling variants.
   @param {string} [popup_alignment] - Alignment of the popup: "start" or "end". Defaults to "end".
   @param {string} [content] - 已经渲染好的 popup 内容（通过 capture 传入）。
+  @param {number} [max_height] - 可选的弹层最大高度（像素）。传入时会启用内部滚动；不传则不限制高度。
 
   @example
   {% capture popup_content %}
@@ -23,6 +24,7 @@
     summary_text: localization.country.name,
     summary_icon: 'globe',
     popup_label: 'localization.country_label' | t,
+    max_height: 260,
     content: popup_content
   %}
 {% enddoc %}
@@ -33,6 +35,7 @@
 
 <popup-pill
   class="popup-pill-root{% if variant_class %} {{ variant_class }}{% endif %} popup-pill-root--align-{{ alignment }}"
+  data-default-align="{{ alignment }}"
 >
   <details class="popup-pill" aria-haspopup="dialog">
     <summary
@@ -69,7 +72,14 @@
       </span>
     </summary>
 
-    <div class="popup-pill__popup" role="dialog" aria-label="{{ popup_label }}">
+    <div
+      class="popup-pill__popup"
+      role="dialog"
+      aria-label="{{ popup_label }}"
+      {% if max_height %}
+        style="max-height: {{ max_height }}px; overflow-y: auto;"
+      {% endif %}
+    >
       {{ content }}
     </div>
   </details>
@@ -153,16 +163,34 @@
     z-index: 10;
     text-align: left;
 
+    /* 初始状态：完全不可见（不影响布局，避免用户看到对齐切换的瞬间） */
     opacity: 0;
     transform: translateY(-4px);
+    visibility: hidden;
   }
 
+  /* 左右对齐：默认根据 root class；
+     JS 会在必要时动态切换 root 的对齐 class 以防溢出 */
   .popup-pill-root--align-start .popup-pill__popup {
     left: 0;
+    right: auto;
   }
 
   .popup-pill-root--align-end .popup-pill__popup {
     right: 0;
+    left: auto;
+  }
+
+  /* 向上弹出的样式：由 JS 根据空间情况加上这个 class */
+  .popup-pill__popup--drop-up {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 0.375rem;
+  }
+
+  .popup-pill__popup--visible {
+    visibility: visible;
   }
 
   .popup-pill__popup--animate-in {
@@ -183,12 +211,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  ::-webkit-scrollbar-button {
-    display: none !important;
-    height: 0 !important;
-    width: 0 !important;
   }
 {% endstylesheet %}
 
@@ -251,23 +273,96 @@
           }
         }
 
+        /**
+         * 计算弹出方向，防止贴边/溢出
+         * 注意：只改 class，不动 opacity / transform；并且在不可见状态下测量
+         */
+        updatePosition() {
+          if (!this.popup || !this.details) return;
+
+          var root = this;
+          var defaultAlign = root.dataset.defaultAlign || 'end';
+
+          // 先清除之前的动态 class
+          this.popup.classList.remove('popup-pill__popup--drop-up');
+          root.classList.remove('popup-pill-root--align-start', 'popup-pill-root--align-end');
+          root.classList.add('popup-pill-root--align-' + defaultAlign);
+
+          // 暂时确保 popup 可测量但不可见：
+          // - visibility: hidden 已经由 CSS 保证用户看不见
+          // - 这里不再改 opacity/transform，避免干扰动画
+          var prevVisibility = this.popup.style.visibility;
+          this.popup.style.visibility = 'hidden';
+
+          // 获取位置
+          var rect = this.popup.getBoundingClientRect();
+          var viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+          var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+          var padding = 16; // 与边界预留的最小空隙
+
+          // 1. 垂直方向：如果下方空间不够，就向上弹
+          var spaceBelow = viewportHeight - rect.bottom;
+          var spaceAbove = rect.top;
+          if (spaceBelow < padding && spaceAbove > spaceBelow) {
+            this.popup.classList.add('popup-pill__popup--drop-up');
+            // 重新测量上弹之后的位置（可选）
+            rect = this.popup.getBoundingClientRect();
+          }
+
+          // 2. 水平方向：根据左右空间强制调整对齐
+          var spaceLeft = rect.left;
+          var spaceRight = viewportWidth - rect.right;
+
+          if (spaceLeft < padding && spaceRight > spaceLeft) {
+            root.classList.remove('popup-pill-root--align-end');
+            root.classList.add('popup-pill-root--align-start');
+          } else if (spaceRight < padding && spaceLeft > spaceRight) {
+            root.classList.remove('popup-pill-root--align-start');
+            root.classList.add('popup-pill-root--align-end');
+          }
+
+          // 还原 visibility（但仍由 CSS 控制是否真正可见）
+          this.popup.style.visibility = prevVisibility;
+        }
+
         handleToggle() {
           if (!this.details || !this.popup) return;
           if (this.details.open) {
             this.setAttribute('open', '');
-            var skipAnimate = this.dataset.skipNextPopupAnimate === 'true';
-            if (skipAnimate) {
-              this.removeAttribute('data-skip-next-popup-animate');
-              this.popup.classList.remove('popup-pill__popup--animate-in');
-              this.popup.classList.add('popup-pill__popup--immediate-in');
-              return;
-            }
-            this.popup.classList.remove('popup-pill__popup--immediate-in');
-            this.popup.classList.add('popup-pill__popup--animate-in');
+
+            var self = this;
+
+            // 第一步：先移除所有可见/动画的 class，保证处于「不可见」起始状态
+            this.popup.classList.remove(
+              'popup-pill__popup--animate-in',
+              'popup-pill__popup--immediate-in',
+              'popup-pill__popup--visible',
+              'popup-pill__popup--drop-up'
+            );
+
+            // 第二步：下一帧先计算位置（此时还是不可见）
+            window.requestAnimationFrame(function () {
+              self.updatePosition();
+
+              // 第三步：位置算好之后，再决定用动画还是直接显示
+              var skipAnimate = self.dataset.skipNextPopupAnimate === 'true';
+              if (skipAnimate) {
+                self.removeAttribute('data-skip-next-popup-animate');
+                self.popup.classList.add('popup-pill__popup--visible', 'popup-pill__popup--immediate-in');
+              } else {
+                self.popup.classList.add('popup-pill__popup--visible');
+                self.popup.classList.add('popup-pill__popup--animate-in');
+              }
+            });
           } else {
             this.removeAttribute('open');
-            this.popup.classList.remove('popup-pill__popup--animate-in');
-            this.popup.classList.remove('popup-pill__popup--immediate-in');
+            this.popup.classList.remove(
+              'popup-pill__popup--animate-in',
+              'popup-pill__popup--immediate-in',
+              'popup-pill__popup--visible',
+              'popup-pill__popup--drop-up'
+            );
           }
         }
 

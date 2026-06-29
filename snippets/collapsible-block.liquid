@@ -8,6 +8,7 @@
   @param {boolean} [open=false] - Whether the block is open by default.
 
   @param {string} [content] - HTML content for the collapsible body.
+  @param {string} [inner_modifier] - Optional modifier class for the inner container, appended to `collapsible-block__inner`.
 
   @example
   {% render 'collapsible-block', heading_key: 'cart.summary.discount_code', icon: 'none', open: false, content: '<p>Content</p>' %}
@@ -18,6 +19,7 @@
 {%- assign cb_icon = icon | default: block.settings.icon | default: 'none' -%}
 {%- assign cb_open = open | default: block.settings.open_by_default -%}
 {%- assign cb_content = content | default: block.settings.content -%}
+{%- assign cb_inner_modifier = inner_modifier | default: '' -%}
 
 {%- if cb_heading_key -%}
   {%- assign cb_heading_translated = cb_heading_key | t -%}
@@ -25,69 +27,81 @@
   {%- assign cb_heading_translated = cb_heading -%}
 {%- endif -%}
 
-<am-collapsible-block
-  class="collapsible-block"
-  data-collapsible-block
-  data-icon="{{ cb_icon }}"
-  {% if cb_open %}
-    data-open="true"
-  {% endif %}
->
-  <div class="collapsible-block__inner">
-    <button class="collapsible-block__summary" type="button">
-      <span class="collapsible-block__summary-left">
-        {%- if cb_icon and cb_icon != 'none' -%}
-          <span class="collapsible-block__summary-icon" aria-hidden="true">
-            {%- case cb_icon -%}
-              {%- when 'shipping' -%}
-                {%- render 'icon-shipping' -%}
-              {%- when 'returns' -%}
-                {%- render 'icon-returns' -%}
-              {%- when 'secure' -%}
-                {%- render 'icon-secure' -%}
-              {%- when 'support' -%}
-                {%- render 'icon-support' -%}
-              {%- when 'warranty' -%}
-                {%- render 'icon-warranty' -%}
-              {%- when 'eco' -%}
-                {%- render 'icon-eco' -%}
-              {%- else -%}
-                {%- render 'icon-shipping' -%}
-            {%- endcase -%}
-          </span>
-        {%- endif -%}
-
-        <span class="collapsible-block__summary-text">
-          {{ cb_heading_translated | escape }}
-        </span>
-      </span>
-
-      <span class="collapsible-block__summary-arrow" aria-hidden="true">
-        <svg
-          class="collapsible-block__summary-arrow-svg"
-          width="100%"
-          height="100%"
-          viewBox="0 0 9 7"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M0.75 1.625L4.5 5.375L8.25 1.625"
-            stroke="currentColor"
-            stroke-width="0.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            fill="none"
-          />
-        </svg>
-      </span>
-    </button>
-
-    <div class="collapsible-block__body" aria-hidden="true">
+{%- if cb_heading_translated == blank -%}
+  {%- comment -%}
+    没有标题：不渲染可折叠结构，直接输出内容。
+    仍然可以应用 inner_modifier，以保持 footer 等场景的样式一致。
+  {%- endcomment -%}
+  <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier }}{% endif %}">
+    <div class="collapsible-block__body collapsible-block__body--static">
       {{ cb_content }}
     </div>
   </div>
-</am-collapsible-block>
+{%- else -%}
+  <am-collapsible-block
+    class="collapsible-block"
+    data-collapsible-block
+    data-icon="{{ cb_icon }}"
+    {% if cb_open %}
+      data-open="true"
+    {% endif %}
+  >
+    <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier }}{% endif %}">
+      <button class="collapsible-block__summary" type="button">
+        <span class="collapsible-block__summary-left">
+          {%- if cb_icon and cb_icon != 'none' -%}
+            <span class="collapsible-block__summary-icon" aria-hidden="true">
+              {%- case cb_icon -%}
+                {%- when 'shipping' -%}
+                  {%- render 'icon-shipping' -%}
+                {%- when 'returns' -%}
+                  {%- render 'icon-returns' -%}
+                {%- when 'secure' -%}
+                  {%- render 'icon-secure' -%}
+                {%- when 'support' -%}
+                  {%- render 'icon-support' -%}
+                {%- when 'warranty' -%}
+                  {%- render 'icon-warranty' -%}
+                {%- when 'eco' -%}
+                  {%- render 'icon-eco' -%}
+                {%- else -%}
+                  {%- render 'icon-shipping' -%}
+              {%- endcase -%}
+            </span>
+          {%- endif -%}
+
+          <span class="collapsible-block__summary-text">
+            {{ cb_heading_translated | escape }}
+          </span>
+        </span>
+
+        <span class="collapsible-block__summary-arrow" aria-hidden="true">
+          <svg
+            class="collapsible-block__summary-arrow-svg"
+            width="100%"
+            height="100%"
+            viewBox="0 0 9 7"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M0.75 1.625L4.5 5.375L8.25 1.625"
+              stroke="currentColor"
+              stroke-width="0.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+        </span>
+      </button>
+
+      <div class="collapsible-block__body" aria-hidden="true">
+        {{ cb_content }}
+      </div>
+    </div>
+  </am-collapsible-block>
+{%- endif -%}
 
 {% stylesheet %}
   .collapsible-block {
@@ -99,6 +113,12 @@
     border: 1px solid rgba(var(--color-foreground), 0.08);
     padding: 10px 12px;
     background-color: inherit;
+  }
+
+  .collapsible-block__inner--flush {
+    border: none;
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .collapsible-block__summary {
@@ -172,6 +192,18 @@
   .collapsible-block[open] .collapsible-block__body {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  /* 无标题时的静态 body，始终可见且不参与高度动画 */
+  .collapsible-block__body--static {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    letter-spacing: normal;
+    height: auto;
+    opacity: 1;
+    transform: none;
+    overflow: visible;
   }
 {% endstylesheet %}
 

@@ -1,0 +1,138 @@
+{% doc %}
+  Reusable footer text-with-image block with mobile collapsible behavior.
+
+  Layout:
+  - Heading
+  - Image (optional, between heading and text)
+  - Text (richtext)
+
+  Mobile:
+  - Collapsible, heading shown only in the summary button.
+
+  Desktop/Tablet:
+  - Static layout with heading above image and text.
+
+  @param {block} block - The text_with_image block object from a section loop.
+{% enddoc %}
+
+{%- liquid
+  assign text_cols_span = block.settings.columns_wide_desktop | default: 1
+-%}
+
+{%- capture text_with_image_inner -%}
+  {%- if block.settings.image != blank -%}
+    {% assign image_width = block.settings.image_width | default: 100 %}
+{% if image_width < 10 %}
+  {% assign image_width = 10 %}
+{% endif %}
+{% if image_width > 100 %}
+  {% assign image_width = 100 %}
+{% endif %}
+
+{% assign link_style = 'max-width: ' | append: image_width | append: '%;' %}
+
+<div class="am-footer__text-image">
+  {% if block.settings.image_link != blank %}
+    <a
+      href="{{ block.settings.image_link }}"
+      class="am-footer__text-image-link"
+      style="{{ link_style }}"
+      {% if block.settings.image_link_new_tab %}
+        target="_blank"
+        rel="noopener noreferrer"
+      {% endif %}
+    >
+      {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', loading: 'lazy' }}
+    </a>
+    {% else %}
+        <span
+        class="am-footer__text-image-link"
+        style="{{ link_style }}"
+        >
+        {{ block.settings.image | image_url: width: 800 | image_tag: class: 'am-footer__text-image-element', loading: 'lazy' }}
+        </span>
+    {% endif %}
+</div>
+  {%- endif -%}
+
+  {%- if block.settings.subtext != blank -%}
+    <div class="am-footer__text rte">
+      {{ block.settings.subtext }}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+
+<div
+  class="am-footer__block am-footer__block--text-with-image"
+  role="listitem"
+  style="--am-footer-text-cols-desktop: {{ text_cols_span }};"
+  {{ block.shopify_attributes }}
+>
+  {%- comment -%}
+    Mobile: collapsible
+    - Heading 只出现在 collapsible-block 的 summary 按钮里
+    - inner 内容中不再重复 <h2>
+  {%- endcomment -%}
+  <div class="am-footer__text-collapsible">
+    {%- liquid
+      assign text_open_mobile = block.settings.open_by_default_mobile | default: false
+    -%}
+    {%- render 'collapsible-block',
+      heading: block.settings.heading,
+      icon: 'none',
+      open: text_open_mobile,
+      content: text_with_image_inner,
+      inner_modifier: 'collapsible-block__inner--flush'
+    -%}
+  </div>
+
+  {%- comment -%}
+    Desktop/Tablet: static
+    - 在这里补上 heading，再渲染 inner 内容
+  {%- endcomment -%}
+  <div class="am-footer__text-static">
+    {%- if block.settings.heading != blank -%}
+      <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
+    {%- endif -%}
+    {{ text_with_image_inner }}
+  </div>
+</div>
+
+{% stylesheet %}
+  .am-footer__block--text-with-image {
+    /* grid-column 跨列在 section CSS 中通过变量控制，这里不重复设置布局 */
+  }
+
+  .am-footer__text-image {
+    margin-bottom: 0.75rem;
+  }
+
+  .am-footer__text-image-link {
+    display: inline-block;
+    line-height: 0;
+  }
+
+  .am-footer__text-image-element {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .am-footer__text-collapsible {
+    display: block;
+  }
+
+  .am-footer__text-static {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .am-footer__text-collapsible {
+      display: none;
+    }
+
+    .am-footer__text-static {
+      display: block;
+    }
+  }
+{% endstylesheet %}

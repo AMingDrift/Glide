@@ -1,23 +1,7 @@
-{% comment %} {{ 'section-rich-text.css' | asset_url | stylesheet_tag }} {% endcomment %}
-
 {%- style -%}
   .rich-text-section-{{ section.id }} {
-      padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
-      padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
-  }
-
-  .rich-text-section--page_width {
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-    padding-right: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-    max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
-  }
-
-  .rich-text-section--full_width {
-    padding-left: var(--padding-content-full-width);
-    padding-right: var(--padding-content-full-width);
-    max-width: 100vw;
+    padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
+    padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
   }
 
   .rich-text-section__heading-wrapper,
@@ -92,15 +76,13 @@
 {%- endstyle -%}
 
 <section
-  class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} rich-text-section--{{ section.settings.width }}"
+  class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} {{ section.settings.width }}"
   style="
     --section-padding-top: {{ section.settings.padding_top }}px;
     --section-padding-bottom: {{ section.settings.padding_bottom }}px;
   "
 >
-  <div
-    class="rich-text-section__inner"
-  >
+  <div class="rich-text-section__inner">
     {%- for block in section.blocks -%}
       {%- case block.type -%}
         {%- when 'heading' -%}
@@ -116,6 +98,7 @@
               {{ block.settings.heading }}
             </h2>
           </div>
+
         {%- when 'caption' -%}
           <p
             class="rich-text-section__caption {{ block.settings.text_style }} text--{{ block.settings.text_size }} leading--tight{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
@@ -127,6 +110,7 @@
           >
             {{ block.settings.caption | escape }}
           </p>
+
         {%- when 'text' -%}
           <div
             class="rich-text-section__text-wrapper rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
@@ -140,6 +124,7 @@
               {{ block.settings.text }}
             </div>
           </div>
+
         {%- when 'button' -%}
           <div
             class="rich-text-section__buttons-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
@@ -164,6 +149,7 @@
                   {{- block.settings.button_label | escape -}}
                 </a>
               {%- endif -%}
+
               {%- if block.settings.button_label_2 != blank -%}
                 <a
                   {% if block.settings.button_link_2 == blank %}
@@ -178,6 +164,7 @@
               {%- endif -%}
             </div>
           </div>
+
         {%- when 'media' -%}
           <div
             class="rich-text-section__media{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
@@ -187,7 +174,10 @@
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <div class="rich-text-section__media-wrapper" style="--media-width: {{ block.settings.media_width }}%;">
+            <div
+              class="rich-text-section__media-wrapper"
+              style="--media-width: {{ block.settings.media_width }}%;"
+            >
               {%- if block.settings.video != blank -%}
                 <video
                   class="rich-text-section__video"
@@ -204,6 +194,7 @@
                   {%- endfor -%}
                   Your browser does not support the video tag.
                 </video>
+
               {%- elsif block.settings.video_url != blank -%}
                 {%- liquid
                   assign video_url = block.settings.video_url
@@ -234,6 +225,7 @@
                     loading="lazy"
                   ></iframe>
                 {%- endif -%}
+
               {%- elsif block.settings.image != blank -%}
                 {%- liquid
                   assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
@@ -273,16 +265,16 @@
       "id": "width",
       "options": [
         {
-          "value": "page_width",
-          "label": "Page Width"
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
         },
         {
-          "value": "full_width",
-          "label": "Full Width"
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
         }
       ],
-      "default": "page_width",
-      "label": "Width"
+      "default": "am-page-width",
+      "label": "t:sections.all.settings.width.label"
     },
     {
       "type": "text_alignment",
@@ -525,17 +517,7 @@
   "presets": [
     {
       "name": "t:sections.rich-text-v2.presets.name",
-      "blocks": [
-        {
-          "type": "heading"
-        },
-        {
-          "type": "text"
-        },
-        {
-          "type": "button"
-        }
-      ]
+      "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }]
     }
   ]
 }

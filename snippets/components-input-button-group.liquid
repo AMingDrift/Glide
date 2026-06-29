@@ -1,0 +1,256 @@
+{% doc %}
+  Generic input + button inline group.
+
+Renders a labeled input with an action button. It exposes the Web Component
+<components-input-button-group>, which:
+- Handles Enter key on the input (submits or triggers click).
+- Dispatches a custom event "components-input-button-group:submit" with { value, button }.
+
+Translations:
+- Prefer passing translation keys (e.g. label_t: 'cart.summary.discount_code_label'),
+  and this component will call the t filter internally.
+- If you pass raw text (label), it will be rendered as-is.
+
+Params:
+- id:                Input id (and label for attribute)
+
+- label_t:           Translation key for label (preferred)
+- label:             Raw label text (fallback if label_t is blank)
+
+- help_text_t:       Translation key for help text (preferred)
+- help_text:         Raw help text (fallback)
+
+- input_type:        Input type (text, email, number...), default "text"
+- input_name:        Input name attribute
+
+- input_placeholder_t: Translation key for placeholder (preferred)
+- input_placeholder:   Raw placeholder text (fallback)
+
+- input_value:       Initial value (optional)
+- input_autocomplete: Autocomplete hint, e.g. "email", "off" (optional)
+- input_inputmode:    Soft keyboard hint, e.g. "email", "numeric" (optional)
+
+- button_type:       Button type. For submit inside a form, use "submit".
+                     Default "button".
+
+- button_label_t:    Translation key for button text (preferred)
+- button_label:      Raw button text (fallback)
+
+- wrapper_class:     Extra classes for the outer wrapper (layout integration)
+- row_class:         Extra classes for the row wrapper (layout integration)
+{% enddoc %}
+
+{% liquid
+  assign resolved_label = blank
+  if label_t != blank
+    assign resolved_label = label_t | t
+  else
+    assign resolved_label = label
+  endif
+
+  assign resolved_help_text = blank
+  if help_text_t != blank
+    assign resolved_help_text = help_text_t | t
+  else
+    assign resolved_help_text = help_text
+  endif
+
+  assign resolved_placeholder = blank
+  if input_placeholder_t != blank
+    assign resolved_placeholder = input_placeholder_t | t
+  else
+    assign resolved_placeholder = input_placeholder
+  endif
+
+  assign resolved_button_label = blank
+  if button_label_t != blank
+    assign resolved_button_label = button_label_t | t
+  else
+    assign resolved_button_label = button_label
+  endif
+%}
+
+<components-input-button-group
+  class="components-input-button-group {{ wrapper_class }}"
+  data-button-type="{{ button_type | default: 'button' | escape }}"
+  data-input-type="{{ input_type | default: 'text' | escape }}"
+>
+  {% if resolved_label != blank %}
+    <label
+      for="{{ id }}"
+      class="components-input-button-group__label"
+    >
+      {{ resolved_label }}
+    </label>
+  {% endif %}
+
+  <div class="components-input-button-group__row {{ row_class }}">
+    <input
+      id="{{ id }}"
+      type="{{ input_type | default: 'text' }}"
+      name="{{ input_name }}"
+      class="components-input-button-group__input"
+      placeholder="{{ resolved_placeholder }}"
+      value="{{ input_value }}"
+      {% if input_autocomplete != blank %}
+        autocomplete="{{ input_autocomplete }}"
+      {% endif %}
+      {% if input_inputmode != blank %}
+        inputmode="{{ input_inputmode }}"
+      {% endif %}
+    >
+    <button
+      type="{{ button_type | default: 'button' }}"
+      class="components-input-button-group__button"
+      data-input-button-group-submit
+    >
+      {{ resolved_button_label }}
+    </button>
+  </div>
+
+  {% if resolved_help_text != blank %}
+    <p class="components-input-button-group__help">
+      {{ resolved_help_text }}
+    </p>
+  {% endif %}
+</components-input-button-group>
+
+{% stylesheet %}
+  .components-input-button-group {
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .components-input-button-group__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  .components-input-button-group__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .components-input-button-group__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+    color: rgba(var(--color-foreground), 1);
+    font-size: 0.875rem;
+  }
+
+  .components-input-button-group__input::placeholder {
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .components-input-button-group__input:focus-visible {
+    border-color: rgba(var(--color-foreground), 0.4);
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.15);
+  }
+
+  .components-input-button-group__button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    background-color: rgb(var(--color-button));
+    color: rgb(var(--color-button-text));
+  }
+
+  .components-input-button-group__button:hover,
+  .components-input-button-group__button:focus-visible {
+    filter: brightness(0.96);
+  }
+
+  .components-input-button-group__help {
+    margin-top: 0.35rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  @media (max-width: 768px) {
+    .components-input-button-group__row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .components-input-button-group__button {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    if (!window.customElements || customElements.get('components-input-button-group')) return;
+
+    class ComponentsInputButtonGroupElement extends HTMLElement {
+      constructor() {
+        super();
+        this._onButtonClick = this._onButtonClick.bind(this);
+        this._onInputKeydown = this._onInputKeydown.bind(this);
+      }
+
+      connectedCallback() {
+        this.input = this.querySelector('input');
+        this.button = this.querySelector('[data-input-button-group-submit]') || this.querySelector('button');
+
+        if (!this.input || !this.button) return;
+
+        this.buttonType = this.dataset.buttonType || this.button.getAttribute('type') || 'button';
+
+        this.button.addEventListener('click', this._onButtonClick);
+        this.input.addEventListener('keydown', this._onInputKeydown);
+      }
+
+      disconnectedCallback() {
+        if (this.button) {
+          this.button.removeEventListener('click', this._onButtonClick);
+        }
+        if (this.input) {
+          this.input.removeEventListener('keydown', this._onInputKeydown);
+        }
+      }
+
+      _onInputKeydown(event) {
+        if (event.key === 'Enter') {
+          if (this.buttonType === 'submit') {
+            const form = this.closest('form');
+            if (form) {
+              form.requestSubmit ? form.requestSubmit() : form.submit();
+              event.preventDefault();
+            }
+          } else {
+            this.button.click();
+            event.preventDefault();
+          }
+        }
+      }
+
+      _onButtonClick() {
+        const value = ((this.input && this.input.value) || '').trim();
+        if (!value) return;
+
+        this.dispatchEvent(
+          new CustomEvent('components-input-button-group:submit', {
+            detail: { value: value, button: this.button },
+            bubbles: true,
+          })
+        );
+      }
+    }
+
+    customElements.define('components-input-button-group', ComponentsInputButtonGroupElement);
+  })();
+{% endjavascript %}

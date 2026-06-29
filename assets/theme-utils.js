@@ -1,30 +1,31 @@
 // assets/theme-utils.js
-// 通用的主题工具集：Section Rendering + Cart Ajax section 更新 + loading 状态控制
+// 通用的主题工具集：Section Rendering + Cart Ajax section 更新 + UI 辅助（spinner）
 // 提供 window.themeUtils 对象
+// TODO: 目前 theme-utils.js 里同时包含了 section、cart、UI 等通用工具，
+//       暂时统一挂载在 window.themeUtils 平铺使用：
+//         - window.themeUtils.setSectionLoading
+//         - window.themeUtils.fetchAndReplaceSection
+//         - window.themeUtils.updateCartSections
+//         - window.themeUtils.showButtonSpinner / hideButtonSpinner
+//       如果后续工具函数继续增多或逻辑变复杂，建议分层 / 模块化，例如：
+//         window.themeUtils = {
+//           section: { ... },
+//           cart:    { ... },
+//           ui:      { ... },
+//         };
+//       届时再考虑拆分到多个文件或引入打包工具进行管理。
 
 (function () {
   if (window.themeUtils) return;
 
-  /**
-   * 全局 Section 注册中心：
-   * - 用于在各个 section 脚本中注册 onLoad/onUnload 等钩子
-   * - 避免在每个 section 文件里重复定义
-   */
+  // ===== Section 注册中心 =====
   if (!window.themeSectionRegistry) {
     window.themeSectionRegistry = {
       types: {},
-      /**
-       * 注册一个 section 类型
-       * @param {string} type - 比如 'am-main-cart-items'、'main-cart-drawer'
-       * @param {{onLoad?: Function, onUnload?: Function}} hooks
-       */
-      register(type, hooks) {
+      register: function (type, hooks) {
         this.types[type] = hooks || {};
       },
-      /**
-       * 初始化指定容器（单个 section 实例）
-       */
-      init(container) {
+      init: function (container) {
         if (!container) return;
         var type = container.getAttribute("data-section-type");
         if (!type) return;
@@ -33,10 +34,7 @@
           hooks.onLoad(container);
         }
       },
-      /**
-       * 卸载指定容器（在 theme editor 中 section 被卸载时使用）
-       */
-      unload(container) {
+      unload: function (container) {
         if (!container) return;
         var type = container.getAttribute("data-section-type");
         if (!type) return;
@@ -45,11 +43,7 @@
           hooks.onUnload(container);
         }
       },
-      /**
-       * 初始化当前文档中所有带 data-section-type 的容器
-       * 可用于 DOMContentLoaded 之后一次性调用
-       */
-      initAll(root) {
+      initAll: function (root) {
         var scope = root || document;
         var containers = scope.querySelectorAll("[data-section-type]");
         for (var i = 0; i < containers.length; i++) {
@@ -58,7 +52,6 @@
       },
     };
 
-    // 通用事件绑定：针对 theme editor 的 section load/unload 事件
     document.addEventListener("shopify:section:load", function (event) {
       var container = event.target.querySelector("[data-section-type]");
       if (!container) return;
@@ -71,22 +64,12 @@
       window.themeSectionRegistry.unload(container);
     });
 
-    // 首次页面加载时初始化所有 section 容器
     document.addEventListener("DOMContentLoaded", function () {
       window.themeSectionRegistry.initAll();
     });
   }
 
-  /**
-   * 通用工具：给某个 section 或它内部的某个区域加 / 去 loading 样式
-   *
-   * 使用方式：
-   *   themeUtils.setSectionLoading(sectionEl, {
-   *     areaSelector: '[data-products-area]',              // 可选，不传则作用于整个 section
-   *     loadingClass: 'is-loading',
-   *     isLoading: true
-   *   });
-   */
+  // ===== 通用：Section loading 状态 =====
   function setSectionLoading(sectionEl, options) {
     if (!sectionEl || !options) return;
 
@@ -111,25 +94,7 @@
     }
   }
 
-  /**
-   * 通用工具：基于 Section Rendering API 拉取并替换单个 section
-   *
-   * 适用场景：
-   *   - Collection / Blog / Search 等基于 URL 参数变化的列表刷新
-   *   - 任意不涉及购物车数据修改，只是「根据 URL 重新渲染 section」的场景
-   *
-   * config 参数：
-   *   - url:            最终希望地址栏显示的 URL（包括 query）
-   *   - currentSectionEl: 当前 section 根节点（要求有 data-section-id）
-   *   - sectionTypeSelector: 在返回 HTML 中找到新 section 的 selector
-   *                          例如 '[data-section-type="main-collection-v2"]'
-   *   - onBeforeReplace:  (可选) 替换前回调（例如设置 loading 状态、记录滤镜状态）
-   *        function () { ... }
-   *   - onAfterReplace:   (可选) 替换后回调，参数为 newSection 元素
-   *        function (newSectionEl) { ... }
-   *   - onErrorFallback:  (可选) 错误兜底，默认行为：window.location.assign(url)
-   *        function (fallbackUrl) { ... }
-   */
+  // ===== 通用：Section Rendering API =====
   function fetchAndReplaceSection(config) {
     if (!config) return;
 
@@ -149,7 +114,6 @@
 
     var sectionId = currentSectionEl.getAttribute("data-section-id");
     if (!sectionId) {
-      // 没有 data-section-id 就没法用 section_id 渲染
       onErrorFallback(url.toString());
       return;
     }
@@ -173,20 +137,16 @@
         var temp = document.createElement("div");
         temp.innerHTML = html;
 
-        // 找到新渲染的 section
         var newSection = temp.querySelector(sectionTypeSelector);
         if (!newSection) return;
 
         var parent = currentSectionEl.parentNode;
         if (!parent) return;
 
-        // 替换旧 section
         parent.replaceChild(newSection, currentSectionEl);
 
-        // 更新地址栏
         window.history.replaceState({}, "", url.toString());
 
-        // 让调用方有机会重新初始化 JS、恢复状态
         onAfterReplace(newSection);
       })
       .catch(function (error) {
@@ -195,31 +155,7 @@
       });
   }
 
-  /**
-   * Cart 专用：通过 Cart Ajax API（/cart/change.js, /cart/add.js, /cart/update.js）
-   * 加上 bundled sections 来刷新一个或多个 section
-   *
-   * config 参数：
-   *   - endpoint:  可选，默认 '/cart/change.js'
-   *   - payload:   发送给 Cart API 的 JSON 对象
-   *   - sectionWrappers: 数组，每个元素形如：
-   *       {
-   *         wrapperEl: 外层 .shopify-section 容器元素
-   *         sectionId: data.sections 中的 key
-   *         onReinit:  (可选) 整块替换后的回调
-   *         patchHandler: (可选) 局部更新回调 function ({ wrapperEl, newRoot, data }) { ... }
-   *       }
-   *   - onBeforeUpdate:  (可选)
-   *   - onAfterUpdate:   (可选) 成功后调用，参数为 data（Cart Ajax 返回 JSON）
-   *   - onErrorFallback: (可选) 出错兜底，签名为 function (error) {}
-   *                      error 形如：
-   *                      {
-   *                        status: number,         // HTTP 状态码
-   *                        data: object|null,      // 后端返回的 JSON（如果能解析）
-   *                        rawError: Error|null    // fetch/catch 中的 Error（如果有）
-   *                      }
-   *                      未传则默认整页刷新
-   */
+  // ===== Cart 专用：通过 Cart Ajax 刷新 sections =====
   function updateCartSections(config) {
     if (!config) return;
 
@@ -246,16 +182,13 @@
       body: JSON.stringify(payload),
     })
       .then(function (response) {
-        // 1) 永远尝试解析 JSON
         return response
           .json()
           .catch(function () {
             return null;
           })
           .then(function (data) {
-            // 2) 统一在这里判断是否成功，否则抛“结构化错误对象”
             if (!response.ok) {
-              // 不在这里调用 onErrorFallback，只构造错误，交给 catch 统一处理
               throw {
                 status: response.status,
                 data: data,
@@ -263,7 +196,6 @@
               };
             }
 
-            // 成功但没有 sections 字段，也视为异常
             if (!data || !data.sections) {
               throw {
                 status: response.status,
@@ -272,7 +204,6 @@
               };
             }
 
-            // 正常情况
             return {
               response: response,
               data: data,
@@ -311,13 +242,10 @@
         onAfterUpdate(data);
       })
       .catch(function (error) {
-        // 只在这里统一调用 onErrorFallback，一次
         if (typeof onErrorFallback === "function") {
-          // 如果是我们上面抛出的结构化错误对象，error.status / error.data 会存在
           if (error && (typeof error.status !== "undefined" || error.data || error.rawError)) {
             onErrorFallback(error);
           } else {
-            // 对于其他未预期的异常，包一层
             onErrorFallback({
               status: 0,
               data: null,
@@ -331,10 +259,105 @@
       });
   }
 
-  // 暴露到全局
+  // ===== UI 工具：按钮 spinner =====
+  function showButtonSpinner(button, options) {
+    if (!button || button.dataset.loading === "true") {
+      return;
+    }
+
+    var config = options || {};
+    var mode = config.mode || "inline"; // 'inline' 或 'replace'
+
+    button.dataset.loading = "true";
+    button.setAttribute("disabled", "disabled");
+
+    // 让按钮内部用 flex 对齐，方便 spinner 垂直居中
+    button.classList.add("am-btn--with-spinner");
+
+    // 如果是 replace 模式，需要在清空内容前，先锁定当前宽度
+    if (mode === "replace") {
+      // 只在第一次进入 loading 时记录原始内容和宽度
+      if (!button.dataset.originalContent) {
+        // 1. 记录原始内容
+        button.dataset.originalContent = button.innerHTML;
+
+        // 2. 记录并锁定当前宽度
+        var rect = button.getBoundingClientRect();
+        var currentWidth = rect && rect.width ? rect.width : button.offsetWidth;
+
+        if (currentWidth) {
+          button.dataset.originalWidth = String(currentWidth);
+          // 加 px 单位锁定宽度，防止文字消失后按钮变窄
+          button.style.width = currentWidth + "px";
+        }
+
+        // 3. 清空内容，准备只放 spinner
+        button.innerHTML = "";
+      }
+    }
+
+    var spinner = button.querySelector(".am-btn-spinner-inline");
+
+    if (!spinner) {
+      spinner = document.createElement("span");
+      spinner.className = "am-btn-spinner-inline";
+      spinner.setAttribute("aria-hidden", "true");
+
+      if (mode === "inline") {
+        // inline 模式：在现有内容前插入 spinner
+        if (button.firstChild) {
+          button.insertBefore(spinner, button.firstChild);
+        } else {
+          button.appendChild(spinner);
+        }
+      } else {
+        // replace 模式：内容已被清空，直接 append 即可
+        button.appendChild(spinner);
+      }
+    }
+  }
+
+  function hideButtonSpinner(button) {
+    if (!button) return;
+
+    button.dataset.loading = "false";
+    button.removeAttribute("disabled");
+    button.classList.remove("am-btn--with-spinner");
+
+    // 如果有 originalContent，说明是 replace 模式
+    if (button.dataset.originalContent !== undefined) {
+      // 1. 还原内容
+      button.innerHTML = button.dataset.originalContent;
+
+      // 2. 还原宽度：移除强制宽度，让 CSS 接管
+      if (button.dataset.originalWidth !== undefined) {
+        // 清理内联样式
+        button.style.width = "";
+        delete button.dataset.originalWidth;
+      }
+
+      // 3. 删除原始内容记录
+      delete button.dataset.originalContent;
+
+      return;
+    }
+
+    // 否则是 inline 模式：只移除 spinner
+    var spinner = button.querySelector(".am-btn-spinner-inline");
+    if (spinner) {
+      spinner.remove();
+    }
+  }
+
+  // 暴露到全局，分“模块”挂在同一个对象下面
   window.themeUtils = {
+    // section 相关
     setSectionLoading: setSectionLoading,
     fetchAndReplaceSection: fetchAndReplaceSection,
+    // cart 相关
     updateCartSections: updateCartSections,
+    // UI 相关
+    showButtonSpinner: showButtonSpinner,
+    hideButtonSpinner: hideButtonSpinner,
   };
 })();

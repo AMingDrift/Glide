@@ -1,17 +1,18 @@
-{% comment %} image-banner-v2.liquid (with horizontal + vertical content offset) {% endcomment %}
+{% comment %} image-banner-v2.liquid (with horizontal + vertical content offset, AM width system, no section class, full-width hero image overrides) {% endcomment %}
 
 {%- style -%}
   .image-banner-section-{{ section.id }} {
     position: relative;
   }
 
-  .image-banner-section--page_width {
-    margin-inline: auto;
-    max-width: calc(var(--page-width) + 2 * var(--padding-content-page-width));
+  .am-page-width.image-banner-section,
+  .am-full-width.image-banner-section {
+    position: relative;
   }
 
-  .image-banner-section--full_width {
-    max-width: 100vw;
+  /* Remove horizontal padding from AM layout for this hero section so the image can span edge-to-edge */
+  .am-full-width.image-banner-section {
+    padding-inline: 0;
   }
 
   .image-banner-section__inner {
@@ -20,7 +21,7 @@
     border-radius: var(--section-page-radius);
   }
 
-  .image-banner-section--full_width .image-banner-section__inner {
+  .am-full-width .image-banner-section__inner {
     border-radius: 0;
   }
 
@@ -70,7 +71,6 @@
     flex-direction: column;
     gap: var(--spacing-block-small);
     max-width: 40rem;
-    /* 水平 + 垂直偏移 */
     transform: translate(
       var(--content-offset-x, 0px),
       var(--content-offset-y, 0px)
@@ -133,7 +133,6 @@
     font-size: clamp(2.25rem, 4vw, 3.5rem);
   }
 
-  /* Content alignment inside content-inner (desktop & mobile) */
   .image-banner-section--content-align-left .image-banner-section__content-inner {
     align-items: flex-start;
     text-align: left;
@@ -149,7 +148,6 @@
     text-align: right;
   }
 
-  /* Buttons alignment follows content alignment */
   .image-banner-section--content-align-left .image-banner-section__buttons-wrapper,
   .image-banner-section--content-align-left .image-banner-section__buttons {
     justify-content: flex-start;
@@ -169,15 +167,8 @@
     .image-banner-section__content-inner {
       padding: 1.75rem 1.25rem;
       max-width: 100%;
-      /* 如后续要做 mobile 独立偏移，可改成
-         translate(
-           var(--content-offset-x-mobile, var(--content-offset-x, 0px)),
-           var(--content-offset-y-mobile, var(--content-offset-y, 0px))
-         );
-      */
     }
 
-    /* Mobile: 水平/垂直统一居中 */
     .image-banner-section__content-outer--horizontal_left,
     .image-banner-section__content-outer--horizontal_center,
     .image-banner-section__content-outer--horizontal_right {
@@ -189,8 +180,6 @@
     .image-banner-section__content-outer--vertical_bottom {
       align-items: center;
     }
-
-    /* Mobile: 内容对齐仍然由 content_alignment 控制 */
   }
 {%- endstyle -%}
 
@@ -204,7 +193,7 @@
 -%}
 
 <section
-  class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} image-banner-section--{{ section.settings.width }} image-banner-section--content-align-{{ section.settings.content_alignment }}"
+  class="image-banner-section image-banner-section-{{ section.id }} color-{{ section.settings.color_scheme }} {{ section.settings.width }} image-banner-section--content-align-{{ section.settings.content_alignment }}"
   style="
     --banner-height: {{ banner_height }}px;
     --content-offset-x: {{ content_offset_x }}px;
@@ -363,18 +352,18 @@
     {
       "type": "select",
       "id": "width",
-      "label": "Width",
       "options": [
         {
-          "value": "page_width",
-          "label": "Page width"
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
         },
         {
-          "value": "full_width",
-          "label": "Full width"
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
         }
       ],
-      "default": "page_width"
+      "default": "am-page-width",
+      "label": "t:sections.all.settings.width.label"
     },
     {
       "type": "range",

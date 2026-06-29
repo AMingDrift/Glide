@@ -358,8 +358,11 @@
     "layout": {
       "name": "Layout",
       "settings": {
-        "page_width": {
+        "am_page_width": {
           "label": "Page width"
+        },
+        "page_width_deprecated": {
+          "label": "Page width (deprecated)"
         },
         "spacing_sections": {
           "label": "Space between template sections"
@@ -457,7 +460,20 @@
         "label": "Image shape"
       },
       "media": "Media",
-      "media_info": "Media settings"
+      "media_info": "Media settings",
+      "settings": {
+        "width": {
+          "label": "Width",
+          "options": {
+            "page": {
+              "label": "Page width"
+            },
+            "full": {
+              "label": "Full width"
+            }
+          }
+        }
+      }
     },
     "announcement-bar": {
       "name": "Announcement bar",
@@ -1079,6 +1095,48 @@
         "enable_follow_on_shop": {
           "label": "Follow on Shop",
           "info": "Shop Pay must be enabled. [Learn more](https://help.shopify.com/manual/online-store/themes/customizing-themes/follow-on-shop)"
+        }
+      }
+    },
+    "am_footer": {
+      "blocks": {
+        "menu": {
+          "name": "Menu",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "default": "Quick links"
+            },
+            "menu": {
+              "label": "Menu"
+            }
+          }
+        },
+        "text": {
+          "name": "Text",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "default": "Heading"
+            },
+            "subtext": {
+              "label": "Subtext",
+              "default": "<p>Share contact information, store details, and brand content with your customers.</p>"
+            }
+          }
+        },
+        "newsletter": {
+          "name": "Newsletter",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "default": "Subscribe to our emails"
+            },
+            "subtext": {
+              "label": "Subtext",
+              "default": "<p>Be the first to know about new collections and exclusive offers.</p>"
+            }
+          }
         }
       }
     },
