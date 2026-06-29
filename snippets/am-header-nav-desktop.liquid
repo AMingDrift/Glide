@@ -1,55 +1,16 @@
 {% comment %} snippets/am-header-nav-desktop.liquid {% endcomment %}
 {% doc %}
-  Desktop navigation for header.
+  Desktop navigation for header (multi-level).
+
+  Renders the main navigation menu for desktop, supporting nested links
+  (link.links) up to multiple levels using a recursive item snippet.
 {% enddoc %}
 
-{% if menu != blank and menu.links.size > 0 %}
+{% if menu and menu.links.size > 0 %}
   <nav class="am-header__nav" aria-label="Main navigation">
-    <ul class="am-header__nav-list" role="list">
+    <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
       {% for link in menu.links %}
-        {% assign has_children = false %}
-        {% if link.links and link.links.size > 0 %}
-          {% assign has_children = true %}
-        {% endif %}
-        <li class="am-header__nav-item{% if has_children %} am-header__nav-item--has-children{% endif %}">
-          <a
-            href="{{ link.url }}"
-            class="am-header__nav-link"
-            {% if link.current %}
-              aria-current="page"
-            {% endif %}
-          >
-            {{ link.title }}
-          </a>
-
-          {% if has_children %}
-            <button
-              class="am-header__nav-toggle"
-              type="button"
-              aria-label="Toggle submenu"
-            >
-              ▾
-            </button>
-
-            <div class="am-header__nav-dropdown" role="group">
-              <ul class="am-header__nav-dropdown-list" role="list">
-                {% for child in link.links %}
-                  <li class="am-header__nav-dropdown-item">
-                    <a
-                      href="{{ child.url }}"
-                      class="am-header__nav-dropdown-link"
-                      {% if child.current %}
-                        aria-current="page"
-                      {% endif %}
-                    >
-                      {{ child.title }}
-                    </a>
-                  </li>
-                {% endfor %}
-              </ul>
-            </div>
-          {% endif %}
-        </li>
+        {% render 'am-header-nav-desktop-item', link: link, level: 1 %}
       {% endfor %}
     </ul>
   </nav>
@@ -66,20 +27,32 @@
     }
 
     .am-header__nav-list {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1.5rem;
       list-style: none;
       padding: 0;
       margin: 0;
     }
 
-    .am-header__nav-link {
+    .am-header__nav-list--level-1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .am-header__nav-item {
+      position: relative;
+    }
+
+    .am-header__nav-link,
+    .am-header__nav-parent {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
       font-size: 0.875rem;
       text-decoration: none;
       color: rgba(var(--color-foreground), 0.9);
       position: relative;
+      padding-block: 0.25rem;
     }
 
     .am-header__nav-link::after {
@@ -100,25 +73,27 @@
       transform: scaleX(1);
     }
 
-    .am-header__nav-item {
+    .am-header__nav-link[aria-current='page'] {
+      font-weight: 600;
+    }
+
+    .am-header__nav-parent-label {
       position: relative;
     }
 
-    .am-header__nav-item--has-children > .am-header__nav-toggle {
-      border: none;
-      background: none;
-      margin-left: 0.25rem;
-      cursor: default;
-      font-size: 0.75rem;
+    .am-header__nav-parent-chevron {
+      font-size: 0.7rem;
+      opacity: 0.7;
     }
 
-    .am-header__nav-dropdown {
+    /* Dropdown base */
+    .am-header__nav-submenu {
       position: absolute;
       top: 100%;
       left: 0;
       margin-top: 0.5rem;
       min-width: 12rem;
-      padding: 0.75rem 0.75rem;
+      padding: 0.5rem 0.75rem;
       background-color: rgb(var(--color-background));
       border-radius: 0.5rem;
       box-shadow: 0 14px 45px rgba(0, 0, 0, 0.15);
@@ -126,16 +101,10 @@
       visibility: hidden;
       transform: translateY(0.5rem);
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
+      z-index: var(--z-index-popup);
     }
 
-    .am-header__nav-item--has-children:hover > .am-header__nav-dropdown,
-    .am-header__nav-item--has-children:focus-within > .am-header__nav-dropdown {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-
-    .am-header__nav-dropdown-list {
+    .am-header__nav-submenu-list {
       list-style: none;
       padding: 0;
       margin: 0;
@@ -144,11 +113,47 @@
       gap: 0.25rem;
     }
 
-    .am-header__nav-dropdown-link {
-      font-size: 0.875rem;
+    /* 一级项 hover / focus 时打开它的子菜单 */
+    .am-header__nav-item--has-children:hover > .am-header__nav-submenu,
+    .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* 第二级以后的子菜单作为 fly-out，向右展开 */
+    .am-header__nav-submenu--level-2 {
+      top: 100%;
+      left: 0;
+    }
+
+    .am-header__nav-submenu--level-3,
+    .am-header__nav-submenu--deeper {
+      top: 0;
+      left: 100%;
+      margin-top: 0;
+      margin-left: 0.5rem;
+    }
+
+    .am-header__nav-submenu-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.25rem 0;
+      font-size: 0.85rem;
       text-decoration: none;
       color: rgba(var(--color-foreground), 0.9);
       white-space: nowrap;
+    }
+
+    .am-header__nav-submenu-link:hover,
+    .am-header__nav-submenu-link:focus-visible {
+      text-decoration: underline;
+    }
+
+    .am-header__nav-submenu-link[aria-current='page'] {
+      font-weight: 600;
     }
   }
 {% endstylesheet %}
