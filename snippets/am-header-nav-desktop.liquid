@@ -7,7 +7,10 @@
   <nav class="am-header__nav" aria-label="Main navigation">
     <ul class="am-header__nav-list" role="list">
       {% for link in menu.links %}
-        {% assign has_children = link.links.size > 0 %}
+        {% assign has_children = false %}
+        {% if link.links and link.links.size > 0 %}
+          {% assign has_children = true %}
+        {% endif %}
         <li class="am-header__nav-item{% if has_children %} am-header__nav-item--has-children{% endif %}">
           <a
             href="{{ link.url }}"
