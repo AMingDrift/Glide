@@ -281,29 +281,103 @@
 
 **任务列表**
 
-- ✅ Header v2
-  - [ ] 重构/创建主 header section（例如 header-v2）：
-    - [ ] Logo + 主导航菜单（支持多层）
-    - [ ] 搜索入口（图标或输入框）
-    - [ ] 购物车入口图标
-    - [ ] 语言/货币选择（利用现有 localization snippets 经验）
-  - [ ] 将 Announcement-bar-v2 与 Header 协同测试（sticky/高度）
+- 🟡 Header v2 规划
+
+### 第一优先级：必须做 (v1 核心功能)
+
+- [ ] 创建主 header section：`sections/am-header.liquid`
+  - [ ] 支持宽度设置（`am-page-width` / `am-full-width`）
+  - [ ] 支持 color scheme 设置（`section-color-scheme`）
+
+- [ ] Logo & 品牌区域
+  - [ ] schema: `image_picker` + 文本 fallback（`shop.name`）
+  - [ ] snippet: `snippets/am-header-logo.liquid`
+    - [ ] 点击跳转到首页
+    - [ ] 控制最大宽度/高度
+
+- [ ] 主导航（桌面）
+  - [ ] schema: 选择主菜单 `main_menu`
+  - [ ] snippet: `snippets/am-header-nav-desktop.liquid`
+    - [ ] 渲染一级菜单为水平导航
+    - [ ] 有子菜单时展示二级 dropdown（简单列表）
+
+- [ ] 移动端导航 Drawer
+  - [ ] 汉堡菜单图标（右侧）
+  - [ ] snippet: `snippets/am-header-nav-mobile.liquid`
+    - [ ] Drawer 结构（overlay）
+    - [ ] 包含 logo、小型搜索入口（可选）、主菜单（支持二级折叠）
+
+- [ ] 搜索入口（图标）
+  - [ ] 右侧搜索图标
+  - [ ] 初版行为：点击跳转到 `routes.search_url`
+
+- [ ] 购物车入口图标
+  - [ ] 右侧购物车图标
+  - [ ] 点击跳转到 `routes.cart_url`（数量 badge 可选实现）
+
+- [ ] 账户入口（可选但推荐）
+  - [ ] 右侧账户图标
+  - [ ] 未登录 → `routes.account_login_url`，已登录 → `routes.account_url`（可后续细化）
+
+- [ ] 与 Announcement-bar-v2 的基础协同
+  - [ ] 确保组合时高度与堆叠关系正确
+  - [ ] 不做 sticky，只确认布局与交互无冲突
+
+### 第二优先级：建议优先做 (v1.1 / v2 重要增强)
+
+- [ ] Sticky header 行为
+  - [ ] 支持 `none` / `header_only` / `header_and_announcement`
+  - [ ] 处理滚动时高度与 z-index
+
+- [ ] 搜索浮层 / Predictive search
+  - [ ] snippet: `snippets/am-header-search.liquid`
+  - [ ] 图标 → 打开搜索 overlay（包含 form 和结果列表）
+
+- [ ] 更高级的导航（Mega menu）
+  - [ ] 针对部分菜单项配置多列内容 / image
+  - [ ] 简单 Mega menu 结构与样式
+
+- [ ] 在移动 Drawer 中加入 Localization & Social
+  - [ ] country/region + language selector（复用 footer localization snippets）
+  - [ ] `am-social-icons`（links 模式）
+
+### 第三优先级：可选后续做 (细分 / 高级需求)
+
+- [ ] Header 透明/叠加 hero 模式
+  - [ ] 首页顶部 hero 区上方透明 header
+  - [ ] 滚动后恢复有底色样式
+
+- [ ] 不同页面的 Header variant
+  - [ ] Product/Collection/Blog 等各自可选不同 header 风格
+
+- [ ] 更丰富的图标状态
+  - [ ] 购物车空/非空样式
+  - [ ] 账户登录状态区分
+
+- [ ] 进一步组件化并复用到其它 section
+  - [ ] `am-header-icon-list`, `am-header-utility-bar` 等小组件
 - ✅ Footer v2
   - [ ] 创建 footer-v2 section（或重构现有 footer）：
     - [x] 1. <768px：列表 2. 768px–1023px：固定 2 列 grid 3. ≥1024px：用 schema 设置的列数
     - [x] menu
-    - [ ] text
+    - [x] text with image
     - [x] newsletter
-    - [ ] 联系方式
-    - [ ] Social icons（把原来 announcement-bar 里删除的 social 功能，并入 footer）
-    - [ ] payment icons
+    - [ ] 联系方式(暂时不需要，利用text with image block填写内容)
+    - [x] Social icons（把原来 announcement-bar 里删除的 social 功能，并入 footer）
+    - [x] Secondary/footer bar：
+      - [x] 左边是 locale / currency selector
+      - [x] 中或右边是 social icons 或简短链接（Terms / Privacy）
+    - [ ] Subfooter：
+      - [x] 版权
+      - [ ] 其它法务信息
+      - [x] payment icons
 - [x] Header & Footer 的color scheme设计
 - [x] Page width & Full width 重构设计
-- ✅ newsletter-v2 section
-  - [ ] 创建 sections/newsletter-v2.liquid
-  - [ ] 支持标题、副标题、输入框、提交按钮
-  - [ ] 基本错误/成功提示 UI
+- [ ] Bug
+  - [x] collapsible-block当heading为空时,不想再显示可以折叠的按钮，直接显示cb_content就行，不管传入计算得到的cb_open如何
 - 🕒 Backlog：
+  - [ ] am-social-icons.liquid 完善图标和样式
+  - [x] am-social-icons.liquid 迁移到全局 footer secondary bar
   - [ ] Mega menu / 更复杂导航布局
   - [ ] Footer 中的多列布局预设（极简/多列/紧凑等）
 
