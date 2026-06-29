@@ -5,11 +5,27 @@
 
 {% liquid
   assign header_logo = section.settings.logo
+  assign logo_width_desktop = section.settings.logo_width_desktop | default: 160
+  assign logo_width_mobile = section.settings.logo_width_mobile | default: 120
+
+  comment
+    选择用于生成图片 URL 的宽度：
+    - 取 desktop / mobile 中较大的那个，避免生成过小导致模糊
+  endcomment
+  assign logo_width_url = logo_width_desktop
+  if logo_width_mobile > logo_width_url
+    assign logo_width_url = logo_width_mobile
+  endif
 %}
 
-<a href="{{ routes.root_url }}" class="am-header__logo" aria-label="{{ shop.name }}">
+<a
+  href="{{ routes.root_url }}"
+  class="am-header__logo"
+  aria-label="{{ shop.name }}"
+  style="--am-header-logo-width-desktop: {{ logo_width_desktop }}px; --am-header-logo-width-mobile: {{ logo_width_mobile }}px;"
+>
   {% if header_logo != blank %}
-    {{ header_logo | image_url: width: 200 | image_tag: class: 'am-header__logo-image', loading: 'eager' }}
+    {{ header_logo | image_url: width: logo_width_url | image_tag: class: 'am-header__logo-image', loading: 'eager' }}
   {% else %}
     <span class="am-header__logo-text">{{ shop.name }}</span>
   {% endif %}
@@ -25,12 +41,18 @@
 
   .am-header__logo-image {
     display: block;
-    max-width: 160px;
+    max-width: var(--am-header-logo-width-mobile, 120px);
     height: auto;
   }
 
   .am-header__logo-text {
     font-size: 1rem;
     font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .am-header__logo-image {
+      max-width: var(--am-header-logo-width-desktop, 160px);
+    }
   }
 {% endstylesheet %}
