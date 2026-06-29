@@ -1,0 +1,463 @@
+{% comment %} sections/am-header.liquid {% endcomment %}
+<header
+  class="{% render 'section-color-scheme', section: section, base_class: 'am-header' %} {{ section.settings.width }}"
+  data-section-id="{{ section.id }}"
+  data-section-type="am-header"
+>
+  <div class="am-header__inner">
+    <div class="am-header__main">
+      <div class="am-header__left">
+        {% render 'am-header-logo', section: section %}
+      </div>
+
+      <div class="am-header__center">
+        {% if section.settings.main_menu != blank %}
+          {% render 'am-header-nav-desktop', menu: section.settings.main_menu %}
+        {% endif %}
+      </div>
+
+      <div class="am-header__right">
+        {% if section.settings.show_search_icon %}
+          <a
+            href="{{ routes.search_url }}"
+            class="am-header__icon am-header__icon--search"
+            aria-label="Search"
+          >
+            <span class="am-header__icon-inner">S</span>
+          </a>
+        {% endif %}
+
+        {% if section.settings.show_account_icon %}
+          <a
+            href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+            class="am-header__icon am-header__icon--account"
+            aria-label="Account"
+          >
+            <span class="am-header__icon-inner">A</span>
+          </a>
+        {% endif %}
+
+        {% if section.settings.show_cart_icon %}
+          <a
+            href="{{ routes.cart_url }}"
+            class="am-header__icon am-header__icon--cart"
+            aria-label="Cart"
+          >
+            <span class="am-header__icon-inner">C</span>
+            <span class="am-header__icon-badge" aria-hidden="true">
+              {{ cart.item_count }}
+            </span>
+          </a>
+        {% endif %}
+
+        <button
+          class="am-header__icon am-header__icon--menu"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          data-am-header-menu-toggle
+        >
+          <span class="am-header__icon-inner">
+            <span class="am-header__icon-burger"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <am-header-drawer class="am-header__drawer" data-am-header-drawer>
+    <div class="am-header__drawer-backdrop" data-am-header-drawer-backdrop></div>
+    <div class="am-header__drawer-panel" role="dialog" aria-modal="true" aria-label="Main menu">
+      <div class="am-header__drawer-header">
+        <div class="am-header__drawer-logo">
+          {% render 'am-header-logo', section: section %}
+        </div>
+        <button
+          class="am-header__drawer-close"
+          type="button"
+          aria-label="Close menu"
+          data-am-header-drawer-close
+        >
+          <span class="am-header__drawer-close-icon">×</span>
+        </button>
+      </div>
+
+      <div class="am-header__drawer-body">
+        {% if section.settings.show_search_icon %}
+          <a
+            href="{{ routes.search_url }}"
+            class="am-header__drawer-search"
+          >
+            Search
+          </a>
+        {% endif %}
+
+        {% if section.settings.main_menu != blank %}
+          {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
+        {% endif %}
+      </div>
+    </div>
+  </am-header-drawer>
+</header>
+
+{% stylesheet %}
+  .am-header {
+    position: relative;
+    z-index: 20;
+    padding: 0.75rem 1.5rem;
+  }
+
+  .am-header__inner {
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .am-header.am-page-width .am-header__inner {
+    max-width: var(--page-width, 1200px);
+  }
+
+  .am-header__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .am-header__left,
+  .am-header__right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .am-header__center {
+    flex: 1 1 auto;
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .am-header__center {
+      display: block;
+    }
+  }
+
+  .am-header__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.12);
+    background-color: transparent;
+    color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .am-header__icon-inner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+  }
+
+  .am-header__icon-burger {
+    display: block;
+    width: 1rem;
+    height: 0.75rem;
+    border-top: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    position: relative;
+  }
+
+  .am-header__icon-burger::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    border-top: 2px solid currentColor;
+  }
+
+  .am-header__icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    margin-left: -0.5rem;
+    border-radius: 999px;
+    background-color: rgba(var(--color-foreground), 1);
+    color: rgb(var(--color-background));
+    font-size: 0.7rem;
+    padding: 0 0.25rem;
+  }
+
+  .am-header__drawer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .am-header__drawer.is-open {
+    pointer-events: auto;
+  }
+
+  .am-header__drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+
+  .am-header__drawer.is-open .am-header__drawer-backdrop {
+    opacity: 1;
+  }
+
+  .am-header__drawer-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(20rem, 80vw);
+    max-width: 100%;
+    background-color: rgb(var(--color-background));
+    color: rgba(var(--color-foreground), 1);
+    transform: translateX(100%);
+    transition: transform 200ms ease-out;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .am-header__drawer.is-open .am-header__drawer-panel {
+    transform: translateX(0);
+  }
+
+  .am-header__drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.12);
+  }
+
+  .am-header__drawer-body {
+    padding: 0.75rem 1rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .am-header__drawer-close {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 999px;
+  }
+
+  .am-header__drawer-close-icon {
+    display: block;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  .am-header__drawer-search {
+    display: block;
+    padding: 0.5rem 0;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    text-decoration: none;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  @media (min-width: 1024px) {
+    .am-header__drawer {
+      display: none;
+    }
+
+    .am-header__icon--menu {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class AmHeaderDrawer extends HTMLElement {
+    connectedCallback() {
+      this.sectionId = this.closest('[data-section-id]')?.getAttribute('data-section-id');
+      this.toggleButtons = document.querySelectorAll('[data-am-header-menu-toggle]');
+      this.closeButton = this.querySelector('[data-am-header-drawer-close]');
+      this.backdrop = this.querySelector('[data-am-header-drawer-backdrop]');
+      this.handleToggleClick = this.handleToggleClick.bind(this);
+      this.handleCloseClick = this.handleCloseClick.bind(this);
+      this.handleKeydown = this.handleKeydown.bind(this);
+      this.isOpen = false;
+
+      this.toggleButtons.forEach((btn) => {
+        if (this.sectionId && btn.closest('[data-section-id]')?.getAttribute('data-section-id') !== this.sectionId)
+          return;
+        btn.addEventListener('click', this.handleToggleClick);
+      });
+
+      if (this.closeButton) {
+        this.closeButton.addEventListener('click', this.handleCloseClick);
+      }
+
+      if (this.backdrop) {
+        this.backdrop.addEventListener('click', this.handleCloseClick);
+      }
+
+      document.addEventListener('keydown', this.handleKeydown);
+    }
+
+    disconnectedCallback() {
+      if (this.toggleButtons) {
+        this.toggleButtons.forEach((btn) => {
+          btn.removeEventListener('click', this.handleToggleClick);
+        });
+      }
+
+      if (this.closeButton) {
+        this.closeButton.removeEventListener('click', this.handleCloseClick);
+      }
+
+      if (this.backdrop) {
+        this.backdrop.removeEventListener('click', this.handleCloseClick);
+      }
+
+      document.removeEventListener('keydown', this.handleKeydown);
+    }
+
+    handleToggleClick(event) {
+      event.preventDefault();
+      this.isOpen ? this.close() : this.open();
+    }
+
+    handleCloseClick(event) {
+      event.preventDefault();
+      this.close();
+    }
+
+    handleKeydown(event) {
+      if (event.key === 'Escape' && this.isOpen) {
+        this.close();
+      }
+    }
+
+    open() {
+      if (this.isOpen) return;
+      this.isOpen = true;
+      this.classList.add('is-open');
+      this.updateToggleButtons(true);
+      document.documentElement.style.setProperty('--am-header-scroll-y', `${window.scrollY}px`);
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${window.scrollY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
+    }
+
+    close() {
+      if (!this.isOpen) return;
+      this.isOpen = false;
+      this.classList.remove('is-open');
+      this.updateToggleButtons(false);
+      const scrollY = parseInt(document.documentElement.style.getPropertyValue('--am-header-scroll-y') || '0', 10);
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.left = '';
+      document.body.style.right = '';
+      window.scrollTo(0, scrollY * -1);
+    }
+
+    updateToggleButtons(expanded) {
+      if (!this.toggleButtons) return;
+      this.toggleButtons.forEach((btn) => {
+        if (this.sectionId && btn.closest('[data-section-id]')?.getAttribute('data-section-id') !== this.sectionId)
+          return;
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      });
+    }
+  }
+
+  if (!customElements.get('am-header-drawer')) {
+    customElements.define('am-header-drawer', AmHeaderDrawer);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "Use custom color scheme",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "options": [
+        {
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
+        },
+        {
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
+        }
+      ],
+      "default": "am-page-width",
+      "label": "t:sections.all.settings.width.label"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "link_list",
+      "id": "main_menu",
+      "label": "Main menu"
+    },
+    {
+      "type": "header",
+      "content": "Icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search_icon",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_icon",
+      "label": "Show cart icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account_icon",
+      "label": "Show account icon",
+      "default": true
+    }
+  ],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Header"
+    }
+  ]
+}
+{% endschema %}
