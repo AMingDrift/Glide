@@ -1,0 +1,151 @@
+{% comment %} snippets/am-header-nav-desktop.liquid {% endcomment %}
+{% doc %}
+  Desktop navigation for header.
+{% enddoc %}
+
+{% if menu != blank and menu.links.size > 0 %}
+  <nav class="am-header__nav" aria-label="Main navigation">
+    <ul class="am-header__nav-list" role="list">
+      {% for link in menu.links %}
+        {% assign has_children = link.links.size > 0 %}
+        <li class="am-header__nav-item{% if has_children %} am-header__nav-item--has-children{% endif %}">
+          <a
+            href="{{ link.url }}"
+            class="am-header__nav-link"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{ link.title }}
+          </a>
+
+          {% if has_children %}
+            <button
+              class="am-header__nav-toggle"
+              type="button"
+              aria-label="Toggle submenu"
+            >
+              ▾
+            </button>
+
+            <div class="am-header__nav-dropdown" role="group">
+              <ul class="am-header__nav-dropdown-list" role="list">
+                {% for child in link.links %}
+                  <li class="am-header__nav-dropdown-item">
+                    <a
+                      href="{{ child.url }}"
+                      class="am-header__nav-dropdown-link"
+                      {% if child.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{ child.title }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% stylesheet %}
+  .am-header__nav {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .am-header__nav {
+      display: block;
+    }
+
+    .am-header__nav-list {
+      display: flex;
+      align-items: hva
+      justify-content: center;
+      gap: 1.5rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .am-header__nav-link {
+      font-size: 0.875rem;
+      text-decoration: none;
+      color: rgba(var(--color-foreground), 0.9);
+      position: relative;
+    }
+
+    .am-header__nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -0.25rem;
+      height: 2px;
+      background-color: rgba(var(--color-foreground), 0.9);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 150ms ease-out;
+    }
+
+    .am-header__nav-link:hover::after,
+    .am-header__nav-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .am-header__nav-item {
+      position: relative;
+    }
+
+    .am-header__nav-item--has-children > .am-header__nav-toggle {
+      border: none;
+      background: none;
+      margin-left: 0.25rem;
+      cursor: default;
+      font-size: 0.75rem;
+    }
+
+    .am-header__nav-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 0.5rem;
+      min-width: 12rem;
+      padding: 0.75rem 0.75rem;
+      background-color: rgb(var(--color-background));
+      border-radius: 0.5rem;
+      box-shadow: 0 14px 45px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(0.5rem);
+      transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
+    }
+
+    .am-header__nav-item--has-children:hover > .am-header__nav-dropdown,
+    .am-header__nav-item--has-children:focus-within > .am-header__nav-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .am-header__nav-dropdown-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .am-header__nav-dropdown-link {
+      font-size: 0.875rem;
+      text-decoration: none;
+      color: rgba(var(--color-foreground), 0.9);
+      white-space: nowrap;
+    }
+  }
+{% endstylesheet %}
