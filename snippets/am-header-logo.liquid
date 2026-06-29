@@ -1,0 +1,36 @@
+{% comment %} snippets/am-header-logo.liquid {% endcomment %}
+{% doc %}
+  Header logo snippet.
+{% enddoc %}
+
+{% liquid
+  assign header_logo = section.settings.logo
+%}
+
+<a href="{{ routes.root_url }}" class="am-header__logo" aria-label="{{ shop.name }}">
+  {% if header_logo != blank %}
+    {{ header_logo | image_url: width: 200 | image_tag: class: 'am-header__logo-image', loading: 'eager' }}
+  {% else %}
+    <span class="am-header__logo-text">{{ shop.name }}</span>
+  {% endif %}
+</a>
+
+{% stylesheet %}
+  .am-header__logo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .am-header__logo-image {
+    display: block;
+    max-width: 160px;
+    height: auto;
+  }
+
+  .am-header__logo-text {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+{% endstylesheet %}
