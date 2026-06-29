@@ -47,6 +47,15 @@
 }
 
 :root {
+  --z-index-base: 0;
+  --z-index-header: 20;
+  --z-index-popup: 30;
+  --z-index-drawer: 40;
+  --z-index-modal: 50;
+  --z-index-toast: 60;
+}
+
+:root {
   --mobile-scale-section-padding: 1;
   --mobile-scale-block-spacing: 1;
   --mobile-scale-body-font: 1;
