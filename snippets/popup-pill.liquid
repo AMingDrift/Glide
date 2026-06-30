@@ -128,7 +128,13 @@
     fill: none;
   }
 
-  .popup-pill__chevron-svg {
+  .popup-pill__chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .popup-pill__chevron .icon-chevron {
     width: 0.625rem;
     height: 0.625rem;
     transition: transform 150ms ease-out;
@@ -136,7 +142,7 @@
     fill: none;
   }
 
-  .popup-pill[open] .popup-pill__chevron-svg {
+  .popup-pill[open] .popup-pill__chevron .icon-chevron {
     transform: rotate(180deg);
   }
 
