@@ -42,74 +42,81 @@
         {% endif %}
 
         {% if section.settings.show_cart_icon %}
-          <a
-            href="{{ routes.cart_url }}"
-            class="am-header__icon am-header__icon--cart"
-            aria-label="Cart"
-          >
-            <span class="am-header__icon-inner">
-              {% render 'icon-cart' %}
-            </span>
-            <span class="am-header__icon-badge" aria-hidden="true">
-              {{ cart.item_count }}
-            </span>
-          </a>
+          <am-drawer-trigger data-drawer-id="am-main-cart-drawer">
+            <a
+              href="{{ routes.cart_url }}"
+              class="am-header__icon am-header__icon--cart"
+              aria-label="Cart"
+            >
+              <span class="am-header__icon-inner">
+                {% render 'icon-cart' %}
+              </span>
+              <span class="am-header__icon-badge" aria-hidden="true">
+                {{ cart.item_count }}
+              </span>
+            </a>
+          </am-drawer-trigger>
         {% endif %}
 
-        <button
-          class="am-header__icon am-header__icon--menu"
-          type="button"
-          aria-label="Open menu"
-          aria-expanded="false"
-          data-am-header-menu-toggle
-        >
-          <span class="am-header__icon-inner">
-            <span class="am-header__icon-burger"></span>
-          </span>
-        </button>
+        {%- comment -%}
+          菜单按钮：打开 header drawer（am-header-drawer）
+        {%- endcomment -%}
+        <am-drawer-trigger data-drawer-id="am-header-drawer">
+          <button
+            class="am-header__icon am-header__icon--menu"
+            type="button"
+            aria-label="Open menu"
+          >
+            <span class="am-header__icon-inner">
+              <span class="am-header__icon-burger"></span>
+            </span>
+          </button>
+        </am-drawer-trigger>
       </div>
     </div>
   </div>
 
-  <am-header-drawer class="am-header__drawer" data-am-header-drawer>
-    <div class="am-header__drawer-backdrop" data-am-header-drawer-backdrop></div>
-    <div class="am-header__drawer-panel" role="dialog" aria-modal="true" aria-label="Main menu">
-      <div class="am-header__drawer-header">
-        <div class="am-header__drawer-logo">
-          {% render 'am-header-logo', section: section %}
-        </div>
-        <button
-          class="am-header__drawer-close"
-          type="button"
-          aria-label="Close menu"
-          data-am-header-drawer-close
-        >
-          <span class="am-header__drawer-close-icon">×</span>
-        </button>
+  {%- comment -%}
+    Header Drawer：使用通用 am-drawer 组件
+  {%- endcomment -%}
+  {% capture header_drawer_header %}
+    <div class="am-header__drawer-header">
+      <div class="am-header__drawer-logo">
+        {% render 'am-header-logo', section: section %}
       </div>
-
-      <div class="am-header__drawer-body">
-        {% if section.settings.show_search_icon %}
-          <a
-            href="{{ routes.search_url }}"
-            class="am-header__drawer-search"
-          >
-            Search
-          </a>
-        {% endif %}
-
-        {% if section.settings.main_menu != blank %}
-          {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
-        {% endif %}
-      </div>
+      <button
+        class="am-header__drawer-close"
+        type="button"
+        aria-label="Close menu"
+        data-am-drawer-close
+      >
+        <span class="am-header__drawer-close-icon">×</span>
+      </button>
     </div>
-  </am-header-drawer>
+  {% endcapture %}
+
+  {% capture header_drawer_body %}
+    {% if section.settings.show_search_icon %}
+      <a
+        href="{{ routes.search_url }}"
+        class="am-header__drawer-search"
+      >
+        Search
+      </a>
+    {% endif %}
+
+    {% if section.settings.main_menu != blank %}
+      {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
+    {% endif %}
+  {% endcapture %}
+
+  {% render 'am-drawer', id: 'am-header-drawer', header: header_drawer_header, body: header_drawer_body %}
 </header>
 
 {% stylesheet %}
   .am-header {
     position: relative;
-    z-index: var(--z-index-header);
+    z-index: var(--z-index-header, 20);
     padding: 0.75rem 1.5rem;
   }
 
@@ -199,58 +206,25 @@
     padding: 0 0.25rem;
   }
 
-  .am-header__drawer {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
+  @media (min-width: 768px) {
+    .am-header__icon-inner svg {
+      width: 18px;
+      height: 18px;
+    }
   }
 
-  .am-header__drawer.is-open {
-    pointer-events: auto;
-  }
-
-  .am-header__drawer-backdrop {
-    position: absolute;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.4);
-    opacity: 0;
-    transition: opacity 150ms ease-out;
-  }
-
-  .am-header__drawer.is-open .am-header__drawer-backdrop {
-    opacity: 1;
-  }
-
-  .am-header__drawer-panel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(20rem, 80vw);
-    max-width: 100%;
-    background-color: rgb(var(--color-background));
-    color: rgba(var(--color-foreground), 1);
-    transform: translateX(100%);
-    transition: transform 200ms ease-out;
+  /* Header Drawer 内部样式：依赖 am-drawer 提供外壳 */
+  .am-main-drawer#am-header-drawer .am-main-drawer__header {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
   }
 
-  .am-header__drawer.is-open .am-header__drawer-panel {
-    transform: translateX(0);
-  }
-
-  .am-header__drawer-header {
+  .am-header__drawer-logo {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid rgba(var(--color-foreground), 0.12);
-  }
-
-  .am-header__drawer-body {
-    padding: 0.75rem 1rem 1.25rem;
-    overflow-y: auto;
   }
 
   .am-header__drawer-close {
@@ -267,128 +241,27 @@
     line-height: 1;
   }
 
+  .am-main-drawer#am-header-drawer .am-main-drawer__body {
+    padding: 0.75rem 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
   .am-header__drawer-search {
     display: block;
     padding: 0.5rem 0;
-    margin-bottom: 0.75rem;
     font-size: 0.875rem;
     text-decoration: none;
     color: rgba(var(--color-foreground), 0.9);
   }
 
-  @media (min-width: 1024px) {
-    .am-header__drawer {
-      display: none;
-    }
-
-    .am-header__icon--menu {
-      display: none;
+  @media (max-width: 768px) {
+    .am-header {
+      padding-inline: 1rem;
     }
   }
 {% endstylesheet %}
-
-{% javascript %}
-  class AmHeaderDrawer extends HTMLElement {
-    connectedCallback() {
-      this.sectionId = this.closest('[data-section-id]')?.getAttribute('data-section-id');
-      this.toggleButtons = document.querySelectorAll('[data-am-header-menu-toggle]');
-      this.closeButton = this.querySelector('[data-am-header-drawer-close]');
-      this.backdrop = this.querySelector('[data-am-header-drawer-backdrop]');
-      this.handleToggleClick = this.handleToggleClick.bind(this);
-      this.handleCloseClick = this.handleCloseClick.bind(this);
-      this.handleKeydown = this.handleKeydown.bind(this);
-      this.isOpen = false;
-
-      this.toggleButtons.forEach((btn) => {
-        if (this.sectionId && btn.closest('[data-section-id]')?.getAttribute('data-section-id') !== this.sectionId)
-          return;
-        btn.addEventListener('click', this.handleToggleClick);
-      });
-
-      if (this.closeButton) {
-        this.closeButton.addEventListener('click', this.handleCloseClick);
-      }
-
-      if (this.backdrop) {
-        this.backdrop.addEventListener('click', this.handleCloseClick);
-      }
-
-      document.addEventListener('keydown', this.handleKeydown);
-    }
-
-    disconnectedCallback() {
-      if (this.toggleButtons) {
-        this.toggleButtons.forEach((btn) => {
-          btn.removeEventListener('click', this.handleToggleClick);
-        });
-      }
-
-      if (this.closeButton) {
-        this.closeButton.removeEventListener('click', this.handleCloseClick);
-      }
-
-      if (this.backdrop) {
-        this.backdrop.removeEventListener('click', this.handleCloseClick);
-      }
-
-      document.removeEventListener('keydown', this.handleKeydown);
-    }
-
-    handleToggleClick(event) {
-      event.preventDefault();
-      this.isOpen ? this.close() : this.open();
-    }
-
-    handleCloseClick(event) {
-      event.preventDefault();
-      this.close();
-    }
-
-    handleKeydown(event) {
-      if (event.key === 'Escape' && this.isOpen) {
-        this.close();
-      }
-    }
-
-    open() {
-      if (this.isOpen) return;
-      this.isOpen = true;
-      this.classList.add('is-open');
-      this.updateToggleButtons(true);
-      document.documentElement.style.setProperty('--am-header-scroll-y', `${window.scrollY}px`);
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${window.scrollY}px`;
-      document.body.style.left = '0';
-      document.body.style.right = '0';
-    }
-
-    close() {
-      if (!this.isOpen) return;
-      this.isOpen = false;
-      this.classList.remove('is-open');
-      this.updateToggleButtons(false);
-      const scrollY = parseInt(document.documentElement.style.getPropertyValue('--am-header-scroll-y') || '0', 10);
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.left = '';
-      document.body.style.right = '';
-      window.scrollTo(0, scrollY * -1);
-    }
-
-    updateToggleButtons(expanded) {
-      if (!this.toggleButtons) return;
-      this.toggleButtons.forEach((btn) => {
-        if (this.sectionId && btn.closest('[data-section-id]')?.getAttribute('data-section-id') !== this.sectionId)
-          return;
-        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      });
-    }
-  }
-
-  if (!customElements.get('am-header-drawer')) {
-    customElements.define('am-header-drawer', AmHeaderDrawer);
-  }
-{% endjavascript %}
 
 {% schema %}
 {
