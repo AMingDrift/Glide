@@ -81,26 +81,21 @@
     }
 
     /* 下拉 / 子菜单容器 */
-
     .am-header__nav-submenu {
       position: absolute;
       top: 100%;
       left: 0;
+      margin-top: 0.5rem;
       min-width: 12rem;
       padding: 0.5rem 0.75rem;
-
-      /* 复用 popup-pill 的浮层皮肤逻辑 */
       background-color: rgb(var(--color-background));
-      border: 1px solid rgba(var(--color-foreground), 0.16);
       border-radius: 0.5rem;
-      box-shadow: 0 10px 30px rgba(var(--color-foreground), 0.08);
-      color: rgba(var(--color-foreground), 1);
-      z-index: var(--z-index-popup);
-
+      box-shadow: 0 14px 45px rgba(0, 0, 0, 0.15);
       opacity: 0;
       visibility: hidden;
       transform: translateY(0.5rem);
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
+      z-index: var(--z-index-popup);
     }
 
     .am-header__nav-submenu-list {
