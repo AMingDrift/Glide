@@ -75,11 +75,12 @@
       </div>
     </div>
   </div>
+</header>
 
-  {%- comment -%}
-    Header Drawer：使用通用 am-drawer 组件
-  {%- endcomment -%}
-  {% capture header_drawer_header %}
+{%- comment -%}
+  Header Drawer：使用通用 am-drawer 组件
+{%- endcomment -%}
+{% capture header_drawer_header %}
     <div class="am-header__drawer-header">
       <div class="am-header__drawer-logo">
         {% render 'am-header-logo', section: section %}
@@ -95,7 +96,7 @@
     </div>
   {% endcapture %}
 
-  {% capture header_drawer_body %}
+{% capture header_drawer_body %}
     {% if section.settings.show_search_icon %}
       <a
         href="{{ routes.search_url }}"
@@ -110,8 +111,7 @@
     {% endif %}
   {% endcapture %}
 
-  {% render 'am-drawer', id: 'am-header-drawer', header: header_drawer_header, body: header_drawer_body %}
-</header>
+{% render 'am-drawer', id: 'am-header-drawer', header: header_drawer_header, body: header_drawer_body %}
 
 {% stylesheet %}
   .am-header {
