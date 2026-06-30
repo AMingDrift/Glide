@@ -292,3 +292,11 @@ ol {
   transform-origin: center;
   animation: base-spinner 0.7s linear infinite;
 }
+
+.am-surface--floating {
+  background-color: rgb(var(--color-background));
+  border: 1px solid rgba(var(--color-foreground), 0.16);
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 30px rgba(var(--color-foreground), 0.08);
+  color: rgba(var(--color-foreground), 1);
+}
