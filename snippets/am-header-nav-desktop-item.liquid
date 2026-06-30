@@ -64,7 +64,9 @@
                 >
                   {{ child.title }}
                 </a>
-                <span class="am-header__nav-parent-chevron" aria-hidden="true">›</span>
+                <span class="am-header__nav-parent-chevron" aria-hidden="true">
+                  {% render 'icon-chevron' %}
+                </span>
               </span>
 
               {%- comment -%}
