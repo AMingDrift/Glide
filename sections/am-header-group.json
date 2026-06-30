@@ -1,0 +1,74 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header group v2",
+  "sections": {
+    "announcement-bar-v2": {
+      "type": "announcement-bar-v2",
+      "blocks": {
+        "announcement_CGjgpT": {
+          "type": "announcement",
+          "settings": {
+            "text": "Welcome to our store",
+            "link": ""
+          }
+        },
+        "announcement-1": {
+          "type": "announcement",
+          "settings": {
+            "text": "Welcome to our store2",
+            "link": ""
+          }
+        },
+        "announcement_RMJEXm": {
+          "type": "announcement",
+          "settings": {
+            "text": "Welcome to our store3",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "announcement_CGjgpT",
+        "announcement-1",
+        "announcement_RMJEXm"
+      ],
+      "settings": {
+        "width": "am-page-width",
+        "padding_block": 0,
+        "color_scheme": "scheme-4",
+        "text_size": "medium",
+        "auto_rotate": true,
+        "change_slides_speed": 3,
+        "show_arrows": true,
+        "loop": true,
+        "enable_country_selector": true,
+        "enable_language_selector": true
+      }
+    },
+    "am_header_1": {
+      "type": "am-header",
+      "settings": {
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-1",
+        "width": "am-page-width",
+        "main_menu": "",
+        "show_search_icon": true,
+        "show_cart_icon": true,
+        "show_account_icon": true
+      }
+    }
+  },
+  "order": [
+    "announcement-bar-v2",
+    "am_header_1"
+  ]
+}
