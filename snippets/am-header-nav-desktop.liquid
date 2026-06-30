@@ -26,12 +26,15 @@
       display: block;
     }
 
-    .am-header__nav-list {
+    /* 通用列表 reset */
+    .am-header__nav-list,
+    .am-header__nav-submenu-list {
       list-style: none;
       padding: 0;
       margin: 0;
     }
 
+    /* 顶层列表 */
     .am-header__nav-list--level-1 {
       display: flex;
       align-items: center;
@@ -39,10 +42,12 @@
       gap: 1.5rem;
     }
 
-    .am-header__nav-item {
+    .am-header__nav-item,
+    .am-header__nav-submenu-item {
       position: relative;
     }
 
+    /* 顶层链接 / 父级 label */
     .am-header__nav-link {
       display: inline-flex;
       align-items: center;
@@ -52,24 +57,6 @@
       color: rgba(var(--color-foreground), 0.9);
       position: relative;
       padding-block: 0.25rem;
-    }
-
-    .am-header__nav-link::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 1px;
-      background-color: rgba(var(--color-foreground), 0.9);
-      transform: scaleX(0);
-      transform-origin: center;
-      transition: transform 150ms ease-out;
-    }
-
-    .am-header__nav-link:hover::after,
-    .am-header__nav-link:focus-visible::after {
-      transform: scaleX(1);
     }
 
     .am-header__nav-link[aria-current='page'] {
@@ -93,6 +80,7 @@
       margin-left: 0.15rem;
     }
 
+    /* 下拉 / 子菜单容器 */
     .am-header__nav-submenu {
       position: absolute;
       top: 100%;
@@ -111,18 +99,12 @@
     }
 
     .am-header__nav-submenu-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
       display: flex;
       flex-direction: column;
       gap: 0.25rem;
     }
 
-    .am-header__nav-submenu-item {
-      position: relative;
-    }
-
+    /* 顶层 & 子菜单 hover/focus 展开 submenu */
     .am-header__nav-item--has-children:hover > .am-header__nav-submenu,
     .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu,
     .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu,
@@ -132,10 +114,12 @@
       transform: translateY(0);
     }
 
+    /* 子菜单中有子级的 chevron 指向右侧 */
     .am-header__nav-submenu-item--has-children .am-header__nav-parent-chevron .icon-chevron {
-      transform: rotate(-90deg); /* 例如向右的箭头 */
+      transform: rotate(-90deg);
     }
 
+    /* 第二级 dropdown：相对顶层向下展开 */
     .am-header__nav-submenu--level-2 {
       top: 100%;
       left: 0;
@@ -143,6 +127,7 @@
       margin-left: 0;
     }
 
+    /* 第三级及更深：作为 fly-out 向右展开 */
     .am-header__nav-submenu--level-3,
     .am-header__nav-submenu--deeper {
       top: 0;
@@ -151,7 +136,7 @@
       margin-left: 0.5rem;
     }
 
-    /* 外层 link：占满整行，负责点击区域 */
+    /* 子菜单外层链接：占满整行，负责点击区域 */
     .am-header__nav-submenu-link {
       display: flex;
       align-items: center;
@@ -160,6 +145,8 @@
       padding: 0.25rem 0;
       font-size: 0.85rem;
       white-space: nowrap;
+      text-decoration: none;
+      color: rgba(var(--color-foreground), 0.9);
     }
 
     /* 文本：收紧成内容宽度 + 下划线动画 */
@@ -169,11 +156,14 @@
       position: relative;
       text-decoration: none;
       color: rgba(var(--color-foreground), 0.9);
-      /* 如果你更安心，可以加： */
-      /* width: fit-content;
-         max-width: 100%; */
+      /* 需要的话可以取消注释：
+      width: fit-content;
+      max-width: 100%;
+      */
     }
 
+    /* 顶层链接 & 子菜单文本：共享同一套下划线动画 */
+    .am-header__nav-link::after,
     .am-header__nav-submenu-link-text::after {
       content: '';
       position: absolute;
@@ -187,6 +177,8 @@
       transition: transform 150ms ease-out;
     }
 
+    .am-header__nav-link:hover::after,
+    .am-header__nav-link:focus-visible::after,
     .am-header__nav-submenu-link:hover .am-header__nav-submenu-link-text::after,
     .am-header__nav-submenu-link:focus-visible .am-header__nav-submenu-link-text::after {
       transform: scaleX(1);
