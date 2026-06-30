@@ -159,15 +159,13 @@
     width: max-content;
     max-width: 16rem;
     padding: 0.5rem;
-    background-color: rgb(var(--color-background));
-    border: 1px solid rgba(var(--color-foreground), 0.16);
-    border-radius: 0.5rem;
-    box-shadow: 0 10px 30px rgba(var(--color-foreground), 0.08);
-    color: rgba(var(--color-foreground), 1);
+
+    /* 视觉皮肤移交给 .am-surface--floating，不再在这里写 */
+    /* background-color, border, border-radius, box-shadow, color 由 am-surface--floating 提供 */
+
     z-index: var(--z-index-popup);
     text-align: left;
 
-    /* 初始状态：完全不可见（不影响布局，避免用户看到对齐切换的瞬间） */
     opacity: 0;
     transform: translateY(-4px);
     visibility: hidden;
