@@ -81,16 +81,17 @@
     }
 
     /* 下拉 / 子菜单容器 */
-
     .am-header__nav-submenu {
       position: absolute;
       top: 100%;
       left: 0;
-      margin-top: 0.5rem;
+      /* 关键：去掉 margin-top，避免 hover 空隙 */
+      margin-top: 0;
       min-width: 12rem;
       padding: 0.5rem 0.75rem;
       opacity: 0;
       visibility: hidden;
+      /* 继续使用 transform 实现下移过渡和视觉间距 */
       transform: translateY(0.5rem);
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
       z-index: var(--z-index-popup);
@@ -121,7 +122,8 @@
     .am-header__nav-submenu--level-2 {
       top: 100%;
       left: 0;
-      margin-top: 0.5rem;
+      /* 同样保证不要再额外加 margin-top 造成缝隙 */
+      margin-top: 0;
       margin-left: 0;
     }
 
@@ -154,10 +156,6 @@
       position: relative;
       text-decoration: none;
       color: rgba(var(--color-foreground), 0.9);
-      /* 需要的话可以取消注释：
-      width: fit-content;
-      max-width: 100%;
-      */
     }
 
     /* 顶层链接 & 子菜单文本：共享同一套下划线动画 */
