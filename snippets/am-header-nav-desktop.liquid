@@ -77,7 +77,7 @@
       margin-left: 0.15rem;
     }
 
-    /* ===== 通用下拉菜单基类 ===== */
+    /* ===== 通用 submenu 基类（主要给二级 dropdown 用） ===== */
     .am-header__nav-submenu {
       position: absolute;
       left: 0;
@@ -87,16 +87,13 @@
       padding: 0.5rem 0.75rem;
       opacity: 0;
       visibility: hidden;
-      /* 初始态：二级默认往下偏一点，flyout 会在后面覆盖 */
-      transform: translateY(0.75rem);
+      transform: translateY(0.75rem); /* 默认：往下偏一点，二级用 */
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
       z-index: var(--z-index-popup);
       background-color: rgb(var(--color-background));
     }
 
-    /* 顶部 hover 桥：给二级 dropdown 用
-       不加 background-color，只扩展 hover 区，不挡 border/shadow
-    */
+    /* 顶部 hover 桥：防止一级 → 二级 鼠标掉下去 */
     .am-header__nav-submenu::before {
       content: '';
       position: absolute;
@@ -112,7 +109,7 @@
       gap: 0.25rem;
     }
 
-    /* 通用 hover：只负责显示/隐藏，不管位移动画 */
+    /* 通用 hover：只管显示/隐藏，不管 transform */
     .am-header__nav-item--has-children:hover > .am-header__nav-submenu,
     .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu,
     .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu,
@@ -121,10 +118,10 @@
     .am-header__nav-submenu:focus-within {
       opacity: 1;
       visibility: visible;
-      /* 不在这里设置 transform，交给下面按类型分别控制 */
+      /* 不在这里设置 transform，交给下面按类型控制 */
     }
 
-    /* 二级 dropdown（向下浮出） */
+    /* 二级 dropdown：向下浮出 */
     .am-header__nav-submenu--level-2 {
       top: 100%;
       left: 0;
@@ -136,21 +133,22 @@
     .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu--level-2,
     .am-header__nav-submenu--level-2:hover,
     .am-header__nav-submenu--level-2:focus-within {
-      transform: translateY(0.5rem); /* 一级 → 二级 的竖向间距 */
+      transform: translateY(0.5rem);
     }
 
-    /* ===== 三级及更深：右侧 fly-out 菜单 ===== */
+    /* ===== 三级及更深：右侧 fly-out ===== */
+
+    /* 初始状态：相对父级 item 稍微向右偏一点 */
     .am-header__nav-submenu--level-3,
     .am-header__nav-submenu--deeper {
-      top: 0; /* 与父级 submenu-item 顶部对齐 */
-      left: 100%; /* 紧贴在父菜单右边 */
+      top: 0; /* 和父 li 顶部对齐 */
+      left: 100%; /* 紧贴在右侧 */
       margin-top: 0;
-      margin-left: 0.5rem; /* 二级和三级之间的水平间距 */
-      /* 覆盖基类的 Y 方向偏移，改为 X 方向 */
-      transform: translateX(0.75rem);
+      margin-left: 0.5rem; /* 二级与三级之间的水平间距 */
+      transform: translateX(0.75rem); /* 初始偏移，稍微远一点 */
     }
 
-    /* 右侧 flyout 的 hover 桥：在左边做一条竖向的桥 */
+    /* 左侧 hover 桥：避免二级 → 三级 之间有“掉下去”的缝 */
     .am-header__nav-submenu--level-3::before,
     .am-header__nav-submenu--deeper::before {
       content: '';
@@ -162,11 +160,20 @@
       height: auto;
     }
 
+    /* 关键：由“父级 li”控制 flyout 的滑出效果 */
+    .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu--level-3,
+    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu--level-3,
+    .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu--deeper,
+    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu--deeper {
+      transform: translateX(0.5rem); /* 从 0.75rem 滑到 0.5rem，向右“浮出”一点 */
+    }
+
+    /* hover 在 submenu 自己上：只保持显示，不再改变 transform */
     .am-header__nav-submenu--level-3:hover,
     .am-header__nav-submenu--level-3:focus-within,
     .am-header__nav-submenu--deeper:hover,
     .am-header__nav-submenu--deeper:focus-within {
-      transform: translateX(0.5rem); /* 二级 → 三级 的横向“浮出”距离 */
+      /* 不改 transform，只继承当前位移 */
     }
 
     .am-header__nav-submenu-item--has-children .am-header__nav-parent-chevron .icon-chevron {
