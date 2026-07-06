@@ -1,4 +1,4 @@
-## 产品主信息区（product-main）规范
+# 产品主信息区（product-main）规范
 
 - 统一使用 product-main 作为产品主信息区组件的根 class：
   - section 外壳：<section class="product-main main-product-v2 page-width-v2" ...>

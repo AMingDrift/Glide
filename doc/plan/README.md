@@ -285,21 +285,21 @@
 
 ### 第一优先级：必须做 (v1 核心功能)
 
-- [ ] 创建主 header section：`sections/am-header.liquid`
-  - [ ] 支持宽度设置（`am-page-width` / `am-full-width`）
-  - [ ] 支持 color scheme 设置（`section-color-scheme`）
+- [x] 创建主 header section：`sections/am-header.liquid`
+  - [x] 支持宽度设置（`am-page-width` / `am-full-width`）
+  - [x] 支持 color scheme 设置（`section-color-scheme`）
 
 - [ ] Logo & 品牌区域
-  - [ ] schema: `image_picker` + 文本 fallback（`shop.name`）
-  - [ ] snippet: `snippets/am-header-logo.liquid`
-    - [ ] 点击跳转到首页
-    - [ ] 控制最大宽度/高度
+  - [x] schema: `image_picker` + 文本 fallback（`shop.name`）
+  - [x] snippet: `snippets/am-header-logo.liquid`
+    - [x] 点击跳转到首页
+    - [x] 控制最大宽度/高度
 
 - [ ] 主导航（桌面）
-  - [ ] schema: 选择主菜单 `main_menu`
-  - [ ] snippet: `snippets/am-header-nav-desktop.liquid`
-    - [ ] 渲染一级菜单为水平导航
-    - [ ] 有子菜单时展示二级 dropdown（简单列表）
+  - [x] schema: 选择主菜单 `main_menu`
+  - [x] snippet: `snippets/am-header-nav-desktop.liquid`
+    - [x] 渲染一级菜单为水平导航
+    - [x] 有子菜单时展示二级 dropdown（简单列表）
 
 - [ ] 移动端导航 Drawer
   - [ ] 汉堡菜单图标（右侧）
@@ -307,21 +307,21 @@
     - [ ] Drawer 结构（overlay）
     - [ ] 包含 logo、小型搜索入口（可选）、主菜单（支持二级折叠）
 
-- [ ] 搜索入口（图标）
-  - [ ] 右侧搜索图标
-  - [ ] 初版行为：点击跳转到 `routes.search_url`
+- [x] 搜索入口（图标）
+  - [x] 右侧搜索图标
+  - [x] 初版行为：点击跳转到 `routes.search_url`
 
-- [ ] 购物车入口图标
-  - [ ] 右侧购物车图标
-  - [ ] 点击跳转到 `routes.cart_url`（数量 badge 可选实现）
+- [x] 购物车入口图标
+  - [x] 右侧购物车图标
+  - [x] 点击跳转到 `routes.cart_url`（数量 badge 可选实现）
 
-- [ ] 账户入口（可选但推荐）
-  - [ ] 右侧账户图标
-  - [ ] 未登录 → `routes.account_login_url`，已登录 → `routes.account_url`（可后续细化）
+- [x] 账户入口（可选但推荐）
+  - [x] 右侧账户图标
+  - [x] 未登录 → `routes.account_login_url`，已登录 → `routes.account_url`（可后续细化）
 
-- [ ] 与 Announcement-bar-v2 的基础协同
-  - [ ] 确保组合时高度与堆叠关系正确
-  - [ ] 不做 sticky，只确认布局与交互无冲突
+- [x] 与 Announcement-bar-v2 的基础协同
+  - [x] 确保组合时高度与堆叠关系正确
+  - [x] 不做 sticky，只确认布局与交互无冲突
 
 ### 第二优先级：建议优先做 (v1.1 / v2 重要增强)
 
