@@ -118,7 +118,6 @@
     .am-header__nav-submenu:focus-within {
       opacity: 1;
       visibility: visible;
-      /* 不在这里设置 transform，交给下面按类型控制 */
     }
 
     /* 二级 dropdown：向下浮出 */
@@ -138,14 +137,17 @@
 
     /* ===== 三级及更深：右侧 fly-out ===== */
 
-    /* 初始状态：相对父级 item 稍微向右偏一点 */
+    /* 初始状态：相对父级 item 稍微向右偏一点
+       注意：这里去掉 margin-left，用更大的 translateX 来补原来 0.5rem 的间距
+    */
     .am-header__nav-submenu--level-3,
     .am-header__nav-submenu--deeper {
       top: 0; /* 和父 li 顶部对齐 */
-      left: 100%; /* 紧贴在右侧 */
+      left: 100%; /* 从父菜单的右边缘开始 */
       margin-top: 0;
-      margin-left: 0.5rem; /* 二级与三级之间的水平间距 */
-      transform: translateX(0.75rem); /* 初始偏移，稍微远一点 */
+      margin-left: 0; /* 删除你不想要的 margin-left */
+      /* 原来是 0.75rem，这里额外加 0.5rem，让视觉间距基本与 margin-left:0.5 + 小位移 相当 */
+      transform: translateX(1.25rem);
     }
 
     /* 左侧 hover 桥：避免二级 → 三级 之间有“掉下去”的缝 */
@@ -165,7 +167,8 @@
     .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu--level-3,
     .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu--deeper,
     .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu--deeper {
-      transform: translateX(0.5rem); /* 从 0.75rem 滑到 0.5rem，向右“浮出”一点 */
+      /* 原来目标是 0.5rem，这里加上原来的 0.5rem margin，变成 1rem */
+      transform: translateX(1rem);
     }
 
     /* hover 在 submenu 自己上：只保持显示，不再改变 transform */
