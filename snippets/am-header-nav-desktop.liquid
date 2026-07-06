@@ -85,24 +85,16 @@
       position: absolute;
       top: 100%;
       left: 0;
-      margin-top: 0; /* 去掉 */
+      /* 不使用 margin-top，避免 hover 空隙 */
+      margin-top: 0;
       min-width: 12rem;
       padding: 0.5rem 0.75rem;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(0.25rem); /* 位移可以小一点，更多靠伪元素做“桥” */
+      /* 用 transform 实现视觉下移 + 动画 */
+      transform: translateY(0.5rem);
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
       z-index: var(--z-index-popup);
-    }
-
-    .am-header__nav-submenu::before {
-      content: '';
-      position: relative;
-      left: 0;
-      right: 0;
-      top: -0.5rem; /* 向上延伸 0.5rem */
-      height: 0.5rem; /* 和 top 相同的值 */
-      /* 不需要背景色，纯粹是扩大可 hover 区域 */
     }
 
     .am-header__nav-submenu-list {
@@ -111,11 +103,15 @@
       gap: 0.25rem;
     }
 
-    /* 顶层 & 子菜单 hover/focus 展开 submenu */
+    /* 顶层 & 子菜单 hover/focus 展开 submenu
+       新增 .am-header__nav-submenu:hover / :focus-within，解决鼠标从 li 移到 submenu 时闪烁问题
+    */
     .am-header__nav-item--has-children:hover > .am-header__nav-submenu,
     .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu,
     .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu,
-    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu {
+    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu,
+    .am-header__nav-submenu:hover,
+    .am-header__nav-submenu:focus-within {
       opacity: 1;
       visibility: visible;
       transform: translateY(0);
@@ -130,7 +126,6 @@
     .am-header__nav-submenu--level-2 {
       top: 100%;
       left: 0;
-      /* 同样保证不要再额外加 margin-top 造成缝隙 */
       margin-top: 0;
       margin-left: 0;
     }
