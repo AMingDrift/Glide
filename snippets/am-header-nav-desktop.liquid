@@ -85,16 +85,28 @@
       position: absolute;
       top: 100%;
       left: 0;
-      /* 不使用 margin-top，避免 hover 空隙 */
+      /* 不使用 margin-top，避免真实空隙打断 hover */
       margin-top: 0;
       min-width: 12rem;
       padding: 0.5rem 0.75rem;
       opacity: 0;
       visibility: hidden;
-      /* 用 transform 实现视觉下移 + 动画 */
+      /* 用 transform 实现向下浮现的动画 */
       transform: translateY(0.5rem);
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
       z-index: var(--z-index-popup);
+    }
+
+    /* 在 submenu 顶部增加一块“透明桥”，产生视觉空隙但不打断 hover */
+    .am-header__nav-submenu::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      /* 这里就是你想要的空隙高度，0.5rem 可以按需要微调 */
+      top: -0.5rem;
+      height: 0.5rem;
+      /* 不设置背景，保持透明，这一段看上去就是空隙 */
     }
 
     .am-header__nav-submenu-list {
@@ -104,7 +116,7 @@
     }
 
     /* 顶层 & 子菜单 hover/focus 展开 submenu
-       新增 .am-header__nav-submenu:hover / :focus-within，解决鼠标从 li 移到 submenu 时闪烁问题
+       加上 .am-header__nav-submenu:hover / :focus-within，保证鼠标在 submenu 区域（包含 ::before 透明桥）时也保持展开
     */
     .am-header__nav-item--has-children:hover > .am-header__nav-submenu,
     .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu,
