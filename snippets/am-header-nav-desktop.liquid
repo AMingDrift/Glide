@@ -85,16 +85,24 @@
       position: absolute;
       top: 100%;
       left: 0;
-      /* 关键：去掉 margin-top，避免 hover 空隙 */
-      margin-top: 0;
+      margin-top: 0; /* 去掉 */
       min-width: 12rem;
       padding: 0.5rem 0.75rem;
       opacity: 0;
       visibility: hidden;
-      /* 继续使用 transform 实现下移过渡和视觉间距 */
-      transform: translateY(0.5rem);
+      transform: translateY(0.25rem); /* 位移可以小一点，更多靠伪元素做“桥” */
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
       z-index: var(--z-index-popup);
+    }
+
+    .am-header__nav-submenu::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -0.5rem; /* 向上延伸 0.5rem */
+      height: 0.5rem; /* 和 top 相同的值 */
+      /* 不需要背景色，纯粹是扩大可 hover 区域 */
     }
 
     .am-header__nav-submenu-list {
