@@ -92,6 +92,8 @@
       transform: translateY(0.75rem);
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
       z-index: var(--z-index-popup);
+      /* 子菜单自己的背景色，一般是卡片背景 */
+      background-color: rgb(var(--color-background));
     }
 
     /* 这块“桥接区”负责两件事：
@@ -106,8 +108,6 @@
       /* 向上延伸 8px，可以按需要调高一些 */
       top: -8px;
       height: 8px;
-      /* 这里用 header 的背景色（按你的主题变量改），看起来就是一条空隙 */
-      background-color: rgb(var(--color-background));
     }
 
     .am-header__nav-submenu-list {
