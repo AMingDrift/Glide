@@ -77,37 +77,35 @@
       margin-left: 0.15rem;
     }
 
-    /* 下拉 / 子菜单容器 */
+    /* ===== 通用下拉菜单（主要给二级 dropdown 用） ===== */
     .am-header__nav-submenu {
       position: absolute;
       left: 0;
-      /* 先紧贴在 li 底部，然后整体再往下挪出“缝隙” */
-      top: 100%;
+      top: 100%; /* 紧贴父元素底部 */
       margin-top: 0;
       min-width: 12rem;
       padding: 0.5rem 0.75rem;
       opacity: 0;
       visibility: hidden;
-      /* 这里是出现/隐藏时的动效：从更低的位置浮上来 */
+      /* 默认是“向下浮现”的动效 */
       transform: translateY(0.75rem);
       transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
       z-index: var(--z-index-popup);
-      /* 子菜单自己的背景色，一般是卡片背景 */
       background-color: rgb(var(--color-background));
     }
 
-    /* 这块“桥接区”负责两件事：
-       1. 视觉上：用 header 背景色填充，看起来像中间有一条缝；
-       2. 交互上：扩展 submenu 的 hover 区域，鼠标经过这一段不会让菜单收起。
+    /* 顶部空隙：给二级 dropdown 用
+       - 功能：扩展 hover 区，防止从一级移到二级时掉下去
+       - 视觉：你已经删掉 background-color，因此只负责 hover，不遮挡边框和阴影
     */
     .am-header__nav-submenu::before {
       content: '';
       position: absolute;
       left: 0;
       right: 0;
-      /* 向上延伸 8px，可以按需要调高一些 */
       top: -8px;
       height: 8px;
+      /* background-color 建议保持删除，让 border / box-shadow 连贯 */
     }
 
     .am-header__nav-submenu-list {
@@ -116,11 +114,7 @@
       gap: 0.25rem;
     }
 
-    /* hover 展开逻辑：
-       - li:hover / :focus-within
-       - submenu-item:hover / :focus-within
-       - submenu 自己 hover / :focus-within（包括 ::before 那块）
-    */
+    /* hover 展开：包含 submenu 自己（包括 ::before 那块） */
     .am-header__nav-item--has-children:hover > .am-header__nav-submenu,
     .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu,
     .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu,
@@ -129,7 +123,7 @@
     .am-header__nav-submenu:focus-within {
       opacity: 1;
       visibility: visible;
-      /* 展开时回到“正常”的下移距离，这个值决定你看到的实际间距 */
+      /* 二级 dropdown 的最终“下移”距离：控制一级与二级之间的视觉间距 */
       transform: translateY(0.5rem);
     }
 
@@ -137,19 +131,48 @@
       transform: rotate(-90deg);
     }
 
+    /* 第二级 dropdown：相对顶层向下展开 */
     .am-header__nav-submenu--level-2 {
       top: 100%;
       left: 0;
       margin-top: 0;
       margin-left: 0;
+      /* 这里继续沿用通用的 Y 方向动画配置 */
     }
 
+    /* ===== 三级及更深：右侧 fly-out 菜单 ===== */
     .am-header__nav-submenu--level-3,
     .am-header__nav-submenu--deeper {
-      top: 0;
-      left: 100%;
+      top: 0; /* 和父级 submenu-item 顶部对齐 */
+      left: 100%; /* 紧贴在父菜单右侧 */
       margin-top: 0;
-      margin-left: 0.5rem;
+      margin-left: 0.5rem; /* 二级和三级之间的水平间距 */
+      /* 覆盖通用的“向下浮现”，改成“向右浮现” */
+      transform: translateX(0.75rem);
+    }
+
+    /* 右侧 flyout 的 hover 桥：放在左边，而不是上边 */
+    .am-header__nav-submenu--level-3::before,
+    .am-header__nav-submenu--deeper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      /* 从左边向回伸出一小条区域，做 hover 桥 */
+      left: -8px;
+      width: 8px;
+      height: auto;
+      /* 同样不设背景色，只扩大 hover 区，不影响 border / shadow 的视觉 */
+    }
+
+    /* 右侧 flyout 展开时：向右平移到最终位置 */
+    .am-header__nav-submenu--level-3:hover,
+    .am-header__nav-submenu--level-3:focus-within,
+    .am-header__nav-submenu--deeper:hover,
+    .am-header__nav-submenu--deeper:focus-within {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0.5rem);
     }
 
     .am-header__nav-submenu-link {
