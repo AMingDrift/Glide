@@ -1,6 +1,6 @@
 {% comment %} sections/am-header.liquid {% endcomment %}
 <header
-  class="{% render 'section-color-scheme', section: section, base_class: 'am-header' %} {{ section.settings.width }}"
+  class="{% render 'section-color-scheme', section: section, base_class: 'am-header' %} {{ section.settings.width }}{% if section.settings.enable_sticky_header %} am-header--sticky{% endif %}"
   data-section-id="{{ section.id }}"
   data-section-type="am-header"
 >
@@ -81,35 +81,35 @@
   Header Drawer：使用通用 am-drawer 组件
 {%- endcomment -%}
 {% capture header_drawer_header %}
-    <div class="am-header__drawer-header">
-      <div class="am-header__drawer-logo">
-        {% render 'am-header-logo', section: section %}
-      </div>
-      <button
-        class="am-header__drawer-close"
-        type="button"
-        aria-label="Close menu"
-        data-am-drawer-close
-      >
-        <span class="am-header__drawer-close-icon">×</span>
-      </button>
+  <div class="am-header__drawer-header">
+    <div class="am-header__drawer-logo">
+      {% render 'am-header-logo', section: section %}
     </div>
-  {% endcapture %}
+    <button
+      class="am-header__drawer-close"
+      type="button"
+      aria-label="Close menu"
+      data-am-drawer-close
+    >
+      <span class="am-header__drawer-close-icon">×</span>
+    </button>
+  </div>
+{% endcapture %}
 
 {% capture header_drawer_body %}
-    {% if section.settings.show_search_icon %}
-      <a
-        href="{{ routes.search_url }}"
-        class="am-header__drawer-search"
-      >
-        Search
-      </a>
-    {% endif %}
+  {% if section.settings.show_search_icon %}
+    <a
+      href="{{ routes.search_url }}"
+      class="am-header__drawer-search"
+    >
+      Search
+    </a>
+  {% endif %}
 
-    {% if section.settings.main_menu != blank %}
-      {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
-    {% endif %}
-  {% endcapture %}
+  {% if section.settings.main_menu != blank %}
+    {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
+  {% endif %}
+{% endcapture %}
 
 {% render 'am-drawer', id: 'am-header-drawer', header: header_drawer_header, body: header_drawer_body %}
 
@@ -118,6 +118,14 @@
     position: relative;
     z-index: var(--z-index-header, 20);
     padding: 0.75rem 1.5rem;
+  }
+
+  /* Sticky header 开关 */
+  .am-header--sticky {
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--z-index-header, 20) + 10);
+    background-color: rgba(var(--color-background), 1);
   }
 
   .am-header__inner {
@@ -261,6 +269,37 @@
       padding-inline: 1rem;
     }
   }
+
+  /* ============================
+     Header Drawer: offset 贴住 header 下边缘
+     ============================ */
+
+  :root {
+    --am-header-offset: 0px;
+  }
+
+  @media (max-width: 768px) {
+    .am-main-drawer#am-header-drawer {
+      top: var(--am-header-offset, 0px);
+      left: 0;
+      right: 0;
+      bottom: 0;
+
+      height: calc(100vh - var(--am-header-offset, 0px));
+      max-height: calc(100vh - var(--am-header-offset, 0px));
+      width: 100%;
+
+      border-radius: 0;
+      border: 0;
+
+      /* 从上方收起 / 展开 */
+      --am-drawer-transform-closed: translate3d(0, -100%, 0);
+    }
+
+    .am-main-drawer#am-header-drawer.am-main-drawer--open {
+      transform: translate3d(0, 0, 0);
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -295,6 +334,12 @@
       ],
       "default": "am-page-width",
       "label": "t:sections.all.settings.width.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_header",
+      "label": "Enable sticky header",
+      "default": false
     },
     {
       "type": "image_picker",
