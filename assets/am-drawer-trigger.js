@@ -22,6 +22,7 @@
     }
 
     handleClick(event) {
+      // 可以限制只响应 button 或带特定 data 属性的元素，这里简单写成「任何点击」
       const trigger = event.target.closest("button, a");
       if (!trigger || !this.contains(trigger)) return;
 
