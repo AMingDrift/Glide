@@ -1,19 +1,28 @@
 {% comment %} sections/am-header.liquid {% endcomment %}
 
 {%- comment -%}
-  Sticky 应用在 section wrapper（#shopify-section-{{ section.id }}）上：
-  - 始终设置 z-index，让整个 Header 区块（header + drawer）浮在内容和 overlay 之上
-  - 当开启 enable_sticky_header 时，再附加 position: sticky; top: 0;
+  Sticky 栈接入说明：
+
+  - 真正的 sticky 行为（position: sticky; top: X）由全局 JS（am-sticky-stack.js）统一处理
+  - 本 section 只负责：
+    1. 给 wrapper #shopify-section-{{ section.id }} 设置 z-index
+    2. 在 DOM 加载后，给 wrapper 设置 data-am-sticky-enabled="true/false"
 {%- endcomment -%}
+
 <style>
+  /* Header section wrapper 始终浮在内容和 overlay 之上 */
   #shopify-section-{{ section.id }} {
     z-index: var(--z-index-header, 50);
-    {% if section.settings.enable_sticky_header %}
-    position: sticky;
-    top: 0;
-    {% endif %}
   }
 </style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var wrapper = document.getElementById('shopify-section-{{ section.id }}');
+    if (!wrapper) return;
+    wrapper.setAttribute('data-am-sticky-enabled', {{ section.settings.enable_sticky_header | json }});
+  });
+</script>
 
 <header
   class="{% render 'section-color-scheme', section: section, base_class: 'am-header' %} {{ section.settings.width }}{% if section.settings.enable_sticky_header %} am-header--sticky{% endif %}"
@@ -136,7 +145,7 @@
     padding: 0.75rem 1.5rem;
   }
 
-  /* 目前仅作为标记类，如需 sticky 状态下加阴影等，可用此类 */
+  /* 仅作视觉标记：如果需要 sticky 状态下加阴影/背景，可在这里写 */
   .am-header--sticky {
     background-color: rgba(var(--color-background), 1);
   }
@@ -295,23 +304,18 @@
   }
 
   .am-main-drawer#am-header-drawer {
-    /* 顶部基于 header 当前 bottom 偏移（由 JS 在点击时设置） */
     top: var(--am-header-offset, 0px);
     left: 0;
     bottom: 0;
     right: auto;
 
-    /* 高度：视口高度减去 header 区当前高度 */
     height: calc(100vh - var(--am-header-offset, 0px));
     max-height: calc(100vh - var(--am-header-offset, 0px));
 
-    /* PC：左侧 drawer，宽度接近通用 drawer 宽度 */
     width: min(420px, 100%);
-
     border-radius: 0;
     border: 0;
 
-    /* 关闭态：在视口左侧以外；打开时从左滑入 */
     --am-drawer-transform-closed: translate3d(-100%, 0, 0);
   }
 
