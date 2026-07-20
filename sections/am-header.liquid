@@ -3,6 +3,8 @@
   class="{% render 'section-color-scheme', section: section, base_class: 'am-header' %} {{ section.settings.width }}"
   data-section-id="{{ section.id }}"
   data-section-type="am-header"
+  data-am-sticky-type="header"
+  data-am-sticky-enabled="{{ section.settings.enable_sticky_header }}"
 >
   <div class="am-header__inner">
     <div class="am-header__main">
@@ -322,7 +324,7 @@
     z-index: var(--z-index-header, 50);
     {% if section.settings.enable_sticky_header %}
     position: sticky;
-    top: 48;
+    top: 48px;
     {% endif %}
   }
 </style>
