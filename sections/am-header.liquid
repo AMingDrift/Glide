@@ -10,9 +10,12 @@
 {%- endcomment -%}
 
 <style>
-  /* Header section wrapper 始终浮在内容和 overlay 之上 */
   #shopify-section-{{ section.id }} {
-    z-index: var(--z-index-header, 50);
+    z-index: {% if section.settings.enable_sticky_header %}
+      calc(var(--z-index-header, 50) + 5)
+    {% else %}
+      var(--z-index-header, 50)
+    {% endif %};
   }
 </style>
 
