@@ -37,6 +37,7 @@
     <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'product-main.js' | asset_url }}" defer></script>
     <script src="{{ 'product-main-init.js' | asset_url }}" defer></script>
+    <script src="{{ 'am-sticky-stack.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'am-cart-line-item.js' | asset_url }}" defer></script>
     <script src="{{ 'am-cart-drawer-form.js' | asset_url }}" defer></script>
     <script src="{{ 'am-drawer-trigger.js' | asset_url }}" defer></script>
@@ -399,7 +400,5 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
-
-    <script src="{{ 'am-sticky-stack.js' | asset_url }}" defer="defer"></script>
   </body>
 </html>
