@@ -283,27 +283,25 @@
     --am-header-offset: 0px;
   }
 
-  @media (max-width: 768px) {
-    .am-main-drawer#am-header-drawer {
-      top: var(--am-header-offset, 0px);
-      left: 0;
-      right: 0;
-      bottom: 0;
+  .am-main-drawer#am-header-drawer {
+    top: var(--am-header-offset, 0px);
+    left: 0;
+    right: 0;
+    bottom: 0;
 
-      height: calc(100vh - var(--am-header-offset, 0px));
-      max-height: calc(100vh - var(--am-header-offset, 0px));
-      width: 100%;
+    height: calc(100vh - var(--am-header-offset, 0px));
+    max-height: calc(100vh - var(--am-header-offset, 0px));
+    width: 100%;
 
-      border-radius: 0;
-      border: 0;
+    border-radius: 0;
+    border: 0;
 
-      /* 从右侧收起 / 展开：关闭态在视口右侧以外 */
-      --am-drawer-transform-closed: translate3d(-100%, 0, 0);
-    }
+    /* 从右侧收起 / 展开：关闭态在视口右侧以外 */
+    --am-drawer-transform-closed: translate3d(-100%, 0, 0);
+  }
 
-    .am-main-drawer#am-header-drawer.am-main-drawer--open {
-      transform: translate3d(0, 0, 0);
-    }
+  .am-main-drawer#am-header-drawer.am-main-drawer--open {
+    transform: translate3d(0, 0, 0);
   }
 {% endstylesheet %}
 
