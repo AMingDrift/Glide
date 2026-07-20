@@ -186,13 +186,11 @@
         if (this._initialized) return;
         this._initialized = true;
 
-        // 初始状态（根据 open 属性决定是否一开始就是打开）
         this.setAttribute('aria-hidden', this.hasAttribute('open') ? 'false' : 'true');
         if (this.hasAttribute('open')) {
           this.classList.add('am-main-drawer--open');
         }
 
-        // 事件委托：在整个 drawer 上监听 click，而不是只绑在某个按钮上
         this.addEventListener('click', this.handleInternalClick);
         this.addEventListener('keydown', this.handleKeydown);
 
@@ -206,7 +204,6 @@
       }
 
       handleInternalClick(event) {
-        // 只有点击带 data-am-drawer-close 的元素（或其子元素）才关闭
         var closeBtn = event.target.closest('[data-am-drawer-close]');
         if (!closeBtn || !this.contains(closeBtn)) return;
         this.close();
@@ -225,9 +222,14 @@
         this.setAttribute('aria-hidden', 'false');
 
         if (!alreadyOpen) {
-          if (window.AmOverlay && window.AmOverlay.show) {
+          var noOverlay = this.getAttribute('data-no-overlay') === 'true';
+
+          // 只有在没有 data-no-overlay 时才调用全局 Overlay
+          if (!noOverlay && window.AmOverlay && window.AmOverlay.show) {
             window.AmOverlay.show(this);
           }
+
+          // 滚动锁仍然照常使用 data-lock-scroll 控制
           if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
             window.AmScrollLock.lock();
           }
@@ -241,7 +243,9 @@
         this.setAttribute('aria-hidden', 'true');
 
         if (wasOpen) {
-          if (window.AmOverlay && window.AmOverlay.hide) {
+          var noOverlay = this.getAttribute('data-no-overlay') === 'true';
+
+          if (!noOverlay && window.AmOverlay && window.AmOverlay.hide) {
             window.AmOverlay.hide(this);
           }
           if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
