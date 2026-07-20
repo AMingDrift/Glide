@@ -1,5 +1,6 @@
 // assets/am-sticky-stack.js
 (function () {
+  console.log("am-sticky-stack.js loaded");
   function updateStickyStack() {
     // 找到所有开启 sticky 的 section wrapper
     var stickySections = Array.from(document.querySelectorAll('.shopify-section[data-am-sticky-enabled="true"]'));
