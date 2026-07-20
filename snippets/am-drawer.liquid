@@ -14,6 +14,9 @@
   class="am-main-drawer"
   id="{{ id }}"
   data-lock-scroll="true"
+  {% if data_no_overlay %}
+    data-no-overlay="true"
+  {% endif %}
   aria-hidden="true"
 >
   <div class="am-main-drawer__inner">
