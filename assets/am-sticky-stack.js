@@ -7,6 +7,7 @@
 
     var currentTop = 0;
 
+    console.log(stickySections);
     stickySections.forEach(function (section) {
       // 确保使用 sticky 定位
       section.style.position = "sticky";
@@ -16,7 +17,6 @@
       var rect = section.getBoundingClientRect();
       var height = rect.height || section.offsetHeight || 0;
       currentTop += height;
-      console.log(height);
     });
   }
 
