@@ -15,6 +15,7 @@
       var rect = section.getBoundingClientRect();
       var height = rect.height || section.offsetHeight || 0;
       currentTop += height;
+      console.log(height);
     });
   }
 
