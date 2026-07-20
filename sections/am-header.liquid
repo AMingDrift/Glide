@@ -21,11 +21,11 @@
 </style>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
+  (function() {
     var wrapper = document.getElementById('shopify-section-{{ section.id }}');
     if (!wrapper) return;
     wrapper.setAttribute('data-am-sticky-enabled', {{ section.settings.enable_sticky_header | json }});
-  });
+  })();
 </script>
 
 <header
