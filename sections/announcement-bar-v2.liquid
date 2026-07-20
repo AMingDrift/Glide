@@ -242,6 +242,16 @@
   }
 {% endstylesheet %}
 
+<style>
+  #shopify-section-{{ section.id }} {
+    z-index: var(--z-index-header, 50);
+    {% if section.settings.enable_sticky_header %}
+    position: sticky;
+    top: 0;
+    {% endif %}
+  }
+</style>
+
 {% javascript %}
   (function () {
     const SECTION_SELECTOR = '.announcement-bar-v2';
