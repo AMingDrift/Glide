@@ -283,25 +283,42 @@
     --am-header-offset: 0px;
   }
 
+  /* Header 专用 drawer：PC + Mobile 都从左侧滑入，贴在当前 header 底部 */
   .am-main-drawer#am-header-drawer {
+    /* 顶部基于 header 当前 bottom 偏移，由 JS 在点击时设置 --am-header-offset */
     top: var(--am-header-offset, 0px);
     left: 0;
-    right: 0;
     bottom: 0;
 
+    /* 默认右侧不限制，让 width 决定宽度 */
+    right: auto;
+
+    /* 高度：视口高度减去 header 区当前高度（不管 sticky 与否） */
     height: calc(100vh - var(--am-header-offset, 0px));
     max-height: calc(100vh - var(--am-header-offset, 0px));
-    width: 100%;
+
+    /* PC 默认：左侧 side drawer，宽度和通用 drawer 接近 */
+    width: min(420px, 100%);
 
     border-radius: 0;
     border: 0;
 
-    /* 从右侧收起 / 展开：关闭态在视口右侧以外 */
+    /* 关闭态：在视口左侧以外，打开时从左滑入 */
     --am-drawer-transform-closed: translate3d(-100%, 0, 0);
   }
 
+  /* 打开态：沿用 am-drawer 的 open 逻辑 */
   .am-main-drawer#am-header-drawer.am-main-drawer--open {
     transform: translate3d(0, 0, 0);
+  }
+
+  /* 移动端：宽度改为全屏（更符合 drawer 覆盖导航的预期） */
+  @media (max-width: 768px) {
+    .am-main-drawer#am-header-drawer {
+      left: 0;
+      right: 0;
+      width: 100%;
+    }
   }
 {% endstylesheet %}
 
