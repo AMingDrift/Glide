@@ -289,22 +289,27 @@
   - [x] 支持宽度设置（`am-page-width` / `am-full-width`）
   - [x] 支持 color scheme 设置（`section-color-scheme`）
 
-- [ ] Logo & 品牌区域
+- [x] Logo & 品牌区域
   - [x] schema: `image_picker` + 文本 fallback（`shop.name`）
   - [x] snippet: `snippets/am-header-logo.liquid`
     - [x] 点击跳转到首页
     - [x] 控制最大宽度/高度
 
-- [ ] 主导航（桌面）
+- [x] 主导航（桌面）
   - [x] schema: 选择主菜单 `main_menu`
   - [x] snippet: `snippets/am-header-nav-desktop.liquid`
     - [x] 渲染一级菜单为水平导航
     - [x] 有子菜单时展示二级 dropdown（简单列表）
 
 - [ ] 移动端导航 Drawer
-  - [ ] 汉堡菜单图标（右侧）
+  - [x] 汉堡菜单图标（右侧）
   - [ ] snippet: `snippets/am-header-nav-mobile.liquid`
-    - [ ] Drawer 结构（overlay）
+    - [x] Drawer 结构（overlay）
+    - [x] PC端显示
+      - [x] 也可以显示侧边Drawer，但不占用整宽
+      - [x] header下方区域要有overlay，但header中内容仍然可以点击（）
+      - [ ] Bug: 点击drawer再点击 cart-drawer以后，点击header区域不能触发overlay关闭
+    - [ ] 实现 accordion 模式，保证所有用户都有一个稳定的移动导航；
     - [ ] 包含 logo、小型搜索入口（可选）、主菜单（支持二级折叠）
 
 - [x] 搜索入口（图标）
@@ -325,9 +330,9 @@
 
 ### 第二优先级：建议优先做 (v1.1 / v2 重要增强)
 
-- [ ] Sticky header 行为
-  - [ ] 支持 `none` / `header_only` / `header_and_announcement`
-  - [ ] 处理滚动时高度与 z-index
+- [x] Sticky header 行为
+  - [x] 支持 `none` / `header_only` / `header_and_announcement`
+  - [x] 处理滚动时高度与 z-index --> 使用了am-sticky-stack.js处理
 
 - [ ] 搜索浮层 / Predictive search
   - [ ] snippet: `snippets/am-header-search.liquid`
@@ -340,6 +345,8 @@
 - [ ] 在移动 Drawer 中加入 Localization & Social
   - [ ] country/region + language selector（复用 footer localization snippets）
   - [ ] `am-social-icons`（links 模式）
+  - [ ] 再实现 drilldown 模式，加上 schema 开关；
+  - [ ] 文案里加一句「适合大型类目站点」。
 
 ### 第三优先级：可选后续做 (细分 / 高级需求)
 
