@@ -320,6 +320,11 @@
 {% endstylesheet %}
 
 <style>
+  [data-am-sticky-section="true"][data-am-sticky-enabled="true"] {
+    position: sticky;
+    top: 0; /* JS 会覆盖掉这个 top */
+    z-index: var(--z-index-header, 50);
+  }
   #shopify-section-{{ section.id }} {
     z-index: var(--z-index-header, 50);
     {% if section.settings.enable_sticky_header %}
