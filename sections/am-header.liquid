@@ -1,10 +1,24 @@
 {% comment %} sections/am-header.liquid {% endcomment %}
+
+{%- comment -%}
+  Sticky 应用在 section wrapper（#shopify-section-{{ section.id }}）上：
+  - 始终设置 z-index，让整个 Header 区块（header + drawer）浮在内容和 overlay 之上
+  - 当开启 enable_sticky_header 时，再附加 position: sticky; top: 0;
+{%- endcomment -%}
+<style>
+  #shopify-section-{{ section.id }} {
+    z-index: var(--z-index-header, 50);
+    {% if section.settings.enable_sticky_header %}
+    position: sticky;
+    top: 0;
+    {% endif %}
+  }
+</style>
+
 <header
-  class="{% render 'section-color-scheme', section: section, base_class: 'am-header' %} {{ section.settings.width }}"
+  class="{% render 'section-color-scheme', section: section, base_class: 'am-header' %} {{ section.settings.width }}{% if section.settings.enable_sticky_header %} am-header--sticky{% endif %}"
   data-section-id="{{ section.id }}"
   data-section-type="am-header"
-  data-am-sticky-type="header"
-  data-am-sticky-enabled="{{ section.settings.enable_sticky_header }}"
 >
   <div class="am-header__inner">
     <div class="am-header__main">
@@ -118,15 +132,12 @@
 {% stylesheet %}
   .am-header {
     position: relative;
-    z-index: var(--z-index-header, 20);
+    z-index: var(--z-index-header, 50);
     padding: 0.75rem 1.5rem;
   }
 
-  /* Sticky header 开关 */
+  /* 目前仅作为标记类，如需 sticky 状态下加阴影等，可用此类 */
   .am-header--sticky {
-    position: sticky;
-    top: 0;
-    z-index: calc(var(--z-index-header, 20) + 10);
     background-color: rgba(var(--color-background), 1);
   }
 
@@ -206,7 +217,7 @@
   .am-header__icon-badge {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content center;
     min-width: 1.25rem;
     height: 1.25rem;
     border-radius: 999px;
@@ -273,43 +284,41 @@
   }
 
   /* ============================
-     Header Drawer: offset 贴住 header 下边缘
+     Header Drawer 位置与动画：
+     - 利用 --am-header-offset 让 drawer 贴住当前 header 底部
+     - PC：左侧 side drawer（宽度 ~420px）
+     - Mobile：全屏，从左滑入
      ============================ */
 
   :root {
     --am-header-offset: 0px;
   }
 
-  /* Header 专用 drawer：PC + Mobile 都从左侧滑入，贴在当前 header 底部 */
   .am-main-drawer#am-header-drawer {
-    /* 顶部基于 header 当前 bottom 偏移，由 JS 在点击时设置 --am-header-offset */
+    /* 顶部基于 header 当前 bottom 偏移（由 JS 在点击时设置） */
     top: var(--am-header-offset, 0px);
     left: 0;
     bottom: 0;
-
-    /* 默认右侧不限制，让 width 决定宽度 */
     right: auto;
 
-    /* 高度：视口高度减去 header 区当前高度（不管 sticky 与否） */
+    /* 高度：视口高度减去 header 区当前高度 */
     height: calc(100vh - var(--am-header-offset, 0px));
     max-height: calc(100vh - var(--am-header-offset, 0px));
 
-    /* PC 默认：左侧 side drawer，宽度和通用 drawer 接近 */
+    /* PC：左侧 drawer，宽度接近通用 drawer 宽度 */
     width: min(420px, 100%);
 
     border-radius: 0;
     border: 0;
 
-    /* 关闭态：在视口左侧以外，打开时从左滑入 */
+    /* 关闭态：在视口左侧以外；打开时从左滑入 */
     --am-drawer-transform-closed: translate3d(-100%, 0, 0);
   }
 
-  /* 打开态：沿用 am-drawer 的 open 逻辑 */
   .am-main-drawer#am-header-drawer.am-main-drawer--open {
     transform: translate3d(0, 0, 0);
   }
 
-  /* 移动端：宽度改为全屏（更符合 drawer 覆盖导航的预期） */
   @media (max-width: 768px) {
     .am-main-drawer#am-header-drawer {
       left: 0;
@@ -318,16 +327,6 @@
     }
   }
 {% endstylesheet %}
-
-<style>
-  #shopify-section-{{ section.id }} {
-    z-index: var(--z-index-header, 50);
-    {% if section.settings.enable_sticky_header %}
-    position: sticky;
-    top: 48px;
-    {% endif %}
-  }
-</style>
 
 {% schema %}
 {
