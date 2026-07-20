@@ -1,5 +1,20 @@
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
+<style>
+  /* Header section wrapper 始终浮在内容和 overlay 之上 */
+  #shopify-section-{{ section.id }} {
+    z-index: var(--z-index-header, 50);
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var wrapper = document.getElementById('shopify-section-{{ section.id }}');
+    if (!wrapper) return;
+    wrapper.setAttribute('data-am-sticky-enabled', {{ section.settings.enable_sticky_header | json }});
+  });
+</script>
+
 <section
   class="announcement-bar-v2 color-{{ section.settings.color_scheme }} {{ section.settings.width }}"
   role="region"
