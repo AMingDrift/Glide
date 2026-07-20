@@ -4,10 +4,6 @@
   /* Header section wrapper 始终浮在内容和 overlay 之上 */
   #shopify-section-{{ section.id }} {
     z-index: var(--z-index-header, 50);
-    {% if section.settings.enable_sticky_header %}
-      position: sticky;
-      top: 0;
-    {% endif %}
   }
 </style>
 
