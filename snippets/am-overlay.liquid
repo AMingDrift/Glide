@@ -42,7 +42,7 @@
   am-overlay {
     position: fixed;
     inset: 0;
-    z-index: var(--z-index-overlay);
+    z-index: var(--z-index-overlay, 40);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -52,6 +52,11 @@
   am-overlay.is-visible {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  /* 当需要盖住 header 时（例如 cart drawer），使用更高一层级 */
+  am-overlay.am-overlay--cover-header {
+    z-index: calc(var(--z-index-header, 50) + 1);
   }
 
   /* 半透明遮罩：默认方案，性能消耗最小 */
@@ -66,7 +71,6 @@
     backdrop-filter: blur(4px);
   }
 
-  /* 对不支持 backdrop-filter 的浏览器，降级为普通半透明 */
   @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
     am-overlay.am-overlay--blur {
       background-color: rgba(0, 0, 0, 0.4);
