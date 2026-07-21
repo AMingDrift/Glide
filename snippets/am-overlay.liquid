@@ -184,7 +184,6 @@
         if (stack.length === 0) {
           // 栈空：隐藏 overlay 并清掉标志类
           this.classList.remove('is-visible');
-          // this.classList.remove('am-overlay--below-header');
           this.hidden = true;
         } else {
           // 栈非空：根据新的栈顶 component 再次设置 below-header 状态
@@ -192,10 +191,8 @@
           var belowHeader = top.getAttribute('data-overlay-below-header') === 'true';
           if (belowHeader) {
             this.classList.add('am-overlay--below-header');
-            console.log('222');
           } else {
             this.classList.remove('am-overlay--below-header');
-            console.log('23333');
           }
         }
       }
