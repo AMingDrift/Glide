@@ -161,7 +161,7 @@
           this._stack.push(component);
         }
 
-        // 读取 drawer 上的 data-overlay-below-header 标记
+        // 根据当前打开的 component 设置 overlay 层级（是否在 header 下）
         var belowHeader = component.getAttribute('data-overlay-below-header') === 'true';
         if (belowHeader) {
           this.classList.add('am-overlay--below-header');
@@ -180,9 +180,21 @@
         if (index !== -1) {
           stack.splice(index, 1);
         }
+
         if (stack.length === 0) {
+          // 栈空：隐藏 overlay 并清掉标志类
           this.classList.remove('is-visible');
+          this.classList.remove('am-overlay--below-header');
           this.hidden = true;
+        } else {
+          // 栈非空：根据新的栈顶 component 再次设置 below-header 状态
+          var top = stack[stack.length - 1];
+          var belowHeader = top.getAttribute('data-overlay-below-header') === 'true';
+          if (belowHeader) {
+            this.classList.add('am-overlay--below-header');
+          } else {
+            this.classList.remove('am-overlay--below-header');
+          }
         }
       }
     }
