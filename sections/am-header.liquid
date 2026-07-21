@@ -90,9 +90,15 @@
           菜单按钮：打开 header drawer（am-header-drawer）
         {%- endcomment -%}
         <am-drawer-trigger data-drawer-id="am-header-drawer">
-          <span class="am-header__icon-inner">
-            <span class="am-header__icon-burger"></span>
-          </span>
+          <button
+            class="am-header__icon am-header__icon--menu"
+            type="button"
+            aria-label="Open menu"
+          >
+            <span class="am-header__icon-inner">
+              <span class="am-header__icon-burger"></span>
+            </span>
+          </button>
         </am-drawer-trigger>
       </div>
     </div>
