@@ -42,7 +42,8 @@
   am-overlay {
     position: fixed;
     inset: 0;
-    z-index: var(--z-index-overlay, 40);
+    /* 默认：盖住 header，用更高一层级 */
+    z-index: var(--z-index-overlay-cover-header, 56);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -54,9 +55,9 @@
     pointer-events: auto;
   }
 
-  /* 当需要盖住 header 时（例如 cart drawer），使用更高一层级 */
-  am-overlay.am-overlay--cover-header {
-    z-index: calc(var(--z-index-overlay-cover-header));
+  /* 当需要在 header 下面时（仅 header drawer），降低到基础 overlay 层级 */
+  am-overlay.am-overlay--below-header {
+    z-index: var(--z-index-overlay, 40);
   }
 
   /* 半透明遮罩：默认方案，性能消耗最小 */
