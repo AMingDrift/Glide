@@ -358,6 +358,55 @@
   }
 {% endstylesheet %}
 
+{% javascript %}
+  (function () {
+    var drawer = document.getElementById('am-header-drawer');
+    var toggleButton = document.querySelector('[data-am-header-menu-toggle]');
+
+    if (!drawer || !toggleButton) return;
+
+    // 1. 点击按钮时 toggle drawer
+    toggleButton.addEventListener('click', function (event) {
+      event.preventDefault();
+
+      var isOpen = drawer.classList.contains('am-main-drawer--open');
+
+      if (isOpen) {
+        // 已打开 → 关闭
+        if (typeof drawer.close === 'function') {
+          drawer.close();
+        }
+      } else {
+        // 未打开 → 打开
+        if (typeof drawer.open === 'function') {
+          drawer.open();
+        }
+      }
+    });
+
+    // 2. 通过 MutationObserver 观察 drawer 的 class 变化
+    //    当 class 中含 am-main-drawer--open 时，给按钮加 is-open
+    if (window.MutationObserver) {
+      var observer = new MutationObserver(function (mutations) {
+        mutations.forEach(function (mutation) {
+          if (mutation.attributeName === 'class') {
+            var isOpen = drawer.classList.contains('am-main-drawer--open');
+            toggleButton.classList.toggle('is-open', isOpen);
+          }
+        });
+      });
+
+      observer.observe(drawer, { attributes: true });
+    } else {
+      // 兼容极旧浏览器：简单轮询（可选）
+      setInterval(function () {
+        var isOpen = drawer.classList.contains('am-main-drawer--open');
+        toggleButton.classList.toggle('is-open', isOpen);
+      }, 200);
+    }
+  })();
+{% endjavascript %}
+
 {% schema %}
 {
   "name": "Header",
