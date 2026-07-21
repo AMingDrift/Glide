@@ -35,20 +35,7 @@
   <div class="am-header__inner">
     <div class="am-header__main">
       <div class="am-header__left">
-        {%- comment -%}
-          菜单按钮：打开 header drawer（am-header-drawer）
-        {%- endcomment -%}
-        <button
-          class="am-header__icon am-header__icon--menu"
-          type="button"
-          aria-label="Open menu"
-          data-am-header-menu-toggle
-        >
-          <span class="am-header__icon-inner">
-            <span class="am-header__icon-burger"></span>
-            <span class="am-header__icon-close">×</span>
-          </span>
-        </button>
+        {% render 'am-header-menu-toggle' %}
         {% render 'am-header-logo', section: section %}
       </div>
 
