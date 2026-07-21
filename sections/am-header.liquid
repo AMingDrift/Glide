@@ -365,7 +365,30 @@
 
     if (!drawer || !toggleButton) return;
 
-    // 1. 点击按钮时 toggle drawer
+    // 计算 header 底部位置，并设置 --am-header-offset + data-no-overlay（原先 am-drawer-trigger.js 里的逻辑）
+    function prepareHeaderDrawer() {
+      var headerEl = document.querySelector('.am-header');
+      var offset = 0;
+
+      if (headerEl) {
+        var rect = headerEl.getBoundingClientRect();
+        var bottom = rect.bottom;
+        offset = bottom > 0 ? bottom : 0;
+      }
+
+      drawer.style.setProperty('--am-header-offset', offset + 'px');
+
+      var isMobile = window.innerWidth <= 768;
+      if (isMobile) {
+        // Mobile：不显示 overlay，但仍锁滚动
+        drawer.setAttribute('data-no-overlay', 'true');
+      } else {
+        // PC：有 overlay（层级由 overlay 组件控制）
+        drawer.removeAttribute('data-no-overlay');
+      }
+    }
+
+    // 点击按钮时 toggle header drawer
     toggleButton.addEventListener('click', function (event) {
       event.preventDefault();
 
@@ -377,15 +400,15 @@
           drawer.close();
         }
       } else {
-        // 未打开 → 打开
+        // 未打开 → 打开前，先准备 offset 和 overlay 行为
+        prepareHeaderDrawer();
         if (typeof drawer.open === 'function') {
           drawer.open();
         }
       }
     });
 
-    // 2. 通过 MutationObserver 观察 drawer 的 class 变化
-    //    当 class 中含 am-main-drawer--open 时，给按钮加 is-open
+    // 观察 drawer 的 class 变化，保持按钮 is-open 状态和图标同步
     if (window.MutationObserver) {
       var observer = new MutationObserver(function (mutations) {
         mutations.forEach(function (mutation) {
@@ -398,12 +421,19 @@
 
       observer.observe(drawer, { attributes: true });
     } else {
-      // 兼容极旧浏览器：简单轮询（可选）
+      // 极少数旧浏览器备用：简单轮询（可选）
       setInterval(function () {
         var isOpen = drawer.classList.contains('am-main-drawer--open');
         toggleButton.classList.toggle('is-open', isOpen);
       }, 200);
     }
+
+    // 可选：如果你希望在窗口尺寸变化、且 drawer 当前是打开状态时，重新调整 offset/overlay
+    window.addEventListener('resize', function () {
+      if (drawer.classList.contains('am-main-drawer--open')) {
+        prepareHeaderDrawer();
+      }
+    });
   })();
 {% endjavascript %}
 
