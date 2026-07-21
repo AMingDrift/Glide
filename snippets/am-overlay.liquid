@@ -186,14 +186,17 @@
           this.classList.remove('is-visible');
           this.classList.remove('am-overlay--below-header');
           this.hidden = true;
+          console.log('1111');
         } else {
           // 栈非空：根据新的栈顶 component 再次设置 below-header 状态
           var top = stack[stack.length - 1];
           var belowHeader = top.getAttribute('data-overlay-below-header') === 'true';
           if (belowHeader) {
             this.classList.add('am-overlay--below-header');
+            console.log('222');
           } else {
             this.classList.remove('am-overlay--below-header');
+            console.log('23333');
           }
         }
       }
