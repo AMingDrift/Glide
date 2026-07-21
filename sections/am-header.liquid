@@ -35,6 +35,21 @@
   <div class="am-header__inner">
     <div class="am-header__main">
       <div class="am-header__left">
+        {%- comment -%}
+          菜单按钮：打开 header drawer（am-header-drawer）
+        {%- endcomment -%}
+        <am-drawer-trigger data-drawer-id="am-header-drawer">
+          <a
+            href="#"
+            class="am-header__icon am-header__icon--menu"
+            type="button"
+            aria-label="Open menu"
+          >
+            <span class="am-header__icon-inner">
+              <span class="am-header__icon-burger"></span>
+            </span>
+          </a>
+        </am-drawer-trigger>
         {% render 'am-header-logo', section: section %}
       </div>
 
@@ -85,22 +100,6 @@
             </a>
           </am-drawer-trigger>
         {% endif %}
-
-        {%- comment -%}
-          菜单按钮：打开 header drawer（am-header-drawer）
-        {%- endcomment -%}
-        <am-drawer-trigger data-drawer-id="am-header-drawer">
-          <a
-            href="#"
-            class="am-header__icon am-header__icon--menu"
-            type="button"
-            aria-label="Open menu"
-          >
-            <span class="am-header__icon-inner">
-              <span class="am-header__icon-burger"></span>
-            </span>
-          </a>
-        </am-drawer-trigger>
       </div>
     </div>
   </div>
