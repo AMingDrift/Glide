@@ -159,6 +159,15 @@
         if (this._stack.indexOf(component) === -1) {
           this._stack.push(component);
         }
+
+        // 根据 component 属性决定 overlay 是否盖住 header
+        var coverHeader = component.getAttribute('data-overlay-cover-header') === 'true';
+        if (coverHeader) {
+          this.classList.add('am-overlay--cover-header');
+        } else {
+          this.classList.remove('am-overlay--cover-header');
+        }
+
         this.hidden = false;
         this.classList.add('is-visible');
       }
@@ -176,7 +185,6 @@
         }
       }
     }
-
     customElements.define('am-overlay', AmOverlayElement);
   })();
 {% endjavascript %}
