@@ -31,29 +31,6 @@
       const drawer = document.getElementById(drawerId);
       if (!drawer || typeof drawer.open !== "function") return;
 
-      // 只针对 header drawer 做特殊处理
-      if (drawerId === "am-header-drawer") {
-        const headerEl = document.querySelector(".am-header");
-        let offset = 0;
-
-        if (headerEl) {
-          const rect = headerEl.getBoundingClientRect();
-          const bottom = rect.bottom;
-          offset = bottom > 0 ? bottom : 0;
-        }
-
-        drawer.style.setProperty("--am-header-offset", offset + "px");
-
-        // 仅针对 header drawer：Mobile 下无 overlay，PC 下有 overlay
-        const isMobile = window.innerWidth <= 768;
-
-        if (isMobile) {
-          drawer.setAttribute("data-no-overlay", "true");
-        } else {
-          drawer.removeAttribute("data-no-overlay");
-        }
-      }
-
       event.preventDefault();
       drawer.open();
     }
