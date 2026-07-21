@@ -230,6 +230,25 @@
     border-top: 2px solid currentColor;
   }
 
+  /* 默认隐藏关闭图标 */
+  .am-header__icon-close {
+    display: none;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  /* Drawer 打开时：菜单按钮添加 is-open
+     - 隐藏汉堡
+     - 显示关闭图标
+  */
+  .am-header__icon--menu.is-open .am-header__icon-burger {
+    display: none;
+  }
+
+  .am-header__icon--menu.is-open .am-header__icon-close {
+    display: inline-block;
+  }
+
   .am-header__icon-badge {
     display: inline-flex;
     align-items: center;
