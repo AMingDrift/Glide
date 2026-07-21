@@ -161,12 +161,12 @@
           this._stack.push(component);
         }
 
-        // 根据 component 属性决定 overlay 是否盖住 header
-        var coverHeader = component.getAttribute('data-overlay-cover-header') === 'true';
-        if (coverHeader) {
-          this.classList.add('am-overlay--cover-header');
+        // 读取 drawer 上的 data-overlay-below-header 标记
+        var belowHeader = component.getAttribute('data-overlay-below-header') === 'true';
+        if (belowHeader) {
+          this.classList.add('am-overlay--below-header');
         } else {
-          this.classList.remove('am-overlay--cover-header');
+          this.classList.remove('am-overlay--below-header');
         }
 
         this.hidden = false;
@@ -186,6 +186,7 @@
         }
       }
     }
+
     customElements.define('am-overlay', AmOverlayElement);
   })();
 {% endjavascript %}
