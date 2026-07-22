@@ -281,12 +281,24 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       return panel.getAttribute('data-parent-id') || 'root';
     }
 
-    function setPanelTransform(panel, xPercent) {
-      panel.style.transform = 'translate3d(' + xPercent + '%, 0, 0)';
+    function getPanelWidth() {
+      var rect = root.getBoundingClientRect();
+      var w = rect.width || root.offsetWidth || 0;
+      if (!w) {
+        // 兜底，避免 width=0 时动画全部堆在一起
+        w = 320;
+      }
+      return w;
     }
 
-    // 初始化：root 在 0，其它全部在 100%
-    (function initPanels() {
+    function setPanelX(panel, x) {
+      panel.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+    }
+
+    // 初始化：root 在 0，其它全部在右侧 ( +width )
+    function initPanels() {
+      var width = getPanelWidth();
+
       for (var i = 0; i < panels.length; i++) {
         var panel = panels[i];
         var id = panel.getAttribute('data-panel-id');
@@ -296,68 +308,74 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
         if (id === 'root') {
           panel.classList.add('am-header-drawer-menu__panel--active');
-          setPanelTransform(panel, 0);
+          setPanelX(panel, 0);
         } else {
           panel.classList.remove('am-header-drawer-menu__panel--active');
-          setPanelTransform(panel, 100);
+          setPanelX(panel, width);
         }
       }
+
       activePanelId = 'root';
-    })();
+    }
+
+    initPanels();
 
     function setActivePanel(nextId, isBack) {
-      console.log('setActivePanel', nextId);
       if (nextId === activePanelId) return;
 
       var currentPanel = getPanelById(activePanelId);
       var nextPanel = getPanelById(nextId);
       if (!nextPanel) return;
 
-      // 目标面板先标记为 active，确保 opacity/pointer-events 正常
+      var width = getPanelWidth();
+
+      // 目标面板在动画期间必须是 active，保证 opacity/pointer-events 正常
       nextPanel.classList.add('am-header-drawer-menu__panel--active');
       nextPanel.classList.add('am-header-drawer-menu__panel--animating');
 
+      if (currentPanel) {
+        currentPanel.classList.add('am-header-drawer-menu__panel--animating');
+      }
+
       if (isBack) {
-        // 返回上一级：current 0 -> 100，next 保持 0
-        setPanelTransform(nextPanel, 0);
+        // 返回上一级：
+        // - parent（nextPanel）从 -w 滑到 0（如果此前是左侧状态）
+        // - currentPanel 从 0 滑到 +w，向右退场
+        setPanelX(nextPanel, -width);
+        setPanelX(currentPanel, 0);
 
-        if (currentPanel) {
-          currentPanel.classList.add('am-header-drawer-menu__panel--animating');
-          setPanelTransform(currentPanel, 0);
-
-          requestAnimationFrame(function () {
-            setPanelTransform(currentPanel, 100);
-          });
-        }
-      } else {
-        // 前进到下一级（简化版）：
-        // - currentPanel 保持在 0，不做 transform 动画
-        // - nextPanel 从 100 -> 0，从右滑入覆盖 current
-
-        if (currentPanel) {
-          // 让 current 一直保持 active + transform(0)，作为背景
-          currentPanel.classList.add('am-header-drawer-menu__panel--active');
-          currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
-          setPanelTransform(currentPanel, 0);
-        }
-
-        // 新面板从右侧开始
-        setPanelTransform(nextPanel, 100);
         requestAnimationFrame(function () {
-          setPanelTransform(nextPanel, 0);
+          setPanelX(nextPanel, 0);
+          setPanelX(currentPanel, width);
+        });
+      } else {
+        // 前进到下一级：
+        // - currentPanel 从 0 滑到 -w，向左退场
+        // - nextPanel 从 +w 滑到 0，从右进场
+        if (currentPanel) {
+          setPanelX(currentPanel, 0);
+        }
+        setPanelX(nextPanel, width);
+
+        requestAnimationFrame(function () {
+          if (currentPanel) {
+            setPanelX(currentPanel, -width);
+          }
+          setPanelX(nextPanel, 0);
         });
       }
 
-      // 动画结束后清理 currentPanel 的 active（仅返回时需要），避免闪烁
+      // 动画结束后清理旧面板状态，避免闪烁 / 残留
       setTimeout(function () {
-        if (currentPanel && isBack) {
+        if (currentPanel) {
           currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
+          // 动画已经把 current 带到屏外 (-w 或 +w)，这里只移除 active 即可
           currentPanel.classList.remove('am-header-drawer-menu__panel--active');
-          // 返回时 current 已在 100%，不需要 reset transform
         }
 
         nextPanel.classList.remove('am-header-drawer-menu__panel--animating');
-        setPanelTransform(nextPanel, 0);
+        // 确保 nextPanel 停在 0
+        setPanelX(nextPanel, 0);
       }, 220);
 
       activePanelId = nextId;
@@ -413,22 +431,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     });
 
     function resetToRoot() {
-      for (var i = 0; i < panels.length; i++) {
-        var panel = panels[i];
-        var id = panel.getAttribute('data-panel-id');
-
-        panel.classList.remove('am-header-drawer-menu__panel--animating');
-        panel.classList.remove('am-header-drawer-menu__panel--enter-from-right');
-
-        if (id === 'root') {
-          panel.classList.add('am-header-drawer-menu__panel--active');
-          setPanelTransform(panel, 0);
-        } else {
-          panel.classList.remove('am-header-drawer-menu__panel--active');
-          setPanelTransform(panel, 100);
-        }
-      }
-      activePanelId = 'root';
+      initPanels();
     }
 
     var drawer = root.closest('.am-main-drawer');
@@ -446,5 +449,10 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
       observer.observe(drawer, { attributes: true });
     }
+
+    // 可选：如果你希望在 resize 时也重算位置，可以打开这段
+    // window.addEventListener("resize", function() {
+    //   resetToRoot();
+    // });
   })();
 {% endjavascript %}
