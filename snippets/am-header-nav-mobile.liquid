@@ -1,5 +1,5 @@
 {% doc %}
-  Mobile / drawer navigation for am-header.
+  Mobile / drawer navigation for am-header...
 Drilldown navigation (up to 3 levels) based on a link_list setting.
 
   @param {linklist} menu - The main menu selected in the header section
@@ -7,7 +7,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
   @example
   {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
 {% enddoc %}
-
 {%- if menu and menu.links and menu.links.size > 0 -%}
   <nav
     class="am-header-drawer-menu"
