@@ -317,9 +317,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       nextPanel.classList.add('am-header-drawer-menu__panel--animating');
 
       if (isBack) {
-        // 返回上一级：
-        // - nextPanel（上一级）保持在 0（左侧不动）
-        // - currentPanel 从 0 -> 100，向右滑出
+        // 返回上一级：current 0 -> 100，next 保持 0
         setPanelTransform(nextPanel, 0);
 
         if (currentPanel) {
@@ -331,38 +329,33 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
           });
         }
       } else {
-        // 前进到下一级：
-        // - currentPanel 从 0 -> -100，向左滑出
-        // - nextPanel 从 100 -> 0，从右滑入
+        // 前进到下一级（简化版）：
+        // - currentPanel 保持在 0，不做 transform 动画
+        // - nextPanel 从 100 -> 0，从右滑入覆盖 current
+
         if (currentPanel) {
-          currentPanel.classList.add('am-header-drawer-menu__panel--animating');
+          // 让 current 一直保持 active + transform(0)，作为背景
+          currentPanel.classList.add('am-header-drawer-menu__panel--active');
+          currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
           setPanelTransform(currentPanel, 0);
         }
 
         // 新面板从右侧开始
         setPanelTransform(nextPanel, 100);
-        nextPanel.classList.add('am-header-drawer-menu__panel--enter-from-right');
-
         requestAnimationFrame(function () {
-          if (currentPanel) {
-            setPanelTransform(currentPanel, -100);
-          }
           setPanelTransform(nextPanel, 0);
-          nextPanel.classList.remove('am-header-drawer-menu__panel--enter-from-right');
         });
       }
 
-      // 动画结束后清理当前面板状态，避免闪烁
+      // 动画结束后清理 currentPanel 的 active（仅返回时需要），避免闪烁
       setTimeout(function () {
-        if (currentPanel) {
+        if (currentPanel && isBack) {
           currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
-          // 动画完成后再移除 active，这样 current 在过渡期间始终可见
           currentPanel.classList.remove('am-header-drawer-menu__panel--active');
-          // 不强制 reset transform，保留在 -100 或 100 的位置
+          // 返回时 current 已在 100%，不需要 reset transform
         }
 
         nextPanel.classList.remove('am-header-drawer-menu__panel--animating');
-        // 确保 nextPanel 稳定在 0
         setPanelTransform(nextPanel, 0);
       }, 220);
 
