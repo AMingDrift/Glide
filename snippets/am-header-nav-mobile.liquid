@@ -281,7 +281,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       var rect = root.getBoundingClientRect();
       var w = rect.width || root.offsetWidth || 0;
       if (!w) {
-        // 兜底，避免 width=0 时动画全部堆在一起
         w = 320;
       }
       return w;
@@ -291,7 +290,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       panel.style.transform = 'translate3d(' + x + 'px, 0, 0)';
     }
 
-    // 初始化：root 在 0，其它全部在右侧 ( +width )
+    // 初始化：root 在 0，其它全部在右侧 +width
     function initPanels() {
       var width = getPanelWidth();
 
@@ -324,7 +323,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
       var width = getPanelWidth();
 
-      // 目标面板在动画期间必须是 active，保证 opacity/pointer-events 正常
+      // 目标面板在动画期间必须是 active
       nextPanel.classList.add('am-header-drawer-menu__panel--active');
       nextPanel.classList.add('am-header-drawer-menu__panel--animating');
 
@@ -334,19 +333,23 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
       if (isBack) {
         // 返回上一级：
-        // - parent（nextPanel）从 -w 滑到 0（如果此前是左侧状态）
-        // - currentPanel 从 0 滑到 +w，向右退场
+        // parent(next) 从 -w -> 0
+        // current     从  0 -> +w
         setPanelX(nextPanel, -width);
-        setPanelX(currentPanel, 0);
+        if (currentPanel) {
+          setPanelX(currentPanel, 0);
+        }
 
         requestAnimationFrame(function () {
           setPanelX(nextPanel, 0);
-          setPanelX(currentPanel, width);
+          if (currentPanel) {
+            setPanelX(currentPanel, width);
+          }
         });
       } else {
         // 前进到下一级：
-        // - currentPanel 从 0 滑到 -w，向左退场
-        // - nextPanel 从 +w 滑到 0，从右进场
+        // current 从  0 -> -w
+        // next    从 +w ->  0
         if (currentPanel) {
           setPanelX(currentPanel, 0);
         }
@@ -360,16 +363,18 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
         });
       }
 
-      // 动画结束后清理旧面板状态，避免闪烁 / 残留
+      // 动画结束后，重置离场面板的位置，避免偏移残留
       setTimeout(function () {
         if (currentPanel) {
           currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
-          // 动画已经把 current 带到屏外 (-w 或 +w)，这里只移除 active 即可
+
+          // 无论是前进还是返回，离场的 current 都应该被放回右侧 +w，
+          // 这样下次再参与动画时，起点是干净的一致状态。
+          setPanelX(currentPanel, width);
           currentPanel.classList.remove('am-header-drawer-menu__panel--active');
         }
 
         nextPanel.classList.remove('am-header-drawer-menu__panel--animating');
-        // 确保 nextPanel 停在 0
         setPanelX(nextPanel, 0);
       }, 220);
 
@@ -445,7 +450,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       observer.observe(drawer, { attributes: true });
     }
 
-    // 可选：如果你希望在 resize 时也重算位置，可以打开这段
+    // 如果你希望在 resize 时也重置一次状态，可以取消下面注释
     // window.addEventListener("resize", function() {
     //   resetToRoot();
     // });
