@@ -306,6 +306,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     })();
 
     function setActivePanel(nextId, isBack) {
+      console.log('setActivePanel', nextId);
       if (nextId === activePanelId) return;
 
       var currentPanel = getPanelById(activePanelId);
