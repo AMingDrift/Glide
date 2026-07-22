@@ -227,6 +227,11 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     cursor: pointer;
   }
 
+  .am-header-drawer-menu__panel:not(.am-header-drawer-menu__panel--active) {
+    visibility: hidden; /* 或者使用 display: none; 如果不需要过渡动画 */
+    pointer-events: none;
+  }
+
   .am-header-drawer-menu__link--has-children .am-header-drawer-menu__link-icon {
     font-size: 0.75rem;
   }
