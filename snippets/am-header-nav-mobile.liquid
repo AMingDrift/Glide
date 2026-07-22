@@ -232,6 +232,12 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     pointer-events: none;
   }
 
+  .am-header-drawer-menu {
+    position: relative;
+    overflow: hidden; /* 必须确保溢出被隐藏 */
+    width: 100%; /* 或确定的 690px */
+  }
+
   .am-header-drawer-menu__link--has-children .am-header-drawer-menu__link-icon {
     font-size: 0.75rem;
   }
