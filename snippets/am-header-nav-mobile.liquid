@@ -1,97 +1,387 @@
-{% comment %} snippets/am-header-nav-mobile.liquid {% endcomment %}
 {% doc %}
-  Mobile navigation drawer content for header.
+  Mobile / drawer navigation for am-header.
+Drilldown navigation (up to 3 levels) based on a link_list setting.
+
+  @param {linklist} menu - The main menu selected in the header section
+
+  @example
+  {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
 {% enddoc %}
 
-{% if menu != blank and menu.links.size > 0 %}
-  <nav class="am-header__nav-mobile" aria-label="Main navigation">
-    <ul class="am-header__nav-mobile-list" role="list">
-      {% for link in menu.links %}
-        {% assign has_children = false %}
-        {% if link.links and link.links.size > 0 %}
-          {% assign has_children = true %}
-        {% endif %}
-        <li class="am-header__nav-mobile-item{% if has_children %} am-header__nav-mobile-item--has-children{% endif %}">
-          {% if has_children %}
-            <details class="am-header__nav-mobile-details">
-              <summary class="am-header__nav-mobile-summary">
-                <span class="am-header__nav-mobile-link-text">{{ link.title }}</span>
-                <span class="am-header__nav-mobile-summary-icon">+</span>
-              </summary>
-              <ul class="am-header__nav-mobile-sublist" role="list">
-                {% for child in link.links %}
-                  <li class="am-header__nav-mobile-subitem">
+{%- if menu and menu.links and menu.links.size > 0 -%}
+  <nav
+    class="am-header-drawer-menu"
+    data-am-header-drawer-menu
+    aria-label="{{ 'navigation.drawer.aria_label' | t }}"
+  >
+    <div
+      class="am-header-drawer-menu__panel am-header-drawer-menu__panel--active"
+      data-am-header-drawer-panel
+      data-panel-id="root"
+      data-level="1"
+    >
+      <ul class="am-header-drawer-menu__list" role="menu">
+        {%- for link in menu.links -%}
+          {%- assign has_children = link.links.size > 0 -%}
+          <li class="am-header-drawer-menu__item" role="none">
+            {%- if has_children -%}
+              <button
+                type="button"
+                class="am-header-drawer-menu__link am-header-drawer-menu__link--has-children"
+                role="menuitem"
+                data-am-header-drawer-next
+                data-am-header-drawer-target-id="{{ forloop.index0 }}"
+              >
+                <span class="am-header-drawer-menu__link-label">{{ link.title }}</span>
+                <span class="am-header-drawer-menu__link-icon" aria-hidden="true">&#8250;</span>
+              </button>
+            {%- else -%}
+              <a
+                href="{{ link.url }}"
+                class="am-header-drawer-menu__link"
+                role="menuitem"
+              >
+                <span class="am-header-drawer-menu__link-label">{{ link.title }}</span>
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    {%- for link in menu.links -%}
+      {%- if link.links.size > 0 -%}
+        <div
+          class="am-header-drawer-menu__panel"
+          data-am-header-drawer-panel
+          data-panel-id="{{ forloop.index0 }}"
+          data-parent-id="root"
+          data-level="2"
+        >
+          <header class="am-header-drawer-menu__panel-header">
+            <button
+              type="button"
+              class="am-header-drawer-menu__back"
+              data-am-header-drawer-back
+              aria-label="{{ 'navigation.drawer.back' | t }}"
+            >
+              <span class="am-header-drawer-menu__back-icon" aria-hidden="true">&#8249;</span>
+            </button>
+            <div class="am-header-drawer-menu__title">
+              {{ link.title }}
+            </div>
+          </header>
+
+          <ul class="am-header-drawer-menu__list" role="menu">
+            {%- for child_link in link.links -%}
+              {%- assign child_has_children = child_link.links.size > 0 -%}
+              <li class="am-header-drawer-menu__item" role="none">
+                {%- if child_has_children -%}
+                  <button
+                    type="button"
+                    class="am-header-drawer-menu__link am-header-drawer-menu__link--has-children"
+                    role="menuitem"
+                    data-am-header-drawer-next
+                    data-am-header-drawer-target-id="{{ forloop.parentloop.index0 }}-{{ forloop.index0 }}"
+                  >
+                    <span class="am-header-drawer-menu__link-label">{{ child_link.title }}</span>
+                    <span class="am-header-drawer-menu__link-icon" aria-hidden="true">&#8250;</span>
+                  </button>
+                {%- else -%}
+                  <a
+                    href="{{ child_link.url }}"
+                    class="am-header-drawer-menu__link"
+                    role="menuitem"
+                  >
+                    <span class="am-header-drawer-menu__link-label">{{ child_link.title }}</span>
+                  </a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+
+        {%- for child_link in link.links -%}
+          {%- if child_link.links.size > 0 -%}
+            <div
+              class="am-header-drawer-menu__panel"
+              data-am-header-drawer-panel
+              data-panel-id="{{ forloop.parentloop.index0 }}-{{ forloop.index0 }}"
+              data-parent-id="{{ forloop.parentloop.index0 }}"
+              data-level="3"
+            >
+              <header class="am-header-drawer-menu__panel-header">
+                <button
+                  type="button"
+                  class="am-header-drawer-menu__back"
+                  data-am-header-drawer-back
+                  aria-label="{{ 'navigation.drawer.back' | t }}"
+                >
+                  <span class="am-header-drawer-menu__back-icon" aria-hidden="true">&#8249;</span>
+                </button>
+                <div class="am-header-drawer-menu__title">
+                  {{ child_link.title }}
+                </div>
+              </header>
+
+              <ul class="am-header-drawer-menu__list" role="menu">
+                {%- for grandchild_link in child_link.links -%}
+                  <li class="am-header-drawer-menu__item" role="none">
                     <a
-                      href="{{ child.url }}"
-                      class="am-header__nav-mobile-sublink"
-                      {% if child.current %}
-                        aria-current="page"
-                      {% endif %}
+                      href="{{ grandchild_link.url }}"
+                      class="am-header-drawer-menu__link"
+                      role="menuitem"
                     >
-                      {{ child.title }}
+                      <span class="am-header-drawer-menu__link-label">{{ grandchild_link.title }}</span>
                     </a>
                   </li>
-                {% endfor %}
+                {%- endfor -%}
               </ul>
-            </details>
-          {% else %}
-            <a
-              href="{{ link.url }}"
-              class="am-header__nav-mobile-link"
-              {% if link.current %}
-                aria-current="page"
-              {% endif %}
-            >
-              {{ link.title }}
-            </a>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
   </nav>
-{% endif %}
+{%- endif -%}
 
 {% stylesheet %}
-  .am-header__nav-mobile-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+  .am-header-drawer-menu {
+    position: relative;
+    overflow: hidden;
   }
 
-  .am-header__nav-mobile-link,
-  .am-header__nav-mobile-summary {
+  .am-header-drawer-menu__panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: rgba(var(--color-background), 1);
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .am-header-drawer-menu__panel--active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .am-header-drawer-menu__panel--enter-from-right {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  .am-header-drawer-menu__panel--animating {
+    transition: transform 200ms ease-out, opacity 200ms ease-out;
+  }
+
+  .am-header-drawer-menu__panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
+    gap: 0.5rem;
     padding: 0.5rem 0;
-    font-size: 0.95rem;
-    text-decoration: none;
-    color: rgba(var(--color-foreground), 0.9);
-  }
-
-  .am-header__nav-mobile-details {
     border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
-  .am-header__nav-mobile-sublist {
-    list-style: none;
-    padding: 0.25rem 0 0.5rem;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
+  .am-header-drawer-menu__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
     gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    border: none;
+    background: none;
+    cursor: pointer;
   }
 
-  .am-header__nav-mobile-sublink {
-    display: block;
-    padding: 0.25rem 0;
-    padding-left: 1rem;
-    font-size: 0.9rem;
+  .am-header-drawer-menu__back-icon {
+    font-size: 0.875rem;
+  }
+
+  .am-header-drawer-menu__title {
+    margin-left: auto;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .am-header-drawer-menu__list {
+    list-style: none;
+    padding: 0.5rem 0 0;
+    margin: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .am-header-drawer-menu__item {
+    margin: 0;
+  }
+
+  .am-header-drawer-menu__link {
+    width: 100%;
+    padding: 0.5rem 0;
+    text-align: left;
+    background: none;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.875rem;
     text-decoration: none;
-    color: rgba(var(--color-foreground), 0.85);
+    color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+  }
+
+  .am-header-drawer-menu__link--has-children .am-header-drawer-menu__link-icon {
+    font-size: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .am-header-drawer-menu__panel-header {
+      padding-top: 0.25rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .am-header-drawer-menu__link {
+      padding: 0.4rem 0;
+      font-size: 0.8125rem;
+    }
   }
 {% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var root = document.querySelector('[data-am-header-drawer-menu]');
+    if (!root) return;
+
+    var panelsNodeList = root.querySelectorAll('[data-am-header-drawer-panel]');
+    if (!panelsNodeList.length) return;
+
+    var panels = [];
+    for (var i = 0; i < panelsNodeList.length; i++) {
+      panels.push(panelsNodeList[i]);
+    }
+
+    var activePanelId = 'root';
+
+    function getPanelById(id) {
+      for (var i = 0; i < panels.length; i++) {
+        if (panels[i].getAttribute('data-panel-id') === id) {
+          return panels[i];
+        }
+      }
+      return null;
+    }
+
+    function getParentId(panel) {
+      return panel.getAttribute('data-parent-id') || 'root';
+    }
+
+    function setActivePanel(nextId, isBack) {
+      if (nextId === activePanelId) return;
+
+      var currentPanel = getPanelById(activePanelId);
+      var nextPanel = getPanelById(nextId);
+      if (!nextPanel) return;
+
+      if (currentPanel) {
+        currentPanel.classList.remove('am-header-drawer-menu__panel--active');
+      }
+
+      nextPanel.classList.add('am-header-drawer-menu__panel--active');
+      nextPanel.classList.add('am-header-drawer-menu__panel--animating');
+
+      if (isBack) {
+        nextPanel.style.transform = 'translate3d(0, 0, 0)';
+        if (currentPanel) {
+          currentPanel.classList.add('am-header-drawer-menu__panel--animating');
+          currentPanel.style.transform = 'translate3d(100%, 0, 0)';
+        }
+      } else {
+        nextPanel.classList.add('am-header-drawer-menu__panel--enter-from-right');
+        requestAnimationFrame(function () {
+          nextPanel.style.transform = 'translate3d(0, 0, 0)';
+          nextPanel.classList.remove('am-header-drawer-menu__panel--enter-from-right');
+        });
+      }
+
+      setTimeout(function () {
+        if (currentPanel) {
+          currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
+          currentPanel.style.transform = 'translate3d(0, 0, 0)';
+        }
+        nextPanel.classList.remove('am-header-drawer-menu__panel--animating');
+      }, 220);
+
+      activePanelId = nextId;
+
+      var backButton = nextPanel.querySelector('[data-am-header-drawer-back]');
+      if (backButton) {
+        try {
+          backButton.focus();
+        } catch (e) {}
+      }
+    }
+
+    root.addEventListener('click', function (event) {
+      var target = event.target;
+      var nextTrigger = null;
+      while (target && target !== root) {
+        if (target.hasAttribute('data-am-header-drawer-next')) {
+          nextTrigger = target;
+          break;
+        }
+        target = target.parentElement;
+      }
+
+      if (nextTrigger) {
+        var nextId = nextTrigger.getAttribute('data-am-header-drawer-target-id');
+        if (nextId) {
+          setActivePanel(nextId, false);
+        }
+        event.preventDefault();
+        return;
+      }
+
+      target = event.target;
+      var backTrigger = null;
+      while (target && target !== root) {
+        if (target.hasAttribute('data-am-header-drawer-back')) {
+          backTrigger = target;
+          break;
+        }
+        target = target.parentElement;
+      }
+
+      if (backTrigger) {
+        var currentPanel = getPanelById(activePanelId);
+        if (currentPanel) {
+          var parentId = getParentId(currentPanel);
+          setActivePanel(parentId, true);
+        }
+        event.preventDefault();
+      }
+    });
+
+    function resetToRoot() {
+      setActivePanel('root', true);
+    }
+
+    var drawer = root.closest('.am-main-drawer');
+    if (drawer && window.MutationObserver) {
+      var observer = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          if (mutations[i].attributeName === 'class') {
+            var isOpen = drawer.classList.contains('am-main-drawer--open');
+            if (!isOpen) {
+              resetToRoot();
+            }
+          }
+        }
+      });
+      observer.observe(drawer, { attributes: true });
+    }
+  })();
+{% endjavascript %}
