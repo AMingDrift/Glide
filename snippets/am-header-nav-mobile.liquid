@@ -156,22 +156,15 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     display: flex;
     flex-direction: column;
     background-color: rgba(var(--color-background), 1);
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
+    transform: translate3d(100%, 0, 0); /* 默认在右侧屏外 */
     pointer-events: none;
+    transition: transform 200ms ease-out;
   }
 
+  /* 当前可交互面板：transform 归零，pointer-events 打开 */
   .am-header-drawer-menu__panel--active {
-    opacity: 1;
+    transform: translate3d(0, 0, 0);
     pointer-events: auto;
-  }
-
-  .am-header-drawer-menu__panel--enter-from-right {
-    transform: translate3d(100%, 0, 0);
-  }
-
-  .am-header-drawer-menu__panel--animating {
-    transition: transform 200ms ease-out, opacity 200ms ease-out;
   }
 
   .am-header-drawer-menu__panel-header {
