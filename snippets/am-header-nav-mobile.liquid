@@ -1,5 +1,5 @@
 {% doc %}
-  Mobile / drawer navigation for am-header...
+  Mobile / drawer navigation for am-header.
 Drilldown navigation (up to 3 levels) based on a link_list setting.
 
   @param {linklist} menu - The main menu selected in the header section
@@ -7,6 +7,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
   @example
   {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
 {% enddoc %}
+
 {%- if menu and menu.links and menu.links.size > 0 -%}
   <nav
     class="am-header-drawer-menu"
@@ -47,6 +48,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       </ul>
     </div>
 
+    {%- comment -%} 第二级面板 {%- endcomment -%}
     {%- for link in menu.links -%}
       {%- if link.links != blank -%}
         <div
@@ -98,6 +100,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
           </ul>
         </div>
 
+        {%- comment -%} 第三级面板 {%- endcomment -%}
         {%- for child_link in link.links -%}
           {%- if child_link.links != blank -%}
             <div
@@ -161,7 +164,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     transition: transform 200ms ease-out;
   }
 
-  /* 当前可交互面板：transform 归零，pointer-events 打开 */
   .am-header-drawer-menu__panel--active {
     transform: translate3d(0, 0, 0);
     pointer-events: auto;
@@ -271,15 +273,16 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       return panel.getAttribute('data-parent-id') || 'root';
     }
 
-    // 初始化：只有 root 面板是 active，其余保持在右侧
     (function initPanels() {
       for (var i = 0; i < panels.length; i++) {
         var panel = panels[i];
         var id = panel.getAttribute('data-panel-id');
         if (id === 'root') {
           panel.classList.add('am-header-drawer-menu__panel--active');
+          panel.style.transform = 'translate3d(0, 0, 0)';
         } else {
           panel.classList.remove('am-header-drawer-menu__panel--active');
+          panel.style.transform = 'translate3d(100%, 0, 0)';
         }
       }
       activePanelId = 'root';
@@ -293,37 +296,28 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       if (!nextPanel) return;
 
       if (!isBack) {
-        // 进入下级：
-        // next 面板从右侧开始（CSS 默认就是 100%）
-        // 给 next 加 active，让它从 100% 过渡到 0
+        // 进入下级：next 从右侧滑入，current 保持不动
         nextPanel.classList.add('am-header-drawer-menu__panel--active');
-        // current 保持 active，不动 transform（两个面板叠在一起，新面板在上层）
+        // CSS 会让它从 100% 过渡到 0
       } else {
-        // 返回上级：
-        // 先保证 parent 面板是 active 且在 0
+        // 返回上级：parent 在 0，current 从 0 滑到 100%
         nextPanel.classList.add('am-header-drawer-menu__panel--active');
         nextPanel.style.transform = 'translate3d(0, 0, 0)';
 
-        // current 面板从 0 过渡到 100%
         if (currentPanel) {
           currentPanel.style.transform = 'translate3d(100%, 0, 0)';
-        }
-      }
 
-      // 动画结束后，清理 current 面板的 active 状态（仅在返回时）
-      if (currentPanel && isBack) {
-        var handler = function () {
-          currentPanel.classList.remove('am-header-drawer-menu__panel--active');
-          currentPanel.removeEventListener('transitionend', handler);
-          // 归位 transform，避免累积误差
-          currentPanel.style.transform = 'translate3d(100%, 0, 0)';
-        };
-        currentPanel.addEventListener('transitionend', handler);
+          var handler = function () {
+            currentPanel.classList.remove('am-header-drawer-menu__panel--active');
+            currentPanel.removeEventListener('transitionend', handler);
+            currentPanel.style.transform = 'translate3d(100%, 0, 0)';
+          };
+          currentPanel.addEventListener('transitionend', handler);
+        }
       }
 
       activePanelId = nextId;
 
-      // 焦点：优先把焦点移动到新面板的返回按钮
       var backButton = nextPanel.querySelector('[data-am-header-drawer-back]');
       if (backButton) {
         try {
