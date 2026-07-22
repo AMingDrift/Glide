@@ -288,20 +288,26 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       var nextPanel = getPanelById(nextId);
       if (!nextPanel) return;
 
-      if (currentPanel) {
-        currentPanel.classList.remove('am-header-drawer-menu__panel--active');
-      }
+      // 关键改动：不要在这里立刻移除 currentPanel 的 active
+      // 而是等动画结束之后再移除，这样中间不会闪一下
 
+      // 激活目标面板，准备动画
       nextPanel.classList.add('am-header-drawer-menu__panel--active');
       nextPanel.classList.add('am-header-drawer-menu__panel--animating');
 
       if (isBack) {
+        // 返回上一级：
+        // - nextPanel（上一级）直接在原位（transform 0）
+        // - currentPanel 向右滑出（0 -> 100%）
         nextPanel.style.transform = 'translate3d(0, 0, 0)';
         if (currentPanel) {
           currentPanel.classList.add('am-header-drawer-menu__panel--animating');
           currentPanel.style.transform = 'translate3d(100%, 0, 0)';
         }
       } else {
+        // 进入下一级：
+        // - nextPanel 从右侧开始（100%），再滑到 0
+        // - currentPanel 保持不动（0），不改变 transform
         nextPanel.classList.add('am-header-drawer-menu__panel--enter-from-right');
         requestAnimationFrame(function () {
           nextPanel.style.transform = 'translate3d(0, 0, 0)';
@@ -309,10 +315,15 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
         });
       }
 
+      // 等动画结束后再清理 currentPanel 的状态，避免中途闪烁
       setTimeout(function () {
         if (currentPanel) {
           currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
-          currentPanel.style.transform = 'translate3d(0, 0, 0)';
+          // 动画结束后再移除 active，这样 current 在过渡期间仍然可见
+          currentPanel.classList.remove('am-header-drawer-menu__panel--active');
+          // 不在这里强行 reset transform，保持当前值，避免一帧跳变
+          // 对于前进：current 一直是 0，被 next 盖住即可
+          // 对于返回：current 已经在 100%，移除 active 后就不可见了
         }
         nextPanel.classList.remove('am-header-drawer-menu__panel--animating');
       }, 220);
@@ -368,7 +379,21 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     });
 
     function resetToRoot() {
-      setActivePanel('root', true);
+      // 简单粗暴：直接让 root active，其余面板只移除 active
+      for (var i = 0; i < panels.length; i++) {
+        var panel = panels[i];
+        var id = panel.getAttribute('data-panel-id');
+        if (id === 'root') {
+          panel.classList.add('am-header-drawer-menu__panel--active');
+          panel.style.transform = 'translate3d(0, 0, 0)';
+        } else {
+          panel.classList.remove('am-header-drawer-menu__panel--active');
+          panel.style.transform = 'translate3d(0, 0, 0)';
+        }
+        panel.classList.remove('am-header-drawer-menu__panel--animating');
+        panel.classList.remove('am-header-drawer-menu__panel--enter-from-right');
+      }
+      activePanelId = 'root';
     }
 
     var drawer = root.closest('.am-main-drawer');
