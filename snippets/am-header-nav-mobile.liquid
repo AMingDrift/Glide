@@ -363,15 +363,12 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
         });
       }
 
-      // 动画结束后，重置离场面板的位置，避免偏移残留
+      // 动画结束后，只移除 current 的 active，不强行 reset transform
       setTimeout(function () {
         if (currentPanel) {
           currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
-
-          // 无论是前进还是返回，离场的 current 都应该被放回右侧 +w，
-          // 这样下次再参与动画时，起点是干净的一致状态。
-          setPanelX(currentPanel, width);
           currentPanel.classList.remove('am-header-drawer-menu__panel--active');
+          // 注意：这里不再把 current 拉回 +width，保留其在 -w 或 +w 的位置
         }
 
         nextPanel.classList.remove('am-header-drawer-menu__panel--animating');
@@ -431,6 +428,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     });
 
     function resetToRoot() {
+      // 回到初始状态：root 0，其它 +width
       initPanels();
     }
 
@@ -450,7 +448,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       observer.observe(drawer, { attributes: true });
     }
 
-    // 如果你希望在 resize 时也重置一次状态，可以取消下面注释
+    // 如果希望在 resize 时也重置，可以视情况打开
     // window.addEventListener("resize", function() {
     //   resetToRoot();
     // });
