@@ -159,13 +159,12 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     display: flex;
     flex-direction: column;
     background-color: rgba(var(--color-background), 1);
-    transform: translate3d(100%, 0, 0); /* 默认在右侧屏外 */
+    /* transform 起始值交给 JS，用 inline style 控制 */
     pointer-events: none;
     transition: transform 200ms ease-out;
   }
 
   .am-header-drawer-menu__panel--active {
-    transform: translate3d(0, 0, 0);
     pointer-events: auto;
   }
 
@@ -273,16 +272,20 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       return panel.getAttribute('data-parent-id') || 'root';
     }
 
+    function setPanelTransform(panel, xPercent) {
+      panel.style.transform = 'translate3d(' + xPercent + '%, 0, 0)';
+    }
+
     (function initPanels() {
       for (var i = 0; i < panels.length; i++) {
         var panel = panels[i];
         var id = panel.getAttribute('data-panel-id');
         if (id === 'root') {
           panel.classList.add('am-header-drawer-menu__panel--active');
-          panel.style.transform = 'translate3d(0, 0, 0)';
+          setPanelTransform(panel, 0);
         } else {
           panel.classList.remove('am-header-drawer-menu__panel--active');
-          panel.style.transform = 'translate3d(100%, 0, 0)';
+          setPanelTransform(panel, 100);
         }
       }
       activePanelId = 'root';
@@ -296,23 +299,51 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       if (!nextPanel) return;
 
       if (!isBack) {
-        // 进入下级：next 从右侧滑入，current 保持不动
+        // 前进：current 0 -> -100, next 100 -> 0
+        if (currentPanel) {
+          currentPanel.classList.add('am-header-drawer-menu__panel--active');
+          setPanelTransform(currentPanel, 0);
+        }
+        setPanelTransform(nextPanel, 100);
         nextPanel.classList.add('am-header-drawer-menu__panel--active');
-        // CSS 会让它从 100% 过渡到 0
-      } else {
-        // 返回上级：parent 在 0，current 从 0 滑到 100%
-        nextPanel.classList.add('am-header-drawer-menu__panel--active');
-        nextPanel.style.transform = 'translate3d(0, 0, 0)';
+
+        requestAnimationFrame(function () {
+          if (currentPanel) {
+            setPanelTransform(currentPanel, -100);
+          }
+          setPanelTransform(nextPanel, 0);
+        });
 
         if (currentPanel) {
-          currentPanel.style.transform = 'translate3d(100%, 0, 0)';
-
-          var handler = function () {
+          var forwardHandler = function () {
             currentPanel.classList.remove('am-header-drawer-menu__panel--active');
-            currentPanel.removeEventListener('transitionend', handler);
-            currentPanel.style.transform = 'translate3d(100%, 0, 0)';
+            setPanelTransform(currentPanel, 100);
+            currentPanel.removeEventListener('transitionend', forwardHandler);
           };
-          currentPanel.addEventListener('transitionend', handler);
+          currentPanel.addEventListener('transitionend', forwardHandler);
+        }
+      } else {
+        // 返回：current 0 -> 100, next -100 -> 0
+        if (currentPanel) {
+          setPanelTransform(currentPanel, 0);
+        }
+        setPanelTransform(nextPanel, -100);
+        nextPanel.classList.add('am-header-drawer-menu__panel--active');
+
+        requestAnimationFrame(function () {
+          if (currentPanel) {
+            setPanelTransform(currentPanel, 100);
+          }
+          setPanelTransform(nextPanel, 0);
+        });
+
+        if (currentPanel) {
+          var backHandler = function () {
+            currentPanel.classList.remove('am-header-drawer-menu__panel--active');
+            setPanelTransform(currentPanel, 100);
+            currentPanel.removeEventListener('transitionend', backHandler);
+          };
+          currentPanel.addEventListener('transitionend', backHandler);
         }
       }
 
@@ -372,10 +403,10 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
         var id = panel.getAttribute('data-panel-id');
         if (id === 'root') {
           panel.classList.add('am-header-drawer-menu__panel--active');
-          panel.style.transform = 'translate3d(0, 0, 0)';
+          setPanelTransform(panel, 0);
         } else {
           panel.classList.remove('am-header-drawer-menu__panel--active');
-          panel.style.transform = 'translate3d(100%, 0, 0)';
+          setPanelTransform(panel, 100);
         }
       }
       activePanelId = 'root';
