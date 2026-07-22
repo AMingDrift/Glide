@@ -100,7 +100,7 @@
         offset = bottom > 0 ? bottom : 0;
       }
 
-      drawer.style.setProperty('--am-header-offset', offset + 'px');
+      document.documentElement.style.setProperty('--am-header-offset', offset + 'px');
 
       var isMobile = window.innerWidth <= 768;
       if (isMobile) {
