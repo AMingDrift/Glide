@@ -159,13 +159,22 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     display: flex;
     flex-direction: column;
     background-color: rgba(var(--color-background), 1);
-    /* transform 起始值交给 JS，用 inline style 控制 */
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
     pointer-events: none;
-    transition: transform 200ms ease-out;
   }
 
   .am-header-drawer-menu__panel--active {
+    opacity: 1;
     pointer-events: auto;
+  }
+
+  .am-header-drawer-menu__panel--enter-from-right {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  .am-header-drawer-menu__panel--animating {
+    transition: transform 200ms ease-out, opacity 200ms ease-out;
   }
 
   .am-header-drawer-menu__panel-header {
@@ -272,25 +281,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       return panel.getAttribute('data-parent-id') || 'root';
     }
 
-    function setPanelTransform(panel, xPercent) {
-      panel.style.transform = 'translate3d(' + xPercent + '%, 0, 0)';
-    }
-
-    (function initPanels() {
-      for (var i = 0; i < panels.length; i++) {
-        var panel = panels[i];
-        var id = panel.getAttribute('data-panel-id');
-        if (id === 'root') {
-          panel.classList.add('am-header-drawer-menu__panel--active');
-          setPanelTransform(panel, 0);
-        } else {
-          panel.classList.remove('am-header-drawer-menu__panel--active');
-          setPanelTransform(panel, 100);
-        }
-      }
-      activePanelId = 'root';
-    })();
-
     function setActivePanel(nextId, isBack) {
       if (nextId === activePanelId) return;
 
@@ -298,54 +288,34 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       var nextPanel = getPanelById(nextId);
       if (!nextPanel) return;
 
-      if (!isBack) {
-        // 前进：current 0 -> -100, next 100 -> 0
-        if (currentPanel) {
-          currentPanel.classList.add('am-header-drawer-menu__panel--active');
-          setPanelTransform(currentPanel, 0);
-        }
-        setPanelTransform(nextPanel, 100);
-        nextPanel.classList.add('am-header-drawer-menu__panel--active');
+      if (currentPanel) {
+        currentPanel.classList.remove('am-header-drawer-menu__panel--active');
+      }
 
-        requestAnimationFrame(function () {
-          if (currentPanel) {
-            setPanelTransform(currentPanel, -100);
-          }
-          setPanelTransform(nextPanel, 0);
-        });
+      nextPanel.classList.add('am-header-drawer-menu__panel--active');
+      nextPanel.classList.add('am-header-drawer-menu__panel--animating');
 
+      if (isBack) {
+        nextPanel.style.transform = 'translate3d(0, 0, 0)';
         if (currentPanel) {
-          var forwardHandler = function () {
-            currentPanel.classList.remove('am-header-drawer-menu__panel--active');
-            setPanelTransform(currentPanel, 100);
-            currentPanel.removeEventListener('transitionend', forwardHandler);
-          };
-          currentPanel.addEventListener('transitionend', forwardHandler);
+          currentPanel.classList.add('am-header-drawer-menu__panel--animating');
+          currentPanel.style.transform = 'translate3d(100%, 0, 0)';
         }
       } else {
-        // 返回：current 0 -> 100, next -100 -> 0
-        if (currentPanel) {
-          setPanelTransform(currentPanel, 0);
-        }
-        setPanelTransform(nextPanel, -100);
-        nextPanel.classList.add('am-header-drawer-menu__panel--active');
-
+        nextPanel.classList.add('am-header-drawer-menu__panel--enter-from-right');
         requestAnimationFrame(function () {
-          if (currentPanel) {
-            setPanelTransform(currentPanel, 100);
-          }
-          setPanelTransform(nextPanel, 0);
+          nextPanel.style.transform = 'translate3d(0, 0, 0)';
+          nextPanel.classList.remove('am-header-drawer-menu__panel--enter-from-right');
         });
-
-        if (currentPanel) {
-          var backHandler = function () {
-            currentPanel.classList.remove('am-header-drawer-menu__panel--active');
-            setPanelTransform(currentPanel, 100);
-            currentPanel.removeEventListener('transitionend', backHandler);
-          };
-          currentPanel.addEventListener('transitionend', backHandler);
-        }
       }
+
+      setTimeout(function () {
+        if (currentPanel) {
+          currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
+          currentPanel.style.transform = 'translate3d(0, 0, 0)';
+        }
+        nextPanel.classList.remove('am-header-drawer-menu__panel--animating');
+      }, 220);
 
       activePanelId = nextId;
 
@@ -398,18 +368,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     });
 
     function resetToRoot() {
-      for (var i = 0; i < panels.length; i++) {
-        var panel = panels[i];
-        var id = panel.getAttribute('data-panel-id');
-        if (id === 'root') {
-          panel.classList.add('am-header-drawer-menu__panel--active');
-          setPanelTransform(panel, 0);
-        } else {
-          panel.classList.remove('am-header-drawer-menu__panel--active');
-          setPanelTransform(panel, 100);
-        }
-      }
-      activePanelId = 'root';
+      setActivePanel('root', true);
     }
 
     var drawer = root.closest('.am-main-drawer');
