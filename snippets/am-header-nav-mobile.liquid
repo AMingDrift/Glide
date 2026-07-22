@@ -1,5 +1,5 @@
 {% doc %}
-  Mobile / drawer navigation for am-header.
+  Mobile / drawer navigation for am-header...
 Drilldown navigation (up to 3 levels) based on a link_list setting.
 
   @param {linklist} menu - The main menu selected in the header section
@@ -22,9 +22,8 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     >
       <ul class="am-header-drawer-menu__list" role="menu">
         {%- for link in menu.links -%}
-          {%- assign has_children = link.links.size > 0 -%}
           <li class="am-header-drawer-menu__item" role="none">
-            {%- if has_children -%}
+            {%- if link.links != blank -%}
               <button
                 type="button"
                 class="am-header-drawer-menu__link am-header-drawer-menu__link--has-children"
@@ -50,7 +49,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     </div>
 
     {%- for link in menu.links -%}
-      {%- if link.links.size > 0 -%}
+      {%- if link.links != blank -%}
         <div
           class="am-header-drawer-menu__panel"
           data-am-header-drawer-panel
@@ -74,9 +73,8 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
           <ul class="am-header-drawer-menu__list" role="menu">
             {%- for child_link in link.links -%}
-              {%- assign child_has_children = child_link.links.size > 0 -%}
               <li class="am-header-drawer-menu__item" role="none">
-                {%- if child_has_children -%}
+                {%- if child_link.links != blank -%}
                   <button
                     type="button"
                     class="am-header-drawer-menu__link am-header-drawer-menu__link--has-children"
@@ -102,7 +100,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
         </div>
 
         {%- for child_link in link.links -%}
-          {%- if child_link.links.size > 0 -%}
+          {%- if child_link.links != blank -%}
             <div
               class="am-header-drawer-menu__panel"
               data-am-header-drawer-panel
