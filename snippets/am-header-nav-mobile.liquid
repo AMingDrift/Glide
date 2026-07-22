@@ -169,10 +169,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     pointer-events: auto;
   }
 
-  .am-header-drawer-menu__panel--enter-from-right {
-    transform: translate3d(100%, 0, 0);
-  }
-
   .am-header-drawer-menu__panel--animating {
     transition: transform 200ms ease-out, opacity 200ms ease-out;
   }
@@ -304,7 +300,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
         var id = panel.getAttribute('data-panel-id');
 
         panel.classList.remove('am-header-drawer-menu__panel--animating');
-        panel.classList.remove('am-header-drawer-menu__panel--enter-from-right');
 
         if (id === 'root') {
           panel.classList.add('am-header-drawer-menu__panel--active');
