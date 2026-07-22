@@ -58,6 +58,7 @@
   /* 当需要在 header 下面时（仅 header drawer），降低到基础 overlay 层级 */
   am-overlay.am-overlay--below-header {
     z-index: var(--z-index-overlay, 40);
+    top: var(--am-header-offset);
   }
 
   /* 半透明遮罩：默认方案，性能消耗最小 */
