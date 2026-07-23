@@ -11,11 +11,7 @@
 
 <style>
   #shopify-section-{{ section.id }} {
-    z-index: {% if section.settings.enable_sticky_header %}
-      calc(var(--z-index-header, 50) + 5)
-    {% else %}
-      var(--z-index-header, 50)
-    {% endif %};
+    z-index: var(--z-index-header, 50)
   }
 </style>
 
