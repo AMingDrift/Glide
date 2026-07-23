@@ -381,8 +381,16 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       var backButton = nextPanel.querySelector('[data-am-header-drawer-back]');
       if (backButton) {
         try {
-          backButton.focus({ preventScroll: true });
-        } catch (e) {}
+          if (typeof backButton.focus === 'function') {
+            // 尝试使用 preventScroll，避免浏览器自动滚动 nav 容器
+            backButton.focus({ preventScroll: true });
+          }
+        } catch (e) {
+          // 某些旧浏览器不支持参数形式，退回普通 focus
+          try {
+            backButton.focus();
+          } catch (e2) {}
+        }
       }
     }
 
