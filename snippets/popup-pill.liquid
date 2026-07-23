@@ -30,6 +30,16 @@
   %}
 {% enddoc %}
 
+<style>
+  .popup-pill__popup {
+     z-index: {% if is_header %}
+       var(--z-index-header-popup)
+     {% else %}
+       var(--z-index-popup);
+     {% endif %};
+   }
+</style>
+
 {% liquid
   assign alignment = popup_alignment | default: 'end'
 %}
@@ -164,7 +174,6 @@
     /* 视觉皮肤移交给 .am-surface--floating，不再在这里写 */
     /* background-color, border, border-radius, box-shadow, color 由 am-surface--floating 提供 */
 
-    z-index: var(--z-index-popup);
     text-align: left;
 
     opacity: 0;
