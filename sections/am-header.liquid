@@ -111,15 +111,6 @@
 {% endcapture %}
 
 {% capture header_drawer_body %}
-  {% if section.settings.show_search_icon %}
-    <a
-      href="{{ routes.search_url }}"
-      class="am-header__drawer-search"
-    >
-      Search
-    </a>
-  {% endif %}
-
   {% if section.settings.main_menu != blank %}
     {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
   {% endif %}
