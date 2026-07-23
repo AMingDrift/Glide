@@ -381,7 +381,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       if (backButton) {
         try {
           backButton.focus({ preventScroll: true });
-        } catch (e) {}
+        } catch (e) {
+          backButton.focus();
+        }
       }
     }
 
