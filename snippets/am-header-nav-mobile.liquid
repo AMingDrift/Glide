@@ -289,23 +289,17 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       return panel.getAttribute('data-parent-id') || 'root';
     }
 
-    function getPanelWidth() {
-      var rect = root.getBoundingClientRect();
-      var w = rect.width || root.offsetWidth || 0;
-      if (!w) {
-        w = 320;
-      }
-      return w;
+    function setPositionClass(panel, position) {
+      // position: 'left' | 'center' | 'right'
+      panel.classList.remove(
+        'am-header-drawer-menu__panel--left',
+        'am-header-drawer-menu__panel--center',
+        'am-header-drawer-menu__panel--right'
+      );
+      panel.classList.add('am-header-drawer-menu__panel--' + position);
     }
 
-    function setPanelX(panel, x) {
-      panel.style.transform = 'translate3d(' + x + 'px, 0, 0)';
-    }
-
-    // 初始化：root 在 0，其它全部在右侧 +width
     function initPanels() {
-      var width = getPanelWidth();
-
       for (var i = 0; i < panels.length; i++) {
         var panel = panels[i];
         var id = panel.getAttribute('data-panel-id');
@@ -314,10 +308,10 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
         if (id === 'root') {
           panel.classList.add('am-header-drawer-menu__panel--active');
-          setPanelX(panel, 0);
+          setPositionClass(panel, 'center');
         } else {
           panel.classList.remove('am-header-drawer-menu__panel--active');
-          setPanelX(panel, width);
+          setPositionClass(panel, 'right');
         }
       }
 
@@ -333,58 +327,43 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       var nextPanel = getPanelById(nextId);
       if (!nextPanel) return;
 
-      var width = getPanelWidth();
-
-      // 目标面板在动画期间必须是 active
+      // 目标面板必须 active（opacity/pointer-events）
       nextPanel.classList.add('am-header-drawer-menu__panel--active');
-      nextPanel.classList.add('am-header-drawer-menu__panel--animating');
-
-      if (currentPanel) {
-        currentPanel.classList.add('am-header-drawer-menu__panel--animating');
-      }
 
       if (isBack) {
-        // 返回上一级：
-        // parent(next) 从 -w -> 0
-        // current     从  0 -> +w
-        setPanelX(nextPanel, -width);
-        if (currentPanel) {
-          setPanelX(currentPanel, 0);
-        }
+        // 返回：
+        // parent(next) 从 left -> center
+        // current      从 center -> right
+        setPositionClass(nextPanel, 'left');
+        setPositionClass(currentPanel, 'center');
 
+        // 下一帧触发 transition
         requestAnimationFrame(function () {
-          setPanelX(nextPanel, 0);
-          if (currentPanel) {
-            setPanelX(currentPanel, width);
-          }
+          setPositionClass(nextPanel, 'center');
+          setPositionClass(currentPanel, 'right');
         });
       } else {
-        // 前进到下一级：
-        // current 从  0 -> -w
-        // next    从 +w ->  0
+        // 前进：
+        // current 从 center -> left
+        // next    从 right  -> center
         if (currentPanel) {
-          setPanelX(currentPanel, 0);
+          setPositionClass(currentPanel, 'center');
         }
-        setPanelX(nextPanel, width);
+        setPositionClass(nextPanel, 'right');
 
         requestAnimationFrame(function () {
           if (currentPanel) {
-            setPanelX(currentPanel, -width);
+            setPositionClass(currentPanel, 'left');
           }
-          setPanelX(nextPanel, 0);
+          setPositionClass(nextPanel, 'center');
         });
       }
 
-      // 动画结束后，只移除 current 的 active，不强行 reset transform
+      // 动画结束后，移除 current active（不用 reset transform，class 已经控制好位置信息）
       setTimeout(function () {
         if (currentPanel) {
-          currentPanel.classList.remove('am-header-drawer-menu__panel--animating');
           currentPanel.classList.remove('am-header-drawer-menu__panel--active');
-          // 注意：这里不再把 current 拉回 +width，保留其在 -w 或 +w 的位置
         }
-
-        nextPanel.classList.remove('am-header-drawer-menu__panel--animating');
-        setPanelX(nextPanel, 0);
       }, 220);
 
       activePanelId = nextId;
@@ -393,11 +372,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       if (backButton) {
         try {
           if (typeof backButton.focus === 'function') {
-            // 尝试使用 preventScroll，避免浏览器自动滚动 nav 容器
             backButton.focus({ preventScroll: true });
           }
         } catch (e) {
-          // 某些旧浏览器不支持参数形式，退回普通 focus
           try {
             backButton.focus();
           } catch (e2) {}
@@ -448,7 +425,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     });
 
     function resetToRoot() {
-      // 回到初始状态：root 0，其它 +width
       initPanels();
     }
 
@@ -467,10 +443,5 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
       observer.observe(drawer, { attributes: true });
     }
-
-    // 如果希望在 resize 时也重置，可以视情况打开
-    // window.addEventListener("resize", function() {
-    //   resetToRoot();
-    // });
   })();
 {% endjavascript %}
