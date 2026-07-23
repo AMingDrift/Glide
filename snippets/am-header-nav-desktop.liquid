@@ -299,7 +299,7 @@
           closeTimer: null,
           detachTimer: null,
           parent: null,
-          children: [],
+          children: []
         });
       });
 
@@ -457,8 +457,33 @@
       function scheduleClose(g) {
         window.clearTimeout(g.closeTimer);
         g.closeTimer = window.setTimeout(function () {
+          // 关闭前做一次实时校验：submenu 挂到 body 后和 li 不再是父子关系，
+          // mouseleave(li) / mouseenter(submenu) 的触发顺序有时会颠倒，
+          // 单纯靠 enter 事件取消 close 计时器并不总是可靠。
+          // 这里直接用 :hover 判断鼠标此刻是否真的还压在 li / submenu（或已展开的子级）上，
+          // 是就取消这次关闭，避免明明还悬停着却被计时器误关掉。
+          if (isPointerWithinGroup(g)) {
+            g.closeTimer = null;
+            return;
+          }
           closeGroup(g);
         }, CLOSE_DELAY);
+      }
+
+      function safeMatchesHover(el) {
+        if (!el || !el.matches) return false;
+        try {
+          return el.matches(':hover');
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function isPointerWithinGroup(g) {
+        if (safeMatchesHover(g.li) || safeMatchesHover(g.submenu)) return true;
+        return g.children.some(function (child) {
+          return child.open && isPointerWithinGroup(child);
+        });
       }
 
       function isRelatedToGroup(g, node) {
