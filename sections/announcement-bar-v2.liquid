@@ -3,11 +3,7 @@
 {% comment %} 设置为56高于am-header，确保popup-pill panel不被am-header遮挡 {% endcomment %}
 <style>
   #shopify-section-{{ section.id }} {
-    z-index: {% if section.settings.enable_sticky_header %}
-      calc(var(--z-index-header, 50) + 6)
-    {% else %}
-      calc(var(--z-index-header, 50) + 1)
-    {% endif %};
+    z-index: calc(var(--z-index-header, 50) + 6)
   }
 </style>
 
