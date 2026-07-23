@@ -30,16 +30,6 @@
   %}
 {% enddoc %}
 
-<style>
-  .popup-pill__popup {
-     z-index: {% if is_header %}
-       var(--z-index-header-popup)
-     {% else %}
-       var(--z-index-popup);
-     {% endif %};
-   }
-</style>
-
 {% liquid
   assign alignment = popup_alignment | default: 'end'
 %}
@@ -47,6 +37,7 @@
 <popup-pill
   class="popup-pill-root{% if variant_class %} {{ variant_class }}{% endif %} popup-pill-root--align-{{ alignment }}"
   data-default-align="{{ alignment }}"
+  style="--popup-pill-z-index: {% if is_header %}var(--z-index-header-popup){% else %}var(--z-index-popup){% endif %};"
 >
   <details class="popup-pill" aria-haspopup="dialog">
     <summary
