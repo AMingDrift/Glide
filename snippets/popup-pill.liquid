@@ -191,6 +191,14 @@
     margin-bottom: 0.375rem;
   }
 
+  /* 当 JS 把 popup 挂载到 <body> 下时启用：
+     改用 fixed 定位，具体 top/left/right/bottom 由 JS 计算并写成行内样式，
+     这里只需清掉 margin，避免和 JS 算好的坐标叠加偏移 */
+  .popup-pill__popup--detached {
+    position: fixed;
+    margin: 0;
+  }
+
   .popup-pill__popup--visible {
     visibility: visible;
   }
@@ -223,11 +231,18 @@
         constructor() {
           super();
           this.handleToggle = this.handleToggle.bind(this);
+          this._reposition = this._reposition.bind(this);
+          this._rafId = null;
+          this._placeholder = null;
         }
 
         connectedCallback() {
           if (!this.details) {
             this.details = this.querySelector('details.popup-pill');
+          }
+
+          if (!this.summary) {
+            this.summary = this.querySelector('summary.popup-pill__summary');
           }
 
           if (!this.popup) {
@@ -245,6 +260,79 @@
           if (this.details) {
             this.details.removeEventListener('toggle', this.handleToggle);
           }
+
+          this._removeGlobalListeners();
+
+          // 组件被移除时，popup 可能仍挂在 <body> 下，需要一并清理，避免残留孤儿节点
+          if (this.popup && this.popup.parentNode === document.body) {
+            this.popup.remove();
+          }
+          if (this._placeholder && this._placeholder.parentNode) {
+            this._placeholder.remove();
+            this._placeholder = null;
+          }
+        }
+
+        /**
+         * 把 popup 从 <details> 内部搬到 <body> 下，摆脱祖先元素的
+         * overflow / stacking context / z-index 限制。
+         * 用一个注释节点占位，方便关闭时原样挪回去。
+         */
+        attachPopupToBody() {
+          if (!this.popup || this.popup.parentNode === document.body) return;
+
+          if (!this._placeholder) {
+            this._placeholder = document.createComment('popup-pill-anchor');
+          }
+          this.popup.parentNode.insertBefore(this._placeholder, this.popup);
+          document.body.appendChild(this.popup);
+          this.popup.classList.add('popup-pill__popup--detached');
+        }
+
+        /**
+         * 把 popup 挪回它原来在 <details> 里的位置，并清掉 JS 写的行内定位样式。
+         */
+        detachPopupFromBody() {
+          if (!this.popup || this.popup.parentNode !== document.body) return;
+
+          if (this._placeholder && this._placeholder.parentNode) {
+            this._placeholder.parentNode.insertBefore(this.popup, this._placeholder);
+            this._placeholder.remove();
+          } else if (this.details) {
+            this.details.appendChild(this.popup);
+          }
+
+          this.popup.classList.remove('popup-pill__popup--detached');
+          this.popup.style.top = '';
+          this.popup.style.bottom = '';
+          this.popup.style.left = '';
+          this.popup.style.right = '';
+        }
+
+        _addGlobalListeners() {
+          window.addEventListener('scroll', this._reposition, true);
+          window.addEventListener('resize', this._reposition);
+        }
+
+        _removeGlobalListeners() {
+          window.removeEventListener('scroll', this._reposition, true);
+          window.removeEventListener('resize', this._reposition);
+          if (this._rafId) {
+            window.cancelAnimationFrame(this._rafId);
+            this._rafId = null;
+          }
+        }
+
+        /** 滚动/resize 时节流重新计算位置（仅在打开状态下生效） */
+        _reposition() {
+          if (this._rafId) return;
+          var self = this;
+          this._rafId = window.requestAnimationFrame(function () {
+            self._rafId = null;
+            if (self.details && self.details.open) {
+              self.updatePosition();
+            }
+          });
         }
 
         static get observedAttributes() {
@@ -276,56 +364,70 @@
         }
 
         /**
-         * 计算弹出方向，防止贴边/溢出
-         * 注意：只改 class，不动 opacity / transform；并且在不可见状态下测量
+         * 计算弹出方向和坐标，防止贴边/溢出。
+         * popup 此时已经被挂到 <body> 下、position: fixed，
+         * 所以直接以 summary 的视口坐标（getBoundingClientRect）为锚点，
+         * 用行内样式写 top/left/right/bottom，不再依赖祖先元素的 position:relative。
+         * 注意：只改 class / 行内定位样式，不动 opacity / transform；并且在不可见状态下测量。
          */
         updatePosition() {
-          if (!this.popup || !this.details) return;
+          if (!this.popup || !this.details || !this.summary) return;
 
           var root = this;
+          var popup = this.popup;
           var defaultAlign = root.dataset.defaultAlign || 'end';
+          var gap = 6; // 对应原来 margin-top/bottom: 0.375rem
+          var padding = 16; // 与视口边界预留的最小空隙
 
-          // 先清除之前的动态 class
-          this.popup.classList.remove('popup-pill__popup--drop-up');
-          root.classList.remove('popup-pill-root--align-start', 'popup-pill-root--align-end');
-          root.classList.add('popup-pill-root--align-' + defaultAlign);
+          // 先清除之前算出的动态 class / 行内样式
+          popup.classList.remove('popup-pill__popup--drop-up');
+          popup.style.top = '';
+          popup.style.bottom = '';
+          popup.style.left = '';
+          popup.style.right = '';
 
-          // 暂时确保 popup 可测量但不可见：
-          // - visibility: hidden 已经由 CSS 保证用户看不见
-          // - 这里不再改 opacity/transform，避免干扰动画
-          var prevVisibility = this.popup.style.visibility;
-          this.popup.style.visibility = 'hidden';
+          // 暂时确保 popup 可测量但不可见
+          var prevVisibility = popup.style.visibility;
+          popup.style.visibility = 'hidden';
 
-          // 获取位置
-          var rect = this.popup.getBoundingClientRect();
+          var anchorRect = this.summary.getBoundingClientRect();
           var viewportWidth = window.innerWidth || document.documentElement.clientWidth;
           var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
 
-          var padding = 16; // 与边界预留的最小空隙
+          // 1. 先按默认对齐方向 + 锚点算出初始水平位置
+          if (defaultAlign === 'start') {
+            popup.style.left = anchorRect.left + 'px';
+          } else {
+            popup.style.right = (viewportWidth - anchorRect.right) + 'px';
+          }
+          popup.style.top = (anchorRect.bottom + gap) + 'px';
 
-          // 1. 垂直方向：如果下方空间不够，就向上弹
+          var rect = popup.getBoundingClientRect();
+
+          // 2. 垂直方向：如果下方空间不够，就向上弹
           var spaceBelow = viewportHeight - rect.bottom;
-          var spaceAbove = rect.top;
+          var spaceAbove = anchorRect.top;
           if (spaceBelow < padding && spaceAbove > spaceBelow) {
-            this.popup.classList.add('popup-pill__popup--drop-up');
-            // 重新测量上弹之后的位置（可选）
-            rect = this.popup.getBoundingClientRect();
+            popup.classList.add('popup-pill__popup--drop-up');
+            popup.style.top = '';
+            popup.style.bottom = (viewportHeight - anchorRect.top + gap) + 'px';
+            rect = popup.getBoundingClientRect();
           }
 
-          // 2. 水平方向：根据左右空间强制调整对齐
+          // 3. 水平方向：根据左右空间强制调整对齐/夹紧，避免超出视口
           var spaceLeft = rect.left;
           var spaceRight = viewportWidth - rect.right;
 
           if (spaceLeft < padding && spaceRight > spaceLeft) {
-            root.classList.remove('popup-pill-root--align-end');
-            root.classList.add('popup-pill-root--align-start');
+            popup.style.right = '';
+            popup.style.left = Math.max(padding, anchorRect.left) + 'px';
           } else if (spaceRight < padding && spaceLeft > spaceRight) {
-            root.classList.remove('popup-pill-root--align-start');
-            root.classList.add('popup-pill-root--align-end');
+            popup.style.left = '';
+            popup.style.right = Math.max(padding, viewportWidth - anchorRect.right) + 'px';
           }
 
-          // 还原 visibility（但仍由 CSS 控制是否真正可见）
-          this.popup.style.visibility = prevVisibility;
+          // 还原 visibility（但仍由 CSS class 控制是否真正可见）
+          popup.style.visibility = prevVisibility;
         }
 
         handleToggle() {
@@ -343,6 +445,9 @@
               'popup-pill__popup--drop-up'
             );
 
+            // 把 popup 搬到 <body> 下，摆脱祖先 overflow/z-index 限制
+            this.attachPopupToBody();
+
             // 第二步：下一帧先计算位置（此时还是不可见）
             window.requestAnimationFrame(function () {
               self.updatePosition();
@@ -357,6 +462,9 @@
                 self.popup.classList.add('popup-pill__popup--animate-in');
               }
             });
+
+            // 打开期间监听滚动/resize，保持 popup 贴着触发按钮
+            this._addGlobalListeners();
           } else {
             this.removeAttribute('open');
             this.popup.classList.remove(
@@ -365,6 +473,10 @@
               'popup-pill__popup--visible',
               'popup-pill__popup--drop-up'
             );
+
+            this._removeGlobalListeners();
+            // 关闭后把 popup 挪回原位，保持 DOM 结构干净
+            this.detachPopupFromBody();
           }
         }
 
@@ -394,7 +506,11 @@
         var target = event.target;
         var pills = document.querySelectorAll('popup-pill');
         pills.forEach(function (pill) {
-          if (!pill.contains(target)) {
+          // popup 打开时可能已经被搬到 <body> 下，不再是 pill 的 DOM 后代，
+          // 所以除了 pill.contains(target)，还要单独判断点击是否落在 popup 内部
+          var clickedInsidePill = pill.contains(target);
+          var clickedInsidePopup = pill.popup && pill.popup.contains(target);
+          if (!clickedInsidePill && !clickedInsidePopup) {
             var details = pill.querySelector('details.popup-pill');
             if (details && details.open) {
               pill.open = false;
