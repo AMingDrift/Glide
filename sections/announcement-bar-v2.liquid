@@ -1,5 +1,6 @@
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
+{% comment %} 设置为56高于am-header，确保popup-pill panel不被am-header遮挡 {% endcomment %}
 <style>
   #shopify-section-{{ section.id }} {
     z-index: {% if section.settings.enable_sticky_header %}
