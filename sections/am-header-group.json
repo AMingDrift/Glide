@@ -11,6 +11,22 @@
   "type": "header",
   "name": "Header group v2",
   "sections": {
+    "am_header_1": {
+      "type": "am-header",
+      "settings": {
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-4",
+        "width": "am-full-width",
+        "enable_sticky_header": true,
+        "logo": "shopify://shop_images/favicon.png",
+        "logo_width_desktop": 40,
+        "logo_width_mobile": 40,
+        "main_menu": "link-list",
+        "show_search_icon": true,
+        "show_cart_icon": true,
+        "show_account_icon": true
+      }
+    },
     "announcement-bar-v2": {
       "type": "announcement-bar-v2",
       "blocks": {
@@ -54,26 +70,10 @@
         "enable_country_selector": true,
         "enable_language_selector": true
       }
-    },
-    "am_header_1": {
-      "type": "am-header",
-      "settings": {
-        "use_custom_color_scheme": true,
-        "color_scheme": "scheme-4",
-        "width": "am-full-width",
-        "enable_sticky_header": true,
-        "logo": "shopify://shop_images/favicon.png",
-        "logo_width_desktop": 40,
-        "logo_width_mobile": 40,
-        "main_menu": "link-list",
-        "show_search_icon": true,
-        "show_cart_icon": true,
-        "show_account_icon": true
-      }
     }
   },
   "order": [
-    "announcement-bar-v2",
-    "am_header_1"
+    "am_header_1",
+    "announcement-bar-v2"
   ]
 }
