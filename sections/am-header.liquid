@@ -11,10 +11,14 @@
 
 <style>
   #shopify-section-{{ section.id }} {
-    z-index: var(--z-index-header, 50)
+    z-index: {% if section.settings.enable_sticky_header %}
+      calc(var(--z-index-header, 50) + 5)
+    {% else %}
+      var(--z-index-header, 50)
+    {% endif %};
   }
 </style>
-
+f
 <script>
   (function() {
     var wrapper = document.getElementById('shopify-section-{{ section.id }}');
