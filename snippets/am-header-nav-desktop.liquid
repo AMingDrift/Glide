@@ -258,7 +258,7 @@
 
 {% javascript %}
   (function () {
-    var CLOSE_DELAY = 200; // ms，给鼠标斜向移动/移到子菜单留出缓冲，避免误关
+    var CLOSE_DELAY = 0; // ms，给鼠标斜向移动/移到子菜单留出缓冲，避免误关
     var DETACH_DELAY = 160; // ms，略大于 CSS 淡出过渡时长，保证挪回原位前先看完淡出动画
     var VIEWPORT_PADDING = 16;
 
@@ -299,7 +299,7 @@
           closeTimer: null,
           detachTimer: null,
           parent: null,
-          children: []
+          children: [],
         });
       });
 
