@@ -380,10 +380,8 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       var backButton = nextPanel.querySelector('[data-am-header-drawer-back]');
       if (backButton) {
         try {
-          backButton.focus({ preventScroll: true });
-        } catch (e) {
           backButton.focus();
-        }
+        } catch (e) {}
       }
     }
 
