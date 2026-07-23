@@ -78,7 +78,6 @@
       {% if max_height %}
         style="max-height: {{ max_height }}px; overflow-y: auto;"
       {% endif %}
-      style="--popup-pill-z-index: {% if is_header %}var(--z-index-header-popup){% else %}var(--z-index-popup){% endif %};"
     >
       {{ content }}
     </div>
