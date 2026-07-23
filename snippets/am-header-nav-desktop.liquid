@@ -467,7 +467,27 @@
             return;
           }
           closeGroup(g);
+          // 子级真正关闭后，鼠标可能已经离开了整条父级链路（比如直接从三级 flyout
+          // 移到页面空白处），但父级自己并没有再触发一次 mouseleave，
+          // 所以这里主动向上检查父级链，谁也没被悬停就一并关掉。
+          closeChainIfAbandoned(g.parent);
         }, CLOSE_DELAY);
+      }
+
+      function closeChainIfAbandoned(g) {
+        var current = g;
+        while (current) {
+          if (!current.open) {
+            current = current.parent;
+            continue;
+          }
+          if (isPointerWithinGroup(current)) {
+            // 这一级还有鼠标悬停（或者它的某个子级还开着且被悬停），链条到此为止
+            break;
+          }
+          closeGroup(current);
+          current = current.parent;
+        }
       }
 
       function safeMatchesHover(el) {
@@ -486,24 +506,12 @@
         });
       }
 
-      function isRelatedToGroup(g, node) {
-        if (!node) return false;
-        return g.li.contains(node) || g.submenu.contains(node);
-      }
-
       groups.forEach(function (g) {
         [g.li, g.submenu].forEach(function (el) {
           el.addEventListener('mouseenter', function () {
             openGroup(g);
           });
           el.addEventListener('mouseleave', function () {
-            scheduleClose(g);
-          });
-          el.addEventListener('focusin', function () {
-            openGroup(g);
-          });
-          el.addEventListener('focusout', function (event) {
-            if (isRelatedToGroup(g, event.relatedTarget)) return;
             scheduleClose(g);
           });
         });
