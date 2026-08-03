@@ -246,6 +246,7 @@
     container.addEventListener("click", function (event) {
       console.log("container.click");
       var resetButton = event.target.closest("[data-filter-reset]");
+      console.log("resetButton", resetButton);
       if (resetButton) {
         event.preventDefault();
 
@@ -259,6 +260,7 @@
         //    用我们在 popup 上挂的 __popupPillOwner 反向找到组件实例。
         if (!popupComponent) {
           var popupEl = resetButton.closest(".popup-pill__popup");
+          console.log("popupEl", popupEl);
           if (popupEl && popupEl.__popupPillOwner) {
             popupComponent = popupEl.__popupPillOwner;
           }
