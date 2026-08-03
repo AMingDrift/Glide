@@ -215,13 +215,31 @@
       handleAjaxSubmit(event);
     });
 
-    filtersForm.addEventListener("change", function () {
-      scheduleAutoSubmit();
-    });
+    // 原来的 change 监听删掉，改为 document 委托
+    // filtersForm.addEventListener("change", function () {
+    //   scheduleAutoSubmit();
+    // });
 
     filtersForm.addEventListener("keydown", function (event) {
       if (event.key === "Enter") {
         event.preventDefault();
+      }
+    });
+
+    // 新增：通过 document 监听所有 change 事件，
+    // 如果触发元素所属的 form === 这个 filtersForm，就触发自动提交。
+    document.addEventListener("change", function (event) {
+      var target = event.target;
+      if (!target) return;
+
+      // 只关注表单控件
+      var tag = target.tagName;
+      if (tag !== "INPUT" && tag !== "SELECT" && tag !== "TEXTAREA") return;
+
+      // target.form 会优先使用元素的 form attribute（如果有），
+      // 否则就是它 DOM 上最近的 <form> 祖先。
+      if (target.form === filtersForm) {
+        scheduleAutoSubmit();
       }
     });
 
