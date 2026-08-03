@@ -46,6 +46,16 @@
       </div>
 
       <div class="am-header__right">
+        {%- if section.settings.enable_country_selector or section.settings.enable_language_selector -%}
+          <div class="am-header__localization small-hide">
+            {% render 'am-localization-selector',
+              enable_country: section.settings.enable_country_selector,
+              enable_language: section.settings.enable_language_selector,
+              context: 'header'
+            %}
+          </div>
+        {%- endif -%}
+
         {% if section.settings.show_search_icon %}
           <a
             href="{{ routes.search_url }}"
