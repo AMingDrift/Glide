@@ -236,6 +236,7 @@
           this._reposition = this._reposition.bind(this);
           this._rafId = null;
           this._placeholder = null;
+          this.formId = null;
         }
 
         connectedCallback() {
@@ -253,6 +254,16 @@
 
           if (!this.details || !this.popup) {
             return;
+          }
+
+          // 在 popup 还在原位置时记录所在的 form id
+          if (!this.formId) {
+            var form = this.closest('form');
+            if (form && form.id) {
+              this.formId = form.id;
+              // 方便调试/其他 JS 使用
+              this.popup.dataset.formId = this.formId;
+            }
           }
 
           this.details.addEventListener('toggle', this.handleToggle);
