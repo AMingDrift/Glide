@@ -246,6 +246,7 @@
     container.addEventListener("click", function (event) {
       console.log("container.click");
       var resetButton = event.target.closest("[data-filter-reset]");
+      console.log("event.target", event.target);
       console.log("resetButton", resetButton);
       if (resetButton) {
         event.preventDefault();
