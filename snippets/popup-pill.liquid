@@ -460,6 +460,7 @@
 
             // 把 popup 搬到 <body> 下，摆脱祖先 overflow/z-index 限制
             this.attachPopupToBody();
+            this.applyFormIdToControls();
 
             // 第二步：下一帧先计算位置（此时还是不可见）
             window.requestAnimationFrame(function () {
