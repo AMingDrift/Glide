@@ -1,0 +1,37 @@
+{% doc %}
+  抽象的 localization selector wrapper。
+根据 enable_country / enable_language 和当前 context 渲染：
+
+- localization-combined-v2
+- 或 country-localization-v2 / language-localization-v2
+
+  @param {bool} enable_country
+  @param {bool} enable_language
+  @param {string} context - 'header' | 'drawer' | 'announcement'
+{% enddoc %}
+
+{%- assign show_country = enable_country and localization.available_countries.size > 1 -%}
+{%- assign show_language = enable_language and localization.available_languages.size > 1 -%}
+
+<div class="am-localization am-localization--{{ context }}">
+  {%- if show_country and show_language -%}
+    {%
+      render 'localization-combined-v2',
+      id: context | append: 'LocalizationForm'
+    %}
+  {%- else -%}
+    {%- if show_country -%}
+      {%
+        render 'country-localization-v2',
+        id: context | append: 'CountryForm'
+      %}
+    {%- endif -%}
+
+    {%- if show_language -%}
+      {%
+        render 'language-localization-v2',
+        id: context | append: 'LanguageForm'
+      %}
+    {%- endif -%}
+  {%- endif -%}
+</div>
