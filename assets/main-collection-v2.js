@@ -249,7 +249,20 @@
         event.preventDefault();
 
         var resetType = resetButton.getAttribute("data-filter-reset");
+
+        // 1. 先尝试老的方式：在 DOM 里向上找 popup-pill（适用于未 portal 的情况）
         var popupComponent = resetButton.closest("popup-pill");
+
+        // 2. 如果没找到，很可能是 panel 已经被 portal 到 body 了，
+        //    这时 resetButton 会在 .popup-pill__popup 里面，
+        //    用我们在 popup 上挂的 __popupPillOwner 反向找到组件实例。
+        if (!popupComponent) {
+          var popupEl = resetButton.closest(".popup-pill__popup");
+          if (popupEl && popupEl.__popupPillOwner) {
+            popupComponent = popupEl.__popupPillOwner;
+          }
+        }
+
         if (!popupComponent) return;
 
         if (typeof popupComponent.reset === "function") {
