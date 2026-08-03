@@ -256,12 +256,14 @@
             return;
           }
 
-          // 在 popup 还在原位置时记录所在的 form id
+          // 新增：让 popup 节点能反向找到所属的 popup-pill 组件实例
+          this.popup.__popupPillOwner = this;
+
+          // 你之前的 formId 逻辑也可以放在这里
           if (!this.formId) {
             var form = this.closest('form');
             if (form && form.id) {
               this.formId = form.id;
-              // 方便调试/其他 JS 使用
               this.popup.dataset.formId = this.formId;
             }
           }
