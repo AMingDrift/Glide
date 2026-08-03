@@ -37,8 +37,10 @@
     <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'product-main.js' | asset_url }}" defer></script>
     <script src="{{ 'product-main-init.js' | asset_url }}" defer></script>
+    <script src="{{ 'am-sticky-stack.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'am-cart-line-item.js' | asset_url }}" defer></script>
     <script src="{{ 'am-cart-drawer-form.js' | asset_url }}" defer></script>
+    <script src="{{ 'am-drawer-trigger.js' | asset_url }}" defer></script>
     <script src="{{ 'am-cart-errors.js' | asset_url }}" defer></script>
 
     {%- if settings.animations_reveal_on_scroll -%}
@@ -333,7 +335,7 @@
       {%- render 'cart-drawer' -%}
     {%- endif -%}
 
-    {% sections 'header-group-v2' %}
+    {% sections 'am-header-group' %}
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
       {{ content_for_layout }}

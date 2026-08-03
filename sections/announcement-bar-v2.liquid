@@ -1,5 +1,24 @@
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
+{% comment %} 设置为56高于am-header，确保popup-pill panel不被am-header遮挡 {% endcomment %}
+<style>
+  #shopify-section-{{ section.id }} {
+    z-index: {% if section.settings.enable_sticky_header %}
+      var(--z-index-sticky-header, 55)
+    {% else %}
+      var(--z-index-header, 50)
+    {% endif %};
+  }
+</style>
+
+<script>
+  (function() {
+    var wrapper = document.getElementById('shopify-section-{{ section.id }}');
+    if (!wrapper) return;
+    wrapper.setAttribute('data-am-sticky-enabled', {{ section.settings.enable_sticky_header | json }});
+  })();
+</script>
+
 <section
   class="announcement-bar-v2 color-{{ section.settings.color_scheme }} {{ section.settings.width }}"
   role="region"
@@ -545,6 +564,12 @@
         }
       ],
       "default": "am-full-width"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_header",
+      "label": "Enable sticky header",
+      "default": false
     },
     {
       "type": "range",

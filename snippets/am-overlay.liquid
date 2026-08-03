@@ -42,7 +42,8 @@
   am-overlay {
     position: fixed;
     inset: 0;
-    z-index: 40;
+    /* 默认：盖住 header，用更高一层级 */
+    z-index: var(--z-index-overlay-cover-header, 56);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
@@ -52,6 +53,13 @@
   am-overlay.is-visible {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  /* 当需要在 header 下面时（仅 header drawer），降低到基础 overlay 层级 */
+  am-overlay.am-overlay--below-header {
+    z-index: var(--z-index-overlay, 40);
+    top: var(--am-header-offset, 0px);
+    height: calc(100vh - var(--am-header-offset, 0px));
   }
 
   /* 半透明遮罩：默认方案，性能消耗最小 */
@@ -66,7 +74,6 @@
     backdrop-filter: blur(4px);
   }
 
-  /* 对不支持 backdrop-filter 的浏览器，降级为普通半透明 */
   @supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
     am-overlay.am-overlay--blur {
       background-color: rgba(0, 0, 0, 0.4);
@@ -155,6 +162,15 @@
         if (this._stack.indexOf(component) === -1) {
           this._stack.push(component);
         }
+
+        // 根据当前打开的 component 设置 overlay 层级（是否在 header 下）
+        var belowHeader = component.getAttribute('data-overlay-below-header') === 'true';
+        if (belowHeader) {
+          this.classList.add('am-overlay--below-header');
+        } else {
+          this.classList.remove('am-overlay--below-header');
+        }
+
         this.hidden = false;
         this.classList.add('is-visible');
       }
@@ -166,9 +182,20 @@
         if (index !== -1) {
           stack.splice(index, 1);
         }
+
         if (stack.length === 0) {
+          // 栈空：隐藏 overlay 并清掉标志类
           this.classList.remove('is-visible');
           this.hidden = true;
+        } else {
+          // 栈非空：根据新的栈顶 component 再次设置 below-header 状态
+          var top = stack[stack.length - 1];
+          var belowHeader = top.getAttribute('data-overlay-below-header') === 'true';
+          if (belowHeader) {
+            this.classList.add('am-overlay--below-header');
+          } else {
+            this.classList.remove('am-overlay--below-header');
+          }
         }
       }
     }

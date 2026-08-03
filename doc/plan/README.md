@@ -285,49 +285,57 @@
 
 ### 第一优先级：必须做 (v1 核心功能)
 
-- [ ] 创建主 header section：`sections/am-header.liquid`
-  - [ ] 支持宽度设置（`am-page-width` / `am-full-width`）
-  - [ ] 支持 color scheme 设置（`section-color-scheme`）
+- [x] 创建主 header section：`sections/am-header.liquid`
+  - [x] 支持宽度设置（`am-page-width` / `am-full-width`）
+  - [x] 支持 color scheme 设置（`section-color-scheme`）
 
-- [ ] Logo & 品牌区域
-  - [ ] schema: `image_picker` + 文本 fallback（`shop.name`）
-  - [ ] snippet: `snippets/am-header-logo.liquid`
-    - [ ] 点击跳转到首页
-    - [ ] 控制最大宽度/高度
+- [x] Logo & 品牌区域
+  - [x] schema: `image_picker` + 文本 fallback（`shop.name`）
+  - [x] snippet: `snippets/am-header-logo.liquid`
+    - [x] 点击跳转到首页
+    - [x] 控制最大宽度/高度
 
-- [ ] 主导航（桌面）
-  - [ ] schema: 选择主菜单 `main_menu`
-  - [ ] snippet: `snippets/am-header-nav-desktop.liquid`
-    - [ ] 渲染一级菜单为水平导航
-    - [ ] 有子菜单时展示二级 dropdown（简单列表）
+- [x] 主导航（桌面）
+  - [x] schema: 选择主菜单 `main_menu`
+  - [x] snippet: `snippets/am-header-nav-desktop.liquid`
+    - [x] 渲染一级菜单为水平导航
+    - [x] 有子菜单时展示二级 dropdown（简单列表）
 
 - [ ] 移动端导航 Drawer
-  - [ ] 汉堡菜单图标（右侧）
+  - [x] 汉堡菜单图标（右侧）
   - [ ] snippet: `snippets/am-header-nav-mobile.liquid`
-    - [ ] Drawer 结构（overlay）
+    - [x] Drawer 结构（overlay）
+    - [x] PC端显示
+      - [x] 也可以显示侧边Drawer，但不占用整宽
+      - [x] header下方区域要有overlay，但header中内容仍然可以点击（）
+      - [x] Bug: 点击drawer再点击 cart-drawer以后，点击header区域不能触发overlay关闭
+      - [x] Bug: 打开header drawer时如果announcement-bar是page width，padding部分还有overlay的颜色变化
+    - [ ] 实现 accordion 模式，保证所有用户都有一个稳定的移动导航；
     - [ ] 包含 logo、小型搜索入口（可选）、主菜单（支持二级折叠）
 
-- [ ] 搜索入口（图标）
-  - [ ] 右侧搜索图标
-  - [ ] 初版行为：点击跳转到 `routes.search_url`
+- [x] 搜索入口（图标）
+  - [x] 右侧搜索图标
+  - [x] 初版行为：点击跳转到 `routes.search_url`
 
-- [ ] 购物车入口图标
-  - [ ] 右侧购物车图标
-  - [ ] 点击跳转到 `routes.cart_url`（数量 badge 可选实现）
+- [x] 购物车入口图标
+  - [x] 右侧购物车图标
+  - [x] 点击跳转到 `routes.cart_url`（数量 badge 可选实现）
 
-- [ ] 账户入口（可选但推荐）
-  - [ ] 右侧账户图标
-  - [ ] 未登录 → `routes.account_login_url`，已登录 → `routes.account_url`（可后续细化）
+- [x] 账户入口（可选但推荐）
+  - [x] 右侧账户图标
+  - [x] 未登录 → `routes.account_login_url`，已登录 → `routes.account_url`（可后续细化）
 
-- [ ] 与 Announcement-bar-v2 的基础协同
-  - [ ] 确保组合时高度与堆叠关系正确
-  - [ ] 不做 sticky，只确认布局与交互无冲突
+- [x] 与 Announcement-bar-v2 的基础协同
+  - [x] 确保组合时高度与堆叠关系正确
+    - [x] bug: announcement-bar-v2和am-header中的popup-pill以及菜单panel能否迁移到body中，否则会被覆盖
+    - [x] bug: 修复因popup-pill的panel迁移到body中导致国家语言选择器以及collection-list-filter中input,button等元素修改后不触发问题
+  - [x] 不做 sticky，只确认布局与交互无冲突
 
 ### 第二优先级：建议优先做 (v1.1 / v2 重要增强)
 
-- [ ] Sticky header 行为
-  - [ ] 支持 `none` / `header_only` / `header_and_announcement`
-  - [ ] 处理滚动时高度与 z-index
+- [x] Sticky header 行为
+  - [x] 支持 `none` / `header_only` / `header_and_announcement`
+  - [x] 处理滚动时高度与 z-index --> 使用了am-sticky-stack.js处理
 
 - [ ] 搜索浮层 / Predictive search
   - [ ] snippet: `snippets/am-header-search.liquid`
@@ -340,6 +348,8 @@
 - [ ] 在移动 Drawer 中加入 Localization & Social
   - [ ] country/region + language selector（复用 footer localization snippets）
   - [ ] `am-social-icons`（links 模式）
+  - [ ] 文案里加一句「适合大型类目站点」。
+  - [ ] 再实现 drilldown 模式，加上 schema 开关；
 
 ### 第三优先级：可选后续做 (细分 / 高级需求)
 

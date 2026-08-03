@@ -179,6 +179,7 @@
     var autoSubmitTimeout = null;
 
     function handleAjaxSubmit(event) {
+      console.log("handleAjaxSubmit");
       if (event) {
         event.preventDefault();
       }
@@ -214,9 +215,10 @@
       handleAjaxSubmit(event);
     });
 
-    filtersForm.addEventListener("change", function () {
-      scheduleAutoSubmit();
-    });
+    // 原来的 change 监听删掉，改为 document 委托
+    // filtersForm.addEventListener("change", function () {
+    //   scheduleAutoSubmit();
+    // });
 
     filtersForm.addEventListener("keydown", function (event) {
       if (event.key === "Enter") {
@@ -224,24 +226,56 @@
       }
     });
 
-    container.addEventListener("click", function (event) {
-      var resetButton = event.target.closest("[data-filter-reset]");
-      if (resetButton) {
-        event.preventDefault();
+    // 新增：通过 document 监听所有 change 事件，
+    // 如果触发元素所属的 form === 这个 filtersForm，就触发自动提交。
+    document.addEventListener("change", function (event) {
+      var target = event.target;
+      if (!target) return;
 
-        var resetType = resetButton.getAttribute("data-filter-reset");
-        var popupComponent = resetButton.closest("popup-pill");
-        if (!popupComponent) return;
+      // 只关注表单控件
+      var tag = target.tagName;
+      if (tag !== "INPUT" && tag !== "SELECT" && tag !== "TEXTAREA") return;
 
-        if (typeof popupComponent.reset === "function") {
-          popupComponent.reset(resetType);
-        }
-
-        popupComponent.open = false;
+      // target.form 会优先使用元素的 form attribute（如果有），
+      // 否则就是它 DOM 上最近的 <form> 祖先。
+      if (target.form === filtersForm) {
         scheduleAutoSubmit();
+      }
+    });
+
+    // document 级别监听 reset 按钮点击，兼容 panel 被 portal 到 body 的情况
+    document.addEventListener("click", function (event) {
+      var resetButton = event.target.closest("[data-filter-reset]");
+      if (!resetButton) return;
+
+      // reset 按钮一定是在 panel 里：.popup-pill__popup
+      var popupEl = resetButton.closest(".popup-pill__popup");
+      if (!popupEl) return;
+
+      // 通过我们在 popup 上挂的 owner 引用拿到组件实例
+      var popupComponent = popupEl.__popupPillOwner;
+      if (!popupComponent) return;
+
+      // 再通过组件实例找到它所属的 main-collection-v2 section，
+      // 确保只在当前 container 上处理（避免多个 section 时串台）
+      var sectionRoot = popupComponent.closest('[data-section-type="main-collection-v2"]');
+      if (sectionRoot !== container) {
         return;
       }
 
+      event.preventDefault();
+
+      var resetType = resetButton.getAttribute("data-filter-reset") || "list";
+
+      if (typeof popupComponent.reset === "function") {
+        popupComponent.reset(resetType);
+      }
+
+      popupComponent.open = false;
+      scheduleAutoSubmit();
+    });
+
+    container.addEventListener("click", function (event) {
       var facetButton = event.target.closest(".active-facets__button");
       if (facetButton) {
         var facetHref = facetButton.getAttribute("href");

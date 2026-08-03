@@ -1,0 +1,51 @@
+{% comment %} snippets/am-popup-menu-item.liquid {% endcomment %}
+{% doc %}
+  Renders a single navigation item (and its children) for am-popup-menu.
+
+  @param {link} link - A single link object from a navigation menu.
+  @param {number} [level] - Current depth level (1, 2, 3...).
+{% enddoc %}
+
+{% liquid
+  assign current_level = level | default: 1
+  assign has_children = false
+  if link.links and link.links.size > 0
+    assign has_children = true
+  endif
+
+  assign next_level = current_level | plus: 1
+%}
+
+<li class="am-popup-menu__item am-popup-menu__item--level-{{ current_level }}">
+  {% if has_children %}
+    <details class="am-popup-menu__details">
+      <summary class="am-popup-menu__summary">
+        <span class="am-popup-menu__summary-text">
+          {{ link.title }}
+        </span>
+        <span class="am-popup-menu__chevron" aria-hidden="true">›</span>
+      </summary>
+
+      <ul
+        class="am-popup-menu__list am-popup-menu__list--level-{{ next_level }}"
+        role="list"
+      >
+        {% for child in link.links %}
+          {% render 'am-popup-menu-item', link: child, level: next_level %}
+        {% endfor %}
+      </ul>
+    </details>
+  {% else %}
+    <a
+      href="{{ link.url }}"
+      class="am-popup-menu__link"
+      {% if link.current %}
+        aria-current="page"
+      {% endif %}
+    >
+      <span class="am-popup-menu__link-text">
+        {{ link.title }}
+      </span>
+    </a>
+  {% endif %}
+</li>
