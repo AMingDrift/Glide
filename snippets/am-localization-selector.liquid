@@ -19,31 +19,34 @@
 {% enddoc %}
 
 {% liquid
-  assign show_country = enable_country and localization.available_countries.size > 1
-  assign show_language = enable_language and localization.available_languages.size > 1
   assign context_key = context | default: 'header'
 %}
+
+{%- comment -%}
+  Theme Check 不喜欢在 assign 里直接做布尔表达式，
+  所以用 if/else 明确给 show_country / show_language 赋值。
+{%- endcomment -%}
+{%- assign show_country = false -%}
+{%- if enable_country and localization.available_countries.size > 1 -%}
+  {%- assign show_country = true -%}
+{%- endif -%}
+
+{%- assign show_language = false -%}
+{%- if enable_language and localization.available_languages.size > 1 -%}
+  {%- assign show_language = true -%}
+{%- endif -%}
 
 {%- if show_country or show_language -%}
   <div class="am-localization am-localization--{{ context_key }}">
     {%- if show_country and show_language -%}
-      {%
-        render 'localization-combined-v2',
-        id: context_key | append: 'LocalizationForm'
-      %}
+      {% render 'localization-combined-v2', id: context_key | append: 'LocalizationForm' %}
     {%- else -%}
       {%- if show_country -%}
-        {%
-          render 'country-localization-v2',
-          id: context_key | append: 'CountryForm'
-        %}
+        {% render 'country-localization-v2', id: context_key | append: 'CountryForm' %}
       {%- endif -%}
 
       {%- if show_language -%}
-        {%
-          render 'language-localization-v2',
-          id: context_key | append: 'LanguageForm'
-        %}
+        {% render 'language-localization-v2', id: context_key | append: 'LanguageForm' %}
       {%- endif -%}
     {%- endif -%}
   </div>
