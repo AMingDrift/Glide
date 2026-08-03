@@ -179,6 +179,7 @@
     var autoSubmitTimeout = null;
 
     function handleAjaxSubmit(event) {
+      console.log("handleAjaxSubmit");
       if (event) {
         event.preventDefault();
       }
