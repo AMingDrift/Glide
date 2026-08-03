@@ -243,6 +243,38 @@
       }
     });
 
+    // document 级别监听 reset 按钮点击，兼容 panel 被 portal 到 body 的情况
+    document.addEventListener("click", function (event) {
+      var resetButton = event.target.closest("[data-filter-reset]");
+      if (!resetButton) return;
+
+      // reset 按钮一定是在 panel 里：.popup-pill__popup
+      var popupEl = resetButton.closest(".popup-pill__popup");
+      if (!popupEl) return;
+
+      // 通过我们在 popup 上挂的 owner 引用拿到组件实例
+      var popupComponent = popupEl.__popupPillOwner;
+      if (!popupComponent) return;
+
+      // 再通过组件实例找到它所属的 main-collection-v2 section，
+      // 确保只在当前 container 上处理（避免多个 section 时串台）
+      var sectionRoot = popupComponent.closest('[data-section-type="main-collection-v2"]');
+      if (sectionRoot !== container) {
+        return;
+      }
+
+      event.preventDefault();
+
+      var resetType = resetButton.getAttribute("data-filter-reset") || "list";
+
+      if (typeof popupComponent.reset === "function") {
+        popupComponent.reset(resetType);
+      }
+
+      popupComponent.open = false;
+      scheduleAutoSubmit();
+    });
+
     container.addEventListener("click", function (event) {
       var facetButton = event.target.closest(".active-facets__button");
       if (facetButton) {
