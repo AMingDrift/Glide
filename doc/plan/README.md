@@ -308,7 +308,8 @@
     - [x] PC端显示
       - [x] 也可以显示侧边Drawer，但不占用整宽
       - [x] header下方区域要有overlay，但header中内容仍然可以点击（）
-      - [ ] Bug: 点击drawer再点击 cart-drawer以后，点击header区域不能触发overlay关闭
+      - [x] Bug: 点击drawer再点击 cart-drawer以后，点击header区域不能触发overlay关闭
+      - [x] Bug: 打开header drawer时如果announcement-bar是page width，padding部分还有overlay的颜色变化
     - [ ] 实现 accordion 模式，保证所有用户都有一个稳定的移动导航；
     - [ ] 包含 logo、小型搜索入口（可选）、主菜单（支持二级折叠）
 
@@ -326,6 +327,8 @@
 
 - [x] 与 Announcement-bar-v2 的基础协同
   - [x] 确保组合时高度与堆叠关系正确
+    - [x] bug: announcement-bar-v2和am-header中的popup-pill以及菜单panel能否迁移到body中，否则会被覆盖
+    - [x] bug: 修复因popup-pill的panel迁移到body中导致国家语言选择器以及collection-list-filter中input,button等元素修改后不触发问题
   - [x] 不做 sticky，只确认布局与交互无冲突
 
 ### 第二优先级：建议优先做 (v1.1 / v2 重要增强)
@@ -345,8 +348,8 @@
 - [ ] 在移动 Drawer 中加入 Localization & Social
   - [ ] country/region + language selector（复用 footer localization snippets）
   - [ ] `am-social-icons`（links 模式）
-  - [ ] 再实现 drilldown 模式，加上 schema 开关；
   - [ ] 文案里加一句「适合大型类目站点」。
+  - [ ] 再实现 drilldown 模式，加上 schema 开关；
 
 ### 第三优先级：可选后续做 (细分 / 高级需求)
 
