@@ -507,6 +507,17 @@
             });
           }
         }
+
+        applyFormIdToControls() {
+          if (!this.formId || !this.popup) return;
+          var controls = this.popup.querySelectorAll('input, select, textarea, button');
+          controls.forEach(function (el) {
+            // 不强行覆盖已有的 form 属性
+            if (!el.hasAttribute('form')) {
+              el.setAttribute('form', this.formId);
+            }
+          }, this);
+        }
       }
 
       customElements.define('popup-pill', PopupPillElement);
