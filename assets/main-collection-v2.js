@@ -244,40 +244,6 @@
     });
 
     container.addEventListener("click", function (event) {
-      console.log("container.click");
-      var resetButton = event.target.closest("[data-filter-reset]");
-      console.log("event.target", event.target);
-      console.log("resetButton", resetButton);
-      if (resetButton) {
-        event.preventDefault();
-
-        var resetType = resetButton.getAttribute("data-filter-reset");
-
-        // 1. 先尝试老的方式：在 DOM 里向上找 popup-pill（适用于未 portal 的情况）
-        var popupComponent = resetButton.closest("popup-pill");
-
-        // 2. 如果没找到，很可能是 panel 已经被 portal 到 body 了，
-        //    这时 resetButton 会在 .popup-pill__popup 里面，
-        //    用我们在 popup 上挂的 __popupPillOwner 反向找到组件实例。
-        if (!popupComponent) {
-          var popupEl = resetButton.closest(".popup-pill__popup");
-          console.log("popupEl", popupEl);
-          if (popupEl && popupEl.__popupPillOwner) {
-            popupComponent = popupEl.__popupPillOwner;
-          }
-        }
-
-        if (!popupComponent) return;
-
-        if (typeof popupComponent.reset === "function") {
-          popupComponent.reset(resetType);
-        }
-
-        popupComponent.open = false;
-        scheduleAutoSubmit();
-        return;
-      }
-
       var facetButton = event.target.closest(".active-facets__button");
       if (facetButton) {
         var facetHref = facetButton.getAttribute("href");
