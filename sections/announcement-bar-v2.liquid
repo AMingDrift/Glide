@@ -119,30 +119,6 @@
         {% endif %}
       </div>
     {%- endif -%}
-
-    <div class="localization-wrapper">
-      {%- if section.settings.enable_country_selector
-        and localization.available_countries.size > 1
-        and section.settings.enable_language_selector
-        and localization.available_languages.size > 1
-      -%}
-        <div class="small-hide">
-          {% render 'localization-combined-v2', id: 'AnnouncementLocalizationForm' %}
-        </div>
-      {%- else -%}
-        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
-          <div class="small-hide">
-            {% render 'country-localization-v2', id: 'AnnouncementCountryForm' %}
-          </div>
-        {%- endif -%}
-
-        {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
-          <div class="small-hide">
-            {% render 'language-localization-v2', id: 'AnnouncementLanguageForm' %}
-          </div>
-        {%- endif -%}
-      {%- endif -%}
-    </div>
   </div>
 </section>
 
