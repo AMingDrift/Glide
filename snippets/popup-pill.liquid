@@ -214,6 +214,16 @@
     transform: translateY(0);
   }
 
+  /* 默认：向下展开，沿用原动画 */
+  .popup-pill__popup {
+    animation: popup-pill-fade-in 160ms ease-out;
+  }
+
+  /* 向上展开时：用新的动画 */
+  .popup-pill__popup.popup-pill__popup--drop-up {
+    animation: popup-pill-fade-in-up 160ms ease-out;
+  }
+
   @keyframes popup-pill-fade-in {
     from {
       opacity: 0;
