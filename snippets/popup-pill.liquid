@@ -205,23 +205,20 @@
     visibility: visible;
   }
 
+  /* 默认：向下展开 */
   .popup-pill__popup--animate-in {
     animation: popup-pill-fade-in 150ms ease-out forwards;
   }
 
+  /* 向上展开（有 drop-up 修饰类时）：覆盖为向上动画 */
+  .popup-pill__popup--drop-up.popup-pill__popup--animate-in {
+    animation: popup-pill-fade-in-up 150ms ease-out forwards;
+  }
+
+  /* 立即展示保持不变 */
   .popup-pill__popup--immediate-in {
     opacity: 1;
     transform: translateY(0);
-  }
-
-  /* 默认：向下展开，沿用原动画 */
-  .popup-pill__popup {
-    animation: popup-pill-fade-in 160ms ease-out;
-  }
-
-  /* 向上展开时：用新的动画 */
-  .popup-pill__popup.popup-pill__popup--drop-up {
-    animation: popup-pill-fade-in-up 160ms ease-out;
   }
 
   @keyframes popup-pill-fade-in {
