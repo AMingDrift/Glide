@@ -8,6 +8,11 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
   {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
 {% enddoc %}
 
+{% liquid
+  assign enable_country = enable_country | default: false
+  assign enable_language = enable_language | default: false
+%}
+
 {%- if menu and menu.links and menu.links.size > 0 -%}
   <nav
     class="am-header-drawer-menu"
