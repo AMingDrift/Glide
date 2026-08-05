@@ -38,7 +38,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                 data-am-header-drawer-target-id="{{ forloop.index0 }}"
               >
                 <span class="am-header-drawer-menu__link-label">{{ link.title }}</span>
-                <span class="am-header-drawer-menu__link-icon" aria-hidden="true">&#8250;</span>
+                <span class="am-header__nav-parent-chevron" aria-hidden="true">
+                  {% render 'icon-chevron' %}
+                </span>
               </button>
             {%- else -%}
               <a
@@ -105,7 +107,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                     data-am-header-drawer-target-id="{{ forloop.parentloop.index0 }}-{{ forloop.index0 }}"
                   >
                     <span class="am-header-drawer-menu__link-label">{{ child_link.title }}</span>
-                    <span class="am-header-drawer-menu__link-icon" aria-hidden="true">&#8250;</span>
+                    <span class="am-header__nav-parent-chevron" aria-hidden="true">
+                      {% render 'icon-chevron' %}
+                    </span>
                   </button>
                 {%- else -%}
                   <a
