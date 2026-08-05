@@ -88,7 +88,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
               data-am-header-drawer-back
               aria-label="{{ 'navigation.drawer.back' | t }}"
             >
-              <span class="am-header-drawer-menu__back-icon" aria-hidden="true">&#8249;</span>
+              <span class="am-header__nav-parent-chevron am-header__nav-parent-chevron--back" aria-hidden="true">
+                {% render 'icon-chevron' %}
+              </span>
             </button>
             <div class="am-header-drawer-menu__title">
               {{ link.title }}
@@ -142,7 +144,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                   data-am-header-drawer-back
                   aria-label="{{ 'navigation.drawer.back' | t }}"
                 >
-                  <span class="am-header-drawer-menu__back-icon" aria-hidden="true">&#8249;</span>
+                  <span class="am-header__nav-parent-chevron am-header__nav-parent-chevron--back" aria-hidden="true">
+                    {% render 'icon-chevron' %}
+                  </span>
                 </button>
                 <div class="am-header-drawer-menu__title">
                   {{ child_link.title }}
