@@ -104,9 +104,6 @@
 {%- comment -%}
   Header Drawer：使用通用 am-drawer 组件
 {%- endcomment -%}
-{% capture header_drawer_header %}
-  <div></div>
-{% endcapture %}
 
 {% capture header_drawer_body %}
   {% if section.settings.main_menu != blank %}
@@ -128,7 +125,6 @@
 
 {% render 'am-drawer',
   id: 'am-header-drawer',
-  header: header_drawer_header,
   body: header_drawer_body,
   footer: header_drawer_footer,
   data_overlay_below_header: true
