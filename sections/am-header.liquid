@@ -127,16 +127,16 @@
 {% endcapture %}
 
 {% capture header_drawer_footer %}
-     {%- if section.settings.enable_country_selector or section.settings.enable_language_selector -%}
-       <div class="am-header__drawer-localization medium-hide large-up-hide">
-         {% render 'am-localization-selector',
-           enable_country: section.settings.enable_country_selector,
-           enable_language: section.settings.enable_language_selector,
-           context: 'drawer'
-         %}
-       </div>
-     {%- endif -%}
-   {% endcapture %}
+  {%- if section.settings.enable_country_selector or section.settings.enable_language_selector -%}
+    <div class="am-header__drawer-localization medium-hide large-up-hide">
+      {% render 'am-localization-selector',
+        enable_country: section.settings.enable_country_selector,
+        enable_language: section.settings.enable_language_selector,
+        context: 'drawer'
+      %}
+    </div>
+  {%- endif -%}
+{% endcapture %}
 
 {% render 'am-drawer',
   id: 'am-header-drawer',
