@@ -233,11 +233,19 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
   }
 
   .am-header-drawer-menu__list {
+    flex: 1 1 auto;
     list-style: none;
     padding: 0.5rem 0 0;
     margin: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .am-header-drawer-menu__panel-footer {
+    flex-shrink: 0;
+    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
   .am-header-drawer-menu__item {
