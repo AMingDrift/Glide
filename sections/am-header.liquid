@@ -107,8 +107,12 @@
 
 {% capture header_drawer_body %}
   {% if section.settings.main_menu != blank %}
-    {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
-  {% endif %}
+  {% render 'am-header-nav-mobile',
+    menu: section.settings.main_menu,
+    enable_country: section.settings.enable_country_selector,
+    enable_language: section.settings.enable_language_selector
+  %}
+{% endif %}
 {% endcapture %}
 
 {% capture header_drawer_footer %}
