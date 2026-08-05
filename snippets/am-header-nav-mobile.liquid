@@ -5,14 +5,22 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
   @param {linklist} menu - The main menu selected in the header section
   @param {boolean} enable_country - Whether to show country selector in the root panel footer
   @param {boolean} enable_language - Whether to show language selector in the root panel footer
+  @param {boolean} show_account_icon - Whether to show account link in the root panel footer
 
   @example
   {% render 'am-header-nav-mobile',
   menu: section.settings.main_menu,
   enable_country: section.settings.enable_country_selector,
-  enable_language: section.settings.enable_language_selector
+  enable_language: section.settings.enable_language_selector,
+  show_account_icon: section.settings.show_account_icon
 %}
 {% enddoc %}
+
+{% liquid
+  assign enable_country = enable_country | default: false
+  assign enable_language = enable_language | default: false
+  assign show_account_icon = show_account_icon | default: false
+%}
 
 {%- if menu and menu.links and menu.links.size > 0 -%}
   <nav
