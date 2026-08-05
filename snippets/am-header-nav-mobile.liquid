@@ -46,6 +46,21 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
           </li>
         {%- endfor -%}
       </ul>
+
+      <div class="am-header-drawer-menu__panel-footer">
+        {%- comment -%} 这里放一级菜单公共底部内容：登录、本地化、联系信息等 {%- endcomment -%}
+
+        {%- comment -%} 示例：本地化选择器（以后可以在这里再加 login/contact 等） {%- endcomment -%}
+        {%- if enable_country or enable_language -%}
+          <div class="am-header-drawer-menu__panel-footer-localization">
+            {% render 'am-localization-selector',
+              enable_country: enable_country,
+              enable_language: enable_language,
+              context: 'drawer'
+            %}
+          </div>
+        {%- endif -%}
+      </div>
     </div>
 
     {%- comment -%} 第二级面板 {%- endcomment -%}
