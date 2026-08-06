@@ -477,7 +477,27 @@
 
           var url = item.url || item.url_with_params || '#';
           var title = item.title || item.name || '';
-          var imageUrl = item.image && (item.image.url || item.image.src) ? item.image.url || item.image.src : null;
+
+          var imageUrl = null;
+          if (type === 'products') {
+            if (item.image && (item.image.url || item.image.src)) {
+              imageUrl = item.image.url || item.image.src;
+            } else if (item.featured_image && item.featured_image.url) {
+              imageUrl = item.featured_image.url;
+            } else if (
+              item.featured_media &&
+              item.featured_media.preview_image &&
+              item.featured_media.preview_image.src
+            ) {
+              imageUrl = item.featured_media.preview_image.src;
+            }
+          }
+          if (type === 'articles' && !imageUrl) {
+            if (item.image && (item.image.url || item.image.src)) {
+              imageUrl = item.image.url || item.image.src;
+            }
+          }
+
           var price = type === 'products' && item.price ? item.price : null;
 
           var html = '<a class="am-main-search-drawer__item-link" href="' + url + '">';
