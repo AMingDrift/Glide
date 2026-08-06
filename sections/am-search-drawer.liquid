@@ -45,63 +45,62 @@
 
     <div class="am-main-search-drawer__suggestions" aria-live="polite">
       {%- comment -%}
-        以下结构由 JS + Search & Discovery 预测搜索数据填充：
-        - Products 分组
-        - Pages 分组
-        - Articles 分组
+        Products 分组
       {%- endcomment -%}
-
       <div class="am-main-search-drawer__group" data-search-group="products" hidden>
         <div class="am-main-search-drawer__group-title">
           {{ 'search.drawer.products' | t }}
         </div>
         <ul class="am-main-search-drawer__list" data-search-list="products">
-          {%- comment -%}
-            JS 在这里插入若干 <li> 商品项（最多 3–5 条）
-          {%- endcomment -%}
         </ul>
         <a
-          href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=product"
+          href="{{ routes.search_url }}"
           class="am-main-search-drawer__group-more"
           data-search-more="products"
+          data-base-url="{{ routes.search_url }}"
+          data-label-template="{{ 'search.drawer.view_all_products' | t: count: '[[count]]' }}"
           hidden
         >
           {{ 'search.drawer.view_all_products' | t: count: 0 }}
         </a>
       </div>
 
+      {%- comment -%}
+        Pages 分组
+      {%- endcomment -%}
       <div class="am-main-search-drawer__group" data-search-group="pages" hidden>
         <div class="am-main-search-drawer__group-title">
           {{ 'search.drawer.pages' | t }}
         </div>
         <ul class="am-main-search-drawer__list" data-search-list="pages">
-          {%- comment -%}
-            JS 在这里插入若干 <li> Page 项
-          {%- endcomment -%}
         </ul>
         <a
-          href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=page"
+          href="{{ routes.search_url }}"
           class="am-main-search-drawer__group-more"
           data-search-more="pages"
+          data-base-url="{{ routes.search_url }}"
+          data-label-template="{{ 'search.drawer.view_all_pages' | t: count: '[[count]]' }}"
           hidden
         >
           {{ 'search.drawer.view_all_pages' | t: count: 0 }}
         </a>
       </div>
 
+      {%- comment -%}
+        Articles 分组（blog posts）
+      {%- endcomment -%}
       <div class="am-main-search-drawer__group" data-search-group="articles" hidden>
         <div class="am-main-search-drawer__group-title">
           {{ 'search.drawer.articles' | t }}
         </div>
         <ul class="am-main-search-drawer__list" data-search-list="articles">
-          {%- comment -%}
-            JS 在这里插入若干 <li> Article 项
-          {%- endcomment -%}
         </ul>
         <a
-          href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=article"
+          href="{{ routes.search_url }}"
           class="am-main-search-drawer__group-more"
           data-search-more="articles"
+          data-base-url="{{ routes.search_url }}"
+          data-label-template="{{ 'search.drawer.view_all_articles' | t: count: '[[count]]' }}"
           hidden
         >
           {{ 'search.drawer.view_all_articles' | t: count: 0 }}
@@ -231,6 +230,54 @@
     gap: 0.3rem;
   }
 
+  .am-main-search-drawer__item {
+    margin: 0;
+  }
+
+  .am-main-search-drawer__item-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .am-main-search-drawer__item-image-wrapper {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.4rem;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: rgba(var(--color-foreground), 0.04);
+  }
+
+  .am-main-search-drawer__item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .am-main-search-drawer__item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .am-main-search-drawer__item-title {
+    font-size: 0.9rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .am-main-search-drawer__item-price {
+    font-size: 0.8rem;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
   .am-main-search-drawer__group-more {
     align-self: flex-start;
     margin-top: 0.25rem;
@@ -284,7 +331,7 @@
       }
     }
 
-    // 打开 drawer 时自动聚焦输入框，并更新清除按钮状态
+    // 打开 drawer 时自动聚焦输入框，并更新清除按钮状态+跑一次预测搜索
     var observer = new MutationObserver(function (mutations) {
       for (var i = 0; i < mutations.length; i++) {
         if (mutations[i].attributeName === 'class') {
@@ -292,7 +339,7 @@
           if (isOpen) {
             focusInput();
             updateClearVisibility();
-            runPredictiveSearch(); // 打开时如果已有内容，直接跑一次
+            runPredictiveSearch();
           }
         }
       }
@@ -327,7 +374,7 @@
       updateClearVisibility();
     }
 
-    // 清空所有分组（用于无输入或请求失败）
+    // 清空所有分组
     function clearSuggestions() {
       var groups = drawer.querySelectorAll('.am-main-search-drawer__group');
       groups.forEach(function (group) {
@@ -336,13 +383,12 @@
         if (list) list.innerHTML = '';
         if (more) {
           more.hidden = true;
-          // 文案可以保留默认 0，不影响
         }
         group.hidden = true;
       });
     }
 
-    // 主逻辑：调用 /search/suggest.json 并渲染
+    // 调用 /search/suggest.json
     function runPredictiveSearch() {
       var input = getInput();
       if (!input) return;
@@ -417,7 +463,6 @@
       var list = group.querySelector('[data-search-list="' + type + '"]');
       var more = group.querySelector('[data-search-more="' + type + '"]');
 
-      // 没有结果：隐藏该组
       if (!items || !items.length || total <= 0) {
         if (list) list.innerHTML = '';
         if (more) more.hidden = true;
@@ -425,7 +470,6 @@
         return;
       }
 
-      // 有结果：展示该组
       group.hidden = false;
 
       if (list) {
@@ -434,7 +478,6 @@
           var li = document.createElement('li');
           li.className = 'am-main-search-drawer__item';
 
-          // 不同类型渲染略有差异，这里给一个通用的骨架
           var url = item.url || item.url_with_params || '#';
           var title = item.title || item.name || '';
           var imageUrl = item.image && (item.image.url || item.image.src) ? item.image.url || item.image.src : null;
@@ -470,26 +513,23 @@
         });
       }
 
-      // 处理「View all X」链接
+      // View all X
       if (more) {
-        // 更新 href，带上当前 terms + type
-        var base =
-          window.Shopify && Shopify.routes && Shopify.routes.search_url
-            ? Shopify.routes.search_url
-            : '{{ routes.search_url }}';
-
-        // 在 JS 里构造 URL，避免直接把 Liquid 嵌入
-        var searchUrl = new URL(base, window.location.origin);
+        var baseUrl = more.getAttribute('data-base-url') || '/search';
+        var searchUrl = new URL(baseUrl, window.location.origin);
         searchUrl.searchParams.set('q', terms);
-        searchUrl.searchParams.set('type', type === 'products' ? 'product' : type.slice(0, -1)); // products->product, pages->page, articles->article
+
+        var typeParam =
+          type === 'products' ? 'product' : type === 'pages' ? 'page' : type === 'articles' ? 'article' : type;
+
+        searchUrl.searchParams.set('type', typeParam);
 
         more.href = searchUrl.toString();
         more.hidden = total <= items.length;
 
-        // 用 data-count + CSS :after 或 JS 替换文本都可以，这里简单直接替换文本
         var labelTemplate = more.getAttribute('data-label-template');
         if (labelTemplate) {
-          more.textContent = labelTemplate.replace('{{ count }}', total);
+          more.textContent = labelTemplate.replace('[[count]]', String(total));
         }
       }
     }
