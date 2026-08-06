@@ -84,10 +84,10 @@
 
         {% if section.settings.show_cart_icon %}
           <am-drawer-trigger data-drawer-id="am-main-cart-drawer">
-            <a
-              href="{{ routes.cart_url }}"
+            <button
+              type="button"
               class="am-header__icon am-header__icon--cart"
-              aria-label="Cart"
+              aria-label="{{ 'cart.items.heading' | t }}"
             >
               <span class="am-header__icon-inner">
                 {% render 'icon-cart' %}
@@ -95,7 +95,7 @@
               <span class="am-header__icon-badge" aria-hidden="true">
                 {{ cart.item_count }}
               </span>
-            </a>
+            </button>
           </am-drawer-trigger>
         {% endif %}
       </div>
