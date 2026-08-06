@@ -339,6 +339,7 @@
       }
     }
 
+    // 打开 drawer 时：如果有内容则跑预测搜索，否则清空
     var observer = new MutationObserver(function (mutations) {
       mutations.forEach(function (m) {
         if (m.attributeName === 'class') {
@@ -361,6 +362,7 @@
 
     observer.observe(drawer, { attributes: true });
 
+    // 清除按钮：清空输入 + 清空结果 + 重新聚焦
     drawer.addEventListener('click', function (event) {
       var clearBtn = event.target.closest('[data-search-clear]');
       if (!clearBtn || !drawer.contains(clearBtn)) return;
@@ -374,6 +376,7 @@
       focusInput();
     });
 
+    // 输入：更新 clear 状态 + 防抖预测搜索
     var input = getInput();
     if (input) {
       input.addEventListener('input', function () {
@@ -384,6 +387,7 @@
       updateClearVisibility();
     }
 
+    // 隐藏所有分组与内容
     function clearSuggestions() {
       var groups = drawer.querySelectorAll('.am-main-search-drawer__group');
       groups.forEach(function (group) {
@@ -395,6 +399,7 @@
       });
     }
 
+    // 调用 /search/suggest.json
     function runPredictiveSearch() {
       var input = getInput();
       if (!input) return;
@@ -437,7 +442,7 @@
       renderGroup({
         type: 'products',
         items: results.products || [],
-        // 如果后端没有 total_count，fallback 到 items.length
+        // total_count 不可靠时 fallback 到 items.length
         total:
           typeof totals.products === 'number' && totals.products > 0
             ? totals.products
@@ -466,7 +471,7 @@
     function renderGroup(config) {
       var type = config.type;
       var items = config.items;
-      var total = config.total; // 已经做过 fallback
+      var total = config.total;
       var terms = config.terms;
 
       var group = drawer.querySelector('[data-search-group="' + type + '"]');
@@ -475,6 +480,7 @@
       var list = group.querySelector('[data-search-list="' + type + '"]');
       var more = group.querySelector('[data-search-more="' + type + '"]');
 
+      // 没有任何条目：整个分组隐藏
       if (!items || !items.length) {
         if (list) list.innerHTML = '';
         if (more) more.hidden = true;
@@ -492,10 +498,32 @@
 
           var url = item.url || item.url_with_params || '#';
           var title = item.title || item.name || '';
+
+          // vendor：只对 products 显示
           var vendor = type === 'products' && item.vendor ? item.vendor : '';
 
-          // imageUrl 逻辑保持你现在的版本
-          // var imageUrl = ...
+          // 统一取封面图
+          var imageUrl = null;
+          if (type === 'products') {
+            if (item.image && (item.image.url || item.image.src)) {
+              imageUrl = item.image.url || item.image.src;
+            } else if (item.featured_image && item.featured_image.url) {
+              imageUrl = item.featured_image.url;
+            } else if (
+              item.featured_media &&
+              item.featured_media.preview_image &&
+              item.featured_media.preview_image.src
+            ) {
+              imageUrl = item.featured_media.preview_image.src;
+            }
+          } else if (type === 'articles') {
+            if (item.featured_image && item.featured_image.url) {
+              imageUrl = item.featured_image.url;
+            } else if (typeof item.image === 'string' && item.image) {
+              imageUrl = item.image;
+            }
+          }
+          // pages 一般无图，imageUrl 保持 null
 
           var price = type === 'products' && item.price ? item.price : null;
 
@@ -514,15 +542,13 @@
 
           html += '<span class="am-main-search-drawer__item-main">';
 
-          // 先输出 vendor（store / 品牌名）
+          // vendor 在 title 上方
           if (vendor) {
             html += '<span class="am-main-search-drawer__item-vendor">' + escapeHtml(vendor) + '</span>';
           }
 
-          // 再输出 product title
           html += '<span class="am-main-search-drawer__item-title">' + escapeHtml(title) + '</span>';
 
-          // 价格
           if (price) {
             html += '<span class="am-main-search-drawer__item-price">' + escapeHtml(price) + '</span>';
           }
@@ -534,6 +560,7 @@
         });
       }
 
+      // View all X
       if (more) {
         var baseUrl = more.getAttribute('data-base-url') || '/search';
         var searchUrl = new URL(baseUrl, window.location.origin);
@@ -546,8 +573,9 @@
 
         more.href = searchUrl.toString();
 
-        // 如果 total > 显示条数，才显示「view all」，否则隐藏
-        more.hidden = total <= Math.min(items.length, PREDICTIVE_LIMIT);
+        // 只有当总数 > 当前显示条数时才显示 view-all 链接
+        var shownCount = Math.min(items.length, PREDICTIVE_LIMIT);
+        more.hidden = total <= shownCount;
 
         var labelTemplate = more.getAttribute('data-label-template');
         if (labelTemplate) {
