@@ -493,6 +493,7 @@
             }
           }
           if (type === 'articles' && !imageUrl) {
+            console.log(item);
             if (item.image && (item.image.url || item.image.src)) {
               imageUrl = item.image.url || item.image.src;
             }
