@@ -1,3 +1,9 @@
+{% comment %}
+  sections/am-search-drawer.liquid
+  全局 Search Drawer：在 theme.liquid 中静态引入：
+  {% section 'am-search-drawer' %}
+{% endcomment %}
+
 {% capture search_body %}
   <div class="am-main-search-drawer" data-search-drawer>
     <form
@@ -6,34 +12,40 @@
       role="search"
       class="am-main-search-drawer__form"
     >
-        <div class="am-main-search-drawer__field-wrapper">
+      <label class="am-main-search-drawer__label" for="SearchDrawer-Input">
+        <span class="am-main-search-drawer__label-text">
+          {{ 'search.general.title' | t }}
+        </span>
+      </label>
+
+      <div class="am-main-search-drawer__field-wrapper">
         <input
-            id="SearchDrawer-Input"
-            class="am-main-search-drawer__input"
-            type="search"
-            name="q"
-            value="{{ search.terms | escape }}"
-            placeholder="{{ 'search.general.placeholder' | t }}"
-            autocomplete="off"
+          id="SearchDrawer-Input"
+          class="am-main-search-drawer__input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.general.placeholder' | t }}"
+          autocomplete="off"
         >
 
         <button
-            type="button"
-            class="am-main-search-drawer__clear"
-            aria-label="{{ 'search.general.clear' | t }}"
-            data-search-clear
+          type="button"
+          class="am-main-search-drawer__clear"
+          aria-label="{{ 'search.general.clear' | t }}"
+          data-search-clear
         >
-            {% render 'icon-close' %}
+          {% render 'icon-close' %}
         </button>
 
         <button
-            class="am-main-search-drawer__submit"
-            type="submit"
-            aria-label="{{ 'search.general.submit' | t }}"
+          class="am-main-search-drawer__submit"
+          type="submit"
+          aria-label="{{ 'search.general.submit' | t }}"
         >
-            {% render 'icon-search' %}
+          {% render 'icon-search' %}
         </button>
-        </div>
+      </div>
     </form>
 
     <div class="am-main-search-drawer__suggestions" aria-live="polite">
@@ -72,7 +84,7 @@
   .am-main-search-drawer__field-wrapper {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     padding: 0.4rem 0.6rem;
     border-radius: 999px;
     border: 1px solid rgba(var(--color-foreground), 0.15);
@@ -93,29 +105,6 @@
     color: rgba(var(--color-foreground), 0.4);
   }
 
-  .am-main-search-drawer__submit {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    border: none;
-    background: rgba(var(--color-foreground), 0.06);
-    color: rgba(var(--color-foreground), 0.9);
-    cursor: pointer;
-  }
-
-  .am-main-search-drawer__submit svg {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .am-main-search-drawer__suggestions {
-    font-size: 0.85rem;
-    color: rgba(var(--color-foreground), 0.7);
-  }
-
   .am-main-search-drawer__input::-webkit-search-decoration,
   .am-main-search-drawer__input::-webkit-search-cancel-button,
   .am-main-search-drawer__input::-webkit-search-results-button,
@@ -134,11 +123,36 @@
     color: rgba(var(--color-foreground), 0.5);
     cursor: pointer;
     padding: 0;
+    flex-shrink: 0;
   }
 
   .am-main-search-drawer__clear svg {
     width: 0.9rem;
     height: 0.9rem;
+  }
+
+  .am-main-search-drawer__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: none;
+    background: rgba(var(--color-foreground), 0.06);
+    color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .am-main-search-drawer__submit svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .am-main-search-drawer__suggestions {
+    font-size: 0.85rem;
+    color: rgba(var(--color-foreground), 0.7);
   }
 {% endstylesheet %}
 
@@ -162,6 +176,7 @@
       }
     }
 
+    // 打开 drawer 时自动聚焦输入框
     var observer = new MutationObserver(function (mutations) {
       for (var i = 0; i < mutations.length; i++) {
         if (mutations[i].attributeName === 'class') {
@@ -174,6 +189,18 @@
     });
 
     observer.observe(drawer, { attributes: true });
+
+    // 清除按钮逻辑
+    drawer.addEventListener('click', function (event) {
+      var clearBtn = event.target.closest('[data-search-clear]');
+      if (!clearBtn || !drawer.contains(clearBtn)) return;
+
+      var input = drawer.querySelector('#' + inputId);
+      if (!input) return;
+
+      input.value = '';
+      focusInput();
+    });
   })();
 {% endjavascript %}
 
