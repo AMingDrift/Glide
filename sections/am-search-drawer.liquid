@@ -12,12 +12,6 @@
       role="search"
       class="am-main-search-drawer__form"
     >
-      <label class="am-main-search-drawer__label" for="SearchDrawer-Input">
-        <span class="am-main-search-drawer__label-text">
-          {{ 'search.general.title' | t }}
-        </span>
-      </label>
-
       <div class="am-main-search-drawer__field-wrapper">
         <input
           id="SearchDrawer-Input"
@@ -27,6 +21,7 @@
           value="{{ search.terms | escape }}"
           placeholder="{{ 'search.general.placeholder' | t }}"
           autocomplete="off"
+          aria-label="{{ 'search.general.title' | t }}"
         >
 
         <button
@@ -76,11 +71,6 @@
     gap: 0.5rem;
   }
 
-  .am-main-search-drawer__label-text {
-    font-size: 0.875rem;
-    color: rgba(var(--color-foreground), 0.7);
-  }
-
   .am-main-search-drawer__field-wrapper {
     display: flex;
     align-items: center;
@@ -113,7 +103,7 @@
   }
 
   .am-main-search-drawer__clear {
-    display: inline-flex;
+    display: none;
     align-items: center;
     justify-content: center;
     width: 1.5rem;
@@ -163,8 +153,28 @@
 
     var inputId = 'SearchDrawer-Input';
 
+    function getInput() {
+      return drawer.querySelector('#' + inputId);
+    }
+
+    function getClearButton() {
+      return drawer.querySelector('[data-search-clear]');
+    }
+
+    function updateClearVisibility() {
+      var input = getInput();
+      var clearBtn = getClearButton();
+      if (!input || !clearBtn) return;
+
+      if ((input.value || '').trim() !== '') {
+        clearBtn.style.display = 'inline-flex';
+      } else {
+        clearBtn.style.display = 'none';
+      }
+    }
+
     function focusInput() {
-      var input = drawer.querySelector('#' + inputId);
+      var input = getInput();
       if (!input) return;
 
       try {
@@ -176,13 +186,14 @@
       }
     }
 
-    // 打开 drawer 时自动聚焦输入框
+    // 打开 drawer 时自动聚焦输入框，并更新清除按钮状态
     var observer = new MutationObserver(function (mutations) {
       for (var i = 0; i < mutations.length; i++) {
         if (mutations[i].attributeName === 'class') {
           var isOpen = drawer.classList.contains('am-main-drawer--open');
           if (isOpen) {
             focusInput();
+            updateClearVisibility();
           }
         }
       }
@@ -195,12 +206,21 @@
       var clearBtn = event.target.closest('[data-search-clear]');
       if (!clearBtn || !drawer.contains(clearBtn)) return;
 
-      var input = drawer.querySelector('#' + inputId);
+      var input = getInput();
       if (!input) return;
 
       input.value = '';
+      updateClearVisibility();
       focusInput();
     });
+
+    // 输入时动态控制清除按钮显隐
+    var input = getInput();
+    if (input) {
+      input.addEventListener('input', updateClearVisibility);
+      // 初始状态
+      updateClearVisibility();
+    }
   })();
 {% endjavascript %}
 
