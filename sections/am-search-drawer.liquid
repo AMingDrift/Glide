@@ -8,23 +8,33 @@
     >
 
       <div class="am-main-search-drawer__field-wrapper">
-        <input
-          id="SearchDrawer-Input"
-          class="am-main-search-drawer__input"
-          type="search"
-          name="q"
-          value="{{ search.terms | escape }}"
-          placeholder="{{ 'search.general.placeholder' | t }}"
-          autocomplete="on"
-        >
-        <button
-          class="am-main-search-drawer__submit"
-          type="submit"
-          aria-label="{{ 'search.general.submit' | t }}"
-        >
-          {% render 'icon-search' %}
-        </button>
-      </div>
+  <input
+    id="SearchDrawer-Input"
+    class="am-main-search-drawer__input"
+    type="search"
+    name="q"
+    value="{{ search.terms | escape }}"
+    placeholder="{{ 'search.general.placeholder' | t }}"
+    autocomplete="off"
+  >
+
+  <button
+    type="button"
+    class="am-main-search-drawer__clear"
+    aria-label="{{ 'search.general.clear' | t }}"
+    data-search-clear
+  >
+    {% render 'icon-close' %}
+  </button>
+
+  <button
+    class="am-main-search-drawer__submit"
+    type="submit"
+    aria-label="{{ 'search.general.submit' | t }}"
+  >
+    {% render 'icon-search' %}
+  </button>
+</div>
     </form>
 
     <div class="am-main-search-drawer__suggestions" aria-live="polite">
