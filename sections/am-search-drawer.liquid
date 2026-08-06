@@ -53,16 +53,6 @@
         </div>
         <ul class="am-main-search-drawer__list" data-search-list="products">
         </ul>
-        <a
-          href="{{ routes.search_url }}"
-          class="am-main-search-drawer__group-more"
-          data-search-more="products"
-          data-base-url="{{ routes.search_url }}"
-          data-label-template="{{ 'search.drawer.view_all_products' | t: count: '[[count]]' }}"
-          hidden
-        >
-          {{ 'search.drawer.view_all_products' | t: count: 0 }}
-        </a>
       </div>
 
       {%- comment -%}
@@ -74,16 +64,6 @@
         </div>
         <ul class="am-main-search-drawer__list" data-search-list="pages">
         </ul>
-        <a
-          href="{{ routes.search_url }}"
-          class="am-main-search-drawer__group-more"
-          data-search-more="pages"
-          data-base-url="{{ routes.search_url }}"
-          data-label-template="{{ 'search.drawer.view_all_pages' | t: count: '[[count]]' }}"
-          hidden
-        >
-          {{ 'search.drawer.view_all_pages' | t: count: 0 }}
-        </a>
       </div>
 
       {%- comment -%}
@@ -95,16 +75,6 @@
         </div>
         <ul class="am-main-search-drawer__list" data-search-list="articles">
         </ul>
-        <a
-          href="{{ routes.search_url }}"
-          class="am-main-search-drawer__group-more"
-          data-search-more="articles"
-          data-base-url="{{ routes.search_url }}"
-          data-label-template="{{ 'search.drawer.view_all_articles' | t: count: '[[count]]' }}"
-          hidden
-        >
-          {{ 'search.drawer.view_all_articles' | t: count: 0 }}
-        </a>
       </div>
     </div>
   </div>
@@ -304,7 +274,7 @@
     var inputId = 'SearchDrawer-Input';
     var debounceTimer = null;
     var DEBOUNCE_DELAY = 200;
-    var PREDICTIVE_LIMIT = 4;
+    var PREDICTIVE_LIMIT = 4; // 如果你想完全不限，可去掉并改成直接 forEach
 
     function getInput() {
       return drawer.querySelector('#' + inputId);
@@ -339,7 +309,7 @@
       }
     }
 
-    // 打开 drawer 时：如果有内容则跑预测搜索，否则清空
+    // 打开 drawer：有内容就查一次，没有就清空
     var observer = new MutationObserver(function (mutations) {
       mutations.forEach(function (m) {
         if (m.attributeName === 'class') {
@@ -362,7 +332,7 @@
 
     observer.observe(drawer, { attributes: true });
 
-    // 清除按钮：清空输入 + 清空结果 + 重新聚焦
+    // 清除按钮
     drawer.addEventListener('click', function (event) {
       var clearBtn = event.target.closest('[data-search-clear]');
       if (!clearBtn || !drawer.contains(clearBtn)) return;
@@ -392,9 +362,7 @@
       var groups = drawer.querySelectorAll('.am-main-search-drawer__group');
       groups.forEach(function (group) {
         var list = group.querySelector('.am-main-search-drawer__list');
-        var more = group.querySelector('[data-search-more]');
         if (list) list.innerHTML = '';
-        if (more) more.hidden = true;
         group.hidden = true;
       });
     }
@@ -423,67 +391,49 @@
           return response.json();
         })
         .then(function (data) {
-          renderPredictiveResults(data, terms);
+          renderPredictiveResults(data);
         })
         .catch(function () {
           clearSuggestions();
         });
     }
 
-    function renderPredictiveResults(data, terms) {
+    function renderPredictiveResults(data) {
       if (!data || !data.resources || !data.resources.results) {
         clearSuggestions();
         return;
       }
 
       var results = data.resources.results;
-      var totals = data.resources.total_count || {};
 
       renderGroup({
         type: 'products',
         items: results.products || [],
-        // total_count 不可靠时 fallback 到 items.length
-        total:
-          typeof totals.products === 'number' && totals.products > 0
-            ? totals.products
-            : (results.products || []).length,
-        terms: terms,
       });
 
       renderGroup({
         type: 'pages',
         items: results.pages || [],
-        total: typeof totals.pages === 'number' && totals.pages > 0 ? totals.pages : (results.pages || []).length,
-        terms: terms,
       });
 
       renderGroup({
         type: 'articles',
         items: results.articles || [],
-        total:
-          typeof totals.articles === 'number' && totals.articles > 0
-            ? totals.articles
-            : (results.articles || []).length,
-        terms: terms,
       });
     }
 
     function renderGroup(config) {
       var type = config.type;
       var items = config.items;
-      var total = config.total;
-      var terms = config.terms;
 
       var group = drawer.querySelector('[data-search-group="' + type + '"]');
       if (!group) return;
 
       var list = group.querySelector('[data-search-list="' + type + '"]');
-      var more = group.querySelector('[data-search-more="' + type + '"]');
 
       // 没有任何条目：整个分组隐藏
       if (!items || !items.length) {
         if (list) list.innerHTML = '';
-        if (more) more.hidden = true;
         group.hidden = true;
         return;
       }
@@ -492,7 +442,10 @@
 
       if (list) {
         list.innerHTML = '';
-        items.slice(0, PREDICTIVE_LIMIT).forEach(function (item) {
+
+        var toRender = PREDICTIVE_LIMIT ? items.slice(0, PREDICTIVE_LIMIT) : items;
+
+        toRender.forEach(function (item) {
           var li = document.createElement('li');
           li.className = 'am-main-search-drawer__item';
 
@@ -502,7 +455,7 @@
           // vendor：只对 products 显示
           var vendor = type === 'products' && item.vendor ? item.vendor : '';
 
-          // 统一取封面图
+          // 封面图
           var imageUrl = null;
           if (type === 'products') {
             if (item.image && (item.image.url || item.image.src)) {
@@ -523,7 +476,6 @@
               imageUrl = item.image;
             }
           }
-          // pages 一般无图，imageUrl 保持 null
 
           var price = type === 'products' && item.price ? item.price : null;
 
@@ -542,7 +494,6 @@
 
           html += '<span class="am-main-search-drawer__item-main">';
 
-          // vendor 在 title 上方
           if (vendor) {
             html += '<span class="am-main-search-drawer__item-vendor">' + escapeHtml(vendor) + '</span>';
           }
@@ -559,36 +510,13 @@
           list.appendChild(li);
         });
       }
-
-      // View all X
-      if (more) {
-        var baseUrl = more.getAttribute('data-base-url') || '/search';
-        var searchUrl = new URL(baseUrl, window.location.origin);
-        searchUrl.searchParams.set('q', terms);
-
-        var typeParam =
-          type === 'products' ? 'product' : type === 'pages' ? 'page' : type === 'articles' ? 'article' : type;
-
-        searchUrl.searchParams.set('type', typeParam);
-
-        more.href = searchUrl.toString();
-
-        // 只有当总数 > 当前显示条数时才显示 view-all 链接
-        var shownCount = Math.min(items.length, PREDICTIVE_LIMIT);
-        more.hidden = total <= shownCount;
-
-        var labelTemplate = more.getAttribute('data-label-template');
-        if (labelTemplate) {
-          more.textContent = labelTemplate.replace('[[count]]', String(total));
-        }
-      }
     }
 
     function escapeHtml(str) {
       if (str == null) return '';
       return String(str)
         .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
+        .replace(/</g, '&lt;/')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
