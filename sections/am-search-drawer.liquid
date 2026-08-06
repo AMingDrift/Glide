@@ -478,7 +478,9 @@
           var url = item.url || item.url_with_params || '#';
           var title = item.title || item.name || '';
 
+          // 统一取封面图
           var imageUrl = null;
+
           if (type === 'products') {
             if (item.image && (item.image.url || item.image.src)) {
               imageUrl = item.image.url || item.image.src;
@@ -491,13 +493,16 @@
             ) {
               imageUrl = item.featured_media.preview_image.src;
             }
-          }
-          if (type === 'articles' && !imageUrl) {
-            console.log(item);
-            if (item.image && (item.image.url || item.image.src)) {
-              imageUrl = item.image.url || item.image.src;
+          } else if (type === 'articles') {
+            // 按你提供的结构：优先用 featured_image.url，其次 image（字符串 URL）
+            if (item.featured_image && item.featured_image.url) {
+              imageUrl = item.featured_image.url;
+            } else if (typeof item.image === 'string' && item.image) {
+              imageUrl = item.image;
             }
           }
+
+          // pages 一般没有图，保持 imageUrl 为 null 即可
 
           var price = type === 'products' && item.price ? item.price : null;
 
