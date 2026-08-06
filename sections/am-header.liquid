@@ -57,15 +57,17 @@
         {%- endif -%}
 
         {% if section.settings.show_search_icon %}
-          <a
-            href="{{ routes.search_url }}"
-            class="am-header__icon am-header__icon--search"
-            aria-label="Search"
-          >
-            <span class="am-header__icon-inner">
-              {% render 'icon-search' %}
-            </span>
-          </a>
+          <am-drawer-trigger data-drawer-id="am-search-drawer">
+            <button
+              type="button"
+              class="am-header__icon am-header__icon--search"
+              aria-label="{{ 'search.general.title' | t }}"
+            >
+              <span class="am-header__icon-inner">
+                {% render 'icon-search' %}
+              </span>
+            </button>
+          </am-drawer-trigger>
         {% endif %}
 
         {% if section.settings.show_account_icon %}
