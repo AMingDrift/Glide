@@ -86,6 +86,7 @@
     background: transparent;
     font-size: 0.95rem;
     color: rgba(var(--color-foreground), 0.9);
+    -webkit-appearance: none;
   }
 
   .am-main-search-drawer__input::placeholder {
@@ -113,6 +114,31 @@
   .am-main-search-drawer__suggestions {
     font-size: 0.85rem;
     color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .am-main-search-drawer__input::-webkit-search-decoration,
+  .am-main-search-drawer__input::-webkit-search-cancel-button,
+  .am-main-search-drawer__input::-webkit-search-results-button,
+  .am-main-search-drawer__input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+
+  .am-main-search-drawer__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    background: transparent;
+    color: rgba(var(--color-foreground), 0.5);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .am-main-search-drawer__clear svg {
+    width: 0.9rem;
+    height: 0.9rem;
   }
 {% endstylesheet %}
 
