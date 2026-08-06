@@ -338,7 +338,14 @@
           if (isOpen) {
             focusInput();
             updateClearVisibility();
-            runPredictiveSearch();
+
+            var input = getInput();
+            var terms = input ? (input.value || '').trim() : '';
+            if (terms) {
+              runPredictiveSearch();
+            } else {
+              clearSuggestions();
+            }
           }
         }
       });
