@@ -45,8 +45,68 @@
 
     <div class="am-main-search-drawer__suggestions" aria-live="polite">
       {%- comment -%}
-        预留：最近搜索 / 推荐搜索词 / 推荐集合
+        以下结构由 JS + Search & Discovery 预测搜索数据填充：
+        - Products 分组
+        - Pages 分组
+        - Articles 分组
       {%- endcomment -%}
+
+      <div class="am-main-search-drawer__group" data-search-group="products" hidden>
+        <div class="am-main-search-drawer__group-title">
+          {{ 'search.drawer.products' | t }}
+        </div>
+        <ul class="am-main-search-drawer__list" data-search-list="products">
+          {%- comment -%}
+            JS 在这里插入若干 <li> 商品项（最多 3–5 条）
+          {%- endcomment -%}
+        </ul>
+        <a
+          href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=product"
+          class="am-main-search-drawer__group-more"
+          data-search-more="products"
+          hidden
+        >
+          {{ 'search.drawer.view_all_products' | t: count: 0 }}
+        </a>
+      </div>
+
+      <div class="am-main-search-drawer__group" data-search-group="pages" hidden>
+        <div class="am-main-search-drawer__group-title">
+          {{ 'search.drawer.pages' | t }}
+        </div>
+        <ul class="am-main-search-drawer__list" data-search-list="pages">
+          {%- comment -%}
+            JS 在这里插入若干 <li> Page 项
+          {%- endcomment -%}
+        </ul>
+        <a
+          href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=page"
+          class="am-main-search-drawer__group-more"
+          data-search-more="pages"
+          hidden
+        >
+          {{ 'search.drawer.view_all_pages' | t: count: 0 }}
+        </a>
+      </div>
+
+      <div class="am-main-search-drawer__group" data-search-group="articles" hidden>
+        <div class="am-main-search-drawer__group-title">
+          {{ 'search.drawer.articles' | t }}
+        </div>
+        <ul class="am-main-search-drawer__list" data-search-list="articles">
+          {%- comment -%}
+            JS 在这里插入若干 <li> Article 项
+          {%- endcomment -%}
+        </ul>
+        <a
+          href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=article"
+          class="am-main-search-drawer__group-more"
+          data-search-more="articles"
+          hidden
+        >
+          {{ 'search.drawer.view_all_articles' | t: count: 0 }}
+        </a>
+      </div>
     </div>
   </div>
 {% endcapture %}
@@ -143,6 +203,41 @@
   .am-main-search-drawer__suggestions {
     font-size: 0.85rem;
     color: rgba(var(--color-foreground), 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .am-main-search-drawer__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .am-main-search-drawer__group-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .am-main-search-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .am-main-search-drawer__group-more {
+    align-self: flex-start;
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 0.1em;
+    color: rgba(var(--color-foreground), 0.8);
   }
 {% endstylesheet %}
 
@@ -218,7 +313,6 @@
     var input = getInput();
     if (input) {
       input.addEventListener('input', updateClearVisibility);
-      // 初始状态
       updateClearVisibility();
     }
   })();
