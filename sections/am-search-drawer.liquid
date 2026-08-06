@@ -1,0 +1,156 @@
+{% capture search_body %}
+  <div class="am-main-search-drawer" data-search-drawer>
+    <form
+      action="{{ routes.search_url }}"
+      method="get"
+      role="search"
+      class="am-main-search-drawer__form"
+    >
+      <label class="am-main-search-drawer__label" for="SearchDrawer-Input">
+        <span class="am-main-search-drawer__label-text">
+          {{ 'search.general.title' | t }}
+        </span>
+      </label>
+
+      <div class="am-main-search-drawer__field-wrapper">
+        <input
+          id="SearchDrawer-Input"
+          class="am-main-search-drawer__input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.general.placeholder' | t }}"
+          autocomplete="off"
+        >
+        <button
+          class="am-main-search-drawer__submit"
+          type="submit"
+          aria-label="{{ 'search.general.submit' | t }}"
+        >
+          {% render 'icon-search' %}
+        </button>
+      </div>
+    </form>
+
+    <div class="am-main-search-drawer__suggestions" aria-live="polite">
+      {%- comment -%}
+        预留：最近搜索 / 推荐搜索词 / 推荐集合
+      {%- endcomment -%}
+    </div>
+  </div>
+{% endcapture %}
+
+{% render 'am-drawer',
+  id: 'am-search-drawer',
+  title_t: 'search.general.title',
+  close_label_t: 'search.general.close_drawer',
+  body: search_body
+%}
+
+{% stylesheet %}
+  .am-main-search-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .am-main-search-drawer__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .am-main-search-drawer__label-text {
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .am-main-search-drawer__field-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+  }
+
+  .am-main-search-drawer__input {
+    flex: 1 1 auto;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.95rem;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .am-main-search-drawer__input::placeholder {
+    color: rgba(var(--color-foreground), 0.4);
+  }
+
+  .am-main-search-drawer__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: none;
+    background: rgba(var(--color-foreground), 0.06);
+    color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+  }
+
+  .am-main-search-drawer__submit svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .am-main-search-drawer__suggestions {
+    font-size: 0.85rem;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var drawer = document.getElementById('am-search-drawer');
+    if (!drawer || !window.MutationObserver) return;
+
+    var inputId = 'SearchDrawer-Input';
+
+    function focusInput() {
+      var input = drawer.querySelector('#' + inputId);
+      if (!input) return;
+
+      try {
+        input.focus({ preventScroll: true });
+      } catch (e) {
+        try {
+          input.focus();
+        } catch (e2) {}
+      }
+    }
+
+    var observer = new MutationObserver(function (mutations) {
+      for (var i = 0; i < mutations.length; i++) {
+        if (mutations[i].attributeName === 'class') {
+          var isOpen = drawer.classList.contains('am-main-drawer--open');
+          if (isOpen) {
+            focusInput();
+          }
+        }
+      }
+    });
+
+    observer.observe(drawer, { attributes: true });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Main search drawer",
+  "settings": [],
+  "blocks": []
+}
+{% endschema %}
