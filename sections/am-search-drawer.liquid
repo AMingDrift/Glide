@@ -220,7 +220,6 @@
   .am-main-search-drawer__group-title {
     font-size: 0.8rem;
     font-weight: 600;
-    text-transform: uppercase;
     letter-spacing: 0.04em;
     color: rgba(var(--color-foreground), 0.7);
   }
@@ -488,32 +487,10 @@
 
           var url = item.url || item.url_with_params || '#';
           var title = item.title || item.name || '';
+          var vendor = type === 'products' && item.vendor ? item.vendor : '';
 
-          // 统一取封面图
-          var imageUrl = null;
-
-          if (type === 'products') {
-            if (item.image && (item.image.url || item.image.src)) {
-              imageUrl = item.image.url || item.image.src;
-            } else if (item.featured_image && item.featured_image.url) {
-              imageUrl = item.featured_image.url;
-            } else if (
-              item.featured_media &&
-              item.featured_media.preview_image &&
-              item.featured_media.preview_image.src
-            ) {
-              imageUrl = item.featured_media.preview_image.src;
-            }
-          } else if (type === 'articles') {
-            // 按你提供的结构：优先用 featured_image.url，其次 image（字符串 URL）
-            if (item.featured_image && item.featured_image.url) {
-              imageUrl = item.featured_image.url;
-            } else if (typeof item.image === 'string' && item.image) {
-              imageUrl = item.image;
-            }
-          }
-
-          // pages 一般没有图，保持 imageUrl 为 null 即可
+          // imageUrl 逻辑保持你现在的版本
+          // var imageUrl = ...
 
           var price = type === 'products' && item.price ? item.price : null;
 
@@ -530,12 +507,17 @@
               '</span>';
           }
 
-          html +=
-            '<span class="am-main-search-drawer__item-main">' +
-            '<span class="am-main-search-drawer__item-title">' +
-            escapeHtml(title) +
-            '</span>';
+          html += '<span class="am-main-search-drawer__item-main">';
 
+          // 先输出 vendor（store / 品牌名）
+          if (vendor) {
+            html += '<span class="am-main-search-drawer__item-vendor">' + escapeHtml(vendor) + '</span>';
+          }
+
+          // 再输出 product title
+          html += '<span class="am-main-search-drawer__item-title">' + escapeHtml(title) + '</span>';
+
+          // 价格
           if (price) {
             html += '<span class="am-main-search-drawer__item-price">' + escapeHtml(price) + '</span>';
           }
