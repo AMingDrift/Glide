@@ -247,6 +247,9 @@
     if (!drawer || !window.MutationObserver) return;
 
     var inputId = 'SearchDrawer-Input';
+    var debounceTimer = null;
+    var DEBOUNCE_DELAY = 200;
+    var PREDICTIVE_LIMIT = 4;
 
     function getInput() {
       return drawer.querySelector('#' + inputId);
@@ -289,6 +292,7 @@
           if (isOpen) {
             focusInput();
             updateClearVisibility();
+            runPredictiveSearch(); // 打开时如果已有内容，直接跑一次
           }
         }
       }
@@ -306,14 +310,198 @@
 
       input.value = '';
       updateClearVisibility();
+      clearSuggestions();
       focusInput();
     });
 
-    // 输入时动态控制清除按钮显隐
+    // 输入时：更新 clear 状态 + 预测搜索（防抖）
     var input = getInput();
     if (input) {
-      input.addEventListener('input', updateClearVisibility);
+      input.addEventListener('input', function () {
+        updateClearVisibility();
+        if (debounceTimer) {
+          clearTimeout(debounceTimer);
+        }
+        debounceTimer = setTimeout(runPredictiveSearch, DEBOUNCE_DELAY);
+      });
       updateClearVisibility();
+    }
+
+    // 清空所有分组（用于无输入或请求失败）
+    function clearSuggestions() {
+      var groups = drawer.querySelectorAll('.am-main-search-drawer__group');
+      groups.forEach(function (group) {
+        var list = group.querySelector('.am-main-search-drawer__list');
+        var more = group.querySelector('[data-search-more]');
+        if (list) list.innerHTML = '';
+        if (more) {
+          more.hidden = true;
+          // 文案可以保留默认 0，不影响
+        }
+        group.hidden = true;
+      });
+    }
+
+    // 主逻辑：调用 /search/suggest.json 并渲染
+    function runPredictiveSearch() {
+      var input = getInput();
+      if (!input) return;
+
+      var terms = (input.value || '').trim();
+      if (!terms) {
+        clearSuggestions();
+        return;
+      }
+
+      var url = new URL(window.location.origin + '/search/suggest.json');
+      url.searchParams.set('q', terms);
+      url.searchParams.set('resources[type]', 'product,page,article');
+      url.searchParams.set('resources[limit]', String(PREDICTIVE_LIMIT));
+
+      fetch(url.toString(), {
+        headers: { Accept: 'application/json' },
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Predictive search request failed');
+          return response.json();
+        })
+        .then(function (data) {
+          renderPredictiveResults(data, terms);
+        })
+        .catch(function (error) {
+          console.error('Predictive search error', error);
+          clearSuggestions();
+        });
+    }
+
+    function renderPredictiveResults(data, terms) {
+      if (!data || !data.resources || !data.resources.results) {
+        clearSuggestions();
+        return;
+      }
+
+      var results = data.resources.results;
+      var totals = data.resources.total_count || {};
+
+      renderGroup({
+        type: 'products',
+        items: results.products || [],
+        total: totals.products || 0,
+        terms: terms,
+      });
+
+      renderGroup({
+        type: 'pages',
+        items: results.pages || [],
+        total: totals.pages || 0,
+        terms: terms,
+      });
+
+      renderGroup({
+        type: 'articles',
+        items: results.articles || [],
+        total: totals.articles || 0,
+        terms: terms,
+      });
+    }
+
+    function renderGroup(config) {
+      var type = config.type;
+      var items = config.items;
+      var total = config.total;
+      var terms = config.terms;
+
+      var group = drawer.querySelector('[data-search-group="' + type + '"]');
+      if (!group) return;
+
+      var list = group.querySelector('[data-search-list="' + type + '"]');
+      var more = group.querySelector('[data-search-more="' + type + '"]');
+
+      // 没有结果：隐藏该组
+      if (!items || !items.length || total <= 0) {
+        if (list) list.innerHTML = '';
+        if (more) more.hidden = true;
+        group.hidden = true;
+        return;
+      }
+
+      // 有结果：展示该组
+      group.hidden = false;
+
+      if (list) {
+        list.innerHTML = '';
+        items.slice(0, PREDICTIVE_LIMIT).forEach(function (item) {
+          var li = document.createElement('li');
+          li.className = 'am-main-search-drawer__item';
+
+          // 不同类型渲染略有差异，这里给一个通用的骨架
+          var url = item.url || item.url_with_params || '#';
+          var title = item.title || item.name || '';
+          var imageUrl = item.image && (item.image.url || item.image.src) ? item.image.url || item.image.src : null;
+          var price = type === 'products' && item.price ? item.price : null;
+
+          var html = '<a class="am-main-search-drawer__item-link" href="' + url + '">';
+
+          if (imageUrl) {
+            html +=
+              '<span class="am-main-search-drawer__item-image-wrapper">' +
+              '<img src="' +
+              imageUrl +
+              '" alt="' +
+              escapeHtml(title) +
+              '" class="am-main-search-drawer__item-image" loading="lazy">' +
+              '</span>';
+          }
+
+          html +=
+            '<span class="am-main-search-drawer__item-main">' +
+            '<span class="am-main-search-drawer__item-title">' +
+            escapeHtml(title) +
+            '</span>';
+
+          if (price) {
+            html += '<span class="am-main-search-drawer__item-price">' + escapeHtml(price) + '</span>';
+          }
+
+          html += '</span></a>';
+
+          li.innerHTML = html;
+          list.appendChild(li);
+        });
+      }
+
+      // 处理「View all X」链接
+      if (more) {
+        // 更新 href，带上当前 terms + type
+        var base =
+          window.Shopify && Shopify.routes && Shopify.routes.search_url
+            ? Shopify.routes.search_url
+            : '{{ routes.search_url }}';
+
+        // 在 JS 里构造 URL，避免直接把 Liquid 嵌入
+        var searchUrl = new URL(base, window.location.origin);
+        searchUrl.searchParams.set('q', terms);
+        searchUrl.searchParams.set('type', type === 'products' ? 'product' : type.slice(0, -1)); // products->product, pages->page, articles->article
+
+        more.href = searchUrl.toString();
+        more.hidden = total <= items.length;
+
+        // 用 data-count + CSS :after 或 JS 替换文本都可以，这里简单直接替换文本
+        var labelTemplate = more.getAttribute('data-label-template');
+        if (labelTemplate) {
+          more.textContent = labelTemplate.replace('{{ count }}', total);
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
   })();
 {% endjavascript %}
