@@ -228,16 +228,16 @@
   "collections": {
     "controls": {
       "filter": "Filter",
-      "product_count_all": "{{ count }} products",
-      "product_count_partial": "{{ count }} of {{ total }} products",
+      "product_count_all": "{{ count }} product{{ count | pluralize }}",
+      "product_count_partial": "{{ count }} of {{ total }} product{{ total | pluralize }}",
       "sort_by": "Sort by",
       "view_mode": "View mode",
       "view_list": "List view",
       "view_grid": "Grid view",
       "filter_all": "All",
+      "clear_all": "Clear all filters",
       "remove_filter": "Remove filter {{ filter }}: {{ value }}",
-      "remove_price_filter": "Remove price filter",
-      "clear_all": "Clear all"
+      "remove_price_filter": "Remove price filter"
     },
     "list_filter": {
       "selected_count": "{{ count }} selected",
