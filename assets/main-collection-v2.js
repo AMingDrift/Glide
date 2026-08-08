@@ -1,4 +1,4 @@
-// main-collection-v2.js
+// am-main-collection.js
 
 (function () {
   var STORAGE_KEY = "facet-product-layout";
@@ -57,7 +57,7 @@
     window.themeUtils.fetchAndReplaceSection({
       url: currentUrl,
       currentSectionEl: container,
-      sectionTypeSelector: '[data-section-type="main-collection-v2"]',
+      sectionTypeSelector: '[data-section-type="am-main-collection"]',
 
       onBeforeReplace: function () {
         // 这里目前没额外处理也可以，只是预留扩展点
@@ -99,23 +99,23 @@
     container.__mainCollectionV2Initialized = true;
 
     if (
-      !container.classList.contains("main-collection-v2--view-list") &&
-      !container.classList.contains("main-collection-v2--view-grid")
+      !container.classList.contains("am-main-collection--view-list") &&
+      !container.classList.contains("am-main-collection--view-grid")
     ) {
       if (isMobileView()) {
-        container.classList.add("main-collection-v2--view-grid");
+        container.classList.add("am-main-collection--view-grid");
       } else {
-        container.classList.add("main-collection-v2--view-list");
+        container.classList.add("am-main-collection--view-list");
       }
     }
 
     var listButton =
       container.querySelector(".collection-controls__view-button--list") ||
-      container.querySelector(".main-collection-v2__view-button--list");
+      container.querySelector(".am-main-collection__view-button--list");
 
     var gridButton =
       container.querySelector(".collection-controls__view-button--grid") ||
-      container.querySelector(".main-collection-v2__view-button--grid");
+      container.querySelector(".am-main-collection__view-button--grid");
 
     function setViewMode(mode) {
       if (!listButton || !gridButton) return;
@@ -125,14 +125,14 @@
       }
 
       if (mode === "grid") {
-        container.classList.remove("main-collection-v2--view-list");
-        container.classList.add("main-collection-v2--view-grid");
+        container.classList.remove("am-main-collection--view-list");
+        container.classList.add("am-main-collection--view-grid");
 
         gridButton.setAttribute("aria-pressed", "true");
         listButton.setAttribute("aria-pressed", "false");
       } else {
-        container.classList.remove("main-collection-v2--view-grid");
-        container.classList.add("main-collection-v2--view-list");
+        container.classList.remove("am-main-collection--view-grid");
+        container.classList.add("am-main-collection--view-list");
 
         listButton.setAttribute("aria-pressed", "true");
         gridButton.setAttribute("aria-pressed", "false");
@@ -157,7 +157,7 @@
         initialMode = "grid";
       } else {
         if (!initialMode) {
-          if (container.classList.contains("main-collection-v2--view-grid")) {
+          if (container.classList.contains("am-main-collection--view-grid")) {
             initialMode = "grid";
           } else {
             initialMode = "list";
@@ -256,9 +256,9 @@
       var popupComponent = popupEl.__popupPillOwner;
       if (!popupComponent) return;
 
-      // 再通过组件实例找到它所属的 main-collection-v2 section，
+      // 再通过组件实例找到它所属的 am-main-collection section，
       // 确保只在当前 container 上处理（避免多个 section 时串台）
-      var sectionRoot = popupComponent.closest('[data-section-type="main-collection-v2"]');
+      var sectionRoot = popupComponent.closest('[data-section-type="am-main-collection"]');
       if (sectionRoot !== container) {
         return;
       }
@@ -329,7 +329,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    var containers = document.querySelectorAll('[data-section-type="main-collection-v2"]');
+    var containers = document.querySelectorAll('[data-section-type="am-main-collection"]');
     containers.forEach(initMainCollectionV2Section);
   });
 
@@ -337,7 +337,7 @@
     var root = event.target;
     if (!root || !root.querySelector) return;
 
-    var container = root.querySelector('[data-section-type="main-collection-v2"]');
+    var container = root.querySelector('[data-section-type="am-main-collection"]');
     if (!container) return;
 
     initMainCollectionV2Section(container);

@@ -51,7 +51,7 @@
       return;
     }
 
-    var sectionType = container.getAttribute("data-section-type") || "main-collection-v2";
+    var sectionType = container.getAttribute("data-section-type") || "am-main-collection";
 
     setProductsLoading(container, true);
 
@@ -66,7 +66,7 @@
         newSection.__amResourceResultsInitialized = false;
         initResourceResultsSection(newSection);
 
-        if (sectionType === "main-collection-v2" && openFilterKeys && openFilterKeys.length > 0) {
+        if (sectionType === "am-main-collection" && openFilterKeys && openFilterKeys.length > 0) {
           openFilterKeys.forEach(function (key) {
             var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
             if (!newFilterEl) return;
@@ -95,29 +95,29 @@
 
     var sectionType = container.getAttribute("data-section-type") || "";
 
-    // ========= 视图切换：只对 main-collection-v2 生效 =========
+    // ========= 视图切换：只对 am-main-collection 生效 =========
     var listButton = null;
     var gridButton = null;
 
-    if (sectionType === "main-collection-v2") {
+    if (sectionType === "am-main-collection") {
       if (
-        !container.classList.contains("main-collection-v2--view-list") &&
-        !container.classList.contains("main-collection-v2--view-grid")
+        !container.classList.contains("am-main-collection--view-list") &&
+        !container.classList.contains("am-main-collection--view-grid")
       ) {
         if (isMobileView()) {
-          container.classList.add("main-collection-v2--view-grid");
+          container.classList.add("am-main-collection--view-grid");
         } else {
-          container.classList.add("main-collection-v2--view-list");
+          container.classList.add("am-main-collection--view-list");
         }
       }
 
       listButton =
         container.querySelector(".collection-controls__view-button--list") ||
-        container.querySelector(".main-collection-v2__view-button--list");
+        container.querySelector(".am-main-collection__view-button--list");
 
       gridButton =
         container.querySelector(".collection-controls__view-button--grid") ||
-        container.querySelector(".main-collection-v2__view-button--grid");
+        container.querySelector(".am-main-collection__view-button--grid");
 
       function setViewMode(mode) {
         if (!listButton || !gridButton) return;
@@ -127,14 +127,14 @@
         }
 
         if (mode === "grid") {
-          container.classList.remove("main-collection-v2--view-list");
-          container.classList.add("main-collection-v2--view-grid");
+          container.classList.remove("am-main-collection--view-list");
+          container.classList.add("am-main-collection--view-grid");
 
           gridButton.setAttribute("aria-pressed", "true");
           listButton.setAttribute("aria-pressed", "false");
         } else {
-          container.classList.remove("main-collection-v2--view-grid");
-          container.classList.add("main-collection-v2--view-list");
+          container.classList.remove("am-main-collection--view-grid");
+          container.classList.add("am-main-collection--view-list");
 
           listButton.setAttribute("aria-pressed", "true");
           gridButton.setAttribute("aria-pressed", "false");
@@ -159,7 +159,7 @@
           initialMode = "grid";
         } else {
           if (!initialMode) {
-            if (container.classList.contains("main-collection-v2--view-grid")) {
+            if (container.classList.contains("am-main-collection--view-grid")) {
               initialMode = "grid";
             } else {
               initialMode = "list";
@@ -210,7 +210,7 @@
         event.preventDefault();
       }
 
-      var openFilterKeys = sectionType === "main-collection-v2" ? getOpenFilterKeys(container) : [];
+      var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
 
       var formData = new FormData(filtersForm);
       var searchParams = new URLSearchParams(formData);
@@ -261,7 +261,7 @@
     });
 
     // ========= collection: reset 按钮（popup-pill）逻辑 =========
-    if (sectionType === "main-collection-v2") {
+    if (sectionType === "am-main-collection") {
       document.addEventListener("click", function (event) {
         var resetButton = event.target.closest("[data-filter-reset]");
         if (!resetButton) return;
@@ -272,7 +272,7 @@
         var popupComponent = popupEl.__popupPillOwner;
         if (!popupComponent) return;
 
-        var sectionRoot = popupComponent.closest('[data-section-type="main-collection-v2"]');
+        var sectionRoot = popupComponent.closest('[data-section-type="am-main-collection"]');
         if (sectionRoot !== container) {
           return;
         }
@@ -299,7 +299,7 @@
 
         event.preventDefault();
 
-        var openFilterKeys = sectionType === "main-collection-v2" ? getOpenFilterKeys(container) : [];
+        var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
 
         var targetUrl = new URL(facetHref, window.location.origin);
         var currentUrl = new URL(targetUrl.toString());

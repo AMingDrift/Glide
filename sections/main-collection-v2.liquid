@@ -1,9 +1,9 @@
 {% if collection %}
   <section
-    id="main-collection-v2-{{ section.id }}"
-    class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-v2' %}"
+    id="am-main-collection-{{ section.id }}"
+    class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection' %}"
     data-section-id="{{ section.id }}"
-    data-section-type="main-collection-v2"
+    data-section-type="am-main-collection"
     style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
   >
     {%- liquid
@@ -11,20 +11,20 @@
     -%}
 
     <form
-      id="main-collection-v2-filters-form-{{ section.id }}"
-      class="main-collection-v2__filters-wrapper"
+      id="am-main-collection-filters-form-{{ section.id }}"
+      class="am-main-collection__filters-wrapper"
       method="get"
       data-main-collection-filters
       data-resource-filters
     >
-      <header class="main-collection-v2__header">
-        <div class="main-collection-v2__title-area">
-          <h1 class="main-collection-v2__title">
+      <header class="am-main-collection__header">
+        <div class="am-main-collection__title-area">
+          <h1 class="am-main-collection__title">
             {{ collection.title | escape }}
           </h1>
 
           {% if section.settings.show_description and collection.description != blank %}
-            <div class="main-collection-v2__description">
+            <div class="am-main-collection__description">
               {{ collection.description }}
             </div>
           {% endif %}
@@ -35,30 +35,30 @@
     </form>
 
     {% paginate collection.products by section.settings.products_per_page %}
-      <div class="main-collection-v2__results-wrapper is-loading is-loading--initial" data-products-area>
+      <div class="am-main-collection__results-wrapper is-loading is-loading--initial" data-products-area>
         {% if collection.products_count > 0 %}
-          <div class="main-collection-v2__results">
-            <div class="main-collection-v2__grid">
+          <div class="am-main-collection__results">
+            <div class="am-main-collection__grid">
               {% for product in collection.products %}
                 {% render 'product-card', product: product %}
               {% endfor %}
             </div>
 
             {% if paginate.pages > 1 %}
-              <nav class="main-collection-v2__pagination" role="navigation" aria-label="Pagination">
-                <ul class="main-collection-v2__pagination-list">
+              <nav class="am-main-collection__pagination" role="navigation" aria-label="Pagination">
+                <ul class="am-main-collection__pagination-list">
                   {% if paginate.previous %}
-                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--prev">
+                    <li class="am-main-collection__pagination-item am-main-collection__pagination-item--prev">
                       <a
                         href="{{ paginate.previous.url }}"
-                        class="main-collection-v2__pagination-link button--pill"
+                        class="am-main-collection__pagination-link button--pill"
                       >
                         <span
                           aria-hidden="true"
-                          class="main-collection-v2__pagination-icon main-collection-v2__pagination-icon--left"
+                          class="am-main-collection__pagination-icon am-main-collection__pagination-icon--left"
                         >
                           {% render 'icon-chevron-left',
-                            class: 'main-collection-v2__pagination-icon-svg',
+                            class: 'am-main-collection__pagination-icon-svg',
                             width: 16,
                             height: 16
                           %}
@@ -69,17 +69,17 @@
                   {% endif %}
 
                   {% for part in paginate.parts %}
-                    <li class="main-collection-v2__pagination-item">
+                    <li class="am-main-collection__pagination-item">
                       {% if part.is_link %}
                         <a
                           href="{{ part.url }}"
-                          class="main-collection-v2__pagination-link button--pill"
+                          class="am-main-collection__pagination-link button--pill"
                         >
                           {{ part.title }}
                         </a>
                       {% else %}
                         <span
-                          class="main-collection-v2__pagination-link button--pill button--pill--active"
+                          class="am-main-collection__pagination-link button--pill button--pill--active"
                           aria-current="page"
                         >
                           {{ part.title }}
@@ -89,18 +89,18 @@
                   {% endfor %}
 
                   {% if paginate.next %}
-                    <li class="main-collection-v2__pagination-item main-collection-v2__pagination-item--next">
+                    <li class="am-main-collection__pagination-item am-main-collection__pagination-item--next">
                       <a
                         href="{{ paginate.next.url }}"
-                        class="main-collection-v2__pagination-link button--pill"
+                        class="am-main-collection__pagination-link button--pill"
                       >
                         <span>Next</span>
                         <span
                           aria-hidden="true"
-                          class="main-collection-v2__pagination-icon main-collection-v2__pagination-icon--right"
+                          class="am-main-collection__pagination-icon am-main-collection__pagination-icon--right"
                         >
                           {% render 'icon-chevron-right',
-                            class: 'main-collection-v2__pagination-icon-svg',
+                            class: 'am-main-collection__pagination-icon-svg',
                             width: 16,
                             height: 16
                           %}
@@ -113,7 +113,7 @@
             {% endif %}
           </div>
         {% else %}
-          <p class="main-collection-v2__empty">No products found in this collection.</p>
+          <p class="am-main-collection__empty">No products found in this collection.</p>
         {% endif %}
       </div>
 
@@ -121,24 +121,24 @@
     {% endpaginate %}
   </section>
 {% else %}
-  <section class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-v2 main-collection-v2--no-collection' %}">
+  <section class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection am-main-collection--no-collection' %}">
     <p>No collection context available for this template.</p>
   </section>
 {% endif %}
 
 {% stylesheet %}
-  .main-collection-v2 {
+  .am-main-collection {
     width: 100%;
     padding: 32px 16px;
   }
 
-  .main-collection-v2__filters-wrapper {
+  .am-main-collection__filters-wrapper {
     margin: 0 0 1.5rem;
     padding: 0;
     border: 0;
   }
 
-  .main-collection-v2__header {
+  .am-main-collection__header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -147,74 +147,74 @@
     align-items: flex-start;
   }
 
-  .main-collection-v2__title-area {
+  .am-main-collection__title-area {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  .main-collection-v2__title {
+  .am-main-collection__title {
     margin: 0 0 0.5rem;
     font-size: 1.6rem;
     color: inherit;
   }
 
-  .main-collection-v2__description {
+  .am-main-collection__description {
     color: inherit;
     opacity: 0.85;
   }
 
-  .main-collection-v2__results {
+  .am-main-collection__results {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
   }
 
-  .main-collection-v2__grid {
+  .am-main-collection__grid {
     display: grid;
     gap: 1rem;
   }
 
-  .main-collection-v2 .product-card {
+  .am-main-collection .product-card {
     width: 100%;
     max-width: none;
   }
 
-  .main-collection-v2--view-list .main-collection-v2__grid {
+  .am-main-collection--view-list .am-main-collection__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .main-collection-v2--view-list .product-card {
+  .am-main-collection--view-list .product-card {
     flex-direction: row;
     align-items: flex-start;
     gap: 0.75rem;
     width: 100%;
   }
 
-  .main-collection-v2--view-list .product-card__image-link {
+  .am-main-collection--view-list .product-card__image-link {
     flex: 0 0 40%;
     max-width: 260px;
   }
 
-  .main-collection-v2--view-list .product-card__info {
+  .am-main-collection--view-list .product-card__info {
     flex: 1 1 auto;
     margin-top: 0;
   }
 
-  .main-collection-v2--view-grid .main-collection-v2__grid {
+  .am-main-collection--view-grid .am-main-collection__grid {
     grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
   }
 
-  .main-collection-v2--view-grid .product-card {
+  .am-main-collection--view-grid .product-card {
     flex-direction: column;
     width: 100%;
   }
 
-  .main-collection-v2__pagination {
+  .am-main-collection__pagination {
     display: flex;
     justify-content: center;
   }
 
-  .main-collection-v2__pagination-list {
+  .am-main-collection__pagination-list {
     display: inline-flex;
     list-style: none;
     padding: 0;
@@ -222,36 +222,36 @@
     gap: 0.25rem;
   }
 
-  .main-collection-v2__pagination-link {
+  .am-main-collection__pagination-link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 32px;
   }
 
-  .main-collection-v2__pagination-link[aria-current='page'] {
+  .am-main-collection__pagination-link[aria-current='page'] {
     font-weight: 600;
   }
 
-  .main-collection-v2__pagination-icon {
+  .am-main-collection__pagination-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
-  .main-collection-v2__pagination-icon-svg {
+  .am-main-collection__pagination-icon-svg {
     width: 1rem;
     height: 1rem;
     display: block;
   }
 
-  .main-collection-v2__empty {
+  .am-main-collection__empty {
     margin: 2rem 0;
     text-align: center;
     opacity: 0.7;
   }
 
-  .main-collection-v2--no-collection {
+  .am-main-collection--no-collection {
     padding: 32px 16px;
   }
 
@@ -264,40 +264,40 @@
     white-space: nowrap !important;
   }
 
-  .main-collection-v2__results-wrapper {
+  .am-main-collection__results-wrapper {
     --loading-spinner-top: 0.75rem;
   }
 
   @media (max-width: 767px) {
-    .main-collection-v2 {
+    .am-main-collection {
       padding-inline: 16px;
     }
 
-    .main-collection-v2__header {
+    .am-main-collection__header {
       flex-direction: column;
       align-items: stretch;
     }
 
-    .main-collection-v2--view-list .main-collection-v2__grid {
+    .am-main-collection--view-list .am-main-collection__grid {
       grid-template-columns: 1fr;
     }
 
-    .main-collection-v2--view-list .product-card {
+    .am-main-collection--view-list .product-card {
       flex-direction: column;
     }
 
-    .main-collection-v2--view-list .product-card__image-link {
+    .am-main-collection--view-list .product-card__image-link {
       flex: 0 0 auto;
       max-width: 100%;
     }
 
-    .main-collection-v2--view-grid .main-collection-v2__grid {
+    .am-main-collection--view-grid .am-main-collection__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (min-width: 768px) {
-    .main-collection-v2 {
+    .am-main-collection {
       padding-block: 48px;
       padding-inline: 3rem;
     }
