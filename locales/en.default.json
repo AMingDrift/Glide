@@ -631,6 +631,24 @@
       "clear": "Clear search",
       "close_drawer": "Close search drawer"
     },
+    "results": {
+      "subtitle": "Showing {{ count }} result{{ count | pluralize }} for “{{ terms }}”",
+      "empty": "No results found for your search."
+    },
+    "controls": {
+      "filter": "Filter",
+      "result_count": "{{ count }} result{{ count | pluralize }} for “{{ terms }}”",
+      "result_count_zero": "No results found for “{{ terms }}”",
+      "sort_by": "Sort by",
+      "filter_all": "All",
+      "clear_all": "Clear all filters",
+      "remove_filter": "Remove filter {{ filter }}: {{ value }}",
+      "remove_price_filter": "Remove price filter"
+    },
+    "settings": {
+      "results_per_page": "Results per page",
+      "grid_columns_desktop": "Results per row on desktop"
+    },
     "drawer": {
       "view_all_results": "View all results",
       "products": "Products",
