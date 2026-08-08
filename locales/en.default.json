@@ -632,7 +632,8 @@
       "close_drawer": "Close search drawer"
     },
     "results": {
-      "subtitle": "Showing {{ count }} result{{ count | pluralize }} for “{{ terms }}”",
+      "subtitle_one": "Showing 1 result for “{{ terms }}”",
+      "subtitle_other": "Showing {{ count }} results for “{{ terms }}”",
       "empty": "No results found for your search."
     },
     "controls": {
