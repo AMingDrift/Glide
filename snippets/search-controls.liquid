@@ -22,10 +22,12 @@
       </button>
 
       <span class="search-controls__result-count">
-        {% if search.results_count > 0 %}
-          {{ 'search.controls.result_count' | t: count: search.results_count, terms: search.terms }}
-        {% else %}
+        {% if search.results_count == 0 %}
           {{ 'search.controls.result_count_zero' | t: terms: search.terms }}
+        {% elsif search.results_count == 1 %}
+          {{ 'search.controls.result_count_one' | t: terms: search.terms }}
+        {% else %}
+          {{ 'search.controls.result_count_other' | t: count: search.results_count, terms: search.terms }}
         {% endif %}
       </span>
     </div>
