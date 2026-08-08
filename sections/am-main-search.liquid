@@ -20,16 +20,6 @@
           <h1 class="am-main-search__title">
             {{ 'search.general.title' | t }}
           </h1>
-
-          {% if search.terms != blank %}
-            <p class="am-main-search__subtitle">
-              {% if search.results_count == 1 %}
-                {{ 'search.results.subtitle_one' | t: terms: search.terms }}
-              {% else %}
-                {{ 'search.results.subtitle_other' | t: terms: search.terms, count: search.results_count }}
-              {% endif %}
-            </p>
-          {% endif %}
         </div>
       </header>
 
