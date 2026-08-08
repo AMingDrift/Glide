@@ -1,177 +1,171 @@
-{% if search.performed %}
-  <section
-    id="am-main-search-{{ section.id }}"
-    class="am-main-search"
-    data-section-id="{{ section.id }}"
-    data-section-type="am-main-search"
-    style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+<section
+  id="am-main-search-{{ section.id }}"
+  class="am-main-search"
+  data-section-id="{{ section.id }}"
+  data-section-type="am-main-search"
+  style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+>
+  <div class="am-main-search__search-bar">
+    <form
+      action="{{ routes.search_url }}"
+      method="get"
+      role="search"
+      class="am-main-search__search-form"
+    >
+      <div class="am-main-search__field-wrapper">
+        <input
+          id="AmMainSearch-Input"
+          class="am-main-search__input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.general.placeholder' | t }}"
+          autocomplete="off"
+          aria-label="{{ 'search.general.title' | t }}"
+        >
+
+        <button
+          type="button"
+          class="am-main-search__clear"
+          aria-label="{{ 'search.general.clear' | t }}"
+          data-am-main-search-clear
+        >
+          {% render 'icon-close' %}
+        </button>
+
+        <button
+          class="am-main-search__submit"
+          type="submit"
+          aria-label="{{ 'search.general.submit' | t }}"
+        >
+          {% render 'icon-search' %}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <form
+    id="am-main-search-filters-form-{{ section.id }}"
+    class="am-main-search__filters-wrapper"
+    method="get"
+    action="{{ routes.search_url }}"
+    role="search"
+    data-main-search-filters
+    data-resource-filters
   >
-    <div class="am-main-search__search-bar">
-      <form
-        action="{{ routes.search_url }}"
-        method="get"
-        role="search"
-        class="am-main-search__search-form"
-      >
-        <div class="am-main-search__field-wrapper">
-          <input
-            id="AmMainSearch-Input"
-            class="am-main-search__input"
-            type="search"
-            name="q"
-            value="{{ search.terms | escape }}"
-            placeholder="{{ 'search.general.placeholder' | t }}"
-            autocomplete="off"
-            aria-label="{{ 'search.general.title' | t }}"
-          >
+    <header class="am-main-search__header">
+      <div class="am-main-search__title-area">
+        <h1 class="am-main-search__title">
+          {{ 'search.general.title' | t }}
+        </h1>
+      </div>
+    </header>
 
-          <button
-            type="button"
-            class="am-main-search__clear"
-            aria-label="{{ 'search.general.clear' | t }}"
-            data-am-main-search-clear
-          >
-            {% render 'icon-close' %}
-          </button>
+    {% liquid
+      assign current_sort_by = search.sort_by | default: search.default_sort_by
+    %}
 
-          <button
-            class="am-main-search__submit"
-            type="submit"
-            aria-label="{{ 'search.general.submit' | t }}"
-          >
-            {% render 'icon-search' %}
-          </button>
+    {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
+  </form>
+
+  {% paginate search.results by section.settings.results_per_page %}
+    <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
+      {% if search.performed and search.results_count > 0 %}
+        <div class="am-main-search__results">
+          <div class="am-main-search__grid">
+            {% for item in search.results %}
+              {% if item.object_type == 'product' %}
+                {% render 'product-card', product: item %}
+              {% elsif item.object_type == 'article' %}
+                {% render 'article-card', article: item %}
+              {% elsif item.object_type == 'page' %}
+                {% render 'page-card', page: item %}
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          {% if paginate.pages > 1 %}
+            <nav
+              class="am-main-search__pagination"
+              role="navigation"
+              aria-label="{{ 'general.pagination.label' | t }}"
+            >
+              <ul class="am-main-search__pagination-list">
+                {% if paginate.previous %}
+                  <li class="am-main-search__pagination-item am-main-search__pagination-item--prev">
+                    <a
+                      href="{{ paginate.previous.url }}"
+                      class="am-main-search__pagination-link button--pill"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="am-main-search__pagination-icon am-main-search__pagination-icon--left"
+                      >
+                        {% render 'icon-chevron-left',
+                          class: 'am-main-search__pagination-icon-svg',
+                          width: 16,
+                          height: 16
+                        %}
+                      </span>
+                      <span>{{ 'general.pagination.previous' | t }}</span>
+                    </a>
+                  </li>
+                {% endif %}
+
+                {% for part in paginate.parts %}
+                  <li class="am-main-search__pagination-item">
+                    {% if part.is_link %}
+                      <a
+                        href="{{ part.url }}"
+                        class="am-main-search__pagination-link button--pill"
+                      >
+                        {{ part.title }}
+                      </a>
+                    {% else %}
+                      <span
+                        class="am-main-search__pagination-link button--pill button--pill--active"
+                        aria-current="page"
+                      >
+                        {{ part.title }}
+                      </span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+
+                {% if paginate.next %}
+                  <li class="am-main-search__pagination-item am-main-search__pagination-item--next">
+                    <a
+                      href="{{ paginate.next.url }}"
+                      class="am-main-search__pagination-link button--pill"
+                    >
+                      <span>{{ 'general.pagination.next' | t }}</span>
+                      <span
+                        aria-hidden="true"
+                        class="am-main-search__pagination-icon am-main-search__pagination-icon--right"
+                      >
+                        {% render 'icon-chevron-right',
+                          class: 'am-main-search__pagination-icon-svg',
+                          width: 16,
+                          height: 16
+                        %}
+                      </span>
+                    </a>
+                  </li>
+                {% endif %}
+              </ul>
+            </nav>
+          {% endif %}
         </div>
-      </form>
+      {% elsif search.performed and search.terms != blank %}
+        <p class="am-main-search__empty">
+          {{ 'search.results.empty' | t }}
+        </p>
+      {% endif %}
     </div>
 
-    <form
-      id="am-main-search-filters-form-{{ section.id }}"
-      class="am-main-search__filters-wrapper"
-      method="get"
-      action="{{ routes.search_url }}"
-      role="search"
-      data-main-search-filters
-      data-resource-filters
-    >
-      <header class="am-main-search__header">
-        <div class="am-main-search__title-area">
-          <h1 class="am-main-search__title">
-            {{ 'search.general.title' | t }}
-          </h1>
-        </div>
-      </header>
-
-      {% liquid
-        assign current_sort_by = search.sort_by | default: search.default_sort_by
-      %}
-
-      {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
-    </form>
-
-    {% paginate search.results by section.settings.results_per_page %}
-      <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
-        {% if search.results_count > 0 %}
-          <div class="am-main-search__results">
-            <div class="am-main-search__grid">
-              {% for item in search.results %}
-                {% if item.object_type == 'product' %}
-                  {% render 'product-card', product: item %}
-                {% elsif item.object_type == 'article' %}
-                  {% render 'article-card', article: item %}
-                {% elsif item.object_type == 'page' %}
-                  {% render 'page-card', page: item %}
-                {% endif %}
-              {% endfor %}
-            </div>
-
-            {% if paginate.pages > 1 %}
-              <nav
-                class="am-main-search__pagination"
-                role="navigation"
-                aria-label="{{ 'general.pagination.label' | t }}"
-              >
-                <ul class="am-main-search__pagination-list">
-                  {% if paginate.previous %}
-                    <li class="am-main-search__pagination-item am-main-search__pagination-item--prev">
-                      <a
-                        href="{{ paginate.previous.url }}"
-                        class="am-main-search__pagination-link button--pill"
-                      >
-                        <span
-                          aria-hidden="true"
-                          class="am-main-search__pagination-icon am-main-search__pagination-icon--left"
-                        >
-                          {% render 'icon-chevron-left',
-                            class: 'am-main-search__pagination-icon-svg',
-                            width: 16,
-                            height: 16
-                          %}
-                        </span>
-                        <span>{{ 'general.pagination.previous' | t }}</span>
-                      </a>
-                    </li>
-                  {% endif %}
-
-                  {% for part in paginate.parts %}
-                    <li class="am-main-search__pagination-item">
-                      {% if part.is_link %}
-                        <a
-                          href="{{ part.url }}"
-                          class="am-main-search__pagination-link button--pill"
-                        >
-                          {{ part.title }}
-                        </a>
-                      {% else %}
-                        <span
-                          class="am-main-search__pagination-link button--pill button--pill--active"
-                          aria-current="page"
-                        >
-                          {{ part.title }}
-                        </span>
-                      {% endif %}
-                    </li>
-                  {% endfor %}
-
-                  {% if paginate.next %}
-                    <li class="am-main-search__pagination-item am-main-search__pagination-item--next">
-                      <a
-                        href="{{ paginate.next.url }}"
-                        class="am-main-search__pagination-link button--pill"
-                      >
-                        <span>{{ 'general.pagination.next' | t }}</span>
-                        <span
-                          aria-hidden="true"
-                          class="am-main-search__pagination-icon am-main-search__pagination-icon--right"
-                        >
-                          {% render 'icon-chevron-right',
-                            class: 'am-main-search__pagination-icon-svg',
-                            width: 16,
-                            height: 16
-                          %}
-                        </span>
-                      </a>
-                    </li>
-                  {% endif %}
-                </ul>
-              </nav>
-            {% endif %}
-          </div>
-        {% else %}
-          <p class="am-main-search__empty">
-            {{ 'search.results.empty' | t }}
-          </p>
-        {% endif %}
-      </div>
-
-      <am-resource-results></am-resource-results>
-    {% endpaginate %}
-  </section>
-{% else %}
-  <section class="am-main-search am-main-search--no-search">
-    <p>{{ 'search.results.empty' | t }}</p>
-  </section>
-{% endif %}
+    <am-resource-results></am-resource-results>
+  {% endpaginate %}
+</section>
 
 {% stylesheet %}
   .am-main-search {
@@ -344,10 +338,6 @@
     margin: 2rem 0;
     text-align: center;
     opacity: 0.7;
-  }
-
-  .am-main-search--no-search {
-    padding: 32px 16px;
   }
 
   .am-main-search__results-wrapper {
