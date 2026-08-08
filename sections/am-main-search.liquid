@@ -53,19 +53,13 @@
     data-main-search-filters
     data-resource-filters
   >
-    <header class="am-main-search__header">
-      <div class="am-main-search__title-area">
-        <h1 class="am-main-search__title">
-          {{ 'search.general.title' | t }}
-        </h1>
-      </div>
-    </header>
-
     {% liquid
       assign current_sort_by = search.sort_by | default: search.default_sort_by
     %}
 
-    {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
+    {% if search.performed and search.results_count > 0 %}
+      {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
+    {% endif %}
   </form>
 
   {% paginate search.results by section.settings.results_per_page %}
@@ -259,26 +253,6 @@
     border: 0;
   }
 
-  .am-main-search__header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-bottom: 1rem;
-    align-items: flex-start;
-  }
-
-  .am-main-search__title-area {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .am-main-search__title {
-    margin: 0 0 0.5rem;
-    font-size: 1.6rem;
-    color: inherit;
-  }
-
   .am-main-search__results {
     display: flex;
     flex-direction: column;
@@ -347,11 +321,6 @@
   @media (max-width: 767px) {
     .am-main-search {
       padding-inline: 16px;
-    }
-
-    .am-main-search__header {
-      flex-direction: column;
-      align-items: stretch;
     }
 
     .am-main-search__grid {
