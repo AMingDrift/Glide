@@ -51,7 +51,7 @@
                 {% elsif item.object_type == 'article' %}
                   {% render 'article-card', article: item %}
                 {% elsif item.object_type == 'page' %}
-                  {% render 'page-card', page: item %}
+                  {% comment %} {% render 'page-card', page: item %} {% endcomment %}
                 {% endif %}
               {% endfor %}
             </div>
