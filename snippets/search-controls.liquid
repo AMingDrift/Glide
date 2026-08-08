@@ -22,8 +22,12 @@
       </button>
 
       <span class="search-controls__result-count">
-        {% if search.results_count == 0 %}
-          {{ 'search.controls.result_count_zero' | t: terms: search.terms }}
+        {% if search.terms != blank %}
+          {% if search.results_count == 1 %}
+            {{ 'search.results.subtitle_one' | t: terms: search.terms }}
+          {% else %}
+            {{ 'search.results.subtitle_other' | t: terms: search.terms, count: search.results_count }}
+          {% endif %}
         {% endif %}
       </span>
     </div>
