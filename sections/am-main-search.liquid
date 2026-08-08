@@ -23,7 +23,11 @@
 
           {% if search.terms != blank %}
             <p class="am-main-search__subtitle">
-              {{ 'search.results.subtitle' | t: terms: search.terms, count: search.results_count }}
+              {% if search.results_count == 1 %}
+                {{ 'search.results.subtitle_one' | t: terms: search.terms }}
+              {% else %}
+                {{ 'search.results.subtitle_other' | t: terms: search.terms, count: search.results_count }}
+              {% endif %}
             </p>
           {% endif %}
         </div>
