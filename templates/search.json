@@ -9,6 +9,14 @@
  */
 {
   "sections": {
+    "am_main_search_BWyAPW": {
+      "type": "am-main-search",
+      "name": "am Main search",
+      "settings": {
+        "results_per_page": 24,
+        "grid_columns_desktop": 4
+      }
+    },
     "main": {
       "type": "main-search",
       "settings": {
@@ -26,14 +34,6 @@
         "article_show_author": false,
         "padding_top": 36,
         "padding_bottom": 36
-      }
-    },
-    "am_main_search_BWyAPW": {
-      "type": "am-main-search",
-      "name": "am Main search",
-      "settings": {
-        "results_per_page": 24,
-        "grid_columns_desktop": 4
       }
     }
   },
