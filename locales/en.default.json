@@ -228,8 +228,10 @@
   "collections": {
     "controls": {
       "filter": "Filter",
-      "product_count_all": "{{ count }} product{{ count | pluralize }}",
-      "product_count_partial": "{{ count }} of {{ total }} product{{ total | pluralize }}",
+      "product_count_all_one": "{{ count }} product",
+      "product_count_all_other": "{{ count }} products",
+      "product_count_partial_one": "{{ count }} of {{ total }} product",
+      "product_count_partial_other": "{{ count }} of {{ total }} products",
       "sort_by": "Sort by",
       "view_mode": "View mode",
       "view_list": "List view",
@@ -638,7 +640,8 @@
     },
     "controls": {
       "filter": "Filter",
-      "result_count": "{{ count }} result{{ count | pluralize }} for “{{ terms }}”",
+      "result_count_one": "1 result for “{{ terms }}”",
+      "result_count_other": "{{ count }} results for “{{ terms }}”",
       "result_count_zero": "No results found for “{{ terms }}”",
       "sort_by": "Sort by",
       "filter_all": "All",
