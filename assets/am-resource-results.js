@@ -308,8 +308,7 @@
         return;
       }
 
-      var clearLink =
-        event.target.closest(".collection-controls__clear") || event.target.closest(".search-controls__clear");
+      var clearLink = event.target.closest(".resource-controls__clear");
 
       if (clearLink) {
         var clearHref = clearLink.getAttribute("href");
