@@ -15,6 +15,7 @@
       class="main-collection-v2__filters-wrapper"
       method="get"
       data-main-collection-filters
+      data-resource-filters
     >
       <header class="main-collection-v2__header">
         <div class="main-collection-v2__title-area">
@@ -115,8 +116,9 @@
           <p class="main-collection-v2__empty">No products found in this collection.</p>
         {% endif %}
       </div>
+
+      <am-resource-results></am-resource-results>
     {% endpaginate %}
-    <am-resource-results></am-resource-results>
   </section>
 {% else %}
   <section class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-v2 main-collection-v2--no-collection' %}">
@@ -172,7 +174,6 @@
     gap: 1rem;
   }
 
-  /* 在 main-collection-v2 里，所有 product-card 跟随 grid 占满列宽 */
   .main-collection-v2 .product-card {
     width: 100%;
     max-width: none;
@@ -302,6 +303,8 @@
     }
   }
 {% endstylesheet %}
+
+<script src="{{ 'am-resource-results.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
