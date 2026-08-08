@@ -1,0 +1,427 @@
+{% doc %}
+  Renders search page controls including filter toggle, result count,
+  sort select, filters, and active facets.
+
+  @param {search} search - The search object
+  @param {string} current_sort_by - The current sort_by value
+{% enddoc %}
+
+<search-controls class="search-controls">
+  <div class="search-controls__top-row">
+    <div class="search-controls__top-left">
+      <button
+        type="button"
+        class="search-controls__filter-toggle button--pill-toggle"
+        data-search-filters-toggle
+        aria-expanded="true"
+      >
+        <span class="search-controls__filter-icon">
+          {% render 'icon-filter', class: 'search-controls__filter-icon-svg', width: 16, height: 16 %}
+        </span>
+        <span>{{ 'search.controls.filter' | t }}</span>
+      </button>
+
+      <span class="search-controls__result-count">
+        {% if search.results_count > 0 %}
+          {{ 'search.controls.result_count' | t: count: search.results_count, terms: search.terms }}
+        {% else %}
+          {{ 'search.controls.result_count_zero' | t: terms: search.terms }}
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="search-controls__top-right">
+      {% if search.sort_options.size > 1 %}
+        <div class="search-controls__sort-wrapper">
+          <span class="search-controls__sort-prefix">{{ 'search.controls.sort_by' | t }}:</span>
+          {%
+            render 'components-select',
+            name: 'sort_by',
+            label_text: 'search.controls.sort_by' | t,
+            options: search.sort_options,
+            current_value: current_sort_by,
+            popup_alignment: 'end',
+            wrapper_class: 'search-controls__sort'
+          %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if search.filters.size > 0 %}
+    <div class="search-controls__filters-wrapper">
+      <div
+        class="search-controls__filters"
+        data-search-filters-panel
+      >
+        {% for filter in search.filters %}
+          <div
+            class="search-controls__filter"
+            data-filter-key="{{ filter.label | handleize }}-{{ filter.type }}"
+          >
+            {%- case filter.type -%}
+              {%- when 'list' -%}
+                {% render 'collection-list-filter', filter: filter %}
+
+              {%- when 'boolean' -%}
+                <div class="search-controls__filter-options search-controls__filter-options--checkboxes">
+                  {% for filter_value in filter.values %}
+                    {% render 'components-checkbox',
+                      name: filter.param_name,
+                      value: filter_value.value,
+                      label: filter_value.label,
+                      checked: filter_value.active
+                    %}
+                  {% endfor %}
+                </div>
+
+              {%- when 'price_range' -%}
+                {% render 'price-range-filter', filter: filter %}
+
+              {%- else -%}
+                <div class="search-controls__filter-options search-controls__filter-options--select">
+                  <div class="search-controls__select-wrap">
+                    <select name="{{ filter.param_name }}">
+                      <option value="">{{ 'search.controls.filter_all' | t }}</option>
+                      {% for filter_value in filter.values %}
+                        <option
+                          value="{{ filter_value.value }}"
+                          {% if filter_value.active %}
+                            selected
+                          {% endif %}
+                        >
+                          {{ filter_value.label }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+            {%- endcase -%}
+          </div>
+        {% endfor %}
+      </div>
+
+      {%- assign has_active_filters = false -%}
+      {%- for filter in search.filters -%}
+        {%- if filter.type == 'price_range' -%}
+          {%- if filter.min_value.value or filter.max_value.value -%}
+            {%- assign has_active_filters = true -%}
+          {%- endif -%}
+        {%- elsif filter.active_values.size > 0 -%}
+          {%- assign has_active_filters = true -%}
+        {%- endif -%}
+      {%- endfor -%}
+
+      {% if has_active_filters %}
+        <div class="search-controls__active-facets-row">
+          <div class="search-controls__active-facets">
+            {% for filter in search.filters %}
+              {%- for filter_value in filter.active_values -%}
+                {%
+                  render 'components-badge',
+                  href: filter_value.url_to_remove,
+                  label: filter.label,
+                  value: filter_value.label,
+                  removable: true,
+                  remove_aria_label: 'search.controls.remove_filter' | t: filter: filter.label, value: filter_value.label,
+                  variant_class: 'search-controls__badge'
+                %}
+              {%- endfor -%}
+
+              {%- if filter.type == 'price_range' -%}
+                {%- if filter.min_value.value or filter.max_value.value -%}
+                  {% capture price_range_text %}
+                    {%- if filter.min_value.value -%}
+                      {{ filter.min_value.value | money }}
+                    {%- else -%}
+                      {{ 0 | money }}
+                    {%- endif -%}
+                    –
+                    {%- if filter.max_value.value -%}
+                      {{ filter.max_value.value | money }}
+                    {%- else -%}
+                      {{ filter.range_max | money }}
+                    {%- endif -%}
+                  {% endcapture %}
+
+                  {%
+                    render 'components-badge',
+                    href: filter.url_to_remove,
+                    label: filter.label,
+                    value: price_range_text | strip,
+                    removable: true,
+                    remove_aria_label: 'search.controls.remove_price_filter' | t,
+                    variant_class: 'search-controls__badge'
+                  %}
+                {%- endif -%}
+              {%- endif -%}
+            {% endfor %}
+          </div>
+
+          <a href="{{ search.url }}" class="search-controls__clear resource-controls__clear">
+            {{ 'search.controls.clear_all' | t }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</search-controls>
+
+{% stylesheet %}
+  .search-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .search-controls__top-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    align-items: center;
+  }
+
+  .search-controls__top-left,
+  .search-controls__top-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .search-controls__filter-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-controls__filter-icon-svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+  }
+
+  .search-controls__result-count {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    opacity: 0.8;
+  }
+
+  .search-controls__sort-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .search-controls__sort-prefix {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    opacity: 0.7;
+  }
+
+  .search-controls__sort {
+    display: inline-flex;
+  }
+
+  .search-controls__filters-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .search-controls__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: flex-start;
+  }
+
+  .search-controls__filters--collapsed {
+    display: none;
+  }
+
+  .search-controls__filter {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: stretch;
+  }
+
+  .search-controls__filter-options--checkboxes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .search-controls__filter-options--select .search-controls__select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .search-controls__filter-options--select .search-controls__select-wrap::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    right: 0.85rem;
+    width: 0.6rem;
+    height: 0.35rem;
+    border-left: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-right: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.7);
+    border-radius: 0 0 0.15rem 0.15rem;
+    transform: translateY(-10%);
+  }
+
+  .search-controls__filter-options--select select {
+    min-width: 180px;
+    padding: 0.35rem 2.1rem 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.18);
+    background-color: rgba(var(--color-background), 1);
+    color: rgba(var(--color-foreground), 1);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .search-controls__filter-options--select select:focus-visible {
+    outline: none;
+    border-color: rgba(var(--color-foreground), 0.45);
+    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
+  }
+
+  .search-controls__filter-options--select select:hover {
+    border-color: rgba(var(--color-foreground), 0.32);
+    background-color: rgba(var(--color-background), 0.96);
+  }
+
+  .search-controls__active-facets-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .search-controls__active-facets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .search-controls__clear {
+    font-size: 0.875rem;
+    text-decoration: underline;
+    color: rgba(var(--color-link, var(--color-foreground)), 1);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1024px) {
+    .search-controls__top-row {
+      row-gap: 0.5rem;
+    }
+
+    .search-controls__top-left,
+    .search-controls__top-right {
+      gap: 1rem;
+    }
+
+    .search-controls__filter {
+      flex: 1 1 45%;
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .search-controls {
+      gap: 0.5rem;
+    }
+
+    .search-controls__top-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .search-controls__top-left,
+    .search-controls__top-right {
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .search-controls__filters {
+      flex-direction: column;
+      align-items: stretch;
+      row-gap: 0.5rem;
+    }
+
+    .search-controls__filter {
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .search-controls__active-facets-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (window.customElements && !customElements.get('search-controls')) {
+      class SearchControlsElement extends HTMLElement {
+        constructor() {
+          super();
+          this._initialized = false;
+        }
+
+        connectedCallback() {
+          if (this._initialized) return;
+          this._initialized = true;
+          this.initializeFilterToggles();
+        }
+
+        initializeFilterToggles() {
+          var controls = this;
+          var toggles = controls.querySelectorAll('[data-search-filters-toggle]');
+
+          toggles.forEach(function (toggle) {
+            if (toggle.__searchFiltersToggleInitialized) return;
+            toggle.__searchFiltersToggleInitialized = true;
+
+            var panel = controls.querySelector('[data-search-filters-panel]');
+            if (!panel) return;
+
+            var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
+            if (!isExpanded) {
+              panel.classList.add('search-controls__filters--collapsed');
+            }
+
+            toggle.addEventListener('click', function (event) {
+              event.preventDefault();
+
+              var isCollapsed = panel.classList.toggle('search-controls__filters--collapsed');
+              var nowExpanded = !isCollapsed;
+
+              toggle.setAttribute('aria-expanded', nowExpanded ? 'true' : 'false');
+            });
+          });
+        }
+      }
+
+      customElements.define('search-controls', SearchControlsElement);
+    }
+  })();
+{% endjavascript %}
