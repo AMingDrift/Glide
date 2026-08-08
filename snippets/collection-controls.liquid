@@ -191,7 +191,7 @@
             {% endfor %}
           </div>
 
-          <a href="{{ collection.url }}" class="collection-controls__clear">
+          <a href="{{ collection.url }}" class="collection-controls__clear resource-controls__clear">
             {{ 'collections.controls.clear_all' | t }}
           </a>
         </div>
@@ -322,18 +322,6 @@
     font-size: 0.875rem;
   }
 
-  .collection-controls__filter-option {
-    font-size: 0.875rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .collection-controls__filter-option input[type='checkbox'] {
-    width: 1rem;
-    height: 1rem;
-  }
-
   .collection-controls__filter-options--select .collection-controls__select-wrap {
     position: relative;
     display: inline-flex;
@@ -438,7 +426,6 @@
       gap: 0.75rem;
     }
 
-    /* 移动端完全隐藏视图切换按钮 */
     .collection-controls__view-toggle {
       display: none;
     }
@@ -488,7 +475,6 @@
             var panel = controls.querySelector('[data-collection-filters-panel]');
             if (!panel) return;
 
-            // 初始化：根据 aria-expanded 决定是否折叠面板
             var isExpanded = toggle.getAttribute('aria-expanded') !== 'false';
             if (!isExpanded) {
               panel.classList.add('collection-controls__filters--collapsed');
