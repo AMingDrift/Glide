@@ -292,6 +292,8 @@
         const offsetLeft = item.offsetLeft - (track.clientWidth - item.clientWidth) / 2;
 
         isProgrammaticScroll = true;
+
+        console.log('scrollToIndex', offsetLeft);
         // track.scrollTo({
         //   left: offsetLeft,
         //   behavior: smooth ? 'smooth' : 'auto',
