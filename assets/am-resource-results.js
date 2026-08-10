@@ -88,6 +88,47 @@
     });
   }
 
+  // 每个 form 自己的自动提交定时器（避免多个 section 相互影响）
+  var autoSubmitTimeouts = new WeakMap();
+
+  function handleAjaxSubmitFor(container, form) {
+    if (!container || !form) return;
+
+    var sectionType = container.getAttribute("data-section-type") || "";
+    var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
+
+    var formData = new FormData(form);
+    var searchParams = new URLSearchParams(formData);
+
+    searchParams.forEach(function (value, key) {
+      if (value === "") {
+        searchParams.delete(key);
+      }
+    });
+
+    var actionUrl = form.getAttribute("action") || window.location.pathname;
+    var currentUrl = new URL(actionUrl, window.location.origin);
+    currentUrl.search = searchParams.toString();
+
+    fetchAndReplaceSection(container, currentUrl, openFilterKeys);
+  }
+
+  function scheduleAutoSubmitFor(container, form) {
+    if (!container || !form) return;
+
+    var prevTimeout = autoSubmitTimeouts.get(form);
+    if (prevTimeout) {
+      clearTimeout(prevTimeout);
+    }
+
+    var timeoutId = setTimeout(function () {
+      handleAjaxSubmitFor(container, form);
+      autoSubmitTimeouts.delete(form);
+    }, 450);
+
+    autoSubmitTimeouts.set(form, timeoutId);
+  }
+
   function initResourceResultsSection(container) {
     if (!container) return;
     if (container.__amResourceResultsInitialized) return;
@@ -203,43 +244,10 @@
 
     if (!filtersForm) return;
 
-    var autoSubmitTimeout = null;
-
-    function handleAjaxSubmit(event) {
-      if (event) {
-        event.preventDefault();
-      }
-
-      var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
-
-      var formData = new FormData(filtersForm);
-      var searchParams = new URLSearchParams(formData);
-
-      searchParams.forEach(function (value, key) {
-        if (value === "") {
-          searchParams.delete(key);
-        }
-      });
-
-      var actionUrl = filtersForm.getAttribute("action") || window.location.pathname;
-      var currentUrl = new URL(actionUrl, window.location.origin);
-      currentUrl.search = searchParams.toString();
-
-      fetchAndReplaceSection(container, currentUrl, openFilterKeys);
-    }
-
-    function scheduleAutoSubmit() {
-      if (autoSubmitTimeout) {
-        clearTimeout(autoSubmitTimeout);
-      }
-
-      autoSubmitTimeout = setTimeout(function () {
-        handleAjaxSubmit();
-      }, 450);
-    }
-
+    // submit + Enter 阻止默认，在每个 form 自己上绑定（不是全局）
     filtersForm.addEventListener("submit", function (event) {
-      handleAjaxSubmit(event);
+      event.preventDefault();
+      handleAjaxSubmitFor(container, filtersForm);
     });
 
     filtersForm.addEventListener("keydown", function (event) {
@@ -247,7 +255,11 @@
         event.preventDefault();
       }
     });
+  }
 
+  // ========= 全局一次性事件：变更表单控件时自动提交 =========
+  var documentChangeBound = false;
+  if (!documentChangeBound) {
     document.addEventListener("change", function (event) {
       var target = event.target;
       if (!target) return;
@@ -255,76 +267,58 @@
       var tag = target.tagName;
       if (tag !== "INPUT" && tag !== "SELECT" && tag !== "TEXTAREA") return;
 
-      if (target.form === filtersForm) {
-        scheduleAutoSubmit();
-      }
+      var form = target.form;
+      if (!form) return;
+
+      var container = form.closest("[data-section-type]");
+      if (!container) return;
+
+      scheduleAutoSubmitFor(container, form);
     });
-
-    // ========= collection: reset 按钮（popup-pill）逻辑 =========
-    if (sectionType === "am-main-collection") {
-      document.addEventListener("click", function (event) {
-        var resetButton = event.target.closest("[data-filter-reset]");
-        if (!resetButton) return;
-
-        var popupEl = resetButton.closest(".popup-pill__popup");
-        if (!popupEl) return;
-
-        var popupComponent = popupEl.__popupPillOwner;
-        if (!popupComponent) return;
-
-        var sectionRoot = popupComponent.closest('[data-section-type="am-main-collection"]');
-        if (sectionRoot !== container) {
-          return;
-        }
-
-        event.preventDefault();
-
-        var resetType = resetButton.getAttribute("data-filter-reset") || "list";
-
-        if (typeof popupComponent.reset === "function") {
-          popupComponent.reset(resetType);
-        }
-
-        popupComponent.open = false;
-        scheduleAutoSubmit();
-      });
-    }
-
-    // ========= 通用：active facets & clear all =========
-    container.addEventListener("click", function (event) {
-      var facetButton = event.target.closest(".active-facets__button");
-      if (facetButton) {
-        var facetHref = facetButton.getAttribute("href");
-        if (!facetHref) return;
-
-        event.preventDefault();
-
-        var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
-
-        var targetUrl = new URL(facetHref, window.location.origin);
-        var currentUrl = new URL(targetUrl.toString());
-
-        fetchAndReplaceSection(container, currentUrl, openFilterKeys);
-        return;
-      }
-
-      var clearLink = event.target.closest(".resource-controls__clear");
-
-      if (clearLink) {
-        var clearHref = clearLink.getAttribute("href");
-        if (!clearHref) return;
-
-        event.preventDefault();
-
-        var targetUrl = new URL(clearHref, window.location.origin);
-        var currentUrl = new URL(targetUrl.toString());
-
-        fetchAndReplaceSection(container, targetUrl, []);
-      }
-    });
+    documentChangeBound = true;
   }
 
-  // ========= Web Component 定义 =========
+  // ========= 全局一次性事件：collection filters 中的 reset 按钮（popup-pill） =========
+  var documentResetBound = false;
+  if (!documentResetBound) {
+    document.addEventListener("click", function (event) {
+      var resetButton = event.target.closest("[data-filter-reset]");
+      if (!resetButton) return;
+
+      var popupEl = resetButton.closest(".popup-pill__popup");
+      if (!popupEl) return;
+
+      var popupComponent = popupEl.__popupPillOwner;
+      if (!popupComponent) return;
+
+      var container = popupComponent.closest("[data-section-type]");
+      if (!container) return;
+
+      // 只对 am-main-collection 的 reset 做自动刷新
+      var sectionType = container.getAttribute("data-section-type") || "";
+      if (sectionType !== "am-main-collection") return;
+
+      var form =
+        container.querySelector("[data-resource-filters]") || container.querySelector("[data-main-collection-filters]");
+      if (!form) return;
+
+      event.preventDefault();
+
+      var resetType = resetButton.getAttribute("data-filter-reset") || "list";
+
+      if (typeof popupComponent.reset === "function") {
+        popupComponent.reset(resetType);
+      }
+
+      popupComponent.open = false;
+      scheduleAutoSubmitFor(container, form);
+    });
+    documentResetBound = true;
+  }
+
+  // ========= 通用：active facets & clear all（仍然按 section 绑定） =========
+
+  // Web Component：每个 section 初始化一次
   if (window.customElements && !customElements.get("am-resource-results")) {
     class AmResourceResultsElement extends HTMLElement {
       constructor() {
@@ -340,6 +334,39 @@
         if (!container) return;
 
         initResourceResultsSection(container);
+
+        // active facets & clear all，绑定在当前 section 上即可
+        container.addEventListener("click", function (event) {
+          var sectionType = container.getAttribute("data-section-type") || "";
+
+          var facetButton = event.target.closest(".active-facets__button");
+          if (facetButton) {
+            var facetHref = facetButton.getAttribute("href");
+            if (!facetHref) return;
+
+            event.preventDefault();
+
+            var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
+
+            var targetUrl = new URL(facetHref, window.location.origin);
+            var currentUrl = new URL(targetUrl.toString());
+
+            fetchAndReplaceSection(container, currentUrl, openFilterKeys);
+            return;
+          }
+
+          var clearLink = event.target.closest(".resource-controls__clear");
+
+          if (clearLink) {
+            var clearHref = clearLink.getAttribute("href");
+            if (!clearHref) return;
+
+            event.preventDefault();
+
+            var targetUrl = new URL(clearHref, window.location.origin);
+            fetchAndReplaceSection(container, targetUrl, []);
+          }
+        });
       }
     }
 
