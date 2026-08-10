@@ -57,6 +57,10 @@
       assign current_sort_by = search.sort_by | default: search.default_sort_by
     %}
 
+    {% if search.terms != blank %}
+      <input type="hidden" name="q" value="{{ search.terms | escape }}">
+    {% endif %}
+
     {% if search.performed and search.results_count > 0 %}
       {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
     {% endif %}
