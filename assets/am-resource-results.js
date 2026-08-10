@@ -261,6 +261,7 @@
   var documentChangeBound = false;
   if (!documentChangeBound) {
     document.addEventListener("change", function (event) {
+      console.log(event.target);
       var target = event.target;
       if (!target) return;
 
