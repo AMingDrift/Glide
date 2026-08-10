@@ -468,9 +468,25 @@
        * 滚动/resize 时直接关闭，避免跟随滚动的延迟感
        */
       handleScrollOrResize(event) {
-        if (this.details && this.details.open) {
-          this.open = false;
+        if (!this.details || !this.details.open) return;
+
+        // 如果是滚动事件，只在“页面滚动”时关闭，
+        // 内部滚动容器（如 announcement-bar 的 track）忽略
+        if (event && event.type === 'scroll') {
+          var target = event.target;
+
+          // 视不同浏览器，page scroll 的 target 一般是 document / documentElement / body
+          var isPageScroll =
+            target === document || target === document.documentElement || target === document.body || target === window;
+
+          if (!isPageScroll) {
+            // 内部滚动：直接返回，不关闭弹层
+            return;
+          }
         }
+
+        // 到这里说明是页面滚动或者 resize：关闭弹层
+        this.open = false;
       }
 
       _addGlobalListeners() {
