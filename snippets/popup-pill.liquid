@@ -260,6 +260,12 @@
       return root;
     }
 
+    function isInPortalRoot(node) {
+      if (!node || !node.parentNode) return false;
+      var parent = node.parentNode;
+      return parent.nodeType === 1 && parent.hasAttribute && parent.hasAttribute(PORTAL_ATTRIBUTE);
+    }
+
     class PopupPillElement extends HTMLElement {
       constructor() {
         super();
@@ -287,10 +293,10 @@
           return;
         }
 
-        // 让 panel 能反向找到所属的 popup-pill 组件
+        // panel 反向指向组件实例，用于 reset 等逻辑
         this.popup.__popupPillOwner = this;
 
-        // 在还没 portal 之前记录 formId，并挂到 panel 上（方便调试/其他脚本）
+        // 记录 formId（在还没 portal 前）
         if (!this.formId) {
           var form = this.closest('form');
           if (form && form.id) {
@@ -309,10 +315,11 @@
 
         this._removeGlobalListeners();
 
-        // 组件被移除时，panel 可能仍在 body 下，清理掉
-        if (this.popup && this.popup.parentNode === document.body) {
+        // 组件被移除时，panel 可能仍挂在 portalRoot 里，统一清理
+        if (this.popup && (isInPortalRoot(this.popup) || this.popup.parentNode === document.body)) {
           this.popup.remove();
         }
+
         if (this._placeholder && this._placeholder.parentNode) {
           this._placeholder.remove();
           this._placeholder = null;
@@ -347,23 +354,26 @@
         }
       }
 
-      /**
-       * 把 panel 从 <details> 中搬到 body 下，保留一个占位符节点
-       */
       attachPopupToBody() {
-        if (!this.popup || this.popup.parentNode === document.body) return;
+        if (!this.popup) return;
+
+        // 已经在 portalRoot 里就不再重复搬
+        if (isInPortalRoot(this.popup)) return;
 
         if (!this._placeholder) {
           this._placeholder = document.createComment('popup-pill-anchor');
         }
-        this.popup.parentNode.insertBefore(this._placeholder, this.popup);
+
+        if (this.popup.parentNode) {
+          this.popup.parentNode.insertBefore(this._placeholder, this.popup);
+        }
 
         var portalRoot = ensurePortalRoot();
         portalRoot.appendChild(this.popup);
 
         this.popup.classList.add('popup-pill__popup--detached');
 
-        // 给内部控件写上 form attribute，使其仍属于原 form
+        // 给内部控件打 form attribute
         if (this.formId) {
           var controls = this.popup.querySelectorAll('input, select, textarea, button');
           controls.forEach(function (el) {
@@ -374,40 +384,35 @@
         }
       }
 
-      /**
-       * 把 panel 挪回 <details> 里原来的位置，并清理定位样式
-       */
       detachPopupFromBody() {
-        if (!this.popup || this.popup.parentNode === document.body) {
-          if (this.popup && this._placeholder && this._placeholder.parentNode) {
+        if (!this.popup) return;
+
+        // 只在 panel 在 portalRoot / body 下时才尝试搬回
+        if (isInPortalRoot(this.popup) || this.popup.parentNode === document.body) {
+          if (this._placeholder && this._placeholder.parentNode) {
             this._placeholder.parentNode.insertBefore(this.popup, this._placeholder);
             this._placeholder.remove();
             this._placeholder = null;
-          } else if (this.popup && this.details) {
+          } else if (this.details) {
             this.details.appendChild(this.popup);
           }
         }
 
-        if (this.popup) {
-          this.popup.classList.remove('popup-pill__popup--detached');
-          this.popup.style.top = '';
-          this.popup.style.bottom = '';
-          this.popup.style.left = '';
-          this.popup.style.right = '';
-        }
+        this.popup.classList.remove('popup-pill__popup--detached');
+        this.popup.style.top = '';
+        this.popup.style.bottom = '';
+        this.popup.style.left = '';
+        this.popup.style.right = '';
       }
 
-      /**
-       * 仅在打开时算一次位置，基于 summary 的视口坐标
-       */
       updatePosition() {
         if (!this.popup || !this.details || !this.summary) return;
 
         var root = this;
         var popup = this.popup;
         var defaultAlign = root.dataset.defaultAlign || 'end';
-        var gap = 6; // 和 CSS 里的 margin 差不多
-        var padding = 16; // 与视口边界的最小间距
+        var gap = 6;
+        var padding = 16;
 
         popup.classList.remove('popup-pill__popup--drop-up');
         popup.style.top = '';
@@ -427,7 +432,6 @@
         var viewportWidth = window.innerWidth || document.documentElement.clientWidth;
         var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
 
-        // 初始位置：默认向下弹
         if (defaultAlign === 'start') {
           popup.style.left = anchorRect.left + 'px';
         } else {
@@ -437,7 +441,6 @@
 
         var rect = popup.getBoundingClientRect();
 
-        // 垂直方向：必要时向上弹
         var spaceBelow = viewportHeight - rect.bottom;
         var spaceAbove = anchorRect.top;
         var dropUp = spaceBelow < padding && spaceAbove > spaceBelow;
@@ -448,7 +451,6 @@
           rect = popup.getBoundingClientRect();
         }
 
-        // 水平方向：夹紧在视口内
         var spaceLeft = rect.left;
         var spaceRight = viewportWidth - rect.right;
 
@@ -464,28 +466,18 @@
         popup.style.display = prevDisplay;
       }
 
-      /**
-       * 滚动/resize 时直接关闭，避免跟随滚动的延迟感
-       */
       handleScrollOrResize(event) {
         if (!this.details || !this.details.open) return;
 
-        // 如果是滚动事件，只在“页面滚动”时关闭，
-        // 内部滚动容器（如 announcement-bar 的 track）忽略
         if (event && event.type === 'scroll') {
           var target = event.target;
-
-          // 视不同浏览器，page scroll 的 target 一般是 document / documentElement / body
           var isPageScroll =
             target === document || target === document.documentElement || target === document.body || target === window;
-
           if (!isPageScroll) {
-            // 内部滚动：直接返回，不关闭弹层
             return;
           }
         }
 
-        // 到这里说明是页面滚动或者 resize：关闭弹层
         this.open = false;
       }
 
@@ -551,9 +543,6 @@
         }
       }
 
-      /**
-       * 给 collection 里用的 list / price filter 调用的重置函数
-       */
       reset(type) {
         if (!this.popup) return;
         if (type === 'list') {
@@ -572,7 +561,6 @@
 
     customElements.define('popup-pill', PopupPillElement);
 
-    // 点击页面空白处关闭所有打开的 popup-pill
     document.addEventListener('click', function (event) {
       if (!document.documentElement.contains(event.target)) return;
 
