@@ -467,7 +467,7 @@
       /**
        * 滚动/resize 时直接关闭，避免跟随滚动的延迟感
        */
-      handleScrollOrResize() {
+      handleScrollOrResize(event) {
         if (this.details && this.details.open) {
           this.open = false;
         }
@@ -475,7 +475,10 @@
 
       _addGlobalListeners() {
         if (!this._onScrollOrResize) {
-          this._onScrollOrResize = this.handleScrollOrResize.bind(this);
+          var self = this;
+          this._onScrollOrResize = function (event) {
+            self.handleScrollOrResize(event);
+          };
         }
         window.addEventListener('scroll', this._onScrollOrResize, true);
         window.addEventListener('resize', this._onScrollOrResize);
