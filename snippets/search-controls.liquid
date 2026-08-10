@@ -160,7 +160,10 @@
             {% endfor %}
           </div>
 
-          <a href="{{ search.url }}" class="search-controls__clear resource-controls__clear">
+          <a
+            href="{{ routes.search_url }}?q={{ search.terms | url_encode }}"
+            class="search-controls__clear resource-controls__clear"
+          >
             {{ 'search.controls.clear_all' | t }}
           </a>
         </div>
