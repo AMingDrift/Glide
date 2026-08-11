@@ -8,12 +8,17 @@
   href="{{ collection.url }}"
 >
   {% if collection.image %}
+    {% assign img_width = collection.image.width | default: 800 %}
+    {% assign img_height = collection.image.height | default: 800 %}
+
     <div class="collection-card__image-wrapper">
       <img
         src="{{ collection.image | img_url: '360x360' }}"
         alt="{{ collection.title | escape }}"
         class="collection-card__image"
         loading="lazy"
+        width="{{ img_width }}"
+        height="{{ img_height }}"
       >
     </div>
   {% endif %}
