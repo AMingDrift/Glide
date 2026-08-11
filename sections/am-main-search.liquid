@@ -1,8 +1,30 @@
+{%- comment -%}
+  统计各类型总数，用于 Tabs 显示
+{%- endcomment -%}
+{% assign am_search_products_count = 0 %}
+{% assign am_search_collections_count = 0 %}
+{% assign am_search_articles_count = 0 %}
+{% assign am_search_pages_count = 0 %}
+
+{% for item in search.results %}
+  {% case item.object_type %}
+    {% when 'product' %}
+      {% assign am_search_products_count = am_search_products_count | plus: 1 %}
+    {% when 'collection' %}
+      {% assign am_search_collections_count = am_search_collections_count | plus: 1 %}
+    {% when 'article' %}
+      {% assign am_search_articles_count = am_search_articles_count | plus: 1 %}
+    {% when 'page' %}
+      {% assign am_search_pages_count = am_search_pages_count | plus: 1 %}
+  {% endcase %}
+{% endfor %}
+
 <section
   id="am-main-search-{{ section.id }}"
   class="am-main-search"
   data-section-id="{{ section.id }}"
   data-section-type="am-main-search"
+  data-products-count="{{ am_search_products_count }}"
   style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
 >
   <div class="am-main-search__search-bar">
@@ -44,6 +66,55 @@
     </form>
   </div>
 
+  {%- comment -%}
+    Tabs：Products / Collections / Blog posts / Pages
+  {%- endcomment -%}
+  <div class="am-main-search__tabs" data-am-search-tabs>
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--product"
+      data-search-tab
+      data-type="product"
+      aria-pressed="true"
+    >
+      <span>Products</span>
+      <span class="am-main-search__tab-count">({{ am_search_products_count }})</span>
+    </button>
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--collection"
+      data-search-tab
+      data-type="collection"
+      aria-pressed="false"
+    >
+      <span>Collections</span>
+      <span class="am-main-search__tab-count">({{ am_search_collections_count }})</span>
+    </button>
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--article"
+      data-search-tab
+      data-type="article"
+      aria-pressed="false"
+    >
+      <span>Blog posts</span>
+      <span class="am-main-search__tab-count">({{ am_search_articles_count }})</span>
+    </button>
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--page"
+      data-search-tab
+      data-type="page"
+      aria-pressed="false"
+    >
+      <span>Pages</span>
+      <span class="am-main-search__tab-count">({{ am_search_pages_count }})</span>
+    </button>
+  </div>
+
   <form
     id="am-main-search-filters-form-{{ section.id }}"
     class="am-main-search__filters-wrapper"
@@ -61,7 +132,11 @@
       <input type="hidden" name="q" value="{{ search.terms | escape }}">
     {% endif %}
 
-    {% if search.performed and search.results_count > 0 %}
+    {%- comment -%}
+      初始：只有有 product 结果时才渲染 filters。
+      JS 会在非 product tab 时把整个 filters wrapper 隐藏。
+    {%- endcomment -%}
+    {% if search.performed and am_search_products_count > 0 %}
       {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
     {% endif %}
   </form>
@@ -72,13 +147,20 @@
         <div class="am-main-search__results">
           <div class="am-main-search__grid">
             {% for item in search.results %}
-              {% if item.object_type == 'product' %}
-                {% render 'product-card', product: item %}
-              {% elsif item.object_type == 'article' %}
-                {% render 'article-card', article: item %}
-              {% elsif item.object_type == 'page' %}
-                {% render 'page-card', page: item %}
-              {% endif %}
+              <div
+                class="am-main-search__item"
+                data-object-type="{{ item.object_type }}"
+              >
+                {% if item.object_type == 'product' %}
+                  {% render 'product-card', product: item %}
+                {% elsif item.object_type == 'collection' %}
+                  {% render 'collection-card', collection: item %}
+                {% elsif item.object_type == 'article' %}
+                  {% render 'article-card', article: item %}
+                {% elsif item.object_type == 'page' %}
+                  {% render 'page-card', page: item %}
+                {% endif %}
+              </div>
             {% endfor %}
           </div>
 
@@ -251,10 +333,45 @@
     height: 1rem;
   }
 
+  .am-main-search__tabs {
+    display: inline-flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1rem;
+    width: 100%;
+  }
+
+  .am-main-search__tab {
+    border: none;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+    background-color: rgba(var(--color-foreground), 0.04);
+    color: rgba(var(--color-foreground), 0.85);
+  }
+
+  .am-main-search__tab[aria-pressed='true'] {
+    background-color: rgba(var(--color-foreground), 0.12);
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-main-search__tab-count {
+    opacity: 0.8;
+  }
+
   .am-main-search__filters-wrapper {
     margin: 0 0 1.5rem;
     padding: 0;
     border: 0;
+  }
+
+  .am-main-search__filters-wrapper--hidden {
+    display: none;
   }
 
   .am-main-search__results {
@@ -269,9 +386,18 @@
     grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
   }
 
+  .am-main-search__item {
+    width: 100%;
+  }
+
+  .am-main-search__item--hidden {
+    display: none;
+  }
+
   .am-main-search .product-card,
   .am-main-search .article-card,
-  .am-main-search .page-card {
+  .am-main-search .page-card,
+  .am-main-search .collection-card {
     width: 100%;
     max-width: none;
   }
@@ -343,30 +469,91 @@
 {% javascript %}
   (function () {
     document.addEventListener('DOMContentLoaded', function () {
-      var form = document.querySelector('.am-main-search__search-form');
-      if (!form) return;
+      var section = document.querySelector('#am-main-search-{{ section.id }}');
+      if (!section) return;
 
-      var input = form.querySelector('.am-main-search__input');
-      var clearBtn = form.querySelector('[data-am-main-search-clear]');
-      if (!input || !clearBtn) return;
+      // 搜索输入清除按钮
+      (function () {
+        var form = section.querySelector('.am-main-search__search-form');
+        if (!form) return;
 
-      function updateClear() {
-        if ((input.value || '').trim() !== '') {
-          clearBtn.style.display = 'inline-flex';
-        } else {
-          clearBtn.style.display = 'none';
+        var input = form.querySelector('.am-main-search__input');
+        var clearBtn = form.querySelector('[data-am-main-search-clear]');
+        if (!input || !clearBtn) return;
+
+        function updateClear() {
+          if ((input.value || '').trim() !== '') {
+            clearBtn.style.display = 'inline-flex';
+          } else {
+            clearBtn.style.display = 'none';
+          }
         }
-      }
 
-      clearBtn.addEventListener('click', function (event) {
-        event.preventDefault();
-        input.value = '';
+        clearBtn.addEventListener('click', function (event) {
+          event.preventDefault();
+          input.value = '';
+          updateClear();
+          input.focus();
+        });
+
+        input.addEventListener('input', updateClear);
         updateClear();
-        input.focus();
-      });
+      })();
 
-      input.addEventListener('input', updateClear);
-      updateClear();
+      // Tabs + 结果过滤 + filters 显隐
+      (function () {
+        var tabsRoot = section.querySelector('[data-am-search-tabs]');
+        if (!tabsRoot) return;
+
+        var tabs = Array.prototype.slice.call(tabsRoot.querySelectorAll('[data-search-tab]'));
+        if (!tabs.length) return;
+
+        var items = Array.prototype.slice.call(section.querySelectorAll('.am-main-search__item[data-object-type]'));
+
+        var filtersWrapper = section.querySelector('.am-main-search__filters-wrapper');
+        var productsCountAttr = section.getAttribute('data-products-count');
+        var productsCount = productsCountAttr ? parseInt(productsCountAttr, 10) : 0;
+
+        function setActiveTab(type) {
+          // 更新 tab 状态
+          tabs.forEach(function (tab) {
+            var tabType = tab.getAttribute('data-type');
+            var isActive = tabType === type;
+            tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          });
+
+          // 过滤结果项
+          items.forEach(function (item) {
+            var itemType = item.getAttribute('data-object-type');
+            if (itemType === type) {
+              item.classList.remove('am-main-search__item--hidden');
+            } else {
+              item.classList.add('am-main-search__item--hidden');
+            }
+          });
+
+          // 仅在 product tab 且有 product 结果时显示 filters
+          if (filtersWrapper) {
+            if (type === 'product' && productsCount > 0) {
+              filtersWrapper.classList.remove('am-main-search__filters-wrapper--hidden');
+            } else {
+              filtersWrapper.classList.add('am-main-search__filters-wrapper--hidden');
+            }
+          }
+        }
+
+        // 默认选中 product
+        setActiveTab('product');
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function (event) {
+            event.preventDefault();
+            var type = tab.getAttribute('data-type');
+            if (!type) return;
+            setActiveTab(type);
+          });
+        });
+      })();
     });
   })();
 {% endjavascript %}
