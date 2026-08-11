@@ -1,0 +1,667 @@
+{%- comment -%}
+  Main search section: Products tab 为主，Blog posts / Pages 通过并行 section 请求填充。
+  该 section 期望 URL 至少包含：?q=xxx&type=product
+{%- endcomment -%}
+
+<section
+  class="am-main-search am-main-search--products"
+  data-section-id="{{ section.id }}"
+  data-section-type="am-main-search-products"
+  style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+>
+  {%- comment -%}
+    当前 products 数量，直接用 search.results_count
+  {%- endcomment -%}
+  {% assign am_products_count = search.results_count | default: 0 %}
+
+  <div class="am-main-search__search-bar">
+    <form
+      action="{{ routes.search_url }}"
+      method="get"
+      role="search"
+      class="am-main-search__search-form"
+    >
+      <div class="am-main-search__field-wrapper">
+        <input
+          class="am-main-search__input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.general.placeholder' | t }}"
+          autocomplete="off"
+          aria-label="{{ 'search.general.title' | t }}"
+        >
+
+        <input type="hidden" name="type" value="product">
+
+        <button
+          type="button"
+          class="am-main-search__clear"
+          aria-label="{{ 'search.general.clear' | t }}"
+          data-am-main-search-clear
+        >
+          {% render 'icon-close' %}
+        </button>
+
+        <button
+          class="am-main-search__submit"
+          type="submit"
+          aria-label="{{ 'search.general.submit' | t }}"
+        >
+          {% render 'icon-search' %}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {%- comment -%}
+    Tabs：默认激活 Products，其它类型 count 初始为 0，稍后由 JS 更新
+  {%- endcomment -%}
+  <div class="am-main-search__tabs" data-am-search-tabs>
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--product"
+      data-search-tab
+      data-type="product"
+      aria-pressed="true"
+    >
+      <span>Products</span>
+      <span class="am-main-search__tab-count" data-tab-count="product">({{ am_products_count }})</span>
+    </button>
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--collection"
+      data-search-tab
+      data-type="collection"
+      aria-pressed="false"
+    >
+      <span>Collections</span>
+      <span class="am-main-search__tab-count" data-tab-count="collection">(0)</span>
+    </button>
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--article"
+      data-search-tab
+      data-type="article"
+      aria-pressed="false"
+    >
+      <span>Blog posts</span>
+      <span class="am-main-search__tab-count" data-tab-count="article">(0)</span>
+    </button>
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--page"
+      data-search-tab
+      data-type="page"
+      aria-pressed="false"
+    >
+      <span>Pages</span>
+      <span class="am-main-search__tab-count" data-tab-count="page">(0)</span>
+    </button>
+  </div>
+
+  {%- comment -%}
+    Filters：仅在 Products tab 中使用，且只有有 products 时才渲染
+  {%- endcomment -%}
+  <form
+    class="am-main-search__filters-wrapper"
+    method="get"
+    action="{{ routes.search_url }}"
+    role="search"
+    data-main-search-filters
+    data-resource-filters
+  >
+    {% liquid
+      assign current_sort_by = search.sort_by | default: search.default_sort_by
+    %}
+
+    {% if search.terms != blank %}
+      <input type="hidden" name="q" value="{{ search.terms | escape }}">
+    {% endif %}
+
+    <input type="hidden" name="type" value="product">
+
+    {% if search.performed and am_products_count > 0 %}
+      {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
+    {% endif %}
+  </form>
+
+  {%- comment -%}
+    结果区域：按 panel 划分，products 当前页直接在 server 渲染，
+    其它类型的 panel 初始为空，由 JS 并行请求相关 section 填充。
+  {%- endcomment -%}
+  <div class="am-main-search__panels" data-am-search-panels>
+    {% paginate search.results by section.settings.results_per_page %}
+      <div
+        class="am-main-search__panel am-main-search__panel--product"
+        data-search-panel="product"
+      >
+        <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
+          {% if search.performed and search.results_count > 0 %}
+            <div class="am-main-search__results">
+              <div class="am-main-search__grid">
+                {% for item in search.results %}
+                  {% if item.object_type == 'product' %}
+                    {% render 'product-card', product: item %}
+                  {% endif %}
+                {% endfor %}
+              </div>
+
+              {% if paginate.pages > 1 %}
+                <nav
+                  class="am-main-search__pagination"
+                  role="navigation"
+                  aria-label="{{ 'general.pagination.label' | t }}"
+                >
+                  <ul class="am-main-search__pagination-list">
+                    {% if paginate.previous %}
+                      <li class="am-main-search__pagination-item am-main-search__pagination-item--prev">
+                        <a
+                          href="{{ paginate.previous.url }}"
+                          class="am-main-search__pagination-link button--pill"
+                        >
+                          <span
+                            aria-hidden="true"
+                            class="am-main-search__pagination-icon am-main-search__pagination-icon--left"
+                          >
+                            {% render 'icon-chevron-left',
+                              class: 'am-main-search__pagination-icon-svg',
+                              width: 16,
+                              height: 16
+                            %}
+                          </span>
+                          <span>{{ 'general.pagination.previous' | t }}</span>
+                        </a>
+                      </li>
+                    {% endif %}
+
+                    {% for part in paginate.parts %}
+                      <li class="am-main-search__pagination-item">
+                        {% if part.is_link %}
+                          <a
+                            href="{{ part.url }}"
+                            class="am-main-search__pagination-link button--pill"
+                          >
+                            {{ part.title }}
+                          </a>
+                        {% else %}
+                          <span
+                            class="am-main-search__pagination-link button--pill button--pill--active"
+                            aria-current="page"
+                          >
+                            {{ part.title }}
+                          </span>
+                        {% endif %}
+                      </li>
+                    {% endfor %}
+
+                    {% if paginate.next %}
+                      <li class="am-main-search__pagination-item am-main-search__pagination-item--next">
+                        <a
+                          href="{{ paginate.next.url }}"
+                          class="am-main-search__pagination-link button--pill"
+                        >
+                          <span>{{ 'general.pagination.next' | t }}</span>
+                          <span
+                            aria-hidden="true"
+                            class="am-main-search__pagination-icon am-main-search__pagination-icon--right"
+                          >
+                            {% render 'icon-chevron-right',
+                              class: 'am-main-search__pagination-icon-svg',
+                              width: 16,
+                              height: 16
+                            %}
+                          </span>
+                        </a>
+                      </li>
+                    {% endif %}
+                  </ul>
+                </nav>
+              {% endif %}
+            </div>
+          {% elsif search.performed and search.terms != blank %}
+            <p class="am-main-search__empty">
+              {{ 'search.results.empty' | t }}
+            </p>
+          {% endif %}
+        </div>
+
+        <am-resource-results></am-resource-results>
+      </div>
+    {% endpaginate %}
+
+    <div
+      class="am-main-search__panel am-main-search__panel--collection"
+      data-search-panel="collection"
+    ></div>
+
+    <div
+      class="am-main-search__panel am-main-search__panel--article"
+      data-search-panel="article"
+    ></div>
+
+    <div
+      class="am-main-search__panel am-main-search__panel--page"
+      data-search-panel="page"
+    ></div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .am-main-search {
+    width: 100%;
+    padding: 32px 16px;
+  }
+
+  .am-main-search__search-bar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .am-main-search__search-form {
+    width: 100%;
+    max-width: 540px;
+  }
+
+  .am-main-search__field-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+  }
+
+  .am-main-search__input {
+    flex: 1 1 auto;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.95rem;
+    color: rgba(var(--color-foreground), 0.9);
+    -webkit-appearance: none;
+  }
+
+  .am-main-search__input::placeholder {
+    color: rgba(var(--color-foreground), 0.4);
+  }
+
+  .am-main-search__clear {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    background: transparent;
+    color: rgba(var(--color-foreground), 0.5);
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .am-main-search__clear svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .am-main-search__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: none;
+    background: rgba(var(--color-foreground), 0.06);
+    color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .am-main-search__submit svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .am-main-search__tabs {
+    display: inline-flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1rem;
+    width: 100%;
+  }
+
+  .am-main-search__tab {
+    border: none;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+    background-color: rgba(var(--color-foreground), 0.04);
+    color: rgba(var(--color-foreground), 0.85);
+  }
+
+  .am-main-search__tab[aria-pressed='true'] {
+    background-color: rgba(var(--color-foreground), 0.12);
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-main-search__tab-count {
+    opacity: 0.8;
+  }
+
+  .am-main-search__filters-wrapper {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .am-main-search__filters-wrapper--hidden {
+    display: none;
+  }
+
+  .am-main-search__panels {
+    width: 100%;
+  }
+
+  .am-main-search__panel {
+    display: none;
+  }
+
+  .am-main-search__panel--active {
+    display: block;
+  }
+
+  .am-main-search__results {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .am-main-search__grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
+  }
+
+  .am-main-search .product-card,
+  .am-main-search .article-card,
+  .am-main-search .page-card,
+  .am-main-search .collection-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .am-main-search__pagination {
+    display: flex;
+    justify-content: center;
+  }
+
+  .am-main-search__pagination-list {
+    display: inline-flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.25rem;
+  }
+
+  .am-main-search__pagination-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+  }
+
+  .am-main-search__pagination-link[aria-current='page'] {
+    font-weight: 600;
+  }
+
+  .am-main-search__pagination-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .am-main-search__pagination-icon-svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+  }
+
+  .am-main-search__empty {
+    margin: 2rem 0;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .am-main-search__results-wrapper {
+    --loading-spinner-top: 0.75rem;
+  }
+
+  @media (max-width: 767px) {
+    .am-main-search {
+      padding-inline: 16px;
+    }
+
+    .am-main-search__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .am-main-search {
+      padding-block: 48px;
+      padding-inline: 3rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    document.addEventListener('DOMContentLoaded', function () {
+      var section = document.querySelector('[data-section-type="am-main-search-products"]');
+      if (!section) return;
+
+      // 搜索输入清除按钮
+      (function () {
+        var form = section.querySelector('.am-main-search__search-form');
+        if (!form) return;
+
+        var input = form.querySelector('.am-main-search__input');
+        var clearBtn = form.querySelector('[data-am-main-search-clear]');
+        if (!input || !clearBtn) return;
+
+        function updateClear() {
+          if ((input.value || '').trim() !== '') {
+            clearBtn.style.display = 'inline-flex';
+          } else {
+            clearBtn.style.display = 'none';
+          }
+        }
+
+        clearBtn.addEventListener('click', function (event) {
+          event.preventDefault();
+          input.value = '';
+          updateClear();
+          input.focus();
+        });
+
+        input.addEventListener('input', updateClear);
+        updateClear();
+      })();
+
+      // Tabs + Panels + Filters 显隐
+      (function () {
+        var tabsRoot = section.querySelector('[data-am-search-tabs]');
+        var panelsRoot = section.querySelector('[data-am-search-panels]');
+        if (!tabsRoot || !panelsRoot) return;
+
+        var tabs = Array.prototype.slice.call(tabsRoot.querySelectorAll('[data-search-tab]'));
+        var panels = Array.prototype.slice.call(panelsRoot.querySelectorAll('[data-search-panel]'));
+        var filtersWrapper = section.querySelector('.am-main-search__filters-wrapper');
+
+        function setActiveTab(type) {
+          tabs.forEach(function (tab) {
+            var tabType = tab.getAttribute('data-type');
+            var isActive = tabType === type;
+            tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          });
+
+          panels.forEach(function (panel) {
+            var panelType = panel.getAttribute('data-search-panel');
+            if (panelType === type) {
+              panel.classList.add('am-main-search__panel--active');
+            } else {
+              panel.classList.remove('am-main-search__panel--active');
+            }
+          });
+
+          if (filtersWrapper) {
+            if (type === 'product') {
+              filtersWrapper.classList.remove('am-main-search__filters-wrapper--hidden');
+            } else {
+              filtersWrapper.classList.add('am-main-search__filters-wrapper--hidden');
+            }
+          }
+        }
+
+        // 默认激活 product
+        setActiveTab('product');
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function (event) {
+            event.preventDefault();
+            var type = tab.getAttribute('data-type');
+            if (!type) return;
+            setActiveTab(type);
+          });
+        });
+      })();
+
+      // 并行加载 Articles / Pages / Collections section，更新对应 panel 与 tab count
+      (function () {
+        var tabCountEls = {
+          collection: section.querySelector('[data-tab-count="collection"]'),
+          article: section.querySelector('[data-tab-count="article"]'),
+          page: section.querySelector('[data-tab-count="page"]'),
+        };
+
+        var panels = {
+          collection: section.querySelector('[data-search-panel="collection"]'),
+          article: section.querySelector('[data-search-panel="article"]'),
+          page: section.querySelector('[data-search-panel="page"]'),
+        };
+
+        var searchParams = new URLSearchParams(window.location.search);
+        var q = searchParams.get('q') || '';
+        if (!q) return;
+
+        var basePath = window.location.pathname || '/search';
+
+        function fetchSectionForType(type, sectionId, options) {
+          var url = new URL(basePath, window.location.origin);
+          url.searchParams.set('q', q);
+          url.searchParams.set('type', type);
+          url.searchParams.set('section_id', sectionId);
+
+          if (options && options.prefix) {
+            url.searchParams.set('options[prefix]', options.prefix);
+          }
+          if (options && options.unavailable) {
+            url.searchParams.set('options[unavailable_products]', options.unavailable);
+          }
+
+          return fetch(url.toString(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          })
+            .then(function (response) {
+              if (!response.ok) throw new Error('Section request failed: ' + type);
+              return response.text();
+            })
+            .then(function (htmlText) {
+              var temp = document.createElement('div');
+              temp.innerHTML = htmlText;
+
+              var remoteSection = temp.querySelector('[data-section-type="' + sectionId + '"]');
+              if (!remoteSection) return;
+
+              var countAttr = remoteSection.getAttribute('data-results-count');
+              var count = countAttr ? parseInt(countAttr, 10) : 0;
+
+              var remotePanel = remoteSection.querySelector('[data-remote-panel]');
+              var localPanel = panels[type];
+
+              if (localPanel && remotePanel) {
+                localPanel.innerHTML = remotePanel.innerHTML;
+              }
+
+              var countEl = tabCountEls[type];
+              if (countEl) {
+                countEl.textContent = '(' + count + ')';
+              }
+            })
+            .catch(function () {
+              // 静默失败即可，tab count 维持 0，不影响其它逻辑
+            });
+        }
+
+        // 这里你可以按需调整要不要加载 collections；先保留接口
+        fetchSectionForType('article', 'am-main-search-articles', {
+          prefix: 'last',
+          unavailable: 'last',
+        });
+
+        fetchSectionForType('page', 'am-main-search-pages', {
+          prefix: 'last',
+          unavailable: 'last',
+        });
+
+        // 如果将来要单独做 collections search，可以再启用：
+        // fetchSectionForType('collection', 'am-main-search-collections', {...});
+      })();
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "am Main search (Products)",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "label": "Results per page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "grid_columns_desktop",
+      "label": "Results per row on desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "am Main search (Products)",
+      "category": "Search"
+    }
+  ]
+}
+{% endschema %}
