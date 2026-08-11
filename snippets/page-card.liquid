@@ -1,0 +1,43 @@
+{%- comment -%}
+  Basic page card for search results.
+  @param page
+{%- endcomment -%}
+
+<a
+  class="page-card"
+  href="{{ page.url }}"
+>
+  <div class="page-card__info">
+    <h3 class="page-card__title">
+      {{ page.title | escape }}
+    </h3>
+
+    {% if page.content != blank %}
+      <p class="page-card__excerpt">
+        {{ page.content | strip_html | truncate: 100 }}
+      </p>
+    {% endif %}
+  </div>
+</a>
+
+{% stylesheet %}
+  .page-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+    color: inherit;
+    padding: 0.5rem 0;
+  }
+
+  .page-card__title {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .page-card__excerpt {
+    font-size: 0.85rem;
+    margin: 0;
+    opacity: 0.8;
+  }
+{% endstylesheet %}
