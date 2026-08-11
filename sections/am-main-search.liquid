@@ -154,11 +154,11 @@
                 {% if item.object_type == 'product' %}
                   {% render 'product-card', product: item %}
                 {% elsif item.object_type == 'collection' %}
-                  {% render 'collection-card', collection: item %}
+                  {% comment %} {% render 'collection-card', collection: item %} {% endcomment %}
                 {% elsif item.object_type == 'article' %}
                   {% render 'article-card', article: item %}
                 {% elsif item.object_type == 'page' %}
-                  {% render 'page-card', page: item %}
+                  {% comment %} {% render 'page-card', page: item %} {% endcomment %}
                 {% endif %}
               </div>
             {% endfor %}
