@@ -79,6 +79,13 @@
           });
         }
 
+        // 如果是搜索主 section，重新初始化 tabs 和其它前端逻辑
+        if (sectionType === "am-main-search-products" || sectionType === "am-main-search") {
+          if (window.amInitMainSearch) {
+            window.amInitMainSearch(newSection);
+          }
+        }
+
         setProductsLoading(newSection, false);
       },
 
