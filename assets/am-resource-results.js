@@ -123,6 +123,11 @@
       }
     });
 
+    // 1. 先从当前 URL 读出 options[...]（如果有的话）
+    var currentSearchParams = new URLSearchParams(window.location.search);
+    var prefixOption = currentSearchParams.get("options[prefix]");
+    var unavailableOption = currentSearchParams.get("options[unavailable_products]");
+
     var formData = new FormData(form);
     var searchParams = new URLSearchParams(formData);
 
