@@ -131,11 +131,27 @@
     var formData = new FormData(form);
     var searchParams = new URLSearchParams(formData);
 
+    // 2. 清理空 value（避免 filter.v.price.lte= 这样的空参数）
     searchParams.forEach(function (value, key) {
       if (value === "") {
         searchParams.delete(key);
       }
     });
+
+    // 3. 把 options[...] 写回（若当前 URL 没有，可给默认值，比如 'last'）
+    if (prefixOption) {
+      searchParams.set("options[prefix]", prefixOption);
+    } else {
+      // 如果你希望始终像 Vigor 那样用 last，可以解开这一行：
+      // searchParams.set("options[prefix]", "last");
+    }
+
+    if (unavailableOption) {
+      searchParams.set("options[unavailable_products]", unavailableOption);
+    } else {
+      // 同理，如果希望默认行为固定：
+      // searchParams.set("options[unavailable_products]", "last");
+    }
 
     var actionUrl = form.getAttribute("action") || window.location.pathname;
     var currentUrl = new URL(actionUrl, window.location.origin);
