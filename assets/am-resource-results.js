@@ -97,35 +97,40 @@
     var sectionType = container.getAttribute("data-section-type") || "";
     var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
 
-    // 1. 先从当前 URL 读出 options[...]（如果有的话）
-    var currentSearchParams = new URLSearchParams(window.location.search);
-    var prefixOption = currentSearchParams.get("options[prefix]");
-    var unavailableOption = currentSearchParams.get("options[unavailable_products]");
+    // 在构造 FormData 前：如果价格区间等于默认范围，就清空输入，不让它出现在 URL 中
+    var priceFilters = form.querySelectorAll("[data-price-range-filter]");
+    priceFilters.forEach(function (el) {
+      var defaultMin = parseFloat(el.getAttribute("data-default-min"));
+      var defaultMax = parseFloat(el.getAttribute("data-default-max"));
+
+      if (isNaN(defaultMin) || isNaN(defaultMax)) return;
+
+      var minInput = el.querySelector('[data-role="price-min-display"]');
+      var maxInput = el.querySelector('[data-role="price-max-display"]');
+
+      if (!minInput && !maxInput) return;
+
+      var minVal = minInput ? parseFloat(minInput.value) : NaN;
+      var maxVal = maxInput ? parseFloat(maxInput.value) : NaN;
+
+      // 没填视为默认；只要两端都等于默认，就认为「没有价格过滤」，清空它们
+      var isMinDefault = isNaN(minVal) || minVal === defaultMin;
+      var isMaxDefault = isNaN(maxVal) || maxVal === defaultMax;
+
+      if (isMinDefault && isMaxDefault) {
+        if (minInput) minInput.value = "";
+        if (maxInput) maxInput.value = "";
+      }
+    });
 
     var formData = new FormData(form);
     var searchParams = new URLSearchParams(formData);
 
-    // 2. 清理空 value（避免 filter.v.price.lte= 这样的空参数）
     searchParams.forEach(function (value, key) {
       if (value === "") {
         searchParams.delete(key);
       }
     });
-
-    // 3. 把 options[...] 写回（若当前 URL 没有，可给默认值，比如 'last'）
-    if (prefixOption) {
-      searchParams.set("options[prefix]", prefixOption);
-    } else {
-      // 如果你希望始终像 Vigor 那样用 last，可以解开这一行：
-      // searchParams.set("options[prefix]", "last");
-    }
-
-    if (unavailableOption) {
-      searchParams.set("options[unavailable_products]", unavailableOption);
-    } else {
-      // 同理，如果希望默认行为固定：
-      // searchParams.set("options[unavailable_products]", "last");
-    }
 
     var actionUrl = form.getAttribute("action") || window.location.pathname;
     var currentUrl = new URL(actionUrl, window.location.origin);
