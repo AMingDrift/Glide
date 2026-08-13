@@ -287,7 +287,6 @@
   var documentChangeBound = false;
   if (!documentChangeBound) {
     document.addEventListener("change", function (event) {
-      console.log("change", event.target);
       var target = event.target;
       if (!target) return;
 
@@ -297,6 +296,15 @@
       var form = target.form;
       if (!form) return;
 
+      // 只对带 resource filters 标记的表单自动提交
+      if (
+        !form.hasAttribute("data-resource-filters") &&
+        !form.hasAttribute("data-main-collection-filters") &&
+        !form.hasAttribute("data-main-search-filters")
+      ) {
+        return;
+      }
+
       var container = form.closest("[data-section-type]");
       if (!container) return;
 
@@ -304,7 +312,6 @@
     });
     documentChangeBound = true;
   }
-
   // ========= 全局一次性事件：collection filters 中的 reset 按钮（popup-pill） =========
   var documentResetBound = false;
   if (!documentResetBound) {
