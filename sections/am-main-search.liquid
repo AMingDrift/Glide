@@ -477,11 +477,11 @@
 
 {% javascript %}
   (function () {
-    document.addEventListener('DOMContentLoaded', function () {
-      var section = document.querySelector('[data-section-type="am-main-search"]');
-      if (!section) return;
+    function initAmMainSearch(section) {
+      if (!section || section.__amMainSearchInitialized) return;
+      section.__amMainSearchInitialized = true;
 
-      // 搜索输入清除按钮
+      // 清除按钮逻辑
       (function () {
         var form = section.querySelector('.am-main-search__search-form');
         if (!form) return;
@@ -620,11 +620,10 @@
               }
             })
             .catch(function () {
-              // 静默失败即可，tab count 维持 0，不影响其它逻辑
+              // 静默失败即可
             });
         }
 
-        // 这里你可以按需调整要不要加载 collections；先保留接口
         fetchSectionForType('article', 'am-main-search-articles', {
           prefix: 'last',
           unavailable: 'last',
@@ -634,10 +633,16 @@
           prefix: 'last',
           unavailable: 'last',
         });
-
-        // 如果将来要单独做 collections search，可以再启用：
-        // fetchSectionForType('collection', 'am-main-search-collections', {...});
       })();
+    }
+
+    // 暴露给全局，方便 Ajax 替换后手动调用
+    window.amInitMainSearch = initAmMainSearch;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var section = document.querySelector('[data-section-type="am-main-search-products"]');
+      if (!section) return;
+      initAmMainSearch(section);
     });
   })();
 {% endjavascript %}
