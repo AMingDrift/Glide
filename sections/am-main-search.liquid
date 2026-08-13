@@ -112,6 +112,7 @@
     assign filters_form_id = 'am-main-search-filters-form-' | append: section.id
   %}
   <form
+    id="{{ filters_form_id }}"
     class="am-main-search__filters-wrapper"
     method="get"
     action="{{ routes.search_url }}"
@@ -119,10 +120,6 @@
     data-main-search-filters
     data-resource-filters
   >
-    {% liquid
-      assign current_sort_by = search.sort_by | default: search.default_sort_by
-    %}
-
     {% if search.terms != blank %}
       <input type="hidden" name="q" value="{{ search.terms | escape }}">
     {% endif %}
@@ -130,7 +127,7 @@
     <input type="hidden" name="type" value="product">
 
     {% if search.performed and am_products_count > 0 %}
-      {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
+      {% render 'search-controls', search: search, current_sort_by: current_sort_by, form_id: filters_form_id %}
     {% endif %}
   </form>
 
