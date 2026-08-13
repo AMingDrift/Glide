@@ -296,15 +296,16 @@
       var form = target.form;
       if (!form) return;
 
-      // 只对带 resource filters 标记的表单自动提交
-      if (!form.hasAttribute("data-resource-filters")) {
-        return;
+      // 找到最近的「资源筛选表单」（外层带 data-resource-filters 的 form）
+      var resourceForm = form.closest("form[data-resource-filters]");
+      if (!resourceForm) {
+        return; // 顶部搜索框的小 form 等情况都会被排除
       }
 
-      var container = form.closest("[data-section-type]");
+      var container = resourceForm.closest("[data-section-type]");
       if (!container) return;
 
-      scheduleAutoSubmitFor(container, form);
+      scheduleAutoSubmitFor(container, resourceForm);
     });
     documentChangeBound = true;
   }
