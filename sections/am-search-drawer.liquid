@@ -316,6 +316,11 @@
       var url = new URL(baseUrl, window.location.origin);
       url.searchParams.set('q', terms);
 
+      // 和主搜索页保持一致：默认搜索产品，并使用相同的搜索选项
+      url.searchParams.set('type', 'product');
+      url.searchParams.set('options[prefix]', 'last');
+      url.searchParams.set('options[unavailable_products]', 'last');
+
       btn.href = url.toString();
       btn.hidden = false;
     }
