@@ -297,11 +297,7 @@
       if (!form) return;
 
       // 只对带 resource filters 标记的表单自动提交
-      if (
-        !form.hasAttribute("data-resource-filters") &&
-        !form.hasAttribute("data-main-collection-filters") &&
-        !form.hasAttribute("data-main-search-filters")
-      ) {
+      if (!form.hasAttribute("data-resource-filters")) {
         return;
       }
 
