@@ -163,6 +163,14 @@
       var LIMIT = options.limit || (limitAttr ? parseInt(limitAttr, 10) : 6);
       var DEBOUNCE_DELAY = options.debounce || 200;
       var debounceTimer = null;
+      var hasResults = false;
+
+      function notify(has) {
+        hasResults = !!has;
+        if (typeof options.onResultsChange === 'function') {
+          options.onResultsChange(hasResults);
+        }
+      }
 
       function clearSuggestions() {
         var groups = root.querySelectorAll('.am-predictive-search__group');
