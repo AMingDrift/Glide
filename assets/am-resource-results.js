@@ -315,7 +315,6 @@
   var documentChangeBound = false;
   if (!documentChangeBound) {
     document.addEventListener("change", function (event) {
-      console.log("change event", event);
       var target = event.target;
       if (!target) return;
 
