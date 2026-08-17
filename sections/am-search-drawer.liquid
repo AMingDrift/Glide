@@ -429,7 +429,7 @@
 
       var url = new URL(window.location.origin + '/search/suggest.json');
       url.searchParams.set('q', terms);
-      url.searchParams.set('resources[type]', 'product,page,article');
+      url.searchParams.set('resources[type]', 'query,product,page,article');
       url.searchParams.set('resources[limit]', String(PREDICTIVE_LIMIT));
 
       fetch(url.toString(), {
