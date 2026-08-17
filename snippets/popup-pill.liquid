@@ -414,6 +414,19 @@
       updatePosition() {
         if (!this.popup || !this.details || !this.summary) return;
 
+        // 可覆盖钩子：如果定义了全局 window.PopupPillPositioner，并且返回 true，则跳过默认定位。
+        if (typeof window.PopupPillPositioner === 'function') {
+          var handled = window.PopupPillPositioner({
+            host: this,
+            popup: this.popup,
+            summary: this.summary,
+            details: this.details,
+          });
+          if (handled === true) {
+            return;
+          }
+        }
+
         var root = this;
         var popup = this.popup;
         var defaultAlign = root.dataset.defaultAlign || 'end';
