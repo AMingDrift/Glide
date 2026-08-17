@@ -304,29 +304,24 @@
   .am-main-search__predictive {
     width: 100%;
     max-width: 540px;
-    /* 隐藏本身的高度，仅作为 popup 的锚点容器 */
     height: 0;
+    margin: 0;
     overflow: visible;
   }
 
   .popup-pill-root--search {
     display: block;
     width: 100%;
-    /* 不再在页面中占高度，只负责提供宽度和位置 */
     height: 0;
     overflow: visible;
   }
 
-  /* 完全隐藏 summary（details 按钮），只保留它在 DOM 中供 popup-pill 使用 */
   .popup-pill-root--search .popup-pill__summary {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: 100%;
-    height: 0;
-    padding: 0;
-    margin: 0;
     opacity: 0;
     pointer-events: none;
+    height: 0;
+    margin: 0;
+    padding: 0;
   }
 
   .am-main-search__search-form {
