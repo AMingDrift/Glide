@@ -179,6 +179,7 @@
           if (list) list.innerHTML = '';
           group.hidden = true;
         });
+        notify(false);
       }
 
       function runPredictiveSearch() {
@@ -232,6 +233,14 @@
           type: 'articles',
           items: results.articles || [],
         });
+
+        var has =
+          (results.queries && results.queries.length) ||
+          (results.products && results.products.length) ||
+          (results.pages && results.pages.length) ||
+          (results.articles && results.articles.length);
+
+        notify(!!has);
       }
 
       function renderSuggestions(queries) {
