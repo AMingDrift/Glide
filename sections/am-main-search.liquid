@@ -695,7 +695,6 @@
 
       // 预测搜索 + popup-pill：输入时展开，宽度与输入框一致
       (function () {
-        console.log('predictive');
         var input = section.querySelector('.am-main-search__input');
         var predictiveRoot = section.querySelector('[data-am-predictive-root]');
         var pillRoot = section.querySelector('.popup-pill-root--search');
@@ -720,7 +719,6 @@
           });
         }
 
-        // 找到属于当前 popup-pill-root 的真正 popup 节点（已经被 portal 到 body 下）
         function getOwnedPopupElement() {
           var popups = document.querySelectorAll('.popup-pill__popup');
           var owned = null;
@@ -732,18 +730,17 @@
           return owned;
         }
 
-        // 将 popup 宽度同步为 pillRoot 宽度
         function syncPopupWidth() {
           var popupEl = getOwnedPopupElement();
           if (!popupEl) return;
 
           var rootRect = pillRoot.getBoundingClientRect();
           popupEl.style.width = rootRect.width + 'px';
+          popupEl.style.maxWidth = 'none'; // ← 关键：覆盖组件里的 max-width:16rem
         }
 
         function openPopup() {
           pillRoot.setAttribute('open', '');
-          // 等待 popup-pill 自己完成定位，再同步宽度
           window.requestAnimationFrame(function () {
             syncPopupWidth();
           });
@@ -765,7 +762,6 @@
         input.addEventListener('input', updatePopupVisibility);
         updatePopupVisibility();
 
-        // 清除按钮：清空预测结果并关闭 popup
         var clearBtn = section.querySelector('[data-am-main-search-clear]');
         if (clearBtn) {
           clearBtn.addEventListener('click', function () {
@@ -776,7 +772,6 @@
           });
         }
 
-        // 窗口尺寸变化时也同步一次宽度，避免响应式变形
         window.addEventListener('resize', function () {
           syncPopupWidth();
         });
