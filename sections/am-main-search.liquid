@@ -54,6 +54,11 @@
         </button>
       </div>
     </form>
+
+    {%- comment -%} 中央搜索框下的预测搜索区域 {%- endcomment -%}
+    <div class="am-main-search__predictive">
+      {% render 'am-predictive-search', id: 'am-main-search-predictive', limit: 6 %}
+    </div>
   </div>
 
   {%- comment -%}
