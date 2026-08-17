@@ -741,9 +741,15 @@
           var popupEl = getOwnedPopupElement();
           if (!popupEl) return;
 
-          var rootRect = pillRoot.getBoundingClientRect();
-          popupEl.style.width = rootRect.width + 'px';
-          popupEl.style.maxWidth = 'none'; // ← 关键：覆盖组件里的 max-width:16rem
+          var inputRect = input.getBoundingClientRect();
+
+          // 覆盖 popup-pill 自己算的定位，让弹层紧贴 input
+          popupEl.style.maxWidth = 'none';
+          popupEl.style.width = inputRect.width + 'px';
+          popupEl.style.left = inputRect.left + 'px';
+          popupEl.style.right = '';
+          popupEl.style.top = inputRect.bottom + 4 + 'px'; // 距离 input 底部 4px，可按需调整
+          popupEl.style.bottom = '';
         }
 
         function openPopup() {
