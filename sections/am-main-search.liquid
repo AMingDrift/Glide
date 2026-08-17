@@ -537,6 +537,32 @@
 
 {% javascript %}
   (function () {
+    // 只对带 .popup-pill-root--search 的实例做自定义定位
+    window.PopupPillPositioner = function (ctx) {
+      var host = ctx.host; // <popup-pill> 元素
+      var popup = ctx.popup; // .popup-pill__popup
+
+      if (!host.classList.contains('popup-pill-root--search')) {
+        return false; // 其它 popup-pill 走默认逻辑
+      }
+
+      // search 页的 field-wrapper 作为对齐基准
+      var fieldWrapper = document.querySelector('.am-main-search__field-wrapper');
+      if (!fieldWrapper) {
+        return false;
+      }
+
+      var rect = fieldWrapper.getBoundingClientRect();
+
+      popup.style.maxWidth = 'none';
+      popup.style.width = rect.width + 'px';
+      popup.style.left = rect.left + 'px';
+      popup.style.right = '';
+      popup.style.top = rect.bottom - 1 + 'px'; // 你之前调好的贴合高度
+      popup.style.bottom = '';
+
+      return true; // 告诉 popup-pill：定位已完成，不要再跑默认计算
+    };
     function initAmMainSearch(section) {
       if (!section || section.__amMainSearchInitialized) return;
       section.__amMainSearchInitialized = true;
@@ -697,32 +723,6 @@
 
       // 预测搜索 + popup-pill：有结果时才展示弹层，并与 field-wrapper 对齐
       (function () {
-        // 只对带 .popup-pill-root--search 的实例做自定义定位
-        window.PopupPillPositioner = function (ctx) {
-          var host = ctx.host; // <popup-pill> 元素
-          var popup = ctx.popup; // .popup-pill__popup
-
-          if (!host.classList.contains('popup-pill-root--search')) {
-            return false; // 其它 popup-pill 走默认逻辑
-          }
-
-          // search 页的 field-wrapper 作为对齐基准
-          var fieldWrapper = document.querySelector('.am-main-search__field-wrapper');
-          if (!fieldWrapper) {
-            return false;
-          }
-
-          var rect = fieldWrapper.getBoundingClientRect();
-
-          popup.style.maxWidth = 'none';
-          popup.style.width = rect.width + 'px';
-          popup.style.left = rect.left + 'px';
-          popup.style.right = '';
-          popup.style.top = rect.bottom - 1 + 'px'; // 你之前调好的贴合高度
-          popup.style.bottom = '';
-
-          return true; // 告诉 popup-pill：定位已完成，不要再跑默认计算
-        };
         var input = section.querySelector('.am-main-search__input');
         var fieldWrapper = section.querySelector('.am-main-search__field-wrapper');
         var predictiveRoot = section.querySelector('[data-am-predictive-root]');
