@@ -805,11 +805,14 @@
         input.addEventListener('input', handleInput);
         handleInput();
 
-        // 新增：focus 时，如果已有输入值，就尝试打开 popup（有结果时 onResultsChange 会真正展示）
         input.addEventListener('focus', function () {
           var value = (input.value || '').trim();
           if (!value) return;
-          openPopup();
+
+          // 如果实例存在，让它再跑一遍搜索；有结果时 onResultsChange 会自动 openPopup
+          if (predictiveRoot.__amPredictiveInstance && predictiveRoot.__amPredictiveInstance.refresh) {
+            predictiveRoot.__amPredictiveInstance.refresh();
+          }
         });
 
         var clearBtn = section.querySelector('[data-am-main-search-clear]');
