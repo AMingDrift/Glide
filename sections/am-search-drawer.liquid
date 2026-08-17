@@ -40,7 +40,7 @@
         <button
           class="am-main-search-drawer__submit"
           type="submit"
-          aria-label="{{ 'search.general.submit' | t }}"
+          aria-label="{{ 'search.general.submit' | t }}
         >
           {% render 'icon-search' %}
         </button>
@@ -48,6 +48,13 @@
     </form>
 
     <div class="am-main-search-drawer__suggestions" aria-live="polite">
+      <div class="am-main-search-drawer__group" data-search-group="suggestions" hidden>
+        <div class="am-main-search-drawer__group-title">
+          {{ 'search.drawer.suggestions' | t }}
+        </div>
+        <ul class="am-main-search-drawer__list am-main-search-drawer__list--pills" data-search-list="suggestions"></ul>
+      </div>
+
       <div class="am-main-search-drawer__group" data-search-group="products" hidden>
         <div class="am-main-search-drawer__group-title">
           {{ 'search.drawer.products' | t }}
@@ -59,7 +66,7 @@
         <div class="am-main-search-drawer__group-title">
           {{ 'search.drawer.pages' | t }}
         </div>
-        <ul class="am-main-search-drawer__list" data-search-list="pages"></ul>
+        <ul class="am-main-search-drawer__list am-main-search-drawer__list--pills" data-search-list="pages"></ul>
       </div>
 
       <div class="am-main-search-drawer__group" data-search-group="articles" hidden>
@@ -208,6 +215,12 @@
     gap: 0.8rem;
   }
 
+  .am-main-search-drawer__list--pills {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   .am-main-search-drawer__item {
     margin: 0;
   }
@@ -302,7 +315,6 @@
     }
 
     function updateViewAllButton() {
-      console.log('updateViewAllButton');
       var input = getInput();
       var btn = getViewAllButton();
       if (!btn || !input) return;
@@ -317,7 +329,6 @@
       var url = new URL(baseUrl, window.location.origin);
       url.searchParams.set('q', terms);
 
-      // 和主搜索页保持一致：默认搜索产品，并使用相同的搜索选项
       url.searchParams.set('type', 'product');
       url.searchParams.set('options[prefix]', 'last');
       url.searchParams.set('options[unavailable_products]', 'last');
@@ -364,16 +375,25 @@
 
     drawer.addEventListener('click', function (event) {
       var clearBtn = event.target.closest('[data-search-clear]');
-      if (!clearBtn || !drawer.contains(clearBtn)) return;
+      if (clearBtn && drawer.contains(clearBtn)) {
+        var input = getInput();
+        if (!input) return;
 
-      var input = getInput();
-      if (!input) return;
+        input.value = '';
+        updateClearVisibility();
+        clearSuggestions();
+        updateViewAllButton();
+        focusInput();
+        return;
+      }
 
-      input.value = '';
-      updateClearVisibility();
-      clearSuggestions();
-      updateViewAllButton();
-      focusInput();
+      var suggestionBtn = event.target.closest('[data-suggestion-button]');
+      if (suggestionBtn && drawer.contains(suggestionBtn)) {
+        var url = suggestionBtn.getAttribute('data-url');
+        if (url) {
+          window.location.href = url;
+        }
+      }
     });
 
     var input = getInput();
@@ -435,12 +455,14 @@
 
       var results = data.resources.results;
 
+      renderSuggestions(results.queries || []);
+
       renderGroup({
         type: 'products',
         items: results.products || [],
       });
 
-      renderGroup({
+      renderPillGroup({
         type: 'pages',
         items: results.pages || [],
       });
@@ -448,6 +470,85 @@
       renderGroup({
         type: 'articles',
         items: results.articles || [],
+      });
+    }
+
+    function renderSuggestions(queries) {
+      var group = drawer.querySelector('[data-search-group="suggestions"]');
+      if (!group) return;
+
+      var list = group.querySelector('[data-search-list="suggestions"]');
+
+      if (!queries || !queries.length) {
+        if (list) list.innerHTML = '';
+        group.hidden = true;
+        return;
+      }
+
+      group.hidden = false;
+      if (!list) return;
+
+      list.innerHTML = '';
+
+      var toRender = PREDICTIVE_LIMIT ? queries.slice(0, PREDICTIVE_LIMIT) : queries;
+
+      toRender.forEach(function (query) {
+        var li = document.createElement('li');
+        li.className = 'am-main-search-drawer__item';
+
+        var label = query.text || '';
+        var url = query.url || '';
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'button--pill';
+        button.setAttribute('data-suggestion-button', 'true');
+        if (url) button.setAttribute('data-url', url);
+        button.textContent = label;
+
+        li.appendChild(button);
+        list.appendChild(li);
+      });
+    }
+
+    function renderPillGroup(config) {
+      var type = config.type;
+      var items = config.items;
+
+      var group = drawer.querySelector('[data-search-group="' + type + '"]');
+      if (!group) return;
+
+      var list = group.querySelector('[data-search-list="' + type + '"]');
+
+      if (!items || !items.length) {
+        if (list) list.innerHTML = '';
+        group.hidden = true;
+        return;
+      }
+
+      group.hidden = false;
+      if (!list) return;
+
+      list.innerHTML = '';
+
+      var toRender = PREDICTIVE_LIMIT ? items.slice(0, PREDICTIVE_LIMIT) : items;
+
+      toRender.forEach(function (item) {
+        var li = document.createElement('li');
+        li.className = 'am-main-search-drawer__item';
+
+        var url = item.url || item.url_with_params || '#';
+        var title = item.title || item.name || '';
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'button--pill';
+        button.setAttribute('data-suggestion-button', 'true');
+        if (url) button.setAttribute('data-url', url);
+        button.textContent = title;
+
+        li.appendChild(button);
+        list.appendChild(li);
       });
     }
 
@@ -542,7 +643,7 @@
       if (str == null) return '';
       return String(str)
         .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
+        .replace(/</g, '&lt;/g')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
