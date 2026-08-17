@@ -60,11 +60,16 @@
         {% render 'am-predictive-search', id: 'am-main-search-predictive', limit: 6 %}
       {% endcapture %}
 
-      {%
-        render 'popup-pill',
-        summary_label: 'search.general.title' | t,
-        summary_text: 'search.drawer.suggestions' | t,
-        popup_label: 'search.general.title' | t,
+      {% liquid
+        assign predictive_summary_label = 'search.general.title' | t
+        assign predictive_summary_text = 'search.drawer.suggestions' | t
+        assign predictive_popup_label = 'search.general.title' | t
+      %}
+
+      {% render 'popup-pill',
+        summary_label: predictive_summary_label,
+        summary_text: predictive_summary_text,
+        popup_label: predictive_popup_label,
         popup_alignment: 'start',
         variant_class: 'popup-pill-root--search',
         max_height: 360,
