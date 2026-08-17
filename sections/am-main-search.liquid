@@ -688,13 +688,14 @@
         });
       })();
 
-      // 预测搜索：绑定中央搜索框 + 下方 snippet
+      // 预测搜索 + popup-pill：输入时展开，宽度与输入框一致
       (function () {
         var input = section.querySelector('.am-main-search__input');
         var root = section.querySelector('[data-am-predictive-root]');
-        if (!input || !root) return;
+        var popup = section.querySelector('.popup-pill-root--search');
+        if (!input || !root || !popup) return;
 
-        function setup() {
+        function setupPredictive() {
           if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
             window.AmPredictiveSearch.init({
               root: root,
@@ -705,21 +706,33 @@
         }
 
         if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
-          setup();
+          setupPredictive();
         } else {
           document.addEventListener('am:predictive-ready', function handler() {
             document.removeEventListener('am:predictive-ready', handler);
-            setup();
+            setupPredictive();
           });
         }
 
-        // 清除按钮时顺便清空预测结果
+        function updatePopupVisibility() {
+          var value = (input.value || '').trim();
+          if (value) {
+            popup.setAttribute('open', '');
+          } else {
+            popup.removeAttribute('open');
+          }
+        }
+
+        input.addEventListener('input', updatePopupVisibility);
+        updatePopupVisibility();
+
         var clearBtn = section.querySelector('[data-am-main-search-clear]');
         if (clearBtn) {
           clearBtn.addEventListener('click', function () {
             if (root.__amPredictiveInstance && root.__amPredictiveInstance.clear) {
               root.__amPredictiveInstance.clear();
             }
+            popup.removeAttribute('open');
           });
         }
       })();
