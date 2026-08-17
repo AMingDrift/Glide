@@ -20,11 +20,17 @@
     {% render 'popup-country-options' %}
   {% endcapture %}
 
+  {% liquid
+    assign popup_summary_label = 'localization.country_label' | t
+    assign popup_summary_text  = localization.country.name
+    assign popup_popup_label   = 'localization.country_label' | t
+  %}
+
   {% render 'popup-pill',
-    summary_label: 'localization.country_label' | t,
-    summary_text: localization.country.name,
+    summary_label: popup_summary_label,
+    summary_text: popup_summary_text,
     summary_icon: 'globe',
-    popup_label: 'localization.country_label' | t,
+    popup_label: popup_popup_label,
     max_height: 260,
     content: popup_content
   %}
