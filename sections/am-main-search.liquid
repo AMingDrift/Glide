@@ -750,7 +750,7 @@
           popupEl.style.width = fieldRect.width + 'px';
           popupEl.style.left = fieldRect.left + 'px';
           popupEl.style.right = '';
-          popupEl.style.top = fieldRect.bottom - 1 + 'px'; // 你之前调好的 -1px 贴合
+          popupEl.style.top = fieldRect.bottom - 1 + 'px';
           popupEl.style.bottom = '';
         }
 
@@ -792,7 +792,6 @@
           });
         }
 
-        // 当输入为空时，立刻关闭并清空结果；非空时，只触发请求，由 onResultsChange 决定是否打开
         function handleInput() {
           var value = (input.value || '').trim();
           if (!value) {
@@ -805,6 +804,13 @@
 
         input.addEventListener('input', handleInput);
         handleInput();
+
+        // 新增：focus 时，如果已有输入值，就尝试打开 popup（有结果时 onResultsChange 会真正展示）
+        input.addEventListener('focus', function () {
+          var value = (input.value || '').trim();
+          if (!value) return;
+          openPopup();
+        });
 
         var clearBtn = section.querySelector('[data-am-main-search-clear]');
         if (clearBtn) {
