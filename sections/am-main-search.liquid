@@ -55,9 +55,21 @@
       </div>
     </form>
 
-    {%- comment -%} 中央搜索框下的预测搜索区域 {%- endcomment -%}
     <div class="am-main-search__predictive">
-      {% render 'am-predictive-search', id: 'am-main-search-predictive', limit: 6 %}
+      {% capture main_search_predictive_content %}
+        {% render 'am-predictive-search', id: 'am-main-search-predictive', limit: 6 %}
+      {% endcapture %}
+
+      {%
+        render 'popup-pill',
+        summary_label: 'search.general.title' | t,
+        summary_text: 'search.drawer.suggestions' | t,
+        popup_label: 'search.general.title' | t,
+        popup_alignment: 'start',
+        variant_class: 'popup-pill-root--search',
+        max_height: 360,
+        content: main_search_predictive_content
+      %}
     </div>
   </div>
 
