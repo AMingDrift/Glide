@@ -756,23 +756,8 @@
 
         function openPopup() {
           pillRoot.setAttribute('open', '');
-
-          function trySync(attempts) {
-            if (attempts > 5) return; // 最多尝试几帧就放弃，避免死循环
-
-            var popupEl = getOwnedPopupElement();
-            if (!popupEl) {
-              window.requestAnimationFrame(function () {
-                trySync(attempts + 1);
-              });
-              return;
-            }
-
-            syncPopupPosition();
-          }
-
           window.requestAnimationFrame(function () {
-            trySync(0);
+            syncPopupPosition();
           });
         }
 
