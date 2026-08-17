@@ -698,9 +698,10 @@
       // 预测搜索 + popup-pill：输入时展开，宽度与输入框一致
       (function () {
         var input = section.querySelector('.am-main-search__input');
+        var fieldWrapper = section.querySelector('.am-main-search__field-wrapper');
         var predictiveRoot = section.querySelector('[data-am-predictive-root]');
         var pillRoot = section.querySelector('.popup-pill-root--search');
-        if (!input || !predictiveRoot || !pillRoot) return;
+        if (!input || !fieldWrapper || !predictiveRoot || !pillRoot) return;
 
         function setupPredictive() {
           if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
@@ -732,18 +733,18 @@
           return owned;
         }
 
+        // 关键修改：使用 fieldWrapper 作为对齐基准
         function syncPopupWidth() {
           var popupEl = getOwnedPopupElement();
           if (!popupEl) return;
 
-          var inputRect = input.getBoundingClientRect();
+          var fieldRect = fieldWrapper.getBoundingClientRect();
 
-          // 覆盖 popup-pill 自己算的定位，让弹层紧贴 input
           popupEl.style.maxWidth = 'none';
-          popupEl.style.width = inputRect.width + 'px';
-          popupEl.style.left = inputRect.left + 'px';
+          popupEl.style.width = fieldRect.width + 'px';
+          popupEl.style.left = fieldRect.left + 'px';
           popupEl.style.right = '';
-          popupEl.style.top = inputRect.bottom + 4 + 'px'; // 距离 input 底部 4px，可按需调整
+          popupEl.style.top = fieldRect.bottom + 4 + 'px'; // 与整个 field-wrapper 底部间隔 4px
           popupEl.style.bottom = '';
         }
 
