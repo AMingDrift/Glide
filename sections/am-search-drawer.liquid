@@ -47,34 +47,8 @@
       </div>
     </form>
 
-    <div class="am-main-search-drawer__suggestions" aria-live="polite">
-      <div class="am-main-search-drawer__group" data-search-group="suggestions" hidden>
-        <div class="am-main-search-drawer__group-title">
-          {{ 'search.drawer.suggestions' | t }}
-        </div>
-        <ul class="am-main-search-drawer__list am-main-search-drawer__list--pills" data-search-list="suggestions"></ul>
-      </div>
-
-      <div class="am-main-search-drawer__group" data-search-group="products" hidden>
-        <div class="am-main-search-drawer__group-title">
-          {{ 'search.drawer.products' | t }}
-        </div>
-        <ul class="am-main-search-drawer__list" data-search-list="products"></ul>
-      </div>
-
-      <div class="am-main-search-drawer__group" data-search-group="pages" hidden>
-        <div class="am-main-search-drawer__group-title">
-          {{ 'search.drawer.pages' | t }}
-        </div>
-        <ul class="am-main-search-drawer__list am-main-search-drawer__list--pills" data-search-list="pages"></ul>
-      </div>
-
-      <div class="am-main-search-drawer__group" data-search-group="articles" hidden>
-        <div class="am-main-search-drawer__group-title">
-          {{ 'search.drawer.articles' | t }}
-        </div>
-        <ul class="am-main-search-drawer__list" data-search-list="articles"></ul>
-      </div>
+    <div class="am-main-search-drawer__suggestions">
+      {% render 'am-predictive-search', id: 'am-search-drawer-predictive', limit: 6 %}
     </div>
   </div>
 {% endcapture %}
