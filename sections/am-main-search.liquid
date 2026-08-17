@@ -641,6 +641,42 @@
           unavailable: 'last',
         });
       })();
+
+      // 预测搜索：绑定中央搜索框 + 下方 snippet
+      (function () {
+        var input = section.querySelector('.am-main-search__input');
+        var root = section.querySelector('[data-am-predictive-root]');
+        if (!input || !root) return;
+
+        function setup() {
+          if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
+            window.AmPredictiveSearch.init({
+              root: root,
+              input: input,
+              limit: 6,
+            });
+          }
+        }
+
+        if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
+          setup();
+        } else {
+          document.addEventListener('am:predictive-ready', function handler() {
+            document.removeEventListener('am:predictive-ready', handler);
+            setup();
+          });
+        }
+
+        // 清除按钮时顺便清空预测结果
+        var clearBtn = section.querySelector('[data-am-main-search-clear]');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            if (root.__amPredictiveInstance && root.__amPredictiveInstance.clear) {
+              root.__amPredictiveInstance.clear();
+            }
+          });
+        }
+      })();
     }
 
     // 暴露给全局，方便 Ajax 替换后手动调用
