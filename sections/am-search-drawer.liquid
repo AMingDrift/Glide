@@ -262,7 +262,9 @@
     var inputId = 'SearchDrawer-Input';
     var debounceTimer = null;
     var DEBOUNCE_DELAY = 200;
-    var PREDICTIVE_LIMIT = 6;
+
+    var predictiveRoot = drawer.querySelector('[data-am-predictive-root]');
+    var predictiveInstance = null;
 
     function getInput() {
       return drawer.querySelector('#' + inputId);
@@ -324,6 +326,31 @@
       }
     }
 
+    function initPredictiveIfReady() {
+      var input = getInput();
+      if (!input || !predictiveRoot) return;
+
+      if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
+        predictiveInstance = window.AmPredictiveSearch.init({
+          root: predictiveRoot,
+          input: input,
+          limit: 6,
+        });
+      } else {
+        // 等待 snippet JS 就绪
+        document.addEventListener('am:predictive-ready', function handler() {
+          document.removeEventListener('am:predictive-ready', handler);
+          if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
+            predictiveInstance = window.AmPredictiveSearch.init({
+              root: predictiveRoot,
+              input: input,
+              limit: 6,
+            });
+          }
+        });
+      }
+    }
+
     var observer = new MutationObserver(function (mutations) {
       mutations.forEach(function (m) {
         if (m.attributeName === 'class') {
@@ -334,10 +361,17 @@
 
             var input = getInput();
             var terms = input ? (input.value || '').trim() : '';
-            if (terms) {
-              runPredictiveSearch();
-            } else {
-              clearSuggestions();
+
+            if (!predictiveInstance) {
+              initPredictiveIfReady();
+            }
+
+            if (predictiveInstance) {
+              if (terms) {
+                predictiveInstance.refresh();
+              } else {
+                predictiveInstance.clear();
+              }
             }
             updateViewAllButton();
           }
@@ -355,18 +389,9 @@
 
         input.value = '';
         updateClearVisibility();
-        clearSuggestions();
         updateViewAllButton();
+        if (predictiveInstance) predictiveInstance.clear();
         focusInput();
-        return;
-      }
-
-      var suggestionBtn = event.target.closest('[data-suggestion-button]');
-      if (suggestionBtn && drawer.contains(suggestionBtn)) {
-        var url = suggestionBtn.getAttribute('data-url');
-        if (url) {
-          window.location.href = url;
-        }
       }
     });
 
@@ -375,253 +400,14 @@
       input.addEventListener('input', function () {
         updateClearVisibility();
         updateViewAllButton();
-        if (debounceTimer) clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(runPredictiveSearch, DEBOUNCE_DELAY);
+        // drawer 内的预测搜索由 AmPredictiveSearch 里的 input 事件统一 debounce
       });
       updateClearVisibility();
       updateViewAllButton();
     }
 
-    function clearSuggestions() {
-      var groups = drawer.querySelectorAll('.am-main-search-drawer__group');
-      groups.forEach(function (group) {
-        var list = group.querySelector('.am-main-search-drawer__list');
-        if (list) list.innerHTML = '';
-        group.hidden = true;
-      });
-    }
-
-    function runPredictiveSearch() {
-      var input = getInput();
-      if (!input) return;
-
-      var terms = (input.value || '').trim();
-      if (!terms) {
-        clearSuggestions();
-        return;
-      }
-
-      var url = new URL(window.location.origin + '/search/suggest.json');
-      url.searchParams.set('q', terms);
-      url.searchParams.set('resources[type]', 'query,product,page,article');
-      url.searchParams.set('resources[limit]', String(PREDICTIVE_LIMIT));
-
-      fetch(url.toString(), {
-        headers: { Accept: 'application/json' },
-      })
-        .then(function (response) {
-          if (!response.ok) throw new Error('Predictive search request failed');
-          return response.json();
-        })
-        .then(function (data) {
-          renderPredictiveResults(data);
-        })
-        .catch(function () {
-          clearSuggestions();
-        });
-    }
-
-    function renderPredictiveResults(data) {
-      if (!data || !data.resources || !data.resources.results) {
-        clearSuggestions();
-        return;
-      }
-
-      var results = data.resources.results;
-
-      renderSuggestions(results.queries || []);
-
-      renderGroup({
-        type: 'products',
-        items: results.products || [],
-      });
-
-      renderPillGroup({
-        type: 'pages',
-        items: results.pages || [],
-      });
-
-      renderGroup({
-        type: 'articles',
-        items: results.articles || [],
-      });
-    }
-
-    function renderSuggestions(queries) {
-      var group = drawer.querySelector('[data-search-group="suggestions"]');
-      if (!group) return;
-
-      var list = group.querySelector('[data-search-list="suggestions"]');
-
-      if (!queries || !queries.length) {
-        if (list) list.innerHTML = '';
-        group.hidden = true;
-        return;
-      }
-
-      group.hidden = false;
-      if (!list) return;
-
-      list.innerHTML = '';
-
-      var toRender = PREDICTIVE_LIMIT ? queries.slice(0, PREDICTIVE_LIMIT) : queries;
-
-      toRender.forEach(function (query) {
-        var li = document.createElement('li');
-        li.className = 'am-main-search-drawer__item';
-
-        var label = query.text || '';
-        var url = query.url || '';
-
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'button--pill';
-        button.setAttribute('data-suggestion-button', 'true');
-        if (url) button.setAttribute('data-url', url);
-        button.textContent = label;
-
-        li.appendChild(button);
-        list.appendChild(li);
-      });
-    }
-
-    function renderPillGroup(config) {
-      var type = config.type;
-      var items = config.items;
-
-      var group = drawer.querySelector('[data-search-group="' + type + '"]');
-      if (!group) return;
-
-      var list = group.querySelector('[data-search-list="' + type + '"]');
-
-      if (!items || !items.length) {
-        if (list) list.innerHTML = '';
-        group.hidden = true;
-        return;
-      }
-
-      group.hidden = false;
-      if (!list) return;
-
-      list.innerHTML = '';
-
-      var toRender = PREDICTIVE_LIMIT ? items.slice(0, PREDICTIVE_LIMIT) : items;
-
-      toRender.forEach(function (item) {
-        var li = document.createElement('li');
-        li.className = 'am-main-search-drawer__item';
-
-        var url = item.url || item.url_with_params || '#';
-        var title = item.title || item.name || '';
-
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'button--pill';
-        button.setAttribute('data-suggestion-button', 'true');
-        if (url) button.setAttribute('data-url', url);
-        button.textContent = title;
-
-        li.appendChild(button);
-        list.appendChild(li);
-      });
-    }
-
-    function renderGroup(config) {
-      var type = config.type;
-      var items = config.items;
-
-      var group = drawer.querySelector('[data-search-group="' + type + '"]');
-      if (!group) return;
-
-      var list = group.querySelector('[data-search-list="' + type + '"]');
-
-      if (!items || !items.length) {
-        if (list) list.innerHTML = '';
-        group.hidden = true;
-        return;
-      }
-
-      group.hidden = false;
-
-      if (list) {
-        list.innerHTML = '';
-
-        var toRender = PREDICTIVE_LIMIT ? items.slice(0, PREDICTIVE_LIMIT) : items;
-
-        toRender.forEach(function (item) {
-          var li = document.createElement('li');
-          li.className = 'am-main-search-drawer__item';
-
-          var url = item.url || item.url_with_params || '#';
-          var title = item.title || item.name || '';
-
-          var vendor = type === 'products' && item.vendor ? item.vendor : '';
-
-          var imageUrl = null;
-          if (type === 'products') {
-            if (item.image && (item.image.url || item.image.src)) {
-              imageUrl = item.image.url || item.image.src;
-            } else if (item.featured_image && item.featured_image.url) {
-              imageUrl = item.featured_image.url;
-            } else if (
-              item.featured_media &&
-              item.featured_media.preview_image &&
-              item.featured_media.preview_image.src
-            ) {
-              imageUrl = item.featured_media.preview_image.src;
-            }
-          } else if (type === 'articles') {
-            if (item.featured_image && item.featured_image.url) {
-              imageUrl = item.featured_image.url;
-            } else if (typeof item.image === 'string' && item.image) {
-              imageUrl = item.image;
-            }
-          }
-
-          var price = type === 'products' && item.price ? item.price : null;
-
-          var html = '<a class="am-main-search-drawer__item-link" href="' + url + '">';
-
-          if (imageUrl) {
-            html +=
-              '<span class="am-main-search-drawer__item-image-wrapper">' +
-              '<img src="' +
-              imageUrl +
-              '" alt="' +
-              escapeHtml(title) +
-              '" class="am-main-search-drawer__item-image" loading="lazy">' +
-              '</span>';
-          }
-
-          html += '<span class="am-main-search-drawer__item-main">';
-
-          if (vendor) {
-            html += '<span class="am-main-search-drawer__item-vendor">' + escapeHtml(vendor) + '</span>';
-          }
-
-          html += '<span class="am-main-search-drawer__item-title">' + escapeHtml(title) + '</span>';
-
-          if (price) {
-            html += '<span class="am-main-search-drawer__item-price">' + escapeHtml(price) + '</span>';
-          }
-
-          html += '</span></a>';
-
-          li.innerHTML = html;
-          list.appendChild(li);
-        });
-      }
-    }
-
-    function escapeHtml(str) {
-      if (str == null) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;/g')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    // 初始尝试绑定一次
+    initPredictiveIfReady();
   })();
 {% endjavascript %}
 
