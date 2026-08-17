@@ -696,14 +696,14 @@
       // 预测搜索 + popup-pill：输入时展开，宽度与输入框一致
       (function () {
         var input = section.querySelector('.am-main-search__input');
-        var root = section.querySelector('[data-am-predictive-root]');
-        var popup = section.querySelector('.popup-pill-root--search');
-        if (!input || !root || !popup) return;
+        var predictiveRoot = section.querySelector('[data-am-predictive-root]');
+        var pillRoot = section.querySelector('.popup-pill-root--search');
+        if (!input || !predictiveRoot || !pillRoot) return;
 
         function setupPredictive() {
           if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
             window.AmPredictiveSearch.init({
-              root: root,
+              root: predictiveRoot,
               input: input,
               limit: 6,
             });
@@ -719,27 +719,66 @@
           });
         }
 
+        // 找到属于当前 popup-pill-root 的真正 popup 节点（已经被 portal 到 body 下）
+        function getOwnedPopupElement() {
+          var popups = document.querySelectorAll('.popup-pill__popup');
+          var owned = null;
+          popups.forEach(function (el) {
+            if (el.__popupPillOwner === pillRoot) {
+              owned = el;
+            }
+          });
+          return owned;
+        }
+
+        // 将 popup 宽度同步为 pillRoot 宽度
+        function syncPopupWidth() {
+          var popupEl = getOwnedPopupElement();
+          if (!popupEl) return;
+
+          var rootRect = pillRoot.getBoundingClientRect();
+          popupEl.style.width = rootRect.width + 'px';
+        }
+
+        function openPopup() {
+          pillRoot.setAttribute('open', '');
+          // 等待 popup-pill 自己完成定位，再同步宽度
+          window.requestAnimationFrame(function () {
+            syncPopupWidth();
+          });
+        }
+
+        function closePopup() {
+          pillRoot.removeAttribute('open');
+        }
+
         function updatePopupVisibility() {
           var value = (input.value || '').trim();
           if (value) {
-            popup.setAttribute('open', '');
+            openPopup();
           } else {
-            popup.removeAttribute('open');
+            closePopup();
           }
         }
 
         input.addEventListener('input', updatePopupVisibility);
         updatePopupVisibility();
 
+        // 清除按钮：清空预测结果并关闭 popup
         var clearBtn = section.querySelector('[data-am-main-search-clear]');
         if (clearBtn) {
           clearBtn.addEventListener('click', function () {
-            if (root.__amPredictiveInstance && root.__amPredictiveInstance.clear) {
-              root.__amPredictiveInstance.clear();
+            if (predictiveRoot.__amPredictiveInstance && predictiveRoot.__amPredictiveInstance.clear) {
+              predictiveRoot.__amPredictiveInstance.clear();
             }
-            popup.removeAttribute('open');
+            closePopup();
           });
         }
+
+        // 窗口尺寸变化时也同步一次宽度，避免响应式变形
+        window.addEventListener('resize', function () {
+          syncPopupWidth();
+        });
       })();
     }
 
