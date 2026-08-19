@@ -1,254 +1,194 @@
 {%- comment -%}
-  Unified main search section.
-  - mode = 'products'  : full search page (search bar + tabs + products panel + empty panels)
-  - mode = 'articles'  : only renders articles panel HTML for Ajax (data-remote-panel="articles")
-  - mode = 'pages'     : only renders pages panel HTML for Ajax (data-remote-panel="pages")
-
-  All modes share the same section.settings.results_per_page.
+  Main search section: Products tab 为主，Blog posts / Pages 通过并行 section 请求填充。
+  统一分页由 theme setting settings.pagination_results_per_page 控制。
 {%- endcomment -%}
 
-{% liquid
-  assign mode = 'products'
+<section
+  class="am-main-search am-main-search--products"
+  data-section-id="{{ section.id }}"
+  data-section-type="am-main-search"
+  style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+>
+  {% assign am_products_count = search.results_count | default: 0 %}
 
-  if request.params.section_mode == 'articles'
-    assign mode = 'articles'
-  elsif request.params.section_mode == 'pages'
-    assign mode = 'pages'
-  endif
-%}
+  <div class="am-main-search__search-bar">
+    <form
+      action="{{ routes.search_url }}"
+      method="get"
+      role="search"
+      class="am-main-search__search-form"
+    >
+      <div class="am-main-search__field-wrapper">
+        <input
+          class="am-main-search__input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.general.placeholder' | t }}"
+          autocomplete="on"
+          aria-label="{{ 'search.general.title' | t }}"
+        >
 
-{% if mode == 'products' %}
-  <section
-    class="am-main-search am-main-search--products"
-    data-section-id="{{ section.id }}"
-    data-section-type="am-main-search"
-    style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
-  >
-    {% assign am_products_count = search.results_count | default: 0 %}
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[prefix]" value="last">
+        <input type="hidden" name="options[unavailable_products]" value="last">
 
-    <div class="am-main-search__search-bar">
-      <form
-        action="{{ routes.search_url }}"
-        method="get"
-        role="search"
-        class="am-main-search__search-form"
-      >
-        <div class="am-main-search__field-wrapper">
-          <input
-            class="am-main-search__input"
-            type="search"
-            name="q"
-            value="{{ search.terms | escape }}"
-            placeholder="{{ 'search.general.placeholder' | t }}"
-            autocomplete="on"
-            aria-label="{{ 'search.general.title' | t }}"
-          >
-
-          <input type="hidden" name="type" value="product">
-          <input type="hidden" name="options[prefix]" value="last">
-          <input type="hidden" name="options[unavailable_products]" value="last">
-
-          <button
-            type="button"
-            class="am-main-search__clear"
-            aria-label="{{ 'search.general.clear' | t }}"
-            data-am-main-search-clear
-          >
-            {% render 'icon-close' %}
-          </button>
-
-          <button
-            class="am-main-search__submit"
-            type="submit"
-            aria-label="{{ 'search.general.submit' | t }}"
-          >
-            {% render 'icon-search' %}
-          </button>
-        </div>
-      </form>
-
-      <div class="am-main-search__predictive">
-        {% capture main_search_predictive_content %}
-          {% render 'am-predictive-search', id: 'am-main-search-predictive', limit: 6 %}
-        {% endcapture %}
-
-        {% liquid
-          assign predictive_summary_label = 'search.general.title' | t
-          assign predictive_summary_text = 'search.drawer.suggestions' | t
-          assign predictive_popup_label = 'search.general.title' | t
-        %}
-
-        {% render 'popup-pill',
-          summary_label: predictive_summary_label,
-          summary_text: predictive_summary_text,
-          popup_label: predictive_popup_label,
-          popup_alignment: 'start',
-          variant_class: 'popup-pill-root--search',
-          max_height: 660,
-          content: main_search_predictive_content
-        %}
-      </div>
-    </div>
-
-    <div class="am-main-search__tabs" data-am-search-tabs>
-      <button
-        type="button"
-        class="am-main-search__tab am-main-search__tab--product"
-        data-search-tab
-        data-type="product"
-        aria-pressed="true"
-      >
-        <span>Products</span>
-        <span class="am-main-search__tab-count" data-tab-count="product">({{ am_products_count }})</span>
-      </button>
-
-      {%- comment -%}
-        Collection tab 暂时下线，后续再启用
         <button
           type="button"
-          class="am-main-search__tab am-main-search__tab--collection"
-          data-search-tab
-          data-type="collection"
-          aria-pressed="false"
+          class="am-main-search__clear"
+          aria-label="{{ 'search.general.clear' | t }}"
+          data-am-main-search-clear
         >
-          <span>Collections</span>
-          <span class="am-main-search__tab-count" data-tab-count="collection">(0)</span>
+          {% render 'icon-close' %}
         </button>
-      {%- endcomment -%}
 
-      <button
-        type="button"
-        class="am-main-search__tab am-main-search__tab--article"
-        data-search-tab
-        data-type="article"
-        aria-pressed="false"
-      >
-        <span>Blog posts</span>
-        <span class="am-main-search__tab-count" data-tab-count="article">(0)</span>
-      </button>
-
-      <button
-        type="button"
-        class="am-main-search__tab am-main-search__tab--page"
-        data-search-tab
-        data-type="page"
-        aria-pressed="false"
-      >
-        <span>Pages</span>
-        <span class="am-main-search__tab-count" data-tab-count="page">(0)</span>
-      </button>
-    </div>
-
-    {% liquid
-      assign current_sort_by = search.sort_by | default: search.default_sort_by
-      assign filters_form_id = 'am-main-search-filters-form-' | append: section.id
-    %}
-    <form
-      id="{{ filters_form_id }}"
-      class="am-main-search__filters-wrapper"
-      method="get"
-      action="{{ routes.search_url }}"
-      role="search"
-      data-main-search-filters
-      data-resource-filters
-    >
-      {% if search.terms != blank %}
-        <input type="hidden" name="q" value="{{ search.terms | escape }}">
-      {% endif %}
-
-      <input type="hidden" name="type" value="product">
-
-      {% if search.performed and am_products_count > 0 %}
-        {% render 'search-controls', search: search, current_sort_by: current_sort_by, form_id: filters_form_id %}
-      {% endif %}
+        <button
+          class="am-main-search__submit"
+          type="submit"
+          aria-label="{{ 'search.general.submit' | t }}"
+        >
+          {% render 'icon-search' %}
+        </button>
+      </div>
     </form>
 
-    <div class="am-main-search__panels" data-am-search-panels>
-      {% paginate search.results by section.settings.results_per_page %}
-        <div
-          class="am-main-search__panel am-main-search__panel--product"
-          data-search-panel="product"
-        >
-          <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
-            {% if search.performed and search.results_count > 0 %}
-              <div class="am-main-search__results">
-                <div class="am-main-search__grid">
-                  {% for item in search.results %}
-                    {% if item.object_type == 'product' %}
-                      {% render 'product-card', product: item %}
-                    {% endif %}
-                  {% endfor %}
-                </div>
+    <div class="am-main-search__predictive">
+      {% capture main_search_predictive_content %}
+        {% render 'am-predictive-search', id: 'am-main-search-predictive', limit: 6 %}
+      {% endcapture %}
 
-                {% render 'am-pagination', paginate: paginate %}
+      {% liquid
+        assign predictive_summary_label = 'search.general.title' | t
+        assign predictive_summary_text = 'search.drawer.suggestions' | t
+        assign predictive_popup_label = 'search.general.title' | t
+      %}
+
+      {% render 'popup-pill',
+        summary_label: predictive_summary_label,
+        summary_text: predictive_summary_text,
+        popup_label: predictive_popup_label,
+        popup_alignment: 'start',
+        variant_class: 'popup-pill-root--search',
+        max_height: 660,
+        content: main_search_predictive_content
+      %}
+    </div>
+  </div>
+
+  <div class="am-main-search__tabs" data-am-search-tabs>
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--product"
+      data-search-tab
+      data-type="product"
+      aria-pressed="true"
+    >
+      <span>Products</span>
+      <span class="am-main-search__tab-count" data-tab-count="product">({{ am_products_count }})</span>
+    </button>
+
+    {%- comment -%}
+      Collection tab 暂时下线，后续再启用
+      <button
+        type="button"
+        class="am-main-search__tab am-main-search__tab--collection"
+        data-search-tab
+        data-type="collection"
+        aria-pressed="false"
+      >
+        <span>Collections</span>
+        <span class="am-main-search__tab-count" data-tab-count="collection">(0)</span>
+      </button>
+    {%- endcomment -%}
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--article"
+      data-search-tab
+      data-type="article"
+      aria-pressed="false"
+    >
+      <span>Blog posts</span>
+      <span class="am-main-search__tab-count" data-tab-count="article">(0)</span>
+    </button>
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--page"
+      data-search-tab
+      data-type="page"
+      aria-pressed="false"
+    >
+      <span>Pages</span>
+      <span class="am-main-search__tab-count" data-tab-count="page">(0)</span>
+    </button>
+  </div>
+
+  {% liquid
+    assign current_sort_by = search.sort_by | default: search.default_sort_by
+    assign filters_form_id = 'am-main-search-filters-form-' | append: section.id
+  %}
+  <form
+    id="{{ filters_form_id }}"
+    class="am-main-search__filters-wrapper"
+    method="get"
+    action="{{ routes.search_url }}"
+    role="search"
+    data-main-search-filters
+    data-resource-filters
+  >
+    {% if search.terms != blank %}
+      <input type="hidden" name="q" value="{{ search.terms | escape }}">
+    {% endif %}
+
+    <input type="hidden" name="type" value="product">
+
+    {% if search.performed and am_products_count > 0 %}
+      {% render 'search-controls', search: search, current_sort_by: current_sort_by, form_id: filters_form_id %}
+    {% endif %}
+  </form>
+
+  <div class="am-main-search__panels" data-am-search-panels>
+    {% paginate search.results by settings.pagination_results_per_page %}
+      <div
+        class="am-main-search__panel am-main-search__panel--product"
+        data-search-panel="product"
+      >
+        <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
+          {% if search.performed and search.results_count > 0 %}
+            <div class="am-main-search__results">
+              <div class="am-main-search__grid">
+                {% for item in search.results %}
+                  {% if item.object_type == 'product' %}
+                    {% render 'product-card', product: item %}
+                  {% endif %}
+                {% endfor %}
               </div>
-            {% elsif search.performed and search.terms != blank %}
-              <p class="am-main-search__empty">
-                {{ 'search.results.empty' | t }}
-              </p>
-            {% endif %}
-          </div>
 
-          <am-resource-results></am-resource-results>
+              {% render 'am-pagination', paginate: paginate %}
+            </div>
+          {% elsif search.performed and search.terms != blank %}
+            <p class="am-main-search__empty">
+              {{ 'search.results.empty' | t }}
+            </p>
+          {% endif %}
         </div>
-      {% endpaginate %}
 
-      <div
-        class="am-main-search__panel am-main-search__panel--article"
-        data-search-panel="article"
-      ></div>
+        <am-resource-results></am-resource-results>
+      </div>
+    {% endpaginate %}
 
-      <div
-        class="am-main-search__panel am-main-search__panel--page"
-        data-search-panel="page"
-      ></div>
-    </div>
-  </section>
-{% elsif mode == 'articles' %}
-  {% paginate search.results by section.settings.results_per_page %}
-    <div data-remote-panel="articles">
-      {% if search.performed and search.results_count > 0 %}
-        <div class="am-main-search__results">
-          <div class="am-main-search__grid">
-            {% for item in search.results %}
-              {% if item.object_type == 'article' %}
-                {% render 'article-card', article: item %}
-              {% endif %}
-            {% endfor %}
-          </div>
+    <div
+      class="am-main-search__panel am-main-search__panel--article"
+      data-search-panel="article"
+    ></div>
 
-          {% render 'am-pagination', paginate: paginate %}
-        </div>
-      {% elsif search.performed and search.terms != blank %}
-        <p class="am-main-search__empty">
-          {{ 'search.results.empty' | t }}
-        </p>
-      {% endif %}
-    </div>
-  {% endpaginate %}
-{% elsif mode == 'pages' %}
-  {% paginate search.results by section.settings.results_per_page %}
-    <div data-remote-panel="pages">
-      {% if search.performed and search.results_count > 0 %}
-        <div class="am-main-search__results">
-          <div class="am-main-search__grid">
-            {% for item in search.results %}
-              {% if item.object_type == 'page' %}
-                {% render 'page-card', page: item %}
-              {% endif %}
-            {% endfor %}
-          </div>
-
-          {% render 'am-pagination', paginate: paginate %}
-        </div>
-      {% elsif search.performed and search.terms != blank %}
-        <p class="am-main-search__empty">
-          {{ 'search.results.empty' | t }}
-        </p>
-      {% endif %}
-    </div>
-  {% endpaginate %}
-{% endif %}
+    <div
+      class="am-main-search__panel am-main-search__panel--page"
+      data-search-panel="page"
+    ></div>
+  </div>
+</section>
 
 {% stylesheet %}
   .am-main-search {
@@ -473,13 +413,13 @@
 
 {% javascript %}
   (function () {
-    // 自定义 popup-pill 定位：让 popup-pill-root--search 的 popup 贴着 search field-wrapper
+    // 覆盖 popup-pill 定位：让 popup-pill-root--search 的 popup 贴着 search field-wrapper
     window.PopupPillPositioner = function (ctx) {
-      var host = ctx.host; // <popup-pill> 元素
-      var popup = ctx.popup; // .popup-pill__popup
+      var host = ctx.host;
+      var popup = ctx.popup;
 
       if (!host.classList.contains('popup-pill-root--search')) {
-        return false; // 其它 popup-pill 走默认逻辑
+        return false;
       }
 
       var fieldWrapper = document.querySelector('.am-main-search__field-wrapper');
@@ -493,11 +433,12 @@
       popup.style.width = rect.width + 'px';
       popup.style.left = rect.left + 'px';
       popup.style.right = '';
-      popup.style.top = rect.bottom - 1 + 'px'; // 和你之前调好的贴合高度一致
+      popup.style.top = rect.bottom - 1 + 'px';
       popup.style.bottom = '';
 
-      return true; // 告诉 popup-pill 已经完成自定义定位
+      return true;
     };
+
     function initAmMainSearch(section) {
       if (!section || section.__amMainSearchInitialized) return;
       section.__amMainSearchInitialized = true;
@@ -592,16 +533,11 @@
 
         var basePath = window.location.pathname || '/search';
 
-        function fetchPanel(type) {
+        function fetchPanel(type, sectionId) {
           var url = new URL(basePath, window.location.origin);
           url.searchParams.set('q', q);
           url.searchParams.set('type', type);
-          url.searchParams.set('section_id', 'am-main-search');
-          if (type === 'article') {
-            url.searchParams.set('section_mode', 'articles');
-          } else if (type === 'page') {
-            url.searchParams.set('section_mode', 'pages');
-          }
+          url.searchParams.set('section_id', sectionId);
 
           return fetch(url.toString(), {
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -614,8 +550,7 @@
               var temp = document.createElement('div');
               temp.innerHTML = htmlText;
 
-              var panelTypeAttr = type === 'article' ? 'articles' : 'pages';
-              var remoteWrapper = temp.querySelector('[data-remote-panel="' + panelTypeAttr + '"]');
+              var remoteWrapper = temp.querySelector('[data-remote-panel]');
               var localPanel = panels[type];
 
               if (localPanel && remoteWrapper) {
@@ -642,12 +577,7 @@
                   var pageUrl = new URL(href, window.location.origin);
                   pageUrl.searchParams.set('q', q);
                   pageUrl.searchParams.set('type', type);
-                  pageUrl.searchParams.set('section_id', 'am-main-search');
-                  if (type === 'article') {
-                    pageUrl.searchParams.set('section_mode', 'articles');
-                  } else if (type === 'page') {
-                    pageUrl.searchParams.set('section_mode', 'pages');
-                  }
+                  pageUrl.searchParams.set('section_id', sectionId);
 
                   fetch(pageUrl.toString(), {
                     headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -659,7 +589,7 @@
                     .then(function (htmlText) {
                       var temp2 = document.createElement('div');
                       temp2.innerHTML = htmlText;
-                      var remote2 = temp2.querySelector('[data-remote-panel="' + panelTypeAttr + '"]');
+                      var remote2 = temp2.querySelector('[data-remote-panel]');
                       if (remote2) {
                         localPanel.innerHTML = remote2.innerHTML;
                       }
@@ -674,8 +604,8 @@
             });
         }
 
-        fetchPanel('article');
-        fetchPanel('page');
+        fetchPanel('article', 'am-main-search-articles');
+        fetchPanel('page', 'am-main-search-pages');
       })();
 
       (function () {
@@ -801,15 +731,6 @@
   "name": "am Main search (Products)",
   "tag": "section",
   "settings": [
-    {
-      "type": "range",
-      "id": "results_per_page",
-      "label": "Results per page",
-      "min": 6,
-      "max": 48,
-      "step": 2,
-      "default": 12
-    },
     {
       "type": "range",
       "id": "grid_columns_desktop",

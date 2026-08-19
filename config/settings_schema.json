@@ -250,6 +250,20 @@
     ]
   },
   {
+    "name": "Pagination",
+    "settings": [
+      {
+        "type": "range",
+        "id": "pagination_results_per_page",
+        "label": "Results per page",
+        "min": 4,
+        "max": 48,
+        "step": 2,
+        "default": 12
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.animations.name",
     "settings": [
       {
