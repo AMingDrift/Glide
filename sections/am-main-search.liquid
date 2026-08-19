@@ -473,6 +473,31 @@
 
 {% javascript %}
   (function () {
+    // 自定义 popup-pill 定位：让 popup-pill-root--search 的 popup 贴着 search field-wrapper
+    window.PopupPillPositioner = function (ctx) {
+      var host = ctx.host; // <popup-pill> 元素
+      var popup = ctx.popup; // .popup-pill__popup
+
+      if (!host.classList.contains('popup-pill-root--search')) {
+        return false; // 其它 popup-pill 走默认逻辑
+      }
+
+      var fieldWrapper = document.querySelector('.am-main-search__field-wrapper');
+      if (!fieldWrapper) {
+        return false;
+      }
+
+      var rect = fieldWrapper.getBoundingClientRect();
+
+      popup.style.maxWidth = 'none';
+      popup.style.width = rect.width + 'px';
+      popup.style.left = rect.left + 'px';
+      popup.style.right = '';
+      popup.style.top = rect.bottom - 1 + 'px'; // 和你之前调好的贴合高度一致
+      popup.style.bottom = '';
+
+      return true; // 告诉 popup-pill 已经完成自定义定位
+    };
     function initAmMainSearch(section) {
       if (!section || section.__amMainSearchInitialized) return;
       section.__amMainSearchInitialized = true;
