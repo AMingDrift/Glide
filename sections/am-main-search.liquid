@@ -3,6 +3,16 @@
   该 section 期望 URL 至少包含：?q=xxx&type=product
 {%- endcomment -%}
 
+{% liquid
+  assign mode = 'products'
+
+  if request.params.section_mode == 'articles'
+    assign mode = 'articles'
+  elsif request.params.section_mode == 'pages'
+    assign mode = 'pages'
+  endif
+%}
+
 <section
   class="am-main-search am-main-search--products"
   data-section-id="{{ section.id }}"
