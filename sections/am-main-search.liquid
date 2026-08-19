@@ -618,11 +618,12 @@
 
         var basePath = window.location.pathname || '/search';
 
-        function fetchSectionForType(type, sectionId, options) {
+        function fetchSectionForType(type, sectionMode, options) {
           var url = new URL(basePath, window.location.origin);
           url.searchParams.set('q', q);
           url.searchParams.set('type', type);
-          url.searchParams.set('section_id', sectionId);
+          url.searchParams.set('section_id', 'am-main-search');
+          url.searchParams.set('section_mode', sectionMode); // 'articles' or 'pages'
 
           if (options && options.prefix) {
             url.searchParams.set('options[prefix]', options.prefix);
