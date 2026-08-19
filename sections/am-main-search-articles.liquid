@@ -1,3 +1,8 @@
+{%- comment -%}
+  Section: Articles (Blog posts) search results
+  用于 /search?section_id=am-main-search-articles&q=...&type=article...
+{%- endcomment -%}
+
 <section
   class="am-main-search am-main-search--articles"
   data-section-type="am-main-search-articles"
@@ -15,7 +20,77 @@
             {% endfor %}
           </div>
 
-          {% render 'am-pagination', paginate: paginate %}
+          {% if paginate.pages > 1 %}
+            <nav
+              class="am-main-search__pagination"
+              role="navigation"
+              aria-label="{{ 'general.pagination.label' | t }}"
+            >
+              <ul class="am-main-search__pagination-list">
+                {% if paginate.previous %}
+                  <li class="am-main-search__pagination-item am-main-search__pagination-item--prev">
+                    <a
+                      href="{{ paginate.previous.url }}"
+                      class="am-main-search__pagination-link button--pill"
+                    >
+                      <span
+                        aria-hidden="true"
+                        class="am-main-search__pagination-icon am-main-search__pagination-icon--left"
+                      >
+                        {% render 'icon-chevron-left',
+                          class: 'am-main-search__pagination-icon-svg',
+                          width: 16,
+                          height: 16
+                        %}
+                      </span>
+                      <span>{{ 'general.pagination.previous' | t }}</span>
+                    </a>
+                  </li>
+                {% endif %}
+
+                {% for part in paginate.parts %}
+                  <li class="am-main-search__pagination-item">
+                    {% if part.is_link %}
+                      <a
+                        href="{{ part.url }}"
+                        class="am-main-search__pagination-link button--pill"
+                      >
+                        {{ part.title }}
+                      </a>
+                    {% else %}
+                      <span
+                        class="am-main-search__pagination-link button--pill button--pill--active"
+                        aria-current="page"
+                      >
+                        {{ part.title }}
+                      </span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+
+                {% if paginate.next %}
+                  <li class="am-main-search__pagination-item am-main-search__pagination-item--next">
+                    <a
+                      href="{{ paginate.next.url }}"
+                      class="am-main-search__pagination-link button--pill"
+                    >
+                      <span>{{ 'general.pagination.next' | t }}</span>
+                      <span
+                        aria-hidden="true"
+                        class="am-main-search__pagination-icon am-main-search__pagination-icon--right"
+                      >
+                        {% render 'icon-chevron-right',
+                          class: 'am-main-search__pagination-icon-svg',
+                          width: 16,
+                          height: 16
+                        %}
+                      </span>
+                    </a>
+                  </li>
+                {% endif %}
+              </ul>
+            </nav>
+          {% endif %}
         </div>
       {% elsif search.performed and search.terms != blank %}
         <p class="am-main-search__empty">
