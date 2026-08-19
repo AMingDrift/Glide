@@ -44,73 +44,7 @@
               {% endfor %}
             </div>
 
-            {% if paginate.pages > 1 %}
-              <nav class="am-main-collection__pagination" role="navigation" aria-label="Pagination">
-                <ul class="am-main-collection__pagination-list">
-                  {% if paginate.previous %}
-                    <li class="am-main-collection__pagination-item am-main-collection__pagination-item--prev">
-                      <a
-                        href="{{ paginate.previous.url }}"
-                        class="am-main-collection__pagination-link button--pill"
-                      >
-                        <span
-                          aria-hidden="true"
-                          class="am-main-collection__pagination-icon am-main-collection__pagination-icon--left"
-                        >
-                          {% render 'icon-chevron-left',
-                            class: 'am-main-collection__pagination-icon-svg',
-                            width: 16,
-                            height: 16
-                          %}
-                        </span>
-                        <span>Previous</span>
-                      </a>
-                    </li>
-                  {% endif %}
-
-                  {% for part in paginate.parts %}
-                    <li class="am-main-collection__pagination-item">
-                      {% if part.is_link %}
-                        <a
-                          href="{{ part.url }}"
-                          class="am-main-collection__pagination-link button--pill"
-                        >
-                          {{ part.title }}
-                        </a>
-                      {% else %}
-                        <span
-                          class="am-main-collection__pagination-link button--pill button--pill--active"
-                          aria-current="page"
-                        >
-                          {{ part.title }}
-                        </span>
-                      {% endif %}
-                    </li>
-                  {% endfor %}
-
-                  {% if paginate.next %}
-                    <li class="am-main-collection__pagination-item am-main-collection__pagination-item--next">
-                      <a
-                        href="{{ paginate.next.url }}"
-                        class="am-main-collection__pagination-link button--pill"
-                      >
-                        <span>Next</span>
-                        <span
-                          aria-hidden="true"
-                          class="am-main-collection__pagination-icon am-main-collection__pagination-icon--right"
-                        >
-                          {% render 'icon-chevron-right',
-                            class: 'am-main-collection__pagination-icon-svg',
-                            width: 16,
-                            height: 16
-                          %}
-                        </span>
-                      </a>
-                    </li>
-                  {% endif %}
-                </ul>
-              </nav>
-            {% endif %}
+            {% render 'am-pagination', paginate: paginate %}
           </div>
         {% else %}
           <p class="am-main-collection__empty">No products found in this collection.</p>
@@ -207,42 +141,6 @@
   .am-main-collection--view-grid .product-card {
     flex-direction: column;
     width: 100%;
-  }
-
-  .am-main-collection__pagination {
-    display: flex;
-    justify-content: center;
-  }
-
-  .am-main-collection__pagination-list {
-    display: inline-flex;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    gap: 0.25rem;
-  }
-
-  .am-main-collection__pagination-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 32px;
-  }
-
-  .am-main-collection__pagination-link[aria-current='page'] {
-    font-weight: 600;
-  }
-
-  .am-main-collection__pagination-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .am-main-collection__pagination-icon-svg {
-    width: 1rem;
-    height: 1rem;
-    display: block;
   }
 
   .am-main-collection__empty {
