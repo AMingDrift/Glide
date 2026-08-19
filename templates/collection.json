@@ -9,17 +9,6 @@
  */
 {
   "sections": {
-    "am_main_collection_9b9Ehp": {
-      "type": "am-main-collection",
-      "name": "am Main collection",
-      "settings": {
-        "use_custom_color_scheme": false,
-        "color_scheme": "",
-        "show_description": true,
-        "results_per_page": 8,
-        "grid_columns_desktop": 4
-      }
-    },
     "banner": {
       "type": "main-collection-banner",
       "settings": {
@@ -70,10 +59,20 @@
         "padding_top": 36,
         "padding_bottom": 36
       }
+    },
+    "am_main_collection_j3ahNG": {
+      "type": "am-main-collection",
+      "name": "Main collection V2",
+      "settings": {
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "show_description": true,
+        "grid_columns_desktop": 4
+      }
     }
   },
   "order": [
-    "am_main_collection_9b9Ehp",
+    "am_main_collection_j3ahNG",
     "banner",
     "collection_list_v2_bz9AYN",
     "product-grid"
