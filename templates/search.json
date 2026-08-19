@@ -9,14 +9,6 @@
  */
 {
   "sections": {
-    "am_main_search_xEQWtL": {
-      "type": "am-main-search",
-      "name": "am Main search",
-      "settings": {
-        "results_per_page": 8,
-        "grid_columns_desktop": 3
-      }
-    },
     "main": {
       "type": "main-search",
       "settings": {
@@ -35,10 +27,18 @@
         "padding_top": 36,
         "padding_bottom": 36
       }
+    },
+    "am_main_search_xeB49i": {
+      "type": "am-main-search",
+      "name": "am Main search",
+      "settings": {
+        "results_per_page": 24,
+        "grid_columns_desktop": 4
+      }
     }
   },
   "order": [
-    "am_main_search_xEQWtL",
+    "am_main_search_xeB49i",
     "main"
   ]
 }
