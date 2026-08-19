@@ -9,6 +9,17 @@
  */
 {
   "sections": {
+    "am_main_collection_9b9Ehp": {
+      "type": "am-main-collection",
+      "name": "am Main collection",
+      "settings": {
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "show_description": true,
+        "results_per_page": 6,
+        "grid_columns_desktop": 4
+      }
+    },
     "banner": {
       "type": "main-collection-banner",
       "settings": {
@@ -58,17 +69,6 @@
         "enable_sorting": true,
         "padding_top": 36,
         "padding_bottom": 36
-      }
-    },
-    "am_main_collection_9b9Ehp": {
-      "type": "am-main-collection",
-      "name": "am Main collection",
-      "settings": {
-        "use_custom_color_scheme": false,
-        "color_scheme": "",
-        "show_description": true,
-        "results_per_page": 12,
-        "grid_columns_desktop": 4
       }
     }
   },
