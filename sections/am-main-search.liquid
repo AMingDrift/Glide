@@ -557,12 +557,20 @@
                 localPanel.innerHTML = remoteWrapper.innerHTML;
               }
 
-              var count = 0;
-              var items = localPanel ? localPanel.querySelectorAll('.article-card, .page-card') : [];
-              count = items.length;
+              // 优先使用远程 section 上的 data-results-count（总结果数）
+              var totalCount = 0;
+              var remoteSection = temp.querySelector('[data-section-type="' + sectionId + '"]');
+              if (remoteSection && remoteSection.getAttribute('data-results-count')) {
+                totalCount = parseInt(remoteSection.getAttribute('data-results-count'), 10) || 0;
+              } else {
+                // 兜底：如果没有 data-results-count，就用当前页的卡片数
+                var items = localPanel ? localPanel.querySelectorAll('.article-card, .page-card') : [];
+                totalCount = items.length;
+              }
+
               var countEl = tabCountEls[type];
               if (countEl) {
-                countEl.textContent = '(' + count + ')';
+                countEl.textContent = '(' + totalCount + ')';
               }
 
               if (localPanel) {
