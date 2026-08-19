@@ -20,6 +20,7 @@
     "spacing_sections": 0,
     "spacing_grid_horizontal": 8,
     "spacing_grid_vertical": 8,
+    "pagination_results_per_page": 6,
     "buttons_border_thickness": 1,
     "buttons_border_opacity": 100,
     "buttons_radius": 6,
@@ -138,6 +139,10 @@
       },
       "am-cart-drawer": {
         "type": "am-cart-drawer",
+        "settings": {}
+      },
+      "am-search-drawer": {
+        "type": "am-search-drawer",
         "settings": {}
       }
     },
