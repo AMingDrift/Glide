@@ -34,6 +34,7 @@
       {% render 'collection-controls', collection: collection, current_sort_by: current_sort_by %}
     </form>
 
+    {{ section.settings.products_per_page }}
     {% paginate collection.products by section.settings.products_per_page %}
       <div class="am-main-collection__results-wrapper is-loading is-loading--initial" data-products-area>
         {% if collection.products_count > 0 %}
