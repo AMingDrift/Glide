@@ -176,11 +176,7 @@
                 {% endfor %}
               </div>
 
-              {% render 'am-pagination',
-                paginate: paginate,
-                wrapper_class: 'am-main-search__pagination',
-                list_class: 'am-main-search__pagination-list'
-              %}
+              {% render 'am-pagination', paginate: paginate %}
             </div>
           {% elsif search.performed and search.terms != blank %}
             <p class="am-main-search__empty">
