@@ -165,6 +165,7 @@
         class="am-main-search__panel am-main-search__panel--product"
         data-search-panel="product"
       >
+        {{ section.settings.results_per_page }}
         <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
           {% if search.performed and search.results_count > 0 %}
             <div class="am-main-search__results">
