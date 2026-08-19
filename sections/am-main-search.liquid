@@ -104,16 +104,18 @@
         <span class="am-main-search__tab-count" data-tab-count="product">({{ am_products_count }})</span>
       </button>
 
-      <button
-        type="button"
-        class="am-main-search__tab am-main-search__tab--collection"
-        data-search-tab
-        data-type="collection"
-        aria-pressed="false"
-      >
-        <span>Collections</span>
-        <span class="am-main-search__tab-count" data-tab-count="collection">(0)</span>
-      </button>
+      {% comment %}
+        <button
+          type="button"
+          class="am-main-search__tab am-main-search__tab--collection"
+          data-search-tab
+          data-type="collection"
+          aria-pressed="false"
+        >
+          <span>Collections</span>
+          <span class="am-main-search__tab-count" data-tab-count="collection">(0)</span>
+        </button>
+      {% endcomment %}
 
       <button
         type="button"
