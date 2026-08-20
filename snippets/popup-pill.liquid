@@ -492,20 +492,25 @@
       handleScrollOrResize(event) {
         if (!this.details || !this.details.open) return;
 
-        // 对 am-main-search-predictive 的 popup-pill 不在滚动时自动关闭
-        if (this.classList && this.classList.contains('popup-pill-root--search')) {
-          return;
-        }
+        var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
 
         if (event && event.type === 'scroll') {
           var target = event.target;
           var isPageScroll =
             target === document || target === document.documentElement || target === document.body || target === window;
+
           if (!isPageScroll) {
             return;
           }
         }
 
+        if (keepOpenOnScroll) {
+          // 对启用了 keep_open_on_scroll 的实例，滚动/resize 时保持打开并更新位置
+          this.updatePosition();
+          return;
+        }
+
+        // 默认行为：滚动/resize 时关闭
         this.open = false;
       }
 
