@@ -24,7 +24,6 @@
     variant_class: 'popup-pill-root--search',
     max_height: 660,
     elevate_to_body: false,
-    keep_open_on_scroll: true,
     content: main_search_predictive_content
   %}
 </div>
@@ -76,17 +75,19 @@
           return owned;
         }
 
+        // 只在打开时计算一次：相对于 popup-pill host 的偏移
         function syncPopupPosition() {
           var popupEl = getOwnedPopupElement();
           if (!popupEl) return;
 
           var fieldRect = fieldWrapper.getBoundingClientRect();
+          var hostRect = pillRoot.getBoundingClientRect();
 
           popupEl.style.maxWidth = 'none';
           popupEl.style.width = fieldRect.width + 'px';
-          popupEl.style.left = fieldRect.left + 'px';
+          popupEl.style.left = fieldRect.left - hostRect.left + 'px';
           popupEl.style.right = '';
-          popupEl.style.top = fieldRect.bottom - 1 + 'px';
+          popupEl.style.top = fieldRect.bottom - hostRect.top - 1 + 'px';
           popupEl.style.bottom = '';
         }
 
@@ -159,37 +160,7 @@
             closePopup();
           });
         }
-
-        window.addEventListener('resize', function () {
-          syncPopupPosition();
-        });
       };
     }
-
-    // // popup-pill 全局定位钩子（保持原逻辑）
-    // window.PopupPillPositioner = function (ctx) {
-    //   var host = ctx.host;
-    //   var popup = ctx.popup;
-
-    //   if (!host.classList.contains('popup-pill-root--search')) {
-    //     return false;
-    //   }
-
-    //   var fieldWrapper = document.querySelector('.am-main-search__field-wrapper');
-    //   if (!fieldWrapper) {
-    //     return false;
-    //   }
-
-    //   var rect = fieldWrapper.getBoundingClientRect();
-
-    //   popup.style.maxWidth = 'none';
-    //   popup.style.width = rect.width + 'px';
-    //   popup.style.left = rect.left + 'px';
-    //   popup.style.right = '';
-    //   popup.style.top = rect.bottom - 1 + 'px';
-    //   popup.style.bottom = '';
-
-    //   return true;
-    // };
   })();
 {% endjavascript %}
