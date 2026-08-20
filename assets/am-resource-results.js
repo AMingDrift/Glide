@@ -355,7 +355,6 @@
 
       // 只对 am-main-collection 的 reset 做自动刷新
       var sectionType = container.getAttribute("data-section-type") || "";
-      if (sectionType !== "am-main-collection") return;
 
       var form =
         container.querySelector("[data-resource-filters]") || container.querySelector("[data-main-collection-filters]");
