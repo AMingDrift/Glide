@@ -441,7 +441,16 @@
       updatePosition() {
         if (!this.popup || !this.details || !this.summary) return;
 
-        // 可覆盖钩子：如果定义了全局 window.PopupPillPositioner，并且返回 true，则跳过默认定位。
+        var elevate = this.dataset.elevateToBody === 'true';
+        var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
+
+        // 不提升到 body，且不要求滚动时保持打开的 popup，
+        // 完全交给文档流，不做任何 JS 定位。
+        if (!elevate && !keepOpenOnScroll) {
+          return;
+        }
+
+        // 下面是原有的定位逻辑（包括 PopupPillPositioner 钩子）
         if (typeof window.PopupPillPositioner === 'function') {
           var handled = window.PopupPillPositioner({
             host: this,
