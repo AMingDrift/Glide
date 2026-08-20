@@ -1,0 +1,191 @@
+{% doc %}
+  Predictive search popup for main search page.
+
+  @param {string} [id] - Optional id for the predictive root.
+  @param {number} [limit] - Predictive results limit (default 6).
+{% enddoc %}
+
+<div class="am-main-search__predictive">
+  {% capture main_search_predictive_content %}
+    {% render 'am-predictive-search', id: id, limit: limit %}
+  {% endcapture %}
+
+  {% liquid
+    assign predictive_summary_label = 'search.general.title' | t
+    assign predictive_summary_text = 'search.drawer.suggestions' | t
+    assign predictive_popup_label = 'search.general.title' | t
+  %}
+
+  {% render 'popup-pill',
+    summary_label: predictive_summary_label,
+    summary_text: predictive_summary_text,
+    popup_label: predictive_popup_label,
+    popup_alignment: 'start',
+    variant_class: 'popup-pill-root--search',
+    max_height: 660,
+    content: main_search_predictive_content
+  %}
+</div>
+
+{% stylesheet %}
+  .am-main-search__predictive {
+    width: 100%;
+    max-width: 540px;
+    height: 0;
+    overflow: visible;
+  }
+
+  .popup-pill-root--search {
+    display: block;
+    width: 100%;
+    height: 0;
+    overflow: visible;
+  }
+
+  .popup-pill-root--search .popup-pill__summary {
+    opacity: 0;
+    pointer-events: none;
+    height: 0;
+    margin: 0;
+    padding: 0;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (!window.amInitMainSearchPredictive) {
+      window.amInitMainSearchPredictive = function (section) {
+        var input = section.querySelector('.am-main-search__input');
+        var fieldWrapper = section.querySelector('.am-main-search__field-wrapper');
+        var predictiveRoot = section.querySelector('[data-am-predictive-root]');
+        var pillRoot = section.querySelector('.popup-pill-root--search');
+        if (!input || !fieldWrapper || !predictiveRoot || !pillRoot) return;
+
+        function getOwnedPopupElement() {
+          var popups = document.querySelectorAll('.popup-pill__popup');
+          var owned = null;
+          popups.forEach(function (el) {
+            if (el.__popupPillOwner === pillRoot) {
+              owned = el;
+            }
+          });
+          return owned;
+        }
+
+        function syncPopupPosition() {
+          var popupEl = getOwnedPopupElement();
+          if (!popupEl) return;
+
+          var fieldRect = fieldWrapper.getBoundingClientRect();
+
+          popupEl.style.maxWidth = 'none';
+          popupEl.style.width = fieldRect.width + 'px';
+          popupEl.style.left = fieldRect.left + 'px';
+          popupEl.style.right = '';
+          popupEl.style.top = fieldRect.bottom - 1 + 'px';
+          popupEl.style.bottom = '';
+        }
+
+        function openPopup() {
+          pillRoot.setAttribute('open', '');
+          window.requestAnimationFrame(function () {
+            syncPopupPosition();
+          });
+        }
+
+        function closePopup() {
+          pillRoot.removeAttribute('open');
+        }
+
+        function setupPredictive() {
+          if (!(window.AmPredictiveSearch && window.AmPredictiveSearch.init)) return;
+
+          window.AmPredictiveSearch.init({
+            root: predictiveRoot,
+            input: input,
+            limit: 6,
+            onResultsChange: function (hasResults) {
+              var value = (input.value || '').trim();
+              if (!value || !hasResults) {
+                closePopup();
+              } else {
+                openPopup();
+              }
+            },
+          });
+        }
+
+        if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
+          setupPredictive();
+        } else {
+          document.addEventListener('am:predictive-ready', function handler() {
+            document.removeEventListener('am:predictive-ready', handler);
+            setupPredictive();
+          });
+        }
+
+        function handleInput() {
+          var value = (input.value || '').trim();
+          if (!value) {
+            closePopup();
+            if (predictiveRoot.__amPredictiveInstance && predictiveRoot.__amPredictiveInstance.clear) {
+              predictiveRoot.__amPredictiveInstance.clear();
+            }
+          }
+        }
+
+        input.addEventListener('input', handleInput);
+        handleInput();
+
+        input.addEventListener('focus', function () {
+          var value = (input.value || '').trim();
+          if (!value) return;
+
+          if (predictiveRoot.__amPredictiveInstance && predictiveRoot.__amPredictiveInstance.refresh) {
+            predictiveRoot.__amPredictiveInstance.refresh();
+          }
+        });
+
+        var clearBtn = section.querySelector('[data-am-main-search-clear]');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            if (predictiveRoot.__amPredictiveInstance && predictiveRoot.__amPredictiveInstance.clear) {
+              predictiveRoot.__amPredictiveInstance.clear();
+            }
+            closePopup();
+          });
+        }
+
+        window.addEventListener('resize', function () {
+          syncPopupPosition();
+        });
+      };
+    }
+
+    // popup-pill 全局定位钩子（保持原逻辑）
+    window.PopupPillPositioner = function (ctx) {
+      var host = ctx.host;
+      var popup = ctx.popup;
+
+      if (!host.classList.contains('popup-pill-root--search')) {
+        return false;
+      }
+
+      var fieldWrapper = document.querySelector('.am-main-search__field-wrapper');
+      if (!fieldWrapper) {
+        return false;
+      }
+
+      var rect = fieldWrapper.getBoundingClientRect();
+
+      popup.style.maxWidth = 'none';
+      popup.style.width = rect.width + 'px';
+      popup.style.left = rect.left + 'px';
+      popup.style.right = '';
+      popup.style.top = rect.bottom - 1 + 'px';
+      popup.style.bottom = '';
+
+      return true;
+    };
+  })();
+{% endjavascript %}
