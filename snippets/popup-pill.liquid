@@ -414,7 +414,12 @@
       detachPopupFromBody() {
         if (!this.popup) return;
 
-        // 只在 panel 在 portalRoot / body 下时才尝试搬回
+        var elevate = this.dataset.elevateToBody === 'true';
+        if (!elevate) {
+          // 从未提升过，无需特殊处理
+          return;
+        }
+
         if (isInPortalRoot(this.popup) || this.popup.parentNode === document.body) {
           if (this._placeholder && this._placeholder.parentNode) {
             this._placeholder.parentNode.insertBefore(this.popup, this._placeholder);
@@ -430,6 +435,7 @@
         this.popup.style.bottom = '';
         this.popup.style.left = '';
         this.popup.style.right = '';
+        this.popup.style.width = '';
       }
 
       updatePosition() {
