@@ -539,12 +539,10 @@
         }
 
         if (keepOpenOnScroll) {
-          // 对启用了 keep_open_on_scroll 的实例，滚动/resize 时保持打开并更新位置
           this.updatePosition();
           return;
         }
 
-        // 默认行为：滚动/resize 时关闭
         this.open = false;
       }
 
