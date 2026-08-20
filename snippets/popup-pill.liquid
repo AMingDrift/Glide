@@ -16,6 +16,7 @@
   @param {boolean} [is_header] - 是否是header或footer上的popup-pill，用于确定div.popup-pill的z-index是否需要提高，默认是false
   @param {boolean} [elevate_to_body] - 是否将 popup 提升到 <body> 下进行定位（portal）。默认 false。
   @param {boolean} [keep_open_on_scroll] - 滚动/resize 时是否保持打开并更新位置。 - 若 elevate_to_body 为 true，则默认 false（滚动时关闭） - 若 elevate_to_body 为 false，则默认 true（滚动时保持打开）
+  @param {string} [anchor_selector] - 可选，自定义定位锚点的 CSS 选择器。 若传入，则 JS 会以该元素为锚点计算 popup 位置，而不是 summary。
 
   @example
   {% capture popup_content %}
@@ -60,6 +61,9 @@
   data-default-align="{{ alignment }}"
   data-elevate-to-body="{{ elevate_to_body_flag }}"
   data-keep-open-on-scroll="{{ keep_open_flag }}"
+  {% if anchor_selector %}
+    data-anchor-selector="{{ anchor_selector }}"
+  {% endif %}
 >
   <details class="popup-pill" aria-haspopup="dialog">
     <summary
