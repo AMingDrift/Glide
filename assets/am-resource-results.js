@@ -51,7 +51,7 @@
       return;
     }
 
-    var sectionType = container.getAttribute("data-section-type") || "am-main-collection";
+    var sectionType = container.getAttribute("data-section-type");
 
     setProductsLoading(container, true);
 
@@ -102,7 +102,7 @@
     if (!container || !form) return;
 
     var sectionType = container.getAttribute("data-section-type") || "";
-    var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
+    var openFilterKeys = getOpenFilterKeys(container);
 
     // 在构造 FormData 前：如果价格区间等于默认范围，就清空输入，不让它出现在 URL 中
     var priceFilters = form.querySelectorAll("[data-price-range-filter]");
