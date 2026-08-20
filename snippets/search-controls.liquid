@@ -58,7 +58,7 @@
       >
         {% for filter in search.filters %}
           <div
-            class="search-controls__filter"
+            class="search-controls__filter controls__filter"
             data-filter-key="{{ filter.label | handleize }}-{{ filter.type }}"
           >
             {%- case filter.type -%}

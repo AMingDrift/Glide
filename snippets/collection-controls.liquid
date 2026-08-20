@@ -100,7 +100,7 @@
       >
         {% for filter in collection.filters %}
           <div
-            class="collection-controls__filter"
+            class="collection-controls__filter controls__filter"
             data-filter-key="{{ filter.label | handleize }}-{{ filter.type }}"
           >
             {%- case filter.type -%}
