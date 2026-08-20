@@ -14,6 +14,7 @@
   @param {string} [content] - 已经渲染好的 popup 内容（通过 capture 传入）。
   @param {number} [max_height] - 可选的弹层最大高度（像素）。传入时会启用内部滚动；不传则不限制高度。
   @param {boolean} [is_header] - 是否是header或footer上的popup-pill，用于确定div.popup-pill的z-index是否需要提高，默认是false
+  @param {boolean} [keep_open_on_scroll] - 滚动/resize 时是否保持打开并更新位置，默认 false（滚动时关闭）。
 
   @example
   {% capture popup_content %}
