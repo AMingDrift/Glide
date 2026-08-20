@@ -42,12 +42,24 @@
   assign alignment = popup_alignment | default: 'end'
 %}
 
+{% liquid
+  assign elevate_to_body_flag = elevate_to_body | default: false
+
+  if keep_open_on_scroll != null
+    assign keep_open_flag = keep_open_on_scroll
+  else
+    if elevate_to_body_flag
+      assign keep_open_flag = false
+    else
+      assign keep_open_flag = true
+    endif
+  endif
+%}
 <popup-pill
   class="popup-pill-root{% if variant_class %} {{ variant_class }}{% endif %} popup-pill-root--align-{{ alignment }}"
   data-default-align="{{ alignment }}"
-  {% if keep_open_on_scroll %}
-    data-keep-open-on-scroll="true"
-  {% endif %}
+  data-elevate-to-body="{{ elevate_to_body_flag }}"
+  data-keep-open-on-scroll="{{ keep_open_flag }}"
 >
   <details class="popup-pill" aria-haspopup="dialog">
     <summary
