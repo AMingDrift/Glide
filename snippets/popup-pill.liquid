@@ -380,7 +380,12 @@
       attachPopupToBody() {
         if (!this.popup) return;
 
-        // 已经在 portalRoot 里就不再重复搬
+        var elevate = this.dataset.elevateToBody === 'true';
+        if (!elevate) {
+          // 不提升到 body，下方定位逻辑仍然适用，但不需要 portal
+          return;
+        }
+
         if (isInPortalRoot(this.popup)) return;
 
         if (!this._placeholder) {
@@ -396,7 +401,6 @@
 
         this.popup.classList.add('popup-pill__popup--detached');
 
-        // 给内部控件打 form attribute
         if (this.formId) {
           var controls = this.popup.querySelectorAll('input, select, textarea, button');
           controls.forEach(function (el) {
