@@ -443,17 +443,13 @@
       }
 
       updatePosition() {
-        console.log('updatePosition');
         if (!this.popup || !this.details || !this.summary) return;
 
         var elevate = this.dataset.elevateToBody === 'true';
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
         var anchorSelector = this.dataset.anchorSelector;
 
-        console.log('updatePosition', elevate, keepOpenOnScroll, anchorSelector);
-
-        // 不提升到 body，且希望保持打开但又没有自定义锚点的 popup：
-        // 这类 popup 完全交给文档流，不做任何 JS 定位。
+        // 非 portal + 无 anchor：完全交给文档流
         if (!elevate && keepOpenOnScroll && !anchorSelector) {
           return;
         }
@@ -472,6 +468,22 @@
         var gap = 6;
         var padding = 16;
 
+        // 非 portal + 有 anchor：只需要算一次相对宿主的偏移
+        if (!elevate && anchorSelector) {
+          var anchorRectRel = anchorEl.getBoundingClientRect();
+          var hostRect = this.getBoundingClientRect();
+
+          popup.classList.remove('popup-pill__popup--drop-up');
+          popup.style.maxWidth = 'none';
+          popup.style.width = anchorRectRel.width + 'px';
+          popup.style.left = anchorRectRel.left - hostRect.left + 'px';
+          popup.style.right = '';
+          popup.style.top = anchorRectRel.bottom - hostRect.top - 1 + 'px';
+          popup.style.bottom = '';
+          return;
+        }
+
+        // 其他情况（portal / 通用 anchor 模式）：走原来的视口定位逻辑
         popup.classList.remove('popup-pill__popup--drop-up');
         popup.style.top = '';
         popup.style.bottom = '';
@@ -525,10 +537,16 @@
       }
 
       handleScrollOrResize(event) {
-        console.log('handleScrollOrResize', event);
         if (!this.details || !this.details.open) return;
 
+        var elevate = this.dataset.elevateToBody === 'true';
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
+        var anchorSelector = this.dataset.anchorSelector;
+
+        // 非 portal + 有 anchor：只在打开时算一次位置，滚动不更新、不关闭
+        if (!elevate && anchorSelector) {
+          return;
+        }
 
         if (event && event.type === 'scroll') {
           var target = event.target;
@@ -547,7 +565,6 @@
 
         this.open = false;
       }
-
       _addGlobalListeners() {
         if (!this._onScrollOrResize) {
           var self = this;
