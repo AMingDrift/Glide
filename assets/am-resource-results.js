@@ -27,7 +27,7 @@
     var openFilterKeys = [];
     var openPills = container.querySelectorAll("popup-pill[open]");
     openPills.forEach(function (pillEl) {
-      var filterEl = pillEl.closest(".collection-controls__filter, .search-controls__filter");
+      var filterEl = pillEl.closest(".controls__filter");
       if (filterEl && filterEl.dataset.filterKey) {
         openFilterKeys.push(filterEl.dataset.filterKey);
       }
@@ -68,7 +68,7 @@
 
         if (openFilterKeys && openFilterKeys.length > 0) {
           openFilterKeys.forEach(function (key) {
-            var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
+            var newFilterEl = newSection.querySelector('.controls__filter[data-filter-key="' + key + '"]');
             if (!newFilterEl) return;
 
             var newPopup = newFilterEl.querySelector("popup-pill");
