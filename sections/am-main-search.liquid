@@ -52,27 +52,7 @@
       </div>
     </form>
 
-    <div class="am-main-search__predictive">
-      {% capture main_search_predictive_content %}
-        {% render 'am-predictive-search', id: 'am-main-search-predictive', limit: 6 %}
-      {% endcapture %}
-
-      {% liquid
-        assign predictive_summary_label = 'search.general.title' | t
-        assign predictive_summary_text = 'search.drawer.suggestions' | t
-        assign predictive_popup_label = 'search.general.title' | t
-      %}
-
-      {% render 'popup-pill',
-        summary_label: predictive_summary_label,
-        summary_text: predictive_summary_text,
-        popup_label: predictive_popup_label,
-        popup_alignment: 'start',
-        variant_class: 'popup-pill-root--search',
-        max_height: 660,
-        content: main_search_predictive_content
-      %}
-    </div>
+    {% render 'am-main-search-predictive', id: 'am-main-search-predictive', limit: 6 %}
   </div>
 
   <div class="am-main-search__tabs" data-am-search-tabs>
