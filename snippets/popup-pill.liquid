@@ -466,22 +466,8 @@
         }
         if (!anchorEl) return;
 
-        // 下面是原有的定位逻辑（包括 PopupPillPositioner 钩子）
-        if (typeof window.PopupPillPositioner === 'function') {
-          var handled = window.PopupPillPositioner({
-            host: this,
-            popup: this.popup,
-            summary: this.summary,
-            details: this.details,
-          });
-          if (handled === true) {
-            return;
-          }
-        }
-
-        var root = this;
         var popup = this.popup;
-        var defaultAlign = root.dataset.defaultAlign || 'end';
+        var defaultAlign = this.dataset.defaultAlign || 'end';
         var gap = 6;
         var padding = 16;
 
@@ -499,7 +485,7 @@
           popup.style.display = 'block';
         }
 
-        var anchorRect = this.summary.getBoundingClientRect();
+        var anchorRect = anchorEl.getBoundingClientRect();
         var viewportWidth = window.innerWidth || document.documentElement.clientWidth;
         var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
 
