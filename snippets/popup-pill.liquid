@@ -444,6 +444,8 @@
         var elevate = this.dataset.elevateToBody === 'true';
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
 
+        console.log('updatePosition', elevate, keepOpenOnScroll);
+
         // 不提升到 body，且不要求滚动时保持打开的 popup，
         // 完全交给文档流，不做任何 JS 定位。
         if (!elevate && !keepOpenOnScroll) {
