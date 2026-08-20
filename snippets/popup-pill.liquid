@@ -44,6 +44,9 @@
 <popup-pill
   class="popup-pill-root{% if variant_class %} {{ variant_class }}{% endif %} popup-pill-root--align-{{ alignment }}"
   data-default-align="{{ alignment }}"
+  {% if keep_open_on_scroll %}
+    data-keep-open-on-scroll="true"
+  {% endif %}
 >
   <details class="popup-pill" aria-haspopup="dialog">
     <summary
