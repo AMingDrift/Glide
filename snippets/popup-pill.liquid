@@ -443,6 +443,7 @@
       }
 
       updatePosition() {
+        console.log('updatePosition');
         if (!this.popup || !this.details || !this.summary) return;
 
         var elevate = this.dataset.elevateToBody === 'true';
