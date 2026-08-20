@@ -60,43 +60,12 @@
     if (!window.amInitMainSearchPredictive) {
       window.amInitMainSearchPredictive = function (section) {
         var input = section.querySelector('.am-main-search__input');
-        var fieldWrapper = section.querySelector('.am-main-search__field-wrapper');
         var predictiveRoot = section.querySelector('[data-am-predictive-root]');
         var pillRoot = section.querySelector('.popup-pill-root--search');
-        if (!input || !fieldWrapper || !predictiveRoot || !pillRoot) return;
-
-        function getOwnedPopupElement() {
-          var popups = document.querySelectorAll('.popup-pill__popup');
-          var owned = null;
-          popups.forEach(function (el) {
-            if (el.__popupPillOwner === pillRoot) {
-              owned = el;
-            }
-          });
-          return owned;
-        }
-
-        // 只在打开时计算一次：相对于 popup-pill host 的偏移
-        function syncPopupPosition() {
-          var popupEl = getOwnedPopupElement();
-          if (!popupEl) return;
-
-          var fieldRect = fieldWrapper.getBoundingClientRect();
-          var hostRect = pillRoot.getBoundingClientRect();
-
-          popupEl.style.maxWidth = 'none';
-          popupEl.style.width = fieldRect.width + 'px';
-          popupEl.style.left = fieldRect.left - hostRect.left + 'px';
-          popupEl.style.right = '';
-          popupEl.style.top = fieldRect.bottom - hostRect.top - 1 + 'px';
-          popupEl.style.bottom = '';
-        }
+        if (!input || !predictiveRoot || !pillRoot) return;
 
         function openPopup() {
           pillRoot.setAttribute('open', '');
-          window.requestAnimationFrame(function () {
-            syncPopupPosition();
-          });
         }
 
         function closePopup() {
