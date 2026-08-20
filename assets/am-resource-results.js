@@ -66,7 +66,7 @@
         newSection.__amResourceResultsInitialized = false;
         initResourceResultsSection(newSection);
 
-        if (sectionType === "am-main-collection" && openFilterKeys && openFilterKeys.length > 0) {
+        if (openFilterKeys && openFilterKeys.length > 0) {
           openFilterKeys.forEach(function (key) {
             var newFilterEl = newSection.querySelector('.collection-controls__filter[data-filter-key="' + key + '"]');
             if (!newFilterEl) return;
