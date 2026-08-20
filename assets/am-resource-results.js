@@ -72,6 +72,8 @@
             if (!newFilterEl) return;
 
             var newPopup = newFilterEl.querySelector("popup-pill");
+            console.log(newPopup);
+            console.log(1111);
             if (newPopup) {
               newPopup.dataset.skipNextPopupAnimate = "true";
               newPopup.open = true;
