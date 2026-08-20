@@ -165,30 +165,30 @@
       };
     }
 
-    // popup-pill 全局定位钩子（保持原逻辑）
-    window.PopupPillPositioner = function (ctx) {
-      var host = ctx.host;
-      var popup = ctx.popup;
+    // // popup-pill 全局定位钩子（保持原逻辑）
+    // window.PopupPillPositioner = function (ctx) {
+    //   var host = ctx.host;
+    //   var popup = ctx.popup;
 
-      if (!host.classList.contains('popup-pill-root--search')) {
-        return false;
-      }
+    //   if (!host.classList.contains('popup-pill-root--search')) {
+    //     return false;
+    //   }
 
-      var fieldWrapper = document.querySelector('.am-main-search__field-wrapper');
-      if (!fieldWrapper) {
-        return false;
-      }
+    //   var fieldWrapper = document.querySelector('.am-main-search__field-wrapper');
+    //   if (!fieldWrapper) {
+    //     return false;
+    //   }
 
-      var rect = fieldWrapper.getBoundingClientRect();
+    //   var rect = fieldWrapper.getBoundingClientRect();
 
-      popup.style.maxWidth = 'none';
-      popup.style.width = rect.width + 'px';
-      popup.style.left = rect.left + 'px';
-      popup.style.right = '';
-      popup.style.top = rect.bottom - 1 + 'px';
-      popup.style.bottom = '';
+    //   popup.style.maxWidth = 'none';
+    //   popup.style.width = rect.width + 'px';
+    //   popup.style.left = rect.left + 'px';
+    //   popup.style.right = '';
+    //   popup.style.top = rect.bottom - 1 + 'px';
+    //   popup.style.bottom = '';
 
-      return true;
-    };
+    //   return true;
+    // };
   })();
 {% endjavascript %}
