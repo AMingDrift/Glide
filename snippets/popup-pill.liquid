@@ -457,6 +457,15 @@
           return;
         }
 
+        var anchorEl = null;
+        if (anchorSelector) {
+          anchorEl = document.querySelector(anchorSelector);
+        }
+        if (!anchorEl) {
+          anchorEl = this.summary;
+        }
+        if (!anchorEl) return;
+
         // 下面是原有的定位逻辑（包括 PopupPillPositioner 钩子）
         if (typeof window.PopupPillPositioner === 'function') {
           var handled = window.PopupPillPositioner({
