@@ -447,12 +447,13 @@
 
         var elevate = this.dataset.elevateToBody === 'true';
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
+        var anchorSelector = this.dataset.anchorSelector;
 
-        console.log('updatePosition', elevate, keepOpenOnScroll);
+        console.log('updatePosition', elevate, keepOpenOnScroll, anchorSelector);
 
-        // 不提升到 body，且不要求滚动时保持打开的 popup，
-        // 完全交给文档流，不做任何 JS 定位。
-        if (!elevate && keepOpenOnScroll) {
+        // 不提升到 body，且希望保持打开但又没有自定义锚点的 popup：
+        // 这类 popup 完全交给文档流，不做任何 JS 定位。
+        if (!elevate && keepOpenOnScroll && !anchorSelector) {
           return;
         }
 
