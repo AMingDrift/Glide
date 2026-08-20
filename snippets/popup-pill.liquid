@@ -525,6 +525,7 @@
       }
 
       handleScrollOrResize(event) {
+        console.log('handleScrollOrResize', event);
         if (!this.details || !this.details.open) return;
 
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
