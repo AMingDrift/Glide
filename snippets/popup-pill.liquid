@@ -200,6 +200,16 @@
     visibility: hidden;
   }
 
+  /* 有 anchor_selector 时，去掉默认的 margin-top */
+  popup-pill[data-anchor-selector] .popup-pill__popup {
+    margin-top: 0;
+  }
+
+  /* 如果担心向上弹出的场景，也一起归零 */
+  popup-pill[data-anchor-selector] .popup-pill__popup--drop-up {
+    margin-bottom: 0;
+  }
+
   /* 左右对齐：默认根据 root class；
      JS 会在必要时动态切换 root 的对齐 class 以防溢出 */
   .popup-pill-root--align-start .popup-pill__popup {
@@ -565,6 +575,7 @@
 
         this.open = false;
       }
+
       _addGlobalListeners() {
         if (!this._onScrollOrResize) {
           var self = this;
