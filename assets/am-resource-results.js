@@ -405,7 +405,7 @@
 
             event.preventDefault();
 
-            var openFilterKeys = sectionType === "am-main-collection" ? getOpenFilterKeys(container) : [];
+            var openFilterKeys = getOpenFilterKeys(container);
 
             var targetUrl = new URL(facetHref, window.location.origin);
             var currentUrl = new URL(targetUrl.toString());
