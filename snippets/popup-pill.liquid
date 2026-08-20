@@ -488,6 +488,11 @@
       handleScrollOrResize(event) {
         if (!this.details || !this.details.open) return;
 
+        // 对 am-main-search-predictive 的 popup-pill 不在滚动时自动关闭
+        if (this.classList && this.classList.contains('popup-pill-root--search')) {
+          return;
+        }
+
         if (event && event.type === 'scroll') {
           var target = event.target;
           var isPageScroll =
