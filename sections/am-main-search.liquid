@@ -352,33 +352,6 @@
       section.__amMainSearchInitialized = true;
 
       (function () {
-        var form = section.querySelector('.am-main-search__search-form');
-        if (!form) return;
-
-        var input = form.querySelector('.am-main-search__input');
-        var clearBtn = form.querySelector('[data-am-main-search-clear]');
-        if (!input || !clearBtn) return;
-
-        function updateClear() {
-          if ((input.value || '').trim() !== '') {
-            clearBtn.style.display = 'inline-flex';
-          } else {
-            clearBtn.style.display = 'none';
-          }
-        }
-
-        clearBtn.addEventListener('click', function (event) {
-          event.preventDefault();
-          input.value = '';
-          updateClear();
-          input.focus();
-        });
-
-        input.addEventListener('input', updateClear);
-        updateClear();
-      })();
-
-      (function () {
         var tabsRoot = section.querySelector('[data-am-search-tabs]');
         var panelsRoot = section.querySelector('[data-am-search-panels]');
         if (!tabsRoot || !panelsRoot) return;
@@ -465,7 +438,6 @@
                 localPanel.innerHTML = remoteWrapper.innerHTML;
               }
 
-              // 使用远程 section 的 data-results-count 来更新 tab 数量
               var totalCount = 0;
               var remoteSection = temp.querySelector('[data-section-type="' + sectionId + '"]');
               if (remoteSection && remoteSection.getAttribute('data-results-count')) {
@@ -523,7 +495,6 @@
         fetchPanel('page', 'am-main-search-pages');
       })();
 
-      // 调用 snippet 暴露的预测搜索初始化
       if (window.amInitMainSearchPredictive) {
         window.amInitMainSearchPredictive(section);
       }
