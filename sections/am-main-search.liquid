@@ -12,45 +12,16 @@
   {% assign am_products_count = search.results_count | default: 0 %}
 
   <div class="am-main-search__search-bar">
-    <form
-      action="{{ routes.search_url }}"
-      method="get"
-      role="search"
-      class="am-main-search__search-form"
-    >
-      <div class="am-main-search__field-wrapper">
-        <input
-          class="am-main-search__input"
-          type="search"
-          name="q"
-          value="{{ search.terms | escape }}"
-          placeholder="{{ 'search.general.placeholder' | t }}"
-          autocomplete="on"
-          aria-label="{{ 'search.general.title' | t }}"
-        >
-
-        <input type="hidden" name="type" value="product">
-        <input type="hidden" name="options[prefix]" value="last">
-        <input type="hidden" name="options[unavailable_products]" value="last">
-
-        <button
-          type="button"
-          class="am-main-search__clear"
-          aria-label="{{ 'search.general.clear' | t }}"
-          data-am-main-search-clear
-        >
-          {% render 'icon-close' %}
-        </button>
-
-        <button
-          class="am-main-search__submit"
-          type="submit"
-          aria-label="{{ 'search.general.submit' | t }}"
-        >
-          {% render 'icon-search' %}
-        </button>
-      </div>
-    </form>
+    {% render 'am-search-form-base',
+      form_id: 'am-main-search-form',
+      form_class: 'am-main-search__search-form',
+      wrapper_class: 'am-main-search__field-wrapper',
+      input_id: 'MainSearch-Input',
+      input_class: 'am-main-search__input',
+      clear_button_class: 'am-main-search__clear',
+      submit_button_class: 'am-main-search__submit',
+      extra_form_attributes: ''
+    %}
 
     {% render 'am-main-search-predictive', id: 'am-main-search-predictive', limit: 6 %}
   </div>
