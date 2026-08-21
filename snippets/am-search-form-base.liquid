@@ -21,7 +21,14 @@
 
 {% liquid
   assign form_id_attr = form_id | default: ''
-  assign input_id_value = input_id | default: form_id_attr | append: '-input'
+
+  if input_id != blank
+    assign input_id_value = input_id
+  elsif form_id_attr != ''
+    assign input_id_value = form_id_attr | append: '-input'
+  else
+    assign input_id_value = ''
+  endif
 %}
 
 <am-search-form
