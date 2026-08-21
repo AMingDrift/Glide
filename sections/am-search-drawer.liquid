@@ -232,22 +232,6 @@
       return drawer.querySelector('#' + inputId);
     }
 
-    function getClearButton() {
-      return drawer.querySelector('[data-search-clear]');
-    }
-
-    function updateClearVisibility() {
-      var input = getInput();
-      var clearBtn = getClearButton();
-      if (!input || !clearBtn) return;
-
-      if ((input.value || '').trim() !== '') {
-        clearBtn.style.display = 'inline-flex';
-      } else {
-        clearBtn.style.display = 'none';
-      }
-    }
-
     function focusInput() {
       var input = getInput();
       if (!input) return;
@@ -291,7 +275,6 @@
           var isOpen = drawer.classList.contains('am-main-drawer--open');
           if (isOpen) {
             focusInput();
-            updateClearVisibility();
 
             var input = getInput();
             var terms = input ? (input.value || '').trim() : '';
@@ -313,28 +296,6 @@
     });
 
     observer.observe(drawer, { attributes: true });
-
-    drawer.addEventListener('click', function (event) {
-      var clearBtn = event.target.closest('[data-search-clear]');
-      if (clearBtn && drawer.contains(clearBtn)) {
-        var input = getInput();
-        if (!input) return;
-
-        input.value = '';
-        updateClearVisibility();
-        if (predictiveInstance) predictiveInstance.clear();
-        focusInput();
-      }
-    });
-
-    var input = getInput();
-    if (input) {
-      input.addEventListener('input', function () {
-        updateClearVisibility();
-        // drawer 内的预测搜索由 AmPredictiveSearch 里的 input 事件统一 debounce
-      });
-      updateClearVisibility();
-    }
 
     initPredictiveIfReady();
   })();
