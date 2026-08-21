@@ -8,6 +8,11 @@
 <div class="am-main-search__predictive">
   {% capture main_search_predictive_content %}
     {% render 'am-predictive-search', id: id, limit: limit %}
+
+    {% render 'am-search-view-all-button',
+      button_class: 'am-main-search__view-all',
+      input_selector: '.am-main-search__input'
+    %}
   {% endcapture %}
 
   {% liquid
@@ -28,8 +33,6 @@
     content: main_search_predictive_content
   %}
 </div>
-
-{% comment %} anchor_selector: '.am-main-search__field-wrapper', {% endcomment %}
 
 {% stylesheet %}
   .am-main-search__predictive {
@@ -52,6 +55,10 @@
     height: 0;
     margin: 0;
     padding: 0;
+  }
+
+  .am-main-search__view-all {
+    margin-top: 1rem;
   }
 {% endstylesheet %}
 
