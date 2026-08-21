@@ -8,7 +8,15 @@
 <div class="am-main-search__predictive">
   {% capture main_search_predictive_content %}
     {% render 'am-predictive-search', id: id, limit: limit %}
-    fff
+    <a
+      href="{{ routes.search_url }}"
+      class="button button--primary am-main-search-drawer__view-all"
+      data-search-view-all
+      data-base-url="{{ routes.search_url }}"
+      hidden
+    >
+      {{ 'search.drawer.view_all_results' | t }}
+    </a>
   {% endcapture %}
 
   {% liquid
