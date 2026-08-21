@@ -144,27 +144,28 @@
 {% stylesheet %}
   .am-main-search {
     width: 100%;
-    padding: 32px 16px;
+    padding: 48px 16px;
   }
 
   .am-main-search__search-bar {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
+    justify-content: center; /* 垂直居中当前 block 内内容 */
+    gap: 0.75rem;
+    margin-bottom: 2rem;
   }
 
   .am-main-search__search-form {
     width: 100%;
-    max-width: 540px;
+    max-width: 640px; /* 比原来的 540 更宽一点 */
   }
 
   .am-main-search__field-wrapper {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.4rem 0.6rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 999px;
     border: 1px solid rgba(var(--color-foreground), 0.15);
     background-color: rgba(var(--color-background), 1);
@@ -214,8 +215,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 999px;
     border: none;
     background: rgba(var(--color-foreground), 0.06);
@@ -229,113 +230,20 @@
     height: 1rem;
   }
 
-  .am-main-search__tabs {
-    display: inline-flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: 1rem;
-    width: 100%;
-  }
-
-  .am-main-search__tab {
-    border: none;
-    border-radius: 999px;
-    padding: 0.35rem 0.9rem;
-    font-size: 0.85rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    cursor: pointer;
-    background-color: rgba(var(--color-foreground), 0.04);
-    color: rgba(var(--color-foreground), 0.85);
-  }
-
-  .am-main-search__tab[aria-pressed='true'] {
-    background-color: rgba(var(--color-foreground), 0.12);
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .am-main-search__tab-count {
-    opacity: 0.8;
-  }
-
-  .am-main-search__filters-wrapper {
-    margin: 0 0 1.5rem;
-    padding: 0;
-    border: 0;
-  }
-
-  .am-main-search__filters-wrapper--hidden {
-    display: none;
-  }
-
-  .am-main-search__panels {
-    width: 100%;
-  }
-
-  .am-main-search__panel {
-    display: none;
-  }
-
-  .am-main-search__panel--active {
-    display: block;
-  }
-
-  .am-main-search__results {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .am-main-search__grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
-  }
-
-  .am-main-search .product-card,
-  .am-main-search .article-card,
-  .am-main-search .page-card,
-  .am-main-search .collection-card {
-    width: 100%;
-    max-width: none;
-  }
-
-  .am-main-search__empty {
-    margin: 2rem 0;
-    text-align: center;
-    opacity: 0.7;
-  }
-
-  .am-main-search__results-wrapper {
-    --loading-spinner-top: 0.75rem;
-  }
-
-  .am-main-search--articles .am-main-search__grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   @media (max-width: 767px) {
     .am-main-search {
       padding-inline: 16px;
     }
 
-    .am-main-search__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .am-main-search__search-form {
+      max-width: 100%;
     }
   }
 
   @media (min-width: 768px) {
     .am-main-search {
-      padding-block: 48px;
+      padding-block: 64px;
       padding-inline: 3rem;
-    }
-
-    .am-main-search--articles .am-main-search__grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 {% endstylesheet %}
