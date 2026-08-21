@@ -54,15 +54,10 @@
 {% endcapture %}
 
 {% capture search_footer %}
-  <a
-    href="{{ routes.search_url }}"
-    class="button button--primary am-main-search-drawer__view-all"
-    data-search-view-all
-    data-base-url="{{ routes.search_url }}"
-    hidden
-  >
-    {{ 'search.drawer.view_all_results' | t }}
-  </a>
+  {% render 'am-search-view-all-button',
+    button_class: 'am-main-search-drawer__view-all',
+    input_selector: '#SearchDrawer-Input'
+  %}
 {% endcapture %}
 
 {% render 'am-drawer',
