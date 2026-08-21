@@ -255,9 +255,6 @@
     if (!drawer || !window.MutationObserver) return;
 
     var inputId = 'SearchDrawer-Input';
-    var debounceTimer = null;
-    var DEBOUNCE_DELAY = 200;
-
     var predictiveRoot = drawer.querySelector('[data-am-predictive-root]');
     var predictiveInstance = null;
 
@@ -267,10 +264,6 @@
 
     function getClearButton() {
       return drawer.querySelector('[data-search-clear]');
-    }
-
-    function getViewAllButton() {
-      return drawer.querySelector('[data-search-view-all]');
     }
 
     function updateClearVisibility() {
@@ -283,29 +276,6 @@
       } else {
         clearBtn.style.display = 'none';
       }
-    }
-
-    function updateViewAllButton() {
-      var input = getInput();
-      var btn = getViewAllButton();
-      if (!btn || !input) return;
-
-      var terms = (input.value || '').trim();
-      if (!terms) {
-        btn.hidden = true;
-        return;
-      }
-
-      var baseUrl = btn.getAttribute('data-base-url') || '/search';
-      var url = new URL(baseUrl, window.location.origin);
-      url.searchParams.set('q', terms);
-
-      url.searchParams.set('type', 'product');
-      url.searchParams.set('options[prefix]', 'last');
-      url.searchParams.set('options[unavailable_products]', 'last');
-
-      btn.href = url.toString();
-      btn.hidden = false;
     }
 
     function focusInput() {
@@ -332,7 +302,6 @@
           limit: 6,
         });
       } else {
-        // 等待 snippet JS 就绪
         document.addEventListener('am:predictive-ready', function handler() {
           document.removeEventListener('am:predictive-ready', handler);
           if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
@@ -368,7 +337,6 @@
                 predictiveInstance.clear();
               }
             }
-            updateViewAllButton();
           }
         }
       });
@@ -384,7 +352,6 @@
 
         input.value = '';
         updateClearVisibility();
-        updateViewAllButton();
         if (predictiveInstance) predictiveInstance.clear();
         focusInput();
       }
@@ -394,14 +361,11 @@
     if (input) {
       input.addEventListener('input', function () {
         updateClearVisibility();
-        updateViewAllButton();
         // drawer 内的预测搜索由 AmPredictiveSearch 里的 input 事件统一 debounce
       });
       updateClearVisibility();
-      updateViewAllButton();
     }
 
-    // 初始尝试绑定一次
     initPredictiveIfReady();
   })();
 {% endjavascript %}
