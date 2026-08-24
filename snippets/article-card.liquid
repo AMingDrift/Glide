@@ -43,9 +43,9 @@
     width: min(260px, 70vw);
     display: flex;
     flex-direction: column;
-    padding: 0.75rem;
     border-radius: 12px;
     background-color: rgba(var(--color-background-contrast), 0.06);
+    overflow: hidden; /* 让圆角同时作用在图片和文字 */
   }
 
   @media (min-width: 768px) {
@@ -65,7 +65,6 @@
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    border-radius: 10px;
     background: rgba(0, 0, 0, 0.04);
   }
 
@@ -78,7 +77,7 @@
   }
 
   .article-card__info {
-    margin-top: 0.75rem;
+    padding: 0.75rem; /* 只给文字区域留内边距 */
   }
 
   .article-card__title {
