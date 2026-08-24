@@ -45,13 +45,22 @@
     flex-direction: column;
     border-radius: 12px;
     background-color: rgba(var(--color-background-contrast), 0.06);
-    overflow: hidden; /* 让圆角同时作用在图片和文字 */
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
+    transition: box-shadow 180ms ease-out, transform 180ms ease-out, background-color 180ms ease-out;
   }
 
   @media (min-width: 768px) {
     .article-card {
       width: 280px;
     }
+  }
+
+  .article-card:hover {
+    background-color: rgba(var(--color-background-contrast), 0.12);
+    box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.25), 0 10px 20px rgba(var(--color-shadow), 0.18);
+    transform: translateY(-2px);
   }
 
   .article-card__image-link {
