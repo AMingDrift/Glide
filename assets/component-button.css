@@ -214,6 +214,8 @@ button[disabled],
 
 /* 只有键盘导航 (:focus-visible) 时，才加 ring */
 popup-pill[open] .button--pill:focus-visible {
+  background-color: rgba(var(--color-foreground), 0.1);
+  color: rgba(var(--color-foreground), 0.96);
   box-shadow:
     0 0 0 1px rgba(var(--color-background), 1),
     0 0 0 3px rgba(var(--color-foreground), 0.35);
