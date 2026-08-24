@@ -146,7 +146,6 @@
 {% javascript %}
   (function () {
     if (window.AmPredictiveSearch && window.AmPredictiveSearch.__initialized) {
-      // 已经定义过，只需要广播 ready 事件
       document.dispatchEvent(new CustomEvent('am:predictive-ready'));
       return;
     }
@@ -419,7 +418,6 @@
           .replace(/'/g, '&#39;');
       }
 
-      // 绑定 input 事件
       input.addEventListener('input', function () {
         if (debounceTimer) clearTimeout(debounceTimer);
         debounceTimer = setTimeout(runPredictiveSearch, DEBOUNCE_DELAY);
@@ -439,17 +437,43 @@
       return instance;
     };
 
-    // 全局点击：处理 data-suggestion-button（drawer / search page 共用）
+    // 统一处理 suggestion 点击：
+    // - 对 /search 链接：重写为和 View all 一样的参数
+    // - 对其它链接（商品详情、文章、页面等）：原样跳转
     document.addEventListener('click', function (event) {
       var btn = event.target.closest('[data-suggestion-button]');
       if (!btn) return;
-      var url = btn.getAttribute('data-url');
-      if (url) {
-        window.location.href = url;
+      var rawUrl = btn.getAttribute('data-url');
+      if (!rawUrl) return;
+
+      try {
+        var url = new URL(rawUrl, window.location.origin);
+      } catch (e) {
+        window.location.href = rawUrl;
+        return;
+      }
+
+      // 只对 /search 做规范化处理
+      if (url.pathname.replace(/\/$/, '') === '/search') {
+        var terms = url.searchParams.get('q') || btn.textContent || '';
+        terms = terms.trim();
+        if (!terms) {
+          window.location.href = url.toString();
+          return;
+        }
+
+        var finalUrl = new URL('/search', window.location.origin);
+        finalUrl.searchParams.set('q', terms);
+        finalUrl.searchParams.set('type', 'product');
+        finalUrl.searchParams.set('options[prefix]', 'last');
+        finalUrl.searchParams.set('options[unavailable_products]', 'last');
+
+        window.location.href = finalUrl.toString();
+      } else {
+        window.location.href = url.toString();
       }
     });
 
-    // 广播 ready 事件，方便 section 延后初始化
     document.dispatchEvent(new CustomEvent('am:predictive-ready'));
   })();
 {% endjavascript %}
