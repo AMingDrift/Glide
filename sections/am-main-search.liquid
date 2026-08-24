@@ -298,7 +298,7 @@
 
   .am-main-search .product-card,
   .am-main-search .article-card,
-  .am-main-search .page-card,
+  .am-main-search .page-result-card,
   .am-main-search .collection-card {
     width: 100%;
     max-width: none;
@@ -434,7 +434,7 @@
               if (remoteSection && remoteSection.getAttribute('data-results-count')) {
                 totalCount = parseInt(remoteSection.getAttribute('data-results-count'), 10) || 0;
               } else {
-                var items = localPanel ? localPanel.querySelectorAll('.article-card, .page-card') : [];
+                var items = localPanel ? localPanel.querySelectorAll('.article-card, .page-result-card') : [];
                 totalCount = items.length;
               }
 
