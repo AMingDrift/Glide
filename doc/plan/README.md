@@ -139,18 +139,18 @@
 
 ## Iteration 4（M2 下半月）
 
-**主题：** 主集合页 main-collection-v2 + List collections
+**主题：** 主集合页 am-main-collection + List collections
 
 **目标**
 
-- 集合页（collection.json）有主 section：main-collection-v2
+- 集合页（collection.json）有主 section：am-main-collection
 - 能进行基本的排序、分页、简单过滤
 - 有 list-collections 页面展示集合列表
 
 **任务列表**
 
-- ✅ main-collection-v2 section
-  - [ ] 创建 sections/main-collection-v2.liquid
+- ✅ am-main-collection section
+  - [ ] 创建 sections/am-main-collection.liquid
   - [ ] 显示：
     - [ ] 集合标题与描述
     - [ ] 产品网格（复用 product-card）
@@ -166,7 +166,7 @@
   - [ ] 展示所有集合或选定集合列表
   - [ ] 每个集合卡片显示标题/图片/商品数
 - ⭐ 模板集成
-  - [ ] 创建或更新 templates/collection.json 使用 main-collection-v2
+  - [ ] 创建或更新 templates/collection.json 使用 am-main-collection
   - [ ] 创建/更新 templates/list-collections.json 使用 list-collections-v2
 - 🕒 Backlog：
   - [ ] AJAX filter / infinite scroll
@@ -174,12 +174,12 @@
 
 ## Iteration 4.5（M2.5）
 
-**主题：** main-collection-v2 过滤功能增强 & 样式优化
+**主题：** am-main-collection 过滤功能增强 & 样式优化
 
 **目标**
 
 - 将集合页的筛选功能组件化，创建自定义组件处理各种筛选元素
-- 优化 main-collection-v2 和 list-collections-v2 的整体样式
+- 优化 am-main-collection 和 list-collections-v2 的整体样式
 - 实现更直观的筛选界面，包括选择框、复选框、价格区间滑块、颜色Swatches和标签
 
 **任务列表**
@@ -190,10 +190,10 @@
   - [ ] 创建 snippets/filter-components/range-filter.liquid 组件处理价格区间滑块
   - [ ] 创建 snippets/filter-components/swatch-filter.liquid 组件处理颜色Swatches筛选
   - [ ] 创建 snippets/filter-components/tag-filter.liquid 组件处理标签筛选
-  - [ ] 将这些组件集成到 main-collection-v2 中，替代原有的基础过滤功能
+  - [ ] 将这些组件集成到 am-main-collection 中，替代原有的基础过滤功能
 
 - ⭐ 样式优化
-  - [ ] 优化 main-collection-v2 的产品网格布局和响应式断点
+  - [ ] 优化 am-main-collection 的产品网格布局和响应式断点
   - [ ] 优化分页样式的UI设计，使其更加现代化和易用
   - [ ] 优化 list-collections-v2 的展示效果，统一视觉风格
   - [ ] 确保所有筛选组件在各个设备上的显示一致性
@@ -346,7 +346,7 @@
   - [ ] 简单 Mega menu 结构与样式
 
 - [ ] 在移动 Drawer 中加入 Localization & Social
-  - [ ] country/region + language selector（复用 footer localization snippets）
+  - [x] country/region + language selector（复用 footer localization snippets）
   - [ ] `am-social-icons`（links 模式）
   - [ ] 文案里加一句「适合大型类目站点」。
   - [ ] 再实现 drilldown 模式，加上 schema 开关；
@@ -402,6 +402,25 @@
 - 搜索结果页模板
 
 **任务列表**
+
+- ✅ Search
+  - [x] Search drawer
+    - [x] 复用am-drawer，基本结构有搜索框，中间内容区，footer View all results button
+    - [x] 输入搜索的关键字，触发搜索suggest相关结果
+  - [x] Search Page
+    - [x] 复用am-main-collection页面部分内容复用
+      - [x] controls filter部分搜索过滤内容
+      - [x] bug: 点击popup-pill的panel，当announcement-bar自动滚动时，popup-pill就自动隐藏(对所有 scroll 事件一视同仁，不管是页面滚动，还是某个内部滚动容器滚动)
+      - [x] bug: am-main-collection page页中，勾选了一个filter触发局部刷新后，残留了一个popup-pill__popup panel，导致同一个位置有两个popup-pill__popup panel
+      - [x] bug: Sort by 下拉菜单点击了选项后没有触发事件，怀疑是和之前collection-list-filter不触发事件相同的原因
+      - [x] bug: search page中点击Clear all filters不生效
+      - [x] bug: search page和collection page点任意一个filter后，地址栏和tag都会出现price参数
+      - [x] bug: 点击suggestion中的"snowboard"和直接点击"snowboard"，结果不同，分页数量不同，product tab后的总数也不同
+    - [x] Main search section: Products tab 为主，Blog posts / Pages 通过并行 section 请求填充。
+  分页统一由 theme setting settings.pagination_results_per_page 控制。
+    - [x] 重构popup-pill组件，添加elevate_to_body，keep_open_on_scroll，anchor_selector参数，更通用可以支持提升是否提升到body，滚动时是否保持open，是否锚定具体元素位置
+    - [x] 抽离通用 Web Component am-search-form-base 和 am-search-view-all-button，统一封装预测搜索弹层逻辑到 am-main-search-predictive，并在 am-main-search 与 am-search-drawer 中复用以精简和对齐两侧实现。
+    - [x] 对于Blog posts和Pages tab的布局样式优化
 
 - ✅ Blog & Article
   - [ ] sections/main-blog-v2.liquid：
@@ -518,7 +537,7 @@
   - [ ] 在 /docs/ 目录补充：
     - [ ] main-product-v2.md
     - [ ] featured-product-v2.md
-    - [ ] main-collection-v2.md 等
+    - [ ] am-main-collection.md 等
 - ✅ Demo & Presets
   - [ ] 为首页/产品页/集合页等设置合理的默认 Preset
   - [ ] 准备一套 Demo 数据 & 截图（方便未来展示或 Theme Store 提交）
