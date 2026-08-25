@@ -1,0 +1,310 @@
+{% comment %}
+  sections/am-search-drawer.liquid
+  在 theme.liquid 中静态引入：
+  {% section 'am-search-drawer' %}
+{% endcomment %}
+
+{% capture search_body %}
+  <div class="am-main-search-drawer" data-search-drawer>
+    {% render 'am-search-form-base',
+      form_id: 'am-main-search-drawer-form',
+      form_class: 'am-main-search-drawer__form',
+      wrapper_class: 'am-main-search-drawer__field-wrapper',
+      input_id: 'SearchDrawer-Input',
+      input_class: 'am-main-search-drawer__input',
+      clear_button_class: 'am-main-search-drawer__clear',
+      submit_button_class: 'am-main-search-drawer__submit',
+      extra_form_attributes: ''
+    %}
+
+    <div class="am-main-search-drawer__suggestions">
+      {% render 'am-predictive-search', id: 'am-search-drawer-predictive', limit: 6 %}
+    </div>
+  </div>
+{% endcapture %}
+
+{% capture search_footer %}
+  {% render 'am-search-view-all-button',
+    button_class: 'am-main-search-drawer__view-all',
+    input_selector: '#SearchDrawer-Input'
+  %}
+{% endcapture %}
+
+{% render 'am-drawer',
+  id: 'am-search-drawer',
+  title_t: 'search.general.title',
+  close_label_t: 'search.general.close_drawer',
+  body: search_body,
+  footer: search_footer
+%}
+
+{% stylesheet %}
+  .am-main-search-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .am-main-search-drawer__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .am-main-search-drawer__field-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+  }
+
+  .am-main-search-drawer__input {
+    flex: 1 1 auto;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.95rem;
+    color: rgba(var(--color-foreground), 0.9);
+    -webkit-appearance: none;
+  }
+
+  .am-main-search-drawer__input::placeholder {
+    color: rgba(var(--color-foreground), 0.4);
+  }
+
+  .am-main-search-drawer__input::-webkit-search-decoration,
+  .am-main-search-drawer__input::-webkit-search-cancel-button,
+  .am-main-search-drawer__input::-webkit-search-results-button,
+  .am-main-search-drawer__input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+
+  .am-main-search-drawer__clear {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    background: transparent;
+    color: rgba(var(--color-foreground), 0.5);
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .am-main-search-drawer__clear svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .am-main-search-drawer__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: none;
+    background: rgba(var(--color-foreground), 0.06);
+    color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .am-main-search-drawer__submit svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .am-main-search-drawer__suggestions {
+    font-size: 0.85rem;
+    color: rgba(var(--color-foreground), 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .am-main-search-drawer__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .am-main-search-drawer__group[hidden] {
+    display: none !important;
+  }
+
+  .am-main-search-drawer__group-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .am-main-search-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .am-main-search-drawer__list--pills {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .am-main-search-drawer__item {
+    margin: 0;
+  }
+
+  .am-main-search-drawer__item-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .am-main-search-drawer__item-image-wrapper {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 0.4rem;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: rgba(var(--color-foreground), 0.04);
+  }
+
+  .am-main-search-drawer__item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .am-main-search-drawer__item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .am-main-search-drawer__item-vendor {
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .am-main-search-drawer__item-title {
+    font-size: 0.9rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .am-main-search-drawer__item-price {
+    font-size: 0.8rem;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .am-main-search-drawer__view-all {
+    width: 100%;
+    text-align: center;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var drawer = document.getElementById('am-search-drawer');
+    if (!drawer || !window.MutationObserver) return;
+
+    var inputId = 'SearchDrawer-Input';
+    var predictiveRoot = drawer.querySelector('[data-am-predictive-root]');
+    var predictiveInstance = null;
+
+    function getInput() {
+      return drawer.querySelector('#' + inputId);
+    }
+
+    function focusInput() {
+      var input = getInput();
+      if (!input) return;
+
+      try {
+        input.focus({ preventScroll: true });
+      } catch (e) {
+        try {
+          input.focus();
+        } catch (e2) {}
+      }
+    }
+
+    function initPredictiveIfReady() {
+      var input = getInput();
+      if (!input || !predictiveRoot) return;
+
+      if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
+        predictiveInstance = window.AmPredictiveSearch.init({
+          root: predictiveRoot,
+          input: input,
+          limit: 6,
+        });
+      } else {
+        document.addEventListener('am:predictive-ready', function handler() {
+          document.removeEventListener('am:predictive-ready', handler);
+          if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
+            predictiveInstance = window.AmPredictiveSearch.init({
+              root: predictiveRoot,
+              input: input,
+              limit: 6,
+            });
+          }
+        });
+      }
+    }
+
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (m) {
+        if (m.attributeName === 'class') {
+          var isOpen = drawer.classList.contains('am-main-drawer--open');
+          if (isOpen) {
+            focusInput();
+
+            var input = getInput();
+            var terms = input ? (input.value || '').trim() : '';
+
+            if (!predictiveInstance) {
+              initPredictiveIfReady();
+            }
+
+            if (predictiveInstance) {
+              if (terms) {
+                predictiveInstance.refresh();
+              } else {
+                predictiveInstance.clear();
+              }
+            }
+          }
+        }
+      });
+    });
+
+    observer.observe(drawer, { attributes: true });
+
+    initPredictiveIfReady();
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Main search drawer",
+  "settings": [],
+  "blocks": []
+}
+{% endschema %}

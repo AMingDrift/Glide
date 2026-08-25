@@ -119,30 +119,6 @@
         {% endif %}
       </div>
     {%- endif -%}
-
-    <div class="localization-wrapper">
-      {%- if section.settings.enable_country_selector
-        and localization.available_countries.size > 1
-        and section.settings.enable_language_selector
-        and localization.available_languages.size > 1
-      -%}
-        <div class="small-hide medium-hide">
-          {% render 'localization-combined-v2', id: 'AnnouncementLocalizationForm' %}
-        </div>
-      {%- else -%}
-        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
-          <div class="small-hide medium-hide">
-            {% render 'country-localization-v2', id: 'AnnouncementCountryForm' %}
-          </div>
-        {%- endif -%}
-
-        {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
-          <div class="small-hide medium-hide">
-            {% render 'language-localization-v2', id: 'AnnouncementLanguageForm' %}
-          </div>
-        {%- endif -%}
-      {%- endif -%}
-    </div>
   </div>
 </section>
 
@@ -251,13 +227,6 @@
 
   .announcement-bar-snaps__arrow-icon--prev {
     transform: rotate(180deg);
-  }
-
-  .localization-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 0 0 auto;
   }
 {% endstylesheet %}
 
@@ -637,28 +606,6 @@
       "id": "loop",
       "label": "Loop announcements",
       "default": true
-    },
-    {
-      "type": "header",
-      "content": "Localization"
-    },
-    {
-      "type": "paragraph",
-      "content": "Configure country and language selectors for the announcement bar."
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_country_selector",
-      "default": false,
-      "label": "Enable country selector",
-      "info": "Show a country selector on the right side of the announcement bar."
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_language_selector",
-      "default": false,
-      "label": "Enable language selector",
-      "info": "Show a language selector on the right side of the announcement bar."
     }
   ],
   "blocks": [

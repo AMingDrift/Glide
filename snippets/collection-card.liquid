@@ -1,0 +1,77 @@
+{%- comment -%}
+  Basic collection card for search results.
+  @param collection
+{%- endcomment -%}
+
+<a
+  class="collection-card"
+  href="{{ collection.url }}"
+>
+  {% if collection.image %}
+    {% assign img_width = collection.image.width | default: 800 %}
+    {% assign img_height = collection.image.height | default: 800 %}
+
+    <div class="collection-card__image-wrapper">
+      <img
+        src="{{ collection.image | img_url: '360x360' }}"
+        alt="{{ collection.title | escape }}"
+        class="collection-card__image"
+        loading="lazy"
+        width="{{ img_width }}"
+        height="{{ img_height }}"
+      >
+    </div>
+  {% endif %}
+
+  <div class="collection-card__info">
+    <h3 class="collection-card__title">
+      {{ collection.title | escape }}
+    </h3>
+
+    {% if collection.description != blank %}
+      <p class="collection-card__description">
+        {{ collection.description | strip_html | truncate: 80 }}
+      </p>
+    {% endif %}
+  </div>
+</a>
+
+{% stylesheet %}
+  .collection-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .collection-card__image-wrapper {
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: rgba(var(--color-foreground), 0.04);
+  }
+
+  .collection-card__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .collection-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .collection-card__title {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .collection-card__description {
+    font-size: 0.85rem;
+    margin: 0;
+    opacity: 0.8;
+  }
+{% endstylesheet %}

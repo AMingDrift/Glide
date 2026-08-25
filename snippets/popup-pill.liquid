@@ -14,17 +14,26 @@
   @param {string} [content] - 已经渲染好的 popup 内容（通过 capture 传入）。
   @param {number} [max_height] - 可选的弹层最大高度（像素）。传入时会启用内部滚动；不传则不限制高度。
   @param {boolean} [is_header] - 是否是header或footer上的popup-pill，用于确定div.popup-pill的z-index是否需要提高，默认是false
+  @param {boolean} [elevate_to_body] - 是否将 popup 提升到 <body> 下进行定位（portal）。默认 false。
+  @param {boolean} [keep_open_on_scroll] - 滚动/resize 时是否保持打开并更新位置。 - 若 elevate_to_body 为 true，则默认 false（滚动时关闭） - 若 elevate_to_body 为 false，则默认 true（滚动时保持打开）
+  @param {string} [anchor_selector] - 可选，自定义定位锚点的 CSS 选择器。 若传入，则 JS 会以该元素为锚点计算 popup 位置，而不是 summary。
 
   @example
   {% capture popup_content %}
     {% render 'popup-country-options' %}
   {% endcapture %}
 
+  {% liquid
+    assign popup_summary_label = 'localization.country_label' | t
+    assign popup_summary_text  = localization.country.name
+    assign popup_popup_label   = 'localization.country_label' | t
+  %}
+
   {% render 'popup-pill',
-    summary_label: 'localization.country_label' | t,
-    summary_text: localization.country.name,
+    summary_label: popup_summary_label,
+    summary_text: popup_summary_text,
     summary_icon: 'globe',
-    popup_label: 'localization.country_label' | t,
+    popup_label: popup_popup_label,
     max_height: 260,
     content: popup_content
   %}
@@ -34,9 +43,27 @@
   assign alignment = popup_alignment | default: 'end'
 %}
 
+{% liquid
+  assign elevate_to_body_flag = elevate_to_body | default: false
+
+  if keep_open_on_scroll != null
+    assign keep_open_flag = keep_open_on_scroll
+  else
+    if elevate_to_body_flag
+      assign keep_open_flag = false
+    else
+      assign keep_open_flag = true
+    endif
+  endif
+%}
 <popup-pill
   class="popup-pill-root{% if variant_class %} {{ variant_class }}{% endif %} popup-pill-root--align-{{ alignment }}"
   data-default-align="{{ alignment }}"
+  data-elevate-to-body="{{ elevate_to_body_flag }}"
+  data-keep-open-on-scroll="{{ keep_open_flag }}"
+  {% if anchor_selector %}
+    data-anchor-selector="{{ anchor_selector }}"
+  {% endif %}
 >
   <details class="popup-pill" aria-haspopup="dialog">
     <summary
@@ -173,6 +200,16 @@
     visibility: hidden;
   }
 
+  /* 有 anchor_selector 时，去掉默认的 margin-top */
+  popup-pill[data-anchor-selector] .popup-pill__popup {
+    margin-top: 0;
+  }
+
+  /* 如果担心向上弹出的场景，也一起归零 */
+  popup-pill[data-anchor-selector] .popup-pill__popup--drop-up {
+    margin-bottom: 0;
+  }
+
   /* 左右对齐：默认根据 root class；
      JS 会在必要时动态切换 root 的对齐 class 以防溢出 */
   .popup-pill-root--align-start .popup-pill__popup {
@@ -205,10 +242,17 @@
     visibility: visible;
   }
 
+  /* 默认：向下展开 */
   .popup-pill__popup--animate-in {
     animation: popup-pill-fade-in 150ms ease-out forwards;
   }
 
+  /* 向上展开（有 drop-up 修饰类时）：覆盖为向上动画 */
+  .popup-pill__popup--drop-up.popup-pill__popup--animate-in {
+    animation: popup-pill-fade-in-up 150ms ease-out forwards;
+  }
+
+  /* 立即展示保持不变 */
   .popup-pill__popup--immediate-in {
     opacity: 1;
     transform: translateY(0);
@@ -218,6 +262,17 @@
     from {
       opacity: 0;
       transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes popup-pill-fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
     }
     to {
       opacity: 1;
@@ -240,6 +295,12 @@
         document.body.appendChild(root);
       }
       return root;
+    }
+
+    function isInPortalRoot(node) {
+      if (!node || !node.parentNode) return false;
+      var parent = node.parentNode;
+      return parent.nodeType === 1 && parent.hasAttribute && parent.hasAttribute(PORTAL_ATTRIBUTE);
     }
 
     class PopupPillElement extends HTMLElement {
@@ -269,10 +330,10 @@
           return;
         }
 
-        // 让 panel 能反向找到所属的 popup-pill 组件
+        // panel 反向指向组件实例，用于 reset 等逻辑
         this.popup.__popupPillOwner = this;
 
-        // 在还没 portal 之前记录 formId，并挂到 panel 上（方便调试/其他脚本）
+        // 记录 formId（在还没 portal 前）
         if (!this.formId) {
           var form = this.closest('form');
           if (form && form.id) {
@@ -291,10 +352,11 @@
 
         this._removeGlobalListeners();
 
-        // 组件被移除时，panel 可能仍在 body 下，清理掉
-        if (this.popup && this.popup.parentNode === document.body) {
+        // 组件被移除时，panel 可能仍挂在 portalRoot 里，统一清理
+        if (this.popup && (isInPortalRoot(this.popup) || this.popup.parentNode === document.body)) {
           this.popup.remove();
         }
+
         if (this._placeholder && this._placeholder.parentNode) {
           this._placeholder.remove();
           this._placeholder = null;
@@ -329,23 +391,30 @@
         }
       }
 
-      /**
-       * 把 panel 从 <details> 中搬到 body 下，保留一个占位符节点
-       */
       attachPopupToBody() {
-        if (!this.popup || this.popup.parentNode === document.body) return;
+        if (!this.popup) return;
+
+        var elevate = this.dataset.elevateToBody === 'true';
+        if (!elevate) {
+          // 不提升到 body，下方定位逻辑仍然适用，但不需要 portal
+          return;
+        }
+
+        if (isInPortalRoot(this.popup)) return;
 
         if (!this._placeholder) {
           this._placeholder = document.createComment('popup-pill-anchor');
         }
-        this.popup.parentNode.insertBefore(this._placeholder, this.popup);
+
+        if (this.popup.parentNode) {
+          this.popup.parentNode.insertBefore(this._placeholder, this.popup);
+        }
 
         var portalRoot = ensurePortalRoot();
         portalRoot.appendChild(this.popup);
 
         this.popup.classList.add('popup-pill__popup--detached');
 
-        // 给内部控件写上 form attribute，使其仍属于原 form
         if (this.formId) {
           var controls = this.popup.querySelectorAll('input, select, textarea, button');
           controls.forEach(function (el) {
@@ -356,41 +425,75 @@
         }
       }
 
-      /**
-       * 把 panel 挪回 <details> 里原来的位置，并清理定位样式
-       */
       detachPopupFromBody() {
-        if (!this.popup || this.popup.parentNode === document.body) {
-          if (this.popup && this._placeholder && this._placeholder.parentNode) {
+        if (!this.popup) return;
+
+        var elevate = this.dataset.elevateToBody === 'true';
+        if (!elevate) {
+          // 从未提升过，无需特殊处理
+          return;
+        }
+
+        if (isInPortalRoot(this.popup) || this.popup.parentNode === document.body) {
+          if (this._placeholder && this._placeholder.parentNode) {
             this._placeholder.parentNode.insertBefore(this.popup, this._placeholder);
             this._placeholder.remove();
             this._placeholder = null;
-          } else if (this.popup && this.details) {
+          } else if (this.details) {
             this.details.appendChild(this.popup);
           }
         }
 
-        if (this.popup) {
-          this.popup.classList.remove('popup-pill__popup--detached');
-          this.popup.style.top = '';
-          this.popup.style.bottom = '';
-          this.popup.style.left = '';
-          this.popup.style.right = '';
-        }
+        this.popup.classList.remove('popup-pill__popup--detached');
+        this.popup.style.top = '';
+        this.popup.style.bottom = '';
+        this.popup.style.left = '';
+        this.popup.style.right = '';
+        this.popup.style.width = '';
       }
 
-      /**
-       * 仅在打开时算一次位置，基于 summary 的视口坐标
-       */
       updatePosition() {
         if (!this.popup || !this.details || !this.summary) return;
 
-        var root = this;
-        var popup = this.popup;
-        var defaultAlign = root.dataset.defaultAlign || 'end';
-        var gap = 6; // 和 CSS 里的 margin 差不多
-        var padding = 16; // 与视口边界的最小间距
+        var elevate = this.dataset.elevateToBody === 'true';
+        var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
+        var anchorSelector = this.dataset.anchorSelector;
 
+        // 非 portal + 无 anchor：完全交给文档流
+        if (!elevate && keepOpenOnScroll && !anchorSelector) {
+          return;
+        }
+
+        var anchorEl = null;
+        if (anchorSelector) {
+          anchorEl = document.querySelector(anchorSelector);
+        }
+        if (!anchorEl) {
+          anchorEl = this.summary;
+        }
+        if (!anchorEl) return;
+
+        var popup = this.popup;
+        var defaultAlign = this.dataset.defaultAlign || 'end';
+        var gap = 6;
+        var padding = 16;
+
+        // 非 portal + 有 anchor：只需要算一次相对宿主的偏移
+        if (!elevate && anchorSelector) {
+          var anchorRectRel = anchorEl.getBoundingClientRect();
+          var hostRect = this.getBoundingClientRect();
+
+          popup.classList.remove('popup-pill__popup--drop-up');
+          popup.style.maxWidth = 'none';
+          popup.style.width = anchorRectRel.width + 'px';
+          popup.style.left = anchorRectRel.left - hostRect.left + 'px';
+          popup.style.right = '';
+          popup.style.top = anchorRectRel.bottom - hostRect.top - 1 + 'px';
+          popup.style.bottom = '';
+          return;
+        }
+
+        // 其他情况（portal / 通用 anchor 模式）：走原来的视口定位逻辑
         popup.classList.remove('popup-pill__popup--drop-up');
         popup.style.top = '';
         popup.style.bottom = '';
@@ -405,11 +508,10 @@
           popup.style.display = 'block';
         }
 
-        var anchorRect = this.summary.getBoundingClientRect();
+        var anchorRect = anchorEl.getBoundingClientRect();
         var viewportWidth = window.innerWidth || document.documentElement.clientWidth;
         var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
 
-        // 初始位置：默认向下弹
         if (defaultAlign === 'start') {
           popup.style.left = anchorRect.left + 'px';
         } else {
@@ -419,7 +521,6 @@
 
         var rect = popup.getBoundingClientRect();
 
-        // 垂直方向：必要时向上弹
         var spaceBelow = viewportHeight - rect.bottom;
         var spaceAbove = anchorRect.top;
         var dropUp = spaceBelow < padding && spaceAbove > spaceBelow;
@@ -430,7 +531,6 @@
           rect = popup.getBoundingClientRect();
         }
 
-        // 水平方向：夹紧在视口内
         var spaceLeft = rect.left;
         var spaceRight = viewportWidth - rect.right;
 
@@ -446,18 +546,42 @@
         popup.style.display = prevDisplay;
       }
 
-      /**
-       * 滚动/resize 时直接关闭，避免跟随滚动的延迟感
-       */
-      handleScrollOrResize() {
-        if (this.details && this.details.open) {
-          this.open = false;
+      handleScrollOrResize(event) {
+        if (!this.details || !this.details.open) return;
+
+        var elevate = this.dataset.elevateToBody === 'true';
+        var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
+        var anchorSelector = this.dataset.anchorSelector;
+
+        // 非 portal + 有 anchor：只在打开时算一次位置，滚动不更新、不关闭
+        if (!elevate && anchorSelector) {
+          return;
         }
+
+        if (event && event.type === 'scroll') {
+          var target = event.target;
+          var isPageScroll =
+            target === document || target === document.documentElement || target === document.body || target === window;
+
+          if (!isPageScroll) {
+            return;
+          }
+        }
+
+        if (keepOpenOnScroll) {
+          this.updatePosition();
+          return;
+        }
+
+        this.open = false;
       }
 
       _addGlobalListeners() {
         if (!this._onScrollOrResize) {
-          this._onScrollOrResize = this.handleScrollOrResize.bind(this);
+          var self = this;
+          this._onScrollOrResize = function (event) {
+            self.handleScrollOrResize(event);
+          };
         }
         window.addEventListener('scroll', this._onScrollOrResize, true);
         window.addEventListener('resize', this._onScrollOrResize);
@@ -514,9 +638,6 @@
         }
       }
 
-      /**
-       * 给 collection 里用的 list / price filter 调用的重置函数
-       */
       reset(type) {
         if (!this.popup) return;
         if (type === 'list') {
@@ -535,7 +656,6 @@
 
     customElements.define('popup-pill', PopupPillElement);
 
-    // 点击页面空白处关闭所有打开的 popup-pill
     document.addEventListener('click', function (event) {
       if (!document.documentElement.contains(event.target)) return;
 

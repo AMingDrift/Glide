@@ -24,29 +24,31 @@
 >
   <div class="am-main-drawer__inner">
     {%- comment -%} Header {%- endcomment -%}
-    {% if header %}
-      <div class="am-main-drawer__header">
-        {{ header }}
-      </div>
-    {% else %}
-      <header class="am-main-drawer__header">
-        {% if title_t %}
-          <h2 class="am-main-drawer__title">
-            {{ title_t | t }}
-          </h2>
-        {% endif %}
-        <button
-          type="button"
-          class="am-main-drawer__close"
-          data-am-drawer-close
-          {% if close_label_t %}
-            aria-label="{{ close_label_t | t }}"
+    {% unless hide_header %}
+      {% if header %}
+        <div class="am-main-drawer__header">
+          {{ header }}
+        </div>
+      {% else %}
+        <header class="am-main-drawer__header">
+          {% if title_t %}
+            <h2 class="am-main-drawer__title">
+              {{ title_t | t }}
+            </h2>
           {% endif %}
-        >
-          &times;
-        </button>
-      </header>
-    {% endif %}
+          <button
+            type="button"
+            class="am-main-drawer__close"
+            data-am-drawer-close
+            {% if close_label_t %}
+              aria-label="{{ close_label_t | t }}"
+            {% endif %}
+          >
+            {% render 'icon-close' %}
+          </button>
+        </header>
+      {% endif %}
+    {% endunless %}
 
     {%- comment -%} 中间可滚动区域 {%- endcomment -%}
     <div class="am-main-drawer__body">
@@ -107,7 +109,6 @@
 
   .am-main-drawer__header {
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -126,6 +127,12 @@
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .am-main-drawer__close svg {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .am-main-drawer__body {
@@ -137,6 +144,7 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
   .am-main-drawer__footer {

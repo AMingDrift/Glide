@@ -3,10 +3,24 @@
 Drilldown navigation (up to 3 levels) based on a link_list setting.
 
   @param {linklist} menu - The main menu selected in the header section
+  @param {boolean} enable_country - Whether to show country selector in the root panel footer
+  @param {boolean} enable_language - Whether to show language selector in the root panel footer
+  @param {boolean} show_account_icon - Whether to show account link in the root panel footer
 
   @example
-  {% render 'am-header-nav-mobile', menu: section.settings.main_menu %}
+  {% render 'am-header-nav-mobile',
+  menu: section.settings.main_menu,
+  enable_country: section.settings.enable_country_selector,
+  enable_language: section.settings.enable_language_selector,
+  show_account_icon: section.settings.show_account_icon
+%}
 {% enddoc %}
+
+{% liquid
+  assign enable_country = enable_country | default: false
+  assign enable_language = enable_language | default: false
+  assign show_account_icon = show_account_icon | default: false
+%}
 
 {%- if menu and menu.links and menu.links.size > 0 -%}
   <nav
@@ -32,7 +46,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                 data-am-header-drawer-target-id="{{ forloop.index0 }}"
               >
                 <span class="am-header-drawer-menu__link-label">{{ link.title }}</span>
-                <span class="am-header-drawer-menu__link-icon" aria-hidden="true">&#8250;</span>
+                <span class="am-header__nav-parent-chevron" aria-hidden="true">
+                  {% render 'icon-chevron' %}
+                </span>
               </button>
             {%- else -%}
               <a
@@ -46,6 +62,38 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
           </li>
         {%- endfor -%}
       </ul>
+
+      <div class="am-header-drawer-menu__panel-footer medium-hide large-up-hide">
+        {%- if show_account_icon -%}
+          <div class="am-header-drawer-menu__panel-footer-account">
+            <a
+              href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+              class="am-header-drawer-menu__footer-link am-header-drawer-menu__footer-link--account"
+            >
+              <span class="am-header-drawer-menu__footer-link-icon">
+                {% render 'icon-account' %}
+              </span>
+              <span class="am-header-drawer-menu__footer-link-label">
+                {% if customer %}
+                  {{ 'customer.account.title' | t }}
+                {% else %}
+                  {{ 'customer.login.title' | t }}
+                {% endif %}
+              </span>
+            </a>
+          </div>
+        {%- endif -%}
+
+        {%- if enable_country or enable_language -%}
+          <div class="am-header-drawer-menu__panel-footer-localization">
+            {% render 'am-localization-selector',
+              enable_country: enable_country,
+              enable_language: enable_language,
+              context: 'drawer'
+            %}
+          </div>
+        {%- endif -%}
+      </div>
     </div>
 
     {%- comment -%} 第二级面板 {%- endcomment -%}
@@ -65,7 +113,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
               data-am-header-drawer-back
               aria-label="{{ 'navigation.drawer.back' | t }}"
             >
-              <span class="am-header-drawer-menu__back-icon" aria-hidden="true">&#8249;</span>
+              <span class="am-header__nav-parent-chevron am-header__nav-parent-chevron--back" aria-hidden="true">
+                {% render 'icon-chevron' %}
+              </span>
             </button>
             <div class="am-header-drawer-menu__title">
               {{ link.title }}
@@ -84,7 +134,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                     data-am-header-drawer-target-id="{{ forloop.parentloop.index0 }}-{{ forloop.index0 }}"
                   >
                     <span class="am-header-drawer-menu__link-label">{{ child_link.title }}</span>
-                    <span class="am-header-drawer-menu__link-icon" aria-hidden="true">&#8250;</span>
+                    <span class="am-header__nav-parent-chevron" aria-hidden="true">
+                      {% render 'icon-chevron' %}
+                    </span>
                   </button>
                 {%- else -%}
                   <a
@@ -117,7 +169,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                   data-am-header-drawer-back
                   aria-label="{{ 'navigation.drawer.back' | t }}"
                 >
-                  <span class="am-header-drawer-menu__back-icon" aria-hidden="true">&#8249;</span>
+                  <span class="am-header__nav-parent-chevron am-header__nav-parent-chevron--back" aria-hidden="true">
+                    {% render 'icon-chevron' %}
+                  </span>
                 </button>
                 <div class="am-header-drawer-menu__title">
                   {{ child_link.title }}
@@ -185,11 +239,12 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
   }
 
   .am-header-drawer-menu__panel-header {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.5rem 0;
+    padding-bottom: 0.75rem;
     border-bottom: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
@@ -203,10 +258,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     border: none;
     background: none;
     cursor: pointer;
-  }
-
-  .am-header-drawer-menu__back-icon {
-    font-size: 0.875rem;
     color: rgba(var(--color-foreground), 0.9);
   }
 
@@ -217,11 +268,51 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
   }
 
   .am-header-drawer-menu__list {
+    flex: 1 1 auto;
     list-style: none;
-    padding: 0.5rem 0 0;
+    padding: 0;
     margin: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .am-header-drawer-menu__panel-footer {
+    flex-shrink: 0;
+    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+    /* border-top: 1px solid rgba(var(--color-foreground), 0.08); */
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .am-header-drawer-menu__footer-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    color: rgba(var(--color-foreground), 0.9);
+    font-size: 0.875rem;
+  }
+
+  .am-header-drawer-menu__footer-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .am-header-drawer-menu__footer-link-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .am-header-drawer-menu__footer-link-icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .am-header-drawer-menu__footer-link-label {
+    line-height: 1.2;
   }
 
   .am-header-drawer-menu__item {
@@ -246,6 +337,23 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
   .am-header-drawer-menu__link--has-children .am-header-drawer-menu__link-icon {
     font-size: 0.75rem;
+  }
+
+  .am-header__nav-parent-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.15rem;
+  }
+
+  /* drawer 中，有子菜单的 link，chevron 默认指向右侧 */
+  .am-header-drawer-menu__link--has-children .am-header__nav-parent-chevron .icon-chevron {
+    transform: rotate(-90deg);
+  }
+
+  /* 返回按钮中的 chevron 指向左侧 */
+  .am-header__nav-parent-chevron--back .icon-chevron {
+    transform: rotate(90deg);
   }
 
   @media (min-width: 768px) {

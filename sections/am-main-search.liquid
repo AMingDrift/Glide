@@ -1,0 +1,526 @@
+{%- comment -%}
+  Main search section: Products tab 为主，Blog posts / Pages 通过并行 section 请求填充。
+  分页统一由 theme setting settings.pagination_results_per_page 控制。
+{%- endcomment -%}
+
+<section
+  class="am-main-search am-main-search--products"
+  data-section-id="{{ section.id }}"
+  data-section-type="am-main-search"
+  style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+>
+  {% assign am_products_count = search.results_count | default: 0 %}
+
+  <div class="am-main-search__search-bar">
+    {% render 'am-search-form-base',
+      form_id: 'am-main-search-form',
+      form_class: 'am-main-search__search-form',
+      wrapper_class: 'am-main-search__field-wrapper',
+      input_id: 'MainSearch-Input',
+      input_class: 'am-main-search__input',
+      clear_button_class: 'am-main-search__clear',
+      submit_button_class: 'am-main-search__submit',
+      extra_form_attributes: ''
+    %}
+
+    {% render 'am-main-search-predictive', id: 'am-main-search-predictive', limit: 6 %}
+  </div>
+
+  <div class="am-main-search__tabs" data-am-search-tabs>
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--product"
+      data-search-tab
+      data-type="product"
+      aria-pressed="true"
+    >
+      <span>Products</span>
+      <span class="am-main-search__tab-count" data-tab-count="product">({{ am_products_count }})</span>
+    </button>
+
+    {%- comment -%}
+      Collection tab 暂时下线，后续再启用
+      <button
+        type="button"
+        class="am-main-search__tab am-main-search__tab--collection"
+        data-search-tab
+        data-type="collection"
+        aria-pressed="false"
+      >
+        <span>Collections</span>
+        <span class="am-main-search__tab-count" data-tab-count="collection">(0)</span>
+      </button>
+    {%- endcomment -%}
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--article"
+      data-search-tab
+      data-type="article"
+      aria-pressed="false"
+    >
+      <span>Blog posts</span>
+      <span class="am-main-search__tab-count" data-tab-count="article">(0)</span>
+    </button>
+
+    <button
+      type="button"
+      class="am-main-search__tab am-main-search__tab--page"
+      data-search-tab
+      data-type="page"
+      aria-pressed="false"
+    >
+      <span>Pages</span>
+      <span class="am-main-search__tab-count" data-tab-count="page">(0)</span>
+    </button>
+  </div>
+
+  {% liquid
+    assign current_sort_by = search.sort_by | default: search.default_sort_by
+    assign filters_form_id = 'am-main-search-filters-form-' | append: section.id
+  %}
+  <form
+    id="{{ filters_form_id }}"
+    class="am-main-search__filters-wrapper"
+    method="get"
+    action="{{ routes.search_url }}"
+    role="search"
+    data-main-search-filters
+    data-resource-filters
+  >
+    {% if search.terms != blank %}
+      <input type="hidden" name="q" value="{{ search.terms | escape }}">
+    {% endif %}
+
+    <input type="hidden" name="type" value="product">
+
+    {% if search.performed and am_products_count > 0 %}
+      {% render 'search-controls', search: search, current_sort_by: current_sort_by, form_id: filters_form_id %}
+    {% endif %}
+  </form>
+
+  <div class="am-main-search__panels" data-am-search-panels>
+    {% paginate search.results by settings.pagination_results_per_page %}
+      <div
+        class="am-main-search__panel am-main-search__panel--product"
+        data-search-panel="product"
+      >
+        <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
+          {% if search.performed and search.results_count > 0 %}
+            <div class="am-main-search__results">
+              <div class="am-main-search__grid">
+                {% for item in search.results %}
+                  {% if item.object_type == 'product' %}
+                    {% render 'product-card', product: item %}
+                  {% endif %}
+                {% endfor %}
+              </div>
+
+              {% render 'am-pagination', paginate: paginate %}
+            </div>
+          {% elsif search.performed and search.terms != blank %}
+            <p class="am-main-search__empty">
+              {{ 'search.results.empty' | t }}
+            </p>
+          {% endif %}
+        </div>
+
+        <am-resource-results></am-resource-results>
+      </div>
+    {% endpaginate %}
+
+    <div
+      class="am-main-search__panel am-main-search__panel--article"
+      data-search-panel="article"
+    ></div>
+
+    <div
+      class="am-main-search__panel am-main-search__panel--page"
+      data-search-panel="page"
+    ></div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .am-main-search {
+    width: 100%;
+    padding: 48px 16px;
+  }
+
+  .am-main-search__search-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; /* 垂直居中当前 block 内内容 */
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .am-main-search__search-form {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto; /* 水平居中表单 */
+  }
+
+  .am-main-search__field-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+  }
+
+  .am-main-search__input {
+    flex: 1 1 auto;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.95rem;
+    color: rgba(var(--color-foreground), 0.9);
+    -webkit-appearance: none;
+  }
+
+  .am-main-search__input::placeholder {
+    color: rgba(var(--color-foreground), 0.4);
+  }
+
+  .am-main-search__input::-webkit-search-decoration,
+  .am-main-search__input::-webkit-search-cancel-button,
+  .am-main-search__input::-webkit-search-results-button,
+  .am-main-search__input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+
+  .am-main-search__clear {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    background: transparent;
+    color: rgba(var(--color-foreground), 0.5);
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .am-main-search__clear svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .am-main-search__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    border: none;
+    background: rgba(var(--color-foreground), 0.06);
+    color: rgba(var(--color-foreground), 0.9);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .am-main-search__submit svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .am-main-search__tabs {
+    display: inline-flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1rem;
+    width: 100%;
+  }
+
+  .am-main-search__tab {
+    border: none;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+    background-color: rgba(var(--color-foreground), 0.04);
+    color: rgba(var(--color-foreground), 0.85);
+  }
+
+  .am-main-search__tab[aria-pressed='true'] {
+    background-color: rgba(var(--color-foreground), 0.12);
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-main-search__tab-count {
+    opacity: 0.8;
+  }
+
+  .am-main-search__filters-wrapper {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .am-main-search__filters-wrapper--hidden {
+    display: none;
+  }
+
+  .am-main-search__panels {
+    width: 100%;
+  }
+
+  .am-main-search__panel {
+    display: none;
+  }
+
+  .am-main-search__panel--active {
+    display: block;
+  }
+
+  .am-main-search__results {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .am-main-search__grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
+  }
+
+  .am-main-search .product-card,
+  .am-main-search .article-card,
+  .am-main-search .page-result-card,
+  .am-main-search .collection-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .am-main-search__empty {
+    margin: 2rem 0;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .am-main-search__results-wrapper {
+    --loading-spinner-top: 0.75rem;
+  }
+
+  @media (max-width: 767px) {
+    .am-main-search {
+      padding-inline: 16px;
+    }
+
+    .am-main-search__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .am-main-search__search-form {
+      max-width: 100%;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .am-main-search {
+      padding-block: 64px;
+      padding-inline: 3rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initAmMainSearch(section) {
+      if (!section || section.__amMainSearchInitialized) return;
+      section.__amMainSearchInitialized = true;
+
+      (function () {
+        var tabsRoot = section.querySelector('[data-am-search-tabs]');
+        var panelsRoot = section.querySelector('[data-am-search-panels]');
+        if (!tabsRoot || !panelsRoot) return;
+
+        var tabs = Array.prototype.slice.call(tabsRoot.querySelectorAll('[data-search-tab]'));
+        var panels = Array.prototype.slice.call(panelsRoot.querySelectorAll('[data-search-panel]'));
+        var filtersWrapper = section.querySelector('.am-main-search__filters-wrapper');
+
+        function setActiveTab(type) {
+          tabs.forEach(function (tab) {
+            var tabType = tab.getAttribute('data-type');
+            var isActive = tabType === type;
+            tab.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          });
+
+          panels.forEach(function (panel) {
+            var panelType = panel.getAttribute('data-search-panel');
+            if (panelType === type) {
+              panel.classList.add('am-main-search__panel--active');
+            } else {
+              panel.classList.remove('am-main-search__panel--active');
+            }
+          });
+
+          if (filtersWrapper) {
+            if (type === 'product') {
+              filtersWrapper.classList.remove('am-main-search__filters-wrapper--hidden');
+            } else {
+              filtersWrapper.classList.add('am-main-search__filters-wrapper--hidden');
+            }
+          }
+        }
+
+        setActiveTab('product');
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function (event) {
+            event.preventDefault();
+            var type = tab.getAttribute('data-type');
+            if (!type) return;
+            setActiveTab(type);
+          });
+        });
+      })();
+
+      (function () {
+        var tabCountEls = {
+          article: section.querySelector('[data-tab-count="article"]'),
+          page: section.querySelector('[data-tab-count="page"]'),
+        };
+
+        var panels = {
+          article: section.querySelector('[data-search-panel="article"]'),
+          page: section.querySelector('[data-search-panel="page"]'),
+        };
+
+        var searchParams = new URLSearchParams(window.location.search);
+        var q = searchParams.get('q') || '';
+        if (!q) return;
+
+        var basePath = window.location.pathname || '/search';
+
+        function fetchPanel(type, sectionId) {
+          var url = new URL(basePath, window.location.origin);
+          url.searchParams.set('q', q);
+          url.searchParams.set('type', type);
+          url.searchParams.set('section_id', sectionId);
+
+          return fetch(url.toString(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          })
+            .then(function (response) {
+              if (!response.ok) throw new Error('Section request failed: ' + type);
+              return response.text();
+            })
+            .then(function (htmlText) {
+              var temp = document.createElement('div');
+              temp.innerHTML = htmlText;
+
+              var remoteWrapper = temp.querySelector('[data-remote-panel]');
+              var localPanel = panels[type];
+
+              if (localPanel && remoteWrapper) {
+                localPanel.innerHTML = remoteWrapper.innerHTML;
+              }
+
+              var totalCount = 0;
+              var remoteSection = temp.querySelector('[data-section-type="' + sectionId + '"]');
+              if (remoteSection && remoteSection.getAttribute('data-results-count')) {
+                totalCount = parseInt(remoteSection.getAttribute('data-results-count'), 10) || 0;
+              } else {
+                var items = localPanel ? localPanel.querySelectorAll('.article-card, .page-result-card') : [];
+                totalCount = items.length;
+              }
+
+              var countEl = tabCountEls[type];
+              if (countEl) {
+                countEl.textContent = '(' + totalCount + ')';
+              }
+
+              if (localPanel) {
+                localPanel.addEventListener('click', function (event) {
+                  var link = event.target.closest('.am-pagination__link');
+                  if (!link || !localPanel.contains(link)) return;
+
+                  event.preventDefault();
+                  var href = link.getAttribute('href');
+                  if (!href) return;
+
+                  var pageUrl = new URL(href, window.location.origin);
+                  pageUrl.searchParams.set('q', q);
+                  pageUrl.searchParams.set('type', type);
+                  pageUrl.searchParams.set('section_id', sectionId);
+
+                  fetch(pageUrl.toString(), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                  })
+                    .then(function (response) {
+                      if (!response.ok) throw new Error('Section page request failed: ' + type);
+                      return response.text();
+                    })
+                    .then(function (htmlText) {
+                      var temp2 = document.createElement('div');
+                      temp2.innerHTML = htmlText;
+                      var remote2 = temp2.querySelector('[data-remote-panel]');
+                      if (remote2) {
+                        localPanel.innerHTML = remote2.innerHTML;
+                      }
+                    })
+                    .catch(function () {});
+                });
+              }
+            })
+            .catch(function () {
+              var localPanel = panels[type];
+              if (localPanel) localPanel.innerHTML = '';
+            });
+        }
+
+        fetchPanel('article', 'am-main-search-articles');
+        fetchPanel('page', 'am-main-search-pages');
+      })();
+
+      if (window.amInitMainSearchPredictive) {
+        window.amInitMainSearchPredictive(section);
+      }
+    }
+
+    window.amInitMainSearch = initAmMainSearch;
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var section = document.querySelector('[data-section-type="am-main-search"]');
+      if (!section) return;
+      initAmMainSearch(section);
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "am Main search (Products)",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "grid_columns_desktop",
+      "label": "Results per row on desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "am Main search",
+      "category": "Search"
+    }
+  ]
+}
+{% endschema %}

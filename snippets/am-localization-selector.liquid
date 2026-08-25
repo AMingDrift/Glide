@@ -1,0 +1,69 @@
+{% doc %}
+  Wrapper for localization selectors (language + country/region).
+
+  Delegates actual UI to existing v2 snippets:
+  - localization-combined-v2
+  - country-localization-v2
+  - language-localization-v2
+
+  @param {boolean} enable_country
+  @param {boolean} enable_language
+  @param {string} context - 'header' | 'drawer' | 'announcement'
+
+  @example
+  {% render 'am-localization-selector',
+    enable_country: true,
+    enable_language: true,
+    context: 'header'
+  %}
+{% enddoc %}
+
+{% liquid
+  assign context_key = context | default: 'header'
+
+  assign combined_id = context_key | append: 'LocalizationForm'
+  assign country_id = context_key | append: 'CountryForm'
+  assign language_id = context_key | append: 'LanguageForm'
+
+  assign show_country = false
+  if enable_country and localization.available_countries.size > 1
+    assign show_country = true
+  endif
+
+  assign show_language = false
+  if enable_language and localization.available_languages.size > 1
+    assign show_language = true
+  endif
+%}
+
+{%- if show_country or show_language -%}
+  <div class="am-localization am-localization--{{ context_key }}">
+    {%- if show_country and show_language -%}
+      {% render 'localization-combined-v2', id: combined_id %}
+    {%- else -%}
+      {%- if show_country -%}
+        {% render 'country-localization-v2', id: country_id %}
+      {%- endif -%}
+
+      {%- if show_language -%}
+        {% render 'language-localization-v2', id: language_id %}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .am-localization {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .am-localization--header {
+    justify-content: flex-end;
+  }
+
+  .am-localization--drawer {
+    width: 100%;
+  }
+{% endstylesheet %}

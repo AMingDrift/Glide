@@ -41,8 +41,8 @@
     "pagination": {
       "label": "Pagination",
       "page": "Page {{ number }}",
-      "next": "Next page",
-      "previous": "Previous page"
+      "next": "Next",
+      "previous": "Previous"
     },
     "search": {
       "search": "Search",
@@ -228,16 +228,18 @@
   "collections": {
     "controls": {
       "filter": "Filter",
-      "product_count_all": "{{ count }} products",
-      "product_count_partial": "{{ count }} of {{ total }} products",
+      "product_count_all_one": "Showing 1 product",
+      "product_count_all_other": "Showing {{ count }} products",
+      "product_count_partial_one": "Showing 1 of {{ total }} products",
+      "product_count_partial_other": "Showing {{ count }} of {{ total }} products",
       "sort_by": "Sort by",
       "view_mode": "View mode",
       "view_list": "List view",
       "view_grid": "Grid view",
       "filter_all": "All",
+      "clear_all": "Clear all filters",
       "remove_filter": "Remove filter {{ filter }}: {{ value }}",
-      "remove_price_filter": "Remove price filter",
-      "clear_all": "Clear all"
+      "remove_price_filter": "Remove price filter"
     },
     "list_filter": {
       "selected_count": "{{ count }} selected",
@@ -511,6 +513,9 @@
       "delete_confirm": "Are you sure you wish to delete this address?"
     },
     "log_in": "Log in",
+    "login": {
+      "title": "Log in",
+    },
     "log_out": "Log out",
     "login_page": {
       "cancel": "Cancel",
@@ -618,6 +623,42 @@
     "drawer": {
       "aria_label": "Main navigation",
       "back": "Back"
+    }
+  },
+  "search": {
+    "general": {
+      "title": "Search",
+      "placeholder": "Search ...",
+      "submit": "Submit search",
+      "clear": "Clear search",
+      "close_drawer": "Close search drawer"
+    },
+    "results": {
+      "subtitle_one": "Showing 1 result for “{{ terms }}”",
+      "subtitle_other": "Showing {{ count }} results for “{{ terms }}”",
+      "empty": "No results found for your search."
+    },
+    "controls": {
+      "filter": "Filter",
+      "result_count_one": "1 result for “{{ terms }}”",
+      "result_count_other": "{{ count }} results for “{{ terms }}”",
+      "result_count_zero": "No results found for “{{ terms }}”",
+      "sort_by": "Sort by",
+      "filter_all": "All",
+      "clear_all": "Clear all filters",
+      "remove_filter": "Remove filter {{ filter }}: {{ value }}",
+      "remove_price_filter": "Remove price filter"
+    },
+    "settings": {
+      "results_per_page": "Results per page",
+      "grid_columns_desktop": "Results per row on desktop"
+    },
+    "drawer": {
+      "view_all_results": "View all results",
+      "products": "Products",
+      "pages": "Pages",
+      "articles": "Articles",
+      "suggestions": "Suggestions"
     }
   }
 }

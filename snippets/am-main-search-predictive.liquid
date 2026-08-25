@@ -1,0 +1,143 @@
+{% doc %}
+  Predictive search popup for main search page.
+
+  @param {string} [id] - Optional id for the predictive root.
+  @param {number} [limit] - Predictive results limit (default 6).
+{% enddoc %}
+
+<div class="am-main-search__predictive">
+  {% capture main_search_predictive_content %}
+    {% render 'am-predictive-search', id: id, limit: limit %}
+
+    {% render 'am-search-view-all-button',
+      button_class: 'am-main-search__view-all',
+      input_selector: '.am-main-search__input'
+    %}
+  {% endcapture %}
+
+  {% liquid
+    assign predictive_summary_label = 'search.general.title' | t
+    assign predictive_summary_text = 'search.drawer.suggestions' | t
+    assign predictive_popup_label = 'search.general.title' | t
+  %}
+
+  {% render 'popup-pill',
+    summary_label: predictive_summary_label,
+    summary_text: predictive_summary_text,
+    popup_label: predictive_popup_label,
+    popup_alignment: 'start',
+    variant_class: 'popup-pill-root--search',
+    max_height: 660,
+    elevate_to_body: false,
+    anchor_selector: '.am-main-search__field-wrapper',
+    content: main_search_predictive_content
+  %}
+</div>
+
+{% stylesheet %}
+  .am-main-search__predictive {
+    width: 100%;
+    max-width: 540px;
+    height: 0;
+    overflow: visible;
+  }
+
+  .popup-pill-root--search {
+    display: block;
+    width: 100%;
+    height: 0;
+    overflow: visible;
+  }
+
+  .popup-pill-root--search .popup-pill__summary {
+    opacity: 0;
+    pointer-events: none;
+    height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .am-main-search__view-all {
+    margin-top: 1rem;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (!window.amInitMainSearchPredictive) {
+      window.amInitMainSearchPredictive = function (section) {
+        var input = section.querySelector('.am-main-search__input');
+        var predictiveRoot = section.querySelector('[data-am-predictive-root]');
+        var pillRoot = section.querySelector('.popup-pill-root--search');
+        if (!input || !predictiveRoot || !pillRoot) return;
+
+        function openPopup() {
+          pillRoot.setAttribute('open', '');
+        }
+
+        function closePopup() {
+          pillRoot.removeAttribute('open');
+        }
+
+        function setupPredictive() {
+          if (!(window.AmPredictiveSearch && window.AmPredictiveSearch.init)) return;
+
+          window.AmPredictiveSearch.init({
+            root: predictiveRoot,
+            input: input,
+            limit: 6,
+            onResultsChange: function (hasResults) {
+              var value = (input.value || '').trim();
+              if (!value || !hasResults) {
+                closePopup();
+              } else {
+                openPopup();
+              }
+            },
+          });
+        }
+
+        if (window.AmPredictiveSearch && window.AmPredictiveSearch.init) {
+          setupPredictive();
+        } else {
+          document.addEventListener('am:predictive-ready', function handler() {
+            document.removeEventListener('am:predictive-ready', handler);
+            setupPredictive();
+          });
+        }
+
+        function handleInput() {
+          var value = (input.value || '').trim();
+          if (!value) {
+            closePopup();
+            if (predictiveRoot.__amPredictiveInstance && predictiveRoot.__amPredictiveInstance.clear) {
+              predictiveRoot.__amPredictiveInstance.clear();
+            }
+          }
+        }
+
+        input.addEventListener('input', handleInput);
+        handleInput();
+
+        input.addEventListener('focus', function () {
+          var value = (input.value || '').trim();
+          if (!value) return;
+
+          if (predictiveRoot.__amPredictiveInstance && predictiveRoot.__amPredictiveInstance.refresh) {
+            predictiveRoot.__amPredictiveInstance.refresh();
+          }
+        });
+
+        var clearBtn = section.querySelector('[data-am-main-search-clear]');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            if (predictiveRoot.__amPredictiveInstance && predictiveRoot.__amPredictiveInstance.clear) {
+              predictiveRoot.__amPredictiveInstance.clear();
+            }
+            closePopup();
+          });
+        }
+      };
+    }
+  })();
+{% endjavascript %}

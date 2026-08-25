@@ -139,56 +139,92 @@
 
 {% javascript %}
   (function () {
-    if (window.customElements && !customElements.get('components-select')) {
-      class ComponentsSelectElement extends HTMLElement {
-        constructor() {
-          super();
-          this.handleClick = this.handleClick.bind(this);
-        }
+    if (!window.customElements || customElements.get('components-select')) return;
 
-        connectedCallback() {
-          if (this._initialized) return;
-          this._initialized = true;
-          this.addEventListener('click', this.handleClick);
-        }
+    // 全局只注册一次点击代理
+    var DOCUMENT_CLICK_BOUND = false;
 
-        disconnectedCallback() {
-          this.removeEventListener('click', this.handleClick);
-        }
+    function handleGlobalClick(event) {
+      var button = event.target.closest('[data-components-select-option]');
+      if (!button) return;
 
-        handleClick(event) {
-          var button = event.target.closest('[data-components-select-option]');
-          if (!button || !this.contains(button)) return;
+      // 1. 从按钮向上找到 popup panel（可能在 body 下）
+      var popupEl = button.closest('.popup-pill__popup');
+      var ownerComponent = null;
 
-          var name = button.getAttribute('data-select-name');
-          var value = button.getAttribute('data-select-value');
-          if (!name) return;
+      if (popupEl && popupEl.__popupPillOwner) {
+        // 通过 popup-pill 的 owner 找到宿主 DOM
+        ownerComponent = popupEl.__popupPillOwner;
+      } else {
+        // 兼容未 portal 的情况：直接在组件内点击
+        ownerComponent = button.closest('components-select');
+      }
 
-          var form = this.closest('form');
-          if (!form) return;
+      if (!ownerComponent) return;
 
-          var nativeSelect = this.querySelector(
-            'select.components-select__native[data-components-select-native][name="' + name + '"]'
-          );
-          if (!nativeSelect) {
-            nativeSelect = form.querySelector('select[name="' + name + '"]');
-          }
-          if (!nativeSelect) return;
+      // 2. 找到真正的 <components-select> 元素
+      var componentsSelectEl =
+        ownerComponent.closest && ownerComponent.closest('components-select')
+          ? ownerComponent.closest('components-select')
+          : ownerComponent;
 
-          nativeSelect.value = value;
+      if (!componentsSelectEl || componentsSelectEl.tagName !== 'COMPONENTS-SELECT'.toUpperCase()) {
+        return;
+      }
 
-          var changeEvent;
-          try {
-            changeEvent = new Event('change', { bubbles: true });
-          } catch (e) {
-            changeEvent = document.createEvent('Event');
-            changeEvent.initEvent('change', true, true);
-          }
-          nativeSelect.dispatchEvent(changeEvent);
+      // 3. 读出 name / value
+      var name = button.getAttribute('data-select-name');
+      var value = button.getAttribute('data-select-value');
+      if (!name) return;
+
+      // 4. 最近的 form（components-select 在 form 里，或者通过 form attribute）
+      var form = componentsSelectEl.closest('form');
+      if (!form) return;
+
+      // 5. 找到隐藏的原生 <select>
+      var nativeSelect = componentsSelectEl.querySelector(
+        'select.components-select__native[data-components-select-native][name="' + name + '"]'
+      );
+      if (!nativeSelect) {
+        nativeSelect = form.querySelector('select[name="' + name + '"]');
+      }
+      if (!nativeSelect) return;
+
+      // 6. 更新值并触发冒泡的 change 事件，让 am-resource-results.js 捕获
+      nativeSelect.value = value;
+
+      var changeEvent;
+      try {
+        changeEvent = new Event('change', { bubbles: true });
+      } catch (e) {
+        changeEvent = document.createEvent('Event');
+        changeEvent.initEvent('change', true, true);
+      }
+      nativeSelect.dispatchEvent(changeEvent);
+    }
+
+    class ComponentsSelectElement extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        if (this._initialized) return;
+        this._initialized = true;
+
+        // 确保全局 click 代理只绑定一次
+        if (!DOCUMENT_CLICK_BOUND) {
+          document.addEventListener('click', handleGlobalClick);
+          DOCUMENT_CLICK_BOUND = true;
         }
       }
 
-      customElements.define('components-select', ComponentsSelectElement);
+      disconnectedCallback() {
+        // 不在这里移除 document 事件，避免多个实例相互踩来踩去；
+        // 统一由 DOCUMENT_CLICK_BOUND 控制只注册一次即可。
+      }
     }
+
+    customElements.define('components-select', ComponentsSelectElement);
   })();
 {% endjavascript %}

@@ -1,0 +1,115 @@
+{% doc %}
+  Reusable pagination snippet.
+
+  @param {paginate} paginate - Shopify paginate object from a {% paginate %} block.
+  @param {string} [wrapper_class] - Extra class on the nav wrapper.
+  @param {string} [list_class] - Extra class on the <ul> element.
+
+  @example
+  {% paginate collection.products by section.settings.results_per_page %}
+    ...
+    {% render 'am-pagination', paginate: paginate %}
+  {% endpaginate %}
+{% enddoc %}
+
+{% if paginate.pages > 1 %}
+  <nav
+    class="am-pagination{% if wrapper_class %} {{ wrapper_class }}{% endif %}"
+    role="navigation"
+    aria-label="{{ 'general.pagination.label' | t }}"
+  >
+    <ul class="am-pagination__list{% if list_class %} {{ list_class }}{% endif %}">
+      {% if paginate.previous %}
+        <li class="am-pagination__item am-pagination__item--prev">
+          <a
+            href="{{ paginate.previous.url }}"
+            class="am-pagination__link button--pill"
+          >
+            <span
+              aria-hidden="true"
+              class="am-pagination__icon am-pagination__icon--left"
+            >
+              {% render 'icon-chevron-left', class: 'am-pagination__icon-svg', width: 16, height: 16 %}
+            </span>
+            <span>{{ 'general.pagination.previous' | t }}</span>
+          </a>
+        </li>
+      {% endif %}
+
+      {% for part in paginate.parts %}
+        <li class="am-pagination__item">
+          {% if part.is_link %}
+            <a
+              href="{{ part.url }}"
+              class="am-pagination__link button--pill"
+            >
+              {{ part.title }}
+            </a>
+          {% else %}
+            <span
+              class="am-pagination__link button--pill button--pill--active"
+              aria-current="page"
+            >
+              {{ part.title }}
+            </span>
+          {% endif %}
+        </li>
+      {% endfor %}
+
+      {% if paginate.next %}
+        <li class="am-pagination__item am-pagination__item--next">
+          <a
+            href="{{ paginate.next.url }}"
+            class="am-pagination__link button--pill"
+          >
+            <span>{{ 'general.pagination.next' | t }}</span>
+            <span
+              aria-hidden="true"
+              class="am-pagination__icon am-pagination__icon--right"
+            >
+              {% render 'icon-chevron-right', class: 'am-pagination__icon-svg', width: 16, height: 16 %}
+            </span>
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% stylesheet %}
+  .am-pagination {
+    display: flex;
+    justify-content: center;
+  }
+
+  .am-pagination__list {
+    display: inline-flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 0.25rem;
+  }
+
+  .am-pagination__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+  }
+
+  .am-pagination__link[aria-current='page'] {
+    font-weight: 600;
+  }
+
+  .am-pagination__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .am-pagination__icon-svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+  }
+{% endstylesheet %}

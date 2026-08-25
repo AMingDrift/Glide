@@ -1,0 +1,255 @@
+{% if collection %}
+  <section
+    id="am-main-collection-{{ section.id }}"
+    class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection' %}"
+    data-section-id="{{ section.id }}"
+    data-section-type="am-main-collection"
+    style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+  >
+    {%- liquid
+      assign current_sort_by = collection.sort_by | default: collection.default_sort_by
+    -%}
+
+    <form
+      id="am-main-collection-filters-form-{{ section.id }}"
+      class="am-main-collection__filters-wrapper"
+      method="get"
+      data-main-collection-filters
+      data-resource-filters
+    >
+      <header class="am-main-collection__header">
+        <div class="am-main-collection__title-area">
+          <h1 class="am-main-collection__title">
+            {{ collection.title | escape }}
+          </h1>
+
+          {% if section.settings.show_description and collection.description != blank %}
+            <div class="am-main-collection__description">
+              {{ collection.description }}
+            </div>
+          {% endif %}
+        </div>
+      </header>
+
+      {% render 'collection-controls', collection: collection, current_sort_by: current_sort_by %}
+    </form>
+
+    {% paginate collection.products by section.settings.results_per_page %}
+      <div class="am-main-collection__results-wrapper is-loading is-loading--initial" data-products-area>
+        {% if collection.products_count > 0 %}
+          <div class="am-main-collection__results">
+            <div class="am-main-collection__grid">
+              {% for product in collection.products %}
+                {% render 'product-card', product: product %}
+              {% endfor %}
+            </div>
+
+            {% render 'am-pagination', paginate: paginate %}
+          </div>
+        {% else %}
+          <p class="am-main-collection__empty">No products found in this collection.</p>
+        {% endif %}
+      </div>
+
+      <am-resource-results></am-resource-results>
+    {% endpaginate %}
+  </section>
+{% else %}
+  <section class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection am-main-collection--no-collection' %}">
+    <p>No collection context available for this template.</p>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .am-main-collection {
+    width: 100%;
+    padding: 32px 16px;
+  }
+
+  .am-main-collection__filters-wrapper {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .am-main-collection__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    align-items: flex-start;
+  }
+
+  .am-main-collection__title-area {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .am-main-collection__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.6rem;
+    color: inherit;
+  }
+
+  .am-main-collection__description {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .am-main-collection__results {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .am-main-collection__grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .am-main-collection .product-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .am-main-collection--view-list .am-main-collection__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .am-main-collection--view-list .product-card {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .am-main-collection--view-list .product-card__image-link {
+    flex: 0 0 40%;
+    max-width: 260px;
+  }
+
+  .am-main-collection--view-list .product-card__info {
+    flex: 1 1 auto;
+    margin-top: 0;
+  }
+
+  .am-main-collection--view-grid .am-main-collection__grid {
+    grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
+  }
+
+  .am-main-collection--view-grid .product-card {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .am-main-collection__empty {
+    margin: 2rem 0;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .am-main-collection--no-collection {
+    padding: 32px 16px;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    clip: rect(0, 0, 0, 0) !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+
+  .am-main-collection__results-wrapper {
+    --loading-spinner-top: 0.75rem;
+  }
+
+  @media (max-width: 767px) {
+    .am-main-collection {
+      padding-inline: 16px;
+    }
+
+    .am-main-collection__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .am-main-collection--view-list .am-main-collection__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .am-main-collection--view-list .product-card {
+      flex-direction: column;
+    }
+
+    .am-main-collection--view-list .product-card__image-link {
+      flex: 0 0 auto;
+      max-width: 100%;
+    }
+
+    .am-main-collection--view-grid .am-main-collection__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .am-main-collection {
+      padding-block: 48px;
+      padding-inline: 3rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Main collection V2",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "Use custom color scheme",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show collection description",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "label": "Results per page",
+      "min": 6,
+      "max": 48,
+      "step": 2,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "grid_columns_desktop",
+      "label": "Products per row on desktop in grid view",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "am Main collection",
+      "category": "Collection"
+    }
+  ]
+}
+{% endschema %}

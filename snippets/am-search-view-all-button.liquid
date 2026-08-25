@@ -1,0 +1,120 @@
+{% doc %}
+  View-all button for search (drawer + main search page), implemented as a Web Component.
+
+  @param {string} [button_class] - Extra classes for the inner <a> element.
+  @param {string} [input_selector] - CSS selector for the search input this button should watch.
+  @param {string} [base_url] - Optional base URL, defaults to routes.search_url.
+{% enddoc %}
+
+{% liquid
+  assign view_all_base_url = base_url | default: routes.search_url
+%}
+
+<am-search-view-all
+  class="am-search-view-all-root"
+  data-base-url="{{ view_all_base_url }}"
+  {% if input_selector %}
+    data-input-selector="{{ input_selector }}"
+  {% endif %}
+>
+  <a
+    href="{{ view_all_base_url }}"
+    class="button button--primary{% if button_class %} {{ button_class }}{% endif %}"
+    data-search-view-all-link
+    hidden
+  >
+    {{ 'search.drawer.view_all_results' | t }}
+  </a>
+</am-search-view-all>
+
+{% stylesheet %}
+  .am-search-view-all-root .button {
+    width: 100%;
+    text-align: center;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (!window.customElements || customElements.get('am-search-view-all')) return;
+
+    class AmSearchViewAllElement extends HTMLElement {
+      constructor() {
+        super();
+        this._onInput = this._onInput.bind(this);
+        this._input = null;
+        this._link = null;
+      }
+
+      connectedCallback() {
+        if (!this._link) {
+          this._link = this.querySelector('[data-search-view-all-link]');
+        }
+        if (!this._link) return;
+
+        this._resolveInput();
+        this._updateLink();
+      }
+
+      disconnectedCallback() {
+        if (this._input) {
+          this._input.removeEventListener('input', this._onInput);
+        }
+      }
+
+      _resolveInput() {
+        if (this._input) return;
+
+        var selector = this.getAttribute('data-input-selector');
+        var input = null;
+
+        if (selector) {
+          input = document.querySelector(selector);
+        }
+
+        if (!input) {
+          var form = this.closest('form');
+          if (form) {
+            input = form.querySelector('input[type="search"]');
+          }
+        }
+
+        if (!input) return;
+
+        this._input = input;
+        this._input.addEventListener('input', this._onInput);
+      }
+
+      _onInput() {
+        this._updateLink();
+      }
+
+      _updateLink() {
+        if (!this._link) return;
+
+        var terms = '';
+        if (this._input) {
+          terms = (this._input.value || '').trim();
+        }
+
+        if (!terms) {
+          this._link.hidden = true;
+          return;
+        }
+
+        var baseUrl = this.getAttribute('data-base-url') || '/search';
+        var url = new URL(baseUrl, window.location.origin);
+
+        url.searchParams.set('q', terms);
+        url.searchParams.set('type', 'product');
+        url.searchParams.set('options[prefix]', 'last');
+        url.searchParams.set('options[unavailable_products]', 'last');
+
+        this._link.href = url.toString();
+        this._link.hidden = false;
+      }
+    }
+
+    customElements.define('am-search-view-all', AmSearchViewAllElement);
+  })();
+{% endjavascript %}

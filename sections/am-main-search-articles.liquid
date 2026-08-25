@@ -1,0 +1,43 @@
+{%- comment -%}
+  Section: Articles (Blog posts) search results
+  用于 /search?section_id=am-main-search-articles&q=...&type=article...
+{%- endcomment -%}
+
+<section
+  class="am-main-search am-main-search--articles"
+  data-section-type="am-main-search-articles"
+  data-results-count="{{ search.results_count | default: 0 }}"
+>
+  {% paginate search.results by settings.pagination_results_per_page %}
+    <div data-remote-panel>
+      {% if search.performed and search.results_count > 0 %}
+        <div class="am-main-search__results">
+          <div class="am-main-search__grid">
+            {% for item in search.results %}
+              {% if item.object_type == 'article' %}
+                {% render 'article-card', article: item %}
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          {% render 'am-pagination', paginate: paginate %}
+        </div>
+      {% elsif search.performed and search.terms != blank %}
+        <p class="am-main-search__empty">
+          {{ 'search.results.empty' | t }}
+        </p>
+      {% endif %}
+    </div>
+  {% endpaginate %}
+</section>
+
+{% stylesheet %}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "am Main search (Articles)",
+  "tag": "section",
+  "settings": []
+}
+{% endschema %}

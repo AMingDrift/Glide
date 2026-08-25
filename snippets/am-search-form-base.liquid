@@ -1,0 +1,186 @@
+{% doc %}
+  Base reusable search form with input + clear button + submit button, implemented as a Web Component.
+
+  统一输出：
+  - <form action="{{ routes.search_url }}" method="get" role="search">
+  - 一个 type="search" 的输入框 name="q"
+  - 三个固定的 hidden 字段：type=product, options[prefix]=last, options[unavailable_products]=last
+  - 清空按钮 + 提交按钮
+
+  参数（主要用于控制 class 和 id，以便不同场景自定义样式）：
+
+  @param {string} [form_id] - Optional id for the <form>.
+  @param {string} [form_class] - Class for the <form> element.
+  @param {string} [wrapper_class] - Class for the inner field wrapper div.
+  @param {string} [input_id] - Id for the search input. 若不传则自动生成。
+  @param {string} [input_class] - Class for the search input.
+  @param {string} [clear_button_class] - Class for the clear button.
+  @param {string} [submit_button_class] - Class for the submit button.
+  @param {string} [extra_form_attributes] - Extra attributes for the <form>, e.g. data-*.
+{% enddoc %}
+
+{% liquid
+  assign form_id_attr = form_id | default: ''
+
+  if input_id != blank
+    assign input_id_value = input_id
+  elsif form_id_attr != ''
+    assign input_id_value = form_id_attr | append: '-input'
+  else
+    assign input_id_value = ''
+  endif
+%}
+
+<am-search-form
+  class="am-search-form-root"
+  data-input-id="{{ input_id_value }}"
+>
+  <form
+    action="{{ routes.search_url }}"
+    method="get"
+    role="search"
+    {% if form_id_attr != '' %}
+      id="{{ form_id_attr }}"
+    {% endif %}
+    class="{{ form_class }}"
+    {{ extra_form_attributes }}
+  >
+    <div class="{{ wrapper_class }}">
+      <input
+        id="{{ input_id_value }}"
+        class="{{ input_class }}"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="{{ 'search.general.placeholder' | t }}"
+        autocomplete="on"
+        aria-label="{{ 'search.general.title' | t }}"
+      >
+
+      <input type="hidden" name="type" value="product">
+      <input type="hidden" name="options[prefix]" value="last">
+      <input type="hidden" name="options[unavailable_products]" value="last">
+
+      <button
+        type="button"
+        class="{{ clear_button_class }}"
+        aria-label="{{ 'search.general.clear' | t }}"
+        data-search-clear
+      >
+        {% render 'icon-close' %}
+      </button>
+
+      <button
+        class="{{ submit_button_class }}"
+        type="submit"
+        aria-label="{{ 'search.general.submit' | t }}"
+      >
+        {% render 'icon-search' %}
+      </button>
+    </div>
+  </form>
+</am-search-form>
+
+{% stylesheet %}
+  .am-search-form-root {
+    display: block;
+    width: 100%;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    if (!window.customElements || customElements.get('am-search-form')) return;
+
+    class AmSearchFormElement extends HTMLElement {
+      constructor() {
+        super();
+        this._input = null;
+        this._clearBtn = null;
+        this._onInput = this._onInput.bind(this);
+        this._onClearClick = this._onClearClick.bind(this);
+      }
+
+      connectedCallback() {
+        if (!this._input) {
+          this._resolveElements();
+        }
+        this._updateClearVisibility();
+      }
+
+      disconnectedCallback() {
+        if (this._input) {
+          this._input.removeEventListener('input', this._onInput);
+        }
+        if (this._clearBtn) {
+          this._clearBtn.removeEventListener('click', this._onClearClick);
+        }
+      }
+
+      _resolveElements() {
+        var inputId = this.getAttribute('data-input-id');
+        var input = null;
+
+        if (inputId) {
+          input = this.querySelector('#' + CSS.escape(inputId));
+        }
+        if (!input) {
+          input = this.querySelector('input[type="search"]');
+        }
+
+        var clearBtn = this.querySelector('[data-search-clear]');
+
+        if (!input || !clearBtn) {
+          return;
+        }
+
+        this._input = input;
+        this._clearBtn = clearBtn;
+
+        this._input.addEventListener('input', this._onInput);
+        this._clearBtn.addEventListener('click', this._onClearClick);
+      }
+
+      _onInput() {
+        this._updateClearVisibility();
+      }
+
+      _onClearClick(event) {
+        event.preventDefault();
+        if (!this._input) return;
+
+        this._input.value = '';
+        this._updateClearVisibility();
+
+        var evt;
+        try {
+          evt = new Event('input', { bubbles: true });
+        } catch (e) {
+          evt = document.createEvent('Event');
+          evt.initEvent('input', true, false);
+        }
+        this._input.dispatchEvent(evt);
+
+        try {
+          this._input.focus({ preventScroll: true });
+        } catch (e2) {
+          try {
+            this._input.focus();
+          } catch (e3) {}
+        }
+      }
+
+      _updateClearVisibility() {
+        if (!this._input || !this._clearBtn) return;
+
+        if ((this._input.value || '').trim() !== '') {
+          this._clearBtn.style.display = 'inline-flex';
+        } else {
+          this._clearBtn.style.display = 'none';
+        }
+      }
+    }
+
+    customElements.define('am-search-form', AmSearchFormElement);
+  })();
+{% endjavascript %}
