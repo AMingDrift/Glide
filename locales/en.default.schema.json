@@ -94,16 +94,6 @@
         }
       }
     },
-    "blogs": {
-      "settings": {
-        "show_tags": "Show tags filter"
-      }
-    },
-    "sections": {
-      "blog": {
-        "category": "Blog"
-      }
-    },
     "badges": {
       "name": "Badges",
       "settings": {
@@ -3736,6 +3726,14 @@
       "presets": {
         "name": "Collapsible content"
       }
+    },
+    "blog": {
+        "category": "Blog"
+      }
+  },
+   "blogs": {
+      "settings": {
+        "show_tags": "Show tags filter"
+      }
     }
-  }
 }
