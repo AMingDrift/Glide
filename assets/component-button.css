@@ -302,17 +302,6 @@ popup-pill[open] .button--pill:focus-visible {
   transform: none;
 }
 
-/* 激活态 hover / focus-visible，可以略微加一点阴影提亮 */
-.button--pill-toggle--invert[aria-expanded="true"]:hover,
-.button--pill-toggle--invert[aria-pressed="true"]:hover,
-.button--pill-toggle--invert[aria-expanded="true"]:focus-visible,
-.button--pill-toggle--invert[aria-pressed="true"]:focus-visible {
-  background: rgb(var(--color-foreground));
-  color: rgb(var(--color-background));
-  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-}
-
-
 /* 激活态 active：略收回阴影 */
 .button--pill-toggle--invert[aria-expanded="true"]:active,
 .button--pill-toggle--invert[aria-pressed="true"]:active {
