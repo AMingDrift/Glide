@@ -13,19 +13,30 @@
         Debug – section.settings.show_tags:
         {% if section.settings.show_tags %}true{% else %}false{% endif %}
       </p>
-      <p>
-        Debug – blog object present:
-        {% if blog %}yes{% else %}no{% endif %}
-      </p>
       <p>Debug – blog.articles_count: {{ blog.articles_count }}</p>
       <p>Debug – blog.all_tags size: {{ blog.all_tags | size }}</p>
       <p>Debug – blog.all_tags raw: {{ blog.all_tags | json }}</p>
-      <p>Debug – current_tags: {{ current_tags | join: ', ' }}</p>
+
+      <hr>
+
+      <p>Debug – per-article tags:</p>
+      <ul>
+        {%- for article in blog.articles -%}
+          <li>
+            {{ article.title }} – tags:
+            {% if article.tags.size > 0 %}
+              {{ article.tags | join: ', ' }}
+            {% else %}
+              (no tags)
+            {% endif %}
+          </li>
+        {%- endfor -%}
+      </ul>
     </div>
 
     {%- if section.settings.show_tags and blog.all_tags.size > 0 -%}
+      <!-- 你的 tags pill 导航保持不变 -->
       <div class="am-main-blog__tags">
-        {%- comment -%} All 标签 {%- endcomment -%}
         <a
           href="{{ blog.url }}"
           class="am-main-blog__tag button--pill-toggle--invert"
@@ -35,7 +46,6 @@
           {{ 'blogs.tags.all' | t }}
         </a>
 
-        {%- comment -%} 其他标签 {%- endcomment -%}
         {%- for tag in blog.all_tags -%}
           {%- assign tag_handle = tag | handle -%}
           <a
