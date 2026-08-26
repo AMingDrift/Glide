@@ -15,7 +15,7 @@
           <div class="am-main-search__grid">
             {% for item in search.results %}
               {% if item.object_type == 'article' %}
-                {% render 'article-card', article: item %}
+                {% render 'am-article-card', article: item %}
               {% endif %}
             {% endfor %}
           </div>
