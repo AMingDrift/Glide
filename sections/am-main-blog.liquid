@@ -8,9 +8,58 @@
   <header class="am-main-blog__header">
     <h1 class="am-main-blog__title">{{ blog.title }}</h1>
 
+    <div class="am-main-blog__debug">
+      <p>Debug – blog.handle: {{ blog.handle }}</p>
+      <p>Debug – blog.url: {{ blog.url }}</p>
+      <p>Debug – request.path: {{ request.path }}</p>
+
+      <p>
+        Debug – section.settings.show_tags:
+        {% if section.settings.show_tags %}true{% else %}false{% endif %}
+      </p>
+
+      <p>Debug – blog.articles_count: {{ blog.articles_count }}</p>
+
+      <p>Debug – blog.all_tags size: {{ blog.all_tags | size }}</p>
+      <p>Debug – blog.all_tags raw: {{ blog.all_tags | json }}</p>
+
+      <p>Debug – blog.tags size: {{ blog.tags | size }}</p>
+      <p>Debug – blog.tags raw: {{ blog.tags | json }}</p>
+
+      <p>
+        Debug – current_tags:
+        {% if current_tags and current_tags.size > 0 %}
+          {{ current_tags | join: ', ' }}
+        {% else %}
+          (none)
+        {% endif %}
+      </p>
+
+      <hr>
+
+      <p>Debug – per-article tags:</p>
+      <ul>
+        {%- for article in blog.articles -%}
+          <li>
+            {{ article.title }} – tags:
+            {% if article.tags.size > 0 %}
+              {{ article.tags | join: ', ' }}
+            {% else %}
+              (no tags)
+            {% endif %}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    {%- comment -%}
+      这里下面保持你原来的 tags pill 代码，不动：
+      - if section.settings.show_tags and blog.tags.size > 0 / blog.all_tags.size > 0
+      - 循环 blog.tags / blog.all_tags
+    {%- endcomment -%}
+
     {%- if section.settings.show_tags and blog.tags.size > 0 -%}
       <div class="am-main-blog__tags">
-        {%- comment -%} All 标签 {%- endcomment -%}
         <a
           href="{{ blog.url }}"
           class="am-main-blog__tag button--pill-toggle--invert"
@@ -20,7 +69,6 @@
           {{ 'blogs.tags.all' | t }}
         </a>
 
-        {%- comment -%} 其他标签 {%- endcomment -%}
         {%- for tag in blog.tags -%}
           {%- assign tag_handle = tag | handle -%}
           <a
