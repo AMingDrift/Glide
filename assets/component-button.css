@@ -303,8 +303,6 @@ popup-pill[open] .button--pill:focus-visible {
 }
 
 /* 激活态 hover / focus-visible：反转到底色 + 轻微浮起 */
-.button--pill-toggle--invert[aria-expanded="true"]:hover,
-.button--pill-toggle--invert[aria-pressed="true"]:hover,
 .button--pill-toggle--invert[aria-expanded="true"]:focus-visible,
 .button--pill-toggle--invert[aria-pressed="true"]:focus-visible {
   background: rgb(var(--color-button-text));
