@@ -262,22 +262,31 @@ popup-pill[open] .button--pill:focus-visible {
     0 0 0 3px rgba(var(--color-foreground), 0.35);
 }
 
-/* ========= 关键：基于 aria-expanded 的“激活”视觉 ========= */
+/* ========= 关键：基于 aria-expanded / aria-pressed 的“激活”视觉 ========= */
 
-/* 当 aria-expanded="true" 时认为是展开（active） */
-.button--pill-toggle[aria-expanded="true"] {
+/*
+  - 当 aria-expanded="true" 时，认为是展开（active），用于下拉、弹层类控件
+  - 当 aria-pressed="true" 时，认为是按下（active），用于切换按钮 / tabs 等
+  两者共用同一套视觉样式
+*/
+
+/* 展开/按下 状态（active） */
+.button--pill-toggle[aria-expanded="true"],
+.button--pill-toggle[aria-pressed="true"] {
   background-color: rgba(var(--color-foreground), 0.1);
   color: rgba(var(--color-foreground), 0.96);
 }
 
-/* 展开状态下 hover 仍保持同样颜色，不跳来跳去 */
-.button--pill-toggle[aria-expanded="true"]:hover {
+/* 展开/按下 状态下 hover 仍保持同样颜色，不跳来跳去 */
+.button--pill-toggle[aria-expanded="true"]:hover,
+.button--pill-toggle[aria-pressed="true"]:hover {
   background-color: rgba(var(--color-foreground), 0.1);
   color: rgba(var(--color-foreground), 0.96);
 }
 
-/* 展开 + 键盘 focus-visible：高亮 + ring */
-.button--pill-toggle[aria-expanded="true"]:focus-visible {
+/* 展开/按下 + 键盘 focus-visible：高亮 + ring */
+.button--pill-toggle[aria-expanded="true"]:focus-visible,
+.button--pill-toggle[aria-pressed="true"]:focus-visible {
   box-shadow:
     0 0 0 1px rgba(var(--color-background), 1),
     0 0 0 3px rgba(var(--color-foreground), 0.35);
