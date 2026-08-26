@@ -15,7 +15,7 @@
           <div class="am-main-search__list am-main-search__list--pages">
             {% for item in search.results %}
               {% if item.object_type == 'page' %}
-                {% render 'page-card', page: item %}
+                {% render 'am-page-card', page: item %}
               {% endif %}
             {% endfor %}
           </div>
