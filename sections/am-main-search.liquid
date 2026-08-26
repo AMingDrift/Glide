@@ -252,24 +252,6 @@
     font-size: 0.85em;
   }
 
-  /* 让 aria-pressed 复用 button--pill-toggle 的“激活”视觉 */
-  .button--pill-toggle[aria-expanded='true'],
-  .button--pill-toggle[aria-pressed='true'] {
-    background-color: rgba(var(--color-foreground), 0.1);
-    color: rgba(var(--color-foreground), 0.96);
-  }
-
-  .button--pill-toggle[aria-expanded='true']:hover,
-  .button--pill-toggle[aria-pressed='true']:hover {
-    background-color: rgba(var(--color-foreground), 0.1);
-    color: rgba(var(--color-foreground), 0.96);
-  }
-
-  .button--pill-toggle[aria-expanded='true']:focus-visible,
-  .button--pill-toggle[aria-pressed='true']:focus-visible {
-    box-shadow: 0 0 0 1px rgba(var(--color-background), 1), 0 0 0 3px rgba(var(--color-foreground), 0.35);
-  }
-
   .am-main-search__filters-wrapper {
     margin: 0 0 1.5rem;
     padding: 0;
