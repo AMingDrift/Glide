@@ -29,7 +29,7 @@
   <div class="am-main-search__tabs" data-am-search-tabs>
     <button
       type="button"
-      class="am-main-search__tab button--pill-toggle am-main-search__tab--product"
+      class="am-main-search__tab button--pill-toggle--invert am-main-search__tab--product"
       data-search-tab
       data-type="product"
       aria-pressed="true"
@@ -38,23 +38,9 @@
       <span class="am-main-search__tab-count" data-tab-count="product">({{ am_products_count }})</span>
     </button>
 
-    {%- comment -%}
-      Collection tab 暂时下线，后续再启用
-      <button
-        type="button"
-        class="am-main-search__tab button--pill-toggle am-main-search__tab--collection"
-        data-search-tab
-        data-type="collection"
-        aria-pressed="false"
-      >
-        <span>Collections</span>
-        <span class="am-main-search__tab-count" data-tab-count="collection">(0)</span>
-      </button>
-    {%- endcomment -%}
-
     <button
       type="button"
-      class="am-main-search__tab button--pill-toggle am-main-search__tab--article"
+      class="am-main-search__tab button--pill-toggle--invert am-main-search__tab--article"
       data-search-tab
       data-type="article"
       aria-pressed="false"
@@ -65,7 +51,7 @@
 
     <button
       type="button"
-      class="am-main-search__tab button--pill-toggle am-main-search__tab--page"
+      class="am-main-search__tab button--pill-toggle--invert am-main-search__tab--page"
       data-search-tab
       data-type="page"
       aria-pressed="false"
