@@ -297,7 +297,7 @@ popup-pill[open] .button--pill:focus-visible {
 .button--pill-toggle--invert[aria-expanded="true"],
 .button--pill-toggle--invert[aria-pressed="true"] {
   background: rgba(var(--color-foreground), 0.8);
-  color: rgba(var(--color-background), 0.06);
+  color: rgba(var(--color-background), 0.8);
   box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   transform: none;
 }
