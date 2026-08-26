@@ -296,7 +296,7 @@ popup-pill[open] .button--pill:focus-visible {
 /* 激活态：纯反色，保证对比度 */
 .button--pill-toggle--invert[aria-expanded="true"],
 .button--pill-toggle--invert[aria-pressed="true"] {
-  background: rgb(var(--color-foreground));
+  background: rgb(var(--color-foreground), 0.9);
   color: rgb(var(--color-background));
   box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   transform: none;
