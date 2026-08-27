@@ -107,7 +107,7 @@
       <div class="am-main-search__results">
         {%- if first_row_articles != '' and first_row_articles.size > 0 -%}
           <div
-            class="am-main-search__grid am-main-blog__grid--first-row"
+            class="am-card-grid am-main-blog__grid--first-row"
             style="--am-blog-first-row-columns: {{ first_row_articles.size | at_most: first_row_columns }}"
           >
             {%- for article in first_row_articles -%}
@@ -117,7 +117,7 @@
         {%- endif -%}
 
         {%- if remaining_articles.size > 0 -%}
-          <div class="am-main-search__grid">
+          <div class="am-card-grid">
             {%- for article in remaining_articles -%}
               {%- render 'am-article-card', article: article -%}
             {%- endfor -%}
