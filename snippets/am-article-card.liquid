@@ -69,28 +69,6 @@
     }
   }
 
-  .article-card__media--square {
-    aspect-ratio: 1 / 1;
-  }
-
-  .article-card__media--standard {
-    aspect-ratio: 4 / 3;
-  }
-
-  .article-card__media--landscape {
-    aspect-ratio: 16 / 9;
-  }
-
-  .article-card__media--portrait {
-    aspect-ratio: 3 / 4;
-  }
-
-  .article-card__media--wide {
-    aspect-ratio: 21 / 9;
-  }
-
-  /* natural: 不加任何 aspect-ratio 的修饰类 */
-
   .article-card:hover {
     background-color: rgba(var(--color-background-contrast), 0.12);
     box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.25), 0 10px 20px rgba(var(--color-shadow), 0.18);
@@ -100,9 +78,38 @@
   .article-card__media {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1;
     overflow: hidden;
     background: rgba(0, 0, 0, 0.04);
+  }
+
+  /* 默认方形（square） */
+  .article-card__media--square {
+    aspect-ratio: 1 / 1;
+  }
+
+  /* natural: 不强制比例，留给图片原始比例控制，可以不写 aspect-ratio */
+  .article-card__media--natural {
+    /* no fixed aspect-ratio */
+  }
+
+  /* standard: 稍微横向一些的标准比例 */
+  .article-card__media--standard {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* landscape: 更横的横图 */
+  .article-card__media--landscape {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* portrait: 竖图 */
+  .article-card__media--portrait {
+    aspect-ratio: 3 / 4;
+  }
+
+  /* wide: 超宽横图 */
+  .article-card__media--wide {
+    aspect-ratio: 21 / 9;
   }
 
   .article-card__image {
