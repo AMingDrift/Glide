@@ -88,12 +88,41 @@
 
   {%- paginate blog.articles by settings.pagination_results_per_page -%}
     {% if blog.articles_count > 0 %}
+      {%- assign first_row_columns = section.settings.first_row_columns | default: 0 -%}
+
+      {%- comment -%}
+        只对当前分页内的 articles 做拆分，而不是整个 blog.articles_count，
+        避免在后续分页中出现空第一行的情况。
+      {%- endcomment -%}
+      {%- assign page_articles = paginate.items -%}
+
+      {%- if first_row_columns > 0 -%}
+        {%- assign first_row_articles = page_articles | slice: 0, first_row_columns -%}
+        {%- assign remaining_articles = page_articles | slice: first_row_columns, page_articles.size -%}
+      {%- else -%}
+        {%- assign first_row_articles = '' -%}
+        {%- assign remaining_articles = page_articles -%}
+      {%- endif -%}
+
       <div class="am-main-search__results">
-        <div class="am-main-search__grid">
-          {%- for article in blog.articles -%}
-            {%- render 'am-article-card', article: article -%}
-          {%- endfor -%}
-        </div>
+        {%- if first_row_articles != '' and first_row_articles.size > 0 -%}
+          <div
+            class="am-main-search__grid am-main-blog__grid--first-row"
+            style="--am-blog-first-row-columns: {{ first_row_articles.size | at_most: first_row_columns }}"
+          >
+            {%- for article in first_row_articles -%}
+              {%- render 'am-article-card', article: article -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if remaining_articles.size > 0 -%}
+          <div class="am-main-search__grid">
+            {%- for article in remaining_articles -%}
+              {%- render 'am-article-card', article: article -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
 
         {%- render 'am-pagination', paginate: paginate -%}
       </div>
