@@ -16,7 +16,7 @@
         assign ratio_class = 'article-card__media--square'
     endcase
   -%}
-
+  {{ image_ratio }}
   <a href="{{ article.url }}" class="article-card">
     {% assign has_image = article.image | default: null %}
 
