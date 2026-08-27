@@ -59,7 +59,7 @@
           {%- endcomment -%}
           <div class="am-card-grid">
             {%- for article in blog.articles offset: first_row_columns_int -%}
-              {%- render 'am-article-card', article: article -%}
+              {%- render 'am-article-card', article: article, image_ratio: section.settings.image_ratio -%}
             {%- endfor -%}
           </div>
         {%- else -%}
@@ -68,7 +68,7 @@
           {%- endcomment -%}
           <div class="am-card-grid">
             {%- for article in blog.articles -%}
-              {%- render 'am-article-card', article: article -%}
+              {%- render 'am-article-card', article: article, image_ratio: section.settings.image_ratio -%}
             {%- endfor -%}
           </div>
         {%- endif -%}
