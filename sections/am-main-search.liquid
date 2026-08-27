@@ -94,7 +94,7 @@
         <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
           {% if search.performed and search.results_count > 0 %}
             <div class="am-main-search__results">
-              <div class="am-main-search__grid">
+              <div class="am-card-grid">
                 {% for item in search.results %}
                   {% if item.object_type == 'product' %}
                     {% render 'product-card', product: item %}
@@ -266,7 +266,7 @@
     gap: 1.5rem;
   }
 
-  .am-main-search__grid {
+  .am-card-grid {
     display: grid;
     gap: 1rem;
     grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
@@ -295,7 +295,7 @@
       padding-inline: 16px;
     }
 
-    .am-main-search__grid {
+    .am-card-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
