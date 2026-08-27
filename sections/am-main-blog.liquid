@@ -50,7 +50,7 @@
             style="--am-grid-columns-desktop: {{ first_row_columns_int }};"
           >
             {%- for article in blog.articles limit: first_row_columns_int -%}
-              {%- render 'am-article-card', article: article -%}
+              {%- render 'am-article-card', article: article, image_ratio: section.settings.image_ratio -%}
             {%- endfor -%}
           </div>
 
