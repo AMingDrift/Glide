@@ -1,9 +1,27 @@
 {% if article and article != empty %}
+  {%- liquid
+    assign ratio = image_ratio | default: 'square'
+    case ratio
+      when 'natural'
+        assign ratio_class = 'article-card__media--natural'
+      when 'standard'
+        assign ratio_class = 'article-card__media--standard'
+      when 'landscape'
+        assign ratio_class = 'article-card__media--landscape'
+      when 'portrait'
+        assign ratio_class = 'article-card__media--portrait'
+      when 'wide'
+        assign ratio_class = 'article-card__media--wide'
+      else
+        assign ratio_class = 'article-card__media--square'
+    endcase
+  -%}
+
   <a href="{{ article.url }}" class="article-card">
     {% assign has_image = article.image | default: null %}
 
     {% if has_image %}
-      <div class="article-card__media">
+      <div class="article-card__media {{ ratio_class }}">
         {{
           article.image
           | image_url: width: 600
