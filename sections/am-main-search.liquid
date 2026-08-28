@@ -425,39 +425,13 @@
         if (!q) return;
 
         var basePath = window.location.pathname || '/search';
+        var mainSectionId = section.getAttribute('data-section-id');
 
-        var perPageConfig = {
-          product: 0,
-          article: 0,
-          page: 0,
-        };
-
-        if (section && section.dataset) {
-          var productsPerPage = parseInt(section.dataset.productsPerPage, 10);
-          var articlesPerPage = parseInt(section.dataset.articlesPerPage, 10);
-          var pagesPerPage = parseInt(section.dataset.pagesPerPage, 10);
-
-          if (!isNaN(productsPerPage) && productsPerPage > 0) {
-            perPageConfig.product = productsPerPage;
-          }
-          if (!isNaN(articlesPerPage) && articlesPerPage > 0) {
-            perPageConfig.article = articlesPerPage;
-          }
-          if (!isNaN(pagesPerPage) && pagesPerPage > 0) {
-            perPageConfig.page = pagesPerPage;
-          }
-        }
-
-        console.log('perPageConfig', perPageConfig);
-        function fetchPanel(type, sectionId) {
+        function fetchPanel(type) {
           var url = new URL(basePath, window.location.origin);
           url.searchParams.set('q', q);
           url.searchParams.set('type', type);
-          url.searchParams.set('section_id', sectionId);
-
-          if (perPageConfig[type] && perPageConfig[type] > 0) {
-            url.searchParams.set('per_page', String(perPageConfig[type]));
-          }
+          url.searchParams.set('section_id', mainSectionId);
 
           return fetch(url.toString(), {
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -470,59 +444,52 @@
               var temp = document.createElement('div');
               temp.innerHTML = htmlText;
 
-              var remoteWrapper = temp.querySelector('[data-remote-panel]');
               var localPanel = panels[type];
+              if (!localPanel) return;
 
-              if (localPanel && remoteWrapper) {
+              var remoteWrapper = temp.querySelector('[data-remote-panel="' + type + '"]');
+              if (remoteWrapper) {
                 localPanel.innerHTML = remoteWrapper.innerHTML;
               }
 
-              var totalCount = 0;
-              var remoteSection = temp.querySelector('[data-section-type="' + sectionId + '"]');
-              if (remoteSection && remoteSection.getAttribute('data-results-count')) {
-                totalCount = parseInt(remoteSection.getAttribute('data-results-count'), 10) || 0;
-              } else {
-                var items = localPanel ? localPanel.querySelectorAll('.article-card, .page-result-card') : [];
-                totalCount = items.length;
-              }
+              var items = localPanel.querySelectorAll('.article-card, .page-result-card');
+              var totalCount = items.length;
 
               var countEl = tabCountEls[type];
               if (countEl) {
                 countEl.textContent = '(' + totalCount + ')';
               }
 
-              if (localPanel) {
-                localPanel.addEventListener('click', function (event) {
-                  var link = event.target.closest('.am-pagination__link');
-                  if (!link || !localPanel.contains(link)) return;
+              localPanel.addEventListener('click', function (event) {
+                var link = event.target.closest('.am-pagination__link');
+                if (!link || !localPanel.contains(link)) return;
 
-                  event.preventDefault();
-                  var href = link.getAttribute('href');
-                  if (!href) return;
+                event.preventDefault();
+                var href = link.getAttribute('href');
+                if (!href) return;
 
-                  var pageUrl = new URL(href, window.location.origin);
-                  pageUrl.searchParams.set('q', q);
-                  pageUrl.searchParams.set('type', type);
-                  pageUrl.searchParams.set('section_id', sectionId);
+                var pageUrl = new URL(href, window.location.origin);
+                pageUrl.searchParams.set('q', q);
+                pageUrl.searchParams.set('type', type);
+                pageUrl.searchParams.set('section_id', mainSectionId);
 
-                  fetch(pageUrl.toString(), {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                fetch(pageUrl.toString(), {
+                  headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                })
+                  .then(function (response) {
+                    if (!response.ok) throw new Error('Section page request failed: ' + type);
+                    return response.text();
                   })
-                    .then(function (response) {
-                      if (!response.ok) throw new Error('Section page request failed: ' + type);
-                      return response.text();
-                    })
-                    .then(function (htmlText) {
-                      var temp2 = document.createElement('div');
-                      temp2.innerHTML = htmlText;
-                      var remote2 = temp2.querySelector('[data-remote-panel]');
-                      if (remote2) {
-                        localPanel.innerHTML = remote2.innerHTML;
-                      }
-                    })
-                    .catch(function () {});
-                });
-              }
+                  .then(function (htmlText) {
+                    var temp2 = document.createElement('div');
+                    temp2.innerHTML = htmlText;
+                    var remote2 = temp2.querySelector('[data-remote-panel="' + type + '"]');
+                    if (remote2) {
+                      localPanel.innerHTML = remote2.innerHTML;
+                    }
+                  })
+                  .catch(function () {});
+              });
             })
             .catch(function () {
               var localPanel = panels[type];
@@ -530,8 +497,8 @@
             });
         }
 
-        fetchPanel('article', 'am-main-search-articles');
-        fetchPanel('page', 'am-main-search-pages');
+        fetchPanel('article');
+        fetchPanel('page');
       })();
 
       if (window.amInitMainSearchPredictive) {
