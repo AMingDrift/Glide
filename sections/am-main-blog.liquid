@@ -38,7 +38,7 @@
   {%- liquid
     assign per_page = settings.pagination_results_per_page
 
-    if section.settings.use_global_pagination == false and section.settings.results_per_page != blank
+    if section.settings.use_custom_pagination and section.settings.results_per_page != blank
       assign per_page = section.settings.results_per_page
     endif
   -%}
