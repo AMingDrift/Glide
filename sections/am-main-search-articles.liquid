@@ -26,7 +26,11 @@
     <p>request.query_string: {{ request.query_string }}</p>
   </div>
   {% paginate search.results by per_page %}
-    <div data-remote-panel>
+    <div
+      data-remote-panel
+      data-section-type="{{ section.id }}"
+      data-results-count="{{ paginate.items }}"
+    >
       {% if search.performed and search.results_count > 0 %}
         <div class="am-main-search__results">
           <div class="am-card-grid">
