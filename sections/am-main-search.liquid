@@ -410,6 +410,10 @@
           url.searchParams.set('type', type);
           url.searchParams.set('section_id', sectionId);
 
+          if (perPageConfig[type] && perPageConfig[type] > 0) {
+            url.searchParams.set('per_page', String(perPageConfig[type]));
+          }
+
           return fetch(url.toString(), {
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
           })
