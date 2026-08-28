@@ -35,7 +35,15 @@
     {%- endif -%}
   </header>
 
-  {%- paginate blog.articles by settings.pagination_results_per_page -%}
+  {%- liquid
+    assign per_page = settings.pagination_results_per_page
+
+    if section.settings.use_global_pagination == false and section.settings.results_per_page != blank
+      assign per_page = section.settings.results_per_page
+    endif
+  -%}
+
+  {%- paginate blog.articles by per_page -%}
     {% if blog.articles_count > 0 %}
       {%- assign first_row_columns_setting = section.settings.first_row_columns | default: 0 -%}
       {%- assign first_row_columns_int = first_row_columns_setting | plus: 0 -%}
