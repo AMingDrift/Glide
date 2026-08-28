@@ -226,13 +226,24 @@
       "default": true
     },
     {
+      "type": "header",
+      "content": "t:pagination.settings.header"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_pagination",
+      "label": "t:pagination.settings.use_custom_pagination",
+      "default": false
+    },
+    {
       "type": "range",
       "id": "results_per_page",
-      "label": "Results per page",
-      "min": 6,
+      "label": "t:pagination.settings.results_per_page",
+      "min": 4,
       "max": 48,
       "step": 2,
-      "default": 12
+      "default": 12,
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
     },
     {
       "type": "range",
