@@ -508,10 +508,44 @@
 
     window.amInitMainSearch = initAmMainSearch;
 
+    // 前台初始化
     document.addEventListener('DOMContentLoaded', function () {
       var section = document.querySelector('[data-section-type="am-main-search"]');
       if (!section) return;
       initAmMainSearch(section);
+    });
+
+    // Theme Editor: section 加载时重新初始化
+    document.addEventListener('shopify:section:load', function (event) {
+      var container = event.target;
+      if (!container) return;
+
+      var section = container.querySelector('[data-section-type="am-main-search"]');
+      if (!section) return;
+
+      initAmMainSearch(section);
+    });
+
+    // Theme Editor: section 被选中时（例如点左侧 section 名称）
+    document.addEventListener('shopify:section:select', function (event) {
+      var container = event.target;
+      if (!container) return;
+
+      var section = container.querySelector('[data-section-type="am-main-search"]');
+      if (!section) return;
+
+      initAmMainSearch(section);
+    });
+
+    // 可选：section 卸载时清理标记（防止再次加载时无法重初始化）
+    document.addEventListener('shopify:section:unload', function (event) {
+      var container = event.target;
+      if (!container) return;
+
+      var section = container.querySelector('[data-section-type="am-main-search"]');
+      if (!section) return;
+
+      section.__amMainSearchInitialized = false;
     });
   })();
 {% endjavascript %}
