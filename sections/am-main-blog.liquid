@@ -168,19 +168,19 @@
     },
     {
       "type": "checkbox",
-      "id": "use_global_pagination",
-      "label": "t:pagination.settings.use_global_pagination",
-      "default": true
+      "id": "use_custom_pagination",
+      "label": "t:pagination.settings.use_custom_pagination",
+      "default": false
     },
     {
       "type": "range",
       "id": "results_per_page",
       "label": "t:pagination.settings.results_per_page",
-      "min": 6,
+      "min": 4,
       "max": 48,
       "step": 2,
       "default": 12,
-      "visible_if": "{{ section.settings.use_global_pagination == false }}"
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
     },
     {
       "type": "range",
