@@ -88,6 +88,26 @@
     {% endif %}
   </form>
 
+  {%- liquid
+    assign default_per_page = settings.pagination_results_per_page
+
+    assign products_per_page = default_per_page
+    assign articles_per_page = default_per_page
+    assign pages_per_page = default_per_page
+
+    if section.settings.use_custom_pagination
+      if section.settings.products_results_per_page != blank
+        assign products_per_page = section.settings.products_results_per_page
+      endif
+      if section.settings.articles_results_per_page != blank
+        assign articles_per_page = section.settings.articles_results_per_page
+      endif
+      if section.settings.pages_results_per_page != blank
+        assign pages_per_page = section.settings.pages_results_per_page
+      endif
+    endif
+  -%}
+
   <div class="am-main-search__panels" data-am-search-panels>
     {%- liquid
       assign products_per_page = settings.pagination_results_per_page
@@ -404,6 +424,8 @@
             perPageConfig.page = pagesPerPage;
           }
         }
+
+        console.log('perPageConfig', perPageConfig);
         function fetchPanel(type, sectionId) {
           var url = new URL(basePath, window.location.origin);
           url.searchParams.set('q', q);
