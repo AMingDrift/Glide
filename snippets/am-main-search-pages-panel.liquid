@@ -22,3 +22,15 @@
     {{ 'search.results.empty' | t }}
   </p>
 {% endif %}
+
+{% stylesheet %}
+  .am-main-search__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .am-main-search__list--pages .page-result-card {
+    padding: 0.75rem 0;
+  }
+{% endstylesheet %}
