@@ -8,7 +8,6 @@
   data-section-type="am-main-search-pages"
   data-results-count="{{ search.results_count | default: 0 }}"
 >
-  adsfb
   {%- liquid
     assign per_page_param = request.params.per_page
     assign per_page = per_page_param | plus: 0

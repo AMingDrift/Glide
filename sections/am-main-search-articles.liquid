@@ -16,6 +16,7 @@
       assign per_page = settings.pagination_results_per_page
     endif
   -%}
+  fff
   {{ per_page }}
   {% paginate search.results by per_page %}
     <div data-remote-panel>
