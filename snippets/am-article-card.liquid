@@ -1,3 +1,10 @@
+{% doc %}
+  Article card snippet.
+
+  @param {article} article - Blog article object to render.
+  @param {string} [image_ratio] - Optional image ratio (natural, square, standard, landscape, portrait, wide).
+{% enddoc %}
+
 {% if article and article != empty %}
   {%- liquid
     assign ratio = image_ratio | default: 'square'
@@ -16,35 +23,40 @@
         assign ratio_class = 'article-card__media--square'
     endcase
   -%}
-  <a href="{{ article.url }}" class="article-card">
-    {% assign has_image = article.image | default: null %}
 
-    {% if has_image %}
-      <div class="article-card__media {{ ratio_class }}">
-        {{
-          article.image
-          | image_url: width: 600
-          | image_tag: loading: 'lazy', class: 'article-card__image', draggable: 'false', alt: article.title
-        }}
+  <article class="article-card">
+    <a href="{{ article.url }}" class="article-card__link">
+      {% assign has_image = article.image | default: null %}
+
+      {% if has_image %}
+        <div class="article-card__media {{ ratio_class }}">
+          {{
+            article.image
+            | image_url: width: 600
+            | image_tag: loading: 'lazy', class: 'article-card__image', draggable: 'false', alt: article.title
+          }}
+        </div>
+      {% endif %}
+
+      <div class="article-card__info">
+        <h2 class="article-card__title">
+          {{ article.title | escape }}
+        </h2>
+
+        <div class="article-card__meta">
+          {% if article.author %}
+            <span class="article-card__meta-author">{{ article.author }}</span>
+          {% endif %}
+          {% if article.published_at %}
+            <span class="article-card__meta-separator">·</span>
+            <time class="article-card__meta-date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+              {{ article.published_at | date: '%b %d, %Y' }}
+            </time>
+          {% endif %}
+        </div>
       </div>
-    {% endif %}
-
-    <div class="article-card__info">
-      <h3 class="article-card__title">
-        {{ article.title | escape }}
-      </h3>
-
-      <div class="article-card__meta">
-        {% if article.author %}
-          <span class="article-card__meta-author">{{ article.author }}</span>
-        {% endif %}
-        {% if article.published_at %}
-          <span class="article-card__meta-separator">·</span>
-          <span class="article-card__meta-date">{{ article.published_at | date: '%b %d, %Y' }}</span>
-        {% endif %}
-      </div>
-    </div>
-  </a>
+    </a>
+  </article>
 {% endif %}
 
 {% stylesheet %}
@@ -60,6 +72,15 @@
     text-decoration: none;
     color: inherit;
     transition: box-shadow 180ms ease-out, transform 180ms ease-out, background-color 180ms ease-out;
+  }
+
+  .article-card__link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
   }
 
   @media (min-width: 768px) {
@@ -81,32 +102,25 @@
     background: rgba(0, 0, 0, 0.04);
   }
 
-  /* 默认方形（square） */
   .article-card__media--square {
     aspect-ratio: 1 / 1;
   }
 
-  /* natural: 不强制比例，留给图片原始比例控制，可以不写 aspect-ratio */
   .article-card__media--natural {
-    /* no fixed aspect-ratio */
   }
 
-  /* standard: 稍微横向一些的标准比例 */
   .article-card__media--standard {
     aspect-ratio: 4 / 3;
   }
 
-  /* landscape: 更横的横图 */
   .article-card__media--landscape {
     aspect-ratio: 16 / 9;
   }
 
-  /* portrait: 竖图 */
   .article-card__media--portrait {
     aspect-ratio: 3 / 4;
   }
 
-  /* wide: 超宽横图 */
   .article-card__media--wide {
     aspect-ratio: 21 / 9;
   }
