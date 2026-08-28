@@ -8,14 +8,6 @@
   data-section-type="am-main-search-articles"
   data-results-count="{{ search.results_count | default: 0 }}"
 >
-  {%- liquid
-    assign per_page_param = request.params.per_page
-    assign per_page = per_page_param | plus: 0
-
-    if per_page <= 0
-      assign per_page = settings.pagination_results_per_page
-    endif
-  -%}
   {% assign per_page = section.settings.articles_per_page | default: 8 %}
 
   {% paginate search.results by per_page %}
