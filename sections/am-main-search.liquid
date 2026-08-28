@@ -8,6 +8,9 @@
   data-section-id="{{ section.id }}"
   data-section-type="am-main-search"
   style="--am-grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+  data-products-per-page="{% if section.settings.use_custom_pagination and section.settings.products_results_per_page %}{{ section.settings.products_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
+  data-articles-per-page="{% if section.settings.use_custom_pagination and section.settings.articles_results_per_page %}{{ section.settings.articles_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
+  data-pages-per-page="{% if section.settings.use_custom_pagination and section.settings.pages_results_per_page %}{{ section.settings.pages_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
 >
   {% assign am_products_count = search.results_count | default: 0 %}
 
