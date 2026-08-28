@@ -155,6 +155,26 @@
       "default": true
     },
     {
+      "type": "header",
+      "content": "t:pagination.settings.header"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_global_pagination",
+      "label": "t:pagination.settings.use_global_pagination",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "label": "t:pagination.settings.results_per_page",
+      "min": 6,
+      "max": 48,
+      "step": 2,
+      "default": 12,
+      "visible_if": "{{ section.settings.use_global_pagination == false }}"
+    },
+    {
       "type": "range",
       "id": "first_row_columns",
       "label": "t:blogs.settings.first_row_columns",
