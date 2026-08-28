@@ -1,8 +1,3 @@
-{%- comment -%}
-  Section: Pages search results
-  用于 /search?section_id=am-main-search-pages&q=...&type=page...
-{%- endcomment -%}
-
 <section
   class="am-main-search am-main-search--pages"
   data-section-type="am-main-search-pages"
@@ -18,23 +13,7 @@
   -%}
   {% paginate search.results by per_page %}
     <div data-remote-panel>
-      {% if search.performed and search.results_count > 0 %}
-        <div class="am-main-search__results">
-          <div class="am-main-search__list am-main-search__list--pages">
-            {% for item in search.results %}
-              {% if item.object_type == 'page' %}
-                {% render 'am-page-card', page: item %}
-              {% endif %}
-            {% endfor %}
-          </div>
-
-          {% render 'am-pagination', paginate: paginate %}
-        </div>
-      {% elsif search.performed and search.terms != blank %}
-        <p class="am-main-search__empty">
-          {{ 'search.results.empty' | t }}
-        </p>
-      {% endif %}
+      {% render 'am-main-search-pages-panel', search: search, paginate: paginate %}
     </div>
   {% endpaginate %}
 </section>
