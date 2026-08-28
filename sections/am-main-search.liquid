@@ -383,6 +383,27 @@
 
         var basePath = window.location.pathname || '/search';
 
+        var perPageConfig = {
+          product: 0,
+          article: 0,
+          page: 0,
+        };
+
+        if (section && section.dataset) {
+          var productsPerPage = parseInt(section.dataset.productsPerPage, 10);
+          var articlesPerPage = parseInt(section.dataset.articlesPerPage, 10);
+          var pagesPerPage = parseInt(section.dataset.pagesPerPage, 10);
+
+          if (!isNaN(productsPerPage) && productsPerPage > 0) {
+            perPageConfig.product = productsPerPage;
+          }
+          if (!isNaN(articlesPerPage) && articlesPerPage > 0) {
+            perPageConfig.article = articlesPerPage;
+          }
+          if (!isNaN(pagesPerPage) && pagesPerPage > 0) {
+            perPageConfig.page = pagesPerPage;
+          }
+        }
         function fetchPanel(type, sectionId) {
           var url = new URL(basePath, window.location.origin);
           url.searchParams.set('q', q);
