@@ -106,6 +106,24 @@
         assign pages_per_page = section.settings.pages_results_per_page
       endif
     endif
+
+    assign current_type = 'product'
+
+    if search.results_count > 0
+      assign first_result = search.results | first
+      if first_result.object_type == 'article'
+        assign current_type = 'article'
+      elsif first_result.object_type == 'page'
+        assign current_type = 'page'
+      endif
+    endif
+
+    assign per_page = products_per_page
+    if current_type == 'article'
+      assign per_page = articles_per_page
+    elsif current_type == 'page'
+      assign per_page = pages_per_page
+    endif
   -%}
 
   <div class="am-main-search__panels" data-am-search-panels>
