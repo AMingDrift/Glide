@@ -43,8 +43,6 @@
     endif
   -%}
 
-  {{ per_page }}
-
   {%- paginate blog.articles by per_page -%}
     {% if blog.articles_count > 0 %}
       {%- assign first_row_columns_setting = section.settings.first_row_columns | default: 0 -%}
