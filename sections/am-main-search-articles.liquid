@@ -16,38 +16,21 @@
       assign per_page = settings.pagination_results_per_page
     endif
   -%}
-  <div class="debug-request">
-    <p>request.path: {{ request.path }}</p>
-    <p>request.page_type: {{ request.page_type }}</p>
-    <p>request.host: {{ request.host }}</p>
-    <p>request.locale: {{ request.locale }}</p>
-    <p>request.origin: {{ request.origin }}</p>
-    <p>request.url: {{ request.url }}</p>
-    <p>request.query_string: {{ request.query_string }}</p>
-  </div>
+  {% assign per_page = section.settings.articles_per_page | default: 8 %}
+
   {% paginate search.results by per_page %}
     <div
       data-remote-panel
       data-section-type="{{ section.id }}"
       data-results-count="{{ paginate.items }}"
     >
-      {% if search.performed and search.results_count > 0 %}
-        <div class="am-main-search__results">
-          <div class="am-card-grid">
-            {% for item in search.results %}
-              {% if item.object_type == 'article' %}
-                {% render 'am-article-card', article: item %}
-              {% endif %}
-            {% endfor %}
-          </div>
+      {% for item in search.results %}
+        {% if item.object_type == 'article' %}
+          {% render 'article-card', article: item %}
+        {% endif %}
+      {% endfor %}
 
-          {% render 'am-pagination', paginate: paginate %}
-        </div>
-      {% elsif search.performed and search.terms != blank %}
-        <p class="am-main-search__empty">
-          {{ 'search.results.empty' | t }}
-        </p>
-      {% endif %}
+      {% render 'am-pagination', paginate: paginate %}
     </div>
   {% endpaginate %}
 </section>
