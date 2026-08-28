@@ -411,36 +411,61 @@
     - [x] 复用am-main-collection页面部分内容复用
       - [x] controls filter部分搜索过滤内容
       - [x] bug: 点击popup-pill的panel，当announcement-bar自动滚动时，popup-pill就自动隐藏(对所有 scroll 事件一视同仁，不管是页面滚动，还是某个内部滚动容器滚动)
-      - [x] bug: am-main-collection page页中，勾选了一个filter触发局部刷新后，残留了一个popup-pill__popup panel，导致同一个位置有两个popup-pill__popup panel
+      - [x] bug: am-main-collection page页中，勾选了一个filter触发局部刷新后，残留了一个popup-pill**popup panel，导致同一个位置有两个popup-pill**popup panel
       - [x] bug: Sort by 下拉菜单点击了选项后没有触发事件，怀疑是和之前collection-list-filter不触发事件相同的原因
       - [x] bug: search page中点击Clear all filters不生效
       - [x] bug: search page和collection page点任意一个filter后，地址栏和tag都会出现price参数
       - [x] bug: 点击suggestion中的"snowboard"和直接点击"snowboard"，结果不同，分页数量不同，product tab后的总数也不同
     - [x] Main search section: Products tab 为主，Blog posts / Pages 通过并行 section 请求填充。
-  分页统一由 theme setting settings.pagination_results_per_page 控制。
+          分页统一由 theme setting settings.pagination_results_per_page 控制。
     - [x] 重构popup-pill组件，添加elevate_to_body，keep_open_on_scroll，anchor_selector参数，更通用可以支持提升是否提升到body，滚动时是否保持open，是否锚定具体元素位置
     - [x] 抽离通用 Web Component am-search-form-base 和 am-search-view-all-button，统一封装预测搜索弹层逻辑到 am-main-search-predictive，并在 am-main-search 与 am-search-drawer 中复用以精简和对齐两侧实现。
     - [x] 对于Blog posts和Pages tab的布局样式优化
+    - [x] 重构 Main search section：统一为单一 am-main-search section，通过 type 参数并行请求同一 section，使用 snippets（am-main-search-articles-panel / am-main-search-pages-panel）渲染 Blog posts / Pages tab，并为 Products / Articles / Pages 提供各自独立的分页和（articles）image ratio 配置。
 
-- ✅ Blog & Article
-  - [ ] sections/main-blog-v2.liquid：
-    - [ ] 文章列表、摘要、分页
-  - [ ] sections/main-article-v2.liquid：
-    - [ ] 标题、作者、日期、内容、上一篇/下一篇链接
-  - [ ] templates/blog.json & templates/article.json 引用上述 sections
-- ✅ 页面模板
-  - [ ] 创建 sections/main-page-v2.liquid：
-    - [ ] 支持组合 rich-text-v2、image-banner-v2 等现有 sections
-  - [ ] 更新 templates/page.json、page.contact.json 等
-- ✅ Search
-  - [ ] sections/main-search-v2.liquid：
-    - [ ] 搜索输入框
-    - [ ] 结果列表（产品优先）
-    - [ ] 空结果提示
-  - [ ] templates/search.json 引用 main-search-v2
-- 🕒 Backlog：
-  - [ ] 搜索建议/自动完成
-  - [ ] 文章/页面的高级呈现组件（如目录、推荐阅读等）
+### Blog 模板开发规划
+
+#### 1. 整体信息架构
+
+- [x] **确定整体布局**：主内容区（文章列表）+ 可选侧栏（标签、推荐文章等）。
+- [x] **对齐现有布局模式**：与 `am-main-collection` / `am-main-search` 保持一致（Header → Controls 区 → List 区 → Pagination）。
+
+#### 2. Blog 主 Section (例如 `am-main-blog`)
+
+- [x] **复用结构**：复用 `am-main-collection` 的列表容器、空状态、分页区域。
+- [x] **分页控制**：支持 `settings.pagination_results_per_page` 统一控制每页数量。
+- [x] **文章卡片复用**：
+  - [x] 在 Blog 列表中使用 `am-article-card`（与 `am-main-search-articles` 保持视觉与结构一致）。
+  - [x] **兼容性检查**：确认 `am-article-card` 能兼容 blog 模板上下文（`article` 对象、链接、meta 信息等）。
+- [ ] **交互体验**：浏览器回退/前进时，分页状态和滚动位置需对齐 Collection/Search 的行为。
+
+#### 3. Blog Tags Pill 导航
+
+- [x] **导航形式**：使用「All / tag1 / tag2...」的单选 Tag 导航，避免复杂 filter controls。
+- [x] **链接实现**：每个 Tag pill 使用 `<button type="button">` 或 `<a>` 包一层按钮结构，外观保持为 button pill。
+- [x] **URL 设计**：使用 Shopify 默认 `/blogs/{blog.handle}/tagged/{tag-handle}`，通过 `current_tags` 判断当前选中 Tag。
+- [x] **视觉与行为对齐**：
+  - [x] 参照 `am-main-search` tabs，复用全局样式类 `.button--pill-toggle--invert`。
+  - [x] Tags 容器样式对齐 `.am-main-search__tabs`（inline-flex, gap, wrap 等），设置 `.am-main-blog__tags` 结构。
+  - [x] 单个 Tag pill 类名类似 `.am-main-blog__tag.button--pill-toggle--invert`。
+- [x] **无障碍状态**：使用 `aria-pressed="true"` 表示当前选中的 Tag，`aria-pressed="false"` 表示未选中（对齐 `am-main-search` tab 的无 `.is-active` 方案）。
+
+#### 4. Blog 与 Search 的联动
+
+- [x] **样式统一**：Search 里的 Blog posts tab 样式与 Blog 列表统一（都用 `am-article-card`）。
+- [x] **跳转逻辑**：点击 Search 结果中的 Blog post 能正确进入 Article 模板，并保持必要参数。
+
+#### 5. SEO 与可访问性
+
+- [ ] **标题层级规范**：页面 H1、卡片 title 用 H2/H3。
+- [ ] **语义标签**：列表使用 `<article>`、`<time>` 等语义标签。
+- [x] **分页无障碍**：分页的 `aria-current="page"` 与 Collection/Search 的实现一致。
+
+#### 6. 附加 Section (可选)
+
+- [ ] Featured article 区块。
+- [ ] Tags cloud / 分类导航 section。
+- [ ] Latest posts / Related posts section (可供首页等复用)。
 
 ## Iteration 9（M5 上半月）
 
