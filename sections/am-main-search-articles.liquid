@@ -17,6 +17,7 @@
     endif
   -%}
   fff
+  {{ request.params.per_page }}
   {{ per_page }}
   {% paginate search.results by per_page %}
     <div data-remote-panel>
