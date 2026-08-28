@@ -16,9 +16,15 @@
       assign per_page = settings.pagination_results_per_page
     endif
   -%}
-  fff abc
-  {{ request }}
-  {{ per_page }}
+  <div class="debug-request">
+    <p>request.path: {{ request.path }}</p>
+    <p>request.page_type: {{ request.page_type }}</p>
+    <p>request.host: {{ request.host }}</p>
+    <p>request.locale: {{ request.locale }}</p>
+    <p>request.origin: {{ request.origin }}</p>
+    <p>request.url: {{ request.url }}</p>
+    <p>request.query_string: {{ request.query_string }}</p>
+  </div>
   {% paginate search.results by per_page %}
     <div data-remote-panel>
       {% if search.performed and search.results_count > 0 %}
