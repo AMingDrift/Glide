@@ -109,15 +109,6 @@
   -%}
 
   <div class="am-main-search__panels" data-am-search-panels>
-    {%- liquid
-      assign products_per_page = settings.pagination_results_per_page
-
-      if section.settings.use_custom_pagination
-        if section.settings.products_results_per_page != blank
-          assign products_per_page = section.settings.products_results_per_page
-        endif
-      endif
-    -%}
     {% paginate search.results by products_per_page %}
       <div
         class="am-main-search__panel am-main-search__panel--product"
