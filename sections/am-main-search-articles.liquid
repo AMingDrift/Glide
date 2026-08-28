@@ -8,21 +8,34 @@
   data-section-type="am-main-search-articles"
   data-results-count="{{ search.results_count | default: 0 }}"
 >
-  {% assign per_page = section.settings.articles_per_page | default: 8 %}
+  {%- liquid
+    assign per_page_param = request.params.per_page
+    assign per_page = per_page_param | plus: 0
+
+    if per_page <= 0
+      assign per_page = settings.pagination_results_per_page
+    endif
+  -%}
 
   {% paginate search.results by per_page %}
-    <div
-      data-remote-panel
-      data-section-type="{{ section.id }}"
-      data-results-count="{{ paginate.items }}"
-    >
-      {% for item in search.results %}
-        {% if item.object_type == 'article' %}
-          {% render 'article-card', article: item %}
-        {% endif %}
-      {% endfor %}
+    <div data-remote-panel>
+      {% if search.performed and search.results_count > 0 %}
+        <div class="am-main-search__results">
+          <div class="am-card-grid">
+            {% for item in search.results %}
+              {% if item.object_type == 'article' %}
+                {% render 'am-article-card', article: item %}
+              {% endif %}
+            {% endfor %}
+          </div>
 
-      {% render 'am-pagination', paginate: paginate %}
+          {% render 'am-pagination', paginate: paginate %}
+        </div>
+      {% elsif search.performed and search.terms != blank %}
+        <p class="am-main-search__empty">
+          {{ 'search.results.empty' | t }}
+        </p>
+      {% endif %}
     </div>
   {% endpaginate %}
 </section>
@@ -34,16 +47,6 @@
 {
   "name": "am Main search (Articles)",
   "tag": "section",
-  "settings": [
-    {
-      "type": "range",
-      "id": "articles_per_page",
-      "label": "Articles per page",
-      "min": 4,
-      "max": 24,
-      "step": 4,
-      "default": 8
-    }
-  ]
+  "settings": []
 }
 {% endschema %}
