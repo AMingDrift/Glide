@@ -16,7 +16,6 @@
       assign per_page = settings.pagination_results_per_page
     endif
   -%}
-  {{ per_page }}
   {% paginate search.results by per_page %}
     <div data-remote-panel>
       {% if search.performed and search.results_count > 0 %}
