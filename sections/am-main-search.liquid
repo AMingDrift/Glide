@@ -363,6 +363,22 @@
       if (!section || section.__amMainSearchInitialized) return;
       section.__amMainSearchInitialized = true;
 
+      function scrollToTabs() {
+        if (window.Shopify && Shopify.designMode) return;
+
+        var tabsEl = section.querySelector('[data-am-search-tabs]');
+        if (!tabsEl) return;
+
+        var rect = tabsEl.getBoundingClientRect();
+        var targetTop = rect.top + window.scrollY - 80;
+        if (targetTop < 0) targetTop = 0;
+
+        window.scrollTo({
+          top: targetTop,
+          behavior: 'smooth',
+        });
+      }
+
       (function () {
         var tabsRoot = section.querySelector('[data-am-search-tabs]');
         var panelsRoot = section.querySelector('[data-am-search-panels]');
