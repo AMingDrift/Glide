@@ -421,6 +421,10 @@
             var type = tab.getAttribute('data-type');
             if (!type) return;
             setActiveTab(type);
+
+            if (type !== 'product') {
+              scrollToTabs();
+            }
           });
         });
       })();
