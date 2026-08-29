@@ -364,6 +364,7 @@
       section.__amMainSearchInitialized = true;
 
       function scrollToTabs() {
+        // TODO: 封装 scrollToElement(targetEl, options) 工具
         if (window.Shopify && Shopify.designMode) return;
 
         var tabsEl = section.querySelector('[data-am-search-tabs]');
