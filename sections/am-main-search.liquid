@@ -370,7 +370,21 @@
         if (!tabsEl) return;
 
         var rect = tabsEl.getBoundingClientRect();
-        var targetTop = rect.top + window.scrollY - 88;
+
+        var headerEl =
+          document.querySelector('.am-header[data-section-type="am-header"]') ||
+          document.querySelector('.am-header') ||
+          document.querySelector('header.am-header');
+
+        var headerHeight = 0;
+        if (headerEl) {
+          headerHeight = headerEl.offsetHeight || 0;
+        }
+
+        var extraMargin = 16; // 你可以调大一点，比如 24
+        var offset = headerHeight + extraMargin;
+
+        var targetTop = rect.top + window.scrollY - offset;
         if (targetTop < 0) targetTop = 0;
 
         window.scrollTo({
