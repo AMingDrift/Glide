@@ -16,8 +16,18 @@
       </figure>
     {% endif %}
 
-    <div class="am-main-article__layout{% unless has_sidebar %} am-main-article__layout--no-sidebar{% endunless %}">
-      <div class="am-main-article__main">
+    <am-sticky-columns
+      class="am-main-article__layout{% unless has_sidebar %} am-main-article__layout--no-sidebar{% endunless %}"
+      data-min-width="1024"
+      data-sticky-selectors='
+        [
+          ".am-header-section[data-am-sticky-enabled=\"true\"]",
+          ".announcement-bar-section--v2[data-am-sticky-enabled=\"true\"]"
+        ]
+      '
+      data-sticky-class="am-main-article__column--sticky"
+    >
+      <div class="am-main-article__main" data-slot="left">
         <div class="am-main-article__header-wrapper">
           <header class="am-main-article__header">
             <h1 id="am-main-article-title-{{ section.id }}" class="am-main-article__title">
@@ -50,7 +60,11 @@
       </div>
 
       {% if has_sidebar %}
-        <aside class="am-main-article__sidebar" aria-label="{{ 'article.sidebar.aria_label' | t }}">
+        <aside
+          class="am-main-article__sidebar"
+          data-slot="right"
+          aria-label="{{ 'article.sidebar.aria_label' | t }}"
+        >
           {% for block in section.blocks %}
             <section
               class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
@@ -146,7 +160,7 @@
           {% endfor %}
         </aside>
       {% endif %}
-    </div>
+    </am-sticky-columns>
   </div>
 </section>
 
