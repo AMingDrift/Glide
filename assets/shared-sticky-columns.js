@@ -14,23 +14,8 @@
       var el = document.querySelector(selector);
       if (!el) return;
 
-      // force: true 时，直接认为它是激活的 sticky 元素
-      if (item && item.force) {
-        total += el.offsetHeight + extra;
-        return;
-      }
-
-      var isStickyByClass = false;
-      if (item && item.stickyClass) {
-        isStickyByClass = el.classList.contains(item.stickyClass);
-      }
-
-      var style = window.getComputedStyle(el);
-      var isStickyByPosition = style.position === "sticky" || style.position === "fixed";
-
-      if (isStickyByClass || isStickyByPosition) {
-        total += el.offsetHeight + extra;
-      }
+      // 只要元素存在，就把它当前高度计入 offset
+      total += el.offsetHeight + extra;
     });
 
     return total;
