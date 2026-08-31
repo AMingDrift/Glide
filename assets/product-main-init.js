@@ -10,13 +10,18 @@
       stickyClass: "product-main__column--sticky",
       minWidth: 1024,
       stickySelectors: [
-        // 示例 1：只看 position 是否 sticky/fixed
-        { selector: ".site-header", extra: 0 },
-        { selector: ".announcement-bar", extra: 0 },
-
-        // 示例 2（如果你有 class 标记是否 sticky，可以这样写）：
-        // { selector: ".site-header", stickyClass: "is-sticky", extra: 0 },
-        // { selector: ".announcement-bar", stickyClass: "is-sticky", extra: 0 }
+        // Header：section wrapper 上 data-am-sticky-enabled + 内部 .am-header--sticky
+        {
+          selector: '[data-am-sticky-enabled="true"] .am-header',
+          stickyClass: "am-header--sticky",
+          extra: 0,
+        },
+        // Announcement bar：wrapper 有 class "announcement-bar-section" 且 data-am-sticky-enabled="true"
+        // 没有专门的 sticky class，就让 getComputedStyle 去判断 position: sticky/fixed
+        {
+          selector: '.announcement-bar-section[data-am-sticky-enabled="true"]',
+          extra: 0,
+        },
       ],
     });
   }
