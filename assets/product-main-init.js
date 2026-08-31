@@ -11,15 +11,13 @@
       stickyClass: "product-main__column--sticky",
       minWidth: 1024,
       stickySelectors: [
-        // Header wrapper：am-header-section + data-am-sticky-enabled
+        // Header wrapper
         {
           selector: '.am-header-section[data-am-sticky-enabled="true"]',
-          force: true,
         },
-        // Announcement bar wrapper：announcement-bar-section--v2 + data-am-sticky-enabled
+        // Announcement bar wrapper
         {
           selector: '.announcement-bar-section--v2[data-am-sticky-enabled="true"]',
-          force: true,
         },
       ],
     });
