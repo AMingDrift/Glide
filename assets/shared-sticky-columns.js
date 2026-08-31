@@ -22,7 +22,6 @@
       var style = window.getComputedStyle(el);
       var isStickyByPosition = style.position === "sticky" || style.position === "fixed";
 
-      // 只有真的 sticky 时才计入高度
       if (isStickyByClass || isStickyByPosition) {
         total += el.offsetHeight + extra;
       }
