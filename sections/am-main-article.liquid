@@ -16,34 +16,34 @@
       </figure>
     {% endif %}
 
-    <div class="am-main-article__header-wrapper">
-      <header class="am-main-article__header">
-        <h1 id="am-main-article-title-{{ section.id }}" class="am-main-article__title">
-          {{ article.title }}
-        </h1>
-
-        <div class="am-main-article__meta">
-          {% if article.author %}
-            <span class="am-main-article__author">
-              {{ 'article.meta.by_author' | t: author: article.author }}
-            </span>
-            <span class="am-main-article__meta-separator">•</span>
-          {% endif %}
-
-          {% if article.published_at %}
-            <time
-              class="am-main-article__date"
-              datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
-            >
-              {{ article.published_at | date: format: 'date' }}
-            </time>
-          {% endif %}
-        </div>
-      </header>
-    </div>
-
     <div class="am-main-article__layout{% unless has_sidebar %} am-main-article__layout--no-sidebar{% endunless %}">
       <div class="am-main-article__main">
+        <div class="am-main-article__header-wrapper">
+          <header class="am-main-article__header">
+            <h1 id="am-main-article-title-{{ section.id }}" class="am-main-article__title">
+              {{ article.title }}
+            </h1>
+
+            <div class="am-main-article__meta">
+              {% if article.author %}
+                <span class="am-main-article__author">
+                  {{ 'article.meta.by_author' | t: author: article.author }}
+                </span>
+                <span class="am-main-article__meta-separator">•</span>
+              {% endif %}
+
+              {% if article.published_at %}
+                <time
+                  class="am-main-article__date"
+                  datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
+                >
+                  {{ article.published_at | date: format: 'date' }}
+                </time>
+              {% endif %}
+            </div>
+          </header>
+        </div>
+
         <article class="am-main-article__content" itemprop="articleBody">
           {{ article.content }}
         </article>
@@ -174,10 +174,6 @@
     height: auto;
   }
 
-  .am-main-article__header-wrapper {
-    margin-bottom: 1.5rem;
-  }
-
   .am-main-article__layout {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -186,6 +182,10 @@
 
   .am-main-article__layout--no-sidebar {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .am-main-article__header-wrapper {
+    margin-bottom: 1.5rem;
   }
 
   .am-main-article__title {
@@ -207,7 +207,7 @@
     line-height: 1.7;
   }
 
-  /* 下面保持你原来的 sidebar / promo / tags 样式即可 */
+  /* 下面保持原有 sidebar / promo / tags 样式 */
 
   @media (min-width: 768px) {
     .am-main-article {
