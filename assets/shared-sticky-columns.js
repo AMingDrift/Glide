@@ -12,6 +12,8 @@
       if (!selector) return;
 
       var el = document.querySelector(selector);
+
+      console.log(el);
       if (!el) return;
 
       var isStickyByClass = false;
