@@ -7,8 +7,7 @@
 
     .product-main__column--sticky {
       position: sticky;
-      /* 不再在 CSS 里写 top，改由组件通过 inline style 设置：
-       left/right 元素上会被 am-sticky-columns.js 写为 style="top: XXXpx" */
+      /* top 由 am-sticky-columns 组件通过 inline style 控制 */
     }
   }
 
