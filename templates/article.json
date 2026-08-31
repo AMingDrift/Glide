@@ -10,42 +10,34 @@
 {
   "sections": {
     "main": {
-      "type": "main-article",
+      "type": "am-main-article",
+      "settings": {
+        "show_sidebar": true,
+        "show_promotion": false
+      },
       "blocks": {
-        "featured_image": {
-          "type": "featured_image",
+        "toc": {
+          "type": "table_of_contents",
           "settings": {
-            "image_height": "adapt"
+            "toc_heading": "Table of contents"
           }
         },
-        "title": {
-          "type": "title",
+        "tags": {
+          "type": "article_tags",
           "settings": {
-            "blog_show_date": true,
-            "blog_show_author": false
+            "tags_heading": "Tags"
           }
         },
         "share": {
-          "type": "share",
+          "type": "social_sharing",
           "settings": {
-            "share_label": "Share"
+            "show_label": true,
+            "label_text": "Share this article"
           }
-        },
-        "content": {
-          "type": "content",
-          "settings": {}
         }
       },
-      "block_order": [
-        "featured_image",
-        "title",
-        "share",
-        "content"
-      ],
-      "settings": {}
+      "block_order": ["toc", "tags", "share"]
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["main"]
 }
