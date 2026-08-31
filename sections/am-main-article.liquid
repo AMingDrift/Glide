@@ -6,42 +6,44 @@
   aria-labelledby="am-main-article-title-{{ section.id }}"
 >
   <div class="am-main-article__inner">
+    <div class="am-main-article__header-wrapper">
+      <header class="am-main-article__header">
+        <h1 id="am-main-article-title-{{ section.id }}" class="am-main-article__title">
+          {{ article.title }}
+        </h1>
+
+        <div class="am-main-article__meta">
+          {% if article.author %}
+            <span class="am-main-article__author">
+              {{ 'article.meta.by_author' | t: author: article.author }}
+            </span>
+            <span class="am-main-article__meta-separator">•</span>
+          {% endif %}
+
+          {% if article.published_at %}
+            <time
+              class="am-main-article__date"
+              datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
+            >
+              {{ article.published_at | date: format: 'date' }}
+            </time>
+          {% endif %}
+        </div>
+      </header>
+    </div>
+
+    {% if article.image %}
+      <figure class="am-main-article__featured-image">
+        {{
+          article.image
+          | image_url: width: 1600
+          | image_tag: loading: 'lazy', class: 'am-main-article__featured-image-media'
+        }}
+      </figure>
+    {% endif %}
+
     <div class="am-main-article__layout{% unless has_sidebar %} am-main-article__layout--no-sidebar{% endunless %}">
       <div class="am-main-article__main">
-        <header class="am-main-article__header">
-          <h1 id="am-main-article-title-{{ section.id }}" class="am-main-article__title">
-            {{ article.title }}
-          </h1>
-
-          <div class="am-main-article__meta">
-            {% if article.author %}
-              <span class="am-main-article__author">
-                {{ 'article.meta.by_author' | t: author: article.author }}
-              </span>
-              <span class="am-main-article__meta-separator">•</span>
-            {% endif %}
-
-            {% if article.published_at %}
-              <time
-                class="am-main-article__date"
-                datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
-              >
-                {{ article.published_at | date: format: 'date' }}
-              </time>
-            {% endif %}
-          </div>
-        </header>
-
-        {% if article.image %}
-          <figure class="am-main-article__featured-image">
-            {{
-              article.image
-              | image_url: width: 1600
-              | image_tag: loading: 'lazy', class: 'am-main-article__featured-image-media'
-            }}
-          </figure>
-        {% endif %}
-
         <article class="am-main-article__content" itemprop="articleBody">
           {{ article.content }}
         </article>
@@ -158,10 +160,15 @@
     margin-inline: auto;
   }
 
+  .am-main-article__header-wrapper {
+    margin-bottom: 1.5rem;
+  }
+
   .am-main-article__layout {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 2.5rem;
+    margin-top: 2rem;
   }
 
   .am-main-article__layout--no-sidebar {
@@ -183,11 +190,14 @@
   }
 
   .am-main-article__featured-image {
-    margin: 2rem 0;
     border-radius: 12px;
     overflow: hidden;
     background-color: rgba(var(--color-background-contrast), 0.06);
     box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
+  }
+
+  .am-main-article__featured-image + .am-main-article__layout {
+    margin-top: 2rem;
   }
 
   .am-main-article__featured-image-media {
