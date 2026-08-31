@@ -1,6 +1,7 @@
 // assets/product-main-init.js
 (function () {
   function setupStickySidebar(sectionEl) {
+    console.log("setupStickySidebar");
     if (!window.SharedStickyColumns || !window.SharedStickyColumns.setup) return;
 
     // 这里配置 header / announcement-bar
