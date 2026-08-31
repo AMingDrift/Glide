@@ -51,9 +51,98 @@
 
       {% if has_sidebar %}
         <aside class="am-main-article__sidebar" aria-label="{{ 'article.sidebar.aria_label' | t }}">
-          {%- comment -%} sidebar blocks 略，保持不变 {%- endcomment -%}
           {% for block in section.blocks %}
-            <!-- 原有 sidebar block 代码 -->
+            <section
+              class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
+              {{ block.shopify_attributes }}
+            >
+              {% case block.type %}
+                {% when 'table_of_contents' %}
+                  <nav
+                    class="am-main-article__toc"
+                    aria-label="{{ block.settings.toc_heading | default: 'Table of contents' }}"
+                  >
+                    {% if block.settings.toc_heading != blank %}
+                      <h2 class="am-main-article__sidebar-heading">
+                        {{ block.settings.toc_heading }}
+                      </h2>
+                    {% endif %}
+                    <ul class="am-main-article__toc-list" data-am-article-toc></ul>
+                  </nav>
+
+                {% when 'promotion_banner' %}
+                  {% if section.settings.show_promotion %}
+                    <div class="am-main-article__promo">
+                      {% if section.settings.promotion_heading != blank %}
+                        <h2 class="am-main-article__sidebar-heading">
+                          {{ section.settings.promotion_heading }}
+                        </h2>
+                      {% endif %}
+
+                      {% if section.settings.promotion_image %}
+                        <div class="am-main-article__promo-image">
+                          {{
+                            section.settings.promotion_image
+                            | image_url: width: 800
+                            | image_tag: loading: 'lazy', class: 'am-main-article__promo-image-media'
+                          }}
+                        </div>
+                      {% endif %}
+
+                      {% if section.settings.promotion_text != blank %}
+                        <p class="am-main-article__promo-text">
+                          {{ section.settings.promotion_text }}
+                        </p>
+                      {% endif %}
+
+                      {% if section.settings.promotion_link_url != blank
+                        and section.settings.promotion_link_label != blank
+                      %}
+                        <a href="{{ section.settings.promotion_link_url }}" class="am-main-article__promo-link">
+                          {{ section.settings.promotion_link_label }}
+                        </a>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+
+                {% when 'article_tags' %}
+                  {% if article.tags.size > 0 %}
+                    <div class="am-main-article__tags">
+                      {% if block.settings.tags_heading != blank %}
+                        <h2 class="am-main-article__sidebar-heading">
+                          {{ block.settings.tags_heading }}
+                        </h2>
+                      {% endif %}
+
+                      <div class="am-main-article__tags-list">
+                        {% for tag in article.tags %}
+                          <a
+                            href="{{ blog.url }}/tagged/{{ tag | handle }}"
+                            class="am-main-article__tag button--pill-toggle--invert"
+                            role="button"
+                          >
+                            {{ tag }}
+                          </a>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  {% endif %}
+
+                {% when 'social_sharing' %}
+                  <div class="am-main-article__sharing">
+                    {% if block.settings.show_label and block.settings.label_text != blank %}
+                      <h2 class="am-main-article__sidebar-heading">
+                        {{ block.settings.label_text }}
+                      </h2>
+                    {% endif %}
+
+                    {% render 'am-social-icons', url: article.url, title: article.title %}
+                  </div>
+
+                {% else %}
+
+              {% endcase %}
+            </section>
           {% endfor %}
         </aside>
       {% endif %}
