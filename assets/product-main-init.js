@@ -11,13 +11,12 @@
       stickyClass: "product-main__column--sticky",
       minWidth: 1024,
       stickySelectors: [
-        // Header：同组，但不是 announcement bar
+        // Header wrapper：am-header-section + data-am-sticky-enabled
         {
-          selector:
-            '.shopify-section-group-am-header-group[data-am-sticky-enabled="true"]:not(.announcement-bar-section--v2)',
+          selector: '.am-header-section[data-am-sticky-enabled="true"]',
           force: true,
         },
-        // Announcement bar v2
+        // Announcement bar wrapper：announcement-bar-section--v2 + data-am-sticky-enabled
         {
           selector: '.announcement-bar-section--v2[data-am-sticky-enabled="true"]',
           force: true,
