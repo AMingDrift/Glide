@@ -207,7 +207,70 @@
     line-height: 1.7;
   }
 
-  /* 下面保持原有 sidebar / promo / tags 样式 */
+  /* Sidebar 相关：新增整体间距和 gap */
+
+  .am-main-article__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-top: 0.25rem;
+  }
+
+  .am-main-article__sidebar-block {
+    margin: 0; /* 用 gap 管理间距，避免双重叠加 */
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(var(--color-background-contrast), 0.08);
+  }
+
+  .am-main-article__sidebar-block:last-child {
+    border-bottom: none;
+  }
+
+  .am-main-article__sidebar-heading {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+
+  .am-main-article__tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .am-main-article__tag {
+    text-decoration: none;
+  }
+
+  .am-main-article__promo {
+    border-radius: 12px;
+    padding: 1.25rem;
+    background-color: rgba(var(--color-background-contrast), 0.06);
+    box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
+  }
+
+  .am-main-article__promo-image {
+    margin-bottom: 0.75rem;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .am-main-article__promo-image-media {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .am-main-article__promo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    text-decoration: none;
+  }
 
   @media (min-width: 768px) {
     .am-main-article {
