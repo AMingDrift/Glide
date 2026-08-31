@@ -1,6 +1,7 @@
 // assets/shared-sticky-columns.js
 (function () {
   function getStickyOffset(options) {
+    console.log(options);
     var selectors = options && options.stickySelectors;
     if (!selectors || !selectors.length) return 0;
 
