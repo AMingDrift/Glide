@@ -14,6 +14,7 @@
         // Header：wrapper 上 data-am-sticky-enabled="true"，并且它本身是 sticky/fixed
         {
           selector: '#shopify-section-am-header, .shopify-section-group-am-header-group[data-am-sticky-enabled="true"]',
+          force: true,
         },
         // Announcement bar：wrapper class + data-am-sticky-enabled
         {
