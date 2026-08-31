@@ -17,6 +17,11 @@
     align-items: flex-start;
   }
 
+  /* 让 am-sticky-columns 自己不占格子，它的子元素参与 grid 布局 */
+  .product-main__inner > am-sticky-columns {
+    display: contents;
+  }
+
   .product-main__card .product-main__inner.media-size--small {
     grid-template-columns: 9fr 11fr;
   }
