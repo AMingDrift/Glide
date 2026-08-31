@@ -1,7 +1,6 @@
 // assets/shared-sticky-columns.js
 (function () {
   function getStickyOffset(options) {
-    console.log(options);
     var selectors = options && options.stickySelectors;
     if (!selectors || !selectors.length) return 0;
 
@@ -13,9 +12,13 @@
       if (!selector) return;
 
       var el = document.querySelector(selector);
-
-      console.log(el);
       if (!el) return;
+
+      // force: true 时，直接认为它是激活的 sticky 元素
+      if (item && item.force) {
+        total += el.offsetHeight + extra;
+        return;
+      }
 
       var isStickyByClass = false;
       if (item && item.stickyClass) {
