@@ -1,0 +1,372 @@
+{% assign has_sidebar = section.settings.show_sidebar %}
+
+<section class="am-main-article" aria-labelledby="am-main-article-title-{{ section.id }}">
+  <div class="am-main-article__inner">
+    <div class="am-main-article__layout{% unless has_sidebar %} am-main-article__layout--no-sidebar{% endunless %}">
+      <div class="am-main-article__main">
+        <header class="am-main-article__header">
+          <h1 id="am-main-article-title-{{ section.id }}" class="am-main-article__title">
+            {{ article.title }}
+          </h1>
+
+          <div class="am-main-article__meta">
+            {% if article.author %}
+              <span class="am-main-article__author">
+                {{ 'article.meta.by_author' | t: author: article.author }}
+              </span>
+              <span class="am-main-article__meta-separator">•</span>
+            {% endif %}
+
+            {% if article.published_at %}
+              <time
+                class="am-main-article__date"
+                datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
+              >
+                {{ article.published_at | date: format: 'date' }}
+              </time>
+            {% endif %}
+          </div>
+        </header>
+
+        {% if article.image %}
+          <figure class="am-main-article__featured-image">
+            {{
+              article.image
+              | image_url: width: 1600
+              | image_tag: loading: 'lazy', class: 'am-main-article__featured-image-media'
+            }}
+          </figure>
+        {% endif %}
+
+        <article class="am-main-article__content" itemprop="articleBody">
+          {{ article.content }}
+        </article>
+      </div>
+
+      {% if has_sidebar %}
+        <aside class="am-main-article__sidebar" aria-label="{{ 'article.sidebar.aria_label' | t }}">
+          {% for block in section.blocks %}
+            <section
+              class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
+              {{ block.shopify_attributes }}
+            >
+              {% case block.type %}
+                {% when 'table_of_contents' %}
+                  <nav
+                    class="am-main-article__toc"
+                    aria-label="{{ block.settings.toc_heading | default: 'Table of contents' }}"
+                  >
+                    {% if block.settings.toc_heading != blank %}
+                      <h2 class="am-main-article__sidebar-heading">
+                        {{ block.settings.toc_heading }}
+                      </h2>
+                    {% endif %}
+                    <ul class="am-main-article__toc-list" data-am-article-toc>
+                    </ul>
+                  </nav>
+
+                {% when 'promotion_banner' %}
+                  {% if section.settings.show_promotion %}
+                    <div class="am-main-article__promo">
+                      {% if section.settings.promotion_heading != blank %}
+                        <h2 class="am-main-article__sidebar-heading">
+                          {{ section.settings.promotion_heading }}
+                        </h2>
+                      {% endif %}
+
+                      {% if section.settings.promotion_image %}
+                        <div class="am-main-article__promo-image">
+                          {{ section.settings.promotion_image | image_url: width: 800 | image_tag: loading: 'lazy', class: 'am-main-article__promo-image-media' }}
+                        </div>
+                      {% endif %}
+
+                      {% if section.settings.promotion_text != blank %}
+                        <p class="am-main-article__promo-text">
+                          {{ section.settings.promotion_text }}
+                        </p>
+                      {% endif %}
+
+                      {% if section.settings.promotion_link_url != blank and section.settings.promotion_link_label != blank %}
+                        <a href="{{ section.settings.promotion_link_url }}" class="am-main-article__promo-link">
+                          {{ section.settings.promotion_link_label }}
+                        </a>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+
+                {% when 'article_tags' %}
+                  {% if article.tags.size > 0 %}
+                    <div class="am-main-article__tags">
+                      {% if block.settings.tags_heading != blank %}
+                        <h2 class="am-main-article__sidebar-heading">
+                          {{ block.settings.tags_heading }}
+                        </h2>
+                      {% endif %}
+
+                      <div class="am-main-article__tags-list">
+                        {% for tag in article.tags %}
+                          <a
+                            href="{{ blog.url }}/tagged/{{ tag | handle }}"
+                            class="am-main-article__tag"
+                          >
+                            {{ tag }}
+                          </a>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  {% endif %}
+
+                {% when 'social_sharing' %}
+                  <div class="am-main-article__sharing">
+                    {% if block.settings.show_label and block.settings.label_text != blank %}
+                      <h2 class="am-main-article__sidebar-heading">
+                        {{ block.settings.label_text }}
+                      </h2>
+                    {% endif %}
+
+                    {% render 'am-social-icons', url: article.url, title: article.title %}
+                  </div %}
+
+                {% else %}
+              {% endcase %}
+            </section>
+
+          {%- endfor %}
+        </aside>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .am-main-article {
+    padding-block: 3rem;
+  }
+
+  .am-main-article__inner {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  .am-main-article__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .am-main-article__layout--no-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .am-main-article__title {
+    font-size: 2.25rem;
+    line-height: 1.2;
+    margin: 0 0 0.75rem;
+  }
+
+  .am-main-article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.875rem;
+    opacity: 0.8;
+  }
+
+  .am-main-article__featured-image {
+    margin: 2rem 0;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  .am-main-article__featured-image-media {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .am-main-article__content {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .am-main-article__sidebar-block {
+    margin-bottom: 1.75rem;
+  }
+
+  .am-main-article__sidebar-heading {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+
+  .am-main-article__tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .am-main-article__tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    border: 1px solid currentColor;
+    text-decoration: none;
+  }
+
+  .am-main-article__promo {
+    border-radius: 1rem;
+    padding: 1.25rem;
+  }
+
+  .am-main-article__promo-image {
+    margin-bottom: 0.75rem;
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+
+  .am-main-article__promo-image-media {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .am-main-article__promo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+
+  @media (max-width: 768px) {
+    .am-main-article__layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .am-main-article__sidebar {
+      order: -1;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.am_main_article.name",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_sidebar",
+      "label": "t:sections.am_main_article.settings.show_sidebar.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_promotion",
+      "label": "t:sections.am_main_article.settings.show_promotion.label",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "promotion_image",
+      "label": "t:sections.am_main_article.settings.promotion_image.label"
+    },
+    {
+      "type": "text",
+      "id": "promotion_heading",
+      "label": "t:sections.am_main_article.settings.promotion_heading.label"
+    },
+    {
+      "type": "textarea",
+      "id": "promotion_text",
+      "label": "t:sections.am_main_article.settings.promotion_text.label"
+    },
+    {
+      "type": "url",
+      "id": "promotion_link_url",
+      "label": "t:sections.am_main_article.settings.promotion_link_url.label"
+    },
+    {
+      "type": "text",
+      "id": "promotion_link_label",
+      "label": "t:sections.am_main_article.settings.promotion_link_label.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "table_of_contents",
+      "name": "t:sections.am_main_article.blocks.table_of_contents.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "toc_heading",
+          "label": "t:sections.am_main_article.blocks.table_of_contents.settings.toc_heading.label",
+          "default": "Table of contents"
+        }
+      ]
+    },
+    {
+      "type": "promotion_banner",
+      "name": "t:sections.am_main_article.blocks.promotion_banner.name",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "article_tags",
+      "name": "t:sections.am_main_article.blocks.article_tags.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "tags_heading",
+          "label": "t:sections.am_main_article.blocks.article_tags.settings.tags_heading.label",
+          "default": "Tags"
+        }
+      ]
+    },
+    {
+      "type": "social_sharing",
+      "name": "t:sections.am_main_article.blocks.social_sharing.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_label",
+          "label": "t:sections.am_main_article.blocks.social_sharing.settings.show_label.label",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "label_text",
+          "label": "t:sections.am_main_article.blocks.social_sharing.settings.label_text.label",
+          "default": "Share this article"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.am_main_article.presets.default.name",
+      "blocks": [
+        {
+          "type": "table_of_contents"
+        },
+        {
+          "type": "article_tags"
+        },
+        {
+          "type": "social_sharing"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
