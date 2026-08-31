@@ -11,17 +11,15 @@
       stickyClass: "product-main__column--sticky",
       minWidth: 1024,
       stickySelectors: [
-        // Header：section wrapper 上 data-am-sticky-enabled + 内部 .am-header--sticky
+        // Header：wrapper 上 data-am-sticky-enabled="true"，并且它本身是 sticky/fixed
         {
-          selector: '[data-am-sticky-enabled="true"] .am-header',
-          stickyClass: "am-header--sticky",
-          extra: 0,
+          selector: '#shopify-section-am-header, .shopify-section-group-am-header-group[data-am-sticky-enabled="true"]',
         },
-        // Announcement bar：wrapper 有 class "announcement-bar-section" 且 data-am-sticky-enabled="true"
-        // 没有专门的 sticky class，就让 getComputedStyle 去判断 position: sticky/fixed
+        // Announcement bar：wrapper class + data-am-sticky-enabled
         {
           selector: '.announcement-bar-section[data-am-sticky-enabled="true"]',
-          extra: 0,
+          // 对 announcement-bar 不用判断 position，直接算高度
+          force: true,
         },
       ],
     });
