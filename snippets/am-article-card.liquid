@@ -6,36 +6,18 @@
 {% enddoc %}
 
 {% if article and article != empty %}
-  {%- liquid
-    assign ratio = image_ratio | default: 'square'
-    case ratio
-      when 'natural'
-        assign ratio_class = 'article-card__media--natural'
-      when 'standard'
-        assign ratio_class = 'article-card__media--standard'
-      when 'landscape'
-        assign ratio_class = 'article-card__media--landscape'
-      when 'portrait'
-        assign ratio_class = 'article-card__media--portrait'
-      when 'wide'
-        assign ratio_class = 'article-card__media--wide'
-      else
-        assign ratio_class = 'article-card__media--square'
-    endcase
-  -%}
-
   <article class="article-card">
     <a href="{{ article.url }}" class="article-card__link">
       {% assign has_image = article.image | default: null %}
 
       {% if has_image %}
-        <div class="article-card__media {{ ratio_class }}">
-          {{
-            article.image
-            | image_url: width: 600
-            | image_tag: loading: 'lazy', class: 'article-card__image', draggable: 'false', alt: article.title
-          }}
-        </div>
+        {% render 'am-ratio-image',
+          image: article.image,
+          ratio: image_ratio,
+          wrapper_class: 'article-card__media',
+          image_class: 'article-card__image',
+          width: 600
+        %}
       {% endif %}
 
       <div class="article-card__info">
@@ -100,29 +82,6 @@
     width: 100%;
     overflow: hidden;
     background: rgba(0, 0, 0, 0.04);
-  }
-
-  .article-card__media--square {
-    aspect-ratio: 1 / 1;
-  }
-
-  .article-card__media--natural {
-  }
-
-  .article-card__media--standard {
-    aspect-ratio: 4 / 3;
-  }
-
-  .article-card__media--landscape {
-    aspect-ratio: 16 / 9;
-  }
-
-  .article-card__media--portrait {
-    aspect-ratio: 3 / 4;
-  }
-
-  .article-card__media--wide {
-    aspect-ratio: 21 / 9;
   }
 
   .article-card__image {
