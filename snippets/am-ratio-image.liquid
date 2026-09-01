@@ -1,0 +1,94 @@
+{% doc %}
+  Generic ratio-based image snippet.
+
+  @param {image} image - Image object to render.
+  @param {string} [ratio] - Ratio key: natural, square, standard, landscape, portrait, wide.
+  @param {string} [wrapper_class] - Extra class for outer container.
+  @param {string} [image_class] - Extra class for <img>.
+  @param {number} [width] - Image width for image_url.
+
+  @example
+  {% render 'am-ratio-image',
+    image: article.image,
+    ratio: section.settings.image_ratio,
+    wrapper_class: 'am-main-article__featured-image',
+    image_class: 'am-main-article__featured-image-media',
+    width: 1600
+  %}
+{% enddoc %}
+
+{% if image %}
+  {%- liquid
+    assign ratio_key = ratio | default: 'landscape'
+    case ratio_key
+      when 'natural'
+        assign ratio_class = 'am-ratio-image--natural'
+      when 'square'
+        assign ratio_class = 'am-ratio-image--square'
+      when 'standard'
+        assign ratio_class = 'am-ratio-image--standard'
+      when 'portrait'
+        assign ratio_class = 'am-ratio-image--portrait'
+      when 'wide'
+        assign ratio_class = 'am-ratio-image--wide'
+      else
+        assign ratio_class = 'am-ratio-image--landscape'
+    endcase
+
+    assign outer_class = 'am-ratio-image ' | append: ratio_class
+    if wrapper_class != blank
+      assign outer_class = outer_class | append: ' ' | append: wrapper_class
+    endif
+
+    assign img_class = 'am-ratio-image__media'
+    if image_class != blank
+      assign img_class = img_class | append: ' ' | append: image_class
+    endif
+
+    assign img_width = width | default: 1600
+  -%}
+
+  <figure class="{{ outer_class }}">
+    {{ image | image_url: width: img_width | image_tag: loading: 'lazy', class: img_class }}
+  </figure>
+{% endif %}
+
+{% stylesheet %}
+  .am-ratio-image {
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: rgba(var(--color-background-contrast), 0.06);
+    box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
+  }
+
+  .am-ratio-image--square {
+    aspect-ratio: 1 / 1;
+  }
+
+  .am-ratio-image--natural {
+    /* follow natural image ratio */
+  }
+
+  .am-ratio-image--standard {
+    aspect-ratio: 4 / 3;
+  }
+
+  .am-ratio-image--landscape {
+    aspect-ratio: 16 / 9;
+  }
+
+  .am-ratio-image--portrait {
+    aspect-ratio: 3 / 4;
+  }
+
+  .am-ratio-image--wide {
+    aspect-ratio: 21 / 9;
+  }
+
+  .am-ratio-image__media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+{% endstylesheet %}
