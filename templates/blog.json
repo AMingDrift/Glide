@@ -13,8 +13,10 @@
       "type": "am-main-blog",
       "settings": {
         "show_tags": true,
+        "use_custom_pagination": false,
+        "results_per_page": 12,
         "first_row_columns": 2,
-        "image_ratio": "standard"
+        "image_ratio": "square"
       }
     }
   },
