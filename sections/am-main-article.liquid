@@ -88,35 +88,35 @@
                   </nav>
 
                 {% when 'promotion_banner' %}
-                  {% if section.settings.show_promotion %}
+                  {% if block.settings.show_promotion %}
                     <div class="am-main-article__promo">
-                      {% if section.settings.promotion_heading != blank %}
+                      {% if block.settings.promotion_heading != blank %}
                         <h2 class="am-main-article__sidebar-heading">
-                          {{ section.settings.promotion_heading }}
+                          {{ block.settings.promotion_heading }}
                         </h2>
                       {% endif %}
 
-                      {% if section.settings.promotion_image %}
+                      {% if block.settings.promotion_image %}
                         <div class="am-main-article__promo-image">
                           {{
-                            section.settings.promotion_image
+                            block.settings.promotion_image
                             | image_url: width: 800
                             | image_tag: loading: 'lazy', class: 'am-main-article__promo-image-media'
                           }}
                         </div>
                       {% endif %}
 
-                      {% if section.settings.promotion_text != blank %}
+                      {% if block.settings.promotion_text != blank %}
                         <p class="am-main-article__promo-text">
-                          {{ section.settings.promotion_text }}
+                          {{ block.settings.promotion_text }}
                         </p>
                       {% endif %}
 
-                      {% if section.settings.promotion_link_url != blank
-                        and section.settings.promotion_link_label != blank
+                      {% if block.settings.promotion_link_url != blank
+                        and block.settings.promotion_link_label != blank
                       %}
-                        <a href="{{ section.settings.promotion_link_url }}" class="am-main-article__promo-link">
-                          {{ section.settings.promotion_link_label }}
+                        <a href="{{ block.settings.promotion_link_url }}" class="am-main-article__promo-link">
+                          {{ block.settings.promotion_link_label }}
                         </a>
                       {% endif %}
                     </div>
