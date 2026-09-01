@@ -382,7 +382,39 @@
       "type": "promotion_banner",
       "name": "Promotion banner",
       "limit": 1,
-      "settings": []
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_promotion",
+          "label": "t:articles.blocks.promotion_banner.show_promotion",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "promotion_image",
+          "label": "t:articles.blocks.promotion_banner.promotion_image"
+        },
+        {
+          "type": "text",
+          "id": "promotion_heading",
+          "label": "t:articles.blocks.promotion_banner.promotion_heading"
+        },
+        {
+          "type": "textarea",
+          "id": "promotion_text",
+          "label": "t:articles.blocks.promotion_banner.promotion_text"
+        },
+        {
+          "type": "url",
+          "id": "promotion_link_url",
+          "label": "t:articles.blocks.promotion_banner.promotion_link_url"
+        },
+        {
+          "type": "text",
+          "id": "promotion_link_label",
+          "label": "t:articles.blocks.promotion_banner.promotion_link_label"
+        }
+      ]
     },
     {
       "type": "article_tags",
