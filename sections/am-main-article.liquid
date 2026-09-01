@@ -5,9 +5,28 @@
   data-section-type="am-main-article"
   aria-labelledby="am-main-article-title-{{ section.id }}"
 >
+  {% assign has_sidebar = section.settings.show_sidebar %}
+
+  {%- liquid
+    assign article_image_ratio = section.settings.image_ratio | default: 'landscape'
+    case article_image_ratio
+      when 'natural'
+        assign article_image_ratio_class = 'am-main-article__featured-image--natural'
+      when 'square'
+        assign article_image_ratio_class = 'am-main-article__featured-image--square'
+      when 'standard'
+        assign article_image_ratio_class = 'am-main-article__featured-image--standard'
+      when 'portrait'
+        assign article_image_ratio_class = 'am-main-article__featured-image--portrait'
+      when 'wide'
+        assign article_image_ratio_class = 'am-main-article__featured-image--wide'
+      else
+        assign article_image_ratio_class = 'am-main-article__featured-image--landscape'
+    endcase
+  -%}
   {% if article.image %}
     <div class="am-main-article__media-container">
-      <figure class="am-main-article__featured-image">
+      <figure class="am-main-article__featured-image {{ article_image_ratio_class }}">
         {{
           article.image
           | image_url: width: 1600
@@ -17,9 +36,8 @@
     </div>
   {% endif %}
 
-  <div class="am-main-article__inner">
+  <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}">
     <am-sticky-columns
-      class="am-main-article__layout{% unless has_sidebar %} am-main-article__layout--no-sidebar{% endunless %}"
       data-min-width="1024"
       data-sticky-selectors='
         [
@@ -67,6 +85,7 @@
           data-slot="right"
           aria-label="{{ 'article.sidebar.aria_label' | t }}"
         >
+          {%- comment -%} sidebar blocks 保持原样 {%- endcomment -%}
           {% for block in section.blocks %}
             <section
               class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
@@ -94,6 +113,7 @@
                           {{ section.settings.promotion_heading }}
                         </h2>
                       {% endif %}
+
                       {% if section.settings.promotion_image %}
                         <div class="am-main-article__promo-image">
                           {{
@@ -103,11 +123,13 @@
                           }}
                         </div>
                       {% endif %}
+
                       {% if section.settings.promotion_text != blank %}
                         <p class="am-main-article__promo-text">
                           {{ section.settings.promotion_text }}
                         </p>
                       {% endif %}
+
                       {% if section.settings.promotion_link_url != blank
                         and section.settings.promotion_link_label != blank
                       %}
@@ -126,6 +148,7 @@
                           {{ block.settings.tags_heading }}
                         </h2>
                       {% endif %}
+
                       <div class="am-main-article__tags-list">
                         {% for tag in article.tags %}
                           <a
@@ -147,8 +170,10 @@
                         {{ block.settings.label_text }}
                       </h2>
                     {% endif %}
+
                     {% render 'am-social-icons', url: article.url, title: article.title %}
                   </div>
+
                 {% else %}
 
               {% endcase %}
@@ -177,32 +202,54 @@
     box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
   }
 
+  /* 比例控制，参考 article-card 的命名 */
+  .am-main-article__featured-image--square {
+    aspect-ratio: 1 / 1;
+  }
+
+  .am-main-article__featured-image--natural {
+    /* 不设 aspect-ratio，跟随原图 */
+  }
+
+  .am-main-article__featured-image--standard {
+    aspect-ratio: 4 / 3;
+  }
+
+  .am-main-article__featured-image--landscape {
+    aspect-ratio: 16 / 9;
+  }
+
+  .am-main-article__featured-image--portrait {
+    aspect-ratio: 3 / 4;
+  }
+
+  .am-main-article__featured-image--wide {
+    aspect-ratio: 21 / 9;
+  }
+
   .am-main-article__featured-image-media {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
   }
 
   .am-main-article__inner {
     max-width: 960px;
     margin-inline: auto;
     display: grid;
-  }
-
-  /* 让 am-sticky-columns 自己不占格子，子元素参与 grid 布局 —— 和 product-main 一致 */
-  .am-main-article__inner > am-sticky-columns {
-    display: contents;
-  }
-
-  .am-main-article__layout {
-    display: grid;
     column-gap: 40px;
     align-items: flex-start;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 
-  .am-main-article__layout--no-sidebar {
+  .am-main-article__inner--no-sidebar {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* am-sticky-columns 自己不占格子，内部 left/right 参与 grid 布局 —— 与 product-main 一致 */
+  .am-main-article__inner > am-sticky-columns {
+    display: contents;
   }
 
   .am-main-article__main,
@@ -250,53 +297,7 @@
     border-bottom: none;
   }
 
-  .am-main-article__sidebar-heading {
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 0.75rem;
-  }
-
-  .am-main-article__tags-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .am-main-article__tag {
-    text-decoration: none;
-  }
-
-  .am-main-article__promo {
-    border-radius: 12px;
-    padding: 1.25rem;
-    background-color: rgba(var(--color-background-contrast), 0.06);
-    box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
-  }
-
-  .am-main-article__promo-image {
-    margin-bottom: 0.75rem;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .am-main-article__promo-image-media {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  .am-main-article__promo-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 0.75rem;
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-    text-decoration: none;
-  }
-
-  /* Sticky 行为，与 product-main 对齐 */
+  /* Sticky 行为 */
 
   @media screen and (min-width: 1024px) {
     .am-main-article__main,
@@ -311,7 +312,7 @@
   }
 
   @media screen and (max-width: 1023px) {
-    .am-main-article__layout {
+    .am-main-article__inner {
       grid-template-columns: 1fr;
       row-gap: 30px;
     }
@@ -329,6 +330,7 @@
     }
   }
 {% endstylesheet %}
+
 {% schema %}
 {
   "name": "am Main article",
