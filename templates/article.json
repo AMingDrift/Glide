@@ -18,6 +18,10 @@
             "toc_heading": "Table of contents"
           }
         },
+        "promotion_banner_HAiH7a": {
+          "type": "promotion_banner",
+          "settings": {}
+        },
         "tags": {
           "type": "article_tags",
           "settings": {
@@ -34,10 +38,12 @@
       },
       "block_order": [
         "toc",
+        "promotion_banner_HAiH7a",
         "tags",
         "share"
       ],
       "settings": {
+        "image_ratio": "landscape",
         "show_sidebar": true,
         "show_promotion": true,
         "promotion_image": "shopify://shop_images/anderson402359_httpss.mj.runo0-mUD-1ZgQ_Modern_background_with__b639767e-1dfe-404b-ace3-be3274fe4b11_upscayl_2x_upscayl-standard-4x.png",
