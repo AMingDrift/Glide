@@ -5,28 +5,9 @@
   data-section-type="am-main-article"
   aria-labelledby="am-main-article-title-{{ section.id }}"
 >
-  {% assign has_sidebar = section.settings.show_sidebar %}
-
-  {%- liquid
-    assign article_image_ratio = section.settings.image_ratio | default: 'landscape'
-    case article_image_ratio
-      when 'natural'
-        assign article_image_ratio_class = 'am-main-article__featured-image--natural'
-      when 'square'
-        assign article_image_ratio_class = 'am-main-article__featured-image--square'
-      when 'standard'
-        assign article_image_ratio_class = 'am-main-article__featured-image--standard'
-      when 'portrait'
-        assign article_image_ratio_class = 'am-main-article__featured-image--portrait'
-      when 'wide'
-        assign article_image_ratio_class = 'am-main-article__featured-image--wide'
-      else
-        assign article_image_ratio_class = 'am-main-article__featured-image--landscape'
-    endcase
-  -%}
   {% if article.image %}
     <div class="am-main-article__media-container">
-      <figure class="am-main-article__featured-image {{ article_image_ratio_class }}">
+      <figure class="am-main-article__featured-image">
         {{
           article.image
           | image_url: width: 1600
@@ -36,8 +17,9 @@
     </div>
   {% endif %}
 
-  <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}">
+  <div class="am-main-article__inner">
     <am-sticky-columns
+      class="am-main-article__layout{% unless has_sidebar %} am-main-article__layout--no-sidebar{% endunless %}"
       data-min-width="1024"
       data-sticky-selectors='
         [
@@ -85,7 +67,6 @@
           data-slot="right"
           aria-label="{{ 'article.sidebar.aria_label' | t }}"
         >
-          {%- comment -%} sidebar blocks 保持原样 {%- endcomment -%}
           {% for block in section.blocks %}
             <section
               class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
@@ -113,7 +94,6 @@
                           {{ section.settings.promotion_heading }}
                         </h2>
                       {% endif %}
-
                       {% if section.settings.promotion_image %}
                         <div class="am-main-article__promo-image">
                           {{
@@ -123,13 +103,11 @@
                           }}
                         </div>
                       {% endif %}
-
                       {% if section.settings.promotion_text != blank %}
                         <p class="am-main-article__promo-text">
                           {{ section.settings.promotion_text }}
                         </p>
                       {% endif %}
-
                       {% if section.settings.promotion_link_url != blank
                         and section.settings.promotion_link_label != blank
                       %}
@@ -148,7 +126,6 @@
                           {{ block.settings.tags_heading }}
                         </h2>
                       {% endif %}
-
                       <div class="am-main-article__tags-list">
                         {% for tag in article.tags %}
                           <a
@@ -170,10 +147,8 @@
                         {{ block.settings.label_text }}
                       </h2>
                     {% endif %}
-
                     {% render 'am-social-icons', url: article.url, title: article.title %}
                   </div>
-
                 {% else %}
 
               {% endcase %}
