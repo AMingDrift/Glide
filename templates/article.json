@@ -20,7 +20,14 @@
         },
         "promotion_banner_HAiH7a": {
           "type": "promotion_banner",
-          "settings": {}
+          "settings": {
+            "show_promotion": true,
+            "promotion_image": "shopify://shop_images/2.jpg",
+            "promotion_heading": "abc",
+            "promotion_text": "aaa",
+            "promotion_link_url": "shopify://blogs/news/test-snowboard-2",
+            "promotion_link_label": "abc"
+          }
         },
         "tags": {
           "type": "article_tags",
@@ -44,13 +51,7 @@
       ],
       "settings": {
         "image_ratio": "landscape",
-        "show_sidebar": true,
-        "show_promotion": true,
-        "promotion_image": "shopify://shop_images/anderson402359_httpss.mj.runo0-mUD-1ZgQ_Modern_background_with__b639767e-1dfe-404b-ace3-be3274fe4b11_upscayl_2x_upscayl-standard-4x.png",
-        "promotion_heading": "Test promotion h",
-        "promotion_text": "Test promotion text",
-        "promotion_link_url": "shopify://blogs/news",
-        "promotion_link_label": "ABC"
+        "show_sidebar": true
       }
     }
   },
