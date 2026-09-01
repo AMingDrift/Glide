@@ -6,33 +6,15 @@
   aria-labelledby="am-main-article-title-{{ section.id }}"
 >
   {% assign has_sidebar = section.settings.show_sidebar %}
-
-  {%- liquid
-    assign article_image_ratio = section.settings.image_ratio | default: 'landscape'
-    case article_image_ratio
-      when 'natural'
-        assign article_image_ratio_class = 'am-main-article__featured-image--natural'
-      when 'square'
-        assign article_image_ratio_class = 'am-main-article__featured-image--square'
-      when 'standard'
-        assign article_image_ratio_class = 'am-main-article__featured-image--standard'
-      when 'portrait'
-        assign article_image_ratio_class = 'am-main-article__featured-image--portrait'
-      when 'wide'
-        assign article_image_ratio_class = 'am-main-article__featured-image--wide'
-      else
-        assign article_image_ratio_class = 'am-main-article__featured-image--landscape'
-    endcase
-  -%}
   {% if article.image %}
     <div class="am-main-article__media-container">
-      <figure class="am-main-article__featured-image {{ article_image_ratio_class }}">
-        {{
-          article.image
-          | image_url: width: 1600
-          | image_tag: loading: 'lazy', class: 'am-main-article__featured-image-media'
-        }}
-      </figure>
+      {% render 'am-ratio-image',
+        image: article.image,
+        ratio: section.settings.image_ratio,
+        wrapper_class: 'am-main-article__featured-image',
+        image_class: 'am-main-article__featured-image-media',
+        width: 1600
+      %}
     </div>
   {% endif %}
 
