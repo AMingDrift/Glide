@@ -168,6 +168,12 @@
   </div>
 </section>
 
+{% style %}
+  #am-main-article-{{ section.id }} {
+    --am-page-width: {{ section.settings.article_page_width | default: settings.am_page_width }}px;
+  }
+{% endstyle %}
+
 {% stylesheet %}
   .am-main-article {
     padding: 48px 16px;
