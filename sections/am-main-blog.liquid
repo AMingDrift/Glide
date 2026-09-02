@@ -1,10 +1,13 @@
 {% comment %}
   am-main-blog
   Blog 列表主 section，使用 am-article-card 和 am-pagination，
-  与 am-main-search 保持一致的栅格结构。
+  现在支持 Page width / Full width 切换（通过 section.settings.width）。
 {% endcomment %}
 
-<section class="am-main-blog" data-section-type="am-main-blog">
+<section
+  class="am-main-blog {{ section.settings.width }}"
+  data-section-type="am-main-blog"
+>
   <header class="am-main-blog__header">
     <h1 class="am-main-blog__title">{{ blog.title }}</h1>
 
@@ -107,10 +110,6 @@
     padding-left: 1.25rem;
   }
 
-  .am-main-blog {
-    padding: 48px 16px;
-  }
-
   .am-main-blog__header {
     margin-bottom: 1.5rem;
     text-align: center;
@@ -142,13 +141,6 @@
     width: 100%;
     max-width: none;
   }
-
-  @media (min-width: 768px) {
-    .am-main-blog {
-      padding-block: 64px;
-      padding-inline: 3rem;
-    }
-  }
 {% endstylesheet %}
 
 {% schema %}
@@ -156,6 +148,22 @@
   "name": "am Main blog",
   "tag": "section",
   "settings": [
+    {
+      "type": "select",
+      "id": "width",
+      "options": [
+        {
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
+        },
+        {
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
+        }
+      ],
+      "default": "am-page-width",
+      "label": "t:sections.all.settings.width.label"
+    },
     {
       "type": "checkbox",
       "id": "show_tags",
