@@ -35,7 +35,7 @@
           <header class="am-main-article__header">
             <h1
               id="am-main-article-title-{{ section.id }}"
-              class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width"
+              class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width u-text-block"
             >
               {{ article.title }}
             </h1>
@@ -61,7 +61,7 @@
         </div>
 
         <article
-          class="am-main-article__content text--{{ section.settings.text_size | default: 'medium' }}"
+          class="am-main-article__content text--{{ section.settings.text_size | default: 'medium' }} u-text-block"
           itemprop="articleBody"
         >
           {{ article.content }}
