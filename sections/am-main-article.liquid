@@ -371,10 +371,11 @@
     border-bottom: none;
   }
 
+  /* 这里显式把 Dawn 对 th/td 的 border 干掉 */
   .am-main-article__content table:not([class]) th,
   .am-main-article__content table:not([class]) td {
     padding: 0.6em 0.8em;
-    /* 不再加 border，靠 tr / table 的边框形成网格感 */
+    border: none; /* 关键覆盖：不再对单元格画边框 */
     vertical-align: top;
   }
 
@@ -387,7 +388,7 @@
     background-color: rgba(var(--color-foreground), 0.02);
   }
 
-  /* 角落单元格仅作为补充，避免某些浏览器不裁剪 overflow 的情况 */
+  /* 角落圆角兜底（防止某些浏览器不裁剪 overflow） */
   .am-main-article__content table:not([class]) tr:first-child th:first-child,
   .am-main-article__content table:not([class]) tr:first-child td:first-child {
     border-top-left-radius: 10px;
