@@ -1,5 +1,20 @@
 {% assign has_sidebar = section.settings.show_sidebar %}
+{% assign has_sidebar = section.settings.show_sidebar %}
 
+{%- liquid
+  assign heading_align = section.settings.heading_alignment | default: 'left'
+
+  if heading_align == 'left'
+    assign heading_text_align_class = 'u-text-left'
+    assign heading_flex_align_class = 'u-flex-justify-left'
+  elsif heading_align == 'right'
+    assign heading_text_align_class = 'u-text-right'
+    assign heading_flex_align_class = 'u-flex-justify-right'
+  else
+    assign heading_text_align_class = 'u-text-center'
+    assign heading_flex_align_class = 'u-flex-justify-center'
+  endif
+-%}
 <section
   id="am-main-article-{{ section.id }}"
   class="am-main-article am-page-width"
