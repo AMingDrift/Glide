@@ -214,7 +214,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* am-sticky-columns 自己不占格子，内部 left/right 参与 grid 布局 —— 与 product-main 一致 */
   .am-main-article__inner > am-sticky-columns {
     display: contents;
   }
@@ -247,26 +246,6 @@
     line-height: 1.7;
   }
 
-  /* 正文内小标题排版（只影响 am-main-article 内的 h2/h3） */
-  .am-main-article__content h2 {
-    font-size: var(--body-font-size-large); /* 比主标题小一档，接近加粗正文 */
-    line-height: 1.5;
-    margin-top: 1.4em;
-    margin-bottom: 0.6em;
-  }
-
-  .am-main-article__content h3 {
-    font-size: var(--body-font-size); /* 接近正文大小，作为层级区分 */
-    line-height: 1.5;
-    margin-top: 1.2em;
-    margin-bottom: 0.5em;
-  }
-
-  /* 段落后紧接小标题时，稍微拉开一点 */
-  .am-main-article__content p + h2,
-  .am-main-article__content p + h3 {
-    margin-top: 1.6em;
-  }
   .am-main-article__sidebar {
     display: flex;
     flex-direction: column;
@@ -330,8 +309,6 @@
     text-decoration: none;
   }
 
-  /* Sticky 行为 */
-
   @media screen and (min-width: 1024px) {
     .am-main-article__main,
     .am-main-article__sidebar {
@@ -340,7 +317,6 @@
 
     .am-main-article__column--sticky {
       position: sticky;
-      /* top 由 am-sticky-columns 通过 inline style 控制 */
     }
   }
 
@@ -354,6 +330,48 @@
     .am-main-article__sidebar {
       position: static;
     }
+  }
+
+  .am-main-article__content h2 {
+    font-size: var(--body-font-size-large);
+    line-height: 1.5;
+    margin-top: 1.4em;
+    margin-bottom: 0.6em;
+  }
+
+  .am-main-article__content h3 {
+    font-size: var(--body-font-size);
+    line-height: 1.5;
+    margin-top: 1.2em;
+    margin-bottom: 0.5em;
+  }
+
+  .am-main-article__content p + h2,
+  .am-main-article__content p + h3 {
+    margin-top: 1.6em;
+  }
+
+  .am-main-article__content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.2em 0;
+    font-size: var(--body-font-size-small);
+  }
+
+  .am-main-article__content th,
+  .am-main-article__content td {
+    padding: 0.6em 0.8em;
+    border: 1px solid rgba(var(--color-foreground), 0.12);
+    vertical-align: top;
+  }
+
+  .am-main-article__content th {
+    font-weight: 600;
+    background-color: rgba(var(--color-foreground), 0.03);
+  }
+
+  .am-main-article__content tr:nth-child(even) td {
+    background-color: rgba(var(--color-foreground), 0.02);
   }
 {% endstylesheet %}
 
