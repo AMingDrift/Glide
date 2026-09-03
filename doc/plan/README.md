@@ -437,7 +437,16 @@
 - [x] **文章卡片复用**：
   - [x] 在 Blog 列表中使用 `am-article-card`（与 `am-main-search-articles` 保持视觉与结构一致）。
   - [x] **兼容性检查**：确认 `am-article-card` 能兼容 blog 模板上下文（`article` 对象、链接、meta 信息等）。
-- [ ] **交互体验**：浏览器回退/前进时，分页状态和滚动位置需对齐 Collection/Search 的行为。
+- [x] **交互体验**：浏览器回退/前进时，分页状态和滚动位置需对齐 Collection/Search 的行为。
+  - [x] Products tab 和 Collection 一样使用整页分页，回退/前进由浏览器原生处理
+  - [x] Articles / Pages tab 使用局部刷新分页，不修改 history，行为与当前主流 Search 实现（包括 Vigor）一致，且翻页后自动滚动回 tabs 区域。
+- [ ] 抽离滚动辅助方法到全局 theme-utils.js
+  - 封装 scrollToElement(targetEl, options) 工具，支持：
+    - offsetSelector（如 .am-header[data-section-type="am-header"]，用于计算顶部固定头部高度）
+    - extraMargin（额外留白像素）
+    - behavior（'smooth' / 'auto'）
+  - 在 am-main-search 中改用全局 themeUtils.scrollToElement(tabsEl, { offsetSelector: '.am-header[data-section-type="am-header"]', extraMargin: 16, behavior: 'smooth' })
+  - 后续 Collection/Search/Blog 等需要「滚动到某个组件」的场景统一复用该工具。
 
 #### 3. Blog Tags Pill 导航
 
@@ -457,8 +466,8 @@
 
 #### 5. SEO 与可访问性
 
-- [ ] **标题层级规范**：页面 H1、卡片 title 用 H2/H3。
-- [ ] **语义标签**：列表使用 `<article>`、`<time>` 等语义标签。
+- [x] **标题层级规范**：页面 H1、卡片 title 用 H2/H3。
+- [x] **语义标签**：列表使用 `<article>`、`<time>` 等语义标签。
 - [x] **分页无障碍**：分页的 `aria-current="page"` 与 Collection/Search 的实现一致。
 
 #### 6. 附加 Section (可选)
@@ -466,6 +475,144 @@
 - [ ] Featured article 区块。
 - [ ] Tags cloud / 分类导航 section。
 - [ ] Latest posts / Related posts section (可供首页等复用)。
+
+### 📄 Article 模板开发规划
+
+#### 1. Article 主体结构 (`am-main-article`)
+
+- [ ] **创建 Section**：创建 `sections/am-main-article.liquid` 并在 `templates/article.json` 中使用该 section 作为主内容。
+- [ ] **标题与 meta**：
+  - [ ] 在主区域顶部渲染 `<h1>` 文章标题（`article.title`）。
+  - [ ] 渲染 meta 行（作者 + 日期）：
+    - [ ] 作者（可选）：`article.author`（有则显示）。
+    - [ ] 日期：使用 `<time datetime="YYYY-MM-DD">` 包裹 `article.published_at`。
+- [ ] **Featured image**：
+  - [ ] 若 `article.image` 存在，在标题/meta 下方渲染一张大图。
+  - [ ] 图片使用统一边框圆角（对齐 `am-article-card` 风格）。
+  - [ ] ratio 策略（选一）：
+    - [ ] 简化为 natural（跟随原图比例）。
+    - [ ] 或使用固定比例（如 landscape 16:9），给出 section setting 控制。
+- [ ] **正文区域**：
+  - [ ] 使用 `<article>` 包裹正文内容块。
+  - [ ] 正文输出 `{{ article.content }}`，允许富文本（图片、引用等）。
+  - [ ] 确保正文容器有独立 class，便于未来 ToC / 内文样式。
+
+#### 2. Sidebar 结构与 layout
+
+- [ ] **版式布局**：
+  - [ ] 在 `am-main-article` 中建立「主内容 + Sidebar」布局（例如两栏：正文宽列 + 侧栏窄列）。
+  - [ ] 在 schema 中为 Sidebar 提供开关：`show_sidebar`（默认 true）。
+- [ ] **Sidebar blocks 架构**：
+  - [ ] 在 `am-main-article` schema 中定义 blocks：
+    - [ ] `table_of_contents`
+    - [ ] `promotion_banner`
+    - [ ] `article_tags`
+    - [ ] `social_sharing`
+  - [ ] 在模板中遍历 blocks，在 Sidebar 内按顺序渲染各 block。
+
+#### 3. Table of contents（目录 block）
+
+- [ ] **Schema**：
+  - [ ] 添加 `table_of_contents` block 类型（含 label，如「Table of contents」）。
+  - [ ] block 设置（可选）：
+    - [ ] `toc_heading`（目录标题文本）。
+    - [ ] `include_h3`（是否包含 H3，默认只抓 H2）。
+- [ ] **DOM 结构**：
+  - [ ] 在 Sidebar 为 ToC 渲染一个容器（`<nav>` 或 `<aside>` + `<ul>` 列表）。
+  - [ ] 目录区域加 `aria-label="Table of contents"` 之类的可访问性信息。
+- [ ] **JS 逻辑（初版可简单）**：
+  - [ ] 在文章正文容器内解析 heading（至少 `<h2>`）：
+    - [ ] 为每个符合条件的 heading 生成 id（如基于文本 handle 化）。
+    - [ ] 在 ToC 列表中生成对应锚点 `<a href="#id">`。
+  - [ ] 点击 ToC 项时：
+    - [ ] 使用与 Search tabs 相似的滚动逻辑：滚动时减去 header 高度 + 额外 margin。
+    - [ ] 在 Theme Editor 中不自动滚动（避免预览干扰）。
+
+#### 4. Promotion banner（全局/section 级营销位）
+
+- [ ] **Schema**：
+  - [ ] 在 `am-main-article` section 设置中添加 Promotion 相关字段（全文章共享）：
+    - [ ] `show_promotion`（checkbox，默认 false）。
+    - [ ] `promotion_image`（可选图片）。
+    - [ ] `promotion_heading`（标题）。
+    - [ ] `promotion_text`（简短描述）。
+    - [ ] `promotion_link_url` / `promotion_link_label`。
+- [ ] **模板**：
+  - [ ] 在 Sidebar 渲染 `promotion_banner` block 时：
+    - [ ] 判断 `section.settings.show_promotion`。
+    - [ ] 输出一个卡片式 banner（图片可选，标题+文本+按钮）。
+    - [ ] 所有文章共用同一配置（不 per-article）。
+
+#### 5. Article tags（当前文章 tags）
+
+- [ ] **Schema**：
+  - [ ] 定义 `article_tags` block 类型，提供：
+    - [ ] `tags_heading`（如「Tags」）。
+- [ ] **模板**：
+  - [ ] 如果 `article.tags` 非空：
+    - [ ] 在 Sidebar 或正文下方渲染 tags 列表。
+    - [ ] 每个 tag 链接到：`/blogs/{{ blog.handle }}/tagged/{{ tag | handle }}`。
+    - [ ] 样式上可复用 `.button--pill-toggle--invert` 或与 Blog 列表 tags 一致。
+    - [ ] 可选择使用 #tag 展示形式（如「#test」），或普通文本。
+
+#### 6. Social sharing（复用 `am-social-icons`）
+
+- [ ] **Schema**：
+  - [ ] 定义 `social_sharing` block 类型，提供：
+    - [ ] `show_label`（是否显示「Share」标题）。
+    - [ ] `label_text`（如「Share this article」）。
+- [ ] **模板**：
+  - [ ] 在 Sidebar 或正文下方渲染 sharing block：
+    - [ ] 可选标题。
+    - [ ] 调用既有 snippet：`{% render 'am-social-icons', url: article.url, title: article.title %}` 或按你当前 `am-social-icons` 的参数约定传参。
+  - [ ] 注意 a11y：`am-social-icons` 内保证有合适的 `aria-label`（如包含文章标题）。
+
+#### 7. Comments 区块（Leave a comment）
+
+- [ ] **Schema**：
+  - [ ] 在 `am-main-article` 设置中添加：`show_comments`（checkbox，默认 true）。
+- [ ] **模板（主内容区域底部）**：
+  - [ ] Comments 容器：显示「Comments」/「Leave a comment」标题。
+  - [ ] 评论列表：
+    - [ ] 若 `article.comments_count > 0`：列出已有评论（作者、日期、内容）。
+    - [ ] 可分页（可选，初版可不分页）。
+  - [ ] 评论表单（当 `blog.comments_enabled?` 为 true 且 `show_comments` 为 true）：
+    - [ ] 使用 `{% form 'new_comment', article %}`：
+      - [ ] 字段：name / email / body。
+      - [ ] 显示 `form.errors` 和 `form.posted_successfully?` 的消息。
+  - [ ] 行为：
+    - [ ] 提交后滚动到表单/提示区域。
+    - [ ] 在 blog 禁用评论时，不显示表单，仅可选显示提示文本。
+
+#### 8. 相关文章（Related posts）
+
+- [ ] **Schema**：
+  - [ ] 在 `am-main-article` 设置中添加：
+    - [ ] `show_related_posts`（默认 true）。
+    - [ ] `related_posts_heading`（如「Related articles」）。
+    - [ ] `related_posts_max`（range，建议 2–6，默认 3）。
+- [ ] **逻辑（Liquid）**：
+  - [ ] 优先按 tag 匹配：
+    - [ ] 从当前 `blog.articles` 中筛选：
+      - [ ] 非当前 article。
+      - [ ] 与当前文章至少共享一个 tag。
+    - [ ] 按发布日期倒序，取前 `related_posts_max` 条。
+  - [ ] 若无 tag 匹配，fallback：
+    - [ ] 同一 blog 最新 N 篇（不含当前）。
+- [ ] **渲染方式**：
+  - [ ] 使用 `am-article-card`，可放在正文下方或 Sidebar 里。
+  - [ ] （未来增强）可以考虑用 metafield 允许作者手动指定相关文章，但初版可以靠逻辑生成。
+
+#### 9. SEO 细节（Article 页）
+
+- [ ] **语义化**：确保 Article 主区域用 `<article>` 包裹（外层），并合理设置 `role="article"`（非必需，但可选）。
+- [ ] **标题 & meta**：
+  - [ ] 页面 `<title>` / meta description 使用 Shopify 默认 `page_title` / `page_description`（可后续增强）。
+- [ ] **结构化数据（选做）**：
+  - [ ] 在 `<head>` 或模板中输出 JSON-LD（Article schema.org），可复用官方样例。
+- [ ] **内文 heading 层级**：
+  - [ ] 保证模板只输出一个 H1，其它文本标题使用 H2/H3。
+  - [ ] 内文中的 H2/H3 来自商家内容，不在模板中硬编码额外 H1/H2。
 
 ## Iteration 9（M5 上半月）
 
