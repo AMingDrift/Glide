@@ -351,26 +351,30 @@
     margin-top: 1.6em;
   }
 
-  .am-main-article__content table {
-    width: 100%;
+  /* 覆盖 Dawn 的全局 table:not([class])，仅限文章正文区域 */
+  .am-main-article__content table:not([class]) {
+    table-layout: auto;
     border-collapse: collapse;
-    margin: 1.2em 0;
     font-size: var(--body-font-size-small);
+    border-style: none;
+    box-shadow: none;
+    width: 100%;
+    margin: 1.2em 0;
   }
 
-  .am-main-article__content th,
-  .am-main-article__content td {
+  .am-main-article__content table:not([class]) th,
+  .am-main-article__content table:not([class]) td {
     padding: 0.6em 0.8em;
     border: 1px solid rgba(var(--color-foreground), 0.12);
     vertical-align: top;
   }
 
-  .am-main-article__content th {
+  .am-main-article__content table:not([class]) th {
     font-weight: 600;
     background-color: rgba(var(--color-foreground), 0.03);
   }
 
-  .am-main-article__content tr:nth-child(even) td {
+  .am-main-article__content table:not([class]) tr:nth-child(even) td {
     background-color: rgba(var(--color-foreground), 0.02);
   }
 {% endstylesheet %}
