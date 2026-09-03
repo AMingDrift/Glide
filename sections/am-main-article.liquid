@@ -56,7 +56,7 @@
               {{ article.title }}
             </h1>
 
-            <div class="am-main-article__meta">
+            <div class="am-main-article__meta {{ heading_text_align_class }}">
               {% if article.author %}
                 <span class="am-main-article__author u-text-block">
                   {{ 'article.meta.by_author' | t: author: article.author }}
