@@ -354,6 +354,8 @@
   /* 文章正文中的基础表格样式：只给 table / tr 加边框和圆角 */
   .am-main-article__content table:not([class]) {
     width: 100%;
+    /* 覆盖 Dawn 的 table-layout / border-collapse / box-shadow 等 */
+    table-layout: auto;
     border-collapse: separate;
     border-spacing: 0;
     font-size: var(--body-font-size-small);
@@ -361,6 +363,8 @@
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid rgba(var(--color-foreground), 0.12);
+    border-style: solid; /* 覆盖 Dawn 的 hidden */
+    box-shadow: none; /* 关键：去掉 Dawn 的外轮廓阴影 */
   }
 
   .am-main-article__content table:not([class]) tr {
@@ -371,11 +375,10 @@
     border-bottom: none;
   }
 
-  /* 这里显式把 Dawn 对 th/td 的 border 干掉 */
   .am-main-article__content table:not([class]) th,
   .am-main-article__content table:not([class]) td {
     padding: 0.6em 0.8em;
-    border: none; /* 关键覆盖：不再对单元格画边框 */
+    border: none; /* 覆盖 Dawn 对单元格的 border */
     vertical-align: top;
   }
 
@@ -388,7 +391,6 @@
     background-color: rgba(var(--color-foreground), 0.02);
   }
 
-  /* 角落圆角兜底（防止某些浏览器不裁剪 overflow） */
   .am-main-article__content table:not([class]) tr:first-child th:first-child,
   .am-main-article__content table:not([class]) tr:first-child td:first-child {
     border-top-left-radius: 10px;
