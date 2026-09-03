@@ -7,6 +7,7 @@
   aria-labelledby="am-main-article-title-{{ section.id }}"
 >
   {% assign has_sidebar = section.settings.show_sidebar %}
+
   {% if article.image %}
     <div class="am-main-article__media-container">
       {% render 'am-ratio-image',
@@ -31,18 +32,18 @@
       data-sticky-class="am-main-article__column--sticky"
     >
       <div class="am-main-article__main" data-slot="left">
-        <div class="am-main-article__header-wrapper">
-          <header class="am-main-article__header u-block-stack u-block-stack--small">
+        <div class="am-main-article__header-wrapper u-block-stack u-block-stack--small">
+          <header class="am-main-article__header u-flex-justify-left">
             <h1
               id="am-main-article-title-{{ section.id }}"
-              class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width u-text-block"
+              class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width u-text-block u-text-left"
             >
               {{ article.title }}
             </h1>
 
             <div class="am-main-article__meta">
               {% if article.author %}
-                <span class="am-main-article__author">
+                <span class="am-main-article__author u-text-block">
                   {{ 'article.meta.by_author' | t: author: article.author }}
                 </span>
                 <span class="am-main-article__meta-separator">•</span>
@@ -50,7 +51,7 @@
 
               {% if article.published_at %}
                 <time
-                  class="am-main-article__date"
+                  class="am-main-article__date u-text-block"
                   datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
                 >
                   {{ article.published_at | date: format: 'date' }}
@@ -61,7 +62,7 @@
         </div>
 
         <article
-          class="am-main-article__content text--{{ section.settings.text_size | default: 'medium' }} u-text-block"
+          class="am-main-article__content text--{{ section.settings.text_size | default: 'medium' }} u-text-block u-text-left"
           itemprop="articleBody"
         >
           {{ article.content }}
@@ -74,7 +75,6 @@
           data-slot="right"
           aria-label="{{ 'article.sidebar.aria_label' | t }}"
         >
-          {%- comment -%} sidebar blocks 保持原样 {%- endcomment -%}
           {% for block in section.blocks %}
             <section
               class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
@@ -87,7 +87,7 @@
                     aria-label="{{ block.settings.toc_heading | default: 'Table of contents' }}"
                   >
                     {% if block.settings.toc_heading != blank %}
-                      <h2 class="am-main-article__sidebar-heading">
+                      <h2 class="am-main-article__sidebar-heading u-text-block u-text-left">
                         {{ block.settings.toc_heading }}
                       </h2>
                     {% endif %}
@@ -96,9 +96,9 @@
 
                 {% when 'promotion_banner' %}
                   {% if block.settings.show_promotion %}
-                    <div class="am-main-article__promo">
+                    <div class="am-main-article__promo u-block-stack u-text-left">
                       {% if block.settings.promotion_heading != blank %}
-                        <h2 class="am-main-article__sidebar-heading">
+                        <h2 class="am-main-article__sidebar-heading u-text-block">
                           {{ block.settings.promotion_heading }}
                         </h2>
                       {% endif %}
@@ -114,7 +114,7 @@
                       {% endif %}
 
                       {% if block.settings.promotion_text != blank %}
-                        <p class="am-main-article__promo-text">
+                        <p class="am-main-article__promo-text u-text-block">
                           {{ block.settings.promotion_text }}
                         </p>
                       {% endif %}
@@ -131,9 +131,9 @@
 
                 {% when 'article_tags' %}
                   {% if article.tags.size > 0 %}
-                    <div class="am-main-article__tags">
+                    <div class="am-main-article__tags u-block-stack u-text-left">
                       {% if block.settings.tags_heading != blank %}
-                        <h2 class="am-main-article__sidebar-heading">
+                        <h2 class="am-main-article__sidebar-heading u-text-block">
                           {{ block.settings.tags_heading }}
                         </h2>
                       {% endif %}
@@ -153,9 +153,9 @@
                   {% endif %}
 
                 {% when 'social_sharing' %}
-                  <div class="am-main-article__sharing">
+                  <div class="am-main-article__sharing u-block-stack u-text-left">
                     {% if block.settings.show_label and block.settings.label_text != blank %}
-                      <h2 class="am-main-article__sidebar-heading">
+                      <h2 class="am-main-article__sidebar-heading u-text-block">
                         {{ block.settings.label_text }}
                       </h2>
                     {% endif %}
