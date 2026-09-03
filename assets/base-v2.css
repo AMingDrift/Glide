@@ -322,6 +322,37 @@ ol {
   margin-bottom: 0;
 }
 
+/* 5.8 文本对齐工具类 */
+
+.u-text-left {
+  text-align: left;
+}
+
+.u-text-center {
+  text-align: center;
+}
+
+.u-text-right {
+  text-align: right;
+}
+
+/* 5.9 Flex 对齐工具类（常用于 wrapper 容器） */
+
+.u-flex-justify-left {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.u-flex-justify-center {
+  display: flex;
+  justify-content: center;
+}
+
+.u-flex-justify-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* =========================================================
    6. 状态与 Loading 工具（全局可复用）
    ========================================================= */
