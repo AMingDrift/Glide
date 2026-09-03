@@ -76,7 +76,7 @@
     --section-padding-bottom: {{ section.settings.padding_bottom }}px;
   "
 >
-  <div class="rich-text-section__inner">
+  <div class="rich-text-section__inner u-block-stack">
     {%- for block in section.blocks -%}
       {%- case block.type -%}
         {%- when 'heading' -%}
