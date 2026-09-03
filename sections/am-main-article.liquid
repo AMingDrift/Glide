@@ -33,7 +33,10 @@
       <div class="am-main-article__main" data-slot="left">
         <div class="am-main-article__header-wrapper">
           <header class="am-main-article__header">
-            <h1 id="am-main-article-title-{{ section.id }}" class="am-main-article__title">
+            <h1
+              id="am-main-article-title-{{ section.id }}"
+              class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width"
+            >
               {{ article.title }}
             </h1>
 
@@ -57,7 +60,10 @@
           </header>
         </div>
 
-        <article class="am-main-article__content" itemprop="articleBody">
+        <article
+          class="am-main-article__content text--{{ section.settings.text_size | default: 'medium' }}"
+          itemprop="articleBody"
+        >
           {{ article.content }}
         </article>
       </div>
