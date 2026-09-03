@@ -351,7 +351,7 @@
     margin-top: 1.6em;
   }
 
-  /* 覆盖 Dawn 默认表格样式 + 圆角边框，仅限文章正文区域 */
+  /* 文章正文中的基础表格样式：只给 table / tr 加边框和圆角 */
   .am-main-article__content table:not([class]) {
     width: 100%;
     border-collapse: separate;
@@ -359,14 +359,22 @@
     font-size: var(--body-font-size-small);
     margin: 1.2em 0;
     border-radius: 10px;
-    overflow: hidden; /* 大部分浏览器会裁剪内部边框 */
+    overflow: hidden;
     border: 1px solid rgba(var(--color-foreground), 0.12);
+  }
+
+  .am-main-article__content table:not([class]) tr {
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.12);
+  }
+
+  .am-main-article__content table:not([class]) tr:last-child {
+    border-bottom: none;
   }
 
   .am-main-article__content table:not([class]) th,
   .am-main-article__content table:not([class]) td {
     padding: 0.6em 0.8em;
-    border: 1px solid rgba(var(--color-foreground), 0.12);
+    /* 不再加 border，靠 tr / table 的边框形成网格感 */
     vertical-align: top;
   }
 
@@ -379,7 +387,7 @@
     background-color: rgba(var(--color-foreground), 0.02);
   }
 
-  /* 角落单元格补充圆角（兼容不裁剪 overflow 的情况） */
+  /* 角落单元格仅作为补充，避免某些浏览器不裁剪 overflow 的情况 */
   .am-main-article__content table:not([class]) tr:first-child th:first-child,
   .am-main-article__content table:not([class]) tr:first-child td:first-child {
     border-top-left-radius: 10px;
