@@ -45,8 +45,22 @@
   }
 {%- endstyle -%}
 
+{%- liquid
+  assign align = section.settings.content_alignment
+  if align == 'left'
+    assign text_align_class = 'u-text-left'
+    assign flex_align_class = 'u-flex-justify-left'
+  elsif align == 'right'
+    assign text_align_class = 'u-text-right'
+    assign flex_align_class = 'u-flex-justify-right'
+  else
+    assign text_align_class = 'u-text-center'
+    assign flex_align_class = 'u-flex-justify-center'
+  endif
+-%}
+
 <section
-  class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} {{ section.settings.width }}"
+  class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} {{ section.settings.width }} {{ text_align_class }}"
   style="
     --section-padding-top: {{ section.settings.padding_top }}px;
     --section-padding-bottom: {{ section.settings.padding_bottom }}px;
