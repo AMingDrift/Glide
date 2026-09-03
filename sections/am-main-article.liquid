@@ -247,6 +247,26 @@
     line-height: 1.7;
   }
 
+  /* 正文内小标题排版（只影响 am-main-article 内的 h2） */
+  .am-main-article__content h2 {
+    font-size: var(--heading-font-size-medium);
+    line-height: var(--line-height-heading);
+    margin-top: 2em;
+    margin-bottom: 0.75em;
+  }
+
+  .am-main-article__content h3 {
+    font-size: var(--heading-font-size-small);
+    line-height: var(--line-height-heading);
+    margin-top: 1.8em;
+    margin-bottom: 0.5em;
+  }
+
+  .am-main-article__content p + h2,
+  .am-main-article__content p + h3 {
+    margin-top: 2.5em; /* 段落后接小标题，可以略大一点间距 */
+  }
+
   .am-main-article__sidebar {
     display: flex;
     flex-direction: column;
