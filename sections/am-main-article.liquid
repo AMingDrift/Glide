@@ -351,15 +351,16 @@
     margin-top: 1.6em;
   }
 
-  /* 覆盖 Dawn 的全局 table:not([class])，仅限文章正文区域 */
+  /* 覆盖 Dawn 默认表格样式 + 圆角边框，仅限文章正文区域 */
   .am-main-article__content table:not([class]) {
-    table-layout: auto;
-    border-collapse: collapse;
-    font-size: var(--body-font-size-small);
-    border-style: none;
-    box-shadow: none;
     width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--body-font-size-small);
     margin: 1.2em 0;
+    border-radius: 10px;
+    overflow: hidden; /* 大部分浏览器会裁剪内部边框 */
+    border: 1px solid rgba(var(--color-foreground), 0.12);
   }
 
   .am-main-article__content table:not([class]) th,
@@ -376,6 +377,27 @@
 
   .am-main-article__content table:not([class]) tr:nth-child(even) td {
     background-color: rgba(var(--color-foreground), 0.02);
+  }
+
+  /* 角落单元格补充圆角（兼容不裁剪 overflow 的情况） */
+  .am-main-article__content table:not([class]) tr:first-child th:first-child,
+  .am-main-article__content table:not([class]) tr:first-child td:first-child {
+    border-top-left-radius: 10px;
+  }
+
+  .am-main-article__content table:not([class]) tr:first-child th:last-child,
+  .am-main-article__content table:not([class]) tr:first-child td:last-child {
+    border-top-right-radius: 10px;
+  }
+
+  .am-main-article__content table:not([class]) tr:last-child th:first-child,
+  .am-main-article__content table:not([class]) tr:last-child td:first-child {
+    border-bottom-left-radius: 10px;
+  }
+
+  .am-main-article__content table:not([class]) tr:last-child th:last-child,
+  .am-main-article__content table:not([class]) tr:last-child td:last-child {
+    border-bottom-right-radius: 10px;
   }
 {% endstylesheet %}
 
