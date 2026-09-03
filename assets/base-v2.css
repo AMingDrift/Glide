@@ -291,6 +291,37 @@ ol {
   letter-spacing: normal;
 }
 
+/* 5.7 通用块间距工具类（block spacing）
+   用法：
+   - 在父容器上设定 --block-gap / --block-gap-small 变量
+   - 子元素统一使用 .u-block-stack
+*/
+
+.u-block-stack > * {
+  margin-block: var(--block-gap, var(--spacing-block-small));
+}
+
+.u-block-stack > *:first-child {
+  margin-top: 0;
+}
+
+.u-block-stack > *:last-child {
+  margin-bottom: 0;
+}
+
+/* 小号间距版本，可叠加在父上或覆盖变量 */
+.u-block-stack--small > * {
+  margin-block: var(--block-gap-small, calc(var(--spacing-block-small) * 0.6));
+}
+
+.u-block-stack--small > *:first-child {
+  margin-top: 0;
+}
+
+.u-block-stack--small > *:last-child {
+  margin-bottom: 0;
+}
+
 /* =========================================================
    6. 状态与 Loading 工具（全局可复用）
    ========================================================= */
