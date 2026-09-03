@@ -47,6 +47,7 @@
 
 {%- liquid
   assign align = section.settings.content_alignment
+
   if align == 'left'
     assign text_align_class = 'u-text-left'
     assign flex_align_class = 'u-flex-justify-left'
@@ -71,7 +72,7 @@
       {%- case block.type -%}
         {%- when 'heading' -%}
           <div
-            class="rich-text-section__heading-wrapper heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__heading-wrapper {{ flex_align_class }} heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -97,7 +98,7 @@
 
         {%- when 'text' -%}
           <div
-            class="rich-text-section__text-wrapper rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__text-wrapper rte {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -111,7 +112,7 @@
 
         {%- when 'button' -%}
           <div
-            class="rich-text-section__buttons-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__buttons-wrapper {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -151,7 +152,7 @@
 
         {%- when 'media' -%}
           <div
-            class="rich-text-section__media{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__media {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
