@@ -355,24 +355,24 @@ ol {
 
 /* 5.10 RTE 正文内的基础表格样式 */
 
-   .rte-article-body img {
-     max-width: 100%;
-     height: auto;
-     display: block;
-     margin: 1.2em auto;
-   }
+.rte-article-body img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.2em auto;
+}
 
-   .rte-article-body a {
-     color: rgb(var(--color-foreground));
-     text-decoration: underline;
-     text-decoration-thickness: 1px;
-     text-underline-offset: 0.18em;
-   }
+.rte-article-body a {
+  color: rgb(var(--color-foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
 
-   .rte-article-body a:hover {
-     text-decoration-thickness: 2px;
-   }
-   
+.rte-article-body a:hover {
+  text-decoration-thickness: 2px;
+}
+
 /* 覆盖 Dawn 的 table:not([class]) */
 .rte-article-body table:not([class]) {
   width: 100%;
