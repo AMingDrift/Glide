@@ -361,6 +361,7 @@ ol {
   line-height: 1.5;
   margin-top: 1.4em;
   margin-bottom: 0.6em;
+  letter-spacing: normal; /* 关键：在这里写死 */
 }
 
 .rte-article-body h3 {
@@ -368,6 +369,7 @@ ol {
   line-height: 1.5;
   margin-top: 1.2em;
   margin-bottom: 0.5em;
+  letter-spacing: normal; /* 关键：在这里写死 */
 }
 
 .rte-article-body p + h2,
