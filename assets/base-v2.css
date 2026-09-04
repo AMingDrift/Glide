@@ -353,8 +353,9 @@ ol {
   justify-content: flex-end;
 }
 
-/* 5.10 Flex 对齐工具类（常用于 wrapper 容器） */
-/* RTE 正文内的基础表格样式，覆盖 Dawn 的 table:not([class]) */
+/* 5.10 RTE 正文内的基础表格样式 */
+
+/* 覆盖 Dawn 的 table:not([class]) */
 .rte-article-body table:not([class]) {
   width: 100%;
   table-layout: auto;
