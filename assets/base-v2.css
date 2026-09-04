@@ -353,8 +353,29 @@ ol {
   justify-content: flex-end;
 }
 
-/* 5.10 RTE 正文内的基础表格样式 */
+/* 5.10 RTE 正文通用：标题、图片、链接、表格等 */
 
+/* 正文内小标题（原 am-main-article__content h2/h3） */
+.rte-article-body h2 {
+  font-size: var(--body-font-size-large);
+  line-height: 1.5;
+  margin-top: 1.4em;
+  margin-bottom: 0.6em;
+}
+
+.rte-article-body h3 {
+  font-size: var(--body-font-size);
+  line-height: 1.5;
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
+}
+
+.rte-article-body p + h2,
+.rte-article-body p + h3 {
+  margin-top: 1.6em;
+}
+
+/* 图片 */
 .rte-article-body img {
   max-width: 100%;
   height: auto;
@@ -362,6 +383,7 @@ ol {
   margin: 1.2em auto;
 }
 
+/* 超链接 */
 .rte-article-body a {
   color: rgb(var(--color-foreground));
   text-decoration: underline;
@@ -373,7 +395,7 @@ ol {
   text-decoration-thickness: 2px;
 }
 
-/* 覆盖 Dawn 的 table:not([class]) */
+/* 表格：覆盖 Dawn 的 table:not([class]) */
 .rte-article-body table:not([class]) {
   width: 100%;
   table-layout: auto;
@@ -384,8 +406,8 @@ ol {
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(var(--color-foreground), 0.12);
-  border-style: solid;   /* 覆盖 Dawn 的 hidden */
-  box-shadow: none;      /* 覆盖 Dawn 的外轮廓阴影 */
+  border-style: solid;
+  box-shadow: none;
 }
 
 .rte-article-body table:not([class]) tr {
@@ -399,7 +421,7 @@ ol {
 .rte-article-body table:not([class]) th,
 .rte-article-body table:not([class]) td {
   padding: 0.6em 0.8em;
-  border: none; /* 覆盖 Dawn 对单元格的 border */
+  border: none;
   vertical-align: top;
 }
 
@@ -412,7 +434,6 @@ ol {
   background-color: rgba(var(--color-foreground), 0.02);
 }
 
-/* 角落圆角兜底 */
 .rte-article-body table:not([class]) tr:first-child th:first-child,
 .rte-article-body table:not([class]) tr:first-child td:first-child {
   border-top-left-radius: 10px;
@@ -432,7 +453,6 @@ ol {
 .rte-article-body table:not([class]) tr:last-child td:last-child {
   border-bottom-right-radius: 10px;
 }
-
 
 /* =========================================================
    6. 状态与 Loading 工具（全局可复用）
