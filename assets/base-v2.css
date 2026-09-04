@@ -353,6 +353,68 @@ ol {
   justify-content: flex-end;
 }
 
+/* 5.10 Flex 对齐工具类（常用于 wrapper 容器） */
+/* RTE 正文内的基础表格样式，覆盖 Dawn 的 table:not([class]) */
+.rte-article-body table:not([class]) {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--body-font-size-small);
+  margin: 1.2em 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--color-foreground), 0.12);
+  border-style: solid;   /* 覆盖 Dawn 的 hidden */
+  box-shadow: none;      /* 覆盖 Dawn 的外轮廓阴影 */
+}
+
+.rte-article-body table:not([class]) tr {
+  border-bottom: 1px solid rgba(var(--color-foreground), 0.12);
+}
+
+.rte-article-body table:not([class]) tr:last-child {
+  border-bottom: none;
+}
+
+.rte-article-body table:not([class]) th,
+.rte-article-body table:not([class]) td {
+  padding: 0.6em 0.8em;
+  border: none; /* 覆盖 Dawn 对单元格的 border */
+  vertical-align: top;
+}
+
+.rte-article-body table:not([class]) th {
+  font-weight: 600;
+  background-color: rgba(var(--color-foreground), 0.03);
+}
+
+.rte-article-body table:not([class]) tr:nth-child(even) td {
+  background-color: rgba(var(--color-foreground), 0.02);
+}
+
+/* 角落圆角兜底 */
+.rte-article-body table:not([class]) tr:first-child th:first-child,
+.rte-article-body table:not([class]) tr:first-child td:first-child {
+  border-top-left-radius: 10px;
+}
+
+.rte-article-body table:not([class]) tr:first-child th:last-child,
+.rte-article-body table:not([class]) tr:first-child td:last-child {
+  border-top-right-radius: 10px;
+}
+
+.rte-article-body table:not([class]) tr:last-child th:first-child,
+.rte-article-body table:not([class]) tr:last-child td:first-child {
+  border-bottom-left-radius: 10px;
+}
+
+.rte-article-body table:not([class]) tr:last-child th:last-child,
+.rte-article-body table:not([class]) tr:last-child td:last-child {
+  border-bottom-right-radius: 10px;
+}
+
+
 /* =========================================================
    6. 状态与 Loading 工具（全局可复用）
    ========================================================= */
