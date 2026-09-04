@@ -413,6 +413,42 @@ ol {
   }
 }
 
+/* RTE 正文内列表：恢复圆点 / 序号，并统一缩进与间距 */
+.rte-article-body ul,
+.rte-article-body ol {
+  margin: 1.2em 0 1.2em 1.5em; /* 顶部/底部间距 + 左侧缩进 */
+  padding-left: 0;              /* 由 margin 控制缩进，不再用 padding */
+}
+
+.rte-article-body ul {
+  list-style: disc;
+}
+
+.rte-article-body ol {
+  list-style: decimal;
+}
+
+/* 嵌套列表稍微再缩进一点，使用空心圆/小写字母等 */
+.rte-article-body ul ul {
+  list-style: circle;
+  margin-top: 0.4em;
+  margin-bottom: 0.4em;
+  margin-left: 1.2em;
+}
+
+.rte-article-body ol ol {
+  list-style: lower-alpha;
+  margin-top: 0.4em;
+  margin-bottom: 0.4em;
+  margin-left: 1.2em;
+}
+
+/* li 行高和垂直间距 */
+.rte-article-body li {
+  margin: 0.2em 0;
+  line-height: 1.6;
+}
+
 /* 表格：覆盖 Dawn 的 table:not([class]) */
 .rte-article-body table:not([class]) {
   width: 100%;
