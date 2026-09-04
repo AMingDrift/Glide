@@ -414,39 +414,52 @@ ol {
 }
 
 /* RTE 正文内列表：恢复圆点 / 序号，并统一缩进与间距 */
+/* 段落：整体拉松一点 */
+.rte-article-body p {
+  margin-block: 1.1em;    /* 段落之间更松 */
+  line-height: 1.8;       /* 行距略大 */
+}
+
+/* 列表本身的上下间距与缩进 */
 .rte-article-body ul,
 .rte-article-body ol {
-  margin: 1.2em 0 1.2em 1.5em; /* 顶部/底部间距 + 左侧缩进 */
-  padding-left: 0;              /* 由 margin 控制缩进，不再用 padding */
+  margin: 1.1em 0 1.1em 1.7em;  /* 上下 + 左缩进 */
+  padding-left: 0;
 }
 
-.rte-article-body ul {
-  list-style: disc;
+.rte-article-body ul  { list-style: disc; }
+.rte-article-body ol  { list-style: decimal; }
+
+/* 列表项：行间距和条目之间间距 */
+.rte-article-body li {
+  margin-block: 0.5em;   /* 每个 li 之间略微拉开 */
+  line-height: 1.8;      /* 和段落一致的行高 */
 }
 
-.rte-article-body ol {
-  list-style: decimal;
-}
-
-/* 嵌套列表稍微再缩进一点，使用空心圆/小写字母等 */
+/* 嵌套列表：再缩进一点，样式区分父级 */
 .rte-article-body ul ul {
   list-style: circle;
-  margin-top: 0.4em;
-  margin-bottom: 0.4em;
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
   margin-left: 1.2em;
 }
 
 .rte-article-body ol ol {
   list-style: lower-alpha;
-  margin-top: 0.4em;
-  margin-bottom: 0.4em;
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
   margin-left: 1.2em;
 }
 
-/* li 行高和垂直间距 */
-.rte-article-body li {
-  margin: 0.2em 0;
-  line-height: 1.6;
+/* 段落紧接列表时的额外间距 */
+.rte-article-body p + ul,
+.rte-article-body p + ol {
+  margin-top: 1.3em;
+}
+
+.rte-article-body ul + p,
+.rte-article-body ol + p {
+  margin-top: 1.3em;
 }
 
 /* 表格：覆盖 Dawn 的 table:not([class]) */
