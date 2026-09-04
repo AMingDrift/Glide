@@ -397,6 +397,22 @@ ol {
   text-decoration-thickness: 2px;
 }
 
+/* RTE 正文内的分隔线：覆盖 Dawn 默认的巨大间距 */
+.rte-article-body hr {
+  border: none;
+  height: 0.1rem;
+  background-color: rgba(var(--color-foreground), 0.2);
+  display: block;
+  margin: 1.8rem 0; /* 自己想要的上下间距，比如 1.8rem */
+}
+
+/* 可选：桌面端也保持同样的 margin，覆盖 Dawn 的 media query */
+@media screen and (min-width: 750px) {
+  .rte-article-body hr {
+    margin: 1.8rem 0;
+  }
+}
+
 /* 表格：覆盖 Dawn 的 table:not([class]) */
 .rte-article-body table:not([class]) {
   width: 100%;
