@@ -57,14 +57,17 @@
             </h1>
 
             <div class="am-main-article__meta {{ heading_meta_align_class }}">
-              {% if article.author %}
+              {% if section.settings.show_author and article.author %}
                 <span class="am-main-article__author u-text-block">
                   {{ 'article.meta.by_author' | t: author: article.author }}
                 </span>
+              {% endif %}
+
+              {% if section.settings.show_author and section.settings.show_date and article.published_at %}
                 <span class="am-main-article__meta-separator">•</span>
               {% endif %}
 
-              {% if article.published_at %}
+              {% if section.settings.show_date and article.published_at %}
                 <time
                   class="am-main-article__date u-text-block"
                   datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
