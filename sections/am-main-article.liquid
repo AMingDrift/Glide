@@ -445,7 +445,6 @@
 
     class AmArticleToc extends HTMLElement {
       connectedCallback() {
-        // 最近的 am-main-article section
         var sectionEl = this.closest('[data-section-type="am-main-article"]');
         if (!sectionEl) return;
 
@@ -454,22 +453,30 @@
 
         if (!tocList || !content) return;
 
-        // 重建 ToC
-        this.buildToc(tocList, content);
+        this.sectionEl = sectionEl;
+        this.contentEl = content;
+        this.tocListEl = tocList;
+
+        this.buildToc();
+        this.setupScrollSpy();
       }
 
-      buildToc(tocList, content) {
+      buildToc() {
+        var tocList = this.tocListEl;
+        var content = this.contentEl;
         tocList.innerHTML = '';
 
         var attr = this.getAttribute('data-include-h3');
-        var includeH3 = attr === null ? true : attr === 'true'; // 默认为 true
-
+        var includeH3 = attr === null ? true : attr === 'true';
         var selector = includeH3 ? 'h2, h3' : 'h2';
+
         var headings = content.querySelectorAll(selector);
         if (!headings.length) return;
 
         var usedIds = {};
         var self = this;
+        this._headings = [];
+        this._links = [];
 
         Array.prototype.forEach.call(headings, function (heading) {
           if (!heading.textContent) return;
@@ -487,26 +494,94 @@
 
           li.appendChild(a);
           tocList.appendChild(li);
+
+          self._headings.push(heading);
+          self._links.push(a);
         });
 
-        // 只绑定一次点击事件
         if (!this._boundClickHandler) {
-          this._boundClickHandler = function (event) {
-            var link = event.target.closest('a');
-            if (!link) return;
-
-            var hash = link.getAttribute('href');
-            if (!hash || hash.charAt(0) !== '#') return;
-
-            var targetId = hash.slice(1);
-            var target = content.querySelector('#' + CSS.escape(targetId));
-            if (!target) return;
-
-            event.preventDefault();
-            scrollToHeading(target);
-          };
-
+          this._boundClickHandler = this.onTocClick.bind(this);
           tocList.addEventListener('click', this._boundClickHandler);
+        }
+      }
+
+      onTocClick(event) {
+        var link = event.target.closest('a');
+        if (!link) return;
+
+        var hash = link.getAttribute('href');
+        if (!hash || hash.charAt(0) !== '#') return;
+
+        var targetId = hash.slice(1);
+        var target = this.contentEl.querySelector('#' + CSS.escape(targetId));
+        if (!target) return;
+
+        event.preventDefault();
+
+        // 点击时立即设为 active
+        this.setActiveLink(link);
+        scrollToHeading(target);
+      }
+
+      setActiveLink(activeLink) {
+        if (!this._links) return;
+
+        this._links.forEach(function (link) {
+          link.classList.toggle('am-main-article__toc-link--active', link === activeLink);
+        });
+      }
+
+      setupScrollSpy() {
+        var self = this;
+        if (!this._headings || !this._headings.length) return;
+
+        if (this._scrollHandler) {
+          window.removeEventListener('scroll', this._scrollHandler);
+        }
+
+        this._scrollHandler = function () {
+          self.updateActiveOnScroll();
+        };
+
+        window.addEventListener('scroll', this._scrollHandler, { passive: true });
+        this.updateActiveOnScroll();
+      }
+
+      updateActiveOnScroll() {
+        if (!this._headings || !this._headings.length) return;
+
+        var offset = getStickyOffset();
+        var viewportTop = window.scrollY + offset + 8; // 再往下偏一点，避免太贴边
+
+        var currentIndex = 0;
+
+        for (var i = 0; i < this._headings.length; i++) {
+          var heading = this._headings[i];
+          var rect = heading.getBoundingClientRect();
+          var headingTop = window.scrollY + rect.top;
+
+          if (headingTop <= viewportTop) {
+            currentIndex = i;
+          } else {
+            break;
+          }
+        }
+
+        var activeHeading = this._headings[currentIndex];
+        var activeId = activeHeading && activeHeading.id;
+        if (!activeId) return;
+
+        var activeLink = null;
+        for (var j = 0; j < this._links.length; j++) {
+          var link = this._links[j];
+          if (link.getAttribute('href') === '#' + activeId) {
+            activeLink = link;
+            break;
+          }
+        }
+
+        if (activeLink) {
+          this.setActiveLink(activeLink);
         }
       }
     }
@@ -515,7 +590,6 @@
       customElements.define('am-article-toc', AmArticleToc);
     }
 
-    // 在主题编辑器中，section 刷新时重新初始化（custom element 会自动执行 connectedCallback）
     document.addEventListener('shopify:section:load', function (event) {
       var toc = event.target.querySelector('am-article-toc');
       if (toc && toc.connectedCallback) {
