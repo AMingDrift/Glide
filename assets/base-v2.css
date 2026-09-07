@@ -291,7 +291,7 @@ ol {
   letter-spacing: normal;
 }
 
-/* 导航/重要链接：细下划线 hover 动效 */
+/* 5.7 导航/重要链接：细下划线 hover 动效 */
 .u-link-nav {
   position: relative;
   text-decoration: none;
@@ -317,7 +317,7 @@ ol {
   transform: scaleX(1);
 }
 
-/* 5.7 通用块间距工具类（block spacing）
+/* 5.8 通用块间距工具类（block spacing）
    用法：
    - 在父容器上设定 --block-gap / --block-gap-small 变量
    - 子元素统一使用 .u-block-stack
@@ -348,7 +348,7 @@ ol {
   margin-bottom: 0;
 }
 
-/* 5.8 文本对齐工具类 */
+/* 5.9 文本对齐工具类 */
 
 .u-text-left {
   text-align: left;
@@ -362,7 +362,7 @@ ol {
   text-align: right;
 }
 
-/* 5.9 Flex 对齐工具类（常用于 wrapper 容器） */
+/* 5.10 Flex 对齐工具类（常用于 wrapper 容器） */
 
 .u-flex-justify-left {
   display: flex;
@@ -380,7 +380,7 @@ ol {
 }
 
 /* =========================================================
-   5.10 RTE 正文排版（.rte-article-body）
+   5.11 RTE 正文排版（.rte-article-body）
    - 标题、段落、列表、图片、链接、表格、分割线、引用、代码
    ========================================================= */
 
