@@ -60,6 +60,11 @@
       font-weight: 600;
     }
 
+    /* 顶部导航：当前页面链接 = active 状态 */
+    .am-header__nav-link[aria-current='page'].u-link-nav::after {
+      transform: scaleX(1);
+    }
+
     .am-header__nav-parent {
       display: inline-flex;
       align-items: center;
