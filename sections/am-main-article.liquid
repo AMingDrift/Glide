@@ -274,6 +274,36 @@
     margin-bottom: 0.75rem;
   }
 
+  .am-main-article__toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .am-main-article__toc-item {
+    margin: 0.25em 0;
+  }
+
+  .am-main-article__toc-item--level-2 {
+    padding-left: 0; /* H2 顶级 */
+  }
+
+  .am-main-article__toc-item--level-3 {
+    padding-left: 1.25em; /* H3 向右缩进 */
+  }
+
+  .am-main-article__toc-link {
+    display: inline-block;
+    font-size: var(--body-font-size-small);
+    text-decoration: none;
+    opacity: 0.85;
+  }
+
+  .am-main-article__toc-link:hover {
+    text-decoration: underline;
+    opacity: 1;
+  }
+
   .am-main-article__tags-list {
     display: flex;
     flex-wrap: wrap;
@@ -380,7 +410,7 @@
         }
       });
 
-      offset += 16; // 额外的顶部间距
+      offset += 16;
       return offset;
     }
 
@@ -400,74 +430,87 @@
       });
     }
 
-    function buildTocForSection(sectionEl) {
-      if (!sectionEl) return;
+    class AmArticleToc extends HTMLElement {
+      connectedCallback() {
+        // 最近的 am-main-article section
+        var sectionEl = this.closest('[data-section-type="am-main-article"]');
+        if (!sectionEl) return;
 
-      var tocList = sectionEl.querySelector('[data-am-article-toc]');
-      var content = sectionEl.querySelector('.am-main-article__content.rte-article-body');
+        var tocList = this.querySelector('[data-am-article-toc]');
+        var content = sectionEl.querySelector('.am-main-article__content.rte-article-body');
 
-      if (!tocList || !content) return;
+        if (!tocList || !content) return;
 
-      tocList.innerHTML = '';
+        // 重建 ToC
+        this.buildToc(tocList, content);
+      }
 
-      var headings = content.querySelectorAll('h2, h3');
-      if (!headings.length) return;
+      buildToc(tocList, content) {
+        tocList.innerHTML = '';
 
-      var usedIds = {};
+        var headings = content.querySelectorAll('h2, h3');
+        if (!headings.length) return;
 
-      Array.prototype.forEach.call(headings, function (heading) {
-        if (!heading.textContent) return;
+        var usedIds = {};
+        var self = this;
 
-        var id = getOrCreateId(heading, usedIds);
-        var level = heading.tagName === 'H3' ? 3 : 2;
+        Array.prototype.forEach.call(headings, function (heading) {
+          if (!heading.textContent) return;
 
-        var li = document.createElement('li');
-        li.className = 'am-main-article__toc-item am-main-article__toc-item--level-' + level;
+          var id = getOrCreateId(heading, usedIds);
+          var level = heading.tagName === 'H3' ? 3 : 2;
 
-        var a = document.createElement('a');
-        a.href = '#' + id;
-        a.textContent = heading.textContent.trim();
-        a.className = 'am-main-article__toc-link';
+          var li = document.createElement('li');
+          li.className = 'am-main-article__toc-item am-main-article__toc-item--level-' + level;
 
-        li.appendChild(a);
-        tocList.appendChild(li);
-      });
+          var a = document.createElement('a');
+          a.href = '#' + id;
+          a.textContent = heading.textContent.trim();
+          a.className = 'am-main-article__toc-link';
 
-      tocList.addEventListener('click', function (event) {
-        var link = event.target.closest('a');
-        if (!link) return;
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
 
-        var hash = link.getAttribute('href');
-        if (!hash || hash.charAt(0) !== '#') return;
+        // 只绑定一次点击事件
+        if (!this._boundClickHandler) {
+          this._boundClickHandler = function (event) {
+            var link = event.target.closest('a');
+            if (!link) return;
 
-        var targetId = hash.slice(1);
-        var target = content.querySelector('#' + CSS.escape(targetId));
-        if (!target) return;
+            var hash = link.getAttribute('href');
+            if (!hash || hash.charAt(0) !== '#') return;
 
-        event.preventDefault();
-        scrollToHeading(target);
-      });
+            var targetId = hash.slice(1);
+            var target = content.querySelector('#' + CSS.escape(targetId));
+            if (!target) return;
+
+            event.preventDefault();
+            scrollToHeading(target);
+          };
+
+          tocList.addEventListener('click', this._boundClickHandler);
+        }
+      }
     }
 
-    function initArticleToc(root) {
-      var scope = root || document;
-      var sections = scope.querySelectorAll('[data-section-type="am-main-article"]');
-
-      Array.prototype.forEach.call(sections, function (sectionEl) {
-        buildTocForSection(sectionEl);
-      });
+    if (!customElements.get('am-article-toc')) {
+      customElements.define('am-article-toc', AmArticleToc);
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-      initArticleToc(document);
-    });
-
+    // 在主题编辑器中，section 刷新时重新初始化（custom element 会自动执行 connectedCallback）
     document.addEventListener('shopify:section:load', function (event) {
-      initArticleToc(event.target);
+      var toc = event.target.querySelector('am-article-toc');
+      if (toc && toc.connectedCallback) {
+        toc.connectedCallback();
+      }
     });
 
     document.addEventListener('shopify:section:select', function (event) {
-      initArticleToc(event.target);
+      var toc = event.target.querySelector('am-article-toc');
+      if (toc && toc.connectedCallback) {
+        toc.connectedCallback();
+      }
     });
   })();
 {% endjavascript %}
