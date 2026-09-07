@@ -460,6 +460,8 @@
 
         var includeH3 = this.getAttribute('data-include-h3') !== 'false';
 
+        console.log(includeH3);
+
         var selector = includeH3 ? 'h2, h3' : 'h2';
         var headings = content.querySelectorAll(selector);
         if (!headings.length) return;
