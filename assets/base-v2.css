@@ -312,12 +312,13 @@ ol {
   transition: transform 150ms ease-out;
 }
 
-/* hover / focus / active 都展示下划线 */
+/* hover / focus / active: 统一控制 */
 .u-link-nav:hover::after,
 .u-link-nav:focus-visible::after,
-.am-main-article__toc-link--active.u-link-nav::after {
+.u-link-nav.u-link-nav--active::after {
   transform: scaleX(1);
 }
+
 /* 5.8 通用块间距工具类（block spacing）
    用法：
    - 在父容器上设定 --block-gap / --block-gap-small 变量
