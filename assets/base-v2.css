@@ -488,19 +488,6 @@ ol {
   margin: 1.2em 0;
 }
 
-/* 链接：轻微下划线风格 */
-
-.rte-article-body a {
-  color: rgb(var(--color-foreground));
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-
-.rte-article-body a:hover {
-  text-decoration-thickness: 2px;
-}
-
 /* 表格：覆盖 Dawn 的 table:not([class])，变成卡片风 */
 
 .rte-article-body table:not([class]) {
