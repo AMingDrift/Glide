@@ -298,8 +298,17 @@ ol {
   color: rgba(var(--color-foreground), 0.9);
 }
 
-/* 下划线动画 */
-.u-link-nav::after {
+/* 导航/重要链接 + RTE 链接：统一的细下划线风格 */
+.u-link-nav,
+.rte-article-body a {
+  position: relative;
+  text-decoration: none;
+  color: rgba(var(--color-foreground), 0.9);
+}
+
+/* 下划线基线 */
+.u-link-nav::after,
+.rte-article-body a::after {
   content: "";
   position: absolute;
   left: 0;
@@ -312,10 +321,12 @@ ol {
   transition: transform 150ms ease-out;
 }
 
-/* hover / focus / active: 统一控制 */
+/* hover / focus：RTE 链接与 .u-link-nav 一致 */
 .u-link-nav:hover::after,
 .u-link-nav:focus-visible::after,
-.u-link-nav.u-link-nav--active::after {
+.u-link-nav.u-link-nav--active::after,
+.rte-article-body a:hover::after,
+.rte-article-body a:focus-visible::after {
   transform: scaleX(1);
 }
 
