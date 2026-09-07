@@ -527,7 +527,8 @@
         if (!this._links) return;
 
         this._links.forEach(function (link) {
-          link.classList.toggle('am-main-article__toc-link--active', link === activeLink);
+          var isActive = link === activeLink;
+          link.classList.toggle('u-link-nav--active', isActive);
         });
       }
 
