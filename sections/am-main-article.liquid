@@ -101,7 +101,7 @@
               {% case block.type %}
                 {% when 'table_of_contents' %}
                   {{ block.settings.include_h3 }}
-                  <am-article-toc data-include-h3="{{ block.settings.include_h3 | default: true }}">
+                  <am-article-toc data-include-h3="{{ block.settings.include_h3 | json  }}">
                     <nav
                       class="am-main-article__toc u-text-block"
                       aria-label="{{ block.settings.toc_heading | default: 'Table of contents' }}"
