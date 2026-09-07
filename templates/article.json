@@ -15,7 +15,8 @@
         "toc": {
           "type": "table_of_contents",
           "settings": {
-            "toc_heading": "Table of contents"
+            "toc_heading": "Table of contents",
+            "include_h3": false
           }
         },
         "promotion_banner_HAiH7a": {
@@ -53,6 +54,8 @@
         "article_page_width": 1200,
         "image_ratio": "wide",
         "show_sidebar": true,
+        "show_author": true,
+        "show_date": true,
         "heading_size": "medium",
         "heading_alignment": "center",
         "text_size": "medium"
