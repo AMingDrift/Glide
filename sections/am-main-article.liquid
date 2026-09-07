@@ -310,7 +310,10 @@
     transition: opacity 150ms ease-out;
   }
 
-  .am-main-article__toc-link:hover {
+  /* hover / focus / active：同一视觉效果 */
+  .am-main-article__toc-link:hover,
+  .am-main-article__toc-link:focus-visible,
+  .am-main-article__toc-link--active {
     opacity: 1;
   }
 
