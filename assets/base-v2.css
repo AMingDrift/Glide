@@ -291,14 +291,7 @@ ol {
   letter-spacing: normal;
 }
 
-/* 5.7 导航/重要链接：细下划线 hover 动效 */
-.u-link-nav {
-  position: relative;
-  text-decoration: none;
-  color: rgba(var(--color-foreground), 0.9);
-}
-
-/* 导航/重要链接 + RTE 链接：统一的细下划线风格 */
+/* 5.7 导航/重要链接 + RTE 链接：统一的细下划线风格 */
 .u-link-nav,
 .rte-article-body a {
   position: relative;
