@@ -55,14 +55,14 @@
           if (window.showToast && typeof window.showToast === 'function') {
             window.showToast(msg, { type: 'success', duration: 4000 });
           }
-
+{% comment %} 
           try {
             var url = new URL(window.location.href);
             url.searchParams.delete('customer_posted');
             window.history.replaceState({}, '', url.toString());
           } catch (e) {
             console.warn('Failed to clean customer_posted param from URL', e);
-          }
+          } {% endcomment %}
         })();
       </script>
     {% endif %}
