@@ -27,6 +27,19 @@ Params:
 - inputmode:    原生 inputmode（可选）
 
 - wrapper_class: 外层 wrapper 额外 class（用于布局）
+
+用法示例：
+
+{% liquid
+  assign author_input_id = 'CommentAuthor-' | append: section.id
+%}
+{% render 'components-input',
+  id: author_input_id,
+  name: 'comment[author]',
+  label_t: 'blogs.article.name',
+  value: form.author,
+  autocomplete: 'name'
+%}
 {% enddoc %}
 
 {% liquid
