@@ -214,10 +214,30 @@
           {{ form.errors | default_errors }}
 
           {%- if form.posted_successfully? -%}
-            <p class="am-article-comments__success u-text-block">
-              {{ 'blogs.article.comment_posted' | t }}
-            </p>
-          {%- endif %}
+            <div
+              role="status"
+              class="am-article-comments__success flash-message success-message"
+            >
+              <span class="am-article-comments__success-icon" aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 256 256"
+                  class="am-article-comments__success-icon-svg"
+                >
+                  <g
+                    transform="translate(0,256) scale(0.1,-0.1)"
+                    fill="currentColor"
+                    stroke="none"
+                  >
+                    <path d="M2095 1939 c-20 -5 -194 -174 -527 -506 -273 -273 -501 -493 -505 -489 -91 94 -469 453 -481 458 -32 13 -87 8 -118 -11 -32 -20 -64 -74 -64 -110 0 -50 43 -101 317 -373 l289 -288 59 0 60 0 562 562 c586 586 592 592 576 657 -10 45 -51 89 -91 101 -42 11 -37 11 -77 -1z"/>
+                  </g>
+                </svg>
+              </span>
+              <p class="am-article-comments__success-text u-text-block">
+                {{ 'blogs.article.comment_posted' | t }}
+              </p>
+            </div>
+          {%- endif -%}
 
           {% liquid
             assign author_input_id = 'CommentAuthor-' | append: section.id
