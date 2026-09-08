@@ -179,6 +179,87 @@
       {% endif %}
     </am-sticky-columns>
   </div>
+
+  {% if section.settings.show_comments %}
+    <section class="am-article-comments" aria-labelledby="am-article-comments-title-{{ section.id }}">
+      <h2
+        id="am-article-comments-title-{{ section.id }}"
+        class="am-article-comments__heading u-text-block u-text-left heading--small"
+      >
+        {{ 'blogs.article.comments' | t }}
+      </h2>
+
+      {%- if article.comments_count > 0 -%}
+        <ol class="am-article-comments__list">
+          {%- for comment in article.comments -%}
+            <li class="am-article-comments__item">
+              <div class="am-article-comments__meta">
+                <span class="am-article-comments__author u-text-block">
+                  {{ comment.author }}
+                </span>
+                <span class="am-article-comments__date u-text-block">
+                  {{ comment.created_at | date: format: 'date' }}
+                </span>
+              </div>
+              <div class="am-article-comments__body rte-article-body">
+                {{ comment.content }}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ol>
+      {%- endif -%}
+
+      {%- if blog.comments_enabled? -%}
+        {% form 'new_comment', article, class: 'am-article-comments__form' %}
+          {{ form.errors | default_errors }}
+
+          {%- if form.posted_successfully? -%}
+            <p class="am-article-comments__success u-text-block">
+              {{ 'blogs.article.comment_posted' | t }}
+            </p>
+          {%- endif -%}
+
+          <div class="am-article-comments__fields">
+            <div class="am-article-comments__field">
+              <label for="CommentAuthor-{{ section.id }}">{{ 'blogs.article.name' | t }}</label>
+              <input
+                type="text"
+                id="CommentAuthor-{{ section.id }}"
+                name="comment[author]"
+                value="{{ form.author }}"
+                required
+              >
+            </div>
+
+            <div class="am-article-comments__field">
+              <label for="CommentEmail-{{ section.id }}">{{ 'blogs.article.email' | t }}</label>
+              <input
+                type="email"
+                id="CommentEmail-{{ section.id }}"
+                name="comment[email]"
+                value="{{ form.email }}"
+                required
+              >
+            </div>
+
+            <div class="am-article-comments__field">
+              <label for="CommentBody-{{ section.id }}">{{ 'blogs.article.message' | t }}</label>
+              <textarea
+                id="CommentBody-{{ section.id }}"
+                name="comment[body]"
+                rows="4"
+                required
+              >{{ form.body }}</textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="button button--primary">
+            {{ 'blogs.article.post' | t }}
+          </button>
+        {% endform %}
+      {%- endif -%}
+    </section>
+  {% endif %}
 </section>
 
 {% style %}
