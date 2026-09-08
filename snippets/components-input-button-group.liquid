@@ -38,6 +38,25 @@ Params:
 
 - wrapper_class:     Extra classes for the outer wrapper (layout integration)
 - row_class:         Extra classes for the row wrapper (layout integration)
+
+用法示例：
+
+{% liquid
+  assign input_button_id = 'FooterEmail-' | append: section.id
+%}
+{%
+  render 'components-input-button-group',
+  id: input_button_id,
+  input_type: 'email',
+  input_name: 'contact[email]',
+  input_placeholder_t: 'footer.newsletter.email_placeholder',
+  input_autocomplete: 'email',
+  input_inputmode: 'email',
+  button_type: 'submit',
+  button_label_t: 'footer.newsletter.submit',
+  wrapper_class: 'am-footer__newsletter-wrapper',
+  row_class: 'am-footer__newsletter-fields'
+%}
 {% enddoc %}
 
 {% liquid
