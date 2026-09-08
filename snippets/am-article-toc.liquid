@@ -1,0 +1,291 @@
+{% doc %}
+  am-article-toc
+- Renders the article table of contents for am-main-article
+- Includes its own CSS and JS (Web Component)
+
+  @example
+  {% render 'am-article-toc', block: block %}
+{% enddoc %}
+
+<am-article-toc
+  data-include-h3="{{ block.settings.include_h3 | json }}"
+>
+  <nav
+    class="am-main-article__toc u-text-block"
+    aria-label="{{ block.settings.toc_heading | default: 'Table of contents' }}"
+  >
+    {% if block.settings.toc_heading != blank %}
+      <h2 class="am-main-article__sidebar-heading u-text-block u-text-left">
+        {{ block.settings.toc_heading }}
+      </h2>
+    {% endif %}
+    <ul class="am-main-article__toc-list" data-am-article-toc></ul>
+  </nav>
+</am-article-toc>
+
+{% stylesheet %}
+  .am-main-article__sidebar-block--table_of_contents {
+    border-radius: 12px;
+    padding: 1.25rem;
+    background-color: rgba(var(--color-background-contrast), 0.06);
+    box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
+  }
+
+  .am-main-article__toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .am-main-article__toc-item {
+    margin: 0.25em 0;
+  }
+
+  .am-main-article__toc-item--level-2 {
+    padding-left: 0;
+  }
+
+  .am-main-article__toc-item--level-3 {
+    padding-left: 1.25em;
+  }
+
+  .am-main-article__toc-link {
+    display: inline-block;
+    font-size: var(--body-font-size-small);
+    opacity: 0.85;
+    transition: opacity 150ms ease-out;
+  }
+
+  .am-main-article__toc-link:hover,
+  .am-main-article__toc-link:focus-visible,
+  .am-main-article__toc-link--active {
+    opacity: 1;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function slugify(text) {
+      return text
+        .toString()
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\u00C0-\u024f\u1e00-\u1eff]+/g, '-')
+        .replace(/-{2,}/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function getOrCreateId(heading, usedIds) {
+      var base = slugify(heading.textContent || heading.innerText || 'section');
+      if (!base) base = 'section';
+
+      var id = base;
+      var index = 2;
+      while (usedIds[id]) {
+        id = base + '-' + index;
+        index += 1;
+      }
+      usedIds[id] = true;
+      if (!heading.id) {
+        heading.id = id;
+      }
+      return heading.id;
+    }
+
+    function getStickyOffset() {
+      var offset = 0;
+      var selectors = [
+        '.am-header-section[data-am-sticky-enabled="true"]',
+        '.announcement-bar-section--v2[data-am-sticky-enabled="true"]',
+      ];
+
+      selectors.forEach(function (selector) {
+        var el = document.querySelector(selector);
+        if (el && el.offsetHeight) {
+          offset += el.offsetHeight;
+        }
+      });
+
+      offset += 16;
+      return offset;
+    }
+
+    function scrollToHeading(target) {
+      if (!target) return;
+
+      var y = window.scrollY + target.getBoundingClientRect().top - getStickyOffset();
+
+      if (window.Shopify && Shopify.designMode) {
+        window.scrollTo(0, y);
+        return;
+      }
+
+      window.scrollTo({
+        top: y,
+        behavior: 'smooth',
+      });
+    }
+
+    class AmArticleToc extends HTMLElement {
+      connectedCallback() {
+        var sectionEl = this.closest('[data-section-type="am-main-article"]');
+        if (!sectionEl) return;
+
+        var tocList = this.querySelector('[data-am-article-toc]');
+        var content = sectionEl.querySelector('.am-main-article__content.rte-article-body');
+
+        if (!tocList || !content) return;
+
+        this.sectionEl = sectionEl;
+        this.contentEl = content;
+        this.tocListEl = tocList;
+
+        this.buildToc();
+        this.setupScrollSpy();
+      }
+
+      buildToc() {
+        var tocList = this.tocListEl;
+        var content = this.contentEl;
+        tocList.innerHTML = '';
+
+        var attr = this.getAttribute('data-include-h3');
+        var includeH3 = attr === null ? true : attr === 'true';
+        var selector = includeH3 ? 'h2, h3' : 'h2';
+
+        var headings = content.querySelectorAll(selector);
+        if (!headings.length) return;
+
+        var usedIds = {};
+        var self = this;
+        this._headings = [];
+        this._links = [];
+
+        Array.prototype.forEach.call(headings, function (heading) {
+          if (!heading.textContent) return;
+
+          var id = getOrCreateId(heading, usedIds);
+          var level = heading.tagName === 'H3' ? 3 : 2;
+
+          var li = document.createElement('li');
+          li.className = 'am-main-article__toc-item am-main-article__toc-item--level-' + level;
+
+          var a = document.createElement('a');
+          a.href = '#' + id;
+          a.textContent = heading.textContent.trim();
+          a.className = 'am-main-article__toc-link u-link-nav';
+
+          li.appendChild(a);
+          tocList.appendChild(li);
+
+          self._headings.push(heading);
+          self._links.push(a);
+        });
+
+        if (!this._boundClickHandler) {
+          this._boundClickHandler = this.onTocClick.bind(this);
+          tocList.addEventListener('click', this._boundClickHandler);
+        }
+      }
+
+      onTocClick(event) {
+        var link = event.target.closest('a');
+        if (!link) return;
+
+        var hash = link.getAttribute('href');
+        if (!hash || hash.charAt(0) !== '#') return;
+
+        var targetId = hash.slice(1);
+        var target = this.contentEl.querySelector('#' + CSS.escape(targetId));
+        if (!target) return;
+
+        event.preventDefault();
+
+        this.setActiveLink(link);
+        scrollToHeading(target);
+      }
+
+      setActiveLink(activeLink) {
+        if (!this._links) return;
+
+        this._links.forEach(function (link) {
+          var isActive = link === activeLink;
+          link.classList.toggle('u-link-nav--active', isActive);
+          link.classList.toggle('am-main-article__toc-link--active', isActive);
+        });
+      }
+
+      setupScrollSpy() {
+        var self = this;
+        if (!this._headings || !this._headings.length) return;
+
+        if (this._scrollHandler) {
+          window.removeEventListener('scroll', this._scrollHandler);
+        }
+
+        this._scrollHandler = function () {
+          self.updateActiveOnScroll();
+        };
+
+        window.addEventListener('scroll', this._scrollHandler, { passive: true });
+        this.updateActiveOnScroll();
+      }
+
+      updateActiveOnScroll() {
+        if (!this._headings || !this._headings.length) return;
+
+        var offset = getStickyOffset();
+        var viewportTop = window.scrollY + offset + 8;
+
+        var currentIndex = 0;
+
+        for (var i = 0; i < this._headings.length; i++) {
+          var heading = this._headings[i];
+          var rect = heading.getBoundingClientRect();
+          var headingTop = window.scrollY + rect.top;
+
+          if (headingTop <= viewportTop) {
+            currentIndex = i;
+          } else {
+            break;
+          }
+        }
+
+        var activeHeading = this._headings[currentIndex];
+        var activeId = activeHeading && activeHeading.id;
+        if (!activeId) return;
+
+        var activeLink = null;
+        for (var j = 0; j < this._links.length; j++) {
+          var link = this._links[j];
+          if (link.getAttribute('href') === '#' + activeId) {
+            activeLink = link;
+            break;
+          }
+        }
+
+        if (activeLink) {
+          this.setActiveLink(activeLink);
+        }
+      }
+    }
+
+    if (!customElements.get('am-article-toc')) {
+      customElements.define('am-article-toc', AmArticleToc);
+    }
+
+    document.addEventListener('shopify:section:load', function (event) {
+      var toc = event.target.querySelector('am-article-toc');
+      if (toc && toc.connectedCallback) {
+        toc.connectedCallback();
+      }
+    });
+
+    document.addEventListener('shopify:section:select', function (event) {
+      var toc = event.target.querySelector('am-article-toc');
+      if (toc && toc.connectedCallback) {
+        toc.connectedCallback();
+      }
+    });
+  })();
+{% endjavascript %}
