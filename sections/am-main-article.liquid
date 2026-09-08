@@ -434,6 +434,17 @@
     margin-bottom: 1rem;
   }
 
+  /* >=1024px：name / email 同一行两列，textarea 独占一行 */
+  @media (min-width: 1024px) {
+    .am-article-comments__fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .am-article-comments__field--full {
+      grid-column: 1 / -1;
+    }
+  }
+
   .am-article-comments__field label {
     display: block;
     font-size: var(--body-font-size-small);
