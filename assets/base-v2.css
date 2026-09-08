@@ -722,3 +722,22 @@ ol {
   box-shadow: 0 10px 30px rgba(var(--color-foreground), 0.08);
   color: rgba(var(--color-foreground), 1);
 }
+
+/* =========================================================
+   8. 全局 Flash Message（提示条）基类
+   ========================================================= */
+
+.flash-message {
+  font-size: var(--body-font-size-x-small);
+  line-height: 1.6;
+  width: -moz-fit-content;
+  width: fit-content;
+  border-radius: var(--radius-flash-message);
+  padding: 0.375rem 0.625rem;
+}
+
+/* 成功状态：绿色信息条 */
+.flash-message--success {
+  background-color: rgba(var(--color-success-bg-rgb) / 0.1);
+  color: rgba(var(--color-success-rgb) / 1);
+}
