@@ -114,6 +114,11 @@
 
   /* Section 圆角 */
   --section-page-radius: 16px;
+
+  /* Flash message / 状态提示颜色与圆角 */
+  --color-success-rgb: 16 162 48;
+  --color-success-bg-rgb: 16 162 48;
+  --radius-flash-message: 4px;
 }
 
 /* 2.3 移动端整体 scale 调整 */
