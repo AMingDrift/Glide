@@ -452,6 +452,12 @@
     margin-bottom: 0.25rem;
   }
 
+  /* 复用 components-input__field 样式的 textarea 做一点限制 */
+  .am-article-comments__field textarea.components-input__field {
+    resize: vertical; /* 只允许垂直调整 */
+    max-width: 100%; /* 不允许拖宽超出容器 */
+  }
+
   .am-article-comments__field input,
   .am-article-comments__field textarea {
     width: 100%;
