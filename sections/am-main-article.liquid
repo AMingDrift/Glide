@@ -514,6 +514,57 @@
       position: static;
     }
   }
+
+  .success-message {
+    background-color: rgba(var(--success-message-color-no-alpha) / 0.1);
+    color: rgba(var(--success-message-color));
+  }
+
+  .flash-message {
+    font-size: var(--body-font-size-x-small);
+    line-height: 1.6;
+    width: -moz-fit-content;
+    width: fit-content;
+    border-radius: var(--border-radius-flash-message);
+    padding: 0.375rem 0.625rem;
+  }
+
+  /* 针对评论成功提示的布局微调 */
+  .am-article-comments__success {
+    margin-top: 1rem;
+    margin-bottom: 1.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 0.9rem;
+    padding-bottom: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    outline: none;
+  }
+
+  @media (min-width: 1024px) {
+    .am-article-comments__success {
+      margin-bottom: 1.75rem;
+    }
+  }
+
+  .am-article-comments__success-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .am-article-comments__success-icon-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .am-article-comments__success-text {
+    margin: 0;
+  }
 {% endstylesheet %}
 
 {% schema %}
