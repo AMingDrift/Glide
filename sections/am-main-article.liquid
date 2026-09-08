@@ -186,7 +186,7 @@
         id="am-article-comments-title-{{ section.id }}"
         class="am-article-comments__heading u-text-block u-text-left heading--small"
       >
-        {{ 'blogs.article.comments' | t: count: article.comments_count }}
+        {{ 'articles.settings.comments_header' | t }}
       </h2>
 
       {%- if article.comments_count > 0 -%}
