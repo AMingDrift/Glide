@@ -100,19 +100,7 @@
             >
               {% case block.type %}
                 {% when 'table_of_contents' %}
-                  <am-article-toc data-include-h3="{{ block.settings.include_h3 | json  }}">
-                    <nav
-                      class="am-main-article__toc u-text-block"
-                      aria-label="{{ block.settings.toc_heading | default: 'Table of contents' }}"
-                    >
-                      {% if block.settings.toc_heading != blank %}
-                        <h2 class="am-main-article__sidebar-heading u-text-block u-text-left">
-                          {{ block.settings.toc_heading }}
-                        </h2>
-                      {% endif %}
-                      <ul class="am-main-article__toc-list" data-am-article-toc></ul>
-                    </nav>
-                  </am-article-toc>
+                  {% render 'am-article-toc', block: block %}
                 {% when 'promotion_banner' %}
                   {% if block.settings.show_promotion %}
                     <div class="am-main-article__promo u-block-stack u-text-left">
