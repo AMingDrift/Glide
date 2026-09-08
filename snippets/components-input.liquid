@@ -1,0 +1,156 @@
+{% doc %}
+  Generic labeled input field.
+
+- 风格与 components-input-button-group 保持一致（同样的字号、圆角、边框风格）
+- 支持翻译 key 和原始文本两种方式
+- 支持 help 文案和 error 文案（error 时边框/文案高亮）
+
+Params:
+- id:           Input id（label 的 for 目标）
+- name:         Input name
+
+- label_t:      翻译 key（推荐）
+- label:        原始 label 文案（fallback）
+
+- help_text_t:  翻译 key（可选）
+- help_text:    原始 help 文案（fallback）
+
+- error_text_t: 翻译 key（可选）
+- error_text:   原始 error 文案（fallback）
+
+- type:         input type（text, email, number...，默认 text）
+- value:        初始值（可选）
+- placeholder_t: 翻译 key（可选）
+- placeholder:   原始 placeholder 文案（fallback）
+
+- autocomplete: 原生 autocomplete（可选）
+- inputmode:    原生 inputmode（可选）
+
+- wrapper_class: 外层 wrapper 额外 class（用于布局）
+{% enddoc %}
+
+{% liquid
+  assign resolved_label = blank
+  if label_t != blank
+    assign resolved_label = label_t | t
+  else
+    assign resolved_label = label
+  endif
+
+  assign resolved_help_text = blank
+  if help_text_t != blank
+    assign resolved_help_text = help_text_t | t
+  else
+    assign resolved_help_text = help_text
+  endif
+
+  assign resolved_error_text = blank
+  if error_text_t != blank
+    assign resolved_error_text = error_text_t | t
+  else
+    assign resolved_error_text = error_text
+  endif
+
+  assign resolved_placeholder = blank
+  if placeholder_t != blank
+    assign resolved_placeholder = placeholder_t | t
+  else
+    assign resolved_placeholder = placeholder
+  endif
+
+  assign has_error = false
+  if resolved_error_text != blank
+    assign has_error = true
+  endif
+%}
+
+<div class="components-input {{ wrapper_class }}{% if has_error %} components-input--error{% endif %}">
+  {% if resolved_label != blank %}
+    <label
+      for="{{ id }}"
+      class="components-input__label"
+    >
+      {{ resolved_label }}
+    </label>
+  {% endif %}
+
+  <input
+    id="{{ id }}"
+    type="{{ type | default: 'text' }}"
+    name="{{ name }}"
+    class="components-input__field"
+    placeholder="{{ resolved_placeholder }}"
+    value="{{ value }}"
+    {% if autocomplete != blank %}
+      autocomplete="{{ autocomplete }}"
+    {% endif %}
+    {% if inputmode != blank %}
+      inputmode="{{ inputmode }}"
+    {% endif %}
+  >
+
+  {% if resolved_help_text != blank %}
+    <p class="components-input__help">
+      {{ resolved_help_text }}
+    </p>
+  {% endif %}
+
+  {% if resolved_error_text != blank %}
+    <p class="components-input__error">
+      {{ resolved_error_text }}
+    </p>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .components-input {
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .components-input__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  .components-input__field {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+    color: rgba(var(--color-foreground), 1);
+    font-size: 0.875rem;
+  }
+
+  .components-input__field::placeholder {
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .components-input__field:focus-visible {
+    border-color: rgba(var(--color-foreground), 0.4);
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.15);
+  }
+
+  .components-input__help {
+    margin-top: 0.35rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .components-input__error {
+    margin-top: 0.35rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    color: rgb(220, 38, 38); /* 轻微红色，可根据主题变量调整 */
+  }
+
+  .components-input--error .components-input__field {
+    border-color: rgb(220, 38, 38);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
+  }
+{% endstylesheet %}
