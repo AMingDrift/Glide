@@ -227,12 +227,12 @@
 
               assign author_error = ''
               if form.errors contains 'author'
-                assign author_error = form.errors.messages.author | first
+                assign author_error = form.errors.messages.author
               endif
 
               assign email_error = ''
               if form.errors contains 'email'
-                assign email_error = form.errors.messages.email | first
+                assign email_error = form.errors.messages.email
               endif
             %}
 
