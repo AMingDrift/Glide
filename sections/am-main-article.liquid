@@ -184,7 +184,12 @@
     </div>
 
     {% if section.settings.show_comments %}
-      {% render 'am-article-comments', article: article, blog: blog, section_id: section.id %}
+      {% render 'am-article-comments',
+        article: article,
+        blog: blog,
+        section_id: section.id,
+        comments_per_page: section.settings.comments_per_page
+      %}
     {% endif %}
 
     {%- comment -%} 相关文章区块 {%- endcomment -%}
