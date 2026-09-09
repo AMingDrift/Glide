@@ -634,14 +634,12 @@
   }
 
   .am-article-related__grid {
-    display: grid;
-    gap: 1.25rem;
+    /* 布局由 .am-card-grid 统一控制 */
   }
 
-  @media (min-width: 768px) {
-    .am-article-related__grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  .am-article-related .article-card {
+    width: 100%;
+    max-width: none;
   }
 {% endstylesheet %}
 
