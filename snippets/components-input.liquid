@@ -27,7 +27,10 @@
     assign resolved_placeholder = placeholder
   endif
 
-  assign has_error = resolved_error_text != blank
+  assign has_error = false
+  if resolved_error_text != blank
+    assign has_error = true
+  endif
 
   assign help_id = ''
   if resolved_help_text != blank
