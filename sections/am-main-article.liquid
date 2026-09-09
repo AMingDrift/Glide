@@ -626,6 +626,25 @@
       grid-column: 1 / -1;
     }
   }
+
+  .am-article-related {
+    margin-top: 3rem;
+  }
+
+  .am-article-related__heading {
+    margin-bottom: 1.25rem;
+  }
+
+  .am-article-related__grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .am-article-related__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -755,6 +774,31 @@
       "id": "show_comments",
       "label": "t:articles.settings.show_comments",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:articles.settings.related_posts_header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_related_posts",
+      "label": "t:articles.settings.show_related_posts",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "related_posts_heading",
+      "label": "t:articles.settings.related_posts_heading",
+      "default": "Related posts"
+    },
+    {
+      "type": "range",
+      "id": "related_posts_max",
+      "label": "t:articles.settings.related_posts_max",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
     }
   ],
   "blocks": [
