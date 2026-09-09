@@ -1,4 +1,5 @@
 {%- liquid
+  assign has_sidebar = section.settings.show_sidebar
   assign heading_align = section.settings.heading_alignment | default: 'left'
 
   if heading_align == 'left'
@@ -12,256 +13,263 @@
     assign heading_meta_align_class = 'u-flex-justify-center'
   endif
 -%}
-<section
-  id="am-main-article-{{ section.id }}"
-  class="am-main-article am-page-width"
-  data-section-type="am-main-article"
-  aria-labelledby="am-main-article-title-{{ section.id }}"
+
+<article
+  class="am-main-article-wrapper"
+  itemscope
+  itemtype="https://schema.org/Article"
 >
-  {% assign has_sidebar = section.settings.show_sidebar %}
-
-  {% if article.image %}
-    <div class="am-main-article__media-container">
-      {% render 'am-ratio-image',
-        image: article.image,
-        ratio: section.settings.image_ratio,
-        wrapper_class: 'am-main-article__featured-image',
-        image_class: 'am-main-article__featured-image-media',
-        width: 1600
-      %}
-    </div>
-  {% endif %}
-
-  <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}">
-    <am-sticky-columns
-      data-min-width="1024"
-      data-sticky-selectors='
-        [
-          ".am-header-section[data-am-sticky-enabled=\"true\"]",
-          ".announcement-bar-section--v2[data-am-sticky-enabled=\"true\"]"
-        ]
-      '
-      data-sticky-class="am-main-article__column--sticky"
-    >
-      <div class="am-main-article__main" data-slot="left">
-        <div class="am-main-article__header-wrapper u-block-stack u-block-stack--small">
-          <header class="am-main-article__header {{ heading_text_align_class }}">
-            <h1
-              id="am-main-article-title-{{ section.id }}"
-              class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width u-text-block {{ heading_text_align_class }}"
-            >
-              {{ article.title }}
-            </h1>
-
-            <div class="am-main-article__meta {{ heading_meta_align_class }}">
-              {% if section.settings.show_author and article.author %}
-                <span class="am-main-article__author u-text-block">
-                  {{ 'article.meta.by_author' | t: author: article.author }}
-                </span>
-              {% endif %}
-
-              {% if section.settings.show_author and section.settings.show_date and article.published_at %}
-                <span class="am-main-article__meta-separator">•</span>
-              {% endif %}
-
-              {% if section.settings.show_date and article.published_at %}
-                <time
-                  class="am-main-article__date u-text-block"
-                  datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
-                >
-                  {{ article.published_at | date: format: 'date' }}
-                </time>
-              {% endif %}
-            </div>
-          </header>
-        </div>
-
-        <article
-          class="am-main-article__content text--{{ section.settings.text_size | default: 'medium' }} u-text-block u-text-left rte-article-body"
-          itemprop="articleBody"
-        >
-          {{ article.content }}
-        </article>
+  <section
+    id="am-main-article-{{ section.id }}"
+    class="am-main-article am-page-width"
+    data-section-type="am-main-article"
+    aria-labelledby="am-main-article-title-{{ section.id }}"
+  >
+    {% if article.image %}
+      <div class="am-main-article__media-container">
+        {% render 'am-ratio-image',
+          image: article.image,
+          ratio: section.settings.image_ratio,
+          wrapper_class: 'am-main-article__featured-image',
+          image_class: 'am-main-article__featured-image-media',
+          width: 1600
+        %}
       </div>
+    {% endif %}
 
-      {% if has_sidebar %}
-        <aside
-          class="am-main-article__sidebar"
-          data-slot="right"
-          aria-label="{{ 'article.sidebar.aria_label' | t }}"
-        >
-          {% for block in section.blocks %}
-            <section
-              class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
-              {{ block.shopify_attributes }}
-            >
-              {% case block.type %}
-                {% when 'table_of_contents' %}
-                  {% render 'am-article-toc', block: block %}
-                {% when 'promotion_banner' %}
-                  {% if block.settings.show_promotion %}
-                    <div class="am-main-article__promo u-block-stack u-text-left">
-                      {% if block.settings.promotion_heading != blank %}
-                        <h2 class="am-main-article__sidebar-heading u-text-block">
-                          {{ block.settings.promotion_heading }}
-                        </h2>
-                      {% endif %}
-
-                      {% if block.settings.promotion_image %}
-                        <div class="am-main-article__promo-image">
-                          {{
-                            block.settings.promotion_image
-                            | image_url: width: 800
-                            | image_tag: loading: 'lazy', class: 'am-main-article__promo-image-media'
-                          }}
-                        </div>
-                      {% endif %}
-
-                      {% if block.settings.promotion_text != blank %}
-                        <p class="am-main-article__promo-text u-text-block">
-                          {{ block.settings.promotion_text }}
-                        </p>
-                      {% endif %}
-
-                      {% if block.settings.promotion_link_url != blank
-                        and block.settings.promotion_link_label != blank
-                      %}
-                        <a href="{{ block.settings.promotion_link_url }}" class="am-main-article__promo-link">
-                          {{ block.settings.promotion_link_label }}
-                        </a>
-                      {% endif %}
-                    </div>
-                  {% endif %}
-
-                {% when 'article_tags' %}
-                  {% if article.tags.size > 0 %}
-                    <div class="am-main-article__tags u-block-stack u-text-left">
-                      {% if block.settings.tags_heading != blank %}
-                        <h2 class="am-main-article__sidebar-heading u-text-block">
-                          {{ block.settings.tags_heading }}
-                        </h2>
-                      {% endif %}
-
-                      <div class="am-main-article__tags-list">
-                        {% for tag in article.tags %}
-                          <a
-                            href="{{ blog.url }}/tagged/{{ tag | handle }}"
-                            class="am-main-article__tag button--pill-toggle--invert"
-                            role="button"
-                          >
-                            {{ tag }}
-                          </a>
-                        {% endfor %}
-                      </div>
-                    </div>
-                  {% endif %}
-
-                {% when 'social_sharing' %}
-                  <div class="am-main-article__sharing u-block-stack u-text-left">
-                    {% if block.settings.show_label and block.settings.label_text != blank %}
-                      <h2 class="am-main-article__sidebar-heading u-text-block">
-                        {{ block.settings.label_text }}
-                      </h2>
-                    {% endif %}
-
-                    {% render 'am-social-icons', url: article.url, title: article.title %}
-                  </div>
-
-                {% else %}
-
-              {% endcase %}
-            </section>
-          {% endfor %}
-        </aside>
-      {% endif %}
-    </am-sticky-columns>
-  </div>
-
-  {% if section.settings.show_comments %}
-    <section class="am-article-comments" aria-labelledby="am-article-comments-title-{{ section.id }}">
-      <h2
-        id="am-article-comments-title-{{ section.id }}"
-        class="am-article-comments__heading u-text-block u-text-left heading--small"
+    <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}">
+      <am-sticky-columns
+        data-min-width="1024"
+        data-sticky-selectors='
+          [
+            ".am-header-section[data-am-sticky-enabled=\"true\"]",
+            ".announcement-bar-section--v2[data-am-sticky-enabled=\"true\"]"
+          ]
+        '
+        data-sticky-class="am-main-article__column--sticky"
       >
-        {{ 'articles.settings.comments_header' | t }}
-      </h2>
+        <div class="am-main-article__main" data-slot="left">
+          <div class="am-main-article__header-wrapper u-block-stack u-block-stack--small">
+            <header class="am-main-article__header {{ heading_text_align_class }}">
+              <h1
+                id="am-main-article-title-{{ section.id }}"
+                class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width u-text-block {{ heading_text_align_class }}"
+              >
+                {{ article.title }}
+              </h1>
 
-      {%- if article.comments_count > 0 -%}
-        <ol class="am-article-comments__list">
-          {%- for comment in article.comments -%}
-            <li class="am-article-comments__item">
-              <div class="am-article-comments__meta">
-                <span class="am-article-comments__author u-text-block">
-                  {{ comment.author }}
-                </span>
-                <span class="am-article-comments__date u-text-block">
-                  {{ comment.created_at | date: format: 'date' }}
-                </span>
+              <div class="am-main-article__meta {{ heading_meta_align_class }}">
+                {% if section.settings.show_author and article.author %}
+                  <span class="am-main-article__author u-text-block">
+                    {{ 'article.meta.by_author' | t: author: article.author }}
+                  </span>
+                {% endif %}
+
+                {% if section.settings.show_author and section.settings.show_date and article.published_at %}
+                  <span class="am-main-article__meta-separator">•</span>
+                {% endif %}
+
+                {% if section.settings.show_date and article.published_at %}
+                  <time
+                    class="am-main-article__date u-text-block"
+                    datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
+                  >
+                    {{ article.published_at | date: format: 'date' }}
+                  </time>
+                {% endif %}
               </div>
-              <div class="am-article-comments__body rte-article-body">
-                {{ comment.content }}
-              </div>
-            </li>
-          {%- endfor -%}
-        </ol>
-      {%- endif -%}
-
-      {%- if blog.comments_enabled? -%}
-        {% form 'new_comment', article, class: 'am-article-comments__form' %}
-          {{ form.errors | default_errors }}
-
-          {%- if form.posted_successfully? -%}
-            {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
-          {%- endif -%}
-
-          {% liquid
-            assign author_input_id = 'CommentAuthor-' | append: section.id
-            assign email_input_id = 'CommentEmail-' | append: section.id
-            assign body_input_id = 'CommentBody-' | append: section.id
-          %}
-
-          <div class="am-article-comments__fields">
-            {%- render 'components-input',
-              id: author_input_id,
-              name: 'comment[author]',
-              label_t: 'blogs.article.name',
-              value: form.author,
-              autocomplete: 'name',
-              wrapper_class: 'am-article-comments__field'
-            -%}
-
-            {%- render 'components-input',
-              id: email_input_id,
-              name: 'comment[email]',
-              type: 'email',
-              label_t: 'blogs.article.email',
-              value: form.email,
-              autocomplete: 'email',
-              wrapper_class: 'am-article-comments__field'
-            -%}
-
-            <div class="am-article-comments__field am-article-comments__field--full">
-              <label for="{{ body_input_id }}" class="components-input__label">
-                {{ 'blogs.article.message' | t }}
-              </label>
-              <textarea
-                id="{{ body_input_id }}"
-                name="comment[body]"
-                rows="4"
-                class="components-input__field"
-                required
-              >{{ form.body }}</textarea>
-            </div>
+            </header>
           </div>
 
-          <button type="submit" class="button button--primary">
-            {{ 'blogs.article.post' | t }}
-          </button>
-        {% endform %}
-      {%- endif -%}
-    </section>
-  {% endif %}
-</section>
+          <article
+            class="am-main-article__content text--{{ section.settings.text_size | default: 'medium' }} u-text-block u-text-left rte-article-body"
+            itemprop="articleBody"
+          >
+            {{ article.content }}
+          </article>
+        </div>
+
+        {% if has_sidebar %}
+          <aside
+            class="am-main-article__sidebar"
+            data-slot="right"
+            aria-label="{{ 'article.sidebar.aria_label' | t }}"
+          >
+            {% for block in section.blocks %}
+              <section
+                class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
+                {{ block.shopify_attributes }}
+              >
+                {% case block.type %}
+                  {% when 'table_of_contents' %}
+                    {% render 'am-article-toc', block: block %}
+
+                  {% when 'promotion_banner' %}
+                    {% if block.settings.show_promotion %}
+                      <div class="am-main-article__promo u-block-stack u-text-left">
+                        {% if block.settings.promotion_heading != blank %}
+                          <h2 class="am-main-article__sidebar-heading u-text-block">
+                            {{ block.settings.promotion_heading }}
+                          </h2>
+                        {% endif %}
+
+                        {% if block.settings.promotion_image %}
+                          <div class="am-main-article__promo-image">
+                            {{
+                              block.settings.promotion_image
+                              | image_url: width: 800
+                              | image_tag: loading: 'lazy', class: 'am-main-article__promo-image-media'
+                            }}
+                          </div>
+                        {% endif %}
+
+                        {% if block.settings.promotion_text != blank %}
+                          <p class="am-main-article__promo-text u-text-block">
+                            {{ block.settings.promotion_text }}
+                          </p>
+                        {% endif %}
+
+                        {% if block.settings.promotion_link_url != blank
+                          and block.settings.promotion_link_label != blank
+                        %}
+                          <a href="{{ block.settings.promotion_link_url }}" class="am-main-article__promo-link">
+                            {{ block.settings.promotion_link_label }}
+                          </a>
+                        {% endif %}
+                      </div>
+                    {% endif %}
+
+                  {% when 'article_tags' %}
+                    {% if article.tags.size > 0 %}
+                      <div class="am-main-article__tags u-block-stack u-text-left">
+                        {% if block.settings.tags_heading != blank %}
+                          <h2 class="am-main-article__sidebar-heading u-text-block">
+                            {{ block.settings.tags_heading }}
+                          </h2>
+                        {% endif %}
+
+                        <div class="am-main-article__tags-list">
+                          {% for tag in article.tags %}
+                            <a
+                              href="{{ blog.url }}/tagged/{{ tag | handle }}"
+                              class="am-main-article__tag button--pill-toggle--invert"
+                              role="button"
+                            >
+                              {{ tag }}
+                            </a>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    {% endif %}
+
+                  {% when 'social_sharing' %}
+                    <div class="am-main-article__sharing u-block-stack u-text-left">
+                      {% if block.settings.show_label and block.settings.label_text != blank %}
+                        <h2 class="am-main-article__sidebar-heading u-text-block">
+                          {{ block.settings.label_text }}
+                        </h2>
+                      {% endif %}
+
+                      {% render 'am-social-icons', url: article.url, title: article.title %}
+                    </div %}
+
+                  {% else %}
+
+                {% endcase %}
+              </section>
+
+            {%- endfor %}
+          </aside>
+        {% endif %}
+      </am-sticky-columns>
+    </div>
+
+    {% if section.settings.show_comments %}
+      <section class="am-article-comments" aria-labelledby="am-article-comments-title-{{ section.id }}">
+        <h2
+          id="am-article-comments-title-{{ section.id }}"
+          class="am-article-comments__heading u-text-block u-text-left heading--small"
+        >
+          {{ 'articles.settings.comments_header' | t }}
+        </h2>
+
+        {%- if article.comments_count > 0 -%}
+          <ol class="am-article-comments__list">
+            {%- for comment in article.comments -%}
+              <li class="am-article-comments__item">
+                <div class="am-article-comments__meta">
+                  <span class="am-article-comments__author u-text-block">
+                    {{ comment.author }}
+                  </span>
+                  <span class="am-article-comments__date u-text-block">
+                    {{ comment.created_at | date: format: 'date' }}
+                  </span>
+                </div>
+                <div class="am-article-comments__body rte-article-body">
+                  {{ comment.content }}
+                </div>
+              </li>
+            {%- endfor -%}
+          </ol>
+        {%- endif -%}
+
+        {%- if blog.comments_enabled? -%}
+          {% form 'new_comment', article, class: 'am-article-comments__form' %}
+            {{ form.errors | default_errors }}
+
+            {%- if form.posted_successfully? -%}
+              {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
+            {%- endif -%}
+
+            {% liquid
+              assign author_input_id = 'CommentAuthor-' | append: section.id
+              assign email_input_id = 'CommentEmail-' | append: section.id
+              assign body_input_id = 'CommentBody-' | append: section.id
+            %}
+
+            <div class="am-article-comments__fields">
+              {%- render 'components-input',
+                id: author_input_id,
+                name: 'comment[author]',
+                label_t: 'blogs.article.name',
+                value: form.author,
+                autocomplete: 'name',
+                wrapper_class: 'am-article-comments__field'
+              -%}
+
+              {%- render 'components-input',
+                id: email_input_id,
+                name: 'comment[email]',
+                type: 'email',
+                label_t: 'blogs.article.email',
+                value: form.email,
+                autocomplete: 'email',
+                wrapper_class: 'am-article-comments__field'
+              -%}
+
+              <div class="am-article-comments__field am-article-comments__field--full">
+                <label for="{{ body_input_id }}" class="components-input__label">
+                  {{ 'blogs.article.message' | t }}
+                </label>
+                <textarea
+                  id="{{ body_input_id }}"
+                  name="comment[body]"
+                  rows="4"
+                  class="components-input__field"
+                  required
+                >{{ form.body }}</textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="button button--primary">
+              {{ 'blogs.article.post' | t }}
+            </button>
+          {% endform %}
+        {%- endif -%}
+      </section>
+    {% endif %}
+  </section>
+</article>
 
 {% style %}
   #am-main-article-{{ section.id }} {
@@ -424,8 +432,6 @@
   .am-main-article__content p + h3 {
     margin-top: 1.6em;
   }
-
-  /* 评论区域 */
 
   .am-article-comments {
     margin-top: 2.5rem;
