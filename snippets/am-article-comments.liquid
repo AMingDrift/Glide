@@ -7,6 +7,7 @@ Params:
 - article:    当前文章对象（必填）
 - blog:       当前 blog 对象，用于 comments_enabled?（必填）
 - section_id: 所在 section 的 id，用于生成唯一字段 id（必填）
+- comments_per_page: 每页评论数（必填，数字）
 
 用法示例：
 {% render 'am-article-comments', article: article, blog: blog, section_id: section.id %}
