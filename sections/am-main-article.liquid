@@ -214,8 +214,6 @@
 
         {%- if blog.comments_enabled? -%}
           {% form 'new_comment', article, class: 'am-article-comments__form' %}
-            {{ form.errors | default_errors }}
-
             {%- if form.posted_successfully? -%}
               {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
             {%- endif -%}
