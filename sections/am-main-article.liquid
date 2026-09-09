@@ -224,6 +224,16 @@
               assign author_input_id = 'CommentAuthor-' | append: section.id
               assign email_input_id = 'CommentEmail-' | append: section.id
               assign body_input_id = 'CommentBody-' | append: section.id
+
+              assign author_error = ''
+              if form.errors contains 'author'
+                assign author_error = form.errors.messages.author | first
+              endif
+
+              assign email_error = ''
+              if form.errors contains 'email'
+                assign email_error = form.errors.messages.email | first
+              endif
             %}
 
             <div class="am-article-comments__fields">
@@ -233,7 +243,8 @@
                 label_t: 'blogs.article.name',
                 value: form.author,
                 autocomplete: 'name',
-                wrapper_class: 'am-article-comments__field'
+                wrapper_class: 'am-article-comments__field',
+                error_text: author_error
               -%}
 
               {%- render 'components-input',
@@ -243,7 +254,8 @@
                 label_t: 'blogs.article.email',
                 value: form.email,
                 autocomplete: 'email',
-                wrapper_class: 'am-article-comments__field'
+                wrapper_class: 'am-article-comments__field',
+                error_text: email_error
               -%}
 
               <div class="am-article-comments__field am-article-comments__field--full">
