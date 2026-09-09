@@ -57,11 +57,13 @@ Params:
         {%- endfor -%}
       </ol>
 
-      {%
-        render 'am-pagination',
+      {% liquid
+        assign comments_anchor_id = 'am-article-comments-' | append: section_id
+      %}
+      {% render 'am-pagination',
         paginate: paginate,
         wrapper_class: 'am-article-comments__pagination',
-        anchor_id: 'am-article-comments-' | append: section_id
+        anchor_id: comments_anchor_id
       %}
     {%- endif -%}
   {%- endpaginate -%}
