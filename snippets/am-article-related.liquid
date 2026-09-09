@@ -1,0 +1,127 @@
+{% doc %}
+  am-article-related
+
+渲染当前文章的相关文章列表（简单网格，使用 am-article-card）。
+
+Params:
+- article:            当前文章对象（必填）
+- blog:               当前 blog 对象（必填）
+- heading:            区块标题（可选）
+- max_articles:       最多展示篇数（数字，必填）
+- image_ratio:        图片比例字符串（如 'square'，必填）
+
+逻辑：
+- 第一轮优先匹配有相同 tag 的文章。
+- 不足时用同 blog 的其它最新文章补齐。
+- 当前文章本身不会出现在列表中。
+{% enddoc %}
+
+{% liquid
+  if article == null or blog == null
+    echo ''
+    break
+  endif
+
+  assign max_related = max_articles | plus: 0
+  if max_related <= 0
+    echo ''
+    break
+  endif
+
+  assign shown_count = 0
+%}
+
+<section class="am-article-related">
+  {% if heading != blank %}
+    <h2 class="am-article-related__heading u-text-block u-text-left heading--small">
+      {{ heading }}
+    </h2>
+  {% endif %}
+
+  <div class="am-card-grid am-article-related__grid">
+    {%- comment -%} 第一轮：优先同 tag 匹配 {%- endcomment -%}
+    {% for other_article in blog.articles %}
+      {% if shown_count >= max_related %}
+        {% break %}
+      {% endif %}
+
+      {% if other_article.id == article.id %}
+        {% continue %}
+      {% endif %}
+
+      {% liquid
+        assign has_common_tag = false
+
+        if article.tags.size > 0 and other_article.tags.size > 0
+          for tag in article.tags
+            if other_article.tags contains tag
+              assign has_common_tag = true
+              break
+            endif
+          endfor
+        endif
+      %}
+
+      {% if has_common_tag %}
+        {% render 'am-article-card', article: other_article, image_ratio: image_ratio %}
+        {% liquid
+          assign shown_count = shown_count | plus: 1
+        %}
+      {% endif %}
+    {% endfor %}
+
+    {%- comment -%} 第二轮：不足时用同 blog 最新文章补齐 {%- endcomment -%}
+    {% if shown_count < max_related %}
+      {% for other_article in blog.articles %}
+        {% if shown_count >= max_related %}
+          {% break %}
+        {% endif %}
+
+        {% if other_article.id == article.id %}
+          {% continue %}
+        {% endif %}
+
+        {% liquid
+          assign has_common_tag = false
+
+          if article.tags.size > 0 and other_article.tags.size > 0
+            for tag in article.tags
+              if other_article.tags contains tag
+                assign has_common_tag = true
+                break
+              endif
+            endfor
+          endif
+        %}
+
+        {% if has_common_tag %}
+          {% continue %}
+        {% endif %}
+
+        {% render 'am-article-card', article: other_article, image_ratio: image_ratio %}
+        {% liquid
+          assign shown_count = shown_count | plus: 1
+        %}
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .am-article-related {
+    margin-top: 3rem;
+  }
+
+  .am-article-related__heading {
+    margin-bottom: 1.25rem;
+  }
+
+  .am-article-related__grid {
+    /* 布局由 .am-card-grid 控制，这里不再设置 display/grid */
+  }
+
+  .am-article-related .article-card {
+    width: 100%;
+    max-width: none;
+  }
+{% endstylesheet %}
