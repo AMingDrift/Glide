@@ -177,7 +177,7 @@
 
                 {% endcase %}
               </section>
-            {%- endfor %}
+            {% endfor %}
           </aside>
         {% endif %}
       </am-sticky-columns>
@@ -280,6 +280,7 @@
       </section>
     {% endif %}
 
+    {%- comment -%} 相关文章区块 {%- endcomment -%}
     {% if section.settings.show_related_posts and blog and blog.articles_count > 1 %}
       <section class="am-article-related">
         {% if section.settings.related_posts_heading != blank %}
@@ -288,7 +289,7 @@
           </h2>
         {% endif %}
 
-        <div class="am-article-related__grid">
+        <div class="am-card-grid am-article-related__grid">
           {% liquid
             assign max_related = section.settings.related_posts_max | default: 3 | plus: 0
             assign shown_count = 0
@@ -318,9 +319,7 @@
             %}
 
             {% if has_common_tag %}
-              <div class="am-article-related__item">
-                {% render 'am-article-card', article: other_article %}
-              </div>
+              {% render 'am-article-card', article: other_article %}
               {% liquid
                 assign shown_count = shown_count | plus: 1
               %}
@@ -355,9 +354,7 @@
                 {% continue %}
               {% endif %}
 
-              <div class="am-article-related__item">
-                {% render 'am-article-card', article: other_article %}
-              </div>
+              {% render 'am-article-card', article: other_article %}
               {% liquid
                 assign shown_count = shown_count | plus: 1
               %}
@@ -369,6 +366,7 @@
   </section>
 </article>
 
+{%- comment -%} Article JSON-LD 结构化数据 {%- endcomment -%}
 {% if article %}
   {% capture article_ld_json %}
   {
