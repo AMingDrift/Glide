@@ -242,7 +242,8 @@
                 value: form.author,
                 autocomplete: 'name',
                 wrapper_class: 'am-article-comments__field',
-                error_text: author_error
+                error_text: author_error,
+                required: true
               -%}
 
               {%- render 'components-input',
@@ -253,7 +254,8 @@
                 value: form.email,
                 autocomplete: 'email',
                 wrapper_class: 'am-article-comments__field',
-                error_text: email_error
+                error_text: email_error,
+                required: true
               -%}
 
               <div class="am-article-comments__field am-article-comments__field--full">
