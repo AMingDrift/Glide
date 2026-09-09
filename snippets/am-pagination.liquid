@@ -18,7 +18,10 @@ Params:
     break
   endif
 
-  assign comments_per_page = 10
+  assign comments_per_page = comments_per_page | default: 5 | plus: 0
+  if comments_per_page < 1
+    assign comments_per_page = 5
+  endif
 %}
 
 <section class="am-article-comments" aria-labelledby="am-article-comments-title-{{ section_id }}">
