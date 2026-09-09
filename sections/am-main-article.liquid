@@ -319,7 +319,7 @@
             %}
 
             {% if has_common_tag %}
-              {% render 'am-article-card', article: other_article %}
+              {% render 'am-article-card', article: other_article, image_ratio: section.settings.related_image_ratio %}
               {% liquid
                 assign shown_count = shown_count | plus: 1
               %}
