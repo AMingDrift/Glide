@@ -1,0 +1,181 @@
+{% doc %}
+  am-article-comments
+
+文章详情页的评论区域（标题 + 列表 + 表单）。
+
+Params:
+- article:    当前文章对象（必填）
+- blog:       当前 blog 对象，用于 comments_enabled?（必填）
+- section_id: 所在 section 的 id，用于生成唯一字段 id（必填）
+
+用法示例：
+{% render 'am-article-comments', article: article, blog: blog, section_id: section.id %}
+{% enddoc %}
+
+{% liquid
+  if article == null or blog == null or section_id == blank
+    echo ''
+    break
+  endif
+%}
+
+<section class="am-article-comments" aria-labelledby="am-article-comments-title-{{ section_id }}">
+  <h2
+    id="am-article-comments-title-{{ section_id }}"
+    class="am-article-comments__heading u-text-block u-text-left heading--small"
+  >
+    {{ 'articles.settings.comments_header' | t }}
+  </h2>
+
+  {%- if article.comments_count > 0 -%}
+    <ol class="am-article-comments__list">
+      {%- for comment in article.comments -%}
+        <li class="am-article-comments__item">
+          <div class="am-article-comments__meta">
+            <span class="am-article-comments__author u-text-block">
+              {{ comment.author }}
+            </span>
+            <span class="am-article-comments__date u-text-block">
+              {{ comment.created_at | date: format: 'date' }}
+            </span>
+          </div>
+          <div class="am-article-comments__body rte-article-body">
+            {{ comment.content }}
+          </div>
+        </li>
+      {%- endfor -%}
+    </ol>
+  {%- endif -%}
+
+  {%- if blog.comments_enabled? -%}
+    {% form 'new_comment', article, class: 'am-article-comments__form' %}
+      {%- if form.posted_successfully? -%}
+        {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
+      {%- endif -%}
+
+      {% liquid
+        assign author_input_id = 'CommentAuthor-' | append: section_id
+        assign email_input_id = 'CommentEmail-' | append: section_id
+        assign body_input_id = 'CommentBody-' | append: section_id
+
+        assign author_error = ''
+        if form.errors contains 'author'
+          assign author_error = form.errors.messages.author
+        endif
+
+        assign email_error = ''
+        if form.errors contains 'email'
+          assign email_error = form.errors.messages.email
+        endif
+      %}
+
+      <div class="am-article-comments__fields">
+        {%- render 'components-input',
+          id: author_input_id,
+          name: 'comment[author]',
+          label_t: 'blogs.article.name',
+          value: form.author,
+          autocomplete: 'name',
+          wrapper_class: 'am-article-comments__field',
+          error_text: author_error,
+          required: true
+        -%}
+
+        {%- render 'components-input',
+          id: email_input_id,
+          name: 'comment[email]',
+          type: 'email',
+          label_t: 'blogs.article.email',
+          value: form.email,
+          autocomplete: 'email',
+          wrapper_class: 'am-article-comments__field',
+          error_text: email_error,
+          required: true
+        -%}
+
+        <div class="am-article-comments__field am-article-comments__field--full">
+          <label for="{{ body_input_id }}" class="components-input__label">
+            {{ 'blogs.article.message' | t }}
+          </label>
+          <textarea
+            id="{{ body_input_id }}"
+            name="comment[body]"
+            rows="4"
+            class="components-input__field"
+            required
+          >{{ form.body }}</textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="button button--primary">
+        {{ 'blogs.article.post' | t }}
+      </button>
+    {% endform %}
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .am-article-comments {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(var(--color-foreground), 0.08);
+  }
+
+  .am-article-comments__heading {
+    margin-bottom: 1rem;
+  }
+
+  .am-article-comments__list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+  }
+
+  .am-article-comments__item {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.06);
+  }
+
+  .am-article-comments__meta {
+    display: flex;
+    gap: 0.5rem;
+    font-size: var(--body-font-size-small);
+    opacity: 0.8;
+    margin-bottom: 0.4rem;
+  }
+
+  .am-article-comments__body {
+    font-size: var(--body-font-size);
+  }
+
+  .am-article-comments__form {
+    margin-top: 1.5rem;
+  }
+
+  .am-article-comments__fields {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .am-article-comments__field label {
+    display: block;
+    font-size: var(--body-font-size-small);
+    margin-bottom: 0.25rem;
+  }
+
+  .am-article-comments__field textarea.components-input__field {
+    resize: vertical;
+    max-width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .am-article-comments__fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .am-article-comments__field--full {
+      grid-column: 1 / -1;
+    }
+  }
+{% endstylesheet %}
