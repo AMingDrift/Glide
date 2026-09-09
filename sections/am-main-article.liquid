@@ -282,86 +282,13 @@
 
     {%- comment -%} 相关文章区块 {%- endcomment -%}
     {% if section.settings.show_related_posts and blog and blog.articles_count > 1 %}
-      <section class="am-article-related">
-        {% if section.settings.related_posts_heading != blank %}
-          <h2 class="am-article-related__heading u-text-block u-text-left heading--small">
-            {{ section.settings.related_posts_heading }}
-          </h2>
-        {% endif %}
-
-        <div class="am-card-grid am-article-related__grid">
-          {% liquid
-            assign max_related = section.settings.related_posts_max | default: 3 | plus: 0
-            assign shown_count = 0
-          %}
-
-          {%- comment -%} 第一轮：优先同 tag 匹配 {%- endcomment -%}
-          {% for other_article in blog.articles %}
-            {% if shown_count >= max_related %}
-              {% break %}
-            {% endif %}
-
-            {% if other_article.id == article.id %}
-              {% continue %}
-            {% endif %}
-
-            {% liquid
-              assign has_common_tag = false
-
-              if article.tags.size > 0 and other_article.tags.size > 0
-                for tag in article.tags
-                  if other_article.tags contains tag
-                    assign has_common_tag = true
-                    break
-                  endif
-                endfor
-              endif
-            %}
-
-            {% if has_common_tag %}
-              {% render 'am-article-card', article: other_article, image_ratio: section.settings.related_image_ratio %}
-              {% liquid
-                assign shown_count = shown_count | plus: 1
-              %}
-            {% endif %}
-          {% endfor %}
-
-          {%- comment -%} 第二轮：不足时用同 blog 最新文章补齐 {%- endcomment -%}
-          {% if shown_count < max_related %}
-            {% for other_article in blog.articles %}
-              {% if shown_count >= max_related %}
-                {% break %}
-              {% endif %}
-
-              {% if other_article.id == article.id %}
-                {% continue %}
-              {% endif %}
-
-              {% liquid
-                assign has_common_tag = false
-
-                if article.tags.size > 0 and other_article.tags.size > 0
-                  for tag in article.tags
-                    if other_article.tags contains tag
-                      assign has_common_tag = true
-                      break
-                    endif
-                  endfor
-                endif
-              %}
-
-              {% if has_common_tag %}
-                {% continue %}
-              {% endif %}
-
-              {% render 'am-article-card', article: other_article %}
-              {% liquid
-                assign shown_count = shown_count | plus: 1
-              %}
-            {% endfor %}
-          {% endif %}
-        </div>
-      </section>
+      {% render 'am-article-related',
+        article: article,
+        blog: blog,
+        heading: section.settings.related_posts_heading,
+        max_articles: section.settings.related_posts_max,
+        image_ratio: section.settings.related_image_ratio
+      %}
     {% endif %}
   </section>
 </article>
