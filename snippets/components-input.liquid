@@ -81,6 +81,9 @@
     {% if describedby != '' %}
       aria-describedby="{{ describedby }}"
     {% endif %}
+    {% if required %}
+      required
+    {% endif %}
   >
 
   {% if resolved_help_text != blank %}
