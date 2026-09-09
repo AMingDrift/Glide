@@ -1,29 +1,60 @@
-{%- comment -%}
+{% comment %}
   components-input-number.liquid
 
   通用数字输入组件，支持货币符号 + label。
 
-  可用参数：
-  - label: 文本标签（可选）
+  可用参数（保持向下兼容，新增 *_t / help / error 支持）：
+  - input_id: 自定义 id（可选，不传则使用 name）
+  - label_t / label: 文本标签（可选，支持翻译 key）
+  - help_text_t / help_text: 帮助文案（可选）
+  - error_text_t / error_text: 错误文案（可选）
   - name: input 的 name（必填）
   - value: input 的 value（可选）
   - min: 最小值（可选）
   - max: 最大值（可选）
   - step: 步长（可选，默认 '1'）
-  - placeholder: 占位文本（可选）
+  - placeholder_t / placeholder: 占位文本（可选，支持翻译 key）
   - inputmode: 'decimal' / 'numeric' 等（可选，默认 'decimal'）
   - data_role: data-role 属性值（可选）
   - currency_symbol: 货币符号（可选，通常从 theme 上下文传入）
   - show_currency: 是否显示货币符号（可选，默认 true）
   - wrapper_class: 外层额外类名（可选）
   - required: 是否 required（可选，布尔）
-{%- endcomment -%}
+{% endcomment %}
 
-{%- liquid
-  assign input_id = input_id | default: name | default: null
+{% liquid
+  assign input_id = input_id | default: name | default: ''
+
+  assign resolved_label = ''
+  if label_t != blank
+    assign resolved_label = label_t | t
+  else
+    assign resolved_label = label
+  endif
+
+  assign resolved_help_text = ''
+  if help_text_t != blank
+    assign resolved_help_text = help_text_t | t
+  else
+    assign resolved_help_text = help_text
+  endif
+
+  assign resolved_error_text = ''
+  if error_text_t != blank
+    assign resolved_error_text = error_text_t | t
+  else
+    assign resolved_error_text = error_text
+  endif
+
+  assign resolved_placeholder = ''
+  if placeholder_t != blank
+    assign resolved_placeholder = placeholder_t | t
+  else
+    assign resolved_placeholder = placeholder
+  endif
 
   assign has_label = false
-  if label and label != ''
+  if resolved_label != ''
     assign has_label = true
   endif
 
@@ -34,29 +65,53 @@
 
   assign step_value = step | default: '1'
   assign inputmode_value = inputmode | default: 'decimal'
--%}
 
-<div class="c-input-number {{ wrapper_class }}">
-  {%- if has_label -%}
+  assign has_error = false
+  if resolved_error_text != ''
+    assign has_error = true
+  endif
+
+  assign help_id = ''
+  if resolved_help_text != '' and input_id != ''
+    assign help_id = input_id | append: '-help'
+  endif
+
+  assign error_id = ''
+  if has_error and input_id != ''
+    assign error_id = input_id | append: '-error'
+  endif
+
+  assign describedby = ''
+  if help_id != '' and error_id != ''
+    assign describedby = help_id | append: ' ' | append: error_id
+  elsif help_id != ''
+    assign describedby = help_id
+  elsif error_id != ''
+    assign describedby = error_id
+  endif
+%}
+
+<div class="c-input-number {{ wrapper_class }}{% if has_error %} c-input-number--error{% endif %}">
+  {% if has_label %}
     <label
-      {% if input_id %}
+      {% if input_id != '' %}
         for="{{ input_id }}"
       {% endif %}
       class="c-input-number__label"
     >
-      {{ label }}
+      {{ resolved_label }}
     </label>
-  {%- endif -%}
+  {% endif %}
 
   <div class="c-input-number__box">
-    {%- if has_currency and currency_symbol -%}
+    {% if has_currency and currency_symbol %}
       <span class="c-input-number__currency">
         {{ currency_symbol }}
       </span>
-    {%- endif -%}
+    {% endif %}
 
     <input
-      {% if input_id %}
+      {% if input_id != '' %}
         id="{{ input_id }}"
       {% endif %}
       class="c-input-number__input"
@@ -73,8 +128,8 @@
       {% endif %}
       step="{{ step_value }}"
       inputmode="{{ inputmode_value }}"
-      {% if placeholder %}
-        placeholder="{{ placeholder }}"
+      {% if resolved_placeholder != '' %}
+        placeholder="{{ resolved_placeholder }}"
       {% endif %}
       {% if data_role %}
         data-role="{{ data_role }}"
@@ -82,8 +137,26 @@
       {% if required %}
         required
       {% endif %}
+      {% if has_error %}
+        aria-invalid="true"
+      {% endif %}
+      {% if describedby != '' %}
+        aria-describedby="{{ describedby }}"
+      {% endif %}
     >
   </div>
+
+  {% if resolved_help_text != '' %}
+    <p id="{{ help_id }}" class="c-input-number__help">
+      {{ resolved_help_text }}
+    </p>
+  {% endif %}
+
+  {% if resolved_error_text != '' %}
+    <p id="{{ error_id }}" class="c-input-number__error">
+      {{ resolved_error_text }}
+    </p>
+  {% endif %}
 </div>
 
 {% stylesheet %}
@@ -133,7 +206,6 @@
     max-width: none;
   }
 
-  /* 去掉 Dawn 的全局 :focus-visible 样式影响这个组件 */
   .c-input-number__input:focus-visible {
     outline: none;
     outline-offset: 0;
@@ -145,7 +217,6 @@
     box-shadow: none;
   }
 
-  /* 隐藏 number input 的默认箭头 */
   .c-input-number__input::-webkit-outer-spin-button,
   .c-input-number__input::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -155,5 +226,24 @@
   .c-input-number__input[type='number'] {
     -moz-appearance: textfield;
     appearance: textfield;
+  }
+
+  .c-input-number__help {
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .c-input-number__error {
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    color: rgb(220, 38, 38);
+  }
+
+  .c-input-number--error .c-input-number__box {
+    border-color: rgb(220, 38, 38);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
   }
 {% endstylesheet %}
