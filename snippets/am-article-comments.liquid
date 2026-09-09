@@ -25,7 +25,11 @@ Params:
   endif
 %}
 
-<section class="am-article-comments" aria-labelledby="am-article-comments-title-{{ section_id }}">
+<section
+  id="am-article-comments-{{ section_id }}"
+  class="am-article-comments"
+  aria-labelledby="am-article-comments-title-{{ section_id }}"
+>
   <h2
     id="am-article-comments-title-{{ section_id }}"
     class="am-article-comments__heading u-text-block u-text-left heading--small"
