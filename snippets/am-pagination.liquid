@@ -14,6 +14,12 @@
 {% enddoc %}
 
 {% if paginate.pages > 1 %}
+  {% liquid
+    assign anchor_suffix = ''
+    if anchor_id != blank
+      assign anchor_suffix = '#' | append: anchor_id
+    endif
+  %}
   <nav
     class="am-pagination{% if wrapper_class %} {{ wrapper_class }}{% endif %}"
     role="navigation"
