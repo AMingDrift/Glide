@@ -57,7 +57,12 @@ Params:
         {%- endfor -%}
       </ol>
 
-      {% render 'am-pagination', paginate: paginate, wrapper_class: 'am-article-comments__pagination' %}
+      {%
+        render 'am-pagination',
+        paginate: paginate,
+        wrapper_class: 'am-article-comments__pagination',
+        anchor_id: 'am-article-comments-' | append: section_id
+      %}
     {%- endif -%}
   {%- endpaginate -%}
 
