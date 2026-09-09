@@ -29,7 +29,7 @@
       {% if paginate.previous %}
         <li class="am-pagination__item am-pagination__item--prev">
           <a
-            href="{{ paginate.previous.url }}"
+            href="{{ paginate.previous.url }}{{ anchor_suffix }}"
             class="am-pagination__link button--pill"
           >
             <span
