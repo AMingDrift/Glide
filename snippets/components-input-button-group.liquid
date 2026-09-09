@@ -87,6 +87,11 @@ Params:
   else
     assign resolved_button_label = button_label
   endif
+
+  assign help_id = ''
+  if resolved_help_text != blank and id != blank
+    assign help_id = id | append: '-help'
+  endif
 %}
 
 <components-input-button-group
@@ -117,6 +122,9 @@ Params:
       {% if input_inputmode != blank %}
         inputmode="{{ input_inputmode }}"
       {% endif %}
+      {% if help_id != '' %}
+        aria-describedby="{{ help_id }}"
+      {% endif %}
     >
     <button
       type="{{ button_type | default: 'button' }}"
@@ -128,7 +136,7 @@ Params:
   </div>
 
   {% if resolved_help_text != blank %}
-    <p class="components-input-button-group__help">
+    <p id="{{ help_id }}" class="components-input-button-group__help">
       {{ resolved_help_text }}
     </p>
   {% endif %}
