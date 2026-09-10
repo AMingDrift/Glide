@@ -107,28 +107,28 @@
                   {% when 'promotion_banner' %}
                     {% if block.settings.show_promotion %}
                       {% capture promo_content %}
-  <div class="am-main-article__promo-content u-block-stack u-text-left">
-    {% if block.settings.promotion_heading != blank %}
-      <h2 class="am-main-article__sidebar-heading u-text-block">
-        {{ block.settings.promotion_heading }}
-      </h2>
-    {% endif %}
+                        <div class="am-main-article__promo-content u-block-stack u-text-left">
+                          {% if block.settings.promotion_heading != blank %}
+                            <h2 class="am-main-article__sidebar-heading u-text-block">
+                              {{ block.settings.promotion_heading }}
+                            </h2>
+                          {% endif %}
 
-    {% if block.settings.promotion_text != blank %}
-      <p class="am-main-article__promo-text u-text-block">
-        {{ block.settings.promotion_text }}
-      </p>
-    {% endif %}
+                          {% if block.settings.promotion_text != blank %}
+                            <p class="am-main-article__promo-text u-text-block">
+                              {{ block.settings.promotion_text }}
+                            </p>
+                          {% endif %}
 
-    {% if block.settings.promotion_link_url != blank
-      and block.settings.promotion_link_label != blank
-    %}
-      <a href="{{ block.settings.promotion_link_url }}" class="am-main-article__promo-link u-link-nav">
-        {{ block.settings.promotion_link_label }}
-      </a>
-    {% endif %}
-  </div>
-{% endcapture %}
+                          {% if block.settings.promotion_link_url != blank
+                            and block.settings.promotion_link_label != blank
+                          %}
+                            <a href="{{ block.settings.promotion_link_url }}" class="am-main-article__promo-link u-link-nav">
+                              {{ block.settings.promotion_link_label }}
+                            </a>
+                          {% endif %}
+                        </div>
+                      {% endcapture %}
 
                       {% render 'am-image-shell',
                         desktop_image: block.settings.promotion_image,
