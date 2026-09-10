@@ -100,7 +100,7 @@ Params：
     <div
       class="am-image-banner__content-outer am-image-banner__content-outer--horizontal_{{ horizontal }} am-image-banner__content-outer--vertical_{{ vertical }}"
     >
-      <div class="am-image-banner__content-inner u-block-stack">
+      <div class="am-image-banner__content-inner">
         {% if caption != blank %}
           <p class="am-image-banner__caption text--small leading--tight u-text-block">
             {{ caption }}
@@ -251,7 +251,7 @@ Params：
   }
 
   .am-image-banner__buttons-wrapper {
-    margin: 0.25rem 0 0;
+    margin: 0;
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.5rem;
