@@ -1,0 +1,193 @@
+{% doc %}
+  am-image-shell
+
+通用图片容器（背景图 + overlay + 内容插槽）。
+
+Params：
+- desktop_image
+- mobile_image
+- height_px           整个容器高度（px）
+- color_scheme        颜色方案（可选）
+- overlay_opacity     0–100
+- content_alignment   left / center / right（文字对齐）
+- horizontal          left / center / right（内容块水平位置）
+- vertical            top / center / bottom（内容块垂直位置）
+- offset_x / offset_y 内容偏移（px）
+- wrapper_class       外层额外 class
+{% enddoc %}
+
+{% liquid
+  assign height_px = height_px | default: 480 | plus: 0
+  assign overlay_opacity = overlay_opacity | default: 20 | plus: 0
+  assign overlay_opacity_value = overlay_opacity | divided_by: 100.0
+
+  assign offset_x = offset_x | default: 0 | plus: 0
+  assign offset_y = offset_y | default: 0 | plus: 0
+
+  assign horizontal = horizontal | default: 'center'
+  assign vertical = vertical | default: 'center'
+  assign content_alignment = content_alignment | default: 'center'
+%}
+
+<section
+  class="am-image-shell {{ wrapper_class }} color-{{ color_scheme }} am-image-shell--content-align-{{ content_alignment }}"
+  style="
+    --am-image-shell-height: {{ height_px }}px;
+    --am-image-shell-offset-x: {{ offset_x }}px;
+    --am-image-shell-offset-y: {{ offset_y }}px;
+  "
+>
+  <div class="am-image-shell__inner">
+    <div class="am-image-shell__media">
+      <picture class="am-image-shell__image-wrapper">
+        {% if mobile_image %}
+          <source
+            srcset="{{ mobile_image | image_url: width: 900 }}"
+            media="(max-width: 749px)"
+          >
+        {% endif %}
+
+        {% if desktop_image %}
+          <img
+            src="{{ desktop_image | image_url: width: 1800 }}"
+            alt="{{ desktop_image.alt | escape }}"
+            loading="lazy"
+            width="{{ desktop_image.width }}"
+            height="{{ desktop_image.height }}"
+            class="am-image-shell__image"
+          >
+        {% else %}
+          <div class="am-image-shell__placeholder"></div>
+        {% endif %}
+      </picture>
+
+      {% if overlay_opacity_value > 0 %}
+        <div
+          class="am-image-shell__overlay"
+          style="opacity: {{ overlay_opacity_value }};"
+        ></div>
+      {% endif %}
+    </div>
+
+    <div
+      class="am-image-shell__content-outer am-image-shell__content-outer--horizontal_{{ horizontal }} am-image-shell__content-outer--vertical_{{ vertical }}"
+    >
+      <div class="am-image-shell__content-inner">
+        {% comment %} 插槽：由调用方输出内容 {% endcomment %}
+        {{ content }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .am-image-shell {
+    position: relative;
+  }
+
+  .am-image-shell__inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--section-page-radius);
+    min-height: var(--am-image-shell-height);
+  }
+
+  .am-image-shell__media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .am-image-shell__image-wrapper {
+    width: 100%;
+    height: 100%;
+  }
+
+  .am-image-shell__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .am-image-shell__placeholder {
+    width: 100%;
+    height: 100%;
+    background: #e5e5e5;
+  }
+
+  .am-image-shell__overlay {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    pointer-events: none;
+  }
+
+  .am-image-shell__content-outer {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    min-height: var(--am-image-shell-height);
+  }
+
+  .am-image-shell__content-inner {
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-block-small);
+    max-width: 40rem;
+    transform: translate(var(--am-image-shell-offset-x, 0px), var(--am-image-shell-offset-y, 0px));
+  }
+
+  .am-image-shell__content-outer--horizontal_left {
+    justify-content: flex-start;
+  }
+  .am-image-shell__content-outer--horizontal_center {
+    justify-content: center;
+  }
+  .am-image-shell__content-outer--horizontal_right {
+    justify-content: flex-end;
+  }
+
+  .am-image-shell__content-outer--vertical_top {
+    align-items: flex-start;
+  }
+  .am-image-shell__content-outer--vertical_center {
+    align-items: center;
+  }
+  .am-image-shell__content-outer--vertical_bottom {
+    align-items: flex-end;
+  }
+
+  .am-image-shell--content-align-left .am-image-shell__content-inner {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .am-image-shell--content-align-center .am-image-shell__content-inner {
+    align-items: center;
+    text-align: center;
+  }
+  .am-image-shell--content-align-right .am-image-shell__content-inner {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  @media screen and (max-width: 749px) {
+    .am-image-shell__content-inner {
+      padding: 1.75rem 1.25rem;
+      max-width: 100%;
+    }
+
+    .am-image-shell__content-outer--horizontal_left,
+    .am-image-shell__content-outer--horizontal_center,
+    .am-image-shell__content-outer--horizontal_right {
+      justify-content: center;
+    }
+
+    .am-image-shell__content-outer--vertical_top,
+    .am-image-shell__content-outer--vertical_center,
+    .am-image-shell__content-outer--vertical_bottom {
+      align-items: center;
+    }
+  }
+{% endstylesheet %}
