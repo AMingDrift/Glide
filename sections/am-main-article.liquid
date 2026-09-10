@@ -106,44 +106,46 @@
 
                   {% when 'promotion_banner' %}
                     {% if block.settings.show_promotion %}
-                      {% capture promo_content %}
-                        <div class="am-main-article__promo-content u-block-stack u-text-left">
-                          {% if block.settings.promotion_heading != blank %}
-                            <h2 class="am-main-article__sidebar-heading u-text-block">
-                              {{ block.settings.promotion_heading }}
-                            </h2>
-                          {% endif %}
+                      <div class="am-main-article__promo u-block-stack u-text-left">
+                        {% if block.settings.promotion_image %}
+                          <div class="am-main-article__promo-image">
+                            {{
+                              block.settings.promotion_image
+                              | image_url: width: 800
+                              | image_tag: loading: 'lazy', class: 'am-main-article__promo-image-media'
+                            }}
+                          </div>
+                        {% endif %}
 
-                          {% if block.settings.promotion_text != blank %}
-                            <p class="am-main-article__promo-text u-text-block">
-                              {{ block.settings.promotion_text }}
-                            </p>
-                          {% endif %}
+                        {% if block.settings.promotion_caption != blank %}
+                          <p class="am-main-article__promo-caption text--small leading--tight u-text-block">
+                            {{ block.settings.promotion_caption }}
+                          </p>
+                        {% endif %}
 
-                          {% if block.settings.promotion_link_url != blank
-                            and block.settings.promotion_link_label != blank
-                          %}
-                            <a href="{{ block.settings.promotion_link_url }}" class="am-main-article__promo-link u-link-nav">
-                              {{ block.settings.promotion_link_label }}
-                            </a>
-                          {% endif %}
-                        </div>
-                      {% endcapture %}
+                        {% if block.settings.promotion_heading != blank %}
+                          <h2 class="am-main-article__sidebar-heading u-text-block">
+                            {{ block.settings.promotion_heading }}
+                          </h2>
+                        {% endif %}
 
-                      {% render 'am-image-shell',
-                        desktop_image: block.settings.promotion_image,
-                        mobile_image: block.settings.promotion_image,
-                        height_px: 220,
-                        color_scheme: section.settings.color_scheme,
-                        overlay_opacity: 10,
-                        content_alignment: 'left',
-                        horizontal: 'center',
-                        vertical: 'center',
-                        offset_x: 0,
-                        offset_y: 0,
-                        wrapper_class: 'am-main-article__promo-shell',
-                        content: promo_content
-                      %}
+                        {% if block.settings.promotion_text != blank %}
+                          <p class="am-main-article__promo-text u-text-block">
+                            {{ block.settings.promotion_text }}
+                          </p>
+                        {% endif %}
+
+                        {% if block.settings.promotion_link_url != blank
+                          and block.settings.promotion_link_label != blank
+                        %}
+                          <a
+                            href="{{ block.settings.promotion_link_url }}"
+                            class="am-main-article__promo-button button button--primary"
+                          >
+                            {{ block.settings.promotion_link_label }}
+                          </a>
+                        {% endif %}
+                      </div>
                     {% endif %}
 
                   {% when 'article_tags' %}
@@ -339,6 +341,21 @@
     padding: 1.25rem;
     background-color: rgba(var(--color-background-contrast), 0.06);
     box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
+  }
+
+  .am-main-article__promo-caption {
+    margin: 0 0 0.2rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .am-main-article__promo-text {
+    margin: 0.5rem 0 0;
+  }
+
+  .am-main-article__promo-button {
+    margin-top: 0.75rem;
   }
 
   .am-main-article__promo-image {
@@ -640,6 +657,12 @@
           "id": "show_promotion",
           "label": "t:articles.blocks.promotion_banner.show_promotion",
           "default": true
+        },
+        {
+          "type": "text",
+          "id": "promotion_caption",
+          "label": "t:articles.blocks.promotion_banner.promotion_caption",
+          "default": "Short subheading"
         },
         {
           "type": "image_picker",
