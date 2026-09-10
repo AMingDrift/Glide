@@ -1,6 +1,7 @@
 {%- liquid
   assign has_sidebar = section.settings.show_sidebar
   assign heading_align = section.settings.heading_alignment | default: 'left'
+  assign promo_color_scheme = settings.color_scheme_announcement | default: 'scheme-1'
 
   if heading_align == 'left'
     assign heading_text_align_class = 'u-text-left'
@@ -106,12 +107,11 @@
 
                   {% when 'promotion_banner' %}
                     {% if block.settings.show_promotion and block.settings.promotion_image %}
-                      {%
-                        render 'am-image-banner',
+                      {% render 'am-image-banner',
                         desktop_image: block.settings.promotion_image,
                         mobile_image: block.settings.promotion_image,
                         height_px: 240,
-                        color_scheme: settings.color_scheme_announcement | default: 'scheme-1',
+                        color_scheme: promo_color_scheme,
                         overlay_opacity: 18,
                         content_alignment: 'left',
                         horizontal: 'center',
