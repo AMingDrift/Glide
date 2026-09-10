@@ -1,22 +1,276 @@
 {% doc %}
   am-image-banner
 
-通用图片 banner（背景图 + caption/heading/text/button）。
+通用图片 Banner：背景图 + 叠加遮罩 + 文案（caption / heading / text / button）。
 
-Params:
+Params：
 - desktop_image
 - mobile_image
-- height_px
-- overlay_opacity
-- color_scheme
-- align           left / center / right
-- horizontal      left / center / right
-- vertical        top / center / bottom
-- size            'hero' | 'card'
-- caption
-- heading
-- text_html
-- primary_button_label / primary_button_link / primary_button_secondary
-- secondary_button_label / secondary_button_link / secondary_button_secondary
-- wrapper_class
+- height_px           整个容器高度（px）
+- color_scheme        颜色方案（可选）
+- overlay_opacity     0–100
+- content_alignment   left / center / right（文字对齐）
+- horizontal          left / center / right（内容块水平位置）
+- vertical            top / center / bottom（内容块垂直位置）
+- offset_x / offset_y 内容偏移（px）
+- wrapper_class       外层额外 class
+- caption             小标题
+- heading             主标题
+- text                正文说明（支持 HTML）
+- button_label        按钮文案
+- button_link         按钮链接
+- button_secondary    是否使用 secondary 按钮样式（布尔）
+
+  @example
+  {% render 'am-image-banner',
+  desktop_image: section.settings.image_desktop,
+  mobile_image: section.settings.image_mobile,
+  height_px: 420,
+  color_scheme: section.settings.color_scheme,
+  overlay_opacity: 20,
+  content_alignment: 'center',
+  horizontal: 'center',
+  vertical: 'center',
+  caption: 'Short subheading',
+  heading: 'Banner heading',
+  text: '<p>Use this banner to highlight promotions or content.</p>',
+  button_label: 'Shop now',
+  button_link: routes.all_products_collection_url
+%}
 {% enddoc %}
+
+{% liquid
+  assign height_px = height_px | default: 480 | plus: 0
+  assign overlay_opacity = overlay_opacity | default: 20 | plus: 0
+  assign overlay_opacity_value = overlay_opacity | divided_by: 100.0
+
+  assign offset_x = offset_x | default: 0 | plus: 0
+  assign offset_y = offset_y | default: 0 | plus: 0
+
+  assign horizontal = horizontal | default: 'center'
+  assign vertical = vertical | default: 'center'
+  assign content_alignment = content_alignment | default: 'center'
+
+  assign has_button = false
+  if button_label != blank
+    assign has_button = true
+  endif
+%}
+
+<section
+  class="am-image-banner {{ wrapper_class }}{% if color_scheme != blank %} color-{{ color_scheme }}{% endif %} am-image-banner--content-align-{{ content_alignment }}"
+  style="
+    --am-image-banner-height: {{ height_px }}px;
+    --am-image-banner-offset-x: {{ offset_x }}px;
+    --am-image-banner-offset-y: {{ offset_y }}px;
+  "
+>
+  <div class="am-image-banner__inner">
+    <div class="am-image-banner__media">
+      <picture class="am-image-banner__image-wrapper">
+        {% if mobile_image %}
+          <source
+            srcset="{{ mobile_image | image_url: width: 900 }}"
+            media="(max-width: 749px)"
+          >
+        {% endif %}
+
+        {% if desktop_image %}
+          <img
+            src="{{ desktop_image | image_url: width: 1800 }}"
+            alt="{{ desktop_image.alt | escape }}"
+            loading="lazy"
+            width="{{ desktop_image.width }}"
+            height="{{ desktop_image.height }}"
+            class="am-image-banner__image"
+          >
+        {% else %}
+          <div class="am-image-banner__placeholder"></div>
+        {% endif %}
+      </picture>
+
+      {% if overlay_opacity_value > 0 %}
+        <div
+          class="am-image-banner__overlay"
+          style="opacity: {{ overlay_opacity_value }};"
+        ></div>
+      {% endif %}
+    </div>
+
+    <div
+      class="am-image-banner__content-outer am-image-banner__content-outer--horizontal_{{ horizontal }} am-image-banner__content-outer--vertical_{{ vertical }}"
+    >
+      <div class="am-image-banner__content-inner u-block-stack">
+        {% if caption != blank %}
+          <p class="am-image-banner__caption text--small leading--tight u-text-block">
+            {{ caption }}
+          </p>
+        {% endif %}
+
+        {% if heading != blank %}
+          <h2 class="am-image-banner__heading heading--medium block-text--max-width u-text-block">
+            {{ heading }}
+          </h2>
+        {% endif %}
+
+        {% if text != blank %}
+          <div class="am-image-banner__text rte block-text--max-width u-text-block">
+            {{ text }}
+          </div>
+        {% endif %}
+
+        {% if has_button %}
+          <div class="am-image-banner__buttons-wrapper">
+            <a
+              {% if button_link == blank %}
+                role="link" aria-disabled="true"
+              {% else %}
+                href="{{ button_link }}"
+              {% endif %}
+              class="am-image-banner__button button{% if button_secondary %} button--secondary{% else %} button--primary{% endif %}"
+            >
+              {{- button_label -}}
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .am-image-banner {
+    position: relative;
+  }
+
+  .am-image-banner__inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--section-page-radius);
+    min-height: var(--am-image-banner-height);
+  }
+
+  .am-image-banner__media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .am-image-banner__image-wrapper {
+    width: 100%;
+    height: 100%;
+  }
+
+  .am-image-banner__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .am-image-banner__placeholder {
+    width: 100%;
+    height: 100%;
+    background: #e5e5e5;
+  }
+
+  .am-image-banner__overlay {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    pointer-events: none;
+  }
+
+  .am-image-banner__content-outer {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    min-height: var(--am-image-banner-height);
+  }
+
+  .am-image-banner__content-inner {
+    padding: 1.5rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: 40rem;
+    transform: translate(var(--am-image-banner-offset-x, 0px), var(--am-image-banner-offset-y, 0px));
+  }
+
+  .am-image-banner__content-outer--horizontal_left {
+    justify-content: flex-start;
+  }
+  .am-image-banner__content-outer--horizontal_center {
+    justify-content: center;
+  }
+  .am-image-banner__content-outer--horizontal_right {
+    justify-content: flex-end;
+  }
+
+  .am-image-banner__content-outer--vertical_top {
+    align-items: flex-start;
+  }
+  .am-image-banner__content-outer--vertical_center {
+    align-items: center;
+  }
+  .am-image-banner__content-outer--vertical_bottom {
+    align-items: flex-end;
+  }
+
+  .am-image-banner--content-align-left .am-image-banner__content-inner {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .am-image-banner--content-align-center .am-image-banner__content-inner {
+    align-items: center;
+    text-align: center;
+  }
+  .am-image-banner--content-align-right .am-image-banner__content-inner {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .am-image-banner__caption {
+    margin: 0;
+    opacity: 0.9;
+    letter-spacing: 0.04em;
+  }
+
+  .am-image-banner__heading {
+    margin: 0.15rem 0 0.25rem;
+  }
+
+  .am-image-banner__text {
+    margin: 0;
+  }
+
+  .am-image-banner__buttons-wrapper {
+    margin-top: 0.6rem;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .am-image-banner__button {
+    align-self: flex-start;
+  }
+
+  @media screen and (max-width: 749px) {
+    .am-image-banner__content-inner {
+      padding: 1.25rem 1rem 1.4rem;
+      max-width: 100%;
+    }
+
+    .am-image-banner__content-outer--horizontal_left,
+    .am-image-banner__content-outer--horizontal_center,
+    .am-image-banner__content-outer--horizontal_right {
+      justify-content: center;
+    }
+
+    .am-image-banner__content-outer--vertical_top,
+    .am-image-banner__content-outer--vertical_center,
+    .am-image-banner__content-outer--vertical_bottom {
+      align-items: center;
+    }
+  }
+{% endstylesheet %}
