@@ -107,14 +107,20 @@
 
                   {% when 'promotion_banner' %}
                     {% if block.settings.show_promotion and block.settings.promotion_image %}
+                      {% liquid
+                        assign promo_horizontal = block.settings.promotion_horizontal_alignment | default: 'center'
+                        assign promo_vertical = block.settings.promotion_vertical_alignment | default: 'center'
+                        assign promo_content_alignment = promo_horizontal
+                      %}
+
                       {% render 'am-image-banner',
                         desktop_image: block.settings.promotion_image,
                         mobile_image: block.settings.promotion_image,
                         height_px: 240,
                         overlay_opacity: block.settings.promotion_overlay_opacity,
-                        content_alignment: 'left',
-                        horizontal: 'center',
-                        vertical: 'center',
+                        content_alignment: promo_content_alignment,
+                        horizontal: promo_horizontal,
+                        vertical: promo_vertical,
                         offset_x: 0,
                         offset_y: 0,
                         wrapper_class: 'am-main-article__promo',
