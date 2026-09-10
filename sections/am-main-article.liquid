@@ -338,10 +338,68 @@
   }
 
   .am-main-article__promo {
+    position: relative;
+    overflow: hidden;
     border-radius: 12px;
-    padding: 1.25rem;
-    background-color: rgba(var(--color-background-contrast), 0.06);
+    min-height: 220px;
     box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
+  }
+
+  .am-main-article__promo-media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .am-main-article__promo-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .am-main-article__promo-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  .am-main-article__promo-content {
+    position: relative;
+    z-index: 2;
+    padding: 1.25rem 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    color: rgba(var(--color-foreground-on-primary, 255 255 255));
+  }
+
+  .am-main-article__promo-caption {
+    margin: 0 0 0.1rem;
+    opacity: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .am-main-article__promo-text {
+    margin: 0.25rem 0 0;
+  }
+
+  .am-main-article__promo-button {
+    margin-top: 0.75rem;
+    align-self: flex-start;
+  }
+
+  @media (max-width: 749px) {
+    .am-main-article__promo {
+      min-height: 200px;
+    }
+
+    .am-main-article__promo-content {
+      padding: 1rem 1rem 1.25rem;
+    }
   }
 
   .am-main-article__promo-caption {
@@ -357,18 +415,6 @@
 
   .am-main-article__promo-button {
     margin-top: 0.75rem;
-  }
-
-  .am-main-article__promo-image {
-    margin-bottom: 0.75rem;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-
-  .am-main-article__promo-image-media {
-    width: 100%;
-    height: auto;
-    display: block;
   }
 
   .am-main-article__promo-link {
