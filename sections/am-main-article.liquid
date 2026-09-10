@@ -106,40 +106,44 @@
 
                   {% when 'promotion_banner' %}
                     {% if block.settings.show_promotion %}
-                      <div class="am-main-article__promo u-block-stack u-text-left">
-                        {% if block.settings.promotion_heading != blank %}
-                          <h2 class="am-main-article__sidebar-heading u-text-block">
-                            {{ block.settings.promotion_heading }}
-                          </h2>
-                        {% endif %}
+                      {% capture promo_content %}
+  <div class="am-main-article__promo-content u-block-stack u-text-left">
+    {% if block.settings.promotion_heading != blank %}
+      <h2 class="am-main-article__sidebar-heading u-text-block">
+        {{ block.settings.promotion_heading }}
+      </h2>
+    {% endif %}
 
-                        {% if block.settings.promotion_image %}
-                          <div class="am-main-article__promo-image">
-                            {{
-                              block.settings.promotion_image
-                              | image_url: width: 800
-                              | image_tag: loading: 'lazy', class: 'am-main-article__promo-image-media'
-                            }}
-                          </div>
-                        {% endif %}
+    {% if block.settings.promotion_text != blank %}
+      <p class="am-main-article__promo-text u-text-block">
+        {{ block.settings.promotion_text }}
+      </p>
+    {% endif %}
 
-                        {% if block.settings.promotion_text != blank %}
-                          <p class="am-main-article__promo-text u-text-block">
-                            {{ block.settings.promotion_text }}
-                          </p>
-                        {% endif %}
+    {% if block.settings.promotion_link_url != blank
+      and block.settings.promotion_link_label != blank
+    %}
+      <a href="{{ block.settings.promotion_link_url }}" class="am-main-article__promo-link u-link-nav">
+        {{ block.settings.promotion_link_label }}
+      </a>
+    {% endif %}
+  </div>
+{% endcapture %}
 
-                        {% if block.settings.promotion_link_url != blank
-                          and block.settings.promotion_link_label != blank
-                        %}
-                          <a
-                            href="{{ block.settings.promotion_link_url }}"
-                            class="am-main-article__promo-link u-link-nav"
-                          >
-                            {{ block.settings.promotion_link_label }}
-                          </a>
-                        {% endif %}
-                      </div>
+                      {% render 'am-image-shell',
+                        desktop_image: block.settings.promotion_image,
+                        mobile_image: block.settings.promotion_image,
+                        height_px: 220,
+                        color_scheme: section.settings.color_scheme,
+                        overlay_opacity: 10,
+                        content_alignment: 'left',
+                        horizontal: 'center',
+                        vertical: 'center',
+                        offset_x: 0,
+                        offset_y: 0,
+                        wrapper_class: 'am-main-article__promo-shell',
+                        content: promo_content
+                      %}
                     {% endif %}
 
                   {% when 'article_tags' %}
