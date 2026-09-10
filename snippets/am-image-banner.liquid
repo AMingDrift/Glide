@@ -66,6 +66,7 @@ Params：
     --am-image-banner-height: {{ height_px }}px;
     --am-image-banner-offset-x: {{ offset_x }}px;
     --am-image-banner-offset-y: {{ offset_y }}px;
+    {% if content_gap != blank %}--am-image-banner-gap: {{ content_gap }}px;{% endif %}
   "
 >
   <div class="am-image-banner__inner">
