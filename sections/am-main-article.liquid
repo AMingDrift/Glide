@@ -106,47 +106,26 @@
 
                   {% when 'promotion_banner' %}
                     {% if block.settings.show_promotion and block.settings.promotion_image %}
-                      <div class="am-main-article__promo">
-                        <div class="am-main-article__promo-media">
-                          {{
-                            block.settings.promotion_image
-                            | image_url: width: 800
-                            | image_tag: loading: 'lazy', class: 'am-main-article__promo-image'
-                          }}
-                          <span class="am-main-article__promo-overlay"></span>
-                        </div>
-
-                        <div class="am-main-article__promo-content u-block-stack u-text-left">
-                          {% if block.settings.promotion_caption != blank %}
-                            <p class="am-main-article__promo-caption text--small leading--tight u-text-block">
-                              {{ block.settings.promotion_caption }}
-                            </p>
-                          {% endif %}
-
-                          {% if block.settings.promotion_heading != blank %}
-                            <h2 class="am-main-article__sidebar-heading u-text-block">
-                              {{ block.settings.promotion_heading }}
-                            </h2>
-                          {% endif %}
-
-                          {% if block.settings.promotion_text != blank %}
-                            <p class="am-main-article__promo-text u-text-block">
-                              {{ block.settings.promotion_text }}
-                            </p>
-                          {% endif %}
-
-                          {% if block.settings.promotion_link_url != blank
-                            and block.settings.promotion_link_label != blank
-                          %}
-                            <a
-                              href="{{ block.settings.promotion_link_url }}"
-                              class="am-main-article__promo-button button button--primary"
-                            >
-                              {{ block.settings.promotion_link_label }}
-                            </a>
-                          {% endif %}
-                        </div>
-                      </div>
+                      {%
+                        render 'am-image-banner',
+                        desktop_image: block.settings.promotion_image,
+                        mobile_image: block.settings.promotion_image,
+                        height_px: 240,
+                        color_scheme: settings.color_scheme_announcement | default: 'scheme-1',
+                        overlay_opacity: 18,
+                        content_alignment: 'left',
+                        horizontal: 'center',
+                        vertical: 'center',
+                        offset_x: 0,
+                        offset_y: 0,
+                        wrapper_class: 'am-main-article__promo',
+                        caption: block.settings.promotion_caption,
+                        heading: block.settings.promotion_heading,
+                        text: block.settings.promotion_text,
+                        button_label: block.settings.promotion_link_label,
+                        button_link: block.settings.promotion_link_url,
+                        button_secondary: false
+                      %}
                     {% endif %}
 
                   {% when 'article_tags' %}
@@ -337,81 +316,14 @@
     text-decoration: none;
   }
 
-  .am-main-article__promo {
-    position: relative;
-    overflow: hidden;
-    border-radius: 12px;
-    min-height: 220px;
-    box-shadow: 0 0 0 1px rgba(var(--color-background-contrast), 0.08);
-  }
-
-  .am-main-article__promo-media {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-  }
-
-  .am-main-article__promo-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .am-main-article__promo-overlay {
-    position: absolute;
-    inset: 0;
-    background: #000;
-    opacity: 0.18;
-    pointer-events: none;
-  }
-
-  .am-main-article__promo-content {
-    position: relative;
-    z-index: 2;
-    padding: 1.25rem 1.25rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    color: rgba(var(--color-foreground-on-primary, 255 255 255));
-  }
-
-  .am-main-article__promo-caption {
-    margin: 0 0 0.1rem;
-    opacity: 0.9;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .am-main-article__promo-text {
-    margin: 0.25rem 0 0;
-  }
-
-  .am-main-article__promo-button {
-    margin-top: 0.75rem;
-    align-self: flex-start;
+  .am-main-article__tags-list .am-main-article__tag {
+    margin: 0;
   }
 
   @media (max-width: 749px) {
-    .am-main-article__promo {
-      min-height: 200px;
+    .am-main-article__content {
+      font-size: 0.95rem;
     }
-
-    .am-main-article__promo-content {
-      padding: 1rem 1rem 1.25rem;
-    }
-  }
-
-  .am-main-article__promo-button {
-    margin-top: 0.75rem;
-  }
-
-  .am-main-article__promo-link {
-    margin-top: 0.75rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-weight: 500;
   }
 
   @media screen and (min-width: 1024px) {
