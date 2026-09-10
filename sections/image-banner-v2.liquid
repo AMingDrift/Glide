@@ -1,192 +1,192 @@
 {% comment %} image-banner-v2.liquid (with horizontal + vertical content offset, AM width system, no section class, full-width hero image overrides) {% endcomment %}
 
 {%- style -%}
-    .image-banner-section-{{ section.id }} {
-      position: relative;
-    }
+  .image-banner-section-{{ section.id }} {
+    position: relative;
+  }
 
-    .am-page-width.image-banner-section,
-    .am-full-width.image-banner-section {
-      position: relative;
-    }
+  .am-page-width.image-banner-section,
+  .am-full-width.image-banner-section {
+    position: relative;
+  }
 
-    /* page-width 的 section 本身也带圆角 */
+  /* page-width 的 section 本身也带圆角 */
   .am-page-width.image-banner-section {
     border-radius: var(--section-page-radius);
     overflow: hidden;
   }
 
-    /* Remove horizontal padding from AM layout for this hero section so the image can span edge-to-edge */
-    .am-full-width.image-banner-section {
-      padding-inline: 0;
-    }
+  /* Remove horizontal padding from AM layout for this hero section so the image can span edge-to-edge */
+  .am-full-width.image-banner-section {
+    padding-inline: 0;
+  }
 
-    .image-banner-section__inner {
-      position: relative;
-      overflow: hidden;
-      border-radius: var(--section-page-radius);
-    }
+  .image-banner-section__inner {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--section-page-radius);
+  }
 
-    .am-full-width .image-banner-section__inner {
-      border-radius: 0;
-    }
+  .am-full-width .image-banner-section__inner {
+    border-radius: 0;
+  }
 
-    .image-banner-section__media {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-    }
+  .image-banner-section__media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
 
-    .image-banner-section__image-wrapper {
-      width: 100%;
-      height: 100%;
-    }
+  .image-banner-section__image-wrapper {
+    width: 100%;
+    height: 100%;
+  }
 
-    .image-banner-section__image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+  .image-banner-section__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
 
-    .image-banner-section__placeholder {
-      width: 100%;
-      height: 100%;
-      background: #e5e5e5;
-    }
+  .image-banner-section__placeholder {
+    width: 100%;
+    height: 100%;
+    background: #e5e5e5;
+  }
 
-    .image-banner-section__overlay {
-      position: absolute;
-      inset: 0;
-      background: #000;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-      display: block !important;
-    }
+  .image-banner-section__overlay {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    display: block !important;
+  }
 
-    .image-banner-section__content-outer {
-      position: relative;
-      z-index: 2;
-      display: grid;
-      min-height: var(--banner-height);
-    }
+  .image-banner-section__content-outer {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    min-height: var(--banner-height);
+  }
 
+  .image-banner-section__content-inner {
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-block-small);
+    max-width: 40rem;
+    transform: translate(
+      var(--content-offset-x, 0px),
+      var(--content-offset-y, 0px)
+    );
+  }
+
+  .image-banner-section__content-outer--horizontal_left {
+    justify-content: flex-start;
+  }
+
+  .image-banner-section__content-outer--horizontal_center {
+    justify-content: center;
+  }
+
+  .image-banner-section__content-outer--horizontal_right {
+    justify-content: flex-end;
+  }
+
+  .image-banner-section__content-outer--vertical_top {
+    align-items: flex-start;
+  }
+
+  .image-banner-section__content-outer--vertical_center {
+    align-items: center;
+  }
+
+  .image-banner-section__content-outer--vertical_bottom {
+    align-items: flex-end;
+  }
+
+  .image-banner-section__heading {
+    margin: 0;
+    word-break: break-word;
+    letter-spacing: normal;
+  }
+
+  .image-banner-section__text {
+    margin: 0;
+  }
+
+  .image-banner-section__buttons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .image-banner-section__heading.heading--small {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+  }
+
+  .image-banner-section__heading.heading--medium {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .image-banner-section__heading.heading--large {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+  }
+
+  .image-banner-section__heading.heading--extra-large {
+    font-size: clamp(2.25rem, 4vw, 3.5rem);
+  }
+
+  .image-banner-section--content-align-left .image-banner-section__content-inner {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .image-banner-section--content-align-center .image-banner-section__content-inner {
+    align-items: center;
+    text-align: center;
+  }
+
+  .image-banner-section--content-align-right .image-banner-section__content-inner {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .image-banner-section--content-align-left .image-banner-section__buttons-wrapper,
+  .image-banner-section--content-align-left .image-banner-section__buttons {
+    justify-content: flex-start;
+  }
+
+  .image-banner-section--content-align-center .image-banner-section__buttons-wrapper,
+  .image-banner-section--content-align-center .image-banner-section__buttons {
+    justify-content: center;
+  }
+
+  .image-banner-section--content-align-right .image-banner-section__buttons-wrapper,
+  .image-banner-section--content-align-right .image-banner-section__buttons {
+    justify-content: flex-end;
+  }
+
+  @media screen and (max-width: 749px) {
     .image-banner-section__content-inner {
-      padding: 2rem 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-block-small);
-      max-width: 40rem;
-      transform: translate(
-        var(--content-offset-x, 0px),
-        var(--content-offset-y, 0px)
-      );
+      padding: 1.75rem 1.25rem;
+      max-width: 100%;
     }
 
-    .image-banner-section__content-outer--horizontal_left {
-      justify-content: flex-start;
-    }
-
-    .image-banner-section__content-outer--horizontal_center {
-      justify-content: center;
-    }
-
+    .image-banner-section__content-outer--horizontal_left,
+    .image-banner-section__content-outer--horizontal_center,
     .image-banner-section__content-outer--horizontal_right {
-      justify-content: flex-end;
-    }
-
-    .image-banner-section__content-outer--vertical_top {
-      align-items: flex-start;
-    }
-
-    .image-banner-section__content-outer--vertical_center {
-      align-items: center;
-    }
-
-    .image-banner-section__content-outer--vertical_bottom {
-      align-items: flex-end;
-    }
-
-    .image-banner-section__heading {
-      margin: 0;
-      word-break: break-word;
-      letter-spacing: normal;
-    }
-
-    .image-banner-section__text {
-      margin: 0;
-    }
-
-    .image-banner-section__buttons {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .image-banner-section__heading.heading--small {
-      font-size: clamp(1.5rem, 2.4vw, 2rem);
-    }
-
-    .image-banner-section__heading.heading--medium {
-      font-size: clamp(1.75rem, 3vw, 2.5rem);
-    }
-
-    .image-banner-section__heading.heading--large {
-      font-size: clamp(2rem, 3.6vw, 3rem);
-    }
-
-    .image-banner-section__heading.heading--extra-large {
-      font-size: clamp(2.25rem, 4vw, 3.5rem);
-    }
-
-    .image-banner-section--content-align-left .image-banner-section__content-inner {
-      align-items: flex-start;
-      text-align: left;
-    }
-
-    .image-banner-section--content-align-center .image-banner-section__content-inner {
-      align-items: center;
-      text-align: center;
-    }
-
-    .image-banner-section--content-align-right .image-banner-section__content-inner {
-      align-items: flex-end;
-      text-align: right;
-    }
-
-    .image-banner-section--content-align-left .image-banner-section__buttons-wrapper,
-    .image-banner-section--content-align-left .image-banner-section__buttons {
-      justify-content: flex-start;
-    }
-
-    .image-banner-section--content-align-center .image-banner-section__buttons-wrapper,
-    .image-banner-section--content-align-center .image-banner-section__buttons {
       justify-content: center;
     }
 
-    .image-banner-section--content-align-right .image-banner-section__buttons-wrapper,
-    .image-banner-section--content-align-right .image-banner-section__buttons {
-      justify-content: flex-end;
+    .image-banner-section__content-outer--vertical_top,
+    .image-banner-section__content-outer--vertical_center,
+    .image-banner-section__content-outer--vertical_bottom {
+      align-items: center;
     }
-
-    @media screen and (max-width: 749px) {
-      .image-banner-section__content-inner {
-        padding: 1.75rem 1.25rem;
-        max-width: 100%;
-      }
-
-      .image-banner-section__content-outer--horizontal_left,
-      .image-banner-section__content-outer--horizontal_center,
-      .image-banner-section__content-outer--horizontal_right {
-        justify-content: center;
-      }
-
-      .image-banner-section__content-outer--vertical_top,
-      .image-banner-section__content-outer--vertical_center,
-      .image-banner-section__content-outer--vertical_bottom {
-        align-items: center;
-      }
-    }
+  }
 {%- endstyle -%}
 
 {%- liquid
@@ -196,6 +196,8 @@
 
   assign content_offset_x = section.settings.content_offset_x | default: 0
   assign content_offset_y = section.settings.content_offset_y | default: 0
+
+  assign content_alignment = section.settings.horizontal_alignment | default: 'center'
 -%}
 
 <section
