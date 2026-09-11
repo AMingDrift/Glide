@@ -4,51 +4,21 @@
     padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
   }
 
+  /* 块间距：配合 .u-block-stack 使用，按 block 类型微调 gap 变量 */
   .rich-text-section__heading-wrapper,
   .rich-text-section__buttons-wrapper {
-    --block-margin: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
+    --block-gap: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
   }
 
   .rich-text-section__caption,
   .rich-text-section__text-wrapper,
   .rich-text-section__media {
-    --block-margin: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
+    --block-gap: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
   }
 
-  .rich-text-section__inner > *:first-child {
-    margin-top: 0;
-  }
-
-  .rich-text-section__inner > *:last-child {
-    margin-bottom: 0;
-  }
-
-  .rich-text-section__caption:last-child,
-  .rich-text-section__text-wrapper:last-child {
-    margin-bottom: var(--spacing-block-small);
-  }
-
-  .rich-text-section__inner > * {
-    text-align: {{ section.settings.content_alignment }};
-    margin-block: calc(var(--block-margin, var(--spacing-block-small)) * var(--mobile-scale-block-spacing));
-  }
-
-  .rich-text-section__heading-wrapper,
-  .rich-text-section__text-wrapper {
-    display: flex;
-    justify-content: {{ section.settings.content_alignment }};
-  }
-
-  .rich-text-section__heading,
-  .rich-text-section__text {
-    word-break: break-word;
-    letter-spacing: normal;
-  }
-
+  /* 媒体区域与按钮布局等组件级样式 */
   .rich-text-section__media {
     width: 100%;
-    display: flex;
-    justify-content: {{ section.settings.content_alignment }};
   }
 
   .rich-text-section__buttons {
@@ -73,35 +43,53 @@
     aspect-ratio: 16 / 9;
     object-fit: cover;
   }
+  .rich-text-section__text.rte-article-body {
+    /* TODO: 未来统一正文富文本排版（列表、blockquote、code 等） */
+  }
 {%- endstyle -%}
 
+{%- liquid
+  assign align = section.settings.content_alignment
+
+  if align == 'left'
+    assign text_align_class = 'u-text-left'
+    assign flex_align_class = 'u-flex-justify-left'
+  elsif align == 'right'
+    assign text_align_class = 'u-text-right'
+    assign flex_align_class = 'u-flex-justify-right'
+  else
+    assign text_align_class = 'u-text-center'
+    assign flex_align_class = 'u-flex-justify-center'
+  endif
+-%}
+
 <section
-  class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} {{ section.settings.width }}"
+  class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} {{ section.settings.width }} {{ text_align_class }}"
   style="
     --section-padding-top: {{ section.settings.padding_top }}px;
     --section-padding-bottom: {{ section.settings.padding_bottom }}px;
   "
 >
-  <div class="rich-text-section__inner">
+  <div class="rich-text-section__inner u-block-stack">
     {%- for block in section.blocks -%}
       {%- case block.type -%}
         {%- when 'heading' -%}
           <div
-            class="rich-text-section__heading-wrapper heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__heading-wrapper {{ flex_align_class }} heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <h2 class="rich-text-section__heading block-text--max-width">
+            <h2 class="rich-text-section__heading block-text--max-width u-text-block">
               {{ block.settings.heading }}
             </h2>
           </div>
 
         {%- when 'caption' -%}
           <p
-            class="rich-text-section__caption {{ block.settings.text_style }} text--{{ block.settings.text_size }} leading--tight{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__caption {{ block.settings.text_style }} text--{{ block.settings.text_size }} leading--tight u-text-block{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -113,21 +101,21 @@
 
         {%- when 'text' -%}
           <div
-            class="rich-text-section__text-wrapper rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__text-wrapper rte {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <div class="rich-text-section__text block-text--max-width">
+            <div class="rich-text-section__text block-text--max-width u-text-block rte-article-body">
               {{ block.settings.text }}
             </div>
           </div>
 
         {%- when 'button' -%}
           <div
-            class="rich-text-section__buttons-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__buttons-wrapper {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -167,7 +155,7 @@
 
         {%- when 'media' -%}
           <div
-            class="rich-text-section__media{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__media {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
@@ -328,26 +316,22 @@
         {
           "type": "select",
           "id": "heading_size",
+          "label": "t:sections.all.settings.font_size.heading_size.label",
+          "default": "large",
           "options": [
             {
               "value": "small",
-              "label": "t:sections.all.heading_size.options__1.label"
+              "label": "t:sections.all.settings.font_size.tokens.small"
             },
             {
               "value": "medium",
-              "label": "t:sections.all.heading_size.options__2.label"
+              "label": "t:sections.all.settings.font_size.tokens.medium"
             },
             {
               "value": "large",
-              "label": "t:sections.all.heading_size.options__3.label"
-            },
-            {
-              "value": "extra-large",
-              "label": "t:sections.all.heading_size.options__4.label"
+              "label": "t:sections.all.settings.font_size.tokens.large"
             }
-          ],
-          "default": "medium",
-          "label": "t:sections.all.heading_size.label"
+          ]
         }
       ]
     },
@@ -381,22 +365,21 @@
         {
           "type": "select",
           "id": "text_size",
+          "label": "t:sections.all.settings.font_size.text_size.label",
           "options": [
             {
               "value": "small",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__1.label"
+              "label": "t:sections.all.settings.font_size.tokens.small"
             },
             {
               "value": "medium",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__2.label"
+              "label": "t:sections.all.settings.font_size.tokens.medium"
             },
             {
               "value": "large",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__3.label"
+              "label": "t:sections.all.settings.font_size.tokens.large"
             }
-          ],
-          "default": "medium",
-          "label": "t:sections.rich-text.blocks.caption.settings.caption_size.label"
+          ]
         }
       ]
     },

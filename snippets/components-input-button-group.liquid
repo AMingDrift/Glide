@@ -38,6 +38,25 @@ Params:
 
 - wrapper_class:     Extra classes for the outer wrapper (layout integration)
 - row_class:         Extra classes for the row wrapper (layout integration)
+
+用法示例：
+
+{% liquid
+  assign input_button_id = 'FooterEmail-' | append: section.id
+%}
+{%
+  render 'components-input-button-group',
+  id: input_button_id,
+  input_type: 'email',
+  input_name: 'contact[email]',
+  input_placeholder_t: 'footer.newsletter.email_placeholder',
+  input_autocomplete: 'email',
+  input_inputmode: 'email',
+  button_type: 'submit',
+  button_label_t: 'footer.newsletter.submit',
+  wrapper_class: 'am-footer__newsletter-wrapper',
+  row_class: 'am-footer__newsletter-fields'
+%}
 {% enddoc %}
 
 {% liquid
@@ -67,6 +86,11 @@ Params:
     assign resolved_button_label = button_label_t | t
   else
     assign resolved_button_label = button_label
+  endif
+
+  assign help_id = ''
+  if resolved_help_text != blank and id != blank
+    assign help_id = id | append: '-help'
   endif
 %}
 
@@ -98,6 +122,9 @@ Params:
       {% if input_inputmode != blank %}
         inputmode="{{ input_inputmode }}"
       {% endif %}
+      {% if help_id != '' %}
+        aria-describedby="{{ help_id }}"
+      {% endif %}
     >
     <button
       type="{{ button_type | default: 'button' }}"
@@ -109,7 +136,7 @@ Params:
   </div>
 
   {% if resolved_help_text != blank %}
-    <p class="components-input-button-group__help">
+    <p id="{{ help_id }}" class="components-input-button-group__help">
       {{ resolved_help_text }}
     </p>
   {% endif %}

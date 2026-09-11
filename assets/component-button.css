@@ -221,8 +221,10 @@ popup-pill[open] .button--pill:focus-visible {
     0 0 0 3px rgba(var(--color-foreground), 0.35);
 }
 
-/* 基础 toggle pill 按钮，未激活状态 */
-.button--pill-toggle {
+/* =============== 基础 pill toggle（未激活通用样式） =============== */
+/* 两个类共享：减少重复，同时仍可单独使用任意一个类 */
+.button--pill-toggle,
+.button--pill-toggle--invert {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -244,41 +246,69 @@ popup-pill[open] .button--pill:focus-visible {
   text-decoration: none;
 
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease;
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 120ms ease;
 }
 
-/* 不写 hover，让它在未展开时也保持稳定 */
-.button--pill-toggle:hover {
-  /* 空着即可，或者只改 cursor 都行 */
+/* 默认 hover / focus-visible（两类通用的轻量反馈） */
+.button--pill-toggle:hover,
+.button--pill-toggle--invert:hover,
+.button--pill-toggle:focus-visible,
+.button--pill-toggle--invert:focus-visible {
+  background-color: rgba(var(--color-foreground), 0.09);
+  color: rgba(var(--color-foreground), 0.9);
 }
 
-/* focus-visible：只加 ring，不改背景/文字，避免误以为是“开” */
-.button--pill-toggle:focus-visible {
+.button--pill-toggle:focus-visible,
+.button--pill-toggle--invert:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 1px rgba(var(--color-background), 1),
     0 0 0 3px rgba(var(--color-foreground), 0.35);
 }
 
-/* ========= 关键：基于 aria-expanded 的“激活”视觉 ========= */
-
-/* 当 aria-expanded="true" 时认为是展开（active） */
-.button--pill-toggle[aria-expanded="true"] {
+/* =============== 默认 toggle 激活态（轻微强化） =============== */
+/*
+  用于：class="button--pill-toggle"
+  语义：
+    - aria-expanded="true"：展开（下拉 / 弹层）
+    - aria-pressed="true"：按下（切换按钮 / tabs）
+  效果：激活后只是颜色稍微加深，不做反色。
+*/
+.button--pill-toggle[aria-expanded="true"],
+.button--pill-toggle[aria-pressed="true"] {
   background-color: rgba(var(--color-foreground), 0.1);
   color: rgba(var(--color-foreground), 0.96);
 }
 
-/* 展开状态下 hover 仍保持同样颜色，不跳来跳去 */
-.button--pill-toggle[aria-expanded="true"]:hover {
+.button--pill-toggle[aria-expanded="true"]:hover,
+.button--pill-toggle[aria-pressed="true"]:hover {
   background-color: rgba(var(--color-foreground), 0.1);
   color: rgba(var(--color-foreground), 0.96);
 }
 
-/* 展开 + 键盘 focus-visible：高亮 + ring */
-.button--pill-toggle[aria-expanded="true"]:focus-visible {
-  box-shadow:
-    0 0 0 1px rgba(var(--color-background), 1),
-    0 0 0 3px rgba(var(--color-foreground), 0.35);
+/* =============== pill-toggle--invert：反色激活变体 =============== */
+/*
+  用法：class="button--pill-toggle--invert"
+  语义同上（支持 aria-expanded / aria-pressed）
+  - 未激活：使用共享的基础样式（浅灰底、深灰字）
+  - 激活时：更明显的“反色”效果，用前景色做底，背景色做文字，提升对比度
+*/
+
+/* 激活态：接近纯反色，保证对比度 */
+.button--pill-toggle--invert[aria-expanded="true"],
+.button--pill-toggle--invert[aria-pressed="true"] {
+  background: rgba(var(--color-foreground), 0.9);
+  color: rgb(var(--color-background));
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transform: none;
+}
+
+/* 激活态 active：略收回阴影，回落一点高度 */
+.button--pill-toggle--invert[aria-expanded="true"]:active,
+.button--pill-toggle--invert[aria-pressed="true"]:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.16);
 }

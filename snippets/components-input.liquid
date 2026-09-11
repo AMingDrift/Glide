@@ -1,0 +1,153 @@
+{% liquid
+  assign resolved_label = blank
+  if label_t != blank
+    assign resolved_label = label_t | t
+  else
+    assign resolved_label = label
+  endif
+
+  assign resolved_help_text = blank
+  if help_text_t != blank
+    assign resolved_help_text = help_text_t | t
+  else
+    assign resolved_help_text = help_text
+  endif
+
+  assign resolved_error_text = blank
+  if error_text_t != blank
+    assign resolved_error_text = error_text_t | t
+  else
+    assign resolved_error_text = error_text
+  endif
+
+  assign resolved_placeholder = blank
+  if placeholder_t != blank
+    assign resolved_placeholder = placeholder_t | t
+  else
+    assign resolved_placeholder = placeholder
+  endif
+
+  assign has_error = false
+  if resolved_error_text != blank
+    assign has_error = true
+  endif
+
+  assign help_id = ''
+  if resolved_help_text != blank
+    assign help_id = id | append: '-help'
+  endif
+
+  assign error_id = ''
+  if has_error
+    assign error_id = id | append: '-error'
+  endif
+
+  assign describedby = ''
+  if help_id != '' and error_id != ''
+    assign describedby = help_id | append: ' ' | append: error_id
+  elsif help_id != ''
+    assign describedby = help_id
+  elsif error_id != ''
+    assign describedby = error_id
+  endif
+%}
+
+<div class="components-input {{ wrapper_class }}{% if has_error %} components-input--error{% endif %}">
+  {% if resolved_label != blank %}
+    <label
+      for="{{ id }}"
+      class="components-input__label"
+    >
+      {{ resolved_label }}
+    </label>
+  {% endif %}
+
+  <input
+    id="{{ id }}"
+    type="{{ type | default: 'text' }}"
+    name="{{ name }}"
+    class="components-input__field"
+    placeholder="{{ resolved_placeholder }}"
+    value="{{ value }}"
+    {% if autocomplete != blank %}
+      autocomplete="{{ autocomplete }}"
+    {% endif %}
+    {% if inputmode != blank %}
+      inputmode="{{ inputmode }}"
+    {% endif %}
+    {% if has_error %}
+      aria-invalid="true"
+    {% endif %}
+    {% if describedby != '' %}
+      aria-describedby="{{ describedby }}"
+    {% endif %}
+    {% if required %}
+      required
+    {% endif %}
+  >
+
+  {% if resolved_help_text != blank %}
+    <p id="{{ help_id }}" class="components-input__help">
+      {{ resolved_help_text }}
+    </p>
+  {% endif %}
+
+  {% if resolved_error_text != blank %}
+    <p id="{{ error_id }}" class="components-input__error">
+      {{ resolved_error_text }}
+    </p>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .components-input {
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .components-input__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  .components-input__field {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+    color: rgba(var(--color-foreground), 1);
+    font-size: 0.875rem;
+  }
+
+  .components-input__field::placeholder {
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .components-input__field:focus-visible {
+    border-color: rgba(var(--color-foreground), 0.4);
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.15);
+  }
+
+  .components-input__help {
+    margin-top: 0.35rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .components-input__error {
+    margin-top: 0.35rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    color: rgb(220, 38, 38); /* 轻微红色，可根据主题变量调整 */
+  }
+
+  .components-input--error .components-input__field {
+    border-color: rgb(220, 38, 38);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
+  }
+{% endstylesheet %}

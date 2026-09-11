@@ -4,6 +4,7 @@
   @param {paginate} paginate - Shopify paginate object from a {% paginate %} block.
   @param {string} [wrapper_class] - Extra class on the nav wrapper.
   @param {string} [list_class] - Extra class on the <ul> element.
+  @param {string} [anchor_id] - Optional id to append as hash (#id) to all links.
 
   @example
   {% paginate collection.products by section.settings.results_per_page %}
@@ -13,6 +14,12 @@
 {% enddoc %}
 
 {% if paginate.pages > 1 %}
+  {% liquid
+    assign anchor_suffix = ''
+    if anchor_id != blank
+      assign anchor_suffix = '#' | append: anchor_id
+    endif
+  %}
   <nav
     class="am-pagination{% if wrapper_class %} {{ wrapper_class }}{% endif %}"
     role="navigation"
@@ -22,7 +29,7 @@
       {% if paginate.previous %}
         <li class="am-pagination__item am-pagination__item--prev">
           <a
-            href="{{ paginate.previous.url }}"
+            href="{{ paginate.previous.url }}{{ anchor_suffix }}"
             class="am-pagination__link button--pill"
           >
             <span
@@ -40,7 +47,7 @@
         <li class="am-pagination__item">
           {% if part.is_link %}
             <a
-              href="{{ part.url }}"
+              href="{{ part.url }}{{ anchor_suffix }}"
               class="am-pagination__link button--pill"
             >
               {{ part.title }}
@@ -59,7 +66,7 @@
       {% if paginate.next %}
         <li class="am-pagination__item am-pagination__item--next">
           <a
-            href="{{ paginate.next.url }}"
+            href="{{ paginate.next.url }}{{ anchor_suffix }}"
             class="am-pagination__link button--pill"
           >
             <span>{{ 'general.pagination.next' | t }}</span>

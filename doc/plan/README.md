@@ -411,36 +411,324 @@
     - [x] 复用am-main-collection页面部分内容复用
       - [x] controls filter部分搜索过滤内容
       - [x] bug: 点击popup-pill的panel，当announcement-bar自动滚动时，popup-pill就自动隐藏(对所有 scroll 事件一视同仁，不管是页面滚动，还是某个内部滚动容器滚动)
-      - [x] bug: am-main-collection page页中，勾选了一个filter触发局部刷新后，残留了一个popup-pill__popup panel，导致同一个位置有两个popup-pill__popup panel
+      - [x] bug: am-main-collection page页中，勾选了一个filter触发局部刷新后，残留了一个popup-pill**popup panel，导致同一个位置有两个popup-pill**popup panel
       - [x] bug: Sort by 下拉菜单点击了选项后没有触发事件，怀疑是和之前collection-list-filter不触发事件相同的原因
       - [x] bug: search page中点击Clear all filters不生效
       - [x] bug: search page和collection page点任意一个filter后，地址栏和tag都会出现price参数
       - [x] bug: 点击suggestion中的"snowboard"和直接点击"snowboard"，结果不同，分页数量不同，product tab后的总数也不同
     - [x] Main search section: Products tab 为主，Blog posts / Pages 通过并行 section 请求填充。
-  分页统一由 theme setting settings.pagination_results_per_page 控制。
+          分页统一由 theme setting settings.pagination_results_per_page 控制。
     - [x] 重构popup-pill组件，添加elevate_to_body，keep_open_on_scroll，anchor_selector参数，更通用可以支持提升是否提升到body，滚动时是否保持open，是否锚定具体元素位置
     - [x] 抽离通用 Web Component am-search-form-base 和 am-search-view-all-button，统一封装预测搜索弹层逻辑到 am-main-search-predictive，并在 am-main-search 与 am-search-drawer 中复用以精简和对齐两侧实现。
     - [x] 对于Blog posts和Pages tab的布局样式优化
+    - [x] 重构 Main search section：统一为单一 am-main-search section，通过 type 参数并行请求同一 section，使用 snippets（am-main-search-articles-panel / am-main-search-pages-panel）渲染 Blog posts / Pages tab，并为 Products / Articles / Pages 提供各自独立的分页和（articles）image ratio 配置。
 
-- ✅ Blog & Article
-  - [ ] sections/main-blog-v2.liquid：
-    - [ ] 文章列表、摘要、分页
-  - [ ] sections/main-article-v2.liquid：
-    - [ ] 标题、作者、日期、内容、上一篇/下一篇链接
-  - [ ] templates/blog.json & templates/article.json 引用上述 sections
-- ✅ 页面模板
-  - [ ] 创建 sections/main-page-v2.liquid：
-    - [ ] 支持组合 rich-text-v2、image-banner-v2 等现有 sections
-  - [ ] 更新 templates/page.json、page.contact.json 等
-- ✅ Search
-  - [ ] sections/main-search-v2.liquid：
-    - [ ] 搜索输入框
-    - [ ] 结果列表（产品优先）
-    - [ ] 空结果提示
-  - [ ] templates/search.json 引用 main-search-v2
-- 🕒 Backlog：
-  - [ ] 搜索建议/自动完成
-  - [ ] 文章/页面的高级呈现组件（如目录、推荐阅读等）
+### Blog 模板开发规划
+
+#### 1. 整体信息架构
+
+- [x] **确定整体布局**：主内容区（文章列表）+ 可选侧栏（标签、推荐文章等）。
+- [x] **对齐现有布局模式**：与 `am-main-collection` / `am-main-search` 保持一致（Header → Controls 区 → List 区 → Pagination）。
+
+#### 2. Blog 主 Section (例如 `am-main-blog`)
+
+- [x] **复用结构**：复用 `am-main-collection` 的列表容器、空状态、分页区域。
+- [x] **分页控制**：支持 `settings.pagination_results_per_page` 统一控制每页数量。
+- [x] **文章卡片复用**：
+  - [x] 在 Blog 列表中使用 `am-article-card`（与 `am-main-search-articles` 保持视觉与结构一致）。
+  - [x] **兼容性检查**：确认 `am-article-card` 能兼容 blog 模板上下文（`article` 对象、链接、meta 信息等）。
+- [x] **交互体验**：浏览器回退/前进时，分页状态和滚动位置需对齐 Collection/Search 的行为。
+  - [x] Products tab 和 Collection 一样使用整页分页，回退/前进由浏览器原生处理
+  - [x] Articles / Pages tab 使用局部刷新分页，不修改 history，行为与当前主流 Search 实现（包括 Vigor）一致，且翻页后自动滚动回 tabs 区域。
+- [ ] 抽离滚动辅助方法到全局 theme-utils.js
+  - 封装 scrollToElement(targetEl, options) 工具，支持：
+    - offsetSelector（如 .am-header[data-section-type="am-header"]，用于计算顶部固定头部高度）
+    - extraMargin（额外留白像素）
+    - behavior（'smooth' / 'auto'）
+  - 在 am-main-search 中改用全局 themeUtils.scrollToElement(tabsEl, { offsetSelector: '.am-header[data-section-type="am-header"]', extraMargin: 16, behavior: 'smooth' })
+  - 后续 Collection/Search/Blog 等需要「滚动到某个组件」的场景统一复用该工具。
+
+#### 3. Blog Tags Pill 导航
+
+- [x] **导航形式**：使用「All / tag1 / tag2...」的单选 Tag 导航，避免复杂 filter controls。
+- [x] **链接实现**：每个 Tag pill 使用 `<button type="button">` 或 `<a>` 包一层按钮结构，外观保持为 button pill。
+- [x] **URL 设计**：使用 Shopify 默认 `/blogs/{blog.handle}/tagged/{tag-handle}`，通过 `current_tags` 判断当前选中 Tag。
+- [x] **视觉与行为对齐**：
+  - [x] 参照 `am-main-search` tabs，复用全局样式类 `.button--pill-toggle--invert`。
+  - [x] Tags 容器样式对齐 `.am-main-search__tabs`（inline-flex, gap, wrap 等），设置 `.am-main-blog__tags` 结构。
+  - [x] 单个 Tag pill 类名类似 `.am-main-blog__tag.button--pill-toggle--invert`。
+- [x] **无障碍状态**：使用 `aria-pressed="true"` 表示当前选中的 Tag，`aria-pressed="false"` 表示未选中（对齐 `am-main-search` tab 的无 `.is-active` 方案）。
+
+#### 4. Blog 与 Search 的联动
+
+- [x] **样式统一**：Search 里的 Blog posts tab 样式与 Blog 列表统一（都用 `am-article-card`）。
+- [x] **跳转逻辑**：点击 Search 结果中的 Blog post 能正确进入 Article 模板，并保持必要参数。
+
+#### 5. SEO 与可访问性
+
+- [x] **标题层级规范**：页面 H1、卡片 title 用 H2/H3。
+- [x] **语义标签**：列表使用 `<article>`、`<time>` 等语义标签。
+- [x] **分页无障碍**：分页的 `aria-current="page"` 与 Collection/Search 的实现一致。
+
+#### 6. 附加 Section (可选)
+
+- [ ] Featured article 区块。
+- [ ] Tags cloud / 分类导航 section。
+- [ ] Latest posts / Related posts section (可供首页等复用)。
+
+### Article 模板开发规划 (am-main-article + RTE 规范)
+
+#### 1. Article 主体结构 (sections/am-main-article.liquid)
+
+- [x] **创建 Section**
+  - [x] 创建 `sections/am-main-article.liquid`
+  - [x] 在 `templates/article.json` 中使用该 section 作为主内容（或等价配置）
+- [x] **标题与 meta**
+  - [x] 在主区域顶部渲染 `<h1>` 文章标题 (`article.title`)
+  - [x] 渲染 meta 行（作者 + 日期）：
+    - [x] 作者（可选）：`article.author`（有则显示）
+    - [x] 日期：使用 `<time datetime="YYYY-MM-DD">` 包裹 `article.published_at`
+- [x] **标题对齐控制**
+  - [x] `heading_alignment` (`text_alignment setting`: left / center / right)
+  - [x] 使用 `u-text-left/center/right` 控制标题文字对齐
+  - [x] 使用 `u-flex-justify-*` 控制 meta 行（作者 + 日期）在横向上的对齐
+- [x] **meta 开关**
+  - [x] `show_author` (checkbox, 默认 true)
+  - [x] `show_date` (checkbox, 默认 true)
+  - [x] 分隔符：仅在作者和日期都显示时才渲染
+
+- [x] **Featured image**
+  - [x] 若 `article.image` 存在，在标题/meta 下方渲染一张大图（用 `am-ratio-image`）
+  - [x] 图片容器圆角/宽度与布局协调
+  - [x] ratio 通过 setting 控制：`image_ratio` (natural / square / standard / landscape / portrait / wide)
+
+- [x] **正文区域**
+  - [x] 使用 `<article>` 包裹正文内容块，并加 `itemprop="articleBody"`
+  - [x] 正文输出 `{{ article.content }}`，允许富文本
+  - [x] 正文容器 class: `am-main-article__content`
+  - [x] 正文容器挂载 `.rte-article-body`
+  - [x] 正文容器挂载 `u-text-block u-text-left`
+
+#### 2. Sidebar 结构与 layout
+
+- [x] **版式布局**
+  - [x] 使用 grid 实现「主内容 + Sidebar」布局（主列 3fr + 侧栏 1fr）
+  - [x] 无 sidebar 时改为单列 (`am-main-article__inner--no-sidebar`)
+  - [x] 使用 `am-sticky-columns` 实现桌面端 sidebar 粘性 / 移动端堆叠
+  - [x] sidebar 开关：`show_sidebar` (默认 true)
+- [x] **Sidebar blocks 架构**
+  - [x] 在 schema 中定义 blocks:
+    - [x] `table_of_contents`
+    - [x] `promotion_banner`
+    - [x] `article_tags`
+    - [x] `social_sharing`
+  - [x] 在模板中遍历 `section.blocks`，按顺序渲染到 sidebar
+
+#### 3. Table of contents (目录 block)
+
+- [x] **Schema**
+  - [x] `table_of_contents` block 类型
+  - [x] block 设置：
+    - [x] `toc_heading`
+    - [x] `include_h3` (Include H3 headings, 默认 true)
+- [x] **DOM 结构与 snippet**
+  - [x] 新建 `snippets/am-article-toc.liquid`
+  - [x] `<am-article-toc data-include-h3="{{ block.settings.include_h3 | json }}">`
+  - [x] 内部 `<nav>` + `<ul class="am-main-article__toc-list">` data-am-article-toc
+  - [x] 在 `am-main-article` 中用 `{% render 'am-article-toc', block: block %}` 引用
+- [x] **JS 逻辑 (Web Component)**
+  - [x] 自定义元素 `<am-article-toc>`:
+    - [x] 根据 `data-include-h3` 决定选择 h2 或 h2, h3
+    - [x] 为 heading 生成唯一 id (slug + 去重)
+    - [x] 构造 ToC 列表项 `<li><a>`, H2/H3 分别加 `--level-2/3` class
+  - [x] 点击行为：
+    - [x] 阻止默认跳转
+    - [x] 平滑滚动到目标 heading (减去 sticky header + 额外 margin)
+  - [x] Theme Editor 集成：
+    - [x] `shopify:section:load` / `shopify:section:select` 时重建 ToC
+  - [x] Scroll spy (当前章节高亮):
+    - [x] 记录 headings + links 列表
+    - [x] 监听 scroll，根据视窗顶部附近的 heading 计算当前索引
+    - [x] 找到对应链接：
+      - [x] 给其加上 `u-link-nav--active`
+      - [x] 给其加上 `am-main-article__toc-link--active`
+- [x] **样式**
+  - [x] ToC 列表缩进 (H3 使用 padding-left 缩进)
+  - [x] ToC block 卡片风: `am-main-article__sidebar-block--table-of-contents`
+  - [x] hover / focus / active: ToC 链接 opacity 提升 + `u-link-nav` 下划线动效
+
+#### 4. Promotion banner (营销位 / Sidebar)
+
+- [x] **原始 Schema (block 级)**
+  - [x] `promotion_banner` block:
+    - [x] `show_promotion`
+    - [x] `promotion_image`
+    - [x] `promotion_caption`
+    - [x] `promotion_heading`
+    - [x] `promotion_text`
+    - [x] `promotion_link_url` / `promotion_link_label`
+- [x] **扩展 Schema: overlay + 对齐**
+  - [x] 新增遮罩透明度：
+    - [x] `promotion_overlay_opacity` (range, 0-100, step 5, default 30)
+  - [x] 新增位置控制 (与首页 image banner 类似)：
+    - [x] `promotion_horizontal_alignment` (select: left / center / right, default center)
+    - [x] `promotion_vertical_alignment` (select: top / center / bottom, default center)
+- [x] **模板改造：改为使用 am-image-banner 渲染**
+  - [x] 删除旧的 `.am-main-article__promo` 结构和内联样式
+  - [x] 在 `{% when 'promotion_banner' %}` 中调用 `am-image-banner` snippet，传入图片、overlay_opacity、content_alignment、horizontal、vertical、content_gap 等参数
+- [x] **间距紧凑 & vertical alignment 明显**
+  - [x] 在 `am-image-banner` 中将 caption/heading/text/button 间距统一由 gap 控制
+  - [x] 为 snippet 新增 `content_gap` 参数 (px)，在 `<section>` style 中输出 `--am-image-banner-gap`
+  - [x] sidebar promotion 调用时传 `content_gap: 2`，提升小卡片「紧凑感」和 vertical 对齐效果
+
+#### 5. Article tags (当前文章 tags)
+
+- [x] **Schema**
+  - [x] `article_tags` block, 含 `tags_heading`
+- [x] **模板**
+  - [x] `article.tags` 非空时渲染 tags 列表
+  - [x] 链接：`{{ blog.url }}/tagged/{{ tag | handle }}`
+  - [x] 样式：`.button--pill-toggle--invert` 等 pill 风格
+
+#### 6. Social sharing (复用 am-social-icons)
+
+- [x] **Schema**
+  - [x] `social_sharing` block:
+    - [x] `show_label`
+    - [x] `label_text`
+- [x] **模板**
+  - [x] Sidebar 渲染可选标题 + 分享按钮
+  - [x] `{% render 'am-social-icons', url: article.url, title: article.title %}`
+
+#### 7. Comments 区块 (Leave a comment)
+
+- [x] **Schema**
+  - [x] `show_comments` (checkbox, 默认 true)
+  - [x] `comments_per_page` (range: 3-10, 默认 5)
+- [x] **模板 (主内容区域底部)**
+  - [x] 抽成 snippet: `snippets/am-article-comments.liquid`
+  - [x] 外层容器：`<section class="am-article-comments">...`
+  - [x] 标题：`am-article-comments__heading`
+  - [x] **评论列表**:
+    - [x] `article.comments_count > 0` 时渲染 `<ol class="am-article-comments__list">`
+    - [x] 每条评论显示 author + date + content (content 复用 `.rte-article-body` 风格)
+    - [x] 使用 paginate `article.comments` by `comments_per_page` 支持分页
+    - [x] 分页导航：`{% render 'am-pagination', paginate: paginate, anchor_id: ... %}`
+  - [x] **评论表单**:
+    - [x] 仅在 `blog.comments_enabled?` 且 `show_comments` 为 true 时渲染
+    - [x] 使用 `{% form 'new_comment', article %}`
+    - [x] 字段：
+      - [x] name (`components-input`)
+      - [x] email (`components-input`, type="email")
+      - [x] body (textarea, 复用 `components-input__field` 样式)
+    - [x] 字段错误提示：
+      - [x] 根据 `form.errors` for name/email 传入 `error_text`
+    - [x] 成功提示：
+      - [x] `form.posted_successfully?` 时渲染 `am-flash-success`
+  - [x] **评论区域布局**
+    - [x] PC (≥1024px): name / email 同行两列, textarea 独占一行
+    - [x] textarea 只允许垂直 resize, 不允许横向位置
+  - [x] **评论分页体验**
+    - [x] 加入分页 (每页评论数可配置)
+    - [x] 点击分页跳转后通过锚点滚动至评论顶部
+    - [ ] TODO: 锚点滚动位置考虑 sticky header 高度，避免标题被遮挡 (后续优化)
+
+#### 8. 成功提示 / Flash message (全局可复用)
+
+- [x] **全局变量**
+  - [x] 全局变量 (`base-v2.css`)
+    - [x] `--color-success-rgb`
+    - [x] `--color-success-bg-rgb`
+    - [x] `--radius-flash-message`
+  - [x] 全局类 (`base-v2.css`)
+    - [x] `.flash-message`
+    - [x] `.flash-message--success`
+- [x] **成功提示 snippet**
+  - [x] 新建 `snippets/am-flash-success.liquid`:
+    - [x] 参数：`text_t` / text
+    - [x] HTML: `<div class="am-flash-success flash-message flash-message--success" role="status">...`
+  - [x] 样式：`.am-flash-success` 及子元素
+- [x] **在 am-main-article 中使用**
+  - [x] 评论成功时：`{% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}`
+
+#### 9. SEO 细节 (Article 页)
+
+- [x] **语义化进一步优化**
+  - [x] 最外层使用 `<article itemscope itemtype="https://schema.org/Article">` 包裹
+  - [x] 内层 `<article>` 标记 `itemprop="articleBody"`
+- [x] **结构化数据**
+  - [x] 在 section 中输出 Article JSON-LD (schema.org)
+    - [x] headline
+    - [x] description (优先 article.excerpt)
+    - [x] image
+    - [x] datePublished / dateModified
+    - [x] author
+    - [x] publisher
+- [x] **内文 heading 层级**
+  - [x] 模板自身只输出一个 `<h1>`
+  - [x] 内文 H2/H3 来自 RTE 内容 + `.rte-article-body` 样式
+- [ ] **面包屑 / Breadcrumb** (可选，后续再做)
+  - [ ] Schema: 面包屑显示开关 / 文案
+  - [ ] 逻辑：Home > Blog > Article
+  - [ ] 渲染：可选 JSON-LD
+
+#### 10. Typography & RTE 统一规范 (assets/base-v2.css)
+
+- [x] **字体 & 工具类**
+  - [x] 标题/正文变量 + `.heading--*` / `.text--*`
+  - [x] `.u-text-block`, `.u-text-left/center/right`, `.u-flex-justify-*`
+  - [x] `.u-block-stack` / `.u-block-stack--small`
+- [x] **导航链接工具类**
+  - [x] `.u-link-nav`
+  - [x] `.u-link-nav--active`
+- [x] **RTE 正文排版 (`.rte-article-body`)**
+  - [x] 标题 / 段落 / 列表 / 图片 / 链接 / 表格 / hr / blockquote / code / strong/em 统一规范
+
+#### 11. rich-text-v2 与 am-main-article 风格统一
+
+- [x] **rich-text-v2**
+  - [x] 使用 `content_alignment` -> `u-text-*` / `u-flex-justify-*`
+  - [x] 正文块使用 `.rte-article-body`
+- [x] **am-main-article**
+  - [x] 标题 / meta / 正文使用同一套工具类
+  - [x] 正文使用 `.rte-article-body`
+
+#### 12. 通用 Image Banner Snippet: snippets/am-image-banner.liquid
+
+- [x] **从 am-image-shell 重命名并扩展为 am-image-banner**
+  - [x] 保留原有 image shell 功能 (desktop/mobile, height, overlay, alignment, offset)
+  - [x] 新增文案与按钮参数: caption, heading, text, button_label, button_link, button_secondary
+- [x] **结构 & 参数**
+  - [x] 外层 `<section.am-image-banner>`, 支持 `wrapper_class`
+  - [x] 可选 `color_scheme` (不传则沿用 scheme 类)
+  - [x] `horizontal`: left / center / right
+  - [x] `vertical`: top / center / bottom
+  - [x] `content_alignment`: left / center / right
+  - [x] `offset_x` / `offset_y`: 内容偏移 (px)
+  - [x] `height_px`: 整体高度 (px)
+  - [x] `overlay_opacity`: 0-100 (内部转换为透明度)
+- [x] **排版与间距**
+  - [x] `.am-image-banner__content-inner` 使用 gap 控制竖向间距
+  - [x] 子元素 margin 清零 (caption / heading / text / buttons-wrapper)
+  - [x] caption 不再 uppercase, 改小字号 + letter-spacing
+- [x] **自定义内容间距**
+  - [x] 新增 `content_gap` 参数, 控制 gap (px)
+  - [x] 在 `<section>` style 中输出 `--am-image-banner-gap`
+  - [x] `.am-image-banner__content-inner` 使用 gap: `var(--am-image-banner-gap, var(--spacing-block-small))`
+- [x] **多场景复用**
+  - [x] 首页 image banner 可用默认 gap, 文章 sidebar promotion 传 content_gap: 2
+  - [x] (可选后续) 首页 image-banner-v2 也改为通过 `am-image-banner` 渲染，进一步统一
+
+#### 13. Image Banner V2 (sections/image-banner-v2.liquid) 简化与对齐
+
+- [x] **对齐逻辑简化**
+  - [x] 删除原有 `content_alignment` setting
+  - [x] 新增 Liquid 变量: `assign content_alignment = section.settings.horizontal_alignment | default: ...`
+  - [x] `<section>` 上 class 改为: `image-banner-section--content-align-{{ content_alignment }}`
+  - [x] 利用现有 `.image-banner-section--content-align-*` 样式，让内容对齐跟随 Horizontal alignment
+- [x] **圆角 (section 层级)**
+  - [x] 为 `.page-width.image-banner-section` 增加 `border-radius: var(--section-page-radius); overflow: hidden;`，使整体卡片有圆角
+  - [x] (可选) 探索全宽 `.am-full-width.image-banner-section` 是否也需要圆角
 
 ## Iteration 9（M5 上半月）
 

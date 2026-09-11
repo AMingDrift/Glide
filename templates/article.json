@@ -10,39 +10,62 @@
 {
   "sections": {
     "main": {
-      "type": "main-article",
+      "type": "am-main-article",
       "blocks": {
-        "featured_image": {
-          "type": "featured_image",
+        "toc": {
+          "type": "table_of_contents",
           "settings": {
-            "image_height": "adapt"
+            "toc_heading": "Table of contents",
+            "include_h3": true
           }
         },
-        "title": {
-          "type": "title",
+        "promotion_banner_HAiH7a": {
+          "type": "promotion_banner",
           "settings": {
-            "blog_show_date": true,
-            "blog_show_author": false
+            "show_promotion": true,
+            "promotion_image": "shopify://shop_images/2.jpg",
+            "promotion_heading": "abc",
+            "promotion_text": "aaa",
+            "promotion_link_url": "shopify://blogs/news/test-snowboard-2",
+            "promotion_link_label": "abc"
+          }
+        },
+        "tags": {
+          "type": "article_tags",
+          "settings": {
+            "tags_heading": "Tags"
           }
         },
         "share": {
-          "type": "share",
+          "type": "social_sharing",
           "settings": {
-            "share_label": "Share"
+            "show_label": true,
+            "label_text": "Share this article"
           }
-        },
-        "content": {
-          "type": "content",
-          "settings": {}
         }
       },
       "block_order": [
-        "featured_image",
-        "title",
-        "share",
-        "content"
+        "toc",
+        "promotion_banner_HAiH7a",
+        "tags",
+        "share"
       ],
-      "settings": {}
+      "settings": {
+        "article_page_width": 1200,
+        "image_ratio": "wide",
+        "show_sidebar": true,
+        "show_author": true,
+        "show_date": true,
+        "heading_size": "medium",
+        "heading_alignment": "center",
+        "text_size": "medium",
+        "show_comments": true,
+        "comments_per_page": 3,
+        "related_image_ratio": "square",
+        "show_related_posts": true,
+        "related_posts_heading": "Related posts",
+        "related_posts_max": 3
+      }
     }
   },
   "order": [

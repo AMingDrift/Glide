@@ -472,6 +472,23 @@
               "label": "Full width"
             }
           }
+        },
+        "font_size": {
+          "tokens": {
+            "small": "Small",
+            "medium": "Medium",
+            "large": "Large",
+            "extra_large": "Extra large"
+          },
+          "text_size": {
+            "label": "Text size"
+          },
+          "caption_size": {
+            "label": "Caption size"
+          },
+          "heading_size": {
+            "label": "Heading size"
+          }
         }
       }
     },
@@ -3726,6 +3743,83 @@
       "presets": {
         "name": "Collapsible content"
       }
+    },
+    "blog": {
+      "category": "Blog"
     }
+  },
+  "blogs": {
+    "settings": {
+      "show_tags": "Show tags filter",
+      "first_row_columns": "Number of columns on first row",
+      "cards_header": "Blog cards"
+    }
+  },
+  "pagination": {
+    "settings": {
+      "header": "Pagination",
+      "use_custom_pagination": "Use custom pagination for this section",
+      "results_per_page": "Items per page",
+      "products_results_per_page": "Products per page",
+      "articles_results_per_page": "Blog posts per page",
+      "pages_results_per_page": "Pages per page"
+    }
+  },
+  "articles": {
+    "settings": {
+      "show_sidebar": "Show sidebar",
+      "show_promotion": "Show promotion banner",
+      "show_author": "Show author",
+      "show_date": "Show date",
+      "promotion_image": "Promotion image",
+      "promotion_heading": "Promotion heading",
+      "promotion_text": "Promotion text",
+      "promotion_link_url": "Promotion link URL",
+      "promotion_link_label": "Promotion link label",
+      "comments_header": "Comments",
+      "show_comments": "Show comments",
+      "comments_per_page": "Comments per page",
+      "related_posts_header": "Related posts",
+      "related_cards_header": "Related cards",
+      "show_related_posts": "Show related posts",
+      "related_posts_heading": "Heading for related posts section",
+      "related_posts_max": "Number of related posts to show"
+    },
+    "blocks": {
+      "table_of_contents": {
+        "toc_heading": "Table of contents heading"
+      },
+      "article_tags": {
+        "tags_heading": "Tags heading"
+      },
+      "social_sharing": {
+        "show_label": "Show label",
+        "label_text": "Label text"
+      },
+      "promotion_banner": {
+        "show_promotion": "Show promotion banner",
+        "promotion_caption": "Promotion caption",
+        "promotion_image": "Promotion image",
+        "promotion_overlay_opacity": "Promotion overlay opacity",
+        "horizontal_alignment": "Horizontal alignment",
+        "vertical_alignment": "Vertical alignment",
+        "promotion_heading": "Promotion heading",
+        "promotion_text": "Promotion text",
+        "promotion_link_url": "Promotion link URL",
+        "promotion_link_label": "Promotion link label"
+      }
+    },
+    "presets": {
+      "default_name": "Article template"
+    }
+  },
+  "shared": {
+    "image_ratio": "Image ratio",
+    "image_ratio__natural": "Original",
+    "image_ratio__square": "Square (1:1)",
+    "image_ratio__standard": "Standard (4:3)",
+    "image_ratio__landscape": "Landscape (16:9)",
+    "image_ratio__portrait": "Portrait (3:4)",
+    "image_ratio__wide": "Wide (21:9)"
   }
 }

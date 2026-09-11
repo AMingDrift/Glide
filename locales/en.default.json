@@ -102,11 +102,26 @@
       "name": "Name",
       "email": "Email",
       "message": "Comment",
+      "comment_posted": "Your comment was posted successfully! Thank you!",
       "post": "Post comment",
       "back_to_blog": "Back to blog",
       "share": "Share this article",
       "success": "Your comment was posted successfully! Thank you!",
       "success_moderated": "Your comment was posted successfully. We will publish it in a little while, as our blog is moderated."
+    },
+    "tags": {
+      "all": "All"
+    },
+    "general": {
+      "empty": "No blog posts found."
+    }
+  },
+  "article": {
+    "meta": {
+      "by_author": "By {{ author }}"
+    },
+    "sidebar": {
+      "aria_label": "Article sidebar"
     }
   },
   "onboarding": {
@@ -659,6 +674,12 @@
       "pages": "Pages",
       "articles": "Articles",
       "suggestions": "Suggestions"
+    }
+  },
+  "articles": {
+    "settings": {
+      "comments_header": "Comments",
+      "show_comments": "Show comments"
     }
   }
 }

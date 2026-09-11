@@ -7,7 +7,10 @@
   class="am-main-search am-main-search--products"
   data-section-id="{{ section.id }}"
   data-section-type="am-main-search"
-  style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+  style="--am-grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+  data-products-per-page="{% if section.settings.use_custom_pagination and section.settings.products_results_per_page %}{{ section.settings.products_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
+  data-articles-per-page="{% if section.settings.use_custom_pagination and section.settings.articles_results_per_page %}{{ section.settings.articles_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
+  data-pages-per-page="{% if section.settings.use_custom_pagination and section.settings.pages_results_per_page %}{{ section.settings.pages_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
 >
   {% assign am_products_count = search.results_count | default: 0 %}
 
@@ -29,7 +32,7 @@
   <div class="am-main-search__tabs" data-am-search-tabs>
     <button
       type="button"
-      class="am-main-search__tab am-main-search__tab--product"
+      class="am-main-search__tab button--pill-toggle--invert am-main-search__tab--product"
       data-search-tab
       data-type="product"
       aria-pressed="true"
@@ -38,23 +41,9 @@
       <span class="am-main-search__tab-count" data-tab-count="product">({{ am_products_count }})</span>
     </button>
 
-    {%- comment -%}
-      Collection tab 暂时下线，后续再启用
-      <button
-        type="button"
-        class="am-main-search__tab am-main-search__tab--collection"
-        data-search-tab
-        data-type="collection"
-        aria-pressed="false"
-      >
-        <span>Collections</span>
-        <span class="am-main-search__tab-count" data-tab-count="collection">(0)</span>
-      </button>
-    {%- endcomment -%}
-
     <button
       type="button"
-      class="am-main-search__tab am-main-search__tab--article"
+      class="am-main-search__tab button--pill-toggle--invert am-main-search__tab--article"
       data-search-tab
       data-type="article"
       aria-pressed="false"
@@ -65,7 +54,7 @@
 
     <button
       type="button"
-      class="am-main-search__tab am-main-search__tab--page"
+      class="am-main-search__tab button--pill-toggle--invert am-main-search__tab--page"
       data-search-tab
       data-type="page"
       aria-pressed="false"
@@ -99,16 +88,56 @@
     {% endif %}
   </form>
 
+  {%- liquid
+    assign default_per_page = settings.pagination_results_per_page
+
+    assign products_per_page = default_per_page
+    assign articles_per_page = default_per_page
+    assign pages_per_page = default_per_page
+
+    if section.settings.use_custom_pagination
+      if section.settings.products_results_per_page != blank
+        assign products_per_page = section.settings.products_results_per_page
+      endif
+      if section.settings.articles_results_per_page != blank
+        assign articles_per_page = section.settings.articles_results_per_page
+      endif
+      if section.settings.pages_results_per_page != blank
+        assign pages_per_page = section.settings.pages_results_per_page
+      endif
+    endif
+
+    assign current_type = 'product'
+
+    if search.results_count > 0
+      assign first_result = search.results | first
+      if first_result.object_type == 'article'
+        assign current_type = 'article'
+      elsif first_result.object_type == 'page'
+        assign current_type = 'page'
+      endif
+    endif
+
+    assign per_page = products_per_page
+    if current_type == 'article'
+      assign per_page = articles_per_page
+    elsif current_type == 'page'
+      assign per_page = pages_per_page
+    endif
+  -%}
+
   <div class="am-main-search__panels" data-am-search-panels>
-    {% paginate search.results by settings.pagination_results_per_page %}
+    {% paginate search.results by per_page %}
+      {%- comment -%} Products panel {%- endcomment -%}
       <div
         class="am-main-search__panel am-main-search__panel--product"
         data-search-panel="product"
+        data-remote-panel="product"
       >
         <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
           {% if search.performed and search.results_count > 0 %}
             <div class="am-main-search__results">
-              <div class="am-main-search__grid">
+              <div class="am-card-grid">
                 {% for item in search.results %}
                   {% if item.object_type == 'product' %}
                     {% render 'product-card', product: item %}
@@ -127,17 +156,29 @@
 
         <am-resource-results></am-resource-results>
       </div>
+
+      {%- comment -%} Articles panel {%- endcomment -%}
+      <div
+        class="am-main-search__panel am-main-search__panel--article"
+        data-search-panel="article"
+        data-remote-panel="article"
+      >
+        {% render 'am-main-search-articles-panel',
+          search: search,
+          paginate: paginate,
+          image_ratio: section.settings.articles_image_ratio
+        %}
+      </div>
+
+      {%- comment -%} Pages panel {%- endcomment -%}
+      <div
+        class="am-main-search__panel am-main-search__panel--page"
+        data-search-panel="page"
+        data-remote-panel="page"
+      >
+        {% render 'am-main-search-pages-panel', search: search, paginate: paginate %}
+      </div>
     {% endpaginate %}
-
-    <div
-      class="am-main-search__panel am-main-search__panel--article"
-      data-search-panel="article"
-    ></div>
-
-    <div
-      class="am-main-search__panel am-main-search__panel--page"
-      data-search-panel="page"
-    ></div>
   </div>
 </section>
 
@@ -151,7 +192,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center; /* 垂直居中当前 block 内内容 */
+    justify-content: center;
     gap: 0.75rem;
     margin-bottom: 2rem;
   }
@@ -159,7 +200,7 @@
   .am-main-search__search-form {
     width: 100%;
     max-width: 640px;
-    margin-inline: auto; /* 水平居中表单 */
+    margin-inline: auto;
   }
 
   .am-main-search__field-wrapper {
@@ -240,26 +281,16 @@
     width: 100%;
   }
 
+  /* tabs 自身只做容器，视觉交给 .button--pill-toggle */
   .am-main-search__tab {
+    padding: 0;
     border: none;
-    border-radius: 999px;
-    padding: 0.35rem 0.9rem;
-    font-size: 0.85rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    cursor: pointer;
-    background-color: rgba(var(--color-foreground), 0.04);
-    color: rgba(var(--color-foreground), 0.85);
-  }
-
-  .am-main-search__tab[aria-pressed='true'] {
-    background-color: rgba(var(--color-foreground), 0.12);
-    color: rgba(var(--color-foreground), 1);
+    background: none;
   }
 
   .am-main-search__tab-count {
-    opacity: 0.8;
+    opacity: 0.75;
+    font-size: 0.85em;
   }
 
   .am-main-search__filters-wrapper {
@@ -290,12 +321,6 @@
     gap: 1.5rem;
   }
 
-  .am-main-search__grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
-  }
-
   .am-main-search .product-card,
   .am-main-search .article-card,
   .am-main-search .page-result-card,
@@ -319,10 +344,6 @@
       padding-inline: 16px;
     }
 
-    .am-main-search__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .am-main-search__search-form {
       max-width: 100%;
     }
@@ -341,6 +362,37 @@
     function initAmMainSearch(section) {
       if (!section || section.__amMainSearchInitialized) return;
       section.__amMainSearchInitialized = true;
+
+      function scrollToTabs() {
+        // TODO: 封装 scrollToElement(targetEl, options) 工具
+        if (window.Shopify && Shopify.designMode) return;
+
+        var tabsEl = section.querySelector('[data-am-search-tabs]');
+        if (!tabsEl) return;
+
+        var rect = tabsEl.getBoundingClientRect();
+
+        var headerEl =
+          document.querySelector('.am-header[data-section-type="am-header"]') ||
+          document.querySelector('.am-header') ||
+          document.querySelector('header.am-header');
+
+        var headerHeight = 0;
+        if (headerEl) {
+          headerHeight = headerEl.offsetHeight || 0;
+        }
+
+        var extraMargin = 16; // 你可以调大一点，比如 24
+        var offset = headerHeight + extraMargin;
+
+        var targetTop = rect.top + window.scrollY - offset;
+        if (targetTop < 0) targetTop = 0;
+
+        window.scrollTo({
+          top: targetTop,
+          behavior: 'smooth',
+        });
+      }
 
       (function () {
         var tabsRoot = section.querySelector('[data-am-search-tabs]');
@@ -404,12 +456,13 @@
         if (!q) return;
 
         var basePath = window.location.pathname || '/search';
+        var mainSectionId = section.getAttribute('data-section-id');
 
-        function fetchPanel(type, sectionId) {
+        function fetchPanel(type) {
           var url = new URL(basePath, window.location.origin);
           url.searchParams.set('q', q);
           url.searchParams.set('type', type);
-          url.searchParams.set('section_id', sectionId);
+          url.searchParams.set('section_id', mainSectionId);
 
           return fetch(url.toString(), {
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -422,59 +475,54 @@
               var temp = document.createElement('div');
               temp.innerHTML = htmlText;
 
-              var remoteWrapper = temp.querySelector('[data-remote-panel]');
               var localPanel = panels[type];
+              if (!localPanel) return;
 
-              if (localPanel && remoteWrapper) {
+              var remoteWrapper = temp.querySelector('[data-remote-panel="' + type + '"]');
+              if (remoteWrapper) {
                 localPanel.innerHTML = remoteWrapper.innerHTML;
               }
 
-              var totalCount = 0;
-              var remoteSection = temp.querySelector('[data-section-type="' + sectionId + '"]');
-              if (remoteSection && remoteSection.getAttribute('data-results-count')) {
-                totalCount = parseInt(remoteSection.getAttribute('data-results-count'), 10) || 0;
-              } else {
-                var items = localPanel ? localPanel.querySelectorAll('.article-card, .page-result-card') : [];
-                totalCount = items.length;
-              }
+              var items = localPanel.querySelectorAll('.article-card, .page-result-card');
+              var totalCount = items.length;
 
               var countEl = tabCountEls[type];
               if (countEl) {
                 countEl.textContent = '(' + totalCount + ')';
               }
 
-              if (localPanel) {
-                localPanel.addEventListener('click', function (event) {
-                  var link = event.target.closest('.am-pagination__link');
-                  if (!link || !localPanel.contains(link)) return;
+              localPanel.addEventListener('click', function (event) {
+                var link = event.target.closest('.am-pagination__link');
+                if (!link || !localPanel.contains(link)) return;
 
-                  event.preventDefault();
-                  var href = link.getAttribute('href');
-                  if (!href) return;
+                event.preventDefault();
+                var href = link.getAttribute('href');
+                if (!href) return;
 
-                  var pageUrl = new URL(href, window.location.origin);
-                  pageUrl.searchParams.set('q', q);
-                  pageUrl.searchParams.set('type', type);
-                  pageUrl.searchParams.set('section_id', sectionId);
+                var pageUrl = new URL(href, window.location.origin);
+                pageUrl.searchParams.set('q', q);
+                pageUrl.searchParams.set('type', type);
+                pageUrl.searchParams.set('section_id', mainSectionId);
 
-                  fetch(pageUrl.toString(), {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                fetch(pageUrl.toString(), {
+                  headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                })
+                  .then(function (response) {
+                    if (!response.ok) throw new Error('Section page request failed: ' + type);
+                    return response.text();
                   })
-                    .then(function (response) {
-                      if (!response.ok) throw new Error('Section page request failed: ' + type);
-                      return response.text();
-                    })
-                    .then(function (htmlText) {
-                      var temp2 = document.createElement('div');
-                      temp2.innerHTML = htmlText;
-                      var remote2 = temp2.querySelector('[data-remote-panel]');
-                      if (remote2) {
-                        localPanel.innerHTML = remote2.innerHTML;
-                      }
-                    })
-                    .catch(function () {});
-                });
-              }
+                  .then(function (htmlText) {
+                    var temp2 = document.createElement('div');
+                    temp2.innerHTML = htmlText;
+                    var remote2 = temp2.querySelector('[data-remote-panel="' + type + '"]');
+                    if (remote2) {
+                      localPanel.innerHTML = remote2.innerHTML;
+                    }
+
+                    scrollToTabs();
+                  })
+                  .catch(function () {});
+              });
             })
             .catch(function () {
               var localPanel = panels[type];
@@ -482,8 +530,8 @@
             });
         }
 
-        fetchPanel('article', 'am-main-search-articles');
-        fetchPanel('page', 'am-main-search-pages');
+        fetchPanel('article');
+        fetchPanel('page');
       })();
 
       if (window.amInitMainSearchPredictive) {
@@ -493,10 +541,44 @@
 
     window.amInitMainSearch = initAmMainSearch;
 
+    // 前台初始化
     document.addEventListener('DOMContentLoaded', function () {
       var section = document.querySelector('[data-section-type="am-main-search"]');
       if (!section) return;
       initAmMainSearch(section);
+    });
+
+    // Theme Editor: section 加载时重新初始化
+    document.addEventListener('shopify:section:load', function (event) {
+      var container = event.target;
+      if (!container) return;
+
+      var section = container.querySelector('[data-section-type="am-main-search"]');
+      if (!section) return;
+
+      initAmMainSearch(section);
+    });
+
+    // Theme Editor: section 被选中时（例如点左侧 section 名称）
+    document.addEventListener('shopify:section:select', function (event) {
+      var container = event.target;
+      if (!container) return;
+
+      var section = container.querySelector('[data-section-type="am-main-search"]');
+      if (!section) return;
+
+      initAmMainSearch(section);
+    });
+
+    // 可选：section 卸载时清理标记（防止再次加载时无法重初始化）
+    document.addEventListener('shopify:section:unload', function (event) {
+      var container = event.target;
+      if (!container) return;
+
+      var section = container.querySelector('[data-section-type="am-main-search"]');
+      if (!section) return;
+
+      section.__amMainSearchInitialized = false;
     });
   })();
 {% endjavascript %}
@@ -514,6 +596,82 @@
       "max": 6,
       "step": 1,
       "default": 4
+    },
+    {
+      "type": "header",
+      "content": "t:pagination.settings.header"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_pagination",
+      "label": "t:pagination.settings.use_custom_pagination",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "products_results_per_page",
+      "label": "t:pagination.settings.products_results_per_page",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "default": 12,
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
+    },
+    {
+      "type": "range",
+      "id": "articles_results_per_page",
+      "label": "t:pagination.settings.articles_results_per_page",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "default": 12,
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
+    },
+    {
+      "type": "range",
+      "id": "pages_results_per_page",
+      "label": "t:pagination.settings.pages_results_per_page",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "default": 12,
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
+    },
+    {
+      "type": "header",
+      "content": "t:blogs.settings.cards_header"
+    },
+    {
+      "type": "select",
+      "id": "articles_image_ratio",
+      "label": "t:blogs.settings.image_ratio",
+      "default": "square",
+      "options": [
+        {
+          "value": "natural",
+          "label": "t:blogs.settings.image_ratio__natural"
+        },
+        {
+          "value": "square",
+          "label": "t:blogs.settings.image_ratio__square"
+        },
+        {
+          "value": "standard",
+          "label": "t:blogs.settings.image_ratio__standard"
+        },
+        {
+          "value": "landscape",
+          "label": "t:blogs.settings.image_ratio__landscape"
+        },
+        {
+          "value": "portrait",
+          "label": "t:blogs.settings.image_ratio__portrait"
+        },
+        {
+          "value": "wide",
+          "label": "t:blogs.settings.image_ratio__wide"
+        }
+      ]
     }
   ],
   "presets": [

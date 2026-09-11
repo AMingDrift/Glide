@@ -4,7 +4,7 @@
     class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection' %}"
     data-section-id="{{ section.id }}"
     data-section-type="am-main-collection"
-    style="--grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+    style="--am-grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
   >
     {%- liquid
       assign current_sort_by = collection.sort_by | default: collection.default_sort_by
@@ -34,11 +34,19 @@
       {% render 'collection-controls', collection: collection, current_sort_by: current_sort_by %}
     </form>
 
-    {% paginate collection.products by section.settings.results_per_page %}
+    {%- liquid
+      assign per_page = settings.pagination_results_per_page
+
+      if section.settings.use_custom_pagination and section.settings.results_per_page != blank
+        assign per_page = section.settings.results_per_page
+      endif
+    -%}
+
+    {% paginate collection.products by per_page %}
       <div class="am-main-collection__results-wrapper is-loading is-loading--initial" data-products-area>
         {% if collection.products_count > 0 %}
           <div class="am-main-collection__results">
-            <div class="am-main-collection__grid">
+            <div class="am-main-collection__grid am-card-grid">
               {% for product in collection.products %}
                 {% render 'product-card', product: product %}
               {% endfor %}
@@ -104,7 +112,6 @@
   }
 
   .am-main-collection__grid {
-    display: grid;
     gap: 1rem;
   }
 
@@ -135,7 +142,7 @@
   }
 
   .am-main-collection--view-grid .am-main-collection__grid {
-    grid-template-columns: repeat(var(--grid-columns-desktop, 4), minmax(0, 1fr));
+    /* 这里可以只作为状态类，如果不需要额外样式，可以为空 */
   }
 
   .am-main-collection--view-grid .product-card {
@@ -227,13 +234,24 @@
       "default": true
     },
     {
+      "type": "header",
+      "content": "t:pagination.settings.header"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_pagination",
+      "label": "t:pagination.settings.use_custom_pagination",
+      "default": false
+    },
+    {
       "type": "range",
       "id": "results_per_page",
-      "label": "Results per page",
-      "min": 6,
+      "label": "t:pagination.settings.results_per_page",
+      "min": 4,
       "max": 48,
       "step": 2,
-      "default": 12
+      "default": 12,
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
     },
     {
       "type": "range",

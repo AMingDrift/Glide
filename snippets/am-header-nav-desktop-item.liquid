@@ -26,7 +26,7 @@
     <span class="am-header__nav-parent">
       <a
         href="{{ link.url }}"
-        class="am-header__nav-link"
+        class="am-header__nav-link u-link-nav"
         {% if link.current %}
           aria-current="page"
         {% endif %}
@@ -57,7 +57,7 @@
               <span class="am-header__nav-submenu-link">
                 <a
                   href="{{ child.url }}"
-                  class="am-header__nav-submenu-link-text"
+                  class="am-header__nav-submenu-link-text u-link-nav"
                   {% if child.current %}
                     aria-current="page"
                   {% endif %}
@@ -89,7 +89,7 @@
                   aria-current="page"
                 {% endif %}
               >
-                <span class="am-header__nav-submenu-link-text">
+                <span class="am-header__nav-submenu-link-text u-link-nav">
                   {{ child.title }}
                 </span>
               </a>
@@ -104,7 +104,7 @@
     {%- endcomment -%}
     <a
       href="{{ link.url }}"
-      class="am-header__nav-link"
+      class="am-header__nav-link u-link-nav"
       {% if link.current %}
         aria-current="page"
       {% endif %}

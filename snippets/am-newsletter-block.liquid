@@ -30,9 +30,12 @@
   {% form 'customer', class: 'am-footer__newsletter-form' %}
     {{ form.errors | default_errors }}
 
+    {% liquid
+      assign input_button_id = 'FooterEmail-' | append: section.id
+    %}
     {%
       render 'components-input-button-group',
-      id: 'FooterEmail-' | append: section.id,
+      id: input_button_id,
       input_type: 'email',
       input_name: 'contact[email]',
       input_placeholder_t: 'footer.newsletter.email_placeholder',
