@@ -392,7 +392,7 @@ ol {
 
 /* RTE 标题层级专用字号变量（h1–h6 递减） */
 :root {
-  --heading-font-scale: 1;
+  --heading-font-scale: 0.8;
 
   --h1-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.75);
   --h2-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.35);
