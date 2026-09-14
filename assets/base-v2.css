@@ -390,39 +390,74 @@ ol {
    - 标题、段落、列表、图片、链接、表格、分割线、引用、代码
    ========================================================= */
 
-/* 标题：正文内小标题为主，h2/h3 为主力，h4–h6 降级到接近正文 */
+/* RTE 标题层级专用字号变量（h1–h6 递减） */
+:root {
+  --heading-font-scale: 1;
+
+  --h1-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.75);
+  --h2-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.35);
+  --h3-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 1.1);
+  --h4-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.95);
+  --h5-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.85);
+  --h6-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.75);
+}
+
+/* 标题：h1–h6 递减层级 */
+
+.rte-article-body h1 {
+  font-size: var(--h1-font-size);
+  line-height: 1.3;
+  margin-top: 1.6em;
+  margin-bottom: 0.7em;
+  letter-spacing: normal;
+}
 
 .rte-article-body h2 {
-  font-size: var(--body-font-size-large);
-  line-height: 1.5;
-  margin-top: 1.4em;
+  font-size: var(--h2-font-size);
+  line-height: 1.35;
+  margin-top: 1.5em;
   margin-bottom: 0.6em;
   letter-spacing: normal;
 }
 
 .rte-article-body h3 {
-  font-size: var(--body-font-size);
-  line-height: 1.5;
-  margin-top: 1.2em;
+  font-size: var(--h3-font-size);
+  line-height: 1.4;
+  margin-top: 1.4em;
   margin-bottom: 0.5em;
   letter-spacing: normal;
 }
 
-/* 段落后紧接小标题时，加一点额外间距，形成小节感 */
-.rte-article-body p + h2,
-.rte-article-body p + h3 {
-  margin-top: 1.6em;
+.rte-article-body h4 {
+  font-size: var(--h4-font-size);
+  line-height: 1.4;
+  margin-top: 1.3em;
+  margin-bottom: 0.5em;
+  letter-spacing: normal;
 }
 
-/* h4–h6：很少用，基本降级为接近正文的小标题 */
-.rte-article-body h4,
-.rte-article-body h5,
-.rte-article-body h6 {
-  font-size: var(--body-font-size);
-  line-height: 1.5;
-  margin-top: 1.0em;
+.rte-article-body h5 {
+  font-size: var(--h5-font-size);
+  line-height: 1.4;
+  margin-top: 1.2em;
   margin-bottom: 0.4em;
   letter-spacing: normal;
+}
+
+.rte-article-body h6 {
+  font-size: var(--h6-font-size);
+  line-height: 1.4;
+  margin-top: 1.1em;
+  margin-bottom: 0.4em;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* 段落后紧接小标题时，加一点额外间距，形成小节感 */
+.rte-article-body p + h1,
+.rte-article-body p + h2,
+.rte-article-body p + h3 {
+  margin-top: 1.7em;
 }
 
 /* 段落：整体偏松，便于阅读长文 */
