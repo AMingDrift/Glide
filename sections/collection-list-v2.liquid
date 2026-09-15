@@ -1,10 +1,20 @@
 <section
-  class="collection-list-v2 color-{{ section.settings.color_scheme }} collection-list-v2--mobile-cols-{{ section.settings.columns_mobile }} collection-list-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
+  class="collection-list-v2 color-{{ section.settings.color_scheme }} collection-list-v2--mobile-cols-{{ section.settings.columns_mobile }} collection-list-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
   id="collection-list-v2-{{ section.id }}"
+  {% if settings.animations_reveal_on_scroll %}
+    data-cascade
+    style="--animation-order: 1;"
+  {% endif %}
 >
   {%- assign selected_collections = section.settings.collections -%}
 
-  <div class="collection-list-v2__header">
+  <div
+    class="collection-list-v2__header{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: 2;"
+    {% endif %}
+  >
     <div class="collection-list-v2__header-text">
       {% if section.settings.heading != blank %}
         <h2 class="collection-list-v2__heading">{{ section.settings.heading | escape }}</h2>
@@ -31,7 +41,13 @@
     {% capture carousel_items %}
       {% for collection in selected_collections %}
         {% if collection %}
-          <article class="collection-list-v2__item carousel-core__item">
+          <article
+            class="collection-list-v2__item carousel-core__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
             <a href="{{ collection.url }}" class="collection-list-v2__image-link">
               {%- assign collection_image = collection.image | default: collection.products.first.featured_image -%}
               <div class="collection-list-v2__image-wrapper">
@@ -75,7 +91,15 @@
       autoplay_interval: section.settings.autoplay_interval
     %}
   {% else %}
-    <p class="collection-list-v2__empty">No collections selected.</p>
+    <p
+      class="collection-list-v2__empty{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      {% if settings.animations_reveal_on_scroll %}
+        data-cascade
+        style="--animation-order: 2;"
+      {% endif %}
+    >
+      No collections selected.
+    </p>
   {% endif %}
 </section>
 
