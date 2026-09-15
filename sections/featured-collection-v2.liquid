@@ -1,6 +1,10 @@
 <section
-  class="featured-collection-v2 color-{{ section.settings.color_scheme }} featured-collection-v2--mobile-cols-{{ section.settings.columns_mobile }} featured-collection-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
+  class="featured-collection-v2 color-{{ section.settings.color_scheme }} featured-collection-v2--mobile-cols-{{ section.settings.columns_mobile }} featured-collection-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
   id="featured-collection-v2-{{ section.id }}"
+  {% if settings.animations_reveal_on_scroll %}
+    data-cascade
+    style="--animation-order: 1;"
+  {% endif %}
 >
   {%- liquid
     assign collection = section.settings.collection
@@ -10,7 +14,13 @@
     endif
   -%}
 
-  <div class="featured-collection-v2__header">
+  <div
+    class="featured-collection-v2__header{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: 2;"
+    {% endif %}
+  >
     <div class="featured-collection-v2__header-text">
       {% if section.settings.heading != blank %}
         <h2 class="featured-collection-v2__heading">{{ section.settings.heading | escape }}</h2>
@@ -47,7 +57,15 @@
       autoplay_interval: section.settings.autoplay_interval
     %}
   {% else %}
-    <p class="featured-collection-v2__empty">No products found in this collection.</p>
+    <p
+      class="featured-collection-v2__empty{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      {% if settings.animations_reveal_on_scroll %}
+        data-cascade
+        style="--animation-order: 2;"
+      {% endif %}
+    >
+      No products found in this collection.
+    </p>
   {% endif %}
 </section>
 
