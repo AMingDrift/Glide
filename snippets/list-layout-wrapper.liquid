@@ -17,6 +17,7 @@
   @param {string} [loop] - 'true' | 'false'，默认 'false'
   @param {string} [show_arrows] - 'true' | 'false'，默认 'true'
   @param {string} [drag] - 'true' | 'false'，默认 'true'
+  @param {number} [animation_order] - Optional container animation order when reveal on scroll is enabled
 {% enddoc %}
 
 {%- liquid
@@ -44,10 +45,12 @@
   elsif mobile_cols == '2'
     assign root_classes = root_classes | append: ' carousel-core--mobile-cols-2'
   endif
+
+  assign container_animation_order = animation_order | default: 3
 -%}
 
 <carousel-core
-  class="{{ root_classes }}"
+  class="{{ root_classes }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
   {% if section_id %}
     data-section-id="{{ section_id }}"
   {% endif %}
@@ -58,6 +61,10 @@
   data-carousel-loop="{{ loop_val }}"
   data-carousel-show-arrows="{{ arrows }}"
   data-carousel-drag="{{ drag }}"
+  {% if settings.animations_reveal_on_scroll %}
+    data-cascade
+    style="--animation-order: {{ container_animation_order }};"
+  {% endif %}
 >
   <div class="{{ namespace }}__viewport carousel-core__viewport">
     <div class="{{ namespace }}__slider carousel-core__track" data-carousel-track>
