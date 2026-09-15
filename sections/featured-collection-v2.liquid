@@ -43,8 +43,12 @@
   {% if collection and collection.products_count > 0 %}
     {% capture carousel_items %}
       {% for product in collection.products limit: products_to_show %}
-        {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
-      {% endfor %}
+  {% render 'product-card',
+    product: product,
+    wrapper_class: 'carousel-core__item',
+    index: forloop.index
+  %}
+{% endfor %}
     {% endcapture %}
 
     {% render 'list-layout-wrapper',
