@@ -1,10 +1,13 @@
 {% if collection %}
   <section
     id="am-main-collection-{{ section.id }}"
-    class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection' %}"
+    class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection' %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
     data-section-id="{{ section.id }}"
     data-section-type="am-main-collection"
-    style="--am-grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+    style="--am-grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};{% if settings.animations_reveal_on_scroll %} --animation-order: 1;{% endif %}"
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+    {% endif %}
   >
     {%- liquid
       assign current_sort_by = collection.sort_by | default: collection.default_sort_by
@@ -12,10 +15,14 @@
 
     <form
       id="am-main-collection-filters-form-{{ section.id }}"
-      class="am-main-collection__filters-wrapper"
+      class="am-main-collection__filters-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
       method="get"
       data-main-collection-filters
       data-resource-filters
+      {% if settings.animations_reveal_on_scroll %}
+        data-cascade
+        style="--animation-order: 2;"
+      {% endif %}
     >
       <header class="am-main-collection__header">
         <div class="am-main-collection__title-area">
@@ -45,17 +52,31 @@
     {% paginate collection.products by per_page %}
       <div class="am-main-collection__results-wrapper is-loading is-loading--initial" data-products-area>
         {% if collection.products_count > 0 %}
-          <div class="am-main-collection__results">
+          <div
+            class="am-main-collection__results{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: 3;"
+            {% endif %}
+          >
             <div class="am-main-collection__grid am-card-grid">
               {% for product in collection.products %}
-                {% render 'product-card', product: product %}
+                {% render 'product-card', product: product, index: forloop.index %}
               {% endfor %}
             </div>
 
             {% render 'am-pagination', paginate: paginate %}
           </div>
         {% else %}
-          <p class="am-main-collection__empty">No products found in this collection.</p>
+          <p
+            class="am-main-collection__empty{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: 3;"
+            {% endif %}
+          >
+            No products found in this collection.
+          </p>
         {% endif %}
       </div>
 
@@ -142,7 +163,7 @@
   }
 
   .am-main-collection--view-grid .am-main-collection__grid {
-    /* 这里可以只作为状态类，如果不需要额外样式，可以为空 */
+    /* 状态类，如果不需要额外样式，可以保持为空 */
   }
 
   .am-main-collection--view-grid .product-card {
