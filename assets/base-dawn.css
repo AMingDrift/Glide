@@ -3280,7 +3280,7 @@ details-disclosure > details {
   }
 
   .scroll-trigger.animate--slide-in {
-    transform: translateY(2rem);
+    transform: translateY(5rem);
   }
 
   .scroll-trigger:not(.scroll-trigger--offscreen).animate--fade-in {
@@ -3309,7 +3309,7 @@ details-disclosure > details {
 
   @keyframes slideIn {
     from {
-      transform: translateY(2rem);
+      transform: translateY(5rem);
       opacity: 0.01;
     }
     to {
