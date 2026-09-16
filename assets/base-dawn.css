@@ -3280,7 +3280,7 @@ details-disclosure > details {
   }
 
   .scroll-trigger.animate--slide-in {
-    transform: translateY(5rem);
+    transform: translateY(0);
   }
 
   .scroll-trigger:not(.scroll-trigger--offscreen).animate--fade-in {
