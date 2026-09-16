@@ -3279,8 +3279,14 @@ details-disclosure > details {
     opacity: 0.01;
   }
 
+  /* 静态终态：在正常位置 */
   .scroll-trigger.animate--slide-in {
     transform: translateY(0);
+  }
+
+  /* 还没进入视口前：offscreen 偏移 */
+  .scroll-trigger.animate--slide-in.scroll-trigger--offscreen {
+    transform: translateY(2rem); /* 或你想要的 5rem */
   }
 
   .scroll-trigger:not(.scroll-trigger--offscreen).animate--fade-in {
@@ -3309,7 +3315,7 @@ details-disclosure > details {
 
   @keyframes slideIn {
     from {
-      transform: translateY(5rem);
+      transform: translateY(2rem);
       opacity: 0.01;
     }
     to {
