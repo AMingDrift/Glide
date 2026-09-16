@@ -4,17 +4,26 @@
 {%- endcomment -%}
 
 <section
-  class="am-main-search am-main-search--products"
+  class="am-main-search am-main-search--products{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
   data-section-id="{{ section.id }}"
   data-section-type="am-main-search"
-  style="--am-grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};"
+  style="--am-grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};{% if settings.animations_reveal_on_scroll %} --animation-order: 1;{% endif %}"
   data-products-per-page="{% if section.settings.use_custom_pagination and section.settings.products_results_per_page %}{{ section.settings.products_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
   data-articles-per-page="{% if section.settings.use_custom_pagination and section.settings.articles_results_per_page %}{{ section.settings.articles_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
   data-pages-per-page="{% if section.settings.use_custom_pagination and section.settings.pages_results_per_page %}{{ section.settings.pages_results_per_page }}{% else %}{{ settings.pagination_results_per_page }}{% endif %}"
+  {% if settings.animations_reveal_on_scroll %}
+    data-cascade
+  {% endif %}
 >
   {% assign am_products_count = search.results_count | default: 0 %}
 
-  <div class="am-main-search__search-bar">
+  <div
+    class="am-main-search__search-bar{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: 2;"
+    {% endif %}
+  >
     {% render 'am-search-form-base',
       form_id: 'am-main-search-form',
       form_class: 'am-main-search__search-form',
@@ -29,7 +38,14 @@
     {% render 'am-main-search-predictive', id: 'am-main-search-predictive', limit: 6 %}
   </div>
 
-  <div class="am-main-search__tabs" data-am-search-tabs>
+  <div
+    class="am-main-search__tabs{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    data-am-search-tabs
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: 3;"
+    {% endif %}
+  >
     <button
       type="button"
       class="am-main-search__tab button--pill-toggle--invert am-main-search__tab--product"
@@ -70,12 +86,16 @@
   %}
   <form
     id="{{ filters_form_id }}"
-    class="am-main-search__filters-wrapper"
+    class="am-main-search__filters-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
     method="get"
     action="{{ routes.search_url }}"
     role="search"
     data-main-search-filters
     data-resource-filters
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: 4;"
+    {% endif %}
   >
     {% if search.terms != blank %}
       <input type="hidden" name="q" value="{{ search.terms | escape }}">
@@ -126,7 +146,14 @@
     endif
   -%}
 
-  <div class="am-main-search__panels" data-am-search-panels>
+  <div
+    class="am-main-search__panels{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+    data-am-search-panels
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: 5;"
+    {% endif %}
+  >
     {% paginate search.results by per_page %}
       {%- comment -%} Products panel {%- endcomment -%}
       <div
@@ -136,7 +163,13 @@
       >
         <div class="am-main-search__results-wrapper is-loading is-loading--initial" data-products-area>
           {% if search.performed and search.results_count > 0 %}
-            <div class="am-main-search__results">
+            <div
+              class="am-main-search__results{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+              {% if settings.animations_reveal_on_scroll %}
+                data-cascade
+                style="--animation-order: 6;"
+              {% endif %}
+            >
               <div class="am-card-grid">
                 {% for item in search.results %}
                   {% if item.object_type == 'product' %}
@@ -148,7 +181,13 @@
               {% render 'am-pagination', paginate: paginate %}
             </div>
           {% elsif search.performed and search.terms != blank %}
-            <p class="am-main-search__empty">
+            <p
+              class="am-main-search__empty{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+              {% if settings.animations_reveal_on_scroll %}
+                data-cascade
+                style="--animation-order: 6;"
+              {% endif %}
+            >
               {{ 'search.results.empty' | t }}
             </p>
           {% endif %}
@@ -281,7 +320,6 @@
     width: 100%;
   }
 
-  /* tabs 自身只做容器，视觉交给 .button--pill-toggle */
   .am-main-search__tab {
     padding: 0;
     border: none;
@@ -364,7 +402,6 @@
       section.__amMainSearchInitialized = true;
 
       function scrollToTabs() {
-        // TODO: 封装 scrollToElement(targetEl, options) 工具
         if (window.Shopify && Shopify.designMode) return;
 
         var tabsEl = section.querySelector('[data-am-search-tabs]');
@@ -382,7 +419,7 @@
           headerHeight = headerEl.offsetHeight || 0;
         }
 
-        var extraMargin = 16; // 你可以调大一点，比如 24
+        var extraMargin = 16;
         var offset = headerHeight + extraMargin;
 
         var targetTop = rect.top + window.scrollY - offset;
@@ -541,14 +578,12 @@
 
     window.amInitMainSearch = initAmMainSearch;
 
-    // 前台初始化
     document.addEventListener('DOMContentLoaded', function () {
       var section = document.querySelector('[data-section-type="am-main-search"]');
       if (!section) return;
       initAmMainSearch(section);
     });
 
-    // Theme Editor: section 加载时重新初始化
     document.addEventListener('shopify:section:load', function (event) {
       var container = event.target;
       if (!container) return;
@@ -559,7 +594,6 @@
       initAmMainSearch(section);
     });
 
-    // Theme Editor: section 被选中时（例如点左侧 section 名称）
     document.addEventListener('shopify:section:select', function (event) {
       var container = event.target;
       if (!container) return;
@@ -570,7 +604,6 @@
       initAmMainSearch(section);
     });
 
-    // 可选：section 卸载时清理标记（防止再次加载时无法重初始化）
     document.addEventListener('shopify:section:unload', function (event) {
       var container = event.target;
       if (!container) return;
