@@ -13,11 +13,17 @@
       "type": "am-main-search",
       "name": "am Main search",
       "settings": {
-        "grid_columns_desktop": 4
+        "grid_columns_desktop": 4,
+        "use_custom_pagination": false,
+        "products_results_per_page": 12,
+        "articles_results_per_page": 12,
+        "pages_results_per_page": 12,
+        "articles_image_ratio": "square"
       }
     },
     "main": {
       "type": "main-search",
+      "disabled": true,
       "settings": {
         "columns_desktop": 4,
         "columns_mobile": "2",
