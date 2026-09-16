@@ -55,7 +55,6 @@
       "settings": {
         "width": "am-page-width",
         "banner_height": 640,
-        "content_alignment": "center",
         "horizontal_alignment": "center",
         "vertical_alignment": "center",
         "content_offset_x": 0,
@@ -64,6 +63,45 @@
         "image_mobile": "shopify://shop_images/stylish-summer-necklace.jpg",
         "overlay_opacity": 15,
         "color_scheme": "scheme-5"
+      }
+    },
+    "featured_collection_v2_qCN8EJ": {
+      "type": "featured-collection-v2",
+      "name": "Featured collection V2",
+      "settings": {
+        "color_scheme": "scheme-4",
+        "heading": "Featured products",
+        "subheading": "Curated picks for your next session.",
+        "collection": "much-collection",
+        "products_to_show": 8,
+        "columns_mobile": "1",
+        "desktop_layout": "carousel",
+        "enable_autoplay": true,
+        "autoplay_interval": 3,
+        "show_view_all": true
+      }
+    },
+    "collection_list_v2_9mhR73": {
+      "type": "collection-list-v2",
+      "name": "Collection list V2",
+      "settings": {
+        "color_scheme": "scheme-4",
+        "heading": "Collections",
+        "subheading": "Explore our curated collections.",
+        "collections": [
+          "automated-collection",
+          "b2",
+          "bestsellers-collection",
+          "featured-products",
+          "hydrogen",
+          "much-collection"
+        ],
+        "columns_mobile": "2",
+        "desktop_layout": "grid",
+        "enable_autoplay": false,
+        "autoplay_interval": 4,
+        "show_view_all": true,
+        "view_all_link": "shopify://collections"
       }
     },
     "rich_text_amd_UhYWef": {
@@ -125,45 +163,6 @@
         "padding_top": 28,
         "padding_bottom": 28,
         "color_scheme": "scheme-4"
-      }
-    },
-    "featured_collection_v2_qCN8EJ": {
-      "type": "featured-collection-v2",
-      "name": "Featured collection V2",
-      "settings": {
-        "color_scheme": "scheme-4",
-        "heading": "Featured products",
-        "subheading": "Curated picks for your next session.",
-        "collection": "much-collection",
-        "products_to_show": 8,
-        "columns_mobile": "1",
-        "desktop_layout": "carousel",
-        "enable_autoplay": true,
-        "autoplay_interval": 3,
-        "show_view_all": true
-      }
-    },
-    "collection_list_v2_9mhR73": {
-      "type": "collection-list-v2",
-      "name": "Collection list V2",
-      "settings": {
-        "color_scheme": "scheme-4",
-        "heading": "Collections",
-        "subheading": "Explore our curated collections.",
-        "collections": [
-          "automated-collection",
-          "b2",
-          "bestsellers-collection",
-          "featured-products",
-          "hydrogen",
-          "much-collection"
-        ],
-        "columns_mobile": "2",
-        "desktop_layout": "grid",
-        "enable_autoplay": false,
-        "autoplay_interval": 4,
-        "show_view_all": true,
-        "view_all_link": "shopify://collections"
       }
     },
     "featured_product_v2_ReHmNV": {
@@ -623,9 +622,9 @@
   },
   "order": [
     "image_banner_v2_AQ9cbt",
-    "rich_text_amd_UhYWef",
     "featured_collection_v2_qCN8EJ",
     "collection_list_v2_9mhR73",
+    "rich_text_amd_UhYWef",
     "featured_product_v2_ReHmNV",
     "featured_product_v2_niD6tp",
     "featured_product_v2_3MJmjN",
