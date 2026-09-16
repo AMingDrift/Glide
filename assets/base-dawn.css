@@ -3285,9 +3285,10 @@ details-disclosure > details {
     will-change: transform, opacity;
   }
 
-  /* 还没进入视口前：offscreen 偏移 */
+  /* 仅在 offscreen 状态下才有偏移 */
   .scroll-trigger.animate--slide-in.scroll-trigger--offscreen {
-    transform: translateY(2rem); /* 或你想要的 5rem */
+    transform: translateY(2rem);
+    opacity: 0;
   }
 
   .scroll-trigger:not(.scroll-trigger--offscreen).animate--fade-in {
