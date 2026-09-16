@@ -3313,6 +3313,7 @@ details-disclosure > details {
     transform: translateY(0);
   }
 
+  /* 动画还是从 2rem → 0 */
   @keyframes slideIn {
     from {
       transform: translateY(2rem);
