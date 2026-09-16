@@ -3279,9 +3279,10 @@ details-disclosure > details {
     opacity: 0.01;
   }
 
-  /* 静态终态：在正常位置 */
+  /* 静态终态：不带 transform，不制造 stacking context */
   .scroll-trigger.animate--slide-in {
-    transform: translateY(0);
+    /* 不写 transform 了，只保留需要的话可以加 will-change */
+    will-change: transform, opacity;
   }
 
   /* 还没进入视口前：offscreen 偏移 */
