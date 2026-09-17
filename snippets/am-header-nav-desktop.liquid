@@ -8,6 +8,7 @@
 
 {% if menu and menu.links.size > 0 %}
   <nav class="am-header__nav" aria-label="Main navigation">
+    {%- comment -%} 左箭头按钮（桌面由 JS 控制显隐） {%- endcomment -%}
     <button
       type="button"
       class="am-header__scroll-btn am-header__scroll-btn--left"
@@ -19,6 +20,7 @@
       </span>
     </button>
 
+    {%- comment -%} 可横向滚动区域 {%- endcomment -%}
     <div class="am-header__center-scroll-area">
       <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
         {% for link in menu.links %}
@@ -27,6 +29,7 @@
       </ul>
     </div>
 
+    {%- comment -%} 右箭头按钮 {%- endcomment -%}
     <button
       type="button"
       class="am-header__scroll-btn am-header__scroll-btn--right"
@@ -47,11 +50,204 @@
 
   @media (min-width: 1024px) {
     .am-header__nav {
+      /* 原来：display: block; 改成 flex，方便两侧放箭头，中间放菜单 */
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
     }
+
+    /* 通用列表 reset */
+    .am-header__nav-list,
+    .am-header__nav-submenu-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* 顶层菜单列表（一级） */
+    .am-header__nav-list--level-1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .am-header__nav-item,
+    .am-header__nav-submenu-item {
+      position: relative;
+    }
+
+    /* 顶层链接样式（下划线与颜色交给 .u-link-nav） */
+    .am-header__nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.875rem;
+      padding-block: 0.25rem;
+    }
+
+    .am-header__nav-link[aria-current='page'] {
+      font-weight: 600;
+    }
+
+    /* 顶部导航：当前页面链接 = active 状态 */
+    .am-header__nav-link[aria-current='page'].u-link-nav::after {
+      transform: scaleX(1);
+    }
+
+    .am-header__nav-parent {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .am-header__nav-parent-label {
+      position: relative;
+    }
+
+    .am-header__nav-parent-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 0.15rem;
+    }
+
+    /* ===== 通用 submenu 基类（主要给二级 dropdown 用） ===== */
+    .am-header__nav-submenu {
+      position: absolute;
+      left: 0;
+      top: 100%;
+      margin-top: 0;
+      min-width: 12rem;
+      padding: 0.5rem 0.75rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-0.75rem, 0);
+      transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
+      z-index: var(--z-index-header-popup);
+      background-color: rgb(var(--color-background));
+    }
+
+    /* 顶部 hover 桥：防止从一级移到二级时“掉下去”导致闪烁 */
+    .am-header__nav-submenu::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -8px;
+      height: 8px;
+    }
+
+    .am-header__nav-submenu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    /* 通用 hover：只负责显示/隐藏，不改 transform（位移交给更具体的规则） */
+    .am-header__nav-item--has-children:hover > .am-header__nav-submenu,
+    .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu,
+    .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu,
+    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu,
+    .am-header__nav-submenu:hover,
+    .am-header__nav-submenu:focus-within {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ===== 二级 dropdown：从一级 panel 下方浮出 ===== */
+    .am-header__nav-submenu--level-2 {
+      top: 100%;
+      left: 0;
+      margin-top: 0;
+      margin-left: 0;
+    }
+
+    .am-header__nav-item--has-children:hover > .am-header__nav-submenu--level-2,
+    .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu--level-2,
+    .am-header__nav-submenu--level-2:hover,
+    .am-header__nav-submenu--level-2:focus-within {
+      transform: translate(-0.75rem, 0.5rem);
+    }
+
+    /* ===== 三级及更深：从当前二级项右侧横向展开的 fly-out ===== */
+    .am-header__nav-submenu--level-3,
+    .am-header__nav-submenu--deeper {
+      top: 0;
+      left: 100%;
+      margin-top: 0;
+      margin-left: 0;
+      transform: translate(1.25rem, -0.5rem);
+    }
+
+    .am-header__nav-submenu--level-3::before,
+    .am-header__nav-submenu--deeper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -20px;
+      width: 20px;
+      height: auto;
+    }
+
+    .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu--level-3,
+    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu--level-3,
+    .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu--deeper,
+    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu--deeper {
+      transform: translate(1.4rem, -0.5rem);
+    }
+
+    .am-header__nav-submenu--level-3:hover,
+    .am-header__nav-submenu--level-3:focus-within,
+    .am-header__nav-submenu--deeper:hover,
+    .am-header__nav-submenu--deeper:focus-within {
+      /* 保持当前 transform */
+    }
+
+    /* 多级子菜单中的 chevron 朝右 */
+    .am-header__nav-submenu-item--has-children .am-header__nav-parent-chevron .icon-chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* 当 JS 把子菜单挂到 <body> 下时启用 */
+    .am-header__nav-submenu--detached {
+      position: fixed;
+      margin: 0;
+      transform: translateY(-4px) !important;
+    }
+
+    .am-header__nav-submenu--detached.am-header__nav-submenu--visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) !important;
+    }
+
+    /* 二级/三级列表中的链接样式 */
+    .am-header__nav-submenu-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.25rem 0;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      text-decoration: none;
+      color: rgba(var(--color-foreground), 0.9);
+    }
+
+    .am-header__nav-submenu-link-text {
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .am-header__nav-submenu-link[aria-current='page'] .am-header__nav-submenu-link-text {
+      font-weight: 600;
+    }
+
+    /* ========= 追加：横向滚动 + 箭头 ========= */
 
     .am-header__center-scroll-area {
       flex: 1 1 auto;
@@ -66,8 +262,9 @@
       display: none;
     }
 
-    .am-header__nav-list--level-1 {
-      display: inline-flex;
+    /* 一级菜单在 scroll-area 内一行展示、不换行 */
+    .am-header__center-scroll-area > .am-header__nav-list--level-1 {
+      display: inline-flex; /* 覆盖上面 display:flex */
       white-space: nowrap;
     }
 
