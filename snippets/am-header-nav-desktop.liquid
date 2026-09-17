@@ -8,11 +8,35 @@
 
 {% if menu and menu.links.size > 0 %}
   <nav class="am-header__nav" aria-label="Main navigation">
-    <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
-      {% for link in menu.links %}
-        {% render 'am-header-nav-desktop-item', link: link, level: 1 %}
-      {% endfor %}
-    </ul>
+    <button
+      type="button"
+      class="am-header__scroll-btn am-header__scroll-btn--left"
+      aria-label="Scroll navigation left"
+      hidden
+    >
+      <span aria-hidden="true" class="am-header__scroll-icon">
+        {% render 'icon-chevron-left', class: 'am-header__scroll-icon-svg', width: 16, height: 16 %}
+      </span>
+    </button>
+
+    <div class="am-header__center-scroll-area">
+      <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
+        {% for link in menu.links %}
+          {% render 'am-header-nav-desktop-item', link: link, level: 1 %}
+        {% endfor %}
+      </ul>
+    </div>
+
+    <button
+      type="button"
+      class="am-header__scroll-btn am-header__scroll-btn--right"
+      aria-label="Scroll navigation right"
+      hidden
+    >
+      <span aria-hidden="true" class="am-header__scroll-icon">
+        {% render 'icon-chevron-right', class: 'am-header__scroll-icon-svg', width: 16, height: 16 %}
+      </span>
+    </button>
   </nav>
 {% endif %}
 
@@ -23,485 +47,53 @@
 
   @media (min-width: 1024px) {
     .am-header__nav {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
     }
 
-    /* 通用列表 reset */
-    .am-header__nav-list,
-    .am-header__nav-submenu-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
+    .am-header__center-scroll-area {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: hidden; /* 通过按钮滚动，不显示条 */
+      overflow-y: visible;
+      text-align: center;
+      scrollbar-width: none;
     }
 
-    /* 顶层菜单列表（一级） */
+    .am-header__center-scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
     .am-header__nav-list--level-1 {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1.5rem;
-    }
-
-    .am-header__nav-item,
-    .am-header__nav-submenu-item {
-      position: relative;
-    }
-
-    /* 顶层链接样式（下划线与颜色交给 .u-link-nav） */
-    .am-header__nav-link {
       display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      font-size: 0.875rem;
-      padding-block: 0.25rem;
-    }
-
-    .am-header__nav-link[aria-current='page'] {
-      font-weight: 600;
-    }
-
-    /* 顶部导航：当前页面链接 = active 状态 */
-    .am-header__nav-link[aria-current='page'].u-link-nav::after {
-      transform: scaleX(1);
-    }
-
-    .am-header__nav-parent {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-    }
-
-    .am-header__nav-parent-label {
-      position: relative;
-    }
-
-    .am-header__nav-parent-chevron {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-left: 0.15rem;
-    }
-
-    /* ===== 通用 submenu 基类（主要给二级 dropdown 用） ===== */
-    .am-header__nav-submenu {
-      position: absolute;
-      left: 0;
-      top: 100%;
-      margin-top: 0;
-      min-width: 12rem;
-      padding: 0.5rem 0.75rem;
-      opacity: 0;
-      visibility: hidden;
-      transform: translate(-0.75rem, 0);
-      transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
-      z-index: var(--z-index-header-popup);
-      background-color: rgb(var(--color-background));
-    }
-
-    /* 顶部 hover 桥：防止从一级移到二级时“掉下去”导致闪烁 */
-    .am-header__nav-submenu::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: -8px;
-      height: 8px;
-    }
-
-    .am-header__nav-submenu-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    /* 通用 hover：只负责显示/隐藏，不改 transform（位移交给更具体的规则） */
-    .am-header__nav-item--has-children:hover > .am-header__nav-submenu,
-    .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu,
-    .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu,
-    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu,
-    .am-header__nav-submenu:hover,
-    .am-header__nav-submenu:focus-within {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    /* ===== 二级 dropdown：从一级 panel 下方浮出 ===== */
-    .am-header__nav-submenu--level-2 {
-      top: 100%;
-      left: 0;
-      margin-top: 0;
-      margin-left: 0;
-    }
-
-    .am-header__nav-item--has-children:hover > .am-header__nav-submenu--level-2,
-    .am-header__nav-item--has-children:focus-within > .am-header__nav-submenu--level-2,
-    .am-header__nav-submenu--level-2:hover,
-    .am-header__nav-submenu--level-2:focus-within {
-      transform: translate(-0.75rem, 0.5rem);
-    }
-
-    /* ===== 三级及更深：从当前二级项右侧横向展开的 fly-out ===== */
-    .am-header__nav-submenu--level-3,
-    .am-header__nav-submenu--deeper {
-      top: 0;
-      left: 100%;
-      margin-top: 0;
-      margin-left: 0;
-      transform: translate(1.25rem, -0.5rem);
-    }
-
-    .am-header__nav-submenu--level-3::before,
-    .am-header__nav-submenu--deeper::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -20px;
-      width: 20px;
-      height: auto;
-    }
-
-    .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu--level-3,
-    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu--level-3,
-    .am-header__nav-submenu-item--has-children:hover > .am-header__nav-submenu--deeper,
-    .am-header__nav-submenu-item--has-children:focus-within > .am-header__nav-submenu--deeper {
-      transform: translate(1.4rem, -0.5rem);
-    }
-
-    .am-header__nav-submenu--level-3:hover,
-    .am-header__nav-submenu--level-3:focus-within,
-    .am-header__nav-submenu--deeper:hover,
-    .am-header__nav-submenu--deeper:focus-within {
-      /* 保持当前 transform */
-    }
-
-    /* 多级子菜单中的 chevron 朝右 */
-    .am-header__nav-submenu-item--has-children .am-header__nav-parent-chevron .icon-chevron {
-      transform: rotate(-90deg);
-    }
-
-    /* 当 JS 把子菜单挂到 <body> 下时启用 */
-    .am-header__nav-submenu--detached {
-      position: fixed;
-      margin: 0;
-      transform: translateY(-4px) !important;
-    }
-
-    .am-header__nav-submenu--detached.am-header__nav-submenu--visible {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) !important;
-    }
-
-    /* 二级/三级列表中的链接样式（颜色可保留，hover 下划线交给 .u-link-nav） */
-    .am-header__nav-submenu-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      padding: 0.25rem 0;
-      font-size: 0.85rem;
       white-space: nowrap;
-      text-decoration: none;
-      color: rgba(var(--color-foreground), 0.9);
     }
 
-    .am-header__nav-submenu-link-text {
+    .am-header__scroll-btn {
+      border: none;
+      background: transparent;
+      padding: 0.25rem;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      position: relative;
-      /* text-decoration / 下划线动画交给 .u-link-nav */
+      justify-content: center;
     }
 
-    .am-header__nav-submenu-link[aria-current='page'] .am-header__nav-submenu-link-text {
-      font-weight: 600;
+    .am-header__scroll-btn[hidden] {
+      display: none;
+    }
+
+    .am-header__scroll-btn[disabled] {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .am-header__scroll-icon-svg {
+      width: 1rem;
+      height: 1rem;
+      display: block;
     }
   }
 {% endstylesheet %}
-
-{% javascript %}
-  (function () {
-    var CLOSE_DELAY = 0; // ms，给鼠标斜向移动/移到子菜单留出缓冲，避免误关
-    var DETACH_DELAY = 160; // ms，略大于 CSS 淡出过渡时长，保证挪回原位前先看完淡出动画
-    var VIEWPORT_PADDING = 16;
-
-    function initNav(nav) {
-      if (nav.dataset.amNavEnhanced === 'true') return;
-      nav.dataset.amNavEnhanced = 'true';
-
-      var rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      var gapY = rootFontSize * 0.5; // 对应原来 0.5rem
-      var dropdownOffsetX = rootFontSize * 0.75; // 对应原来 0.75rem
-      var flyoutOffsetX = rootFontSize * 1.4; // 对应原来 1.4rem
-
-      var groups = [];
-      var openGroups = [];
-
-      var triggerLis = nav.querySelectorAll(
-        '.am-header__nav-item--has-children, .am-header__nav-submenu-item--has-children'
-      );
-
-      triggerLis.forEach(function (li) {
-        var submenu = li.querySelector(':scope > .am-header__nav-submenu');
-        if (!submenu) return;
-
-        var trigger =
-          li.querySelector(':scope > .am-header__nav-parent') ||
-          li.querySelector(':scope > .am-header__nav-submenu-link');
-        var triggerLink = trigger ? trigger.querySelector('a') : null;
-
-        groups.push({
-          li: li,
-          submenu: submenu,
-          triggerLink: triggerLink,
-          // 二级用「下方浮出」的定位方式，三级及更深用「右侧横向展开」的定位方式，
-          // 具体层级数字不重要，只看是不是 level-2
-          isDropdown: submenu.classList.contains('am-header__nav-submenu--level-2'),
-          placeholder: null,
-          open: false,
-          closeTimer: null,
-          detachTimer: null,
-          parent: null,
-          children: [],
-        });
-      });
-
-      // 基于挂载前的原始 DOM 嵌套关系，建立父子分组，方便联动开关
-      groups.forEach(function (g) {
-        var parent = null;
-        groups.forEach(function (other) {
-          if (other === g) return;
-          if (other.submenu.contains(g.li)) {
-            if (!parent || parent.submenu.contains(other.li)) {
-              parent = other;
-            }
-          }
-        });
-        g.parent = parent;
-        if (parent) parent.children.push(g);
-      });
-
-      function attachToBody(g) {
-        window.clearTimeout(g.detachTimer);
-        g.detachTimer = null;
-        if (g.submenu.parentNode === document.body) return;
-
-        if (!g.placeholder) {
-          g.placeholder = document.createComment('am-nav-submenu-anchor');
-        }
-        g.submenu.parentNode.insertBefore(g.placeholder, g.submenu);
-        document.body.appendChild(g.submenu);
-        g.submenu.classList.add('am-header__nav-submenu--detached');
-      }
-
-      function detachFromBody(g) {
-        if (g.submenu.parentNode !== document.body) return;
-
-        if (g.placeholder && g.placeholder.parentNode) {
-          g.placeholder.parentNode.insertBefore(g.submenu, g.placeholder);
-          g.placeholder.remove();
-        } else {
-          g.li.appendChild(g.submenu);
-        }
-
-        g.submenu.classList.remove('am-header__nav-submenu--detached');
-        g.submenu.style.top = '';
-        g.submenu.style.left = '';
-        g.submenu.style.right = '';
-        g.submenu.style.bottom = '';
-      }
-
-      function updatePosition(g) {
-        var submenu = g.submenu;
-        var anchorRect = g.li.getBoundingClientRect();
-        var viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-        var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-        submenu.style.top = '';
-        submenu.style.left = '';
-        submenu.style.right = '';
-        submenu.style.bottom = '';
-
-        var prevVisibility = submenu.style.visibility;
-        submenu.style.visibility = 'hidden';
-
-        if (g.isDropdown) {
-          // 二级：从触发项下方浮出，对应原来 top:100% + translate(-0.75rem, 0.5rem)
-          submenu.style.top = anchorRect.bottom + gapY + 'px';
-          submenu.style.left = anchorRect.left - dropdownOffsetX + 'px';
-
-          var rect = submenu.getBoundingClientRect();
-
-          // 左右夹紧，避免溢出视口
-          if (rect.right > viewportWidth - VIEWPORT_PADDING) {
-            submenu.style.left = Math.max(VIEWPORT_PADDING, viewportWidth - VIEWPORT_PADDING - rect.width) + 'px';
-            rect = submenu.getBoundingClientRect();
-          }
-          if (rect.left < VIEWPORT_PADDING) {
-            submenu.style.left = VIEWPORT_PADDING + 'px';
-          }
-        } else {
-          // 三级及更深：从触发项右侧横向展开，对应原来 left:100% + translate(1.4rem, -0.5rem)
-          submenu.style.top = anchorRect.top - gapY + 'px';
-          submenu.style.left = anchorRect.right + flyoutOffsetX + 'px';
-
-          var flyoutRect = submenu.getBoundingClientRect();
-
-          // 右侧空间不够时，翻转到触发项左侧展开
-          if (flyoutRect.right > viewportWidth - VIEWPORT_PADDING) {
-            submenu.style.left = '';
-            submenu.style.right = viewportWidth - anchorRect.left + flyoutOffsetX + 'px';
-            flyoutRect = submenu.getBoundingClientRect();
-          }
-
-          // 纵向超出底部时，向上夹紧
-          if (flyoutRect.bottom > viewportHeight - VIEWPORT_PADDING) {
-            submenu.style.top =
-              Math.max(VIEWPORT_PADDING, viewportHeight - VIEWPORT_PADDING - flyoutRect.height) + 'px';
-          }
-        }
-
-        submenu.style.visibility = prevVisibility;
-      }
-
-      function setExpanded(g, expanded) {
-        if (g.triggerLink) {
-          g.triggerLink.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-        }
-      }
-
-      function openGroup(g) {
-        window.clearTimeout(g.closeTimer);
-        g.closeTimer = null;
-
-        // 保证整条父级链路都保持打开、不被之前排的关闭计时器误关
-        if (g.parent) openGroup(g.parent);
-
-        if (g.open) {
-          updatePosition(g);
-          return;
-        }
-
-        g.open = true;
-        setExpanded(g, true);
-        attachToBody(g);
-
-        if (openGroups.indexOf(g) === -1) openGroups.push(g);
-
-        window.requestAnimationFrame(function () {
-          updatePosition(g);
-          g.submenu.classList.add('am-header__nav-submenu--visible');
-        });
-      }
-
-      function closeGroup(g) {
-        if (!g.open) return;
-        g.open = false;
-        setExpanded(g, false);
-
-        g.children.forEach(function (child) {
-          window.clearTimeout(child.closeTimer);
-          child.closeTimer = null;
-          closeGroup(child);
-        });
-
-        g.submenu.classList.remove('am-header__nav-submenu--visible');
-
-        var idx = openGroups.indexOf(g);
-        if (idx !== -1) openGroups.splice(idx, 1);
-
-        // 等淡出过渡播完再挪回原位，保留原本 hover-out 时的渐隐效果
-        window.clearTimeout(g.detachTimer);
-        g.detachTimer = window.setTimeout(function () {
-          detachFromBody(g);
-        }, DETACH_DELAY);
-      }
-
-      function scheduleClose(g) {
-        window.clearTimeout(g.closeTimer);
-        g.closeTimer = window.setTimeout(function () {
-          // 关闭前做一次实时校验：submenu 挂到 body 后和 li 不再是父子关系，
-          // mouseleave(li) / mouseenter(submenu) 的触发顺序有时会颠倒，
-          // 单纯靠 enter 事件取消 close 计时器并不总是可靠。
-          // 这里直接用 :hover 判断鼠标此刻是否真的还压在 li / submenu（或已展开的子级）上，
-          // 是就取消这次关闭，避免明明还悬停着却被计时器误关掉。
-          if (isPointerWithinGroup(g)) {
-            g.closeTimer = null;
-            return;
-          }
-          closeGroup(g);
-          // 子级真正关闭后，鼠标可能已经离开了整条父级链路（比如直接从三级 flyout
-          // 移到页面空白处），但父级自己并没有再触发一次 mouseleave，
-          // 所以这里主动向上检查父级链，谁也没被悬停就一并关掉。
-          closeChainIfAbandoned(g.parent);
-        }, CLOSE_DELAY);
-      }
-
-      function closeChainIfAbandoned(g) {
-        var current = g;
-        while (current) {
-          if (!current.open) {
-            current = current.parent;
-            continue;
-          }
-          if (isPointerWithinGroup(current)) {
-            // 这一级还有鼠标悬停（或者它的某个子级还开着且被悬停），链条到此为止
-            break;
-          }
-          closeGroup(current);
-          current = current.parent;
-        }
-      }
-
-      function safeMatchesHover(el) {
-        if (!el || !el.matches) return false;
-        try {
-          return el.matches(':hover');
-        } catch (e) {
-          return false;
-        }
-      }
-
-      function isPointerWithinGroup(g) {
-        if (safeMatchesHover(g.li) || safeMatchesHover(g.submenu)) return true;
-        return g.children.some(function (child) {
-          return child.open && isPointerWithinGroup(child);
-        });
-      }
-
-      groups.forEach(function (g) {
-        [g.li, g.submenu].forEach(function (el) {
-          el.addEventListener('mouseenter', function () {
-            openGroup(g);
-          });
-          el.addEventListener('mouseleave', function () {
-            scheduleClose(g);
-          });
-        });
-      });
-
-      // 打开状态下滚动/resize 时，节流重新计算所有已打开层级的位置
-      var repositionRafId = null;
-      function repositionOpenGroups() {
-        if (repositionRafId || openGroups.length === 0) return;
-        repositionRafId = window.requestAnimationFrame(function () {
-          repositionRafId = null;
-          openGroups.forEach(updatePosition);
-        });
-      }
-
-      window.addEventListener('scroll', repositionOpenGroups, true);
-      window.addEventListener('resize', repositionOpenGroups);
-    }
-
-    function init() {
-      document.querySelectorAll('.am-header__nav').forEach(initNav);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  })();
-{% endjavascript %}
