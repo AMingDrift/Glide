@@ -337,9 +337,9 @@
   - [x] 支持 `none` / `header_only` / `header_and_announcement`
   - [x] 处理滚动时高度与 z-index --> 使用了am-sticky-stack.js处理
 
-- [ ] 搜索浮层 / Predictive search
-  - [ ] snippet: `snippets/am-header-search.liquid`
-  - [ ] 图标 → 打开搜索 overlay（包含 form 和结果列表）
+- [x] 搜索浮层 / Predictive search
+  - [x] snippet: `snippets/am-header-search.liquid`
+  - [x] 图标 → 打开搜索 overlay（包含 form 和结果列表）
 
 - [ ] 更高级的导航（Mega menu）
   - [ ] 针对部分菜单项配置多列内容 / image
