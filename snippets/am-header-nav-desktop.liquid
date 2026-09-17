@@ -8,38 +8,11 @@
 
 {% if menu and menu.links.size > 0 %}
   <nav class="am-header__nav" aria-label="Main navigation">
-    {%- comment -%} 左箭头按钮（桌面由 JS 控制显隐） {%- endcomment -%}
-    <button
-      type="button"
-      class="am-header__scroll-btn am-header__scroll-btn--left"
-      aria-label="Scroll navigation left"
-      hidden
-    >
-      <span aria-hidden="true" class="am-header__scroll-icon">
-        {% render 'icon-chevron-left', class: 'am-header__scroll-icon-svg', width: 16, height: 16 %}
-      </span>
-    </button>
-
-    {%- comment -%} 可横向滚动区域 {%- endcomment -%}
-    <div class="am-header__center-scroll-area">
-      <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
-        {% for link in menu.links %}
-          {% render 'am-header-nav-desktop-item', link: link, level: 1 %}
-        {% endfor %}
-      </ul>
-    </div>
-
-    {%- comment -%} 右箭头按钮 {%- endcomment -%}
-    <button
-      type="button"
-      class="am-header__scroll-btn am-header__scroll-btn--right"
-      aria-label="Scroll navigation right"
-      hidden
-    >
-      <span aria-hidden="true" class="am-header__scroll-icon">
-        {% render 'icon-chevron-right', class: 'am-header__scroll-icon-svg', width: 16, height: 16 %}
-      </span>
-    </button>
+    <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
+      {% for link in menu.links %}
+        {% render 'am-header-nav-desktop-item', link: link, level: 1 %}
+      {% endfor %}
+    </ul>
   </nav>
 {% endif %}
 
@@ -50,11 +23,7 @@
 
   @media (min-width: 1024px) {
     .am-header__nav {
-      /* 原来：display: block; 改成 flex，方便两侧放箭头，中间放菜单 */
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
+      display: block;
     }
 
     /* 通用列表 reset */
@@ -224,7 +193,7 @@
       transform: translateY(0) !important;
     }
 
-    /* 二级/三级列表中的链接样式 */
+    /* 二级/三级列表中的链接样式（颜色可保留，hover 下划线交给 .u-link-nav） */
     .am-header__nav-submenu-link {
       display: flex;
       align-items: center;
@@ -245,52 +214,6 @@
 
     .am-header__nav-submenu-link[aria-current='page'] .am-header__nav-submenu-link-text {
       font-weight: 600;
-    }
-
-    /* ========= 追加：横向滚动 + 箭头 ========= */
-
-    .am-header__center-scroll-area {
-      flex: 1 1 auto;
-      min-width: 0;
-      overflow-x: hidden; /* 通过按钮滚动，不显示条 */
-      overflow-y: visible;
-      text-align: center;
-      scrollbar-width: none;
-    }
-
-    .am-header__center-scroll-area::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* 一级菜单在 scroll-area 内一行展示、不换行 */
-    .am-header__center-scroll-area > .am-header__nav-list--level-1 {
-      display: inline-flex; /* 覆盖上面 display:flex */
-      white-space: nowrap;
-    }
-
-    .am-header__scroll-btn {
-      border: none;
-      background: transparent;
-      padding: 0.25rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .am-header__scroll-btn[hidden] {
-      display: none;
-    }
-
-    .am-header__scroll-btn[disabled] {
-      opacity: 0.3;
-      cursor: default;
-    }
-
-    .am-header__scroll-icon-svg {
-      width: 1rem;
-      height: 1rem;
-      display: block;
     }
   }
 {% endstylesheet %}
