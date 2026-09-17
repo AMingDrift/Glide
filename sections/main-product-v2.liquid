@@ -3,6 +3,10 @@
   data-has-variants
   data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
 >
+  {%- if section.settings.show_breadcrumbs -%}
+    {% render 'am-breadcrumb', resource: product %}
+  {%- endif -%}
+
   <div class="{% render 'section-color-scheme', section: section, base_class: 'product-main__card page-card' %}">
     {% render 'product-main-content', product: product, section: section %}
   </div>
@@ -25,7 +29,16 @@
       "default": "scheme-1",
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
-
+    {
+      "type": "header",
+      "content": "Breadcrumbs"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "default": true
+    },
     {
       "type": "checkbox",
       "id": "enable_sticky_columns",
