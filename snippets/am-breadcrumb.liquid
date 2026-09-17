@@ -68,7 +68,7 @@
 
     {%- elsif current_resource and current_resource.object_type == 'article' -%}
       <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        <a href="{{ blog.url }}\" class="am-breadcrumb__link" itemprop="item">
+        <a href="{{ blog.url }}" class="am-breadcrumb__link" itemprop="item">
           <span itemprop="name">{{ blog.title }}</span>
         </a>
         <meta itemprop="position" content="2">
@@ -96,7 +96,7 @@
   .am-breadcrumb {
     font-size: 0.8125rem;
     margin-bottom: 1rem;
-    color: rgba(0, 0, 0, 0.7);
+    color: rgba(var(--color-foreground), 0.7);
   }
 
   .am-breadcrumb__list {
