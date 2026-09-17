@@ -293,6 +293,16 @@
       height: 1rem;
       display: block;
     }
+
+    .am-header__center {
+      flex: 1 1 auto;
+      min-width: 0; /* 关键：允许中间列收缩 */
+    }
+
+    .am-header__nav {
+      flex: 1 1 auto;
+      min-width: 0; /* 导航本身也允许被压缩 */
+    }
   }
 {% endstylesheet %}
 
