@@ -18,7 +18,7 @@
   {% assign am_products_count = search.results_count | default: 0 %}
 
   <div
-    class="am-main-search__search-bar{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    class="am-main-search__search-bar{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
     {% if settings.animations_reveal_on_scroll %}
       data-cascade
       style="--animation-order: 2;"
