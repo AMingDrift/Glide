@@ -271,11 +271,6 @@
     {{ 'component-button.css' | asset_url | stylesheet_tag }}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
-    {%- comment -%}
-      新增：桌面导航横向滚动样式
-    {%- endcomment -%}
-    {{ 'am-header-nav-scroll.css' | asset_url | stylesheet_tag }}
-
     {%- if settings.cart_type == 'drawer' -%}
       {{ 'component-cart-drawer.css' | asset_url | stylesheet_tag }}
       {{ 'component-cart.css' | asset_url | stylesheet_tag }}
