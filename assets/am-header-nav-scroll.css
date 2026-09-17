@@ -20,20 +20,17 @@
     flex: 1 1 auto;
     min-width: 0;
 
-    /* 关键：本身仍然是一个可横向滚动的区域，但不显示任何滚动条 */
+    /* 可滚动，但不显示滚动条，靠按钮 scrollBy */
     overflow-x: hidden;
     overflow-y: visible;
     text-align: center;
-
-    /* 隐藏各浏览器的滚动条 UI */
-    scrollbar-width: none;          /* Firefox */
+    scrollbar-width: none;
   }
 
   .am-header__center-scroll-area::-webkit-scrollbar {
-    display: none;                  /* Chrome / Safari / Edge */
+    display: none;
   }
 
-  /* 让导航自身是一个“块”，可在 scroll-area 内左右移动 */
   .am-header__center-scroll-area > .am-header__nav {
     display: inline-block;
   }
@@ -66,7 +63,7 @@
   }
 }
 
-/* 移动端：不启用箭头，保留原来的滚动行为（如果有） */
+/* 移动端不启用箭头，保持原行为 */
 @media (max-width: 1023px) {
   .am-header__center-scroll-wrapper {
     display: block;
