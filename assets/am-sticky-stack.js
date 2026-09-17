@@ -13,6 +13,7 @@
       // 使用 sticky 定位
       section.style.position = "sticky";
       section.style.top = currentTop + "px";
+      console.log(section.style.top);
 
       // 计算当前 section 的高度，用于下一个 section 的 top 偏移
       var rect = section.getBoundingClientRect();
