@@ -3,60 +3,35 @@
   var SCROLL_AMOUNT = 160;
   var DESKTOP_QUERY = "(min-width: 1024px)";
 
-  function enhanceCenter(center) {
-    if (center.dataset.scrollEnhanced === "true") return;
+  function initNav(nav) {
+    if (nav.dataset.scrollEnhanced === "true") return;
 
-    var nav = center.querySelector(".am-header__nav");
-    if (!nav) return;
+    var scrollArea = nav.querySelector(".am-header__center-scroll-area");
+    var leftBtn = nav.querySelector(".am-header__scroll-btn--left");
+    var rightBtn = nav.querySelector(".am-header__scroll-btn--right");
 
-    var level1 = nav.querySelector(".am-header__nav-list--level-1");
-    if (!level1) return;
+    if (!scrollArea || !leftBtn || !rightBtn) return;
 
-    center.dataset.scrollEnhanced = "true";
-
-    var wrapper = document.createElement("div");
-    wrapper.className = "am-header__center-scroll-wrapper";
-
-    var leftBtn = document.createElement("button");
-    leftBtn.type = "button";
-    leftBtn.className = "am-header__scroll-btn am-header__scroll-btn--left";
-    leftBtn.setAttribute("aria-label", "Scroll navigation left");
-    leftBtn.innerHTML = '<span aria-hidden="true">&#10094;</span>';
-
-    var rightBtn = document.createElement("button");
-    rightBtn.type = "button";
-    rightBtn.className = "am-header__scroll-btn am-header__scroll-btn--right";
-    rightBtn.setAttribute("aria-label", "Scroll navigation right");
-    rightBtn.innerHTML = '<span aria-hidden="true">&#10095;</span>';
-
-    var scrollArea = document.createElement("div");
-    scrollArea.className = "am-header__center-scroll-area";
-
-    nav.parentNode.insertBefore(wrapper, nav);
-    scrollArea.appendChild(nav);
-    wrapper.appendChild(leftBtn);
-    wrapper.appendChild(scrollArea);
-    wrapper.appendChild(rightBtn);
+    nav.dataset.scrollEnhanced = "true";
 
     function updateButtons() {
-      // 只在桌面端算一次，移动端直接隐藏按钮
       if (!window.matchMedia(DESKTOP_QUERY).matches) {
-        wrapper.classList.remove("am-header__center-scroll-wrapper--scrollable");
-        leftBtn.disabled = true;
-        rightBtn.disabled = true;
+        leftBtn.hidden = true;
+        rightBtn.hidden = true;
         return;
       }
 
       var maxScroll = scrollArea.scrollWidth - scrollArea.clientWidth;
 
       if (maxScroll <= 0) {
-        leftBtn.disabled = true;
-        rightBtn.disabled = true;
-        wrapper.classList.remove("am-header__center-scroll-wrapper--scrollable");
+        leftBtn.hidden = true;
+        rightBtn.hidden = true;
         return;
       }
 
-      wrapper.classList.add("am-header__center-scroll-wrapper--scrollable");
+      leftBtn.hidden = false;
+      rightBtn.hidden = false;
+
       leftBtn.disabled = scrollArea.scrollLeft <= 0;
       rightBtn.disabled = scrollArea.scrollLeft >= maxScroll - 1;
     }
@@ -72,15 +47,13 @@
     scrollArea.addEventListener("scroll", updateButtons);
     window.addEventListener("resize", updateButtons);
 
-    // 等一帧，保证布局完成再计算
     requestAnimationFrame(updateButtons);
   }
 
   function initScrollableNav() {
     if (!window.matchMedia(DESKTOP_QUERY).matches) return;
 
-    var centers = document.querySelectorAll(".am-header__center");
-    centers.forEach(enhanceCenter);
+    document.querySelectorAll(".am-header__nav").forEach(initNav);
   }
 
   if (document.readyState === "loading") {
