@@ -8,11 +8,38 @@
 
 {% if menu and menu.links.size > 0 %}
   <nav class="am-header__nav" aria-label="Main navigation">
-    <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
-      {% for link in menu.links %}
-        {% render 'am-header-nav-desktop-item', link: link, level: 1 %}
-      {% endfor %}
-    </ul>
+    {%- comment -%} 左箭头按钮（初始由 JS 控制 hidden/disabled） {%- endcomment -%}
+    <button
+      type="button"
+      class="am-header__scroll-btn am-header__scroll-btn--left"
+      aria-label="Scroll navigation left"
+      hidden
+    >
+      <span aria-hidden="true" class="am-header__scroll-icon">
+        {% render 'icon-chevron-left', class: 'am-header__scroll-icon-svg', width: 16, height: 16 %}
+      </span>
+    </button>
+
+    {%- comment -%} 中间横向可滚动区域 {%- endcomment -%}
+    <div class="am-header__center-scroll-area">
+      <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
+        {% for link in menu.links %}
+          {% render 'am-header-nav-desktop-item', link: link, level: 1 %}
+        {% endfor %}
+      </ul>
+    </div>
+
+    {%- comment -%} 右箭头按钮 {%- endcomment -%}
+    <button
+      type="button"
+      class="am-header__scroll-btn am-header__scroll-btn--right"
+      aria-label="Scroll navigation right"
+      hidden
+    >
+      <span aria-hidden="true" class="am-header__scroll-icon">
+        {% render 'icon-chevron-right', class: 'am-header__scroll-icon-svg', width: 16, height: 16 %}
+      </span>
+    </button>
   </nav>
 {% endif %}
 
