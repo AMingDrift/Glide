@@ -1,11 +1,11 @@
 /* assets/am-header-nav-scroll.css */
 
-/* 桌面端横向滚动 */
+/* 桌面端横向滚动（仅通过箭头控制） */
 @media (min-width: 1024px) {
   .am-header__center {
     position: relative;
     flex: 1 1 auto;
-    min-width: 0; /* 关键：允许这一列收缩，否则会把右侧挤出去 */
+    min-width: 0;
   }
 
   .am-header__center-scroll-wrapper {
@@ -13,19 +13,27 @@
     align-items: center;
     gap: 0.5rem;
     flex: 1 1 auto;
-    min-width: 0; /* 继续允许收缩 */
+    min-width: 0;
   }
 
   .am-header__center-scroll-area {
     flex: 1 1 auto;
-    min-width: 0;                  /* 允许内容超出并触发 scrollWidth > clientWidth */
-    overflow-x: auto;              /* 需要真正可横向滚动 */
+    min-width: 0;
+
+    /* 关键：本身仍然是一个可横向滚动的区域，但不显示任何滚动条 */
+    overflow-x: hidden;
     overflow-y: visible;
-    /* 可选：如果你想默认居中，当菜单比容器窄时 */
     text-align: center;
+
+    /* 隐藏各浏览器的滚动条 UI */
+    scrollbar-width: none;          /* Firefox */
   }
 
-  /* 让导航自身是一个“块”，可在 scroll-area 里水平滚动 */
+  .am-header__center-scroll-area::-webkit-scrollbar {
+    display: none;                  /* Chrome / Safari / Edge */
+  }
+
+  /* 让导航自身是一个“块”，可在 scroll-area 内左右移动 */
   .am-header__center-scroll-area > .am-header__nav {
     display: inline-block;
   }
@@ -34,7 +42,7 @@
   .am-header__center-scroll-area
     > .am-header__nav
     .am-header__nav-list--level-1 {
-    display: inline-flex;      /* 覆盖 am-header-nav-desktop 中的 display:flex */
+    display: inline-flex;
     white-space: nowrap;
   }
 
@@ -58,7 +66,7 @@
   }
 }
 
-/* 移动端：不启用横向按钮，保持原来的移动导航 */
+/* 移动端：不启用箭头，保留原来的滚动行为（如果有） */
 @media (max-width: 1023px) {
   .am-header__center-scroll-wrapper {
     display: block;
