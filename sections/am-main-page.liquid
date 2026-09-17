@@ -1,5 +1,3 @@
-{% render 'am-breadcrumb', resource: page %}
-
 {%- liquid
   assign heading_align = section.settings.heading_alignment | default: 'left'
 
@@ -19,6 +17,10 @@
   aria-labelledby="am-main-page-title-{{ section.id }}"
 >
   <div class="am-main-page__inner u-block-stack u-block-stack--small">
+    {%- if section.settings.show_breadcrumbs -%}
+      {% render 'am-breadcrumb', resource: page %}
+    {%- endif -%}
+
     <header class="am-main-page__header {{ heading_text_align_class }}">
       <h1
         id="am-main-page-title-{{ section.id }}"
@@ -51,7 +53,6 @@
     margin: 0 0 0.75rem;
   }
 
-  /* 新增：当 header 是居中时，让标题块本身也居中 */
   .am-main-page__header.u-text-center .am-main-page__title {
     margin-left: auto;
     margin-right: auto;
@@ -83,6 +84,16 @@
       "default": 1400,
       "unit": "px",
       "label": "t:sections.all.settings.width.options.page.label"
+    },
+    {
+      "type": "header",
+      "content": "Breadcrumbs"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "default": false
     },
     {
       "type": "header",
