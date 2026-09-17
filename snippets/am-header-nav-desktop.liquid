@@ -246,6 +246,53 @@
     .am-header__nav-submenu-link[aria-current='page'] .am-header__nav-submenu-link-text {
       font-weight: 600;
     }
+
+    /* ========= 新增：横向滚动 + 箭头 ========= */
+
+    .am-header__center-scroll-area {
+      flex: 1 1 auto;
+      min-width: 0;
+      /* 区域本身可滚，但不显示滚动条，靠按钮滚动 */
+      overflow-x: hidden;
+      overflow-y: visible;
+      text-align: center;
+      scrollbar-width: none;
+    }
+
+    .am-header__center-scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 一级菜单在 scroll 区域内一行展示、不换行 */
+    .am-header__center-scroll-area > .am-header__nav-list--level-1 {
+      display: inline-flex; /* 覆盖上面对 level-1 的 display:flex */
+      white-space: nowrap;
+    }
+
+    .am-header__scroll-btn {
+      border: none;
+      background: transparent;
+      padding: 0.25rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .am-header__scroll-btn[hidden] {
+      display: none;
+    }
+
+    .am-header__scroll-btn[disabled] {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .am-header__scroll-icon-svg {
+      width: 1rem;
+      height: 1rem;
+      display: block;
+    }
   }
 {% endstylesheet %}
 
