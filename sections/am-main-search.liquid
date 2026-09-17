@@ -18,7 +18,7 @@
   {% assign am_products_count = search.results_count | default: 0 %}
 
   <div
-    class="am-main-search__search-bar{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    class="am-main-search__search-bar{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
     {% if settings.animations_reveal_on_scroll %}
       data-cascade
       style="--animation-order: 2;"
@@ -39,7 +39,7 @@
   </div>
 
   <div
-    class="am-main-search__tabs{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    class="am-main-search__tabs{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
     data-am-search-tabs
     {% if settings.animations_reveal_on_scroll %}
       data-cascade
@@ -86,7 +86,7 @@
   %}
   <form
     id="{{ filters_form_id }}"
-    class="am-main-search__filters-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    class="am-main-search__filters-wrapper{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
     method="get"
     action="{{ routes.search_url }}"
     role="search"
