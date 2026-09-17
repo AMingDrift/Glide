@@ -1,52 +1,58 @@
 /* assets/am-header-nav-scroll.css */
-.am-header__center {
-  position: relative;
+
+/* 只在桌面端做横向滚动 */
+@media (min-width: 1024px) {
+  .am-header__center {
+    position: relative;
+  }
+
+  .am-header__center-scroll-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .am-header__center-scroll-area {
+    overflow: hidden;
+    flex: 1 1 auto;
+  }
+
+  /* 让一级菜单一行展示，不换行，并允许超出容器宽度 */
+  .am-header__center-scroll-area > .am-header__nav .am-header__nav-list--level-1 {
+    display: inline-flex;      /* 覆盖 am-header-nav-desktop 中的 display:flex */
+    white-space: nowrap;
+  }
+
+  .am-header__scroll-btn {
+    display: none;
+    border: none;
+    background: transparent;
+    padding: 0.25rem;
+    cursor: pointer;
+  }
+
+  .am-header__scroll-btn[disabled] {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .am-header__center-scroll-wrapper--scrollable .am-header__scroll-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
-.am-header__center-scroll-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.am-header__center-scroll-area {
-  overflow: hidden;
-  flex: 1 1 auto;
-}
-
-/* 让一级菜单一行展示，不换行 */
-.am-header__center-scroll-area > .am-header__nav .am-header__nav-list--level-1 {
-  display: inline-flex;      /* 覆盖原来的 display:flex */
-  white-space: nowrap;
-}
-
-/* 左右箭头按钮（PC） */
-.am-header__scroll-btn {
-  display: none;
-  border: none;
-  background: transparent;
-  padding: 0.25rem;
-  cursor: pointer;
-}
-
-.am-header__scroll-btn[disabled] {
-  opacity: 0.3;
-  cursor: default;
-}
-
-/* 只有在真正需要横向滚动时才显示按钮 */
-.am-header__center-scroll-wrapper--scrollable .am-header__scroll-btn {
-  display: inline-flex;
-}
-
-/* 移动端不启用这个效果，避免和移动导航冲突 */
+/* 移动端：不启用这个效果，避免与 mobile 菜单冲突 */
 @media (max-width: 1023px) {
   .am-header__center-scroll-wrapper {
     display: block;
   }
+
   .am-header__center-scroll-area {
     overflow-x: auto;
   }
+
   .am-header__scroll-btn {
     display: none !important;
   }
