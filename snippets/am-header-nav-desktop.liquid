@@ -8,7 +8,7 @@
 
 {% if menu and menu.links.size > 0 %}
   <nav class="am-header__nav" aria-label="Main navigation">
-    {%- comment -%} 左箭头按钮（初始由 JS 控制 hidden/disabled） {%- endcomment -%}
+    {%- comment -%} 左箭头按钮，使用 icon-chevron-left {%- endcomment -%}
     <button
       type="button"
       class="am-header__scroll-btn am-header__scroll-btn--left"
@@ -29,7 +29,7 @@
       </ul>
     </div>
 
-    {%- comment -%} 右箭头按钮 {%- endcomment -%}
+    {%- comment -%} 右箭头按钮，使用 icon-chevron-right {%- endcomment -%}
     <button
       type="button"
       class="am-header__scroll-btn am-header__scroll-btn--right"
@@ -50,6 +50,7 @@
 
   @media (min-width: 1024px) {
     .am-header__nav {
+      /* 原来是 display: block; 这里改成 flex，方便两侧按钮 + 中间区域 */
       display: flex;
       align-items: center;
       justify-content: center;
@@ -223,7 +224,7 @@
       transform: translateY(0) !important;
     }
 
-    /* 二级/三级列表中的链接样式（颜色可保留，hover 下划线交给 .u-link-nav） */
+    /* 二级/三级列表中的链接样式 */
     .am-header__nav-submenu-link {
       display: flex;
       align-items: center;
@@ -240,7 +241,6 @@
       display: inline-flex;
       align-items: center;
       position: relative;
-      /* text-decoration / 下划线动画交给 .u-link-nav */
     }
 
     .am-header__nav-submenu-link[aria-current='page'] .am-header__nav-submenu-link-text {
@@ -252,8 +252,7 @@
     .am-header__center-scroll-area {
       flex: 1 1 auto;
       min-width: 0;
-      /* 区域本身可滚，但不显示滚动条，靠按钮滚动 */
-      overflow-x: hidden;
+      overflow-x: hidden; /* 通过按钮 scrollBy，不显示滚动条 */
       overflow-y: visible;
       text-align: center;
       scrollbar-width: none;
@@ -293,23 +292,13 @@
       height: 1rem;
       display: block;
     }
-
-    .am-header__center {
-      flex: 1 1 auto;
-      min-width: 0; /* 关键：允许中间列收缩 */
-    }
-
-    .am-header__nav {
-      flex: 1 1 auto;
-      min-width: 0; /* 导航本身也允许被压缩 */
-    }
   }
 {% endstylesheet %}
 
 {% javascript %}
   (function () {
-    var CLOSE_DELAY = 0; // ms，给鼠标斜向移动/移到子菜单留出缓冲，避免误关
-    var DETACH_DELAY = 160; // ms，略大于 CSS 淡出过渡时长，保证挪回原位前先看完淡出动画
+    var CLOSE_DELAY = 0; // ms
+    var DETACH_DELAY = 160; // ms
     var VIEWPORT_PADDING = 16;
 
     function initNav(nav) {
@@ -341,8 +330,6 @@
           li: li,
           submenu: submenu,
           triggerLink: triggerLink,
-          // 二级用「下方浮出」的定位方式，三级及更深用「右侧横向展开」的定位方式，
-          // 具体层级数字不重要，只看是不是 level-2
           isDropdown: submenu.classList.contains('am-header__nav-submenu--level-2'),
           placeholder: null,
           open: false,
@@ -353,7 +340,6 @@
         });
       });
 
-      // 基于挂载前的原始 DOM 嵌套关系，建立父子分组，方便联动开关
       groups.forEach(function (g) {
         var parent = null;
         groups.forEach(function (other) {
@@ -413,13 +399,11 @@
         submenu.style.visibility = 'hidden';
 
         if (g.isDropdown) {
-          // 二级：从触发项下方浮出，对应原来 top:100% + translate(-0.75rem, 0.5rem)
           submenu.style.top = anchorRect.bottom + gapY + 'px';
           submenu.style.left = anchorRect.left - dropdownOffsetX + 'px';
 
           var rect = submenu.getBoundingClientRect();
 
-          // 左右夹紧，避免溢出视口
           if (rect.right > viewportWidth - VIEWPORT_PADDING) {
             submenu.style.left = Math.max(VIEWPORT_PADDING, viewportWidth - VIEWPORT_PADDING - rect.width) + 'px';
             rect = submenu.getBoundingClientRect();
@@ -428,20 +412,17 @@
             submenu.style.left = VIEWPORT_PADDING + 'px';
           }
         } else {
-          // 三级及更深：从触发项右侧横向展开，对应原来 left:100% + translate(1.4rem, -0.5rem)
           submenu.style.top = anchorRect.top - gapY + 'px';
           submenu.style.left = anchorRect.right + flyoutOffsetX + 'px';
 
           var flyoutRect = submenu.getBoundingClientRect();
 
-          // 右侧空间不够时，翻转到触发项左侧展开
           if (flyoutRect.right > viewportWidth - VIEWPORT_PADDING) {
             submenu.style.left = '';
             submenu.style.right = viewportWidth - anchorRect.left + flyoutOffsetX + 'px';
             flyoutRect = submenu.getBoundingClientRect();
           }
 
-          // 纵向超出底部时，向上夹紧
           if (flyoutRect.bottom > viewportHeight - VIEWPORT_PADDING) {
             submenu.style.top =
               Math.max(VIEWPORT_PADDING, viewportHeight - VIEWPORT_PADDING - flyoutRect.height) + 'px';
@@ -461,7 +442,6 @@
         window.clearTimeout(g.closeTimer);
         g.closeTimer = null;
 
-        // 保证整条父级链路都保持打开、不被之前排的关闭计时器误关
         if (g.parent) openGroup(g.parent);
 
         if (g.open) {
@@ -497,7 +477,6 @@
         var idx = openGroups.indexOf(g);
         if (idx !== -1) openGroups.splice(idx, 1);
 
-        // 等淡出过渡播完再挪回原位，保留原本 hover-out 时的渐隐效果
         window.clearTimeout(g.detachTimer);
         g.detachTimer = window.setTimeout(function () {
           detachFromBody(g);
@@ -507,19 +486,11 @@
       function scheduleClose(g) {
         window.clearTimeout(g.closeTimer);
         g.closeTimer = window.setTimeout(function () {
-          // 关闭前做一次实时校验：submenu 挂到 body 后和 li 不再是父子关系，
-          // mouseleave(li) / mouseenter(submenu) 的触发顺序有时会颠倒，
-          // 单纯靠 enter 事件取消 close 计时器并不总是可靠。
-          // 这里直接用 :hover 判断鼠标此刻是否真的还压在 li / submenu（或已展开的子级）上，
-          // 是就取消这次关闭，避免明明还悬停着却被计时器误关掉。
           if (isPointerWithinGroup(g)) {
             g.closeTimer = null;
             return;
           }
           closeGroup(g);
-          // 子级真正关闭后，鼠标可能已经离开了整条父级链路（比如直接从三级 flyout
-          // 移到页面空白处），但父级自己并没有再触发一次 mouseleave，
-          // 所以这里主动向上检查父级链，谁也没被悬停就一并关掉。
           closeChainIfAbandoned(g.parent);
         }, CLOSE_DELAY);
       }
@@ -532,7 +503,6 @@
             continue;
           }
           if (isPointerWithinGroup(current)) {
-            // 这一级还有鼠标悬停（或者它的某个子级还开着且被悬停），链条到此为止
             break;
           }
           closeGroup(current);
@@ -567,7 +537,6 @@
         });
       });
 
-      // 打开状态下滚动/resize 时，节流重新计算所有已打开层级的位置
       var repositionRafId = null;
       function repositionOpenGroups() {
         if (repositionRafId || openGroups.length === 0) return;
