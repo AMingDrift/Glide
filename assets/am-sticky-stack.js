@@ -1,51 +1,64 @@
 // assets/am-sticky-stack.js
 (function () {
   function updateStickyStack() {
-    var stickySections = Array.from(document.querySelectorAll('.shopify-section[data-am-sticky-enabled="true"]'));
+    var wrappers = Array.from(document.querySelectorAll('.shopify-section[data-am-sticky-enabled="true"]'));
 
     console.groupCollapsed("[am-sticky-stack] updateStickyStack");
     console.log("time:", new Date().toISOString());
-    console.log("found sticky sections:", stickySections.length, stickySections);
+    console.log("found sticky sections:", wrappers.length, wrappers);
 
     var currentTop = 0;
 
-    // 先清除 sticky，按正常文档流重新计算
-    stickySections.forEach(function (section) {
-      section.style.position = "";
-      section.style.top = "";
+    // 先清 sticky 状态
+    wrappers.forEach(function (wrapper) {
+      var announcement = wrapper.querySelector(".announcement-bar-v2");
+      var header = wrapper.querySelector("header.am-header");
+
+      var stickyTarget = announcement || header || wrapper;
+
+      stickyTarget.style.position = "";
+      stickyTarget.style.top = "";
     });
 
-    stickySections.forEach(function (section, index) {
-      var id = section.id || "(no id)";
-      var sectionInfo = section.getAttribute("data-section-type") || section.dataset.sectionType || "";
+    wrappers.forEach(function (wrapper, index) {
+      var id = wrapper.id || "(no id)";
+      var sectionInfo = wrapper.getAttribute("data-section-type") || wrapper.dataset.sectionType || "";
 
-      // 默认量 wrapper 高度
-      var targetForHeight = section;
-      // 如果是 announcement-bar-v2，只量内部真正内容的高度
-      var innerAnnouncement = section.querySelector(".announcement-bar-v2__inner");
-      if (innerAnnouncement) {
-        targetForHeight = innerAnnouncement;
+      // 1) 找到真正要 sticky 的元素
+      var announcement = wrapper.querySelector(".announcement-bar-v2");
+      var header = wrapper.querySelector("header.am-header");
+      var stickyTarget = announcement || header || wrapper;
+
+      // 2) 找到用来量高度的元素
+      var heightTarget = stickyTarget;
+      var announcementInner = wrapper.querySelector(".announcement-bar-v2__inner");
+
+      if (announcementInner && announcement) {
+        // announcement-bar-v2：量 inner，而不是整个 wrapper
+        heightTarget = announcementInner;
+      } else if (header) {
+        // header：量 header 本身即可
+        heightTarget = header;
       }
 
-      var beforeRect = targetForHeight.getBoundingClientRect();
-      var height = beforeRect.height || targetForHeight.offsetHeight || 0;
+      var rect = heightTarget.getBoundingClientRect();
+      var height = rect.height || heightTarget.offsetHeight || 0;
 
-      console.log("[measure-before]", index, id, sectionInfo, {
-        usingInner: !!innerAnnouncement,
-        height: beforeRect.height,
-        top: beforeRect.top,
-        display: getComputedStyle(targetForHeight).display,
-        visibility: getComputedStyle(targetForHeight).visibility,
-        opacity: getComputedStyle(targetForHeight).opacity,
+      console.log("[measure]", index, id, sectionInfo, {
+        usingInnerAnnouncement: !!announcementInner && !!announcement,
+        isHeader: !!header,
+        height: height,
+        rectTop: rect.top,
       });
 
-      section.style.position = "sticky";
-      section.style.top = currentTop + "px";
+      // 3) 把 sticky 行为加到 stickyTarget 上
+      stickyTarget.style.position = "sticky";
+      stickyTarget.style.top = currentTop + "px";
 
       console.log("[apply-sticky]", index, id, sectionInfo, {
+        targetTag: stickyTarget.tagName,
         assignedTop: currentTop,
         measuredHeight: height,
-        rectAfter: section.getBoundingClientRect(),
       });
 
       currentTop += height;
@@ -63,15 +76,20 @@
     }
   }
 
+  // 初次：DOM 就绪后，两帧再算
   ready(function () {
     requestAnimationFrame(function () {
       requestAnimationFrame(updateStickyStack);
     });
   });
 
+  // 所有资源加载完再矫正一次
   window.addEventListener("load", updateStickyStack);
+
+  // 窗口尺寸变化
   window.addEventListener("resize", updateStickyStack);
 
+  // Theme Editor 中 section 加载/选择/拖动时也重新计算
   document.addEventListener("shopify:section:load", updateStickyStack);
   document.addEventListener("shopify:section:select", updateStickyStack);
   document.addEventListener("shopify:section:deselect", updateStickyStack);
