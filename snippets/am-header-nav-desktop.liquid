@@ -609,6 +609,16 @@
       });
 
       scrollArea.addEventListener('scroll', updateButtons);
+
+      // 新增：在导航区域内禁止滚轮导致的上下滚动
+      scrollArea.addEventListener(
+        'wheel',
+        function (event) {
+          event.preventDefault();
+        },
+        { passive: false }
+      );
+
       window.addEventListener('resize', updateButtons);
 
       requestAnimationFrame(updateButtons);
