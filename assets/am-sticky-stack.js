@@ -9,35 +9,43 @@
 
     var currentTop = 0;
 
-    // 先清 sticky 状态
+    // 1) 先彻底清理所有可能残留的 sticky 样式
     wrappers.forEach(function (wrapper) {
       var announcement = wrapper.querySelector(".announcement-bar-v2");
       var header = wrapper.querySelector("header.am-header");
 
-      var stickyTarget = announcement || header || wrapper;
+      // 外层 wrapper 也要清
+      wrapper.style.position = "";
+      wrapper.style.top = "";
 
-      stickyTarget.style.position = "";
-      stickyTarget.style.top = "";
+      if (announcement) {
+        announcement.style.position = "";
+        announcement.style.top = "";
+      }
+
+      if (header) {
+        header.style.position = "";
+        header.style.top = "";
+      }
     });
 
+    // 2) 重新计算并设置 sticky
     wrappers.forEach(function (wrapper, index) {
       var id = wrapper.id || "(no id)";
       var sectionInfo = wrapper.getAttribute("data-section-type") || wrapper.dataset.sectionType || "";
 
-      // 1) 找到真正要 sticky 的元素
+      // 真正要 sticky 的元素：优先公告条，其次 header，否则退回 wrapper
       var announcement = wrapper.querySelector(".announcement-bar-v2");
       var header = wrapper.querySelector("header.am-header");
       var stickyTarget = announcement || header || wrapper;
 
-      // 2) 找到用来量高度的元素
+      // 用来量高度的元素
       var heightTarget = stickyTarget;
       var announcementInner = wrapper.querySelector(".announcement-bar-v2__inner");
 
       if (announcementInner && announcement) {
-        // announcement-bar-v2：量 inner，而不是整个 wrapper
         heightTarget = announcementInner;
       } else if (header) {
-        // header：量 header 本身即可
         heightTarget = header;
       }
 
@@ -51,7 +59,6 @@
         rectTop: rect.top,
       });
 
-      // 3) 把 sticky 行为加到 stickyTarget 上
       stickyTarget.style.position = "sticky";
       stickyTarget.style.top = currentTop + "px";
 
@@ -76,20 +83,15 @@
     }
   }
 
-  // 初次：DOM 就绪后，两帧再算
   ready(function () {
     requestAnimationFrame(function () {
       requestAnimationFrame(updateStickyStack);
     });
   });
 
-  // 所有资源加载完再矫正一次
   window.addEventListener("load", updateStickyStack);
-
-  // 窗口尺寸变化
   window.addEventListener("resize", updateStickyStack);
 
-  // Theme Editor 中 section 加载/选择/拖动时也重新计算
   document.addEventListener("shopify:section:load", updateStickyStack);
   document.addEventListener("shopify:section:select", updateStickyStack);
   document.addEventListener("shopify:section:deselect", updateStickyStack);
