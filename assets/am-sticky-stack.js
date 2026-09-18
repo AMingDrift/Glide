@@ -9,7 +9,7 @@
 
     var currentTop = 0;
 
-    // 先清除之前的 sticky，按正常文档流重新计算高度
+    // 先清除 sticky，按正常文档流重新计算
     stickySections.forEach(function (section) {
       section.style.position = "";
       section.style.top = "";
@@ -19,19 +19,26 @@
       var id = section.id || "(no id)";
       var sectionInfo = section.getAttribute("data-section-type") || section.dataset.sectionType || "";
 
-      // 量高度前的状态
-      var beforeRect = section.getBoundingClientRect();
+      // 默认量 wrapper 高度
+      var targetForHeight = section;
+      // 如果是 announcement-bar-v2，只量内部真正内容的高度
+      var innerAnnouncement = section.querySelector(".announcement-bar-v2__inner");
+      if (innerAnnouncement) {
+        targetForHeight = innerAnnouncement;
+      }
+
+      var beforeRect = targetForHeight.getBoundingClientRect();
+      var height = beforeRect.height || targetForHeight.offsetHeight || 0;
+
       console.log("[measure-before]", index, id, sectionInfo, {
+        usingInner: !!innerAnnouncement,
         height: beforeRect.height,
         top: beforeRect.top,
-        display: getComputedStyle(section).display,
-        visibility: getComputedStyle(section).visibility,
-        opacity: getComputedStyle(section).opacity,
+        display: getComputedStyle(targetForHeight).display,
+        visibility: getComputedStyle(targetForHeight).visibility,
+        opacity: getComputedStyle(targetForHeight).opacity,
       });
 
-      var height = beforeRect.height || section.offsetHeight || 0;
-
-      // 设置 sticky
       section.style.position = "sticky";
       section.style.top = currentTop + "px";
 
@@ -56,20 +63,15 @@
     }
   }
 
-  // 初次：DOM 就绪后，稍微延迟两帧再算（避免布局未稳定）
   ready(function () {
     requestAnimationFrame(function () {
       requestAnimationFrame(updateStickyStack);
     });
   });
 
-  // 所有资源加载完再矫正一次
   window.addEventListener("load", updateStickyStack);
-
-  // 窗口尺寸变化
   window.addEventListener("resize", updateStickyStack);
 
-  // Theme Editor 中 section 加载/选择/拖动时也重新计算
   document.addEventListener("shopify:section:load", updateStickyStack);
   document.addEventListener("shopify:section:select", updateStickyStack);
   document.addEventListener("shopify:section:deselect", updateStickyStack);
