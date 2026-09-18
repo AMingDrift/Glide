@@ -326,18 +326,21 @@
     {%- render 'global-toast' -%}
     {% render 'carousel-core' %}
     {%- render 'am-overlay' -%}
-    {% section 'am-cart-drawer' %}
-    {% section 'am-search-drawer' %}
 
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
 
-    {%- if settings.cart_type == 'drawer' -%}
-      {%- render 'cart-drawer' -%}
-    {%- endif -%}
+    {% comment %}
+      {%- if settings.cart_type == 'drawer' -%}
+        {%- render 'cart-drawer' -%}
+      {%- endif -%}
+    {% endcomment %}
 
     {% sections 'am-header-group' %}
+
+    {% section 'am-cart-drawer' %}
+    {% section 'am-search-drawer' %}
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
       {{ content_for_layout }}
