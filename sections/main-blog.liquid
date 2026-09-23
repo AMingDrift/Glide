@@ -1,142 +1,273 @@
-{{ 'component-article-card.css' | asset_url | stylesheet_tag }}
-{{ 'component-card.css' | asset_url | stylesheet_tag }}
-{{ 'section-main-blog.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  main-blog (was am-main-blog)
+  Blog 列表主 section，使用 am-article-card 和 am-pagination，
+  现在支持 Page width / Full width 切换（通过 section.settings.width）。
+{% endcomment %}
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
+<section
+  class="am-main-blog {{ section.settings.width }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+  data-section-type="am-main-blog"
+  {% if settings.animations_reveal_on_scroll %}
+    data-cascade
+    style="--animation-order: 1;"
+  {% endif %}
+>
+  <header
+    class="am-main-blog__header{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: 2;"
+    {% endif %}
+  >
+    <h1 class="am-main-blog__title">{{ blog.title }}</h1>
 
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
-
-{%- paginate blog.articles by 6 -%}
-  <div class="main-blog page-width section-{{ section.id }}-padding">
-    <h1 class="title--primary{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-      {{ blog.title | escape }}
-    </h1>
-
-    <div class="blog-articles {% if section.settings.layout == 'collage' %}blog-articles--collage{% endif %}">
-      {%- for article in blog.articles -%}
-        <div
-          class="blog-articles__article article{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-          {% if settings.animations_reveal_on_scroll %}
-            data-cascade
-            style="--animation-order: {{ forloop.index }};"
-          {% endif %}
+    {%- assign tags_size = blog.tags | size -%}
+    {%- if section.settings.show_tags and tags_size > 0 -%}
+      <div
+        class="am-main-blog__tags{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+        {% if settings.animations_reveal_on_scroll %}
+          data-cascade
+          style="--animation-order: 3;"
+        {% endif %}
+      >
+        <a
+          href="{{ blog.url }}"
+          class="am-main-blog__tag button--pill-toggle--invert"
+          role="button"
+          aria-pressed="{% if current_tags == blank %}true{% else %}false{% endif %}"
         >
-          {%- render 'article-card',
-            article: article,
-            media_height: section.settings.image_height,
-            media_aspect_ratio: article.image.aspect_ratio,
-            show_image: section.settings.show_image,
-            show_date: section.settings.show_date,
-            show_author: section.settings.show_author,
-            show_excerpt: true
-          -%}
-        </div>
-      {%- endfor -%}
-    </div>
+          {{ 'blogs.tags.all' | t }}
+        </a>
 
-    {%- if paginate.pages > 1 -%}
-      {%- render 'pagination', paginate: paginate -%}
+        {%- for tag in blog.tags -%}
+          {%- assign tag_handle = tag | handle -%}
+          <a
+            href="{{ blog.url | append: '/tagged/' | append: tag_handle }}"
+            class="am-main-blog__tag button--pill-toggle--invert"
+            role="button"
+            aria-pressed="{% if current_tags contains tag %}true{% else %}false{% endif %}"
+          >
+            {{ tag }}
+          </a>
+        {%- endfor -%}
+      </div>
     {%- endif -%}
-  </div>
-{%- endpaginate -%}
+  </header>
+
+  {%- liquid
+    assign per_page = settings.pagination_results_per_page
+
+    if section.settings.use_custom_pagination and section.settings.results_per_page != blank
+      assign per_page = section.settings.results_per_page
+    endif
+  -%}
+
+  {%- paginate blog.articles by per_page -%}
+    {% if blog.articles_count > 0 %}
+      {%- assign first_row_columns_setting = section.settings.first_row_columns | default: 0 -%}
+      {%- assign first_row_columns_int = first_row_columns_setting | plus: 0 -%}
+
+      <div
+        class="am-main-search__results{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+        {% if settings.animations_reveal_on_scroll %}
+          data-cascade
+          style="--animation-order: 4;"
+        {% endif %}
+      >
+        {%- comment -%}
+          第一行：如果 first_row_columns_int > 0，则单独渲染第一行，最多 first_row_columns_int 个
+        {%- endcomment -%}
+        {%- if first_row_columns_int > 0 -%}
+          <div
+            class="am-card-grid am-main-blog__grid--first-row"
+            style="--am-grid-columns-desktop: {{ first_row_columns_int }};"
+          >
+            {%- for article in blog.articles limit: first_row_columns_int -%}
+              {%- render 'am-article-card', article: article, image_ratio: section.settings.image_ratio -%}
+            {%- endfor -%}
+          </div>
+
+          {%- comment -%}
+            剩余行：从 first_row_columns_int 开始 offset，全部按默认列数排布
+          {%- endcomment -%}
+          <div class="am-card-grid">
+            {%- for article in blog.articles offset: first_row_columns_int -%}
+              {%- render 'am-article-card', article: article, image_ratio: section.settings.image_ratio -%}
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          {%- comment -%}
+            没有设置第一行特殊列数：全部文章在一个 grid 里渲染
+          {%- endcomment -%}
+          <div class="am-card-grid">
+            {%- for article in blog.articles -%}
+              {%- render 'am-article-card', article: article, image_ratio: section.settings.image_ratio -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- render 'am-pagination', paginate: paginate -%}
+      </div>
+    {% else %}
+      <p
+        class="am-main-blog__empty{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+        {% if settings.animations_reveal_on_scroll %}
+          data-cascade
+          style="--animation-order: 2;"
+        {% endif %}
+      >
+        {{ 'blogs.general.empty' | t }}
+      </p>
+    {% endif %}
+  {%- endpaginate -%}
+</section>
+
+{% stylesheet %}
+  .am-main-blog__debug {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    background: rgba(255, 200, 0, 0.08);
+    border: 1px dashed rgba(255, 200, 0, 0.6);
+  }
+  .am-main-blog__debug p {
+    margin: 0 0 0.25rem;
+  }
+  .am-main-blog__debug ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .am-main-blog__header {
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .am-main-blog__title {
+    margin: 0 0 0.75rem;
+  }
+
+  .am-main-blog__tags {
+    display: inline-flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .am-main-blog__tag {
+    text-decoration: none;
+  }
+
+  .am-main-blog__empty {
+    margin: 2rem 0;
+    text-align: center;
+    opacity: 0.7;
+  }
+
+  .am-main-blog .article-card {
+    width: 100%;
+    max-width: none;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:sections.main-blog.name",
+  "name": "am Main blog",
   "tag": "section",
-  "class": "section",
   "settings": [
     {
       "type": "select",
-      "id": "layout",
+      "id": "width",
       "options": [
         {
-          "value": "grid",
-          "label": "t:sections.main-blog.settings.layout.options__1.label"
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
         },
         {
-          "value": "collage",
-          "label": "t:sections.main-blog.settings.layout.options__2.label"
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
         }
       ],
-      "default": "collage",
-      "label": "t:sections.main-blog.settings.layout.label"
+      "default": "am-page-width",
+      "label": "t:sections.all.settings.width.label"
     },
     {
       "type": "checkbox",
-      "id": "show_image",
-      "default": true,
-      "label": "t:sections.main-blog.settings.show_image.label"
-    },
-    {
-      "type": "select",
-      "id": "image_height",
-      "options": [
-        {
-          "value": "adapt",
-          "label": "t:sections.main-blog.settings.image_height.options__1.label"
-        },
-        {
-          "value": "small",
-          "label": "t:sections.main-blog.settings.image_height.options__2.label"
-        },
-        {
-          "value": "medium",
-          "label": "t:sections.main-blog.settings.image_height.options__3.label"
-        },
-        {
-          "value": "large",
-          "label": "t:sections.main-blog.settings.image_height.options__4.label"
-        }
-      ],
-      "default": "medium",
-      "label": "t:sections.main-blog.settings.image_height.label"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_date",
-      "default": true,
-      "label": "t:sections.main-blog.settings.show_date.label"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_author",
-      "default": false,
-      "label": "t:sections.main-blog.settings.show_author.label"
+      "id": "show_tags",
+      "label": "t:blogs.settings.show_tags",
+      "default": true
     },
     {
       "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
+      "content": "t:pagination.settings.header"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_pagination",
+      "label": "t:pagination.settings.use_custom_pagination",
+      "default": false
     },
     {
       "type": "range",
-      "id": "padding_top",
-      "min": 0,
-      "max": 100,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.all.padding.padding_top",
-      "default": 36
+      "id": "results_per_page",
+      "label": "t:pagination.settings.results_per_page",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "default": 12,
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
     },
     {
       "type": "range",
-      "id": "padding_bottom",
+      "id": "first_row_columns",
+      "label": "t:blogs.settings.first_row_columns",
       "min": 0,
-      "max": 100,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.all.padding.padding_bottom",
-      "default": 36
+      "max": 4,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:blogs.settings.cards_header"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:shared.image_ratio",
+      "default": "square",
+      "options": [
+        {
+          "value": "natural",
+          "label": "t:shared.image_ratio__natural"
+        },
+        {
+          "value": "square",
+          "label": "t:shared.image_ratio__square"
+        },
+        {
+          "value": "standard",
+          "label": "t:shared.image_ratio__standard"
+        },
+        {
+          "value": "landscape",
+          "label": "t:shared.image_ratio__landscape"
+        },
+        {
+          "value": "portrait",
+          "label": "t:shared.image_ratio__portrait"
+        },
+        {
+          "value": "wide",
+          "label": "t:shared.image_ratio__wide"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "am Main blog",
+      "category": "t:sections.blog.category"
     }
   ]
 }
