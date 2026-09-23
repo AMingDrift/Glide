@@ -11,7 +11,7 @@
   "type": "header",
   "name": "Header group",
   "sections": {
-    "announcement-bar-v2": {
+    "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
         "announcement_CGjgpT": {
@@ -53,7 +53,7 @@
         "loop": true
       }
     },
-    "am_header_1": {
+    "header": {
       "type": "header",
       "settings": {
         "use_custom_color_scheme": true,
@@ -73,7 +73,7 @@
     }
   },
   "order": [
-    "announcement-bar-v2",
-    "am_header_1"
+    "announcement-bar",
+    "header"
   ]
 }
