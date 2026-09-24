@@ -9,7 +9,7 @@
  */
 {
   "sections": {
-    "am_main_search_qNAdLg": {
+    "main": {
       "type": "main-search",
       "name": "am Main search",
       "settings": {
@@ -20,15 +20,9 @@
         "pages_results_per_page": 12,
         "articles_image_ratio": "square"
       }
-    },
-    "main": {
-      "type": "main-search",
-      "disabled": true,
-      "settings": {}
     }
   },
   "order": [
-    "am_main_search_qNAdLg",
     "main"
   ]
 }
