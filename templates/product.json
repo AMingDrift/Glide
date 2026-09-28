@@ -9,8 +9,8 @@
  */
 {
   "sections": {
-    "main_product_v2_kPVd7m": {
-      "type": "main-product-v2",
+    "main": {
+      "type": "main-product",
       "blocks": {
         "sku_barcode_64fEXf": {
           "type": "sku_barcode",
@@ -151,7 +151,7 @@
         "collapsible_tab_Mhferp",
         "social_share_MzhGrw"
       ],
-      "name": "Main product v2",
+      "name": "Main product",
       "settings": {
         "use_custom_color_scheme": true,
         "color_scheme": "scheme-3",
@@ -176,8 +176,8 @@
         "autoplay_interval": 4
       }
     },
-    "featured_product_v2_JLj9Kn": {
-      "type": "featured-product-v2",
+    "featured_product_product_page": {
+      "type": "featured-product",
       "blocks": {
         "vendor_HkFBVy": {
           "type": "vendor",
@@ -237,7 +237,7 @@
         "view_details_yNHKLe"
       ],
       "disabled": true,
-      "name": "Featured product v2",
+      "name": "Featured product",
       "settings": {
         "product": "短袖t恤",
         "use_custom_color_scheme": false,
@@ -251,8 +251,8 @@
     }
   },
   "order": [
-    "main_product_v2_kPVd7m",
+    "main",
     "product_recommendations_v2_hDc6Ee",
-    "featured_product_v2_JLj9Kn"
+    "featured_product_product_page"
   ]
 }
