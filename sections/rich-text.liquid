@@ -1,102 +1,245 @@
-{{ 'section-rich-text.css' | asset_url | stylesheet_tag }}
+{% comment %} sections/rich-text.liquid (was sections/rich-text-v2.liquid) {% endcomment %}
 
 {%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  .rich-text-section-{{ section.id }} {
+    padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
+    padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
   }
 
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
+  /* 块间距：配合 .u-block-stack 使用，按 block 类型微调 gap 变量 */
+  .rich-text-section__heading-wrapper,
+  .rich-text-section__buttons-wrapper {
+    --block-gap: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
+  }
+
+  .rich-text-section__caption,
+  .rich-text-section__text-wrapper,
+  .rich-text-section__media {
+    --block-gap: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
+  }
+
+  /* 媒体区域与按钮布局等组件级样式 */
+  .rich-text-section__media {
+    width: 100%;
+  }
+
+  .rich-text-section__buttons {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
+  .rich-text-section__media-wrapper {
+    width: var(--media-width, 100%);
+    max-width: 100%;
+  }
+
+  .rich-text-section__video,
+  .rich-text-section__image {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+  }
+
+  .rich-text-section__video {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .rich-text-section__text.rte-article-body {
+    /* TODO: 未来统一正文富文本排版（列表、blockquote、code 等） */
   }
 {%- endstyle -%}
 
-<div class="isolate{% unless section.settings.full_width %} page-width{% endunless %}">
-  <div class="rich-text content-container color-{{ section.settings.color_scheme }} gradient{% if section.settings.full_width %} rich-text--full-width content-container--full-width{% endif %} section-{{ section.id }}-padding">
-    <div class="rich-text__wrapper rich-text__wrapper--{{ section.settings.desktop_content_position }}{% if section.settings.full_width %} page-width{% endif %}">
-      <div class="rich-text__blocks {{ section.settings.content_alignment }}">
-        {%- for block in section.blocks -%}
-          {%- case block.type -%}
-            {%- when 'heading' -%}
-              <h2
-                class="rich-text__heading rte inline-richtext {{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {{ block.settings.heading }}
-              </h2>
-            {%- when 'caption' -%}
-              <p
-                class="rich-text__caption {{ block.settings.text_style }} {{ block.settings.text_style }}--{{ block.settings.text_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {{ block.settings.caption | escape }}
-              </p>
-            {%- when 'text' -%}
-              <div
-                class="rich-text__text rte{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {{ block.settings.text }}
-              </div>
-            {%- when 'button' -%}
-              <div
-                class="rich-text__buttons{% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} rich-text__buttons--multiple{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-                {{ block.shopify_attributes }}
-                {% if settings.animations_reveal_on_scroll %}
-                  data-cascade
-                  style="--animation-order: {{ forloop.index }};"
-                {% endif %}
-              >
-                {%- if block.settings.button_label != blank -%}
-                  <a
-                    {% if block.settings.button_link == blank %}
-                      role="link" aria-disabled="true"
-                    {% else %}
-                      href="{{ block.settings.button_link }}"
-                    {% endif %}
-                    class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
-                  >
-                    {{- block.settings.button_label | escape -}}
-                  </a>
+{%- liquid
+  assign align = section.settings.content_alignment
+
+  if align == 'left'
+    assign text_align_class = 'u-text-left'
+    assign flex_align_class = 'u-flex-justify-left'
+  elsif align == 'right'
+    assign text_align_class = 'u-text-right'
+    assign flex_align_class = 'u-flex-justify-right'
+  else
+    assign text_align_class = 'u-text-center'
+    assign flex_align_class = 'u-flex-justify-center'
+  endif
+-%}
+
+<section
+  class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} {{ section.settings.width }} {{ text_align_class }}"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="rich-text-section__inner u-block-stack">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'heading' -%}
+          <div
+            class="rich-text-section__heading-wrapper {{ flex_align_class }} heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <h2 class="rich-text-section__heading block-text--max-width u-text-block">
+              {{ block.settings.heading }}
+            </h2>
+          </div>
+
+        {%- when 'caption' -%}
+          <p
+            class="rich-text-section__caption {{ block.settings.text_style }} text--{{ block.settings.text_size }} leading--tight u-text-block{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            {{ block.settings.caption | escape }}
+          </p>
+
+        {%- when 'text' -%}
+          <div
+            class="rich-text-section__text-wrapper rte {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <div class="rich-text-section__text block-text--max-width u-text-block rte-article-body">
+              {{ block.settings.text }}
+            </div>
+          </div>
+
+        {%- when 'button' -%}
+          <div
+            class="rich-text-section__buttons-wrapper {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <div
+              class="rich-text-section__buttons {% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} rich-text-section__buttons--stacked{% endif %}"
+            >
+              {%- if block.settings.button_label != blank -%}
+                <a
+                  {% if block.settings.button_link == blank %}
+                    role="link" aria-disabled="true"
+                  {% else %}
+                    href="{{ block.settings.button_link }}"
+                  {% endif %}
+                  class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
+                >
+                  {{- block.settings.button_label | escape -}}
+                </a>
+              {%- endif -%}
+
+              {%- if block.settings.button_label_2 != blank -%}
+                <a
+                  {% if block.settings.button_link_2 == blank %}
+                    role="link" aria-disabled="true"
+                  {% else %}
+                    href="{{ block.settings.button_link_2 }}"
+                  {% endif %}
+                  class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
+                >
+                  {{- block.settings.button_label_2 | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+
+        {%- when 'media' -%}
+          <div
+            class="rich-text-section__media {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <div
+              class="rich-text-section__media-wrapper"
+              style="--media-width: {{ block.settings.media_width }}%;"
+            >
+              {%- if block.settings.video != blank -%}
+                <video
+                  class="rich-text-section__video"
+                  controls
+                  {% if block.settings.image != blank %}
+                    poster="{{ block.settings.image | image_url: width: 1500 }}"
+                  {% endif %}
+                  {% if block.settings.alt_text != blank %}
+                    aria-label="{{ block.settings.alt_text }}"
+                  {% endif %}
+                >
+                  {%- for source in block.settings.video.sources -%}
+                    <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                  {%- endfor -%}
+                  Your browser does not support the video tag.
+                </video>
+
+              {%- elsif block.settings.video_url != blank -%}
+                {%- liquid
+                  assign video_url = block.settings.video_url
+                  assign video_id = ''
+                  assign embed_url = ''
+
+                  if video_url contains 'youtube.com/embed/' or video_url contains 'player.vimeo.com/video/'
+                    assign embed_url = video_url
+                  elsif video_url contains 'youtube.com/watch'
+                    assign video_id = video_url | split: 'v=' | last | split: '&' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'youtu.be/'
+                    assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'vimeo.com/'
+                    assign video_id = video_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | last
+                    assign embed_url = 'https://player.vimeo.com/video/' | append: video_id
+                  endif
+                -%}
+
+                {%- if embed_url != blank -%}
+                  <iframe
+                    class="rich-text-section__video"
+                    src="{{ embed_url }}"
+                    frameborder="0"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    loading="lazy"
+                  ></iframe>
                 {%- endif -%}
-                {%- if block.settings.button_label_2 != blank -%}
-                  <a
-                    {% if block.settings.button_link_2 == blank %}
-                      role="link" aria-disabled="true"
-                    {% else %}
-                      href="{{ block.settings.button_link_2 }}"
-                    {% endif %}
-                    class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
-                  >
-                    {{- block.settings.button_label_2 | escape -}}
-                  </a>
-                {%- endif -%}
-              </div>
-          {%- endcase -%}
-        {%- endfor -%}
-      </div>
-    </div>
+
+              {%- elsif block.settings.image != blank -%}
+                {%- liquid
+                  assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
+                -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1500
+                  | image_tag:
+                    loading: 'lazy',
+                    alt: image_alt,
+                    class: 'rich-text-section__image',
+                    widths: '375, 550, 750, 1100, 1500'
+                }}
+              {%- endif -%}
+            </div>
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
   </div>
-</div>
+</section>
 
 {% schema %}
 {
-  "name": "t:sections.rich-text.name",
+  "name": "t:sections.rich-text-v2.name",
   "tag": "section",
   "class": "section",
   "disabled_on": {
@@ -104,60 +247,30 @@
   },
   "settings": [
     {
-      "type": "select",
-      "id": "desktop_content_position",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.rich-text.settings.desktop_content_position.options__1.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.rich-text.settings.desktop_content_position.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.rich-text.settings.desktop_content_position.options__3.label"
-        }
-      ],
-      "default": "center",
-      "label": "t:sections.rich-text.settings.desktop_content_position.label"
+      "type": "header",
+      "content": "t:sections.all.layout"
     },
     {
       "type": "select",
-      "id": "content_alignment",
+      "id": "width",
       "options": [
         {
-          "value": "left",
-          "label": "t:sections.rich-text.settings.content_alignment.options__1.label"
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
         },
         {
-          "value": "center",
-          "label": "t:sections.rich-text.settings.content_alignment.options__2.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.rich-text.settings.content_alignment.options__3.label"
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
         }
       ],
+      "default": "am-page-width",
+      "label": "t:sections.all.settings.width.label"
+    },
+    {
+      "type": "text_alignment",
+      "id": "content_alignment",
       "default": "center",
       "label": "t:sections.rich-text.settings.content_alignment.label"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
-    },
-    {
-      "type": "checkbox",
-      "id": "full_width",
-      "default": true,
-      "label": "t:sections.rich-text.settings.full_width.label"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.all.padding.section_padding_heading"
     },
     {
       "type": "range",
@@ -167,7 +280,7 @@
       "step": 4,
       "unit": "px",
       "label": "t:sections.all.padding.padding_top",
-      "default": 40
+      "default": 28
     },
     {
       "type": "range",
@@ -177,7 +290,17 @@
       "step": 4,
       "unit": "px",
       "label": "t:sections.all.padding.padding_bottom",
-      "default": 52
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.colors.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
     }
   ],
   "blocks": [
@@ -195,30 +318,22 @@
         {
           "type": "select",
           "id": "heading_size",
+          "label": "t:sections.all.settings.font_size.heading_size.label",
+          "default": "large",
           "options": [
             {
-              "value": "h2",
-              "label": "t:sections.all.heading_size.options__1.label"
+              "value": "small",
+              "label": "t:sections.all.settings.font_size.tokens.small"
             },
             {
-              "value": "h1",
-              "label": "t:sections.all.heading_size.options__2.label"
+              "value": "medium",
+              "label": "t:sections.all.settings.font_size.tokens.medium"
             },
             {
-              "value": "h0",
-              "label": "t:sections.all.heading_size.options__3.label"
-            },
-            {
-              "value": "hxl",
-              "label": "t:sections.all.heading_size.options__4.label"
-            },
-            {
-              "value": "hxxl",
-              "label": "t:sections.all.heading_size.options__5.label"
+              "value": "large",
+              "label": "t:sections.all.settings.font_size.tokens.large"
             }
-          ],
-          "default": "h1",
-          "label": "t:sections.all.heading_size.label"
+          ]
         }
       ]
     },
@@ -242,32 +357,31 @@
               "label": "t:sections.rich-text.blocks.caption.settings.text_style.options__1.label"
             },
             {
-              "value": "caption-with-letter-spacing",
+              "value": "uppercase",
               "label": "t:sections.rich-text.blocks.caption.settings.text_style.options__2.label"
             }
           ],
-          "default": "caption-with-letter-spacing",
+          "default": "subtitle",
           "label": "t:sections.rich-text.blocks.caption.settings.text_style.label"
         },
         {
           "type": "select",
           "id": "text_size",
+          "label": "t:sections.all.settings.font_size.text_size.label",
           "options": [
             {
               "value": "small",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__1.label"
+              "label": "t:sections.all.settings.font_size.tokens.small"
             },
             {
               "value": "medium",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__2.label"
+              "label": "t:sections.all.settings.font_size.tokens.medium"
             },
             {
               "value": "large",
-              "label": "t:sections.rich-text.blocks.caption.settings.caption_size.options__3.label"
+              "label": "t:sections.all.settings.font_size.tokens.large"
             }
-          ],
-          "default": "medium",
-          "label": "t:sections.rich-text.blocks.caption.settings.caption_size.label"
+          ]
         }
       ]
     },
@@ -333,22 +447,62 @@
           "label": "t:sections.rich-text.blocks.buttons.settings.button_style_secondary_2.label"
         }
       ]
+    },
+    {
+      "type": "media",
+      "name": "Media",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Media Content"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Used as standalone image or video poster"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "YouTube 或 Vimeo 视频链接",
+          "info": "粘贴完整的 YouTube 或 Vimeo 视频链接",
+          "placeholder": "https://www.youtube.com/watch?v=..."
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Upload Video",
+          "info": "Upload your own video file (MP4, MOV, etc.)"
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "Alt Text",
+          "info": "Describe the media for accessibility"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "media_width",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "label": "Media Width",
+          "default": 100
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "t:sections.rich-text.presets.name",
-      "blocks": [
-        {
-          "type": "heading"
-        },
-        {
-          "type": "text"
-        },
-        {
-          "type": "button"
-        }
-      ]
+      "name": "t:sections.rich-text-v2.presets.name",
+      "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }]
     }
   ]
 }
