@@ -49,8 +49,9 @@
     - 允许在文件最上方加一句注释说明来源，例如：`{% comment %} sections/header.liquid (was sections/am-header.liquid) {% endcomment %}`
     - 其他 Liquid / JS / CSS / `{% schema %}` 全部原样复制。
     - 特别是 `visible_if`、翻译 key、presets 都原抄，不改。
-2.  确认所有引用都已经切到新文件名后，再删除旧的 `am-*` / `*-v2` 文件。
-3.  主模板主 section 的显示名称一律在该 section 文件的 schema 中通过 `"name"` 字段规范，例如将 `"name": "am Main article"` 改为 `"name": "Main article"`；JSON 模板（如 `article.json`）只负责该实例的结构和默认配置，不用于定义或规范通用名称。
+2.  所有通过 `{% section 'am-xxx' %}` 静态引入的 section（如 `am-cart-drawer`, `am-search-drawer`），同样新建无前缀的标准名文件并在 layout 等 Liquid 中同步改为 `{% section 'xxx' %}`。
+3.  确认所有引用都已经切到新文件名后，再删除旧的 `am-*` / `*-v2` 文件。
+4.  主模板主 section 的显示名称一律在该 section 文件的 schema 中通过 `"name"` 字段规范，例如将 `"name": "am Main article"` 改为 `"name": "Main article"`；JSON 模板（如 `article.json`）只负责该实例的结构和默认配置，不用于定义或规范通用名称。
 
 ---
 
@@ -70,8 +71,8 @@
 
 **通用规则:**
 
-- 只改 `"type": "xxx"` 的字符串值，使之与新 section 文件名一致（去掉扩展名 .liquid）。
-- settings 完全保持不变。
+- 只改 `"type": "xxx"` 的字符串值，使之与新 section 文件名一致（去掉扩展名 .liquid），settings 完全保持不变。
+- 对已经去掉 `am-` / `-v2` 的 section，同步规范该 section 实例在 JSON 中的 key 与显示名，例如：`"collection_list_v2_bz9AYN"` → `"collection_list"`，`"name": "Collection list V2"` → `"name": "Collection list"`。
 
 ---
 
@@ -223,6 +224,7 @@ _如果有 `am-header-group.json`, `am-footer-group.json`, `header-group-v2.json
       2.  **如果你希望它在该模板中不可删除：**
           - 可以删除该 section schema 中的 `presets` 段；
           - 这样它不会出现在「添加 section」里，也不会显示删除 icon。
+          - 例如，对于购物车主模板 section `main-cart-items`，如果希望在 Cart 模板中不可删除，则在该 section schema 中删除 `presets` 段，仅保留 settings / blocks 结构，并在 `cart.json` 中以 `"main"` 键引用 `"type": "main-cart-items"` 作为唯一主 section。
       3.  **如果你希望它既是主 section，又能在其他模板中被添加重用：**
           - 保留 `presets` 不动；
           - 它会出现在「添加 section」列表中；
@@ -293,14 +295,7 @@ _如果有 `am-header-group.json`, `am-footer-group.json`, `header-group-v2.json
 
 (保持你原有的列表，只是把描述理解：这些已经同时满足「命名 + groups 对齐 + presets/不可删除行为」)
 
-**Completed refactor (names + types + groups aligned; translation keys & visible_if preserved).**
-
-- header-group
-- footer-group
-- main-blog
-- main-page
-- main-search
-- main-article
+**Completed refactor (names + types + groups aligned; translation keys & visible_if preserved).**-cart-items
 
 1.  **Header group**
     - `sections/header-group.json`:
@@ -335,3 +330,60 @@ _如果有 `am-header-group.json`, `am-footer-group.json`, `header-group-v2.json
 6.  **Main article**
     - `sections/main-article.liquid`
     - `templates/article.json`
+
+7.  Main collection
+    - `sections/main-collection.liquid`: 由 `am-main-collection.liquid` 拷贝而来，仅在文件顶部添加来源注释，保留原有 Liquid 逻辑、CSS、schema、visible_if 和 settings 结构；schema 中 `"name"` 已规范为 `"Product grid"`。
+    - `templates/collection.json`: `"type": "am-main-collection"` / 其它旧命名（如 `collection-main-v2`）均已统一为 `"type": "main-collection"`，并在集合模板中作为主 section 使用。
+
+8.  Cart drawer
+    - `sections/cart-drawer.liquid`: 由 `am-cart-drawer.liquid` 拷贝而来，仅在文件顶部添加来源注释，内部 Liquid / JS / CSS / schema 保持不变。
+    - `layout/theme.liquid` 等：`{% section 'am-cart-drawer' %}` → `{% section 'cart-drawer' %}`，其它对 `am-cart-drawer` 的静态引用也统一改为 `cart-drawer`。
+
+9.  Search drawer
+    - `sections/search-drawer.liquid`: 由 `am-search-drawer.liquid` 拷贝而来，仅在文件顶部添加来源注释，内部逻辑与样式不变。
+    - `layout/theme.liquid` 等：`{% section 'am-search-drawer' %}` → `{% section 'search-drawer' %}`，清理所有旧引用。
+
+10. Main cart items
+    - `sections/main-cart-items.liquid`: 由 `am-main-cart-items.liquid` 拷贝而来，仅在顶部添加来源注释，并删除 schema 中的 `presets` 以保证该 section 在 Cart 模板中不可删除，settings / blocks / visible_if 结构保持不变。
+    - `templates/cart.json`: `"type": "am-main-cart-items"` → `"type": "main-cart-items"`，并作为键名 `"main"` 的唯一主 cart section 使用。
+
+11. Collection list (from collection-list-v2)
+    - `sections/collection-list.liquid`: 由 `collection-list-v2.liquid` 拷贝而来，仅在文件顶部添加来源注释；保留原有 Liquid、CSS、schema、visible_if 结构，只将 schema 中 `"name"` 与 presets 中 `"name"` 从 `"Collection list V2"` 规范为 `"Collection list"`。
+    - `templates/collection.json`: section 实例 key 从 `"collection_list_v2_..."` 规范为 `"collection_list"`，`"type": "collection-list-v2"` → `"type": "collection-list"`，`"name": "Collection list V2"` → `"name": "Collection list"`，其余 settings 不变。
+    - `templates/index.json`: section 实例 key 从 `"collection_list_v2_9mhR73"` 规范为 `"collection_list"`，`"type": "collection-list-v2"` → `"type": "collection-list"`，`"name": "Collection list V2"` → `"name": "Collection list"`，并在 `order` 中同步更新 key。
+
+12. Featured collection (from featured-collection-v2)
+    - `sections/featured-collection.liquid`: 由 `featured-collection-v2.liquid` 拷贝而来，仅在文件顶部添加来源注释；保留原有 Liquid、CSS、schema 结构，只将 schema `"name"` 与 presets `"name"` 从 `"Featured collection V2"` 规范为 `"Featured collection"`。
+    - `templates/index.json`: 原 `"featured_collection_v2_qCN8EJ"` section 的 `"type": "featured-collection-v2"` → `"type": "featured-collection"`，`"name": "Featured collection V2"` → `"name": "Featured collection"`，并将实例 key 规范为 `"featured_collection_custom"`（在 `sections` 与 `order` 中统一更新），settings 原样保留。
+
+13. Featured product (from featured-product-v2)
+    - `sections/featured-product.liquid`: 由 `featured-product-v2.liquid` 拷贝而来，仅在文件顶部添加来源注释；schema 与 blocks 结构保持不变，仅将 `"name": "Featured product v2"` 和 presets `"name"` 规范为 `"Featured product"`。
+    - `templates/index.json`: 所有 `"type": "featured-product-v2"` 的实例统一改为 `"type": "featured-product"`，`"name": "Featured product v2"` → `"name": "Featured product"`；同时将实例 key 从 `featured_product_v2_...` 规范为语义化的 `"featured_product_main"`, `"featured_product_secondary"`, `"featured_product_tertiary"`，并在 `order` 数组中同步更新这些 key。
+
+14. Rich text (from rich-text-v2)
+    - `sections/rich-text.liquid`: 由 `rich-text-v2.liquid` 拷贝而来，仅在文件顶部添加来源注释；schema 中的翻译 key（例如 `"t:sections.rich-text-v2.*"`）全部保留，不做 `-v2` 替换。
+    - `templates/index.json`: 原 `"rich_text_amd_UhYWef"` section 的 `"type": "rich-text-v2"` → `"type": "rich-text"`，实例 key 规范为 `"rich_text_custom"`，在 `sections` 与 `order` 中统一更新；`"name": "t:sections.rich-text-v2.presets.name"` 保持不变，其 blocks 与 settings 结构原样保留。
+
+15. Image banner (from image-banner-v2)
+    - `sections/image-banner.liquid`: 由 `sections/image-banner-v2.liquid` 拷贝而来，仅在文件顶部添加来源注释；保留原有 Liquid、CSS、schema、visible_if 结构，只将 schema 中 "name": "Image banner v2" 和 presets 中 "name": "Image banner v2" 统一规范为 "Image banner"。
+    - `templates/index.json`
+      - 原实例 "image_banner_v2_AQ9cbt" 的 "type": "image-banner-v2" → "type": "image-banner"，"name": "Image banner v2" → "name": "Image banner"；
+      - 实例 key 规范为 "image_banner_custom"，并在 sections 与 order 中同步更新；
+      - 保留该实例的 blocks、block_order 与 settings 结构不变；
+      - 原 Dawn 自带 "image_banner" section 实例已从 sections 和 order 中删除，仅保留新的 "image_banner_custom"。
+
+16. Main product (from main-product-v2)
+    - sections/main-product.liquid: 由 sections/main-product-v2.liquid 拷贝而来，仅在文件顶部添加来源注释；保留原有 Liquid、CSS、JS、schema、visible_if 与 blocks/settings 结构不变，只将 schema 中 "name": "Main product v2" 规范为 "Main product"。
+    - templates/product.json：
+      - 原主 section 键 "main_product_v2_kPVd7m" → "main"；
+      - "type": "main-product-v2" → "type": "main-product"；
+      - "name": "Main product v2" → "name": "Main product"；
+      - 保留该实例的 blocks、block_order 与 settings（包括 use_custom_color_scheme 等）不变，仍作为 product 模板唯一主 section 使用。
+
+17. Product recommendations (from product-recommendations-v2)
+    - sections/product-recommendations.liquid: 由 sections/product-recommendations-v2.liquid 拷贝而来，仅在文件顶部添加来源注释；保留原有 Liquid 结构（product-recommendations-v2 类名、懒加载 JS、CSS）、schema、enabled_on 与所有 settings 不变，schema 中 "name" 与 presets 中 "name" 已规范为 "Product recommendations"。
+    - templates/product.json：
+      - 原 "product_recommendations_v2_hDc6Ee" 的 "type": "product-recommendations-v2" → "type": "product-recommendations"；
+      - 实例键规范为 "product_recommendations"，并在 sections 与 order 中同步更新；
+      - "name": "Product recommendations" 与 settings（如 color_scheme, heading, subheading, products_to_show 等）保持不变；
+      - 同时在该文件中，配合已有第 13 条规范，将原 "featured_product_v2_JLj9Kn" 实例更新为 "featured_product_product_page"，"type": "featured-product-v2" → "type": "featured-product"，"name": "Featured product v2" → "name": "Featured product"，其 blocks 与 settings 结构保持不变。
