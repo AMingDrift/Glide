@@ -9,60 +9,49 @@
  */
 {
   "sections": {
-    "image_banner_v2_AQ9cbt": {
-      "type": "image-banner-v2",
+    "image_banner": {
+      "type": "image-banner",
       "blocks": {
-        "caption_rmbQ6x": {
-          "type": "caption",
-          "settings": {
-            "caption": "Short subheading",
-            "text_style": "subtitle",
-            "text_size": "medium"
-          }
-        },
-        "heading_ip9LdW": {
+        "heading": {
           "type": "heading",
           "settings": {
-            "heading": "Image banner heading",
-            "heading_size": "large"
+            "heading": "Image banner",
+            "heading_size": "h0"
           }
         },
-        "text_arKQTt": {
+        "text": {
           "type": "text",
           "settings": {
-            "text": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>"
+            "text": "<p>Give customers details about the banner image(s) or content on the template.</p>"
           }
         },
-        "buttons_7kK6k4": {
+        "button": {
           "type": "buttons",
           "settings": {
             "button_label": "Shop now",
-            "button_link": "shopify://collections/all",
+            "button_link": "",
             "button_style_secondary": false,
-            "button_label_2": "Learn more",
+            "button_label_2": "",
             "button_link_2": "",
-            "button_style_secondary_2": true
+            "button_style_secondary_2": false
           }
         }
       },
       "block_order": [
-        "caption_rmbQ6x",
-        "heading_ip9LdW",
-        "text_arKQTt",
-        "buttons_7kK6k4"
+        "heading",
+        "text",
+        "button"
       ],
-      "name": "Image banner v2",
       "settings": {
         "width": "am-page-width",
-        "banner_height": 640,
+        "banner_height": 480,
         "horizontal_alignment": "center",
         "vertical_alignment": "center",
         "content_offset_x": 0,
         "content_offset_y": 0,
-        "image_desktop": "shopify://shop_images/person-standing-in-wavy-water-holding-a-surfboard.jpg",
-        "image_mobile": "shopify://shop_images/stylish-summer-necklace.jpg",
-        "overlay_opacity": 15,
-        "color_scheme": "scheme-5"
+        "image_desktop": "shopify://shop_images/71c871bedbfbf08ccd62eb04046dc1fd.png",
+        "overlay_opacity": 20,
+        "color_scheme": "scheme-3"
       }
     },
     "featured_collection_custom": {
@@ -381,53 +370,6 @@
         "enable_video_looping": false
       }
     },
-    "image_banner": {
-      "type": "image-banner",
-      "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Image banner",
-            "heading_size": "h0"
-          }
-        },
-        "text": {
-          "type": "text",
-          "settings": {
-            "text": "Give customers details about the banner image(s) or content on the template.",
-            "text_style": "body"
-          }
-        },
-        "button": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
-        }
-      },
-      "block_order": [
-        "heading",
-        "text",
-        "button"
-      ],
-      "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "image_behavior": "none",
-        "desktop_content_position": "bottom-center",
-        "desktop_content_alignment": "center",
-        "show_text_box": false,
-        "color_scheme": "scheme-3",
-        "stack_images_on_mobile": false,
-        "mobile_content_alignment": "center",
-        "show_text_below": false
-      }
-    },
     "rich_text": {
       "type": "rich-text",
       "blocks": {
@@ -450,6 +392,7 @@
         "text"
       ],
       "settings": {
+        "width": "am-page-width",
         "content_alignment": "center",
         "padding_top": 40,
         "padding_bottom": 0,
@@ -460,9 +403,14 @@
       "type": "featured-collection",
       "settings": {
         "color_scheme": "scheme-1",
+        "heading": "Featured products",
+        "subheading": "Curated picks for your next session.",
         "collection": "automated-collection",
         "products_to_show": 8,
         "columns_mobile": "2",
+        "desktop_layout": "carousel",
+        "enable_autoplay": false,
+        "autoplay_interval": 4,
         "show_view_all": false
       }
     },
@@ -601,14 +549,13 @@
     }
   },
   "order": [
-    "image_banner_v2_AQ9cbt",
+    "image_banner",
     "featured_collection_custom",
     "collection_list",
     "rich_text_custom",
     "featured_product_main",
     "featured_product_secondary",
     "featured_product_tertiary",
-    "image_banner",
     "rich_text",
     "featured_collection",
     "collage",
