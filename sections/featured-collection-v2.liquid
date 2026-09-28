@@ -1,3 +1,5 @@
+{% comment %} sections/featured-collection.liquid (was sections/featured-collection-v2.liquid) {% endcomment %}
+
 <section
   class="featured-collection-v2 color-{{ section.settings.color_scheme }} featured-collection-v2--mobile-cols-{{ section.settings.columns_mobile }} featured-collection-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
   id="featured-collection-v2-{{ section.id }}"
@@ -162,7 +164,7 @@
 
 {% schema %}
 {
-  "name": "Featured collection V2",
+  "name": "Featured collection",
   "tag": "section",
   "settings": [
     {
@@ -241,7 +243,7 @@
   ],
   "presets": [
     {
-      "name": "Featured collection V2",
+      "name": "Featured collection",
       "category": "Collection"
     }
   ]
