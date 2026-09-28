@@ -65,20 +65,15 @@
         "color_scheme": "scheme-5"
       }
     },
-    "featured_collection_v2_qCN8EJ": {
-      "type": "featured-collection-v2",
-      "name": "Featured collection V2",
+    "featured_collection_custom": {
+      "type": "featured-collection",
+      "name": "Featured collection",
       "settings": {
-        "color_scheme": "scheme-4",
-        "heading": "Featured products",
-        "subheading": "Curated picks for your next session.",
         "collection": "much-collection",
         "products_to_show": 8,
-        "columns_mobile": "1",
-        "desktop_layout": "carousel",
-        "enable_autoplay": true,
-        "autoplay_interval": 3,
-        "show_view_all": true
+        "show_view_all": true,
+        "color_scheme": "scheme-4",
+        "columns_mobile": "1"
       }
     },
     "collection_list": {
@@ -622,7 +617,7 @@
   },
   "order": [
     "image_banner_v2_AQ9cbt",
-    "featured_collection_v2_qCN8EJ",
+    "featured_collection_custom",
     "collection_list",
     "rich_text_amd_UhYWef",
     "featured_product_v2_ReHmNV",
