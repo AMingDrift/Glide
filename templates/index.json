@@ -104,8 +104,8 @@
         "view_all_link": "shopify://collections"
       }
     },
-    "rich_text_amd_UhYWef": {
-      "type": "rich-text-v2",
+    "rich_text_custom": {
+      "type": "rich-text",
       "blocks": {
         "heading_CREgWH": {
           "type": "heading",
@@ -450,12 +450,10 @@
         "text"
       ],
       "settings": {
-        "desktop_content_position": "center",
         "content_alignment": "center",
-        "color_scheme": "scheme-1",
-        "full_width": true,
         "padding_top": 40,
-        "padding_bottom": 0
+        "padding_bottom": 0,
+        "color_scheme": "scheme-1"
       }
     },
     "featured_collection": {
@@ -606,7 +604,7 @@
     "image_banner_v2_AQ9cbt",
     "featured_collection_custom",
     "collection_list",
-    "rich_text_amd_UhYWef",
+    "rich_text_custom",
     "featured_product_main",
     "featured_product_secondary",
     "featured_product_tertiary",
