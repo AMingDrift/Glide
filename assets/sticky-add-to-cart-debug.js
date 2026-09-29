@@ -82,9 +82,13 @@
 
     var buyTopAbs = viewport.scrollY + buyRect.top;
     var footerTopAbs = viewport.scrollY + footerRect.top;
-    var viewportCenter = viewport.scrollY + viewport.vh / 2;
 
-    return viewportCenter >= buyTopAbs && viewportCenter < footerTopAbs;
+    var stickyOffset = getStickyOffset();
+
+    // 用「视口中心 + stickyOffset」作为“有效视口中心”
+    var effectiveCenter = viewport.scrollY + viewport.vh / 2 + stickyOffset;
+
+    return effectiveCenter >= buyTopAbs && effectiveCenter < footerTopAbs;
   }
 
   function updateState(source) {
