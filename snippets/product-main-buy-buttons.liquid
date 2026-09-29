@@ -19,7 +19,7 @@
 %}
 
 {%- if is_placeholder -%}
-  <div class="product-main__buy" {{ block.shopify_attributes }} data-sticky-atc-anchor>
+  <div class="product-main__buy" {{ block.shopify_attributes }}>
     <div class="product-main__form">
       <div class="product-main__actions-row">
         <div class="product-main__quantity" data-quantity-wrapper>
@@ -85,7 +85,7 @@
   {%- assign current_variant = product.selected_or_first_available_variant -%}
   {%- assign quantity_rule = current_variant.quantity_rule -%}
 
-  <div class="product-main__buy" {{ block.shopify_attributes }}>
+  <div class="product-main__buy" {{ block.shopify_attributes }} data-sticky-atc-anchor>
     <am-cart-drawer-form>
       {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
         <input
