@@ -4,6 +4,7 @@
   class="{% render 'section-color-scheme', section: section, base_class: 'am-footer' %} {{ section.settings.width }}{% unless section.settings.show_footer_top_border %} am-footer--no-top-border{% endunless %}"
   data-section-id="{{ section.id }}"
   data-section-type="am-footer"
+  data-sticky-atc-footer
 >
   <div class="am-footer__inner">
     {% if section.blocks.size > 0 %}
