@@ -57,6 +57,13 @@
     connectedCallback() {
       // 防止重复初始化
       if (this._initialized) return;
+
+      // 关键：如果父级 section 显式关闭 sticky，则不初始化
+      var parentSection = this.closest("[data-enable-sticky-columns]");
+      if (parentSection && parentSection.dataset.enableStickyColumns === "false") {
+        return;
+      }
+
       this._initialized = true;
 
       var left = this.querySelector('[data-slot="left"]');
