@@ -20,7 +20,13 @@
       </div>
 
       <div class="product-sticky-atc__actions">
-        {%- render 'product-main-buy-buttons', product: product, block: null, section: section, placeholder: false -%}
+        {%- render 'product-main-buy-buttons',
+          product: product,
+          block: null,
+          section: section,
+          placeholder: false,
+          context: 'sticky'
+        -%}
       </div>
     </div>
   </div>
