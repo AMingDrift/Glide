@@ -7,6 +7,7 @@
 
     .product-main__column--sticky {
       position: sticky;
+      /* top 由 am-sticky-columns 组件通过 inline style 控制 */
     }
   }
 
@@ -16,6 +17,7 @@
     align-items: flex-start;
   }
 
+  /* 让 am-sticky-columns 自己不占格子，它的子元素参与 grid 布局 */
   .product-main__inner > am-sticky-columns {
     display: contents;
   }
@@ -248,8 +250,7 @@
 
 {%- if is_placeholder or product != blank -%}
   <div class="product-main__inner {{ section.settings.media_size }}">
-    {%- if section.settings.enable_sticky_columns -%}
-      <am-sticky-columns
+    <am-sticky-columns
         data-min-width="1024"
         data-sticky-selectors='
           [
@@ -259,12 +260,9 @@
         '
         data-sticky-class="product-main__column--sticky"
       >
-    {%- endif -%}
     <div
       class="product-main__media-column"
-      {% if section.settings.enable_sticky_columns %}
         data-slot="left"
-      {% endif %}
       data-enable-image-zoom="{{ section.settings.enable_image_zoom }}"
       data-enable-video-looping="{{ section.settings.enable_video_looping }}"
     >
@@ -286,12 +284,7 @@
       </div>
     </div>
 
-    <div
-      class="product-main__info-column"
-      {% if section.settings.enable_sticky_columns %}
-        data-slot="right"
-      {% endif %}
-    >
+    <div class="product-main__info-column" data-slot="right">
       <div class="product-main__info">
         {%- for block in section.blocks -%}
           {%- case block.type -%}
@@ -562,21 +555,24 @@
     {%- endif -%}
   </div>
 
-  {%- unless is_placeholder -%}
-    <script type="application/json" data-product-main-variants>
-      [
-        {%- for v in product.variants -%}
-          {
-            "id": {{ v.id }},
-            "available": {{ v.available | json }},
-            "options": {{ v.options | json }},
-            "quantity_rule": {{ v.quantity_rule | json }},
-            "inventory_quantity": {{ v.inventory_quantity | default: 0 }},
-            "inventory_management": {{ v.inventory_management | json }},
-            "featured_media_id": {{ v.featured_media.id | default: 'null' }}
-          }{%- unless forloop.last -%},{%- endunless -%}
-        {%- endfor -%}
-      ]
-    </script>
-  {%- endunless -%}
+
+
+
+    {%- unless is_placeholder -%}
+      <script type="application/json" data-product-main-variants>
+        [
+          {%- for v in product.variants -%}
+            {
+              "id": {{ v.id }},
+              "available": {{ v.available | json }},
+              "options": {{ v.options | json }},
+              "quantity_rule": {{ v.quantity_rule | json }},
+              "inventory_quantity": {{ v.inventory_quantity | default: 0 }},
+              "inventory_management": {{ v.inventory_management | json }},
+              "featured_media_id": {{ v.featured_media.id | default: 'null' }}
+            }{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      </script>
+    {%- endunless -%}
 {%- endif -%}
