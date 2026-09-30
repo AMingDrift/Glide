@@ -12,9 +12,12 @@
   <div class="{% render 'section-color-scheme', section: section, base_class: 'product-main__card page-card' %}">
     {% render 'product-main-content', product: product, section: section %}
   </div>
-</section>
 
-<script src="{{ 'sticky-add-to-cart-debug.js' | asset_url }}" defer></script>
+  {%- if product and section.settings.enable_sticky_add_to_cart -%}
+    {% render 'product-sticky-atc', product: product, section: section %}
+    <script src="{{ 'sticky-add-to-cart.js' | asset_url }}" defer></script>
+  {%- endif -%}
+</section>
 
 {% schema %}
 {
@@ -47,6 +50,12 @@
       "type": "checkbox",
       "id": "enable_sticky_columns",
       "label": "Enable sticky columns",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_add_to_cart",
+      "label": "Enable sticky add to cart",
       "default": true
     },
     {
@@ -101,7 +110,7 @@
         },
         {
           "type": "paragraph",
-          "content": "When vendor collection link is enabled, the page and link settings below are ignored. Priority: vendor collection > selected page > link. TODO: This block uses visible_if expressions that might rely on implementation details and could require updates in future theme editor versions."
+          "content": "When vendor collection link is enabled, the page and link settings below are ignored. Priority: vendor collection > selected page > link."
         },
         {
           "type": "page",
@@ -214,7 +223,7 @@
         {
           "type": "select",
           "id": "icon",
-          "label": "Icon",
+          "label": "Icon type",
           "options": [
             { "value": "none", "label": "None" },
             { "value": "shipping", "label": "Shipping" },
@@ -266,7 +275,7 @@
         {
           "type": "select",
           "id": "icon",
-          "label": "Icon",
+          "label": "Icon type",
           "options": [
             { "value": "none", "label": "None" },
             { "value": "shipping", "label": "Shipping" },
@@ -368,6 +377,77 @@
     },
     {
       "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product information",
+      "blocks": [
+        { "type": "vendor" },
+        { "type": "title" },
+        { "type": "price" },
+        { "type": "stock_status" },
+        { "type": "variant_picker" },
+        { "type": "buy_buttons" },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "returns",
+            "text": "<p>30-day free returns</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "secure",
+            "text": "<p>Secure checkout</p>"
+          }
+        },
+        {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "eco",
+            "text": "<p>Eco-friendly packaging</p>"
+          }
+        },
+        { "type": "description" },
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Shipping & returns",
+            "icon": "shipping",
+            "open_by_default": false,
+            "content": "<p>Share your shipping and returns policy here.</p>"
+          }
+        },
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Materials & care",
+            "icon": "eco",
+            "open_by_default": false,
+            "content": "<p>Describe the materials and care instructions here.</p>"
+          }
+        },
+        {
+          "type": "collapsible_tab",
+          "settings": {
+            "heading": "Size & fit",
+            "icon": "support",
+            "open_by_default": false,
+            "content": "<p>Explain how the product fits and any sizing notes.</p>"
+          }
+        },
+        { "type": "social_share" },
+        { "type": "sku_barcode" }
+      ]
     }
   ]
 }
