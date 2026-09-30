@@ -103,10 +103,16 @@
   {%- assign current_variant = product.selected_or_first_available_variant -%}
   {%- assign quantity_rule = current_variant.quantity_rule -%}
 
+  {%- liquid
+    assign qty_min = quantity_rule.min | default: 1
+    assign qty_max = quantity_rule.max
+    assign qty_increment = quantity_rule.increment | default: 1
+    assign qty_initial = qty_min
+  -%}
+
   {%- if ctx == 'sticky' -%}
     {%- comment -%}
-      Sticky ATC 场景：只渲染一个精简 Add to cart 按钮，不包含数量选择和动态结账。
-      依然使用 form 'product'，确保和主区域的购物车逻辑一致。
+      Sticky ATC：只渲染精简 Add to cart 按钮，不包含数量选择和动态结账。
     {%- endcomment -%}
     <div class="product-main__buy">
       <am-cart-drawer-form>
@@ -119,7 +125,7 @@
           <input
             type="hidden"
             name="quantity"
-            value="{{ quantity_rule.min | default: 1 }}"
+            value="{{ qty_initial }}"
           >
 
           <div class="product-main__actions-row">
@@ -144,7 +150,7 @@
       </am-cart-drawer-form>
     </div>
   {%- else -%}
-    <div class="product-main__buy" {{ block.shopify_attributes }}>
+    <div class="product-main__buy" {{ block.shopify_attributes }} data-sticky-atc-anchor>
       <am-cart-drawer-form>
         {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
           <input
@@ -159,13 +165,12 @@
           >
 
           <div class="product-main__actions-row">
-            {%
-              render 'am-quantity-input',
+            {% render 'am-quantity-input',
               name: 'quantity',
-              min: quantity_rule.min | default: 1,
-              max: quantity_rule.max,
-              increment: quantity_rule.increment | default: 1,
-              value: quantity_rule.min | default: 1,
+              min: qty_min,
+              max: qty_max,
+              increment: qty_increment,
+              value: qty_initial,
               decrease_label_key: 'products.product.quantity.decrease',
               increase_label_key: 'products.product.quantity.increase',
               input_label_key: 'products.product.quantity.input_label',
