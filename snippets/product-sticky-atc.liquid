@@ -1,7 +1,6 @@
 <div
   class="product-sticky-atc"
   data-sticky-atc
-  hidden
 >
   <div class="product-sticky-atc__backdrop"></div>
 
@@ -69,6 +68,19 @@
     background-color: rgb(var(--color-background, 255, 255, 255));
     border: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.4);
+
+    /* 动画初始状态：略下沉 + 透明 */
+    opacity: 0;
+    transform: translateY(12px);
+    visibility: hidden;
+    transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
+  }
+
+  /* 可见态：上浮并显现，类似二级菜单浮现效果 */
+  .product-sticky-atc--visible .product-sticky-atc__pill {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
   }
 
   .product-sticky-atc__info {
@@ -92,14 +104,6 @@
 
   .product-sticky-atc__actions {
     flex: 0 0 auto;
-  }
-
-  /* Sticky 区域中隐藏 Buy it now / 动态结账等次级按钮 */
-  .product-sticky-atc .shopify-payment-button,
-  .product-sticky-atc .shopify-payment-button__button,
-  .product-sticky-atc .product-main__buy-it-now,
-  .product-sticky-atc .product-main__secondary-button {
-    display: none !important;
   }
 
   @media screen and (max-width: 749px) {
