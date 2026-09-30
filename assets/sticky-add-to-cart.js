@@ -1,3 +1,4 @@
+// assets/sticky-add-to-cart.js
 (function () {
   var buyAnchor = document.querySelector("[data-sticky-atc-anchor]");
   var footer = document.querySelector("[data-sticky-atc-footer]");
@@ -42,6 +43,7 @@
     var footerTopAbs = viewport.scrollY + footerRect.top;
     var stickyOffset = getStickyOffset();
 
+    // 有效“视口中心”往下偏移 sticky 区域高度，避免被 header 遮挡
     var effectiveCenter = viewport.scrollY + viewport.vh / 2 + stickyOffset;
 
     return effectiveCenter >= buyTopAbs && effectiveCenter < footerTopAbs;
@@ -52,7 +54,11 @@
     var isBuyVisible = isBuyVisibleWithOffset();
     var showSticky = inRange && !isBuyVisible && !isFooterVisible;
 
-    stickyBar.hidden = !showSticky;
+    if (showSticky) {
+      stickyBar.classList.add("product-sticky-atc--visible");
+    } else {
+      stickyBar.classList.remove("product-sticky-atc--visible");
+    }
   }
 
   var observer = new IntersectionObserver(
