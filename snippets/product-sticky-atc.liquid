@@ -4,26 +4,28 @@
   hidden
 >
   <div class="product-sticky-atc__inner">
-    <div class="product-sticky-atc__info">
-      {%- if product != blank -%}
-        <div class="product-sticky-atc__title">
-          {{ product.title | escape }}
-        </div>
-        {%- assign current_variant = product.selected_or_first_available_variant -%}
-        <div class="product-sticky-atc__price">
-          {{ current_variant.price | money }}
-        </div>
-      {%- endif -%}
-    </div>
+    <div class="product-sticky-atc__pill">
+      <div class="product-sticky-atc__info">
+        {%- if product != blank -%}
+          <div class="product-sticky-atc__title">
+            {{ product.title | escape }}
+          </div>
+          {%- assign current_variant = product.selected_or_first_available_variant -%}
+          <div class="product-sticky-atc__price">
+            {{ current_variant.price | money }}
+          </div>
+        {%- endif -%}
+      </div>
 
-    <div class="product-sticky-atc__actions">
-      {%- render 'product-main-buy-buttons',
-        product: product,
-        block: null,
-        section: section,
-        placeholder: false,
-        context: 'sticky'
-      -%}
+      <div class="product-sticky-atc__actions">
+        {%- render 'product-main-buy-buttons',
+          product: product,
+          block: null,
+          section: section,
+          placeholder: false,
+          context: 'sticky'
+        -%}
+      </div>
     </div>
   </div>
 </div>
