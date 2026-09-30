@@ -1,0 +1,79 @@
+<div
+  class="product-sticky-atc"
+  data-sticky-atc
+  hidden
+>
+  <div class="product-sticky-atc__inner">
+    <div class="product-sticky-atc__info">
+      {%- if product != blank -%}
+        <div class="product-sticky-atc__title">
+          {{ product.title | escape }}
+        </div>
+        {%- assign current_variant = product.selected_or_first_available_variant -%}
+        <div class="product-sticky-atc__price">
+          {{ current_variant.price | money }}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="product-sticky-atc__actions">
+      {%- render 'product-main-buy-buttons',
+        product: product,
+        block: null,
+        section: section,
+        placeholder: false,
+        context: 'sticky'
+      -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .product-sticky-atc {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background-color: rgb(var(--color-background, 255, 255, 255));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+    padding: 0.75rem 1rem;
+  }
+
+  .product-sticky-atc__inner {
+    max-width: var(--page-width, 1200px);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .product-sticky-atc__info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .product-sticky-atc__title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .product-sticky-atc__price {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 0.1rem;
+  }
+
+  .product-sticky-atc__actions {
+    flex: 0 0 auto;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-sticky-atc__inner {
+      flex-direction: row;
+    }
+  }
+{% endstylesheet %}
