@@ -1,13 +1,3 @@
-// Sticky add to cart: show only between Buy buttons and footer group
-// - Upper anchor:  [data-sticky-atc-anchor]  (main Buy buttons area)
-// - Lower anchor:  [data-sticky-atc-footer]  (footer group)
-// - Sticky bar:    [data-sticky-atc]
-//
-// Behavior:
-// - Above anchor   → hide
-// - Between        → show only when Buy buttons are off-screen and footer not visible
-// - At/Below footer→ hide
-
 (function () {
   var buyAnchor = document.querySelector("[data-sticky-atc-anchor]");
   var footer = document.querySelector("[data-sticky-atc-footer]");
@@ -15,17 +5,34 @@
 
   if (!buyAnchor || !footer || !stickyBar) return;
 
-  var isBuyVisible = false;
   var isFooterVisible = false;
 
-  // Helper: get current scroll Y + viewport height for range checks
   function getViewport() {
     var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
     var vh = window.innerHeight || document.documentElement.clientHeight || 0;
     return { scrollY: scrollY, vh: vh };
   }
 
-  // Helper: compute if we're between buyAnchor top and footer top
+  function getStickyOffset() {
+    var stickySections = Array.from(document.querySelectorAll('.shopify-section[data-am-sticky-enabled="true"]'));
+    var total = 0;
+    stickySections.forEach(function (section) {
+      total += section.offsetHeight || 0;
+    });
+    return total;
+  }
+
+  function isBuyVisibleWithOffset() {
+    var rect = buyAnchor.getBoundingClientRect();
+    var viewport = getViewport();
+    var stickyOffset = getStickyOffset();
+
+    var topVisible = rect.top < viewport.vh;
+    var bottomVisible = rect.bottom > stickyOffset;
+
+    return topVisible && bottomVisible;
+  }
+
   function computeInRange() {
     var viewport = getViewport();
     var buyRect = buyAnchor.getBoundingClientRect();
@@ -33,14 +40,16 @@
 
     var buyTopAbs = viewport.scrollY + buyRect.top;
     var footerTopAbs = viewport.scrollY + footerRect.top;
+    var stickyOffset = getStickyOffset();
 
-    var viewportCenter = viewport.scrollY + viewport.vh / 2;
+    var effectiveCenter = viewport.scrollY + viewport.vh / 2 + stickyOffset;
 
-    return viewportCenter >= buyTopAbs && viewportCenter < footerTopAbs;
+    return effectiveCenter >= buyTopAbs && effectiveCenter < footerTopAbs;
   }
 
-  function updateStickyVisibility() {
+  function updateState() {
     var inRange = computeInRange();
+    var isBuyVisible = isBuyVisibleWithOffset();
     var showSticky = inRange && !isBuyVisible && !isFooterVisible;
 
     stickyBar.hidden = !showSticky;
@@ -49,13 +58,11 @@
   var observer = new IntersectionObserver(
     function (entries) {
       entries.forEach(function (entry) {
-        if (entry.target === buyAnchor) {
-          isBuyVisible = entry.isIntersecting;
-        } else if (entry.target === footer) {
+        if (entry.target === footer) {
           isFooterVisible = entry.isIntersecting;
         }
       });
-      updateStickyVisibility();
+      updateState();
     },
     {
       root: null,
@@ -63,13 +70,17 @@
     },
   );
 
-  observer.observe(buyAnchor);
   observer.observe(footer);
 
-  // Recalculate on resize/scroll for safety (e.g. dynamic heights)
-  window.addEventListener("resize", updateStickyVisibility);
-  window.addEventListener("scroll", updateStickyVisibility, { passive: true });
+  window.addEventListener(
+    "scroll",
+    function () {
+      updateState();
+    },
+    { passive: true },
+  );
 
-  // Initial state
-  updateStickyVisibility();
+  window.addEventListener("resize", updateState);
+
+  updateState();
 })();
