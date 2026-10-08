@@ -37,14 +37,24 @@
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
     {
-      "type": "header",
-      "content": "Breadcrumbs"
-    },
-    {
       "type": "checkbox",
       "id": "show_breadcrumbs",
       "label": "Show breadcrumbs",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "desktop_width",
+      "label": "Desktop section width",
+      "options": [
+        { "value": "am-page-width", "label": "Page width" },
+        { "value": "am-full-width", "label": "Full width" }
+      ],
+      "default": "am-page-width"
     },
     {
       "type": "checkbox",
@@ -82,6 +92,20 @@
         { "value": "grid", "label": "Grid" }
       ],
       "default": "carousel"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "natural", "label": "Natural" },
+        { "value": "square", "label": "Square" },
+        { "value": "standard", "label": "Standard 4:3" },
+        { "value": "landscape", "label": "Landscape 16:9" },
+        { "value": "portrait", "label": "Portrait 3:4" },
+        { "value": "wide", "label": "Wide 21:9" }
+      ],
+      "default": "landscape"
     },
     {
       "type": "checkbox",
