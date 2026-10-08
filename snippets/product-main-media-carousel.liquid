@@ -439,5 +439,284 @@
 {% endstylesheet %}
 
 {% javascript %}
-  /* JS 保持原样，这里略，直接用你现有版本 */
+  class ProductMainMediaCarouselElement extends HTMLElement {
+    constructor() {
+      super();
+      this.currentIndex = 0;
+      this.transitionToken = 0;
+      this.thumbScrollStep = 60;
+      this.enableVideoLooping = false;
+      this.viewer = null;
+      this.thumbs = [];
+      this.mediaContainers = [];
+      this.thumbsViewport = null;
+      this.thumbsArrowUp = null;
+      this.thumbsArrowDown = null;
+      this.boundHandleVariantChange = this.handleVariantChange.bind(this);
+    }
+
+    connectedCallback() {
+      if (this.dataset.productMainMediaInitialized === 'true') return;
+      this.dataset.productMainMediaInitialized = 'true';
+
+      this.viewer = this.querySelector('.product-main__viewer');
+      this.thumbs = Array.from(this.querySelectorAll('.product-main__thumb'));
+      const mainWrapper = this.querySelector('[data-product-main-main-media]');
+      this.mediaContainers = mainWrapper ? Array.from(mainWrapper.querySelectorAll('.product-main__image')) : [];
+      this.thumbsViewport = this.querySelector('[data-product-main-thumbs-viewport]');
+      this.thumbsArrowUp = this.querySelector('[data-product-main-thumbs-arrow-up]');
+      this.thumbsArrowDown = this.querySelector('[data-product-main-thumbs-arrow-down]');
+
+      const enableVideoLoopingAttr = this.dataset.enableVideoLooping;
+      this.enableVideoLooping = enableVideoLoopingAttr === 'true' || enableVideoLoopingAttr === '1';
+
+      if (!this.viewer || !this.thumbs.length || !this.mediaContainers.length) {
+        return;
+      }
+
+      this.initThumbCarousel();
+      this.initThumbClickHandlers();
+      this.initVariantSync();
+      this.handleMediaPlayback(-1, this.currentIndex);
+    }
+
+    disconnectedCallback() {
+      const productMain = this.closest('.product-main');
+      if (productMain) {
+        productMain.removeEventListener('product:variant-change', this.boundHandleVariantChange);
+      }
+    }
+
+    updateThumbArrows() {
+      if (!this.thumbsArrowUp || !this.thumbsArrowDown) return;
+
+      if (!this.thumbs.length || this.thumbs.length === 1) {
+        this.thumbsArrowUp.classList.add('is-disabled');
+        this.thumbsArrowDown.classList.add('is-disabled');
+      } else {
+        this.thumbsArrowUp.classList.remove('is-disabled');
+        this.thumbsArrowDown.classList.remove('is-disabled');
+      }
+    }
+
+    initThumbCarousel() {
+      if (!this.thumbsViewport || !this.thumbsArrowUp || !this.thumbsArrowDown) return;
+
+      if (this.thumbs.length) {
+        const firstThumbRect = this.thumbs[0].getBoundingClientRect();
+        if (firstThumbRect.height) {
+          this.thumbScrollStep = firstThumbRect.height + 6;
+        }
+      }
+
+      this.thumbsArrowUp.addEventListener('click', () => {
+        if (this.thumbsArrowUp.classList.contains('is-disabled')) return;
+        this.setActive(this.prevIndex());
+      });
+
+      this.thumbsArrowDown.addEventListener('click', () => {
+        if (this.thumbsArrowDown.classList.contains('is-disabled')) return;
+        this.setActive(this.nextIndex());
+      });
+
+      const isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      if (isDesktop) {
+        this.thumbsViewport.addEventListener(
+          'wheel',
+          (event) => {
+            event.preventDefault();
+            this.thumbsViewport.scrollBy({
+              top: event.deltaY,
+              left: 0,
+              behavior: 'auto',
+            });
+          },
+          { passive: false }
+        );
+      }
+
+      this.thumbsViewport.addEventListener('scroll', () => this.updateThumbArrows());
+      window.addEventListener('resize', () => this.updateThumbArrows());
+
+      this.updateThumbArrows();
+    }
+
+    animateIn(newContainer, previousContainer, token) {
+      if (!newContainer) return;
+
+      newContainer.classList.add('is-active');
+      newContainer.classList.remove('is-previous');
+
+      newContainer.style.transition = 'none';
+      newContainer.style.opacity = '0.4';
+      newContainer.style.transform = 'scale(1.1)';
+      void newContainer.offsetWidth;
+
+      newContainer.style.transition = '';
+      newContainer.style.opacity = '';
+      newContainer.style.transform = '';
+
+      const handleTransitionEnd = (event) => {
+        if (event.propertyName !== 'opacity') return;
+        if (token !== this.transitionToken) {
+          newContainer.removeEventListener('transitionend', handleTransitionEnd);
+          return;
+        }
+
+        if (previousContainer && previousContainer !== newContainer) {
+          previousContainer.style.transition = 'none';
+          previousContainer.classList.remove('is-previous');
+          void previousContainer.offsetWidth;
+          previousContainer.style.transition = '';
+        }
+
+        newContainer.removeEventListener('transitionend', handleTransitionEnd);
+      };
+
+      newContainer.addEventListener('transitionend', handleTransitionEnd);
+    }
+
+    handleMediaPlayback(prevIdx, currIdx) {
+      this.mediaContainers.forEach((container, index) => {
+        const video = container.querySelector('.product-main__video');
+        const toggleBtn = this.querySelector('.product-main__video-toggle[data-media-index="' + index + '"]');
+
+        if (toggleBtn) {
+          if (index === currIdx && video) {
+            toggleBtn.classList.add('is-active');
+          } else {
+            toggleBtn.classList.remove('is-active');
+            toggleBtn.classList.remove('is-playing');
+          }
+        }
+
+        if (!video) return;
+
+        try {
+          if (index === currIdx) {
+            video.muted = true;
+            video.playsInline = true;
+            video.loop = !!this.enableVideoLooping;
+            const playPromise = video.play();
+            if (playPromise && playPromise.catch) {
+              playPromise.catch(() => {});
+            }
+            if (toggleBtn) toggleBtn.classList.add('is-playing');
+          } else {
+            video.loop = !!this.enableVideoLooping;
+            video.pause();
+            video.currentTime = 0;
+            if (toggleBtn) toggleBtn.classList.remove('is-playing');
+          }
+        } catch (e) {}
+      });
+    }
+
+    setActive(index) {
+      if (index < 0 || index >= this.thumbs.length) return;
+      if (index === this.currentIndex) return;
+
+      const previousIndex = this.currentIndex;
+      this.currentIndex = index;
+      const token = ++this.transitionToken;
+
+      this.thumbs.forEach((btn, i) => {
+        btn.classList.toggle('is-active', i === index);
+      });
+
+      const previousContainer = this.mediaContainers[previousIndex];
+      const newContainer = this.mediaContainers[index];
+
+      this.mediaContainers.forEach((el) => {
+        el.classList.remove('is-previous');
+      });
+
+      if (previousContainer && previousContainer !== newContainer) {
+        previousContainer.classList.add('is-previous');
+        previousContainer.classList.remove('is-active');
+      }
+
+      this.mediaContainers.forEach((el) => {
+        if (el !== newContainer) {
+          el.classList.remove('is-active');
+        }
+      });
+
+      if (newContainer) {
+        this.animateIn(newContainer, previousContainer, token);
+      }
+
+      this.handleMediaPlayback(previousIndex, this.currentIndex);
+
+      if (this.thumbsViewport && this.thumbs[this.currentIndex]) {
+        const thumbRect = this.thumbs[this.currentIndex].getBoundingClientRect();
+        const viewportRect = this.thumbsViewport.getBoundingClientRect();
+        const margin = 4;
+
+        if (thumbRect.top < viewportRect.top + margin) {
+          const deltaTop = thumbRect.top - (viewportRect.top + margin);
+          this.thumbsViewport.scrollBy({
+            top: deltaTop,
+            behavior: 'smooth',
+          });
+        } else if (thumbRect.bottom > viewportRect.bottom - margin) {
+          const deltaBottom = thumbRect.bottom - (viewportRect.bottom - margin);
+          this.thumbsViewport.scrollBy({
+            top: deltaBottom,
+            behavior: 'smooth',
+          });
+        }
+      }
+
+      this.updateThumbArrows();
+    }
+
+    nextIndex() {
+      let next = this.currentIndex + 1;
+      if (next >= this.thumbs.length) next = 0;
+      return next;
+    }
+
+    prevIndex() {
+      let prev = this.currentIndex - 1;
+      if (prev < 0) prev = this.thumbs.length - 1;
+      return prev;
+    }
+
+    initThumbClickHandlers() {
+      this.thumbs.forEach((btn, index) => {
+        btn.addEventListener('click', () => {
+          this.setActive(index);
+        });
+      });
+    }
+
+    initVariantSync() {
+      const productMain = this.closest('.product-main');
+      if (!productMain) return;
+      productMain.addEventListener('product:variant-change', this.boundHandleVariantChange);
+    }
+
+    handleVariantChange(event) {
+      if (!event.detail || !event.detail.featuredMediaId) return;
+      const targetId = String(event.detail.featuredMediaId);
+      let targetIndex = -1;
+
+      this.mediaContainers.forEach((container, index) => {
+        const mediaId = container.getAttribute('data-media-id');
+        if (mediaId && String(mediaId) === targetId) {
+          targetIndex = index;
+        }
+      });
+
+      if (targetIndex >= 0) {
+        this.setActive(targetIndex);
+      }
+    }
+  }
+
+  if (!customElements.get('product-main-media-carousel')) {
+    customElements.define('product-main-media-carousel', ProductMainMediaCarouselElement);
+  }
 {% endjavascript %}
