@@ -14,12 +14,14 @@
   @param {product} product - The product whose media will be rendered
   @param {boolean} [enable_image_zoom] - Whether to enable zoom hotspot overlay
   @param {boolean} [enable_video_looping] - Whether product videos should loop
+  @param {string} [image_ratio] - Optional image ratio for images (natural, square, standard, landscape, portrait, wide)
 
   @example
   {% render 'product-main-media-carousel',
     product: product,
     enable_image_zoom: true,
-    enable_video_looping: true
+    enable_video_looping: true,
+    image_ratio: 'landscape'
   %}
 {% enddoc %}
 
@@ -149,16 +151,13 @@
             ></div>
 
             {% if media.media_type == 'image' %}
-              {{
-                media
-                | image_url: width: 1600
-                | image_tag: class: 'product-main__image-inner product-main__image-inner--image', alt: media.alt
-                | default: product.title,
-                  loading: 'eager',
-                  decoding: 'async',
-                  widths: '400, 800, 1200, 1600',
-                  sizes: '(min-width: 1024px) 66vw, 100vw'
-              -}}
+              {% render 'am-ratio-image',
+                image: media,
+                ratio: image_ratio,
+                wrapper_class: 'product-main__image-inner product-main__image-inner--image',
+                image_class: '',
+                width: 1600
+              %}
             {%- elsif media.media_type == 'video' %}
               {%- render 'product-main-video-player',
                 media: media,
@@ -329,7 +328,6 @@
     position: relative;
     width: 100%;
     max-width: 100%;
-    aspect-ratio: 4 / 3;
     overflow: hidden;
     box-sizing: border-box;
     border-radius: 10px;
