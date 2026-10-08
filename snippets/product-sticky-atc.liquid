@@ -156,33 +156,47 @@
     const priceEl = sticky.querySelector('[data-sticky-atc-price]');
     const thumbImg = sticky.querySelector('[data-sticky-atc-thumb]');
 
-    function updateFromCurrent() {
-      const mainMediaImg = productMain.querySelector('[data-product-main-main-media] img');
-      if (mainMediaImg && thumbImg) {
-        thumbImg.src = mainMediaImg.currentSrc || mainMediaImg.src;
-        if (mainMediaImg.srcset) thumbImg.srcset = mainMediaImg.srcset;
-        if (mainMediaImg.sizes) thumbImg.sizes = mainMediaImg.sizes;
-        if (mainMediaImg.alt) thumbImg.alt = mainMediaImg.alt;
-      }
+    function updateThumbFromActiveMedia() {
+      if (!thumbImg) return;
 
-      const activePriceInner = productMain.querySelector(
-        '[data-product-price] .product-main__price-inner:not([hidden])'
+      // 只取当前 active 主图容器里的图片
+      const activeMediaImg = productMain.querySelector(
+        '[data-product-main-main-media] .product-main__image.is-active img'
       );
-      if (activePriceInner && priceEl) {
-        priceEl.innerHTML = activePriceInner.innerHTML;
-      }
+
+      if (!activeMediaImg) return;
+
+      thumbImg.src = activeMediaImg.currentSrc || activeMediaImg.src;
+      if (activeMediaImg.srcset) thumbImg.srcset = activeMediaImg.srcset;
+      if (activeMediaImg.sizes) thumbImg.sizes = activeMediaImg.sizes;
+      thumbImg.alt = activeMediaImg.alt || '';
+    }
+
+    function updatePriceFromMain() {
+      if (!priceEl) return;
+
+      const activePriceInner = productMain.querySelector('[data-product-price] .product-main__price-inner');
+
+      if (!activePriceInner) return;
+
+      priceEl.innerHTML = activePriceInner.innerHTML;
     }
 
     function handleVariantChange(event) {
-      console.log('product:variant-change', event);
       const detail = event.detail || {};
-      if (titleEl && detail.variant && detail.variant.title) {
-        titleEl.textContent = detail.variant.title;
-      }
-      updateFromCurrent();
+
+      // 如果你希望 sticky 标题展示「变体标题」，这里只能用 variantId 再查 DOM/metafield；
+      // 目前 main-product 没提供这个数据，所以这里先只同步图片和价格。
+      // 如果不需要变体标题，这里可以完全不改 title。
+
+      updateThumbFromActiveMedia();
+      updatePriceFromMain();
     }
 
     productMain.addEventListener('product:variant-change', handleVariantChange);
-    updateFromCurrent();
+
+    // 初始进来时也同步一次（包括从购物车带变体进来的场景）
+    updateThumbFromActiveMedia();
+    updatePriceFromMain();
   })();
 {% endjavascript %}
