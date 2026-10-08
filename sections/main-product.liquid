@@ -1,7 +1,7 @@
 {% comment %} sections/main-product.liquid (was sections/main-product-v2.liquid) {% endcomment %}
 
 <section
-  class="product-main main-product-v2 {{ section.settings.desktop_width }}"
+  class="product-main main-product-v2 am-page-width"
   data-has-variants
   data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
 >
@@ -37,24 +37,14 @@
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
     {
+      "type": "header",
+      "content": "Breadcrumbs"
+    },
+    {
       "type": "checkbox",
       "id": "show_breadcrumbs",
       "label": "Show breadcrumbs",
       "default": true
-    },
-    {
-      "type": "header",
-      "content": "Layout"
-    },
-    {
-      "type": "select",
-      "id": "desktop_width",
-      "label": "Desktop section width",
-      "options": [
-        { "value": "am-page-width", "label": "Page width" },
-        { "value": "am-full-width", "label": "Full width" }
-      ],
-      "default": "am-page-width"
     },
     {
       "type": "checkbox",
