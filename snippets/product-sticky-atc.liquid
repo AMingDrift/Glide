@@ -11,18 +11,18 @@
           {{
             product.featured_image
             | image_url: width: 64, height: 64, crop: 'center'
-            | image_tag: class: 'product-sticky-atc__thumb-img', loading: 'lazy'
+            | image_tag: class: 'product-sticky-atc__thumb-img', loading: 'lazy', data-sticky-atc-thumb: true
           }}
         </div>
       {%- endif -%}
 
       <div class="product-sticky-atc__info">
         {%- if product != blank -%}
-          <div class="product-sticky-atc__title">
+          <div class="product-sticky-atc__title u-text-block" data-sticky-atc-title>
             {{ product.title | escape }}
           </div>
           {%- assign current_variant = product.selected_or_first_available_variant -%}
-          <div class="product-sticky-atc__price">
+          <div class="product-sticky-atc__price u-text-block" data-sticky-atc-price>
             {{ current_variant.price | money }}
           </div>
         {%- endif -%}
@@ -60,7 +60,7 @@
 
   .product-sticky-atc__inner {
     position: relative;
-    max-width: var(--page-width, 1200px);
+    max-width: var(--am-page-width, 1200px);
     margin: 0 auto;
     display: flex;
     justify-content: flex-end;
@@ -78,7 +78,6 @@
     background-color: rgb(var(--color-background, 255, 255, 255));
     border: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: 0 2px 10px #ffffff1a;
-
     opacity: 0;
     transform: translateY(12px);
     visibility: hidden;
@@ -129,7 +128,6 @@
     flex: 0 0 auto;
   }
 
-  /* 在 sticky ATC 中复用 product-main__buy 时去掉上边距，垂直居中 */
   .product-sticky-atc .product-main__buy {
     margin-top: 0;
   }
@@ -146,3 +144,44 @@
     }
   }
 {% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const sticky = document.querySelector('[data-sticky-atc]');
+    if (!sticky) return;
+    const productMain = sticky.closest('.product-main');
+    if (!productMain) return;
+
+    const titleEl = sticky.querySelector('[data-sticky-atc-title]');
+    const priceEl = sticky.querySelector('[data-sticky-atc-price]');
+    const thumbImg = sticky.querySelector('[data-sticky-atc-thumb]');
+
+    function updateFromCurrent() {
+      const mainMediaImg = productMain.querySelector('[data-product-main-main-media] img');
+      if (mainMediaImg && thumbImg) {
+        thumbImg.src = mainMediaImg.currentSrc || mainMediaImg.src;
+        if (mainMediaImg.srcset) thumbImg.srcset = mainMediaImg.srcset;
+        if (mainMediaImg.sizes) thumbImg.sizes = mainMediaImg.sizes;
+        if (mainMediaImg.alt) thumbImg.alt = mainMediaImg.alt;
+      }
+
+      const activePriceInner = productMain.querySelector(
+        '[data-product-price] .product-main__price-inner:not([hidden])'
+      );
+      if (activePriceInner && priceEl) {
+        priceEl.innerHTML = activePriceInner.innerHTML;
+      }
+    }
+
+    function handleVariantChange(event) {
+      const detail = event.detail || {};
+      if (titleEl && detail.variant && detail.variant.title) {
+        titleEl.textContent = detail.variant.title;
+      }
+      updateFromCurrent();
+    }
+
+    productMain.addEventListener('product:variant-change', handleVariantChange);
+    updateFromCurrent();
+  })();
+{% endjavascript %}
