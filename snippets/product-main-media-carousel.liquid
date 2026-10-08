@@ -10,8 +10,6 @@
 {% liquid
   assign ratio_key = image_ratio | default: 'landscape'
   case ratio_key
-    when 'natural'
-      assign ratio_class = 'product-main__image-wrapper--natural'
     when 'square'
       assign ratio_class = 'product-main__image-wrapper--square'
     when 'standard'
