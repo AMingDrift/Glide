@@ -74,9 +74,20 @@
     margin-top: 16px;
   }
 
+  /* 1. 自己不叠加 stack 的 margin-top */
   .product-main__info.u-block-stack > .product-main__spacer {
     margin-top: 0;
-    margin-bottom: 0;
+  }
+
+  /* 2. spacer 之后的那个 block 也不叠加 stack 的 margin-top */
+  .product-main__info.u-block-stack > .product-main__spacer + * {
+    margin-top: 0;
+  }
+
+  /* spacer 自身用高度控制间距 */
+  .product-main__spacer {
+    width: 100%;
+    display: block !important;
   }
 
   .product-main__title {
