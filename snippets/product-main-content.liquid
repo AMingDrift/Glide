@@ -256,6 +256,43 @@
   .product-main__info.u-block-stack > .product-main__sku {
     margin-top: 0;
   }
+
+  /* 通过 margin-top 控制整体栈间距 */
+  .product-main__info.u-block-stack > * + * {
+    margin-top: 16px;
+  }
+
+  /* spacer 自己和紧跟其后的元素都不叠加栈间距，完全由 padding-top 控制 */
+  .product-main__info.u-block-stack > .product-main__spacer,
+  .product-main__info.u-block-stack > .product-main__spacer + * {
+    margin-block: 0;
+    margin-top: 0;
+  }
+
+  .product-main__spacer {
+    width: 100%;
+    display: block !important;
+  }
+
+  .product-main__spacer--small {
+    padding-top: 8px;
+  }
+  .product-main__spacer--medium {
+    padding-top: 16px;
+  }
+  .product-main__spacer--large {
+    padding-top: 32px;
+  }
+
+  /* 这些 block 不使用全局 u-block-stack 的 margin-block，由这里自己定义 */
+  .product-main__info.u-block-stack > .product-main__vendor,
+  .product-main__info.u-block-stack > .product-main__title,
+  .product-main__info.u-block-stack > .product-main__price,
+  .product-main__info.u-block-stack > .product-main__stock-status,
+  .product-main__info.u-block-stack > .product-main__sku {
+    margin-block: 0;
+    margin-top: 0;
+  }
 {% endstylesheet %}
 
 {% liquid
