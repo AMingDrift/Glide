@@ -464,14 +464,12 @@
                 {%- endif -%}
 
               {%- when 'buy_buttons' -%}
-                <div class="product-main__buy" data-sticky-atc-anchor>
-                  {%- render 'product-main-buy-buttons',
-                    product: product,
-                    block: block,
-                    section: section,
-                    placeholder: is_placeholder
-                  -%}
-                </div>
+                {%- render 'product-main-buy-buttons',
+                  product: product,
+                  block: block,
+                  section: section,
+                  placeholder: is_placeholder
+                -%}
 
               {%- when 'text_with_icon' -%}
                 {%- render 'product-main-text-with-icon', block: block -%}
