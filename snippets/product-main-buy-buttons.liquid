@@ -16,6 +16,8 @@
 {% liquid
   assign is_placeholder = placeholder | default: false
   assign ctx = context | default: 'default'
+  assign show_quantity_selector = block.settings.show_quantity_selector | default: true
+  assign show_dynamic_checkout = block.settings.show_dynamic_checkout | default: true
 %}
 
 {%- if is_placeholder -%}
