@@ -123,8 +123,6 @@
     assign qty_increment = quantity_rule.increment | default: 1
     assign qty_initial = qty_min
   %}
-
-  {{ block.settings.show_quantity_selector }} / {{ block.settings.show_dynamic_checkout }}
   {%- if ctx == 'sticky' -%}
     <div class="product-main__buy">
       <am-cart-drawer-form>
