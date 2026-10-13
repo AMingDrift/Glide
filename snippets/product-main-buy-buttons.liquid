@@ -89,16 +89,17 @@
             {{ 'products.product.add_to_cart' | t }}
           </button>
         </div>
-
-        <div class="product-main__dynamic-checkout" data-dynamic-checkout>
-          <button
-            type="button"
-            class="shopify-payment-button__button shopify-payment-button__button--unbranded"
-            disabled
-          >
-            Buy it now
-          </button>
-        </div>
+        {%- if show_dynamic_checkout -%}
+          <div class="product-main__dynamic-checkout" data-dynamic-checkout>
+            <button
+              type="button"
+              class="shopify-payment-button__button shopify-payment-button__button--unbranded"
+              disabled
+            >
+              Buy it now
+            </button>
+          </div>
+        {%- endif -%}
       </div>
     </div>
   {%- endif -%}
