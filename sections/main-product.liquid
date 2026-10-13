@@ -237,7 +237,22 @@
     {
       "type": "buy_buttons",
       "name": "Buy buttons",
-      "limit": 1
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_quantity_selector",
+          "label": "t:sections.main_product.blocks.buy_buttons.settings.show_quantity_selector.label",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "t:sections.main_product.blocks.buy_buttons.settings.show_dynamic_checkout.label",
+          "info": "t:sections.main_product.blocks.buy_buttons.settings.show_dynamic_checkout.info",
+          "default": true
+        }
+      ]
     },
     {
       "type": "text_with_icon",
