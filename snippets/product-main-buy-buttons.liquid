@@ -446,20 +446,6 @@
 
       giftToggle.addEventListener('change', updateGiftState);
       updateGiftState();
-
-      var dateInput = section.querySelector('.product-main__gift-date-input');
-      var dateToggle = section.querySelector('.product-main__gift-date-toggle');
-
-      if (dateInput && dateToggle) {
-        dateToggle.addEventListener('click', function () {
-          dateInput.focus();
-          try {
-            if (typeof dateInput.showPicker === 'function') {
-              dateInput.showPicker();
-            }
-          } catch (e) {}
-        });
-      }
     });
   });
 {% endjavascript %}
