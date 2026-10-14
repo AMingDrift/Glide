@@ -81,24 +81,29 @@
                 %}
               </div>
 
-              <div class="product-main__gift-recipient-row product-main__gift-recipient-row--three-cols">
-                <div class="product-main__gift-input-wrapper">
-                  <label class="components-input__label">Year</label>
-                  <select class="components-input__field" disabled>
-                    <option>YYYY</option>
-                  </select>
-                </div>
-                <div class="product-main__gift-input-wrapper">
-                  <label class="components-input__label">Month</label>
-                  <select class="components-input__field" disabled>
-                    <option>MM</option>
-                  </select>
-                </div>
-                <div class="product-main__gift-input-wrapper">
-                  <label class="components-input__label">Day</label>
-                  <select class="components-input__field" disabled>
-                    <option>DD</option>
-                  </select>
+              <div class="product-main__gift-recipient-row">
+                <div class="product-main__gift-date">
+                  <label class="components-input__label" for="gift-recipient-send-on"> Send on (optional) </label>
+
+                  <div class="product-main__gift-date-inner">
+                    <input
+                      id="gift-recipient-send-on"
+                      type="date"
+                      name="properties[Send on]"
+                      class="components-input__field product-main__gift-date-input"
+                    >
+                    <button
+                      type="button"
+                      class="product-main__gift-date-toggle"
+                      aria-label="Select date"
+                      data-gift-date-toggle
+                    >
+                      <!-- 简单图标，可以换成你自己的 SVG -->
+                      <span aria-hidden="true">📅</span>
+                    </button>
+                  </div>
+
+                  <p class="components-input__help">Choose a date to email the gift card to the recipient.</p>
                 </div>
               </div>
 
