@@ -57,32 +57,38 @@
       <div class="product-main__form">
         {%- if is_gift_card_product and show_gift_card_recipient_form -%}
           <div class="product-main__gift-recipient">
-            <div class="product-main__gift-recipient-row">
-              <label class="product-main__gift-label">Recipient email</label>
-              <input
-                type="email"
-                name="properties[Recipient email]"
-                class="product-main__gift-input"
-                disabled
-              >
-            </div>
-            <div class="product-main__gift-recipient-row">
-              <label class="product-main__gift-label">Recipient name (optional)</label>
-              <input
-                type="text"
-                name="properties[Recipient name]"
-                class="product-main__gift-input"
-                disabled
-              >
-            </div>
-            <div class="product-main__gift-recipient-row">
-              <label class="product-main__gift-label">Message (optional)</label>
-              <textarea
-                name="properties[Gift message]"
-                rows="3"
-                class="product-main__gift-textarea"
-                disabled
-              ></textarea>
+            {% render 'components-checkbox',
+              name: 'gift_recipient_toggle_placeholder',
+              value: 'yes',
+              label: 'I want to send this as a gift',
+              wrapper_class: 'product-main__gift-toggle'
+            %}
+
+            <div class="product-main__gift-recipient-fields">
+              <div class="product-main__gift-recipient-row">
+                <label class="product-main__gift-label">Recipient email</label>
+                <input
+                  type="email"
+                  class="product-main__gift-input"
+                  disabled
+                >
+              </div>
+              <div class="product-main__gift-recipient-row">
+                <label class="product-main__gift-label">Recipient name (optional)</label>
+                <input
+                  type="text"
+                  class="product-main__gift-input"
+                  disabled
+                >
+              </div>
+              <div class="product-main__gift-recipient-row">
+                <label class="product-main__gift-label">Message (optional)</label>
+                <textarea
+                  rows="3"
+                  class="product-main__gift-textarea"
+                  disabled
+                ></textarea>
+              </div>
             </div>
           </div>
         {%- endif -%}
@@ -216,30 +222,42 @@
 
           {%- if is_gift_card_product and show_gift_card_recipient_form -%}
             <div class="product-main__gift-recipient">
-              <div class="product-main__gift-recipient-row">
-                <label class="product-main__gift-label">Recipient email</label>
-                <input
-                  type="email"
-                  name="properties[Recipient email]"
-                  class="product-main__gift-input"
-                  required
-                >
-              </div>
-              <div class="product-main__gift-recipient-row">
-                <label class="product-main__gift-label">Recipient name (optional)</label>
-                <input
-                  type="text"
-                  name="properties[Recipient name]"
-                  class="product-main__gift-input"
-                >
-              </div>
-              <div class="product-main__gift-recipient-row">
-                <label class="product-main__gift-label">Message (optional)</label>
-                <textarea
-                  name="properties[Gift message]"
-                  rows="3"
-                  class="product-main__gift-textarea"
-                ></textarea>
+              {% render 'components-checkbox',
+                name: 'properties[Send as a gift]__toggle',
+                value: 'yes',
+                label: 'I want to send this as a gift',
+                wrapper_class: 'product-main__gift-toggle'
+              %}
+
+              <div class="product-main__gift-recipient-fields">
+                <div class="product-main__gift-recipient-row">
+                  <label class="product-main__gift-label" for="gift-recipient-email">Recipient email</label>
+                  <input
+                    type="email"
+                    id="gift-recipient-email"
+                    name="properties[Recipient email]"
+                    class="product-main__gift-input"
+                    required
+                  >
+                </div>
+                <div class="product-main__gift-recipient-row">
+                  <label class="product-main__gift-label" for="gift-recipient-name">Recipient name (optional)</label>
+                  <input
+                    type="text"
+                    id="gift-recipient-name"
+                    name="properties[Recipient name]"
+                    class="product-main__gift-input"
+                  >
+                </div>
+                <div class="product-main__gift-recipient-row">
+                  <label class="product-main__gift-label" for="gift-recipient-message">Message (optional)</label>
+                  <textarea
+                    id="gift-recipient-message"
+                    name="properties[Gift message]"
+                    rows="3"
+                    class="product-main__gift-textarea"
+                  ></textarea>
+                </div>
               </div>
             </div>
           {%- endif -%}
@@ -273,7 +291,7 @@
                 {{ 'products.product.add_to_cart' | t }}
               {%- else -%}
                 {{ 'products.product.sold_out' | t }}
-              {%- endif -%}
+              {% endif -%}
             </button>
           </div>
 
