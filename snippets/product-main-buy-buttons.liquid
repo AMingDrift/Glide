@@ -273,48 +273,29 @@
                   %}
                 </div>
 
-                <div class="product-main__gift-recipient-row product-main__gift-recipient-row--three-cols">
-                  <div class="product-main__gift-input-wrapper">
-                    <label class="components-input__label" for="gift-recipient-year">Year</label>
-                    <select
-                      id="gift-recipient-year"
-                      name="properties[Send year]"
-                      class="components-input__field"
-                    >
-                      <option value="">{{ 'general.date.year' | default: 'YYYY' }}</option>
-                      {% for i in (0..2) %}
-                        {% assign year_option = current_year | plus: i %}
-                        <option value="{{ year_option }}">{{ year_option }}</option>
-                      {% endfor %}
-                    </select>
-                  </div>
+                <div class="product-main__gift-recipient-row">
+                  <div class="product-main__gift-date">
+                    <label class="components-input__label" for="gift-recipient-send-on"> Send on (optional) </label>
 
-                  <div class="product-main__gift-input-wrapper">
-                    <label class="components-input__label" for="gift-recipient-month">Month</label>
-                    <select
-                      id="gift-recipient-month"
-                      name="properties[Send month]"
-                      class="components-input__field"
-                    >
-                      <option value="">{{ 'general.date.month' | default: 'MM' }}</option>
-                      {% for m in (1..12) %}
-                        <option value="{{ m }}">{{ m }}</option>
-                      {% endfor %}
-                    </select>
-                  </div>
+                    <div class="product-main__gift-date-inner">
+                      <input
+                        id="gift-recipient-send-on"
+                        type="date"
+                        name="properties[Send on]"
+                        class="components-input__field product-main__gift-date-input"
+                      >
+                      <button
+                        type="button"
+                        class="product-main__gift-date-toggle"
+                        aria-label="Select date"
+                        data-gift-date-toggle
+                      >
+                        <!-- 简单图标，可以换成你自己的 SVG -->
+                        <span aria-hidden="true">📅</span>
+                      </button>
+                    </div>
 
-                  <div class="product-main__gift-input-wrapper">
-                    <label class="components-input__label" for="gift-recipient-day">Day</label>
-                    <select
-                      id="gift-recipient-day"
-                      name="properties[Send day]"
-                      class="components-input__field"
-                    >
-                      <option value="">{{ 'general.date.day' | default: 'DD' }}</option>
-                      {% for d in (1..31) %}
-                        <option value="{{ d }}">{{ d }}</option>
-                      {% endfor %}
-                    </select>
+                    <p class="components-input__help">Choose a date to email the gift card to the recipient.</p>
                   </div>
                 </div>
 
