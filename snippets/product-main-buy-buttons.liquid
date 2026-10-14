@@ -29,10 +29,6 @@
 
   assign show_gift_card_recipient_form = block.settings.show_gift_card_recipient_form | default: false
   assign is_gift_card_product = product.gift_card?
-
-  if is_gift_card_product and show_gift_card_recipient_form
-    assign show_dynamic_checkout = false
-  endif
 %}
 
 {%- if is_placeholder -%}
@@ -64,7 +60,7 @@
               wrapper_class: 'product-main__gift-toggle'
             %}
 
-            <div class="product-main__gift-recipient-fields">
+            <div class="product-main__gift-recipient-fields" hidden>
               <div class="product-main__gift-recipient-row">
                 {% render 'components-input',
                   id: 'gift-recipient-email-placeholder',
@@ -234,7 +230,7 @@
                 wrapper_class: 'product-main__gift-toggle'
               %}
 
-              <div class="product-main__gift-recipient-fields">
+              <div class="product-main__gift-recipient-fields" hidden>
                 <div class="product-main__gift-recipient-row">
                   {% render 'components-input',
                     id: 'gift-recipient-email',
