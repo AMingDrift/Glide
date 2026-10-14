@@ -231,24 +231,28 @@
 
               <div class="product-main__gift-recipient-fields">
                 <div class="product-main__gift-recipient-row">
-                  <label class="product-main__gift-label" for="gift-recipient-email">Recipient email</label>
-                  <input
-                    type="email"
-                    id="gift-recipient-email"
-                    name="properties[Recipient email]"
-                    class="product-main__gift-input"
-                    required
-                  >
+                  {% render 'components-input',
+                    id: 'gift-recipient-email',
+                    name: 'properties[Recipient email]',
+                    type: 'email',
+                    label: 'Recipient email',
+                    required: true,
+                    autocomplete: 'email',
+                    wrapper_class: 'product-main__gift-input-wrapper'
+                  %}
                 </div>
+
                 <div class="product-main__gift-recipient-row">
-                  <label class="product-main__gift-label" for="gift-recipient-name">Recipient name (optional)</label>
-                  <input
-                    type="text"
-                    id="gift-recipient-name"
-                    name="properties[Recipient name]"
-                    class="product-main__gift-input"
-                  >
+                  {% render 'components-input',
+                    id: 'gift-recipient-name',
+                    name: 'properties[Recipient name]',
+                    type: 'text',
+                    label: 'Recipient name (optional)',
+                    autocomplete: 'name',
+                    wrapper_class: 'product-main__gift-input-wrapper'
+                  %}
                 </div>
+
                 <div class="product-main__gift-recipient-row">
                   <label class="product-main__gift-label" for="gift-recipient-message">Message (optional)</label>
                   <textarea
