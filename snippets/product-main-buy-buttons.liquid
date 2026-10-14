@@ -54,7 +54,7 @@
         {%- if is_gift_card_product and show_gift_card_recipient_form -%}
           <div class="product-main__gift-recipient">
             {% render 'components-checkbox',
-              name: 'properties[Send as a gift]__toggle',
+              name: 'gift_recipient_toggle_placeholder',
               value: 'yes',
               label: 'I want to send this as a gift',
               wrapper_class: 'product-main__gift-toggle'
@@ -63,29 +63,26 @@
             <div class="product-main__gift-recipient-fields" hidden>
               <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
                 {% render 'components-input',
-                  id: 'gift-recipient-email',
-                  name: 'properties[Recipient email]',
+                  id: 'gift-recipient-email-placeholder',
+                  name: 'gift_recipient_email_placeholder',
                   type: 'email',
                   label: 'Recipient email',
-                  required: true,
-                  autocomplete: 'email',
                   wrapper_class: 'product-main__gift-input-wrapper'
                 %}
 
                 {% render 'components-input',
-                  id: 'gift-recipient-name',
-                  name: 'properties[Recipient name]',
+                  id: 'gift-recipient-name-placeholder',
+                  name: 'gift_recipient_name_placeholder',
                   type: 'text',
                   label: 'Recipient name (optional)',
-                  autocomplete: 'name',
                   wrapper_class: 'product-main__gift-input-wrapper'
                 %}
               </div>
 
               <div class="product-main__gift-recipient-row">
                 {% render 'components-textarea',
-                  id: 'gift-recipient-message',
-                  name: 'properties[Gift message]',
+                  id: 'gift-recipient-message-placeholder',
+                  name: 'gift_recipient_message_placeholder',
                   label: 'Message (optional)',
                   rows: 3,
                   wrapper_class: 'product-main__gift-textarea-wrapper'
@@ -232,7 +229,7 @@
               %}
 
               <div class="product-main__gift-recipient-fields" hidden>
-                <div class="product-main__gift-recipient-row">
+                <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
                   {% render 'components-input',
                     id: 'gift-recipient-email',
                     name: 'properties[Recipient email]',
@@ -244,7 +241,7 @@
                   %}
                 </div>
 
-                <div class="product-main__gift-recipient-row">
+                <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
                   {% render 'components-input',
                     id: 'gift-recipient-name',
                     name: 'properties[Recipient name]',
@@ -337,8 +334,11 @@
     cursor: not-allowed;
   }
 
-  /* gift toggle 和表单之间的垂直间距 */
   .product-main__gift-recipient > .product-main__gift-toggle {
+    margin-bottom: 8px;
+  }
+
+  .product-main__gift-recipient-row {
     margin-bottom: 8px;
   }
 
@@ -346,6 +346,12 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  @media (max-width: 749px) {
+    .product-main__gift-recipient-row--two-cols {
+      grid-template-columns: 1fr;
+    }
   }
 {% endstylesheet %}
 
