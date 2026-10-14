@@ -29,6 +29,8 @@
 
   assign show_gift_card_recipient_form = block.settings.show_gift_card_recipient_form | default: false
   assign is_gift_card_product = product.gift_card?
+
+  assign current_year = 'now' | date: '%Y' | plus: 0
 %}
 
 {%- if is_placeholder -%}
@@ -77,6 +79,27 @@
                   label: 'Recipient name (optional)',
                   wrapper_class: 'product-main__gift-input-wrapper'
                 %}
+              </div>
+
+              <div class="product-main__gift-recipient-row product-main__gift-recipient-row--three-cols">
+                <div class="product-main__gift-input-wrapper">
+                  <label class="components-input__label">Year</label>
+                  <select class="components-input__field" disabled>
+                    <option>YYYY</option>
+                  </select>
+                </div>
+                <div class="product-main__gift-input-wrapper">
+                  <label class="components-input__label">Month</label>
+                  <select class="components-input__field" disabled>
+                    <option>MM</option>
+                  </select>
+                </div>
+                <div class="product-main__gift-input-wrapper">
+                  <label class="components-input__label">Day</label>
+                  <select class="components-input__field" disabled>
+                    <option>DD</option>
+                  </select>
+                </div>
               </div>
 
               <div class="product-main__gift-recipient-row">
@@ -250,6 +273,51 @@
                   %}
                 </div>
 
+                <div class="product-main__gift-recipient-row product-main__gift-recipient-row--three-cols">
+                  <div class="product-main__gift-input-wrapper">
+                    <label class="components-input__label" for="gift-recipient-year">Year</label>
+                    <select
+                      id="gift-recipient-year"
+                      name="properties[Send year]"
+                      class="components-input__field"
+                    >
+                      <option value="">{{ 'general.date.year' | default: 'YYYY' }}</option>
+                      {% for i in (0..2) %}
+                        {% assign year_option = current_year | plus: i %}
+                        <option value="{{ year_option }}">{{ year_option }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+
+                  <div class="product-main__gift-input-wrapper">
+                    <label class="components-input__label" for="gift-recipient-month">Month</label>
+                    <select
+                      id="gift-recipient-month"
+                      name="properties[Send month]"
+                      class="components-input__field"
+                    >
+                      <option value="">{{ 'general.date.month' | default: 'MM' }}</option>
+                      {% for m in (1..12) %}
+                        <option value="{{ m }}">{{ m }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+
+                  <div class="product-main__gift-input-wrapper">
+                    <label class="components-input__label" for="gift-recipient-day">Day</label>
+                    <select
+                      id="gift-recipient-day"
+                      name="properties[Send day]"
+                      class="components-input__field"
+                    >
+                      <option value="">{{ 'general.date.day' | default: 'DD' }}</option>
+                      {% for d in (1..31) %}
+                        <option value="{{ d }}">{{ d }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+
                 <div class="product-main__gift-recipient-row">
                   {% render 'components-textarea',
                     id: 'gift-recipient-message',
@@ -346,8 +414,15 @@
     gap: 8px;
   }
 
+  .product-main__gift-recipient-row--three-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
   @media (max-width: 749px) {
-    .product-main__gift-recipient-row--two-cols {
+    .product-main__gift-recipient-row--two-cols,
+    .product-main__gift-recipient-row--three-cols {
       grid-template-columns: 1fr;
     }
   }
