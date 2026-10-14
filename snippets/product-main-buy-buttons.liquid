@@ -26,6 +26,13 @@
   if show_dynamic_checkout == null
     assign show_dynamic_checkout = true
   endif
+
+  assign show_gift_card_recipient_form = block.settings.show_gift_card_recipient_form | default: false
+  assign is_gift_card_product = product.gift_card?
+
+  if is_gift_card_product and show_gift_card_recipient_form
+    assign show_dynamic_checkout = false
+  endif
 %}
 
 {%- if is_placeholder -%}
@@ -48,6 +55,38 @@
   {%- else -%}
     <div class="product-main__buy" {{ block.shopify_attributes }}>
       <div class="product-main__form">
+        {%- if is_gift_card_product and show_gift_card_recipient_form -%}
+          <div class="product-main__gift-recipient">
+            <div class="product-main__gift-recipient-row">
+              <label class="product-main__gift-label">Recipient email</label>
+              <input
+                type="email"
+                name="properties[Recipient email]"
+                class="product-main__gift-input"
+                disabled
+              >
+            </div>
+            <div class="product-main__gift-recipient-row">
+              <label class="product-main__gift-label">Recipient name (optional)</label>
+              <input
+                type="text"
+                name="properties[Recipient name]"
+                class="product-main__gift-input"
+                disabled
+              >
+            </div>
+            <div class="product-main__gift-recipient-row">
+              <label class="product-main__gift-label">Message (optional)</label>
+              <textarea
+                name="properties[Gift message]"
+                rows="3"
+                class="product-main__gift-textarea"
+                disabled
+              ></textarea>
+            </div>
+          </div>
+        {%- endif -%}
+
         <div class="product-main__actions-row">
           {%- if show_quantity_selector -%}
             <div class="product-main__quantity" data-quantity-wrapper>
@@ -123,6 +162,7 @@
     assign qty_increment = quantity_rule.increment | default: 1
     assign qty_initial = qty_min
   %}
+
   {%- if ctx == 'sticky' -%}
     <div class="product-main__buy">
       <am-cart-drawer-form>
@@ -173,6 +213,36 @@
             name="inventory_quantity"
             value="{{ current_variant.inventory_quantity }}"
           >
+
+          {%- if is_gift_card_product and show_gift_card_recipient_form -%}
+            <div class="product-main__gift-recipient">
+              <div class="product-main__gift-recipient-row">
+                <label class="product-main__gift-label">Recipient email</label>
+                <input
+                  type="email"
+                  name="properties[Recipient email]"
+                  class="product-main__gift-input"
+                  required
+                >
+              </div>
+              <div class="product-main__gift-recipient-row">
+                <label class="product-main__gift-label">Recipient name (optional)</label>
+                <input
+                  type="text"
+                  name="properties[Recipient name]"
+                  class="product-main__gift-input"
+                >
+              </div>
+              <div class="product-main__gift-recipient-row">
+                <label class="product-main__gift-label">Message (optional)</label>
+                <textarea
+                  name="properties[Gift message]"
+                  rows="3"
+                  class="product-main__gift-textarea"
+                ></textarea>
+              </div>
+            </div>
+          {%- endif -%}
 
           <div class="product-main__actions-row">
             {%- if show_quantity_selector -%}
