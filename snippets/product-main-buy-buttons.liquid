@@ -29,8 +29,6 @@
 
   assign show_gift_card_recipient_form = block.settings.show_gift_card_recipient_form | default: false
   assign is_gift_card_product = product.gift_card?
-
-  assign current_year = 'now' | date: '%Y' | plus: 0
 %}
 
 {%- if is_placeholder -%}
@@ -83,22 +81,23 @@
 
               <div class="product-main__gift-recipient-row">
                 <div class="product-main__gift-date">
-                  <label class="components-input__label" for="gift-recipient-send-on"> Send on (optional) </label>
+                  <label class="components-input__label" for="gift-recipient-send-on-placeholder">
+                    Send on (optional)
+                  </label>
 
                   <div class="product-main__gift-date-inner">
                     <input
-                      id="gift-recipient-send-on"
+                      id="gift-recipient-send-on-placeholder"
                       type="date"
-                      name="properties[Send on]"
                       class="components-input__field product-main__gift-date-input"
+                      disabled
                     >
                     <button
                       type="button"
                       class="product-main__gift-date-toggle"
                       aria-label="Select date"
-                      data-gift-date-toggle
+                      disabled
                     >
-                      <!-- 简单图标，可以换成你自己的 SVG -->
                       <span aria-hidden="true">📅</span>
                     </button>
                   </div>
@@ -295,7 +294,6 @@
                         aria-label="Select date"
                         data-gift-date-toggle
                       >
-                        <!-- 简单图标，可以换成你自己的 SVG -->
                         <span aria-hidden="true">📅</span>
                       </button>
                     </div>
@@ -400,17 +398,42 @@
     gap: 8px;
   }
 
-  .product-main__gift-recipient-row--three-cols {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
   @media (max-width: 749px) {
-    .product-main__gift-recipient-row--two-cols,
-    .product-main__gift-recipient-row--three-cols {
+    .product-main__gift-recipient-row--two-cols {
       grid-template-columns: 1fr;
     }
+  }
+
+  .product-main__gift-date-inner {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .product-main__gift-date-input {
+    flex: 1 1 auto;
+  }
+
+  .product-main__gift-date-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.6rem;
+    border-radius: 6px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .product-main__gift-date-toggle:hover {
+    border-color: rgba(var(--color-foreground), 0.35);
+  }
+
+  .product-main__gift-date-toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 {% endstylesheet %}
 
@@ -439,6 +462,20 @@
 
       giftToggle.addEventListener('change', updateGiftState);
       updateGiftState();
+
+      var dateInput = section.querySelector('.product-main__gift-date-input');
+      var dateToggle = section.querySelector('.product-main__gift-date-toggle');
+
+      if (dateInput && dateToggle) {
+        dateToggle.addEventListener('click', function () {
+          dateInput.focus();
+          try {
+            if (typeof dateInput.showPicker === 'function') {
+              dateInput.showPicker();
+            }
+          } catch (e) {}
+        });
+      }
     });
   });
 {% endjavascript %}
