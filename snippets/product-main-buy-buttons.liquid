@@ -58,7 +58,7 @@
         {%- if is_gift_card_product and show_gift_card_recipient_form -%}
           <div class="product-main__gift-recipient">
             {% render 'components-checkbox',
-              name: 'gift_recipient_toggle_placeholder',
+              name: 'properties[Send as a gift]__toggle',
               value: 'yes',
               label: 'I want to send this as a gift',
               wrapper_class: 'product-main__gift-toggle'
@@ -66,28 +66,36 @@
 
             <div class="product-main__gift-recipient-fields">
               <div class="product-main__gift-recipient-row">
-                <label class="product-main__gift-label">Recipient email</label>
-                <input
-                  type="email"
-                  class="product-main__gift-input"
-                  disabled
-                >
+                {% render 'components-input',
+                  id: 'gift-recipient-email',
+                  name: 'properties[Recipient email]',
+                  type: 'email',
+                  label: 'Recipient email',
+                  required: true,
+                  autocomplete: 'email',
+                  wrapper_class: 'product-main__gift-input-wrapper'
+                %}
               </div>
+
               <div class="product-main__gift-recipient-row">
-                <label class="product-main__gift-label">Recipient name (optional)</label>
-                <input
-                  type="text"
-                  class="product-main__gift-input"
-                  disabled
-                >
+                {% render 'components-input',
+                  id: 'gift-recipient-name',
+                  name: 'properties[Recipient name]',
+                  type: 'text',
+                  label: 'Recipient name (optional)',
+                  autocomplete: 'name',
+                  wrapper_class: 'product-main__gift-input-wrapper'
+                %}
               </div>
+
               <div class="product-main__gift-recipient-row">
-                <label class="product-main__gift-label">Message (optional)</label>
-                <textarea
-                  rows="3"
-                  class="product-main__gift-textarea"
-                  disabled
-                ></textarea>
+                {% render 'components-textarea',
+                  id: 'gift-recipient-message',
+                  name: 'properties[Gift message]',
+                  label: 'Message (optional)',
+                  rows: 3,
+                  wrapper_class: 'product-main__gift-textarea-wrapper'
+                %}
               </div>
             </div>
           </div>
