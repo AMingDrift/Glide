@@ -25,6 +25,11 @@
       const trigger = event.target.closest("button, a");
       if (!trigger || !this.contains(trigger)) return;
 
+      if (this.hasAttribute("data-disabled")) {
+        event.preventDefault();
+        return;
+      }
+
       const drawerId = this.getAttribute("data-drawer-id");
       if (!drawerId) return;
 
