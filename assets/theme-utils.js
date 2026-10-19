@@ -240,6 +240,17 @@
         });
 
         onAfterUpdate(data);
+
+        if (Number.isInteger(data.item_count) && data.item_count >= 0) {
+          document.dispatchEvent(
+            new CustomEvent("cart:updated", {
+              detail: {
+                itemCount: data.item_count,
+                cart: data,
+              },
+            }),
+          );
+        }
       })
       .catch(function (error) {
         if (typeof onErrorFallback === "function") {
