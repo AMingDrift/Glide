@@ -382,7 +382,14 @@
           return;
         }
 
-        // 只替换当前 drawerRoot 的内部内容，保留自定义元素实例
+        const cartState = newDrawerRoot.querySelector('[data-cart-item-count]');
+        if (cartState) {
+          const itemCount = cartState.getAttribute('data-cart-item-count');
+          document.querySelectorAll('.am-header__icon--cart .am-header__icon-badge').forEach((badge) => {
+            badge.textContent = itemCount;
+          });
+        }
+
         drawerRoot.innerHTML = newDrawerRoot.innerHTML;
 
         // 重新初始化 cart 行为（列表事件等）
