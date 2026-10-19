@@ -225,13 +225,13 @@
 
       let isUpdating = false;
 
-      list.addEventListener('change', (event) => {
+      list?.addEventListener('change', (event) => {
         const input = event.target.closest('[data-quantity-input]');
         if (!input) return;
         handleQuantityChange(input);
       });
 
-      list.addEventListener('click', (event) => {
+      list?.addEventListener('click', (event) => {
         const removeBtn = event.target.closest('[data-remove-line]');
         if (!removeBtn) return;
 
