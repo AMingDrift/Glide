@@ -313,6 +313,17 @@
   }
 {% endstylesheet %}
 
+{% javascript %}
+  document.addEventListener('cart:updated', (event) => {
+    const itemCount = event.detail?.itemCount;
+    if (!Number.isInteger(itemCount) || itemCount < 0) return;
+
+    document.querySelectorAll('.am-header__icon--cart .am-header__icon-badge').forEach((badge) => {
+      badge.textContent = String(itemCount);
+    });
+  });
+{% endjavascript %}
+
 {% schema %}
 {
   "name": "Header",
