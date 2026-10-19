@@ -382,15 +382,18 @@
           return;
         }
 
-        const cartState = newDrawerRoot.querySelector('[data-cart-item-count]');
-        if (cartState) {
-          const itemCount = cartState.getAttribute('data-cart-item-count');
-          document.querySelectorAll('.am-header__icon--cart .am-header__icon-badge').forEach((badge) => {
-            badge.textContent = itemCount;
-          });
-        }
-
         drawerRoot.innerHTML = newDrawerRoot.innerHTML;
+
+        const cartState = newDrawerRoot.querySelector('[data-cart-item-count]');
+        const itemCount = cartState ? Number(cartState.dataset.cartItemCount) : NaN;
+
+        if (Number.isInteger(itemCount) && itemCount >= 0) {
+          document.dispatchEvent(
+            new CustomEvent('cart:updated', {
+              detail: { itemCount },
+            })
+          );
+        }
 
         // 重新初始化 cart 行为（列表事件等）
         const newContainer = drawerRoot.querySelector('[data-cart-section]');
