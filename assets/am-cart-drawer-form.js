@@ -99,7 +99,7 @@
         }
 
         // 4. 调用 /cart/add.js
-        const drawerSectionId = "am-cart-drawer";
+        const drawerSectionId = "cart-drawer";
 
         const response = await fetch(`/cart/add.js?sections=${encodeURIComponent(drawerSectionId)}`, {
           method: "POST",
