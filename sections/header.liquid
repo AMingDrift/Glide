@@ -83,7 +83,12 @@
         {% endif %}
 
         {% if section.settings.show_cart_icon %}
-          <am-drawer-trigger data-drawer-id="am-main-cart-drawer">
+          <am-drawer-trigger
+            data-drawer-id="am-main-cart-drawer"
+            {% if request.page_type == 'cart' %}
+              data-disabled
+            {% endif %}
+          >
             <button
               type="button"
               class="am-header__icon am-header__icon--cart"
