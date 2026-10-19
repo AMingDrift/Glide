@@ -91,18 +91,30 @@
       </p>
     {% endif %}
 
-    {% if item.properties != empty %}
+    {% capture visible_properties %}
+      {% for property in item.properties %}
+        {% if property.first == 'Send as a gift' %}
+          {% continue %}
+        {% endif %}
+
+        {% if property.last != blank %}
+          <div class="am-cart-line-item__property">
+            <dt class="am-cart-line-item__property-label">
+              {{ property.first | escape }}:
+            </dt>
+            <dd class="am-cart-line-item__property-value">
+              {{ property.last | escape }}
+            </dd>
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
+
+    {% assign visible_properties = visible_properties | strip %}
+
+    {% if visible_properties != blank %}
       <dl class="am-cart-line-item__properties">
-        {% for property in item.properties %}
-          {% if property.last != blank %}
-            <div class="am-cart-line-item__property">
-              <dt class="am-cart-line-item__property-label">{{ property.first }}:</dt>
-              <dd class="am-cart-line-item__property-value">
-                {{ property.last }}
-              </dd>
-            </div>
-          {% endif %}
-        {% endfor %}
+        {{ visible_properties }}
       </dl>
     {% endif %}
 
