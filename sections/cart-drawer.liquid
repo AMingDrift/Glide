@@ -7,6 +7,7 @@
     data-cart-section
     data-section-type="main-cart-drawer"
     data-cart-url="{{ routes.cart_url }}"
+    data-cart-item-count="{{ cart.item_count }}"
   >
     {% if cart == empty %}
       <div class="am-main-cart-drawer__empty-state">
