@@ -64,59 +64,57 @@
       </div>
     {% endif %}
 
-    {%- comment -%}
-      Variant options – 按选项逐行展示，跳过没有意义的 Title/Default Title
-    {%- endcomment -%}
-    {% if item.variant and item.product.options_with_values.size > 0 %}
-      {% assign variant_values = item.variant.options %}
-      <ul class="am-cart-line-item__options">
-        {% for option in item.product.options_with_values %}
-          {% assign option_index = forloop.index0 %}
-          {% assign option_value = variant_values[option_index] %}
+    {% capture item_details %}
+  {% if item.variant and item.product.options_with_values.size > 0 %}
+    {% assign variant_values = item.variant.options %}
 
-          {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
-            <li class="am-cart-line-item__option">
-              <span class="am-cart-line-item__option-label">{{ option.name }}:</span>
-              <span class="am-cart-line-item__option-value">
-                {{ option_value }}
-              </span>
-            </li>
-          {% endif %}
-        {% endfor %}
-      </ul>
+    {% for option in item.product.options_with_values %}
+      {% assign option_index = forloop.index0 %}
+      {% assign option_value = variant_values[option_index] %}
+
+      {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
+        <div class="am-cart-line-item__property">
+          <dt class="am-cart-line-item__property-label">
+            {{ option.name | escape }}:
+          </dt>
+          <dd class="am-cart-line-item__property-value">
+            {{ option_value | escape }}
+          </dd>
+        </div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
+  {% for property in item.properties %}
+    {% if property.first == 'Send as a gift' %}
+      {% continue %}
+    {% endif %}
+
+    {% if property.last != blank %}
+      <div class="am-cart-line-item__property">
+        <dt class="am-cart-line-item__property-label">
+          {{ property.first | escape }}:
+        </dt>
+        <dd class="am-cart-line-item__property-value">
+          {{ property.last | escape }}
+        </dd>
+      </div>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+
+    {% assign item_details = item_details | strip %}
+
+    {% if item_details != blank %}
+      <dl class="am-cart-line-item__properties">
+        {{ item_details }}
+      </dl>
     {% endif %}
 
     {% if item.selling_plan_allocation %}
       <p class="am-cart-line-item__selling-plan">
-        {{ item.selling_plan_allocation.selling_plan.name }}
+        {{ item.selling_plan_allocation.selling_plan.name | escape }}
       </p>
-    {% endif %}
-
-    {% capture visible_properties %}
-      {% for property in item.properties %}
-        {% if property.first == 'Send as a gift' %}
-          {% continue %}
-        {% endif %}
-
-        {% if property.last != blank %}
-          <div class="am-cart-line-item__property">
-            <dt class="am-cart-line-item__property-label">
-              {{ property.first | escape }}:
-            </dt>
-            <dd class="am-cart-line-item__property-value">
-              {{ property.last | escape }}
-            </dd>
-          </div>
-        {% endif %}
-      {% endfor %}
-    {% endcapture %}
-
-    {% assign visible_properties = visible_properties | strip %}
-
-    {% if visible_properties != blank %}
-      <dl class="am-cart-line-item__properties">
-        {{ visible_properties }}
-      </dl>
     {% endif %}
 
     {%- comment -%}
