@@ -264,6 +264,24 @@
       width: 100%;
     }
   }
+
+  @media (max-width: 768px) {
+    .am-main-cart-items__content-main {
+      flex: 0 0 auto;
+      width: 100%;
+    }
+
+    .am-main-cart-items__column--product,
+    .am-main-cart-items__cell--product {
+      width: 75%;
+    }
+
+    .am-main-cart-items__column--summary,
+    .am-main-cart-items__cell--summary {
+      width: 25%;
+      overflow-wrap: anywhere;
+    }
+  }
 {% endstylesheet %}
 
 <script type="application/json" id="cart-translations-{{ section.id }}">
