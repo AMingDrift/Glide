@@ -527,6 +527,13 @@ ol {
   margin: 1.2em 0;
 }
 
+.rte-article-body iframe {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.2em 0;
+}
+
 /* 表格：覆盖 Dawn 的 table:not([class])，变成卡片风 */
 
 .rte-article-body table:not([class]) {
