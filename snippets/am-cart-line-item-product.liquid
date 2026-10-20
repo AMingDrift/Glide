@@ -153,11 +153,9 @@
 </am-cart-line-item>
 
 {% stylesheet %}
-  /* ====== Cart line item — 产品部分通用样式 ====== */
-
   .am-cart-line-item {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 1rem;
     align-items: flex-start;
   }
@@ -186,7 +184,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    width: fit-content;
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
   }
 
@@ -196,6 +195,7 @@
     color: rgba(var(--color-foreground), 1);
     text-decoration: none;
     display: inline-flex;
+    overflow-wrap: anywhere;
   }
 
   .am-cart-line-item__title:hover {
@@ -208,7 +208,6 @@
     list-style: none;
   }
 
-  /* 行级折扣标签容器（Drawer 下不会输出这块 DOM） */
   .am-cart-line-item__discounts {
     margin-top: 0.25rem;
     display: flex;
@@ -228,11 +227,12 @@
     white-space: nowrap;
   }
 
-  .am-cart-line-item__option {
+  .am-cart-line-item__option,
+  .am-cart-line-item__property {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem;
     font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.65);
     line-height: 1.4;
   }
 
@@ -247,8 +247,18 @@
     color: #e6e7e9;
   }
 
-  .am-cart-line-item__option-value {
-    word-break: break-word;
+  .am-cart-line-item__option-label,
+  .am-cart-line-item__option-value,
+  .am-cart-line-item__property-label,
+  .am-cart-line-item__property-value {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .am-cart-line-item__property-value {
+    margin: 0;
   }
 
   .am-cart-line-item__selling-plan {
@@ -260,15 +270,6 @@
     margin: 0.25rem 0 0;
     padding: 0;
   }
-
-  .am-cart-line-item__property {
-    display: flex;
-    gap: 0.25rem;
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-  }
-
-  /* 单价块，Drawer 会额外加 --drawer 类 */
 
   .am-cart-line-item__unit-prices {
     display: flex;
@@ -292,8 +293,6 @@
     margin-top: 0.15rem;
   }
 
-  /* 移动端数量 + 删除控件，默认 PC 隐藏 */
-
   .am-cart-line-item__mobile-controls {
     display: none;
   }
@@ -316,7 +315,6 @@
     text-decoration: line-through;
   }
 
-  /* 删除按钮 */
   .am-cart-line-item__remove {
     background: none;
     border: none;
@@ -324,7 +322,7 @@
     font-size: 0.875rem;
     text-decoration: none;
     padding: 0;
-    color: rgba(var(--color-foreground), 1); /* 供 SVG currentColor 使用 */
+    color: rgba(var(--color-foreground), 1);
   }
 
   .am-cart-line-item__remove:hover {
@@ -365,9 +363,8 @@
     }
   }
 
-  /* Drawer 模式下强制显示移动控件（适用于所有视口） */
   .am-cart-line-item__mobile-controls--force-show {
-    display: flex !important;
+    display: flex;
     flex-wrap: nowrap;
     gap: 0.5rem;
     margin-top: 0.5rem;
