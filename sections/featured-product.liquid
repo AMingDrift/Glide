@@ -24,6 +24,20 @@
   </div>
 </section>
 
+{% stylesheet %}
+  .featured-product-v2.am-page-width {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .featured-product-v2 > .product-main__card {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+{% endstylesheet %}
+
 {% schema %}
 {
   "name": "Featured product",
