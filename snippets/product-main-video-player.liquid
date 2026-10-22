@@ -139,84 +139,91 @@
 {% endstylesheet %}
 
 {% javascript %}
-  (function () {
-    if (window.customElements && !customElements.get('product-main-video-player')) {
-      class ProductMainVideoPlayerElement extends HTMLElement {
-        constructor() {
-          super();
-          this._initialized = false;
-          this.handleToggleClick = this.handleToggleClick.bind(this);
-          this.handleEnded = this.handleEnded.bind(this);
-        }
+  class ProductMainVideoPlayerElement extends HTMLElement {
+    constructor() {
+      super();
 
-        connectedCallback() {
-          if (this._initialized) return;
-          this._initialized = true;
+      this._initialized = false;
+      this._listening = false;
 
-          this.video = this.querySelector('.product-main__video');
-          this.toggleBtn = this.querySelector('.product-main__video-toggle');
+      this.handleToggleClick = this.handleToggleClick.bind(this);
+      this.syncPlaybackState = this.syncPlaybackState.bind(this);
+    }
 
-          if (!this.video || !this.toggleBtn) return;
+    connectedCallback() {
+      const firstConnection = !this._initialized;
 
-          this.shouldLoop = this.dataset.loop === 'true';
-          this.shouldAutoplay = this.dataset.autoplay === 'true';
+      if (firstConnection) {
+        this.video = this.querySelector('.product-main__video');
+        this.toggleBtn = this.querySelector('[data-video-toggle]');
 
-          if (this.shouldAutoplay) {
-            this.video.loop = !!this.shouldLoop;
-            this.video.muted = true;
-            this.video.playsInline = true;
-            var self = this;
-            this.video
-              .play()
-              .then(function () {
-                self.toggleBtn.classList.add('is-playing');
-              })
-              .catch(function () {});
-          }
+        if (!this.video || !this.toggleBtn) return;
 
-          this.toggleBtn.addEventListener('click', this.handleToggleClick);
-          this.video.addEventListener('ended', this.handleEnded);
-        }
+        this.shouldLoop = this.dataset.loop === 'true';
+        this.shouldAutoplay = this.dataset.autoplay === 'true';
 
-        disconnectedCallback() {
-          if (this.toggleBtn) {
-            this.toggleBtn.removeEventListener('click', this.handleToggleClick);
-          }
-          if (this.video) {
-            this.video.removeEventListener('ended', this.handleEnded);
-          }
-        }
+        this.video.loop = this.shouldLoop;
+        this.video.muted = true;
+        this.video.playsInline = true;
 
-        handleToggleClick(event) {
-          event.stopPropagation();
-
-          if (!this.video || !this.toggleBtn) return;
-
-          this.video.loop = !!this.shouldLoop;
-
-          if (this.video.paused) {
-            this.video.muted = true;
-            this.video.playsInline = true;
-            var self = this;
-            this.video
-              .play()
-              .then(function () {})
-              .catch(function () {});
-            this.toggleBtn.classList.add('is-playing');
-          } else {
-            this.video.pause();
-            this.toggleBtn.classList.remove('is-playing');
-          }
-        }
-
-        handleEnded() {
-          if (!this.shouldLoop && this.toggleBtn) {
-            this.toggleBtn.classList.remove('is-playing');
-          }
-        }
+        this._initialized = true;
       }
 
-      customElements.define('product-main-video-player', ProductMainVideoPlayerElement);
+      if (!this._listening) {
+        this.toggleBtn.addEventListener('click', this.handleToggleClick);
+        this.video.addEventListener('play', this.syncPlaybackState);
+        this.video.addEventListener('pause', this.syncPlaybackState);
+        this.video.addEventListener('ended', this.syncPlaybackState);
+
+        this._listening = true;
+      }
+
+      this.syncPlaybackState();
+
+      if (firstConnection && this.shouldAutoplay) {
+        const promise = this.video.play();
+
+        if (promise) {
+          promise.catch(() => this.syncPlaybackState());
+        }
+      }
     }
-  })();
+
+    disconnectedCallback() {
+      if (!this._listening) return;
+
+      this.toggleBtn.removeEventListener('click', this.handleToggleClick);
+      this.video.removeEventListener('play', this.syncPlaybackState);
+      this.video.removeEventListener('pause', this.syncPlaybackState);
+      this.video.removeEventListener('ended', this.syncPlaybackState);
+
+      this._listening = false;
+    }
+
+    syncPlaybackState() {
+      if (!this.video || !this.toggleBtn) return;
+
+      this.toggleBtn.classList.toggle('is-playing', !this.video.paused && !this.video.ended);
+    }
+
+    handleToggleClick(event) {
+      event.stopPropagation();
+
+      if (!this.video) return;
+
+      if (this.video.paused) {
+        const promise = this.video.play();
+
+        if (promise) {
+          promise.catch(() => this.syncPlaybackState());
+        }
+      } else {
+        this.video.pause();
+      }
+    }
+  }
+
+  if (!customElements.get('product-main-video-player')) {
+    customElements.define('product-main-video-player', ProductMainVideoPlayerElement);
+  }
 {% endjavascript %}
