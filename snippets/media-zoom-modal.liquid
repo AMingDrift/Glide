@@ -403,21 +403,28 @@
     }
 
     createImageElement(container) {
-      let largeSrc = container.dataset.largeSrc || '';
-      if (!largeSrc) {
-        const img = container.querySelector('img');
-        largeSrc = img ? img.currentSrc || img.src || '' : '';
-      }
+      const sourceImg = container.querySelector('img');
+      if (!sourceImg) return null;
+
+      const sourceUrl = sourceImg.currentSrc || sourceImg.src;
+      if (!sourceUrl) return null;
 
       const img = document.createElement('img');
       img.className = 'media-zoom-modal__image';
-      img.src = largeSrc;
-      const sourceImg = container.querySelector('img');
-      img.alt = sourceImg ? sourceImg.alt || '' : '';
+      img.alt = sourceImg.alt || '';
+      img.loading = 'eager';
+      img.decoding = 'async';
 
-      img.addEventListener('load', () => {
+      const markLoaded = () => {
         img.classList.add('media-zoom-modal__image--loaded');
-      });
+      };
+
+      img.addEventListener('load', markLoaded, { once: true });
+      img.src = sourceUrl;
+
+      if (img.complete && img.naturalWidth > 0) {
+        markLoaded();
+      }
 
       return img;
     }
