@@ -142,17 +142,16 @@
           ></div>
 
           {% if media.media_type == 'image' %}
+            {%- assign image_alt = media.alt | default: product.title -%}
             {{
               media
               | image_url: width: 1600
               | image_tag:
                 class: 'product-main__image-inner product-main__image-inner--image',
-                alt: media.alt,
+                alt: image_alt,
                 loading: 'eager',
                 decoding: 'async',
-                widths: '400, 800, 1200, 1600',
-                sizes: '(min-width: 1024px) 66vw, 100vw'
-              | default: product.title
+                srcset: null
             }}
           {%- elsif media.media_type == 'video' %}
             {%- render 'product-main-video-player',
