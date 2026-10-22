@@ -270,6 +270,38 @@
   .media-zoom-modal__media-container .product-main__video {
     object-fit: contain;
   }
+
+  .media-zoom-modal__media-container {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .media-zoom-modal__slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .media-zoom-modal__slide.is-dragging,
+  .media-zoom-modal__slide.is-dragging .media-zoom-modal__image {
+    cursor: grabbing;
+  }
+
+  .media-zoom-modal__slide--preview {
+    pointer-events: none;
+  }
+
+  .media-zoom-modal__slide > product-main-video-player {
+    width: 100%;
+    height: 100%;
+  }
+
+  .media-zoom-modal__slide .product-main__video {
+    touch-action: none;
+  }
 {% endstylesheet %}
 
 {% javascript %}
