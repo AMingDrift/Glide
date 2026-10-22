@@ -595,6 +595,14 @@
       if (index < 0 || index >= this.thumbs.length) return;
       if (index === this.currentIndex) return;
 
+      const sectionRoot = this.closest('.product-main');
+
+      sectionRoot?.querySelectorAll('media-zoom-modal[open]').forEach((modal) => {
+        if (typeof modal.close === 'function') {
+          modal.close();
+        }
+      });
+
       const previousIndex = this.currentIndex;
       this.currentIndex = index;
       const token = ++this.transitionToken;
