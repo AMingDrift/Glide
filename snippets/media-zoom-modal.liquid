@@ -537,6 +537,41 @@
       this.updateModalMedia();
     }
 
+    createDragPreview(index) {
+      const container = this.mediaContainers[index];
+      if (!container) return null;
+
+      const slide = document.createElement('div');
+
+      slide.className = 'media-zoom-modal__slide media-zoom-modal__slide--preview';
+
+      slide.setAttribute('aria-hidden', 'true');
+
+      const video = container.querySelector('video');
+      let image;
+
+      if (video) {
+        const poster =
+          video.poster || container.querySelector('img')?.currentSrc || container.querySelector('img')?.src;
+
+        if (poster) {
+          image = document.createElement('img');
+          image.className = 'media-zoom-modal__image';
+          image.alt = '';
+          image.decoding = 'async';
+          image.src = poster;
+        }
+      } else {
+        image = this.createImageElement(container);
+      }
+
+      if (image) {
+        slide.appendChild(image);
+      }
+
+      return slide;
+    }
+
     initModalDrag(media) {
       if (this.mediaContainers.length <= 1) return;
 
