@@ -8,8 +8,8 @@
 {% enddoc %}
 
 {%- assign media_index = media_index | default: 0 -%}
-{%- assign should_loop = enable_video_looping | default: false -%}
-{%- assign should_autoplay = autoplay | default: true -%}
+{%- assign should_loop = enable_video_looping | default: false, allow_false: true -%}
+{%- assign should_autoplay = autoplay | default: true, allow_false: true -%}
 
 <product-main-video-player
   class="product-main-video-player"
