@@ -252,6 +252,24 @@
   .media-zoom-modal__nav-icon--prev {
     transform: rotate(180deg);
   }
+
+  .media-zoom-modal__media-container {
+    position: relative;
+  }
+
+  .media-zoom-modal__media-container > product-main-video-player {
+    width: 100%;
+    height: 100%;
+  }
+
+  .media-zoom-modal__media-container .product-main__video-toggle {
+    opacity: 0.8;
+    visibility: visible;
+  }
+
+  .media-zoom-modal__media-container .product-main__video {
+    object-fit: contain;
+  }
 {% endstylesheet %}
 
 {% javascript %}
