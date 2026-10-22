@@ -504,7 +504,6 @@
       this.modalMediaContainer.replaceChildren();
 
       const container = this.mediaContainers[this.modalIndex];
-
       if (!container) return;
 
       const media = container.querySelector('video')
@@ -513,7 +512,11 @@
 
       if (!media) return;
 
-      this.modalMediaContainer.appendChild(media);
+      const slide = document.createElement('div');
+      slide.className = 'media-zoom-modal__slide';
+
+      slide.appendChild(media);
+      this.modalMediaContainer.appendChild(slide);
 
       if (this.borrowedPlayer) {
         const record = this.borrowedPlayer;
@@ -521,9 +524,9 @@
         if (!record.wasPaused && !record.wasEnded) {
           this.tryPlay(record.video);
         }
-      } else {
-        this.initModalDrag(media);
       }
+
+      this.initModalDrag(slide);
     }
 
     changeMedia(direction) {
