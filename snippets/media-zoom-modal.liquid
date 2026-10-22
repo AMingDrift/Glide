@@ -572,30 +572,100 @@
       return slide;
     }
 
-    initModalDrag(media) {
+    initModalDrag(slide) {
       if (this.mediaContainers.length <= 1) return;
+
+      const version = this._dragVersion;
 
       let pointerId = null;
       let startX = 0;
       let distance = 0;
+      let width = 0;
 
-      const version = this._dragVersion;
+      let previousPreview = null;
+      let nextPreview = null;
+      let settling = false;
 
-      media.addEventListener('pointerdown', (event) => {
-        if (event.pointerType === 'mouse' && event.button !== 0) return;
-        if (pointerId !== null) return;
+      const removePreviews = () => {
+        previousPreview?.remove();
+        nextPreview?.remove();
+
+        previousPreview = null;
+        nextPreview = null;
+      };
+
+      const paint = (offset) => {
+        slide.style.transform = `translateX(${offset}px)`;
+
+        if (previousPreview) {
+          previousPreview.style.transform = `translateX(${offset - width}px)`;
+        }
+
+        if (nextPreview) {
+          nextPreview.style.transform = `translateX(${offset + width}px)`;
+        }
+      };
+
+      const setTransition = (value) => {
+        slide.style.transition = value;
+
+        if (previousPreview) {
+          previousPreview.style.transition = value;
+        }
+
+        if (nextPreview) {
+          nextPreview.style.transition = value;
+        }
+      };
+
+      slide.addEventListener('pointerdown', (event) => {
+        if (settling || pointerId !== null || version !== this._dragVersion) {
+          return;
+        }
+
+        if (event.pointerType === 'mouse' && event.button !== 0) {
+          return;
+        }
+
+        if (
+          event.target instanceof Element &&
+          event.target.closest('button, a, input, select, textarea, [role="button"], video[controls]')
+        ) {
+          return;
+        }
+
+        width = this.modalMediaContainer.clientWidth;
+        if (!width) return;
 
         pointerId = event.pointerId;
         startX = event.clientX;
         distance = 0;
 
-        media.style.transition = 'none';
-        media.setPointerCapture(pointerId);
+        removePreviews();
 
-        event.preventDefault();
+        previousPreview = this.createDragPreview(this.modalIndex - 1);
+        nextPreview = this.createDragPreview(this.modalIndex + 1);
+
+        if (previousPreview) {
+          this.modalMediaContainer.appendChild(previousPreview);
+        }
+
+        if (nextPreview) {
+          this.modalMediaContainer.appendChild(nextPreview);
+        }
+
+        setTransition('none');
+        paint(0);
+
+        slide.classList.add('is-dragging');
+        slide.setPointerCapture(pointerId);
+
+        if (event.cancelable) {
+          event.preventDefault();
+        }
       });
 
-      media.addEventListener('pointermove', (event) => {
+      slide.addEventListener('pointermove', (event) => {
         if (event.pointerId !== pointerId || version !== this._dragVersion) {
           return;
         }
@@ -606,9 +676,11 @@
           (this.modalIndex === 0 && distance > 0) ||
           (this.modalIndex === this.mediaContainers.length - 1 && distance < 0);
 
-        media.style.transform = `translateX(${distance * (atBoundary ? 0.35 : 1)}px)`;
+        paint(distance * (atBoundary ? 0.35 : 1));
 
-        event.preventDefault();
+        if (event.cancelable) {
+          event.preventDefault();
+        }
       });
 
       const finish = (event, cancelled = false) => {
@@ -617,36 +689,59 @@
         const id = pointerId;
         pointerId = null;
 
-        if (media.hasPointerCapture(id)) {
-          media.releasePointerCapture(id);
+        if (slide.hasPointerCapture(id)) {
+          slide.releasePointerCapture(id);
         }
+
+        slide.classList.remove('is-dragging');
 
         if (version !== this._dragVersion) return;
 
-        const nextIndex = this.modalIndex + (distance < 0 ? 1 : -1);
+        settling = true;
 
-        if (!cancelled && Math.abs(distance) > 80 && nextIndex >= 0 && nextIndex < this.mediaContainers.length) {
-          this.modalIndex = nextIndex;
-          this.updateModalMedia();
-        } else {
-          media.style.transition = 'transform 180ms ease-out';
-          media.style.transform = 'translateX(0)';
-        }
+        const direction = distance < 0 ? 1 : -1;
+        const nextIndex = this.modalIndex + direction;
+
+        const shouldSwitch =
+          !cancelled && Math.abs(distance) > 80 && nextIndex >= 0 && nextIndex < this.mediaContainers.length;
+
+        const duration = shouldSwitch ? 300 : 180;
+
+        void slide.offsetWidth;
+
+        setTransition(`transform ${duration}ms ease-out`);
+        paint(shouldSwitch ? -direction * width : 0);
+
+        window.setTimeout(() => {
+          if (version !== this._dragVersion) return;
+
+          if (shouldSwitch) {
+            this.modalIndex = nextIndex;
+            this.updateModalMedia();
+          } else {
+            removePreviews();
+
+            slide.style.transition = '';
+            slide.style.transform = '';
+
+            settling = false;
+          }
+        }, duration);
       };
 
-      media.addEventListener('pointerup', (event) => {
+      slide.addEventListener('pointerup', (event) => {
         finish(event);
       });
 
-      media.addEventListener('pointercancel', (event) => {
+      slide.addEventListener('pointercancel', (event) => {
         finish(event, true);
       });
 
-      media.addEventListener('lostpointercapture', (event) => {
+      slide.addEventListener('lostpointercapture', (event) => {
         finish(event, true);
       });
 
-      media.addEventListener('dragstart', (event) => {
+      slide.addEventListener('dragstart', (event) => {
         event.preventDefault();
       });
     }
