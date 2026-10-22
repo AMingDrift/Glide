@@ -94,25 +94,30 @@
   media-zoom-modal > dialog.media-zoom-modal__dialog-root {
     position: fixed;
     inset: 0;
+    box-sizing: border-box;
     border: none;
     background: transparent;
     padding: 0;
     margin: 0;
     max-width: none;
     max-height: none;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100dvh;
     color: inherit;
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
     transition: opacity 240ms ease-out, transform 240ms ease-out;
-    display: flex;
+    display: none;
     align-items: stretch;
     justify-content: stretch;
   }
 
-  media-zoom-modal[open] > dialog.media-zoom-modal__dialog-root {
+  media-zoom-modal > dialog.media-zoom-modal__dialog-root[open] {
+    display: flex;
+  }
+
+  media-zoom-modal[open] > dialog.media-zoom-modal__dialog-root[open] {
     opacity: 1;
     pointer-events: auto;
   }
