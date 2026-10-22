@@ -1,25 +1,18 @@
 {% doc %}
-  Generic ratio-based image snippet.
+  Renders an image with a configurable aspect ratio.
 
-  @param {image} image - Image object to render.
-  @param {string} [ratio] - Ratio key: natural, square, standard, landscape, portrait, wide.
-  @param {string} [wrapper_class] - Extra class for outer container.
-  @param {string} [image_class] - Extra class for <img>.
-  @param {number} [width] - Image width for image_url.
-
-  @example
-  {% render 'am-ratio-image',
-    image: article.image,
-    ratio: section.settings.image_ratio,
-    wrapper_class: 'am-main-article__featured-image',
-    image_class: 'am-main-article__featured-image-media',
-    width: 1600
-  %}
+  @param {image} image - Image to render
+  @param {string} [ratio] - Image aspect ratio key
+  @param {string} [wrapper_class] - Additional wrapper classes
+  @param {string} [image_class] - Additional image classes
+  @param {number} [width] - Requested image width
+  @param {boolean} [shared_large_image] - Eagerly load one fixed-width resource for reuse in a modal
 {% enddoc %}
 
 {% if image %}
-  {%- liquid
+  {% liquid
     assign ratio_key = ratio | default: 'landscape'
+
     case ratio_key
       when 'natural'
         assign ratio_class = 'am-ratio-image--natural'
@@ -36,20 +29,30 @@
     endcase
 
     assign outer_class = 'am-ratio-image ' | append: ratio_class
+
     if wrapper_class != blank
       assign outer_class = outer_class | append: ' ' | append: wrapper_class
     endif
 
     assign img_class = 'am-ratio-image__media'
+
     if image_class != blank
       assign img_class = img_class | append: ' ' | append: image_class
     endif
 
     assign img_width = width | default: 1600
-  -%}
+  %}
 
-  <figure class="{{ outer_class }}">
-    {{ image | image_url: width: img_width | image_tag: loading: 'lazy', class: img_class }}
+  <figure class="{{ outer_class | escape }}">
+    {% if shared_large_image %}
+      {{
+        image
+        | image_url: width: img_width
+        | image_tag: loading: 'eager', decoding: 'async', class: img_class, srcset: null
+      }}
+    {% else %}
+      {{ image | image_url: width: img_width | image_tag: loading: 'lazy', class: img_class }}
+    {% endif %}
   </figure>
 {% endif %}
 
@@ -63,10 +66,6 @@
 
   .am-ratio-image--square {
     aspect-ratio: 1 / 1;
-  }
-
-  .am-ratio-image--natural {
-    /* follow natural image ratio */
   }
 
   .am-ratio-image--standard {
