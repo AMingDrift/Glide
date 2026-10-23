@@ -138,6 +138,53 @@
   .product-main__video-toggle.is-playing .product-main__video-icon--pause {
     display: block;
   }
+
+  .product-main-video-player .product-main__sound-toggle {
+    position: absolute;
+    right: 62px;
+    bottom: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0.8;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .product-main__sound-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-main__sound-icon svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+  }
+
+  .product-main__sound-toggle .product-main__sound-icon--on {
+    display: none;
+  }
+
+  .product-main__sound-toggle.is-unmuted .product-main__sound-icon--on {
+    display: flex;
+  }
+
+  .product-main__sound-toggle.is-unmuted .product-main__sound-icon--off {
+    display: none;
+  }
 {% endstylesheet %}
 
 {% javascript %}
