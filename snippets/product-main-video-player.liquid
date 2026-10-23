@@ -8,8 +8,8 @@
 {% enddoc %}
 
 {%- assign media_index = media_index | default: 0 -%}
-{%- assign should_loop = enable_video_looping | default: false -%}
-{%- assign should_autoplay = autoplay | default: true -%}
+{%- assign should_loop = enable_video_looping | default: false, allow_false: true -%}
+{%- assign should_autoplay = autoplay | default: true, allow_false: true -%}
 
 <product-main-video-player
   class="product-main-video-player"
@@ -29,6 +29,23 @@
       controls: false
   }}
 
+  {% if section.settings.show_sound_control %}
+    <button
+      type="button"
+      class="product-main__sound-toggle"
+      aria-label="Video sound control"
+      disabled
+    >
+      <span class="product-main__sound-icon product-main__sound-icon--on">
+        {% render 'icon-volume-on' %}
+      </span>
+
+      <span class="product-main__sound-icon product-main__sound-icon--off">
+        {% render 'icon-volume-off' %}
+      </span>
+    </button>
+  {% endif %}
+
   <button
     type="button"
     class="product-main__video-toggle"
@@ -36,23 +53,8 @@
     data-video-toggle
     aria-label="Play or pause video"
   >
-    <svg
-      class="product-main__video-icon product-main__video-icon--play"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path d="M8 5.5C8 4.59 8.99 4.05 9.75 4.56l9.5 6.5c0.67 0.46 0.67 1.42 0 1.88l-9.5 6.5C8.99 19.95 8 19.41 8 18.5V5.5z"/>
-    </svg>
-    <svg
-      class="product-main__video-icon product-main__video-icon--pause"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <rect x="5" y="4" width="4" height="16" rx="1.5"/>
-      <rect x="15" y="4" width="4" height="16" rx="1.5"/>
-    </svg>
+    {% render 'icon-play', class: 'product-main__video-icon product-main__video-icon--play' %}
+    {% render 'icon-pause', class: 'product-main__video-icon product-main__video-icon--pause' %}
   </button>
 </product-main-video-player>
 
@@ -136,87 +138,198 @@
   .product-main__video-toggle.is-playing .product-main__video-icon--pause {
     display: block;
   }
+
+  .product-main-video-player .product-main__sound-toggle {
+    position: absolute;
+    right: 62px;
+    bottom: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0.8;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .product-main__sound-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-main__sound-icon svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+  }
+
+  .product-main__sound-toggle .product-main__sound-icon--on {
+    display: none;
+  }
+
+  .product-main__sound-toggle.is-unmuted .product-main__sound-icon--on {
+    display: flex;
+  }
+
+  .product-main__sound-toggle.is-unmuted .product-main__sound-icon--off {
+    display: none;
+  }
+
+  .product-main-video-player .product-main__sound-toggle:not(:disabled) {
+    cursor: pointer;
+    transition: opacity 0.22s ease-out, background 0.18s ease-out;
+  }
+
+  .product-main-video-player .product-main__sound-toggle:not(:disabled):hover {
+    background: rgba(220, 220, 220, 0.85);
+  }
+
+  .product-main-video-player .product-main__sound-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
 {% endstylesheet %}
 
 {% javascript %}
-  (function () {
-    if (window.customElements && !customElements.get('product-main-video-player')) {
-      class ProductMainVideoPlayerElement extends HTMLElement {
-        constructor() {
-          super();
-          this._initialized = false;
-          this.handleToggleClick = this.handleToggleClick.bind(this);
-          this.handleEnded = this.handleEnded.bind(this);
-        }
+  class ProductMainVideoPlayerElement extends HTMLElement {
+    constructor() {
+      super();
 
-        connectedCallback() {
-          if (this._initialized) return;
-          this._initialized = true;
+      this._initialized = false;
+      this._listening = false;
 
-          this.video = this.querySelector('.product-main__video');
-          this.toggleBtn = this.querySelector('.product-main__video-toggle');
+      this.handleToggleClick = this.handleToggleClick.bind(this);
+      this.handleSoundClick = this.handleSoundClick.bind(this);
+      this.syncPlaybackState = this.syncPlaybackState.bind(this);
+      this.syncSoundState = this.syncSoundState.bind(this);
+    }
 
-          if (!this.video || !this.toggleBtn) return;
+    connectedCallback() {
+      const firstConnection = !this._initialized;
 
-          this.shouldLoop = this.dataset.loop === 'true';
-          this.shouldAutoplay = this.dataset.autoplay === 'true';
+      if (firstConnection) {
+        this.video = this.querySelector('.product-main__video');
+        this.toggleBtn = this.querySelector('[data-video-toggle]');
+        this.soundBtn = this.querySelector('.product-main__sound-toggle');
 
-          if (this.shouldAutoplay) {
-            this.video.loop = !!this.shouldLoop;
-            this.video.muted = true;
-            this.video.playsInline = true;
-            var self = this;
-            this.video
-              .play()
-              .then(function () {
-                self.toggleBtn.classList.add('is-playing');
-              })
-              .catch(function () {});
-          }
+        if (!this.video || !this.toggleBtn) return;
 
-          this.toggleBtn.addEventListener('click', this.handleToggleClick);
-          this.video.addEventListener('ended', this.handleEnded);
-        }
+        this.shouldLoop = this.dataset.loop === 'true';
+        this.shouldAutoplay = this.dataset.autoplay === 'true';
 
-        disconnectedCallback() {
-          if (this.toggleBtn) {
-            this.toggleBtn.removeEventListener('click', this.handleToggleClick);
-          }
-          if (this.video) {
-            this.video.removeEventListener('ended', this.handleEnded);
-          }
-        }
+        this.video.loop = this.shouldLoop;
+        this.video.muted = true;
+        this.video.playsInline = true;
 
-        handleToggleClick(event) {
-          event.stopPropagation();
-
-          if (!this.video || !this.toggleBtn) return;
-
-          this.video.loop = !!this.shouldLoop;
-
-          if (this.video.paused) {
-            this.video.muted = true;
-            this.video.playsInline = true;
-            var self = this;
-            this.video
-              .play()
-              .then(function () {})
-              .catch(function () {});
-            this.toggleBtn.classList.add('is-playing');
-          } else {
-            this.video.pause();
-            this.toggleBtn.classList.remove('is-playing');
-          }
-        }
-
-        handleEnded() {
-          if (!this.shouldLoop && this.toggleBtn) {
-            this.toggleBtn.classList.remove('is-playing');
-          }
-        }
+        this._initialized = true;
       }
 
-      customElements.define('product-main-video-player', ProductMainVideoPlayerElement);
+      if (!this._listening) {
+        this.toggleBtn.addEventListener('click', this.handleToggleClick);
+        this.video.addEventListener('play', this.syncPlaybackState);
+        this.video.addEventListener('pause', this.syncPlaybackState);
+        this.video.addEventListener('ended', this.syncPlaybackState);
+        this.video.addEventListener('volumechange', this.syncSoundState);
+
+        if (this.soundBtn) {
+          this.soundBtn.addEventListener('click', this.handleSoundClick);
+          this.soundBtn.disabled = false;
+        }
+
+        this._listening = true;
+      }
+
+      this.syncPlaybackState();
+      this.syncSoundState();
+
+      if (firstConnection && this.shouldAutoplay) {
+        const promise = this.video.play();
+
+        if (promise) {
+          promise.catch(() => this.syncPlaybackState());
+        }
+      }
     }
-  })();
+
+    disconnectedCallback() {
+      if (!this._listening) return;
+
+      this.toggleBtn.removeEventListener('click', this.handleToggleClick);
+      this.video.removeEventListener('play', this.syncPlaybackState);
+      this.video.removeEventListener('pause', this.syncPlaybackState);
+      this.video.removeEventListener('ended', this.syncPlaybackState);
+      this.video.removeEventListener('volumechange', this.syncSoundState);
+
+      if (this.soundBtn) {
+        this.soundBtn.removeEventListener('click', this.handleSoundClick);
+        this.soundBtn.disabled = true;
+      }
+
+      this._listening = false;
+    }
+
+    syncPlaybackState() {
+      if (!this.video || !this.toggleBtn) return;
+
+      this.toggleBtn.classList.toggle('is-playing', !this.video.paused && !this.video.ended);
+    }
+
+    syncSoundState() {
+      if (!this.video || !this.soundBtn) return;
+
+      const isUnmuted = !this.video.muted && this.video.volume > 0;
+
+      this.soundBtn.classList.toggle('is-unmuted', isUnmuted);
+      this.soundBtn.setAttribute('aria-pressed', String(isUnmuted));
+    }
+
+    handleSoundClick(event) {
+      event.stopPropagation();
+
+      if (!this.video) return;
+
+      if (this.video.muted || this.video.volume === 0) {
+        if (this.video.volume === 0) {
+          this.video.volume = 1;
+        }
+
+        this.video.muted = false;
+      } else {
+        this.video.muted = true;
+      }
+
+      this.syncSoundState();
+    }
+
+    handleToggleClick(event) {
+      event.stopPropagation();
+
+      if (!this.video) return;
+
+      if (this.video.paused) {
+        const promise = this.video.play();
+
+        if (promise) {
+          promise.catch(() => this.syncPlaybackState());
+        }
+      } else {
+        this.video.pause();
+      }
+    }
+  }
+
+  if (!customElements.get('product-main-video-player')) {
+    customElements.define('product-main-video-player', ProductMainVideoPlayerElement);
+  }
 {% endjavascript %}

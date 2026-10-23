@@ -1,3 +1,11 @@
+{% comment %}
+  TODO:
+  social share 改为读取 block.settings.show_label。
+  vendor 的新窗口判断与最终采用的链接来源保持一致。
+  单独显示 Barcode 时，不输出前导 /。
+  占位的 view_details 避免使用 href="#"。
+{% endcomment %}
+
 {% stylesheet %}
   @media screen and (min-width: 1024px) {
     .product-main__media-column,
@@ -7,7 +15,6 @@
 
     .product-main__column--sticky {
       position: sticky;
-      /* top 由 am-sticky-columns 组件通过 inline style 控制 */
     }
   }
 
@@ -17,7 +24,6 @@
     align-items: flex-start;
   }
 
-  /* 让 am-sticky-columns 自己不占格子，它的子元素参与 grid 布局 */
   .product-main__inner > am-sticky-columns {
     display: contents;
   }
@@ -54,6 +60,10 @@
     }
   }
 
+  .product-main__media {
+    position: relative;
+  }
+
   .product-main__vendor {
     font-size: 0.8rem;
     letter-spacing: 0.08em;
@@ -72,8 +82,33 @@
     text-decoration: underline;
   }
 
-  .product-main__info > * + * {
+  .product-main__info.u-block-stack > * + * {
     margin-top: 16px;
+  }
+
+  .product-main__info.u-block-stack > .product-main__spacer {
+    margin-top: 0;
+  }
+
+  .product-main__info.u-block-stack > .product-main__spacer + * {
+    margin-top: 0;
+  }
+
+  .product-main__spacer {
+    width: 100%;
+    display: block !important;
+  }
+
+  .product-main__spacer--small {
+    padding-top: 8px;
+  }
+
+  .product-main__spacer--medium {
+    padding-top: 16px;
+  }
+
+  .product-main__spacer--large {
+    padding-top: 32px;
   }
 
   .product-main__title {
@@ -142,23 +177,6 @@
   .product-main__sku-separator {
     margin: 0 4px;
     opacity: 0.6;
-  }
-
-  .product-main__spacer {
-    width: 100%;
-    display: block !important;
-  }
-
-  .product-main__spacer--small {
-    height: 8px;
-  }
-
-  .product-main__spacer--medium {
-    height: 16px;
-  }
-
-  .product-main__spacer--large {
-    height: 32px;
   }
 
   .product-main__view-details {
@@ -242,6 +260,59 @@
     color: inherit;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
   }
+
+  .product-main__info.u-block-stack > .product-main__vendor,
+  .product-main__info.u-block-stack > .product-main__title,
+  .product-main__info.u-block-stack > .product-main__price,
+  .product-main__info.u-block-stack > .product-main__stock-status,
+  .product-main__info.u-block-stack > .product-main__sku,
+  .product-main__info.u-block-stack > .product-main__variant-picker,
+  .product-main__info.u-block-stack > .product-main__buy {
+    margin-top: 0;
+  }
+
+  /* 自身底部统一 20px 间距 */
+  .product-main__info .product-main__variant-picker,
+  .product-main__info .product-main__buy {
+    margin-bottom: 20px !important;
+  }
+
+  /* 通过 margin-top 控制整体栈间距 */
+  .product-main__info.u-block-stack > * + * {
+    margin-top: 16px;
+  }
+
+  /* spacer 自己和紧跟其后的元素都不叠加栈间距，完全由 padding-top 控制 */
+  .product-main__info.u-block-stack > .product-main__spacer,
+  .product-main__info.u-block-stack > .product-main__spacer + * {
+    margin-block: 0;
+    margin-top: 0;
+  }
+
+  .product-main__spacer {
+    width: 100%;
+    display: block !important;
+  }
+
+  .product-main__spacer--small {
+    padding-top: 8px;
+  }
+  .product-main__spacer--medium {
+    padding-top: 16px;
+  }
+  .product-main__spacer--large {
+    padding-top: 32px;
+  }
+
+  /* 这些 block 不使用全局 u-block-stack 的 margin-block，由这里自己定义 */
+  .product-main__info.u-block-stack > .product-main__vendor,
+  .product-main__info.u-block-stack > .product-main__title,
+  .product-main__info.u-block-stack > .product-main__price,
+  .product-main__info.u-block-stack > .product-main__stock-status,
+  .product-main__info.u-block-stack > .product-main__sku {
+    margin-block: 0;
+    margin-top: 0;
+  }
 {% endstylesheet %}
 
 {% liquid
@@ -285,13 +356,13 @@
       </div>
 
       <div class="product-main__info-column" data-slot="right">
-        <div class="product-main__info">
+        <div class="product-main__info u-block-stack u-text-block">
           {%- for block in section.blocks -%}
             {%- case block.type -%}
               {%- when 'vendor' -%}
                 {%- if is_placeholder -%}
-                  <div class="product-main__vendor" {{ block.shopify_attributes }}>
-                    <span>Brand name</span>
+                  <div class="product-main__vendor u-text-block" {{ block.shopify_attributes }}>
+                    <span class="u-text-block">Brand name</span>
                   </div>
                 {%- elsif product.vendor != blank -%}
                   {%- assign use_vendor_collection = block.settings.link_to_vendor_collection -%}
@@ -307,7 +378,7 @@
                     {%- assign vendor_url = selected_link -%}
                   {%- endif -%}
 
-                  <div class="product-main__vendor" {{ block.shopify_attributes }}>
+                  <div class="product-main__vendor u-text-block" {{ block.shopify_attributes }}>
                     {%- if vendor_url != blank -%}
                       <a
                         href="{{ vendor_url }}"
@@ -315,30 +386,38 @@
                           target="_blank"
                           rel="noopener noreferrer"
                         {%- endif -%}
+                        class="u-text-block"
                       >
                         {{ product.vendor | escape }}
                       </a>
                     {%- else -%}
-                      <span>{{ product.vendor | escape }}</span>
+                      <span class="u-text-block">{{ product.vendor | escape }}</span>
                     {%- endif -%}
                   </div>
                 {%- endif -%}
 
               {%- when 'title' -%}
-                <h1
-                  class="product-main__title heading--{{ block.settings.heading_size | default: 'medium' }}"
+                {% liquid
+                  assign title_tag = 'h1'
+                  if heading_tag == 'h2'
+                    assign title_tag = 'h2'
+                  endif
+                %}
+
+                <{{ title_tag }}
+                  class="product-main__title heading--{{ block.settings.heading_size | default: 'medium' }} u-text-block"
                   {{ block.shopify_attributes }}
                 >
                   {%- if is_placeholder -%}
                     Featured product title
                   {%- else -%}
-                    {{ product.title }}
+                    {{ product.title | escape }}
                   {%- endif -%}
-                </h1>
+                </{{ title_tag }}>
 
               {%- when 'price' -%}
                 <div
-                  class="product-main__price heading--{{ block.settings.heading_size | default: 'large' }}"
+                  class="product-main__price heading--{{ block.settings.heading_size | default: 'large' }} u-text-block"
                   data-product-price
                   {{ block.shopify_attributes }}
                 >
@@ -347,8 +426,8 @@
                       class="product-main__price-inner"
                       data-product-price-for-variant-id="placeholder"
                     >
-                      <span class="product-main__price-current">$99.00</span>
-                      <span class="product-main__price-compare">$129.00</span>
+                      <span class="product-main__price-current u-text-block">$99.00</span>
+                      <span class="product-main__price-compare u-text-block">$129.00</span>
                     </div>
                   {%- else -%}
                     {%- assign current_variant = product.selected_or_first_available_variant -%}
@@ -357,14 +436,14 @@
                       data-product-price-for-variant-id="{{ current_variant.id }}"
                     >
                       {%- if current_variant.compare_at_price > current_variant.price -%}
-                        <span class="product-main__price-current">
+                        <span class="product-main__price-current u-text-block">
                           {{ current_variant.price | money }}
                         </span>
-                        <span class="product-main__price-compare">
+                        <span class="product-main__price-compare u-text-block">
                           {{ current_variant.compare_at_price | money }}
                         </span>
                       {%- else -%}
-                        <span class="product-main__price-current">
+                        <span class="product-main__price-current u-text-block">
                           {{ current_variant.price | money }}
                         </span>
                       {%- endif -%}
@@ -380,14 +459,14 @@
                         data-product-price-for-variant-id="{{ v.id }}"
                       >
                         {%- if v.compare_at_price > v.price -%}
-                          <span class="product-main__price-current">
+                          <span class="product-main__price-current u-text-block">
                             {{ v.price | money }}
                           </span>
-                          <span class="product-main__price-compare">
+                          <span class="product-main__price-compare u-text-block">
                             {{ v.compare_at_price | money }}
                           </span>
                         {%- else -%}
-                          <span class="product-main__price-current">
+                          <span class="product-main__price-current u-text-block">
                             {{ v.price | money }}
                           </span>
                         {%- endif -%}
@@ -398,7 +477,7 @@
 
               {%- when 'stock_status' -%}
                 <div
-                  class="product-main__stock-status text--{{ block.settings.text_size | default: 'medium' }}"
+                  class="product-main__stock-status text--{{ block.settings.text_size | default: 'medium' }} u-text-block"
                   {{ block.shopify_attributes }}
                 >
                   {%- render 'product-stock-status', product: product, placeholder: is_placeholder -%}
@@ -434,7 +513,7 @@
                           content: product.description
                         -%}
                       {%- else -%}
-                        <div class="product-main__description-body product-main__description-body--clamp">
+                        <div class="product-main__description-body product-main__description-body--clamp u-text-block">
                           {{ product.description }}
                         </div>
                       {%- endif -%}
@@ -460,12 +539,12 @@
                   <div class="product-main__custom-text" {{ block.shopify_attributes }}>
                     {%- if block.settings.heading != blank -%}
                       <h2
-                        class="product-main__subheading heading--{{ block.settings.heading_size | default: 'medium' }}"
+                        class="product-main__subheading heading--{{ block.settings.heading_size | default: 'medium' }} u-text-block"
                       >
                         {{ block.settings.heading | escape }}
                       </h2>
                     {%- endif -%}
-                    <div class="product-main__custom-text-body">
+                    <div class="product-main__custom-text-body u-text-block">
                       Highlight key benefits, materials, or use cases here to help customers make a confident decision.
                     </div>
                   </div>
@@ -473,14 +552,14 @@
                   <div class="product-main__custom-text" {{ block.shopify_attributes }}>
                     {%- if block.settings.heading != blank -%}
                       <h2
-                        class="product-main__subheading heading--{{ block.settings.heading_size | default: 'medium' }}"
+                        class="product-main__subheading heading--{{ block.settings.heading_size | default: 'medium' }} u-text-block"
                       >
                         {{ block.settings.heading | escape }}
                       </h2>
                     {%- endif -%}
 
                     {%- if block.settings.content != blank -%}
-                      <div class="product-main__custom-text-body">
+                      <div class="product-main__custom-text-body u-text-block">
                         {{ block.settings.content }}
                       </div>
                     {%- endif -%}
@@ -502,17 +581,17 @@
                 {%- unless is_placeholder -%}
                   {%- assign current_variant = product.selected_or_first_available_variant -%}
                   {%- if current_variant.sku != blank or current_variant.barcode != blank -%}
-                    <div class="product-main__sku" {{ block.shopify_attributes }}>
+                    <div class="product-main__sku u-text-block" {{ block.shopify_attributes }}>
                       {%- if block.settings.show_sku and current_variant.sku != blank -%}
-                        <span class="product-main__sku-label">SKU:</span>
-                        <span class="product-main__sku-value">
+                        <span class="product-main__sku-label u-text-block">SKU:</span>
+                        <span class="product-main__sku-value u-text-block">
                           {{ current_variant.sku | escape }}
                         </span>
                       {%- endif -%}
                       {%- if block.settings.show_barcode and current_variant.barcode != blank -%}
-                        <span class="product-main__sku-separator" aria-hidden="true">/</span>
-                        <span class="product-main__sku-label">Barcode:</span>
-                        <span class="product-main__sku-value">
+                        <span class="product-main__sku-separator u-text-block" aria-hidden="true">/</span>
+                        <span class="product-main__sku-label u-text-block">Barcode:</span>
+                        <span class="product-main__sku-value u-text-block">
                           {{ current_variant.barcode | escape }}
                         </span>
                       {%- endif -%}
@@ -525,7 +604,7 @@
                   {%- if is_placeholder -%}
                     <a
                       href="#"
-                      class="product-main__view-details-link"
+                      class="product-main__view-details-link u-text-block"
                       aria-disabled="true"
                     >
                       {{ block.settings.label | default: 'View details' | escape }}
@@ -533,7 +612,7 @@
                   {%- else -%}
                     <a
                       href="{{ product.url }}"
-                      class="product-main__view-details-link"
+                      class="product-main__view-details-link u-text-block"
                     >
                       {{ block.settings.label | default: 'View details' | escape }}
                     </a>

@@ -94,25 +94,30 @@
   media-zoom-modal > dialog.media-zoom-modal__dialog-root {
     position: fixed;
     inset: 0;
+    box-sizing: border-box;
     border: none;
-    background: transparent;
+    background: rgb(var(--color-badge-background));
+    color: rgb(var(--color-foreground));
     padding: 0;
     margin: 0;
     max-width: none;
     max-height: none;
-    width: 100vw;
-    height: 100vh;
-    color: inherit;
+    width: 100%;
+    height: 100dvh;
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
     transition: opacity 240ms ease-out, transform 240ms ease-out;
-    display: flex;
+    display: none;
     align-items: stretch;
     justify-content: stretch;
   }
 
-  media-zoom-modal[open] > dialog.media-zoom-modal__dialog-root {
+  media-zoom-modal > dialog.media-zoom-modal__dialog-root[open] {
+    display: flex;
+  }
+
+  media-zoom-modal[open] > dialog.media-zoom-modal__dialog-root[open] {
     opacity: 1;
     pointer-events: auto;
   }
@@ -165,6 +170,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    user-select: none;
   }
 
   .media-zoom-modal__media-container {
@@ -247,383 +253,616 @@
   .media-zoom-modal__nav-icon--prev {
     transform: rotate(180deg);
   }
+
+  .media-zoom-modal__media-container {
+    position: relative;
+  }
+
+  .media-zoom-modal__media-container > product-main-video-player {
+    width: 100%;
+    height: 100%;
+  }
+
+  .media-zoom-modal__media-container .product-main__video-toggle {
+    opacity: 0.8;
+    visibility: visible;
+  }
+
+  .media-zoom-modal__media-container .product-main__video {
+    object-fit: contain;
+  }
+
+  .media-zoom-modal__media-container {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .media-zoom-modal__slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .media-zoom-modal__slide.is-dragging,
+  .media-zoom-modal__slide.is-dragging .media-zoom-modal__image {
+    cursor: grabbing;
+  }
+
+  .media-zoom-modal__slide--preview {
+    pointer-events: none;
+  }
+
+  .media-zoom-modal__slide > product-main-video-player {
+    width: 100%;
+    height: 100%;
+  }
+
+  .media-zoom-modal__slide .product-main__video {
+    touch-action: none;
+  }
+
+  .media-zoom-modal__slide .product-main-video-player .product-main__video {
+    background: transparent;
+  }
 {% endstylesheet %}
 
 {% javascript %}
   class MediaZoomModalElement extends HTMLElement {
     constructor() {
       super();
-      this.modal = null;
-      this.modalMediaContainer = null;
-      this.mediaContainers = null;
-      this.thumbs = null;
-      this.zoomTriggers = null;
-      this.modalIndex = 0;
-      this.mediaLayout = '';
-      this.rootElement = null;
 
-      this.handleKeydown = this.handleKeydown.bind(this);
-      this.handlePrevClick = this.handlePrevClick.bind(this);
-      this.handleNextClick = this.handleNextClick.bind(this);
-      this.handleCloseClick = this.handleCloseClick.bind(this);
+      this.modalIndex = 0;
+      this.borrowedPlayer = null;
+      this.mediaLayout = '';
+
+      this._scrollLocked = false;
+      this._dragVersion = 0;
     }
 
     connectedCallback() {
-      if (this.hasAttribute('data-media-zoom-initialized')) return;
-      this.setAttribute('data-media-zoom-initialized', 'true');
-
-      const sectionId = this.dataset.sectionId;
-      const rootSelector = this.dataset.rootSelector || '';
-      const mainMediaSelector = this.dataset.mainMediaSelector || '';
-      const mediaItemSelector = this.dataset.mediaItemSelector || '';
-      const thumbSelector = this.dataset.thumbSelector || '';
-      const zoomTriggerSelector = this.dataset.zoomTriggerSelector || '';
-      this.mediaLayout = this.dataset.mediaLayout || '';
-
-      if (!mainMediaSelector || !mediaItemSelector) return;
-
-      let root = null;
-      if (rootSelector) {
-        root = this.closest(rootSelector) || document.querySelector(rootSelector);
-      }
-      if (!root && sectionId) {
-        root = document.querySelector(`[data-section-id="${sectionId}"]`);
-      }
-      this.rootElement = root || document;
-
-      const mainWrapper = this.rootElement.querySelector(mainMediaSelector);
-      this.mediaContainers = mainWrapper ? mainWrapper.querySelectorAll(mediaItemSelector) : null;
+      if (this._events) return;
 
       this.modal = this.querySelector('dialog.media-zoom-modal__dialog-root');
+
       this.modalMediaContainer = this.querySelector('[data-media-zoom-modal-media-container]');
-      const modalCloseEls = this.querySelectorAll('[data-media-zoom-modal-close]');
-      const modalPrev = this.querySelector('[data-media-zoom-modal-prev]');
-      const modalNext = this.querySelector('[data-media-zoom-modal-next]');
 
-      this.thumbs = thumbSelector ? this.rootElement.querySelectorAll(thumbSelector) : null;
+      if (!this.modal || !this.modalMediaContainer) return;
 
-      if (!this.mediaContainers || !this.mediaContainers.length || !this.modalMediaContainer || !this.modal) return;
+      const rootSelector = this.dataset.rootSelector;
 
-      if (zoomTriggerSelector) {
-        this.zoomTriggers = this.rootElement.querySelectorAll(zoomTriggerSelector);
-        this.zoomTriggers.forEach((trigger) => {
-          const mediaId = this.mediaLayout === 'grid' ? trigger.closest('[data-media-id]')?.dataset.mediaId : null;
+      this.rootElement = rootSelector ? this.closest(rootSelector) : null;
 
-          trigger.addEventListener('click', () => this.open(mediaId));
+      if (!this.rootElement && this.dataset.sectionId) {
+        this.rootElement = document.getElementById('shopify-section-' + this.dataset.sectionId);
+      }
+
+      if (!this.rootElement) return;
+
+      const mainSelector = this.dataset.mainMediaSelector;
+      const itemSelector = this.dataset.mediaItemSelector;
+
+      if (!mainSelector || !itemSelector) return;
+
+      const mainWrapper = this.rootElement.querySelector(mainSelector);
+
+      if (!mainWrapper) return;
+
+      this.mediaContainers = Array.from(mainWrapper.querySelectorAll(itemSelector));
+
+      if (!this.mediaContainers.length) return;
+
+      this.mediaLayout = this.dataset.mediaLayout || '';
+
+      this.thumbs = this.dataset.thumbSelector
+        ? Array.from(this.rootElement.querySelectorAll(this.dataset.thumbSelector))
+        : [];
+
+      this._events = new AbortController();
+
+      const options = {
+        signal: this._events.signal,
+      };
+
+      const triggerSelector = this.dataset.zoomTriggerSelector;
+
+      if (triggerSelector) {
+        this.rootElement.querySelectorAll(triggerSelector).forEach((trigger) => {
+          trigger.addEventListener(
+            'click',
+            () => {
+              const mediaId = this.mediaLayout === 'grid' ? trigger.closest('[data-media-id]')?.dataset.mediaId : null;
+
+              this.open(mediaId);
+            },
+            options
+          );
         });
       }
 
-      modalCloseEls.forEach((el) => el.addEventListener('click', this.handleCloseClick));
-      if (modalPrev) modalPrev.addEventListener('click', this.handlePrevClick);
-      if (modalNext) modalNext.addEventListener('click', this.handleNextClick);
+      this.querySelectorAll('[data-media-zoom-modal-close]').forEach((button) => {
+        button.addEventListener('click', () => this.close(), options);
+      });
 
-      document.addEventListener('keydown', this.handleKeydown);
+      this.querySelector('[data-media-zoom-modal-prev]')?.addEventListener(
+        'click',
+        (event) => {
+          event.stopPropagation();
+          this.changeMedia(-1);
+        },
+        options
+      );
+
+      this.querySelector('[data-media-zoom-modal-next]')?.addEventListener(
+        'click',
+        (event) => {
+          event.stopPropagation();
+          this.changeMedia(1);
+        },
+        options
+      );
+
+      this.modal.addEventListener(
+        'cancel',
+        (event) => {
+          event.preventDefault();
+          this.close();
+        },
+        options
+      );
+
+      this.modal.addEventListener(
+        'close',
+        () => {
+          if (!this.modal.open) {
+            this.finishClose();
+          }
+        },
+        options
+      );
+
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (this.isOpen && event.key === 'Escape') {
+            this.close();
+          }
+        },
+        options
+      );
     }
 
     disconnectedCallback() {
-      document.removeEventListener('keydown', this.handleKeydown);
+      this.close();
+
+      this._events?.abort();
+      this._events = null;
     }
 
     get isOpen() {
       return this.hasAttribute('open');
     }
 
-    handleKeydown(event) {
-      if (!this.isOpen) return;
-      if (event.key === 'Escape') {
-        this.close();
-      }
-    }
-
-    handleCloseClick() {
-      this.close();
-    }
-
-    handlePrevClick(event) {
-      event.stopPropagation();
-      if (!this.mediaContainers || !this.mediaContainers.length) return;
-      this.modalIndex = (this.modalIndex - 1 + this.mediaContainers.length) % this.mediaContainers.length;
-      this.updateModalMedia();
-    }
-
-    handleNextClick(event) {
-      event.stopPropagation();
-      if (!this.mediaContainers || !this.mediaContainers.length) return;
-      this.modalIndex = (this.modalIndex + 1) % this.mediaContainers.length;
-      this.updateModalMedia();
-    }
-
     getCurrentIndex(mediaId) {
       if (this.mediaLayout === 'carousel') {
-        if (!this.thumbs || !this.thumbs.length) return 0;
-        const activeThumb = this.rootElement.querySelector(`${this.dataset.thumbSelector}.is-active`);
-        return activeThumb ? Array.from(this.thumbs).indexOf(activeThumb) : 0;
+        const index = this.thumbs.findIndex((thumb) => {
+          return thumb.classList.contains('is-active');
+        });
+
+        return index < 0 ? 0 : index;
       }
 
-      if (this.mediaLayout === 'grid' && mediaId) {
-        const containers = Array.from(this.mediaContainers || []);
-        const index = containers.findIndex((item) => item.dataset.mediaId === mediaId);
-        return index !== -1 ? index : 0;
-      }
-
-      return 0;
-    }
-
-    createVideoElement(containerVideo) {
-      let videoSrc = containerVideo.src;
-      if (!videoSrc) {
-        const source = containerVideo.querySelector('source');
-        videoSrc = source ? source.src : '';
-      }
-
-      const video = document.createElement('video');
-      video.className = 'media-zoom-modal__image media-zoom-modal__video';
-      video.src = videoSrc;
-      video.muted = true;
-      video.playsInline = true;
-      video.loop = true;
-      video.controls = false;
-      video.preload = 'metadata';
-
-      video.addEventListener('loadeddata', () => {
-        video.classList.add('media-zoom-modal__image--loaded');
+      const index = this.mediaContainers.findIndex((item) => {
+        return item.dataset.mediaId === String(mediaId);
       });
 
-      const playPromise = video.play();
-      if (playPromise && playPromise.catch) {
-        playPromise.catch(() => {});
-      }
-
-      return video;
+      return index < 0 ? 0 : index;
     }
 
     createImageElement(container) {
-      let largeSrc = container.dataset.largeSrc || '';
-      if (!largeSrc) {
-        const img = container.querySelector('img');
-        largeSrc = img ? img.currentSrc || img.src || '' : '';
-      }
+      const sourceImg = container.querySelector('img');
+
+      if (!sourceImg) return null;
+
+      const source = sourceImg.currentSrc || sourceImg.src;
+
+      if (!source) return null;
 
       const img = document.createElement('img');
-      img.className = 'media-zoom-modal__image';
-      img.src = largeSrc;
-      const sourceImg = container.querySelector('img');
-      img.alt = sourceImg ? sourceImg.alt || '' : '';
 
-      img.addEventListener('load', () => {
-        img.classList.add('media-zoom-modal__image--loaded');
-      });
+      img.className = 'media-zoom-modal__image';
+      img.alt = sourceImg.alt || '';
+      img.decoding = 'async';
+      img.src = source;
 
       return img;
     }
 
-    createModalMedia(index) {
-      if (!this.mediaContainers || !this.mediaContainers.length) return null;
-      const container = this.mediaContainers[index];
-      if (!container) return null;
+    pauseBackgroundVideos() {
+      if (this._videoPlaybackStates) return;
 
-      const videoEl = container.querySelector('video, .media-zoom-modal__video, .main-product-v2__video');
-      if (videoEl) {
-        return this.createVideoElement(videoEl);
+      this._videoPlaybackStates = new Map();
+
+      this.mediaContainers.forEach((container) => {
+        container.querySelectorAll('video').forEach((video) => {
+          if (this._videoPlaybackStates.has(video)) return;
+
+          this._videoPlaybackStates.set(video, {
+            wasPaused: video.paused,
+            wasEnded: video.ended,
+          });
+
+          video.pause();
+        });
+      });
+    }
+
+    restoreBackgroundVideos() {
+      const states = this._videoPlaybackStates;
+      this._videoPlaybackStates = null;
+
+      if (!states) return;
+
+      states.forEach((state, video) => {
+        if (!video.isConnected || state.wasPaused || state.wasEnded) {
+          video.pause();
+        } else {
+          this.tryPlay(video);
+        }
+      });
+    }
+
+    borrowVideoPlayer(container) {
+      const player = container.querySelector('product-main-video-player');
+      const video = player?.querySelector('video');
+
+      if (!player || !video) return null;
+
+      const marker = document.createComment('media-zoom-video-position');
+      const parent = player.parentNode;
+      const state = this._videoPlaybackStates?.get(video);
+
+      parent.insertBefore(marker, player);
+
+      this.borrowedPlayer = {
+        player,
+        video,
+        marker,
+        parent,
+        nextSibling: player.nextSibling,
+        wasPaused: state ? state.wasPaused : video.paused,
+        wasEnded: state ? state.wasEnded : video.ended,
+      };
+
+      return player;
+    }
+
+    restoreVideoPlayer() {
+      const record = this.borrowedPlayer;
+
+      if (!record) return;
+
+      this.borrowedPlayer = null;
+
+      const { player, video, marker, parent, nextSibling } = record;
+
+      video.pause();
+
+      if (marker.parentNode) {
+        marker.replaceWith(player);
+      } else if (parent) {
+        parent.insertBefore(player, nextSibling?.parentNode === parent ? nextSibling : null);
       }
-      return this.createImageElement(container);
+
+      video.pause();
     }
 
-    initModalDrag(mediaEl) {
-      if (!mediaEl || !this.mediaContainers || this.mediaContainers.length <= 1) return;
+    tryPlay(video) {
+      const promise = video.play();
 
-      let isDragging = false;
-      let startX = 0;
-      let currentX = 0;
-      let previousMediaEl = null;
-      let activePointerId = null;
-      let hasMovedSignificantly = false;
-
-      const startDrag = (event) => {
-        if (event.pointerType === 'mouse' && event.button !== 0) return;
-
-        isDragging = true;
-        hasMovedSignificantly = false;
-        activePointerId = event.pointerId;
-        startX = event.clientX;
-        currentX = 0;
-
-        if (mediaEl.setPointerCapture) {
-          mediaEl.setPointerCapture(activePointerId);
-        }
-        mediaEl.style.transition = 'none';
-        mediaEl.style.transform = 'translateX(0)';
-
-        if (this.modalIndex > 0) {
-          previousMediaEl = this.createModalMedia(this.modalIndex - 1);
-          if (previousMediaEl) {
-            previousMediaEl.style.position = 'absolute';
-            previousMediaEl.style.left = '-100%';
-            previousMediaEl.style.top = '0';
-            previousMediaEl.style.width = '100%';
-            previousMediaEl.style.height = '100%';
-            previousMediaEl.style.transform = 'translateX(0)';
-            previousMediaEl.style.touchAction = 'none';
-            this.modalMediaContainer.appendChild(previousMediaEl);
-          }
-        }
-
-        if (event.cancelable) event.preventDefault();
-      };
-
-      const onMove = (event) => {
-        if (!isDragging || event.pointerId !== activePointerId) return;
-        if (event.cancelable) event.preventDefault();
-
-        const deltaX = event.clientX - startX;
-        currentX = deltaX;
-        if (Math.abs(deltaX) >= 5) hasMovedSignificantly = true;
-
-        const maxIndex = this.mediaContainers.length - 1;
-        const atFirst = this.modalIndex === 0;
-        const atLast = this.modalIndex === maxIndex;
-
-        let resistance = 1;
-        if ((atFirst && deltaX > 0) || (atLast && deltaX < 0)) resistance = 0.35;
-
-        const adjustedX = currentX * resistance;
-        mediaEl.style.transform = `translateX(${adjustedX}px)`;
-
-        if (previousMediaEl && deltaX > 0) {
-          previousMediaEl.style.transform = `translateX(${adjustedX - previousMediaEl.offsetWidth}px)`;
-        }
-      };
-
-      const endDrag = (event) => {
-        if (!isDragging || event.pointerId !== activePointerId) return;
-
-        isDragging = false;
-        if (mediaEl.releasePointerCapture) {
-          mediaEl.releasePointerCapture(activePointerId);
-        }
-        activePointerId = null;
-
-        const threshold = 80;
-        const maxIndex = this.mediaContainers.length - 1;
-        const atFirst = this.modalIndex === 0;
-        const atLast = this.modalIndex === maxIndex;
-
-        if (Math.abs(currentX) > threshold && hasMovedSignificantly) {
-          const movedLeft = currentX < 0;
-
-          if (movedLeft && !atLast) {
-            this.switchMedia(this.modalIndex + 1, 1, mediaEl, previousMediaEl);
-          } else if (!movedLeft && !atFirst) {
-            this.switchMedia(this.modalIndex - 1, -1, mediaEl, previousMediaEl);
-          } else {
-            this.resetDrag(mediaEl, previousMediaEl);
-          }
-          return;
-        }
-
-        this.resetDrag(mediaEl, previousMediaEl);
-      };
-
-      mediaEl.addEventListener('pointerdown', startDrag, { passive: false });
-      mediaEl.addEventListener('pointermove', onMove, { passive: false });
-      mediaEl.addEventListener('pointerup', endDrag);
-      mediaEl.addEventListener('pointercancel', endDrag);
-      mediaEl.addEventListener('dragstart', (event) => event.preventDefault());
-    }
-
-    resetDrag(mediaEl, previousMediaEl) {
-      mediaEl.style.transition = 'transform 180ms ease-out';
-      mediaEl.style.transform = 'translateX(0)';
-
-      if (previousMediaEl) {
-        previousMediaEl.style.transition = 'transform 180ms ease-out';
-        previousMediaEl.style.transform = `translateX(-${previousMediaEl.offsetWidth}px)`;
-        window.setTimeout(() => {
-          if (previousMediaEl && previousMediaEl.parentNode) {
-            previousMediaEl.parentNode.removeChild(previousMediaEl);
-          }
-        }, 180);
+      if (promise) {
+        promise.catch(() => {});
       }
-    }
-
-    switchMedia(newIndex, direction, currentMediaEl, previousMediaEl) {
-      const newMedia = this.createModalMedia(newIndex);
-      if (!newMedia) return;
-
-      newMedia.style.position = 'absolute';
-      newMedia.style.left = direction === 1 ? '100%' : '-100%';
-      newMedia.style.top = '0';
-      newMedia.style.width = '100%';
-      newMedia.style.height = '100%';
-      newMedia.style.transform = 'translateX(0)';
-      newMedia.style.touchAction = 'none';
-      this.modalMediaContainer.appendChild(newMedia);
-
-      void newMedia.offsetWidth;
-      currentMediaEl.style.transition = 'transform 300ms ease-out';
-      newMedia.style.transition = 'transform 300ms ease-out';
-
-      const offset = direction * -currentMediaEl.offsetWidth;
-      currentMediaEl.style.transform = `translateX(${offset}px)`;
-      newMedia.style.transform = `translateX(${offset}px)`;
-
-      window.setTimeout(() => {
-        if (currentMediaEl && currentMediaEl.parentNode) {
-          currentMediaEl.parentNode.removeChild(currentMediaEl);
-        }
-        if (previousMediaEl && previousMediaEl.parentNode) {
-          previousMediaEl.parentNode.removeChild(previousMediaEl);
-        }
-        this.modalIndex = newIndex;
-
-        newMedia.style.position = 'static';
-        newMedia.style.transform = 'translateX(0)';
-        newMedia.style.transition = 'none';
-        this.initModalDrag(newMedia);
-      }, 300);
     }
 
     updateModalMedia() {
-      if (!this.mediaContainers || !this.mediaContainers.length || !this.modalMediaContainer) return;
+      this._dragVersion++;
 
-      this.modalIndex = Math.max(0, Math.min(this.modalIndex, this.mediaContainers.length - 1));
-      this.modalMediaContainer.innerHTML = '';
+      this.restoreVideoPlayer();
+      this.modalMediaContainer.replaceChildren();
 
-      const mediaEl = this.createModalMedia(this.modalIndex);
-      if (!mediaEl) return;
+      const container = this.mediaContainers[this.modalIndex];
 
-      this.modalMediaContainer.appendChild(mediaEl);
-      this.initModalDrag(mediaEl);
+      if (!container) return;
+
+      const media = container.querySelector('video')
+        ? this.borrowVideoPlayer(container)
+        : this.createImageElement(container);
+
+      if (!media) return;
+
+      const slide = document.createElement('div');
+      slide.className = 'media-zoom-modal__slide';
+
+      slide.appendChild(media);
+      this.modalMediaContainer.appendChild(slide);
+
+      if (this.borrowedPlayer) {
+        const record = this.borrowedPlayer;
+
+        if (this.mediaLayout === 'carousel' || (!record.wasPaused && !record.wasEnded)) {
+          this.tryPlay(record.video);
+        }
+      }
+
+      this.initModalDrag(slide);
+    }
+
+    changeMedia(direction) {
+      if (!this.isOpen || !this.mediaContainers.length) return;
+
+      this.modalIndex = (this.modalIndex + direction + this.mediaContainers.length) % this.mediaContainers.length;
+
+      this.updateModalMedia();
+    }
+
+    createDragPreview(index) {
+      const container = this.mediaContainers[index];
+      if (!container) return null;
+
+      const slide = document.createElement('div');
+
+      slide.className = 'media-zoom-modal__slide media-zoom-modal__slide--preview';
+
+      slide.setAttribute('aria-hidden', 'true');
+
+      const video = container.querySelector('video');
+      let image;
+
+      if (video) {
+        const poster =
+          video.poster || container.querySelector('img')?.currentSrc || container.querySelector('img')?.src;
+
+        if (poster) {
+          image = document.createElement('img');
+          image.className = 'media-zoom-modal__image';
+          image.alt = '';
+          image.decoding = 'async';
+          image.src = poster;
+        }
+      } else {
+        image = this.createImageElement(container);
+      }
+
+      if (image) {
+        slide.appendChild(image);
+      }
+
+      return slide;
+    }
+
+    initModalDrag(slide) {
+      if (this.mediaContainers.length <= 1) return;
+
+      const version = this._dragVersion;
+      const count = this.mediaContainers.length;
+
+      let pointerId = null;
+      let startX = 0;
+      let distance = 0;
+      let width = 0;
+
+      let previousPreview = null;
+      let nextPreview = null;
+      let settling = false;
+
+      const removePreviews = () => {
+        previousPreview?.remove();
+        nextPreview?.remove();
+
+        previousPreview = null;
+        nextPreview = null;
+      };
+
+      const paint = (offset) => {
+        slide.style.transform = `translateX(${offset}px)`;
+
+        if (previousPreview) {
+          previousPreview.style.transform = `translateX(${offset - width}px)`;
+        }
+
+        if (nextPreview) {
+          nextPreview.style.transform = `translateX(${offset + width}px)`;
+        }
+      };
+
+      const setTransition = (value) => {
+        slide.style.transition = value;
+
+        if (previousPreview) {
+          previousPreview.style.transition = value;
+        }
+
+        if (nextPreview) {
+          nextPreview.style.transition = value;
+        }
+      };
+
+      slide.addEventListener('pointerdown', (event) => {
+        if (settling || pointerId !== null || version !== this._dragVersion) {
+          return;
+        }
+
+        if (event.pointerType === 'mouse' && event.button !== 0) {
+          return;
+        }
+
+        if (
+          event.target instanceof Element &&
+          event.target.closest('button, a, input, select, textarea, [role="button"], video[controls]')
+        ) {
+          return;
+        }
+
+        width = this.modalMediaContainer.clientWidth;
+        if (!width) return;
+
+        pointerId = event.pointerId;
+        startX = event.clientX;
+        distance = 0;
+
+        removePreviews();
+
+        previousPreview = this.createDragPreview((this.modalIndex - 1 + count) % count);
+
+        nextPreview = this.createDragPreview((this.modalIndex + 1) % count);
+
+        if (previousPreview) {
+          this.modalMediaContainer.appendChild(previousPreview);
+        }
+
+        if (nextPreview) {
+          this.modalMediaContainer.appendChild(nextPreview);
+        }
+
+        setTransition('none');
+        paint(0);
+
+        slide.classList.add('is-dragging');
+        slide.setPointerCapture(pointerId);
+
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+      });
+
+      slide.addEventListener('pointermove', (event) => {
+        if (event.pointerId !== pointerId || version !== this._dragVersion) {
+          return;
+        }
+
+        distance = event.clientX - startX;
+
+        paint(distance);
+
+        if (event.cancelable) {
+          event.preventDefault();
+        }
+      });
+
+      const finish = (event, cancelled = false) => {
+        if (event.pointerId !== pointerId) return;
+
+        const id = pointerId;
+        pointerId = null;
+
+        if (slide.hasPointerCapture(id)) {
+          slide.releasePointerCapture(id);
+        }
+
+        slide.classList.remove('is-dragging');
+
+        if (version !== this._dragVersion) return;
+
+        settling = true;
+
+        const direction = distance < 0 ? 1 : -1;
+
+        const nextIndex = (this.modalIndex + direction + count) % count;
+
+        const shouldSwitch = !cancelled && Math.abs(distance) > 5;
+
+        const duration = shouldSwitch ? 300 : 180;
+
+        void slide.offsetWidth;
+
+        setTransition(`transform ${duration}ms ease-out`);
+        paint(shouldSwitch ? -direction * width : 0);
+
+        window.setTimeout(() => {
+          if (version !== this._dragVersion) return;
+
+          if (shouldSwitch) {
+            this.modalIndex = nextIndex;
+            this.updateModalMedia();
+          } else {
+            removePreviews();
+
+            slide.style.transition = '';
+            slide.style.transform = '';
+
+            settling = false;
+          }
+        }, duration);
+      };
+
+      slide.addEventListener('pointerup', (event) => {
+        finish(event);
+      });
+
+      slide.addEventListener('pointercancel', (event) => {
+        finish(event, true);
+      });
+
+      slide.addEventListener('lostpointercapture', (event) => {
+        finish(event, true);
+      });
+
+      slide.addEventListener('dragstart', (event) => {
+        event.preventDefault();
+      });
     }
 
     open(mediaId) {
-      if (!this.modal) return;
+      if (!this.modal || !this._events || this.isOpen) return;
 
       this.modalIndex = this.getCurrentIndex(mediaId);
-      this.updateModalMedia();
 
-      document.documentElement.style.overflow = 'hidden';
+      this.rootElement.querySelectorAll('media-zoom-modal[open]').forEach((other) => {
+        if (other !== this && typeof other.close === 'function') {
+          other.close();
+        }
+      });
 
-      if (this.modal.showModal) {
+      try {
         this.modal.showModal();
-      } else {
-        this.modal.setAttribute('open', '');
-      }
+        this.setAttribute('open', '');
 
-      this.setAttribute('open', '');
+        this._previousOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+        this._scrollLocked = true;
+
+        this.pauseBackgroundVideos();
+        this.updateModalMedia();
+      } catch (error) {
+        this.close();
+      }
+    }
+
+    finishClose() {
+      this._dragVersion++;
+
+      this.restoreVideoPlayer();
+      this.modalMediaContainer?.replaceChildren();
+
+      this.removeAttribute('open');
+
+      this.restoreBackgroundVideos();
+
+      if (this._scrollLocked) {
+        document.documentElement.style.overflow = this._previousOverflow;
+        this._scrollLocked = false;
+      }
     }
 
     close() {
-      if (!this.modal) return;
+      this.finishClose();
 
-      if (this.modal.close) {
+      if (this.modal?.open) {
         this.modal.close();
-      } else {
-        this.modal.removeAttribute('open');
       }
-
-      document.documentElement.style.overflow = '';
-      this.removeAttribute('open');
     }
   }
 

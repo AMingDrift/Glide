@@ -1,0 +1,123 @@
+{% comment %}
+  components-textarea.liquid
+
+  通用多行文本输入组件，API 风格与 components-input 保持一致。
+
+  @param {string} id
+  @param {string} name
+  @param {string} [label]
+  @param {string} [label_t]
+  @param {string} [value]
+  @param {string} [placeholder]
+  @param {string} [placeholder_t]
+  @param {string} [help_text]
+  @param {string} [help_text_t]
+  @param {string} [error_text]
+  @param {string} [error_text_t]
+  @param {boolean} [required]
+  @param {string} [wrapper_class]
+  @param {integer} [rows]
+{% endcomment %}
+
+{% liquid
+  assign resolved_label = blank
+  if label_t != blank
+    assign resolved_label = label_t | t
+  else
+    assign resolved_label = label
+  endif
+
+  assign resolved_help_text = blank
+  if help_text_t != blank
+    assign resolved_help_text = help_text_t | t
+  else
+    assign resolved_help_text = help_text
+  endif
+
+  assign resolved_error_text = blank
+  if error_text_t != blank
+    assign resolved_error_text = error_text_t | t
+  else
+    assign resolved_error_text = error_text
+  endif
+
+  assign resolved_placeholder = blank
+  if placeholder_t != blank
+    assign resolved_placeholder = placeholder_t | t
+  else
+    assign resolved_placeholder = placeholder
+  endif
+
+  assign has_error = false
+  if resolved_error_text != blank
+    assign has_error = true
+  endif
+
+  assign help_id = ''
+  if resolved_help_text != blank
+    assign help_id = id | append: '-help'
+  endif
+
+  assign error_id = ''
+  if has_error
+    assign error_id = id | append: '-error'
+  endif
+
+  assign describedby = ''
+  if help_id != '' and error_id != ''
+    assign describedby = help_id | append: ' ' | append: error_id
+  elsif help_id != ''
+    assign describedby = help_id
+  elsif error_id != ''
+    assign describedby = error_id
+  endif
+
+  assign textarea_rows = rows | default: 4
+%}
+
+<div class="components-input {{ wrapper_class }}{% if has_error %} components-input--error{% endif %}">
+  {% if resolved_label != blank %}
+    <label
+      for="{{ id }}"
+      class="components-input__label"
+    >
+      {{ resolved_label }}
+    </label>
+  {% endif %}
+
+  <textarea
+    id="{{ id }}"
+    name="{{ name }}"
+    class="components-input__field components-input__field--textarea"
+    rows="{{ textarea_rows }}"
+    placeholder="{{ resolved_placeholder }}"
+    {% if has_error %}
+      aria-invalid="true"
+    {% endif %}
+    {% if describedby != '' %}
+      aria-describedby="{{ describedby }}"
+    {% endif %}
+    {% if required %}
+      required
+    {% endif %}
+  >{{ value }}</textarea>
+
+  {% if resolved_help_text != blank %}
+    <p id="{{ help_id }}" class="components-input__help">
+      {{ resolved_help_text }}
+    </p>
+  {% endif %}
+
+  {% if resolved_error_text != blank %}
+    <p id="{{ error_id }}" class="components-input__error">
+      {{ resolved_error_text }}
+    </p>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .components-input__field--textarea {
+    resize: vertical;
+    min-height: 3rem;
+  }
+{% endstylesheet %}

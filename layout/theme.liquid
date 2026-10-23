@@ -29,24 +29,23 @@
     {% render 'meta-tags' %}
 
     <script src="{{ 'theme-utils.js' | asset_url }}" defer></script>
-    <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
-    <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
-    <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
-    <script src="{{ 'details-disclosure.js' | asset_url }}" defer="defer"></script>
-    <script src="{{ 'details-modal.js' | asset_url }}" defer="defer"></script>
-    <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'constants.js' | asset_url }}" defer></script>
+    <script src="{{ 'pubsub.js' | asset_url }}" defer></script>
+    <script src="{{ 'global.js' | asset_url }}" defer></script>
+    <script src="{{ 'details-disclosure.js' | asset_url }}" defer></script>
+    <script src="{{ 'details-modal.js' | asset_url }}" defer></script>
+    <script src="{{ 'search-form.js' | asset_url }}" defer></script>
     <script src="{{ 'product-main.js' | asset_url }}" defer></script>
     <script src="{{ 'am-sticky-columns.js' | asset_url }}" defer></script>
     <script src="{{ 'product-main-init.js' | asset_url }}" defer></script>
-    <script src="{{ 'am-sticky-stack.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'am-sticky-stack.js' | asset_url }}" defer></script>
     <script src="{{ 'am-cart-line-item.js' | asset_url }}" defer></script>
     <script src="{{ 'am-cart-drawer-form.js' | asset_url }}" defer></script>
     <script src="{{ 'am-drawer-trigger.js' | asset_url }}" defer></script>
     <script src="{{ 'am-cart-errors.js' | asset_url }}" defer></script>
     <script src="{{ 'am-resource-results.js' | asset_url }}" defer></script>
-
     {%- if settings.animations_reveal_on_scroll -%}
-      <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'animations.js' | asset_url }}" defer></script>
     {%- endif -%}
 
     {{ content_for_header }}
@@ -293,7 +292,7 @@
 
     {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
       {{ 'component-localization-form.css' | asset_url | stylesheet_tag: preload: true }}
-      <script src="{{ 'localization-form.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'localization-form.js' | asset_url }}" defer></script>
     {%- endif -%}
 
     {%- if settings.predictive_search_enabled -%}
@@ -327,24 +326,27 @@
     {%- render 'global-toast' -%}
     {% render 'carousel-core' %}
     {%- render 'am-overlay' -%}
-    {% section 'am-cart-drawer' %}
-    {% section 'am-search-drawer' %}
 
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
 
-    {%- if settings.cart_type == 'drawer' -%}
-      {%- render 'cart-drawer' -%}
-    {%- endif -%}
+    {% comment %}
+      {%- if settings.cart_type == 'drawer' -%}
+        {%- render 'cart-drawer' -%}
+      {%- endif -%}
+    {% endcomment %}
 
-    {% sections 'am-header-group' %}
+    {% sections 'header-group' %}
+
+    {% section 'cart-drawer' %}
+    {% section 'search-drawer' %}
 
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
       {{ content_for_layout }}
     </main>
 
-    {% sections 'am-footer-group' %}
+    {% sections 'footer-group' %}
 
     <ul hidden>
       <li id="a11y-refresh-page-message">{{ 'accessibility.refresh_page' | t }}</li>
@@ -397,11 +399,11 @@
     </script>
 
     {%- if settings.predictive_search_enabled -%}
-      <script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'predictive-search.js' | asset_url }}" defer></script>
     {%- endif -%}
 
     {%- if settings.cart_type == 'drawer' -%}
-      <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
+      <script src="{{ 'cart-drawer.js' | asset_url }}" defer></script>
     {%- endif -%}
   </body>
 </html>

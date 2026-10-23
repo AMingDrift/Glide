@@ -9,9 +9,9 @@
  */
 {
   "sections": {
-    "am_main_collection_eyC3MB": {
-      "type": "am-main-collection",
-      "name": "am Main collection",
+    "main_collection": {
+      "type": "main-collection",
+      "name": "Product grid",
       "settings": {
         "use_custom_color_scheme": false,
         "color_scheme": "",
@@ -29,9 +29,9 @@
         "color_scheme": "scheme-1"
       }
     },
-    "collection_list_v2_bz9AYN": {
-      "type": "collection-list-v2",
-      "name": "Collection list V2",
+    "collection_list": {
+      "type": "collection-list",
+      "name": "Collection list",
       "settings": {
         "color_scheme": "scheme-4",
         "heading": "Collections",
@@ -74,9 +74,9 @@
     }
   },
   "order": [
-    "am_main_collection_eyC3MB",
+    "main_collection",
     "banner",
-    "collection_list_v2_bz9AYN",
+    "collection_list",
     "product-grid"
   ]
 }

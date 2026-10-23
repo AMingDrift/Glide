@@ -9,6 +9,7 @@
     - index0: 行索引（可选，默认 0）
     - mode: 'table' | 'drawer'
 {% endcomment %}
+{% comment %} TODO: 移动端适配  {% endcomment %}
 
 {% assign item = item | default: line_item %}
 {% assign index0 = index0 | default: 0 %}
@@ -63,47 +64,57 @@
       </div>
     {% endif %}
 
-    {%- comment -%}
-      Variant options – 按选项逐行展示，跳过没有意义的 Title/Default Title
-    {%- endcomment -%}
-    {% if item.variant and item.product.options_with_values.size > 0 %}
-      {% assign variant_values = item.variant.options %}
-      <ul class="am-cart-line-item__options">
-        {% for option in item.product.options_with_values %}
-          {% assign option_index = forloop.index0 %}
-          {% assign option_value = variant_values[option_index] %}
+    {% capture item_details %}
+  {% if item.variant and item.product.options_with_values.size > 0 %}
+    {% assign variant_values = item.variant.options %}
 
-          {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
-            <li class="am-cart-line-item__option">
-              <span class="am-cart-line-item__option-label">{{ option.name }}:</span>
-              <span class="am-cart-line-item__option-value">
-                {{ option_value }}
-              </span>
-            </li>
-          {% endif %}
-        {% endfor %}
-      </ul>
+    {% for option in item.product.options_with_values %}
+      {% assign option_index = forloop.index0 %}
+      {% assign option_value = variant_values[option_index] %}
+
+      {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
+        <div class="am-cart-line-item__property">
+          <dt class="am-cart-line-item__property-label">
+            {{ option.name | escape }}:
+          </dt>
+          <dd class="am-cart-line-item__property-value">
+            {{ option_value | escape }}
+          </dd>
+        </div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
+  {% for property in item.properties %}
+    {% if property.first == 'Send as a gift' %}
+      {% continue %}
+    {% endif %}
+
+    {% if property.last != blank %}
+      <div class="am-cart-line-item__property">
+        <dt class="am-cart-line-item__property-label">
+          {{ property.first | escape }}:
+        </dt>
+        <dd class="am-cart-line-item__property-value">
+          {{ property.last | escape }}
+        </dd>
+      </div>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+
+    {% assign item_details = item_details | strip %}
+
+    {% if item_details != blank %}
+      <dl class="am-cart-line-item__properties">
+        {{ item_details }}
+      </dl>
     {% endif %}
 
     {% if item.selling_plan_allocation %}
       <p class="am-cart-line-item__selling-plan">
-        {{ item.selling_plan_allocation.selling_plan.name }}
+        {{ item.selling_plan_allocation.selling_plan.name | escape }}
       </p>
-    {% endif %}
-
-    {% if item.properties != empty %}
-      <dl class="am-cart-line-item__properties">
-        {% for property in item.properties %}
-          {% if property.last != blank %}
-            <div class="am-cart-line-item__property">
-              <dt class="am-cart-line-item__property-label">{{ property.first }}:</dt>
-              <dd class="am-cart-line-item__property-value">
-                {{ property.last }}
-              </dd>
-            </div>
-          {% endif %}
-        {% endfor %}
-      </dl>
     {% endif %}
 
     {%- comment -%}
@@ -140,11 +151,9 @@
 </am-cart-line-item>
 
 {% stylesheet %}
-  /* ====== Cart line item — 产品部分通用样式 ====== */
-
   .am-cart-line-item {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 1rem;
     align-items: flex-start;
   }
@@ -173,7 +182,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    width: fit-content;
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
   }
 
@@ -183,19 +193,13 @@
     color: rgba(var(--color-foreground), 1);
     text-decoration: none;
     display: inline-flex;
+    overflow-wrap: anywhere;
   }
 
   .am-cart-line-item__title:hover {
     text-decoration: underline;
   }
 
-  .am-cart-line-item__options {
-    margin: 0.25rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* 行级折扣标签容器（Drawer 下不会输出这块 DOM） */
   .am-cart-line-item__discounts {
     margin-top: 0.25rem;
     display: flex;
@@ -215,47 +219,45 @@
     white-space: nowrap;
   }
 
-  .am-cart-line-item__option {
+  .am-cart-line-item__properties {
     display: flex;
-    gap: 0.25rem;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .am-cart-line-item__property {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0;
+    column-gap: 0.25rem;
     font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.65);
     line-height: 1.4;
   }
 
-  .am-cart-line-item__option-label {
-    font-weight: 500;
+  .am-cart-line-item__property-label,
+  .am-cart-line-item__property-value {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
-  .am-cart-line-item__option-value {
-    word-break: break-word;
+  .am-cart-line-item__property-label {
+    font-weight: 500;
+    color: #e6e7e999;
+  }
+
+  .am-cart-line-item__property-value {
+    margin: 0;
+    color: #e6e7e9;
   }
 
   .am-cart-line-item__selling-plan {
     font-size: 0.875rem;
     color: rgba(var(--color-foreground), 0.65);
   }
-
-  .am-cart-line-item__properties {
-    margin: 0.25rem 0 0;
-    padding: 0;
-  }
-
-  .am-cart-line-item__property {
-    display: flex;
-    gap: 0.25rem;
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-  }
-
-  .am-cart-line-item__property-label {
-    font-weight: 500;
-  }
-
-  .am-cart-line-item__property-value {
-  }
-
-  /* 单价块，Drawer 会额外加 --drawer 类 */
 
   .am-cart-line-item__unit-prices {
     display: flex;
@@ -279,8 +281,6 @@
     margin-top: 0.15rem;
   }
 
-  /* 移动端数量 + 删除控件，默认 PC 隐藏 */
-
   .am-cart-line-item__mobile-controls {
     display: none;
   }
@@ -303,7 +303,6 @@
     text-decoration: line-through;
   }
 
-  /* 删除按钮 */
   .am-cart-line-item__remove {
     background: none;
     border: none;
@@ -311,7 +310,7 @@
     font-size: 0.875rem;
     text-decoration: none;
     padding: 0;
-    color: rgba(var(--color-foreground), 1); /* 供 SVG currentColor 使用 */
+    color: rgba(var(--color-foreground), 1);
   }
 
   .am-cart-line-item__remove:hover {
@@ -352,9 +351,8 @@
     }
   }
 
-  /* Drawer 模式下强制显示移动控件（适用于所有视口） */
   .am-cart-line-item__mobile-controls--force-show {
-    display: flex !important;
+    display: flex;
     flex-wrap: nowrap;
     gap: 0.5rem;
     margin-top: 0.5rem;

@@ -9,135 +9,338 @@
   @param {product} product - The product to add to cart
   @param {block} block - The block context
   @param {section} section - The section context
-  @param {boolean} [placeholder] - When true, renders a non-functional
-
-  preview version without requiring a real product.
+  @param {boolean} [placeholder] - When true, renders a non-functional preview version without requiring a real product.
+  @param {string} [context] - Optional context. 'sticky' for sticky ATC usage.
 {% enddoc %}
 
 {% liquid
   assign is_placeholder = placeholder | default: false
+  assign ctx = context | default: 'default'
+
+  assign show_quantity_selector = block.settings.show_quantity_selector
+  if show_quantity_selector == null
+    assign show_quantity_selector = true
+  endif
+
+  assign show_dynamic_checkout = block.settings.show_dynamic_checkout
+  if show_dynamic_checkout == null
+    assign show_dynamic_checkout = true
+  endif
+
+  assign show_gift_card_recipient_form = block.settings.show_gift_card_recipient_form | default: false
+  assign is_gift_card_product = product.gift_card?
 %}
 
 {%- if is_placeholder -%}
-  <div class="product-main__buy" {{ block.shopify_attributes }}>
-    <div class="product-main__form">
-      <div class="product-main__actions-row">
-        <div class="product-main__quantity" data-quantity-wrapper>
+  {%- if ctx == 'sticky' -%}
+    <div class="product-main__buy">
+      <div class="product-main__form">
+        <div class="product-main__actions-row">
           <button
             type="button"
-            class="product-main__quantity-button product-main__quantity-button--decrease"
-            data-quantity-delta="decrease"
-            aria-label="{{ 'products.product.quantity.decrease' | t: product: 'Product' | escape }}"
+            class="product-main__add-to-cart button button--invert-on-hover"
+            data-default-label="{{ 'products.product.add_to_cart' | t }}"
+            data-sold-out-label="{{ 'products.product.sold_out' | t }}"
             disabled
           >
-            &minus;
+            {{ 'products.product.add_to_cart' | t }}
           </button>
+        </div>
+      </div>
+    </div>
+  {%- else -%}
+    <div class="product-main__buy" {{ block.shopify_attributes }}>
+      <div class="product-main__form">
+        {%- if is_gift_card_product and show_gift_card_recipient_form -%}
+          <div class="product-main__gift-recipient">
+            {% render 'components-checkbox',
+              name: 'gift_recipient_toggle_placeholder',
+              value: 'yes',
+              label: 'I want to send this as a gift',
+              wrapper_class: 'product-main__gift-toggle'
+            %}
 
-          <input
-            class="product-main__quantity-input"
-            type="number"
-            name="quantity"
-            min="1"
-            value="1"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            aria-label="{{ 'products.product.quantity.input_label' | t: product: 'Product' | escape }}"
-            data-quantity-min="1"
-            data-quantity-max=""
-            data-quantity-increment="1"
-            disabled
-          >
+            <div class="product-main__gift-recipient-fields" hidden>
+              <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
+                {% render 'components-input',
+                  id: 'gift-recipient-email-placeholder',
+                  name: 'gift_recipient_email_placeholder',
+                  type: 'email',
+                  label: 'Recipient email',
+                  wrapper_class: 'product-main__gift-input-wrapper'
+                %}
+
+                {% render 'components-input',
+                  id: 'gift-recipient-name-placeholder',
+                  name: 'gift_recipient_name_placeholder',
+                  type: 'text',
+                  label: 'Recipient name (optional)',
+                  wrapper_class: 'product-main__gift-input-wrapper'
+                %}
+              </div>
+
+              <div class="product-main__gift-recipient-row">
+                <div class="product-main__gift-date">
+                  <label class="components-input__label" for="gift-recipient-send-on-placeholder">
+                    Send on (optional)
+                  </label>
+
+                  <div class="product-main__gift-date-inner">
+                    <input
+                      id="gift-recipient-send-on-placeholder"
+                      type="date"
+                      class="components-input__field product-main__gift-date-input"
+                      disabled
+                    >
+                  </div>
+
+                  <p class="components-input__help">Choose a date to email the gift card to the recipient.</p>
+                </div>
+              </div>
+
+              <div class="product-main__gift-recipient-row">
+                {% render 'components-textarea',
+                  id: 'gift-recipient-message-placeholder',
+                  name: 'gift_recipient_message_placeholder',
+                  label: 'Message (optional)',
+                  rows: 3,
+                  wrapper_class: 'product-main__gift-textarea-wrapper'
+                %}
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <div class="product-main__actions-row">
+          {%- if show_quantity_selector -%}
+            <div class="product-main__quantity" data-quantity-wrapper>
+              <button
+                type="button"
+                class="product-main__quantity-button product-main__quantity-button--decrease"
+                data-quantity-delta="decrease"
+                aria-label="{{ 'products.product.quantity.decrease' | t: product: 'Product' | escape }}"
+                disabled
+              >
+                &minus;
+              </button>
+
+              <input
+                class="product-main__quantity-input"
+                type="number"
+                name="quantity"
+                min="1"
+                value="1"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                aria-label="{{ 'products.product.quantity.input_label' | t: product: 'Product' | escape }}"
+                data-quantity-min="1"
+                data-quantity-max=""
+                data-quantity-increment="1"
+                disabled
+              >
+
+              <button
+                type="button"
+                class="product-main__quantity-button product-main__quantity-button--increase"
+                data-quantity-delta="increase"
+                aria-label="{{ 'products.product.quantity.increase' | t: product: 'Product' | escape }}"
+                disabled
+              >
+                +
+              </button>
+            </div>
+          {%- endif -%}
 
           <button
             type="button"
-            class="product-main__quantity-button product-main__quantity-button--increase"
-            data-quantity-delta="increase"
-            aria-label="{{ 'products.product.quantity.increase' | t: product: 'Product' | escape }}"
+            class="product-main__add-to-cart button button--invert-on-hover"
+            data-default-label="{{ 'products.product.add_to_cart' | t }}"
+            data-sold-out-label="{{ 'products.product.sold_out' | t }}"
             disabled
           >
-            +
+            {{ 'products.product.add_to_cart' | t }}
           </button>
         </div>
 
-        <button
-          type="button"
-          class="product-main__add-to-cart button button--invert-on-hover"
-          data-default-label="{{ 'products.product.add_to_cart' | t }}"
-          data-sold-out-label="{{ 'products.product.sold_out' | t }}"
-          disabled
-        >
-          {{ 'products.product.add_to_cart' | t }}
-        </button>
-      </div>
-
-      <div class="product-main__dynamic-checkout" data-dynamic-checkout>
-        <button
-          type="button"
-          class="shopify-payment-button__button shopify-payment-button__button--unbranded"
-          disabled
-        >
-          Buy it now
-        </button>
+        {%- if show_dynamic_checkout -%}
+          <div class="product-main__dynamic-checkout" data-dynamic-checkout>
+            <button
+              type="button"
+              class="shopify-payment-button__button shopify-payment-button__button--unbranded"
+              disabled
+            >
+              Buy it now
+            </button>
+          </div>
+        {%- endif -%}
       </div>
     </div>
-  </div>
+  {%- endif -%}
 {%- else -%}
   {%- assign current_variant = product.selected_or_first_available_variant -%}
   {%- assign quantity_rule = current_variant.quantity_rule -%}
 
-  <div class="product-main__buy" {{ block.shopify_attributes }}>
-    <am-cart-drawer-form>
-      {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
-        <input
-          type="hidden"
-          name="id"
-          value="{{ current_variant.id }}"
-        >
-        <input
-          type="hidden"
-          name="inventory_quantity"
-          value="{{ current_variant.inventory_quantity }}"
-        >
+  {% liquid
+    assign qty_min = quantity_rule.min | default: 1
+    assign qty_max = quantity_rule.max
+    assign qty_increment = quantity_rule.increment | default: 1
+    assign qty_initial = qty_min
+  %}
 
-        <div class="product-main__actions-row">
-          {%
-            render 'am-quantity-input',
-            name: 'quantity',
-            min: quantity_rule.min | default: 1,
-            max: quantity_rule.max,
-            increment: quantity_rule.increment | default: 1,
-            value: quantity_rule.min | default: 1,
-            decrease_label_key: 'products.product.quantity.decrease',
-            increase_label_key: 'products.product.quantity.increase',
-            input_label_key: 'products.product.quantity.input_label',
-            product_title: product.title
-          %}
-          <button
-            type="submit"
-            class="product-main__add-to-cart button button--invert-on-hover"
-            data-default-label="{{ 'products.product.add_to_cart' | t }}"
-            data-sold-out-label="{{ 'products.product.sold_out' | t }}"
-            data-add-to-cart
-            {% unless current_variant.available %}
-              disabled
-            {% endunless %}
+  {%- if ctx == 'sticky' -%}
+    <div class="product-main__buy">
+      <am-cart-drawer-form>
+        {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
+          <input
+            type="hidden"
+            name="id"
+            value="{{ current_variant.id }}"
           >
-            {%- if current_variant.available -%}
-              {{ 'products.product.add_to_cart' | t }}
-            {%- else -%}
-              {{ 'products.product.sold_out' | t }}
-            {%- endif -%}
-          </button>
-        </div>
+          <input
+            type="hidden"
+            name="quantity"
+            value="{{ qty_initial }}"
+          >
 
-        {%- if current_variant.available -%}
-          <div class="product-main__dynamic-checkout" data-dynamic-checkout>
-            {{ form | payment_button }}
+          <div class="product-main__actions-row">
+            <button
+              type="submit"
+              class="product-main__add-to-cart button button--invert-on-hover"
+              data-default-label="{{ 'products.product.add_to_cart' | t }}"
+              data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+              data-add-to-cart
+              {% unless current_variant.available %}
+                disabled
+              {% endunless %}
+            >
+              {%- if current_variant.available -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- endif -%}
+            </button>
           </div>
-        {%- endif -%}
-      {%- endform -%}
-    </am-cart-drawer-form>
-  </div>
+        {%- endform -%}
+      </am-cart-drawer-form>
+    </div>
+  {%- else -%}
+    <div class="product-main__buy" {{ block.shopify_attributes }} data-sticky-atc-anchor>
+      <am-cart-drawer-form>
+        {%- form 'product', product, class: 'product-main__form', novalidate: 'novalidate' -%}
+          <input
+            type="hidden"
+            name="id"
+            value="{{ current_variant.id }}"
+          >
+          <input
+            type="hidden"
+            name="inventory_quantity"
+            value="{{ current_variant.inventory_quantity }}"
+          >
+
+          {%- if is_gift_card_product and show_gift_card_recipient_form -%}
+            <div class="product-main__gift-recipient">
+              {% render 'components-checkbox',
+                name: 'properties[Send as a gift]__toggle',
+                value: 'yes',
+                label: 'I want to send this as a gift',
+                wrapper_class: 'product-main__gift-toggle'
+              %}
+
+              <div class="product-main__gift-recipient-fields" hidden>
+                <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
+                  {% render 'components-input',
+                    id: 'gift-recipient-email',
+                    name: 'properties[Recipient email]',
+                    type: 'email',
+                    label: 'Recipient email',
+                    required: true,
+                    autocomplete: 'email',
+                    wrapper_class: 'product-main__gift-input-wrapper'
+                  %}
+
+                  {% render 'components-input',
+                    id: 'gift-recipient-name',
+                    name: 'properties[Recipient name]',
+                    type: 'text',
+                    label: 'Recipient name (optional)',
+                    autocomplete: 'name',
+                    wrapper_class: 'product-main__gift-input-wrapper'
+                  %}
+                </div>
+
+                <div class="product-main__gift-recipient-row">
+                  <div class="product-main__gift-date">
+                    <label class="components-input__label" for="gift-recipient-send-on"> Send on (optional) </label>
+
+                    <div class="product-main__gift-date-inner">
+                      <input
+                        id="gift-recipient-send-on"
+                        type="date"
+                        name="properties[Send on]"
+                        class="components-input__field product-main__gift-date-input"
+                      >
+                    </div>
+
+                    <p class="components-input__help">Choose a date to email the gift card to the recipient.</p>
+                  </div>
+                </div>
+
+                <div class="product-main__gift-recipient-row">
+                  {% render 'components-textarea',
+                    id: 'gift-recipient-message',
+                    name: 'properties[Gift message]',
+                    label: 'Message (optional)',
+                    rows: 3,
+                    wrapper_class: 'product-main__gift-textarea-wrapper'
+                  %}
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+
+          <div class="product-main__actions-row">
+            {%- if show_quantity_selector -%}
+              {% render 'am-quantity-input',
+                name: 'quantity',
+                min: qty_min,
+                max: qty_max,
+                increment: qty_increment,
+                value: qty_initial,
+                decrease_label_key: 'products.product.quantity.decrease',
+                increase_label_key: 'products.product.quantity.increase',
+                input_label_key: 'products.product.quantity.input_label',
+                product_title: product.title
+              %}
+            {%- endif -%}
+
+            <button
+              type="submit"
+              class="product-main__add-to-cart button button--invert-on-hover"
+              data-default-label="{{ 'products.product.add_to_cart' | t }}"
+              data-sold-out-label="{{ 'products.product.sold_out' | t }}"
+              data-add-to-cart
+              {% unless current_variant.available %}
+                disabled
+              {% endunless %}
+            >
+              {%- if current_variant.available -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t }}
+              {% endif -%}
+            </button>
+          </div>
+
+          {%- if current_variant.available and show_dynamic_checkout -%}
+            <div class="product-main__dynamic-checkout" data-dynamic-checkout>
+              {{ form | payment_button }}
+            </div>
+          {%- endif -%}
+        {%- endform -%}
+      </am-cart-drawer-form>
+    </div>
+  {%- endif -%}
 {%- endif -%}
 
 {% stylesheet %}
@@ -164,4 +367,85 @@
   .product-main__add-to-cart.is-sold-out {
     cursor: not-allowed;
   }
+
+  .product-main__gift-recipient > .product-main__gift-toggle {
+    margin-bottom: 8px;
+  }
+
+  .product-main__gift-recipient-row {
+    margin-bottom: 8px;
+  }
+
+  .product-main__gift-recipient-row--two-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  @media (max-width: 749px) {
+    .product-main__gift-recipient-row--two-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .product-main__gift-date-inner {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .product-main__gift-date-input {
+    flex: 1 1 auto;
+  }
+
+  .product-main__gift-date-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.6rem;
+    border-radius: 6px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .product-main__gift-date-toggle:hover {
+    border-color: rgba(var(--color-foreground), 0.35);
+  }
+
+  .product-main__gift-date-toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 {% endstylesheet %}
+
+{% javascript %}
+  document.addEventListener('DOMContentLoaded', () => {
+    var productSections = document.querySelectorAll('.product-main');
+
+    productSections.forEach(function (section) {
+      var giftToggle = section.querySelector('[name="properties[Send as a gift]__toggle"]');
+      if (!giftToggle) return;
+
+      var giftFields = section.querySelector('.product-main__gift-recipient-fields');
+      var dynamicCheckout = section.querySelector('.product-main__dynamic-checkout');
+
+      function updateGiftState() {
+        var checked = giftToggle.checked;
+
+        if (giftFields) {
+          giftFields.hidden = !checked;
+        }
+
+        if (dynamicCheckout) {
+          dynamicCheckout.hidden = checked;
+        }
+      }
+
+      giftToggle.addEventListener('change', updateGiftState);
+      updateGiftState();
+    });
+  });
+{% endjavascript %}

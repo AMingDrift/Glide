@@ -8,52 +8,61 @@
  * ------------------------------------------------------------
  */
 {
-  "name": "t:sections.footer.name",
   "type": "footer",
+  "name": "t:sections.footer.name",
   "sections": {
     "footer": {
       "type": "footer",
       "blocks": {
-        "footer-0": {
-          "type": "link_list",
+        "footer_newsletter": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Subscribe to our emails",
+            "subtext": "<p>Be the first to know about new collections and exclusive offers.</p>",
+            "open_by_default_mobile": false,
+            "columns_wide_desktop": 1
+          }
+        },
+        "footer_menu": {
+          "type": "menu",
           "settings": {
             "heading": "Quick links",
-            "menu": "footer"
+            "menu": "link-list",
+            "open_by_default_mobile": false,
+            "columns_wide_desktop": 1,
+            "desktop_layout": "vertical"
           }
         },
-        "footer-1": {
-          "type": "link_list",
+        "footer_text_with_image": {
+          "type": "text_with_image",
           "settings": {
-            "heading": "Info",
-            "menu": "footer"
-          }
-        },
-        "footer-2": {
-          "type": "text",
-          "settings": {
-            "heading": "Our mission",
-            "subtext": "<p>Share contact information, store details, and brand content with your customers.</p>"
+            "heading": "Contact",
+            "subtext": "<p>Example Store</p><p>123 Example Street<br>City, State, Country</p><p>Tel: +1 234 567 890<br>Email: support@example.com</p><p>Mon–Fri: 9am–6pm</p>",
+            "image": "shopify://shop_images/woman-in-park-afternoon.jpeg",
+            "image_width": 50,
+            "image_link": "shopify://pages/testtest",
+            "image_link_new_tab": false,
+            "open_by_default_mobile": false,
+            "columns_wide_desktop": 1
           }
         }
       },
       "block_order": [
-        "footer-0",
-        "footer-1",
-        "footer-2"
+        "footer_newsletter",
+        "footer_menu",
+        "footer_text_with_image"
       ],
+      "name": "Footer",
       "settings": {
-        "color_scheme": "scheme-1",
-        "newsletter_enable": true,
-        "newsletter_heading": "Subscribe to our emails",
-        "enable_follow_on_shop": true,
-        "show_social": true,
-        "enable_country_selector": false,
-        "enable_language_selector": false,
-        "payment_enable": true,
-        "show_policy": false,
-        "margin_top": 48,
-        "padding_top": 36,
-        "padding_bottom": 36
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-4",
+        "width": "am-full-width",
+        "columns_desktop": 3,
+        "show_footer_top_border": true,
+        "enable_footer_country_selector": true,
+        "enable_footer_language_selector": true,
+        "show_footer_social_icons": true,
+        "show_footer_payment_icons": true
       }
     }
   },

@@ -114,18 +114,15 @@ Params:
           required: true
         -%}
 
-        <div class="am-article-comments__field am-article-comments__field--full">
-          <label for="{{ body_input_id }}" class="components-input__label">
-            {{ 'blogs.article.message' | t }}
-          </label>
-          <textarea
-            id="{{ body_input_id }}"
-            name="comment[body]"
-            rows="4"
-            class="components-input__field"
-            required
-          >{{ form.body }}</textarea>
-        </div>
+        {%- render 'components-textarea',
+          id: body_input_id,
+          name: 'comment[body]',
+          label_t: 'blogs.article.message',
+          value: form.body,
+          rows: 4,
+          wrapper_class: 'am-article-comments__field am-article-comments__field--full',
+          required: true
+        -%}
       </div>
 
       <button type="submit" class="button button--primary">

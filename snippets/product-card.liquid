@@ -3,10 +3,12 @@
 
   @param {product} product - The product to display
   @param {string} [wrapper_class] - Optional extra wrapper classes (for carousels or grids)
+  @param {number} [index] - Optional animation order when used in cascaded lists
 
   @example
   {% render 'product-card', product: product %}
   {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
+  {% render 'product-card', product: product, wrapper_class: 'carousel-core__item', index: 1 %}
 {% enddoc %}
 
 {% if product %}
@@ -20,9 +22,15 @@
     {% assign has_compare_price = true %}
   {% endif %}
 
+  {% assign animation_order = index | default: 1 %}
+
   <article
-    class="product-card{% if wrapper_class %} {{ wrapper_class }}{% endif %}"
+    class="product-card{% if wrapper_class %} {{ wrapper_class }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
     data-product-id="{{ product.id }}"
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: {{ animation_order }};"
+    {% endif %}
   >
     <a href="{{ product.url }}" class="product-card__image-link" data-arrow-anchor>
       {% assign primary_image = product.featured_image %}
@@ -85,7 +93,6 @@
 
       <div class="product-card__price">
         {%- assign min_price = product.price_min | default: product.price -%}
-        {%- assign max_price = product.price_max | default: product.price -%}
         {%- assign max_compare_at = product.compare_at_price_max -%}
 
         {%- if max_compare_at > min_price -%}

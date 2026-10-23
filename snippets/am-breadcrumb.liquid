@@ -1,0 +1,141 @@
+{% doc %}
+  通用面包屑组件。
+- 自动根据模板类型输出对应层级
+- 支持接收自定义对象（product / collection / article / page 等）
+
+  @param {object} [resource] - 当前资源对象（可选）。不传则自动从 page / product / collection / article 等对象推断。
+
+  @example
+  {% render 'am-breadcrumb' %}
+{% render 'am-breadcrumb', resource: product %}
+{% enddoc %}
+
+{%- liquid
+  assign current_resource = resource
+
+  if current_resource == null
+    if product
+      assign current_resource = product
+    elsif collection
+      assign current_resource = collection
+    elsif article
+      assign current_resource = article
+    elsif blog
+      assign current_resource = blog
+    elsif page
+      assign current_resource = page
+    endif
+  endif
+
+  assign home_title = shop.name
+  assign home_url = routes.root_url
+-%}
+
+{%- capture breadcrumb_markup -%}
+<nav
+  class="am-breadcrumb u-text-block"
+  role="navigation"
+  aria-label="{{ 'accessibility.breadcrumbs' | t }}"
+>
+  <ol class="am-breadcrumb__list" itemscope itemtype="https://schema.org/BreadcrumbList">
+    <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="{{ home_url }}" class="am-breadcrumb__link u-link-nav" itemprop="item">
+        <span itemprop="name">{{ home_title }}</span>
+      </a>
+      <meta itemprop="position" content="1">
+    </li>
+
+    {%- if current_resource and current_resource.object_type == 'collection' -%}
+      <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title }}</span>
+        <meta itemprop="position" content="2">
+      </li>
+
+    {%- elsif current_resource and current_resource.object_type == 'product' -%}
+      {%- if collection -%}
+        <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <a href="{{ collection.url }}" class="am-breadcrumb__link u-link-nav" itemprop="item">
+            <span itemprop="name">{{ collection.title }}</span>
+          </a>
+          <meta itemprop="position" content="2">
+        </li>
+        <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title }}</span>
+          <meta itemprop="position" content="3">
+        </li>
+      {%- else -%}
+        <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title }}</span>
+          <meta itemprop="position" content="2">
+        </li>
+      {%- endif -%}
+
+    {%- elsif current_resource and current_resource.object_type == 'article' -%}
+      <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a href="{{ blog.url }}" class="am-breadcrumb__link u-link-nav" itemprop="item">
+          <span itemprop="name">{{ blog.title }}</span>
+        </a>
+        <meta itemprop="position" content="2">
+      </li>
+      <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title }}</span>
+        <meta itemprop="position" content="3">
+      </li>
+
+    {%- elsif current_resource and current_resource.object_type == 'page' -%}
+      <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title }}</span>
+        <meta itemprop="position" content="2">
+      </li>
+    {%- endif -%}
+  </ol>
+</nav>
+{%- endcapture -%}
+
+{%- if current_resource -%}
+  {{ breadcrumb_markup }}
+{%- endif -%}
+
+{% stylesheet %}
+  .am-breadcrumb {
+    font-size: 0.8125rem;
+    margin-bottom: 2rem !important;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .am-breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.75rem 1rem; /* 内边距放到 list 上 */
+    border-radius: 12px;
+    background-color: rgba(var(--color-foreground), 0.1);
+  }
+
+  .am-breadcrumb__item::after {
+    content: '/';
+    margin-inline: 0.25rem;
+    opacity: 0.6;
+  }
+
+  .am-breadcrumb__item:last-child::after {
+    content: '';
+  }
+
+  .am-breadcrumb__link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .am-breadcrumb__link:hover,
+  .am-breadcrumb__link:focus-visible {
+    text-decoration: underline;
+  }
+
+  .am-breadcrumb__current {
+    font-weight: 500;
+  }
+{% endstylesheet %}

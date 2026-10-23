@@ -8,66 +8,67 @@
  * ------------------------------------------------------------
  */
 {
-  "name": "t:sections.header.name",
   "type": "header",
+  "name": "Header group",
   "sections": {
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
-        "announcement_JYdzmQ": {
+        "announcement_CGjgpT": {
           "type": "announcement",
           "settings": {
             "text": "Welcome to our store",
             "link": ""
           }
         },
-        "announcement_BpU6LF": {
+        "announcement-1": {
           "type": "announcement",
           "settings": {
-            "text": "Welcome to our store 2",
+            "text": "Welcome to our store2",
             "link": ""
           }
         },
-        "announcement-bar-0": {
+        "announcement_RMJEXm": {
           "type": "announcement",
           "settings": {
-            "text": "Hello World",
+            "text": "Welcome to our store3",
             "link": ""
           }
         }
       },
       "block_order": [
-        "announcement_JYdzmQ",
-        "announcement_BpU6LF",
-        "announcement-bar-0"
+        "announcement_CGjgpT",
+        "announcement-1",
+        "announcement_RMJEXm"
       ],
       "settings": {
+        "width": "am-full-width",
+        "enable_sticky_header": true,
+        "padding_block": 0,
+        "color_scheme": "scheme-4",
+        "text_size": "medium",
         "auto_rotate": true,
         "change_slides_speed": 3,
-        "color_scheme": "scheme-4",
-        "show_line_separator": true,
-        "show_social": true,
-        "enable_country_selector": true,
-        "enable_language_selector": true
+        "show_arrows": true,
+        "loop": true
       }
     },
     "header": {
       "type": "header",
       "settings": {
-        "logo_position": "middle-left",
-        "mobile_logo_position": "center",
-        "menu": "main-menu",
-        "menu_type_desktop": "dropdown",
-        "sticky_header_type": "on-scroll-up",
-        "show_line_separator": true,
-        "color_scheme": "scheme-1",
-        "menu_color_scheme": "",
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-4",
+        "width": "am-full-width",
+        "enable_sticky_header": true,
+        "logo": "shopify://shop_images/favicon.png",
+        "logo_width_desktop": 40,
+        "logo_width_mobile": 40,
+        "main_menu": "link-list",
+        "show_search_icon": true,
+        "show_cart_icon": true,
+        "show_account_icon": true,
         "enable_country_selector": true,
-        "enable_language_selector": true,
-        "enable_customer_avatar": true,
-        "margin_bottom": 0,
-        "padding_top": 20,
-        "padding_bottom": 20
+        "enable_language_selector": true
       }
     }
   },

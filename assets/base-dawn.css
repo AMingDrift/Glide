@@ -3279,8 +3279,16 @@ details-disclosure > details {
     opacity: 0.01;
   }
 
+  /* 静态终态：不带 transform，不制造 stacking context */
   .scroll-trigger.animate--slide-in {
+    /* 不写 transform 了，只保留需要的话可以加 will-change */
+    will-change: transform, opacity;
+  }
+
+  /* 仅在 offscreen 状态下才有偏移 */
+  .scroll-trigger.animate--slide-in.scroll-trigger--offscreen {
     transform: translateY(2rem);
+    opacity: 0;
   }
 
   .scroll-trigger:not(.scroll-trigger--offscreen).animate--fade-in {
@@ -3307,6 +3315,7 @@ details-disclosure > details {
     transform: translateY(0);
   }
 
+  /* 动画还是从 2rem → 0 */
   @keyframes slideIn {
     from {
       transform: translateY(2rem);

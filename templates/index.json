@@ -9,65 +9,92 @@
  */
 {
   "sections": {
-    "image_banner_v2_AQ9cbt": {
-      "type": "image-banner-v2",
+    "image_banner": {
+      "type": "image-banner",
       "blocks": {
-        "caption_rmbQ6x": {
-          "type": "caption",
-          "settings": {
-            "caption": "Short subheading",
-            "text_style": "subtitle",
-            "text_size": "medium"
-          }
-        },
-        "heading_ip9LdW": {
+        "heading": {
           "type": "heading",
           "settings": {
-            "heading": "Image banner heading",
-            "heading_size": "large"
+            "heading": "Image banner",
+            "heading_size": "h0"
           }
         },
-        "text_arKQTt": {
+        "text": {
           "type": "text",
           "settings": {
-            "text": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>"
+            "text": "<p>Give customers details about the banner image(s) or content on the template.</p>"
           }
         },
-        "buttons_7kK6k4": {
+        "button": {
           "type": "buttons",
           "settings": {
             "button_label": "Shop now",
-            "button_link": "shopify://collections/all",
+            "button_link": "",
             "button_style_secondary": false,
-            "button_label_2": "Learn more",
+            "button_label_2": "",
             "button_link_2": "",
-            "button_style_secondary_2": true
+            "button_style_secondary_2": false
           }
         }
       },
       "block_order": [
-        "caption_rmbQ6x",
-        "heading_ip9LdW",
-        "text_arKQTt",
-        "buttons_7kK6k4"
+        "heading",
+        "text",
+        "button"
       ],
-      "name": "Image banner v2",
       "settings": {
         "width": "am-page-width",
-        "banner_height": 640,
-        "content_alignment": "center",
+        "banner_height": 480,
         "horizontal_alignment": "center",
         "vertical_alignment": "center",
         "content_offset_x": 0,
         "content_offset_y": 0,
-        "image_desktop": "shopify://shop_images/person-standing-in-wavy-water-holding-a-surfboard.jpg",
-        "image_mobile": "shopify://shop_images/stylish-summer-necklace.jpg",
-        "overlay_opacity": 15,
-        "color_scheme": "scheme-5"
+        "image_desktop": "shopify://shop_images/71c871bedbfbf08ccd62eb04046dc1fd.png",
+        "overlay_opacity": 20,
+        "color_scheme": "scheme-3"
       }
     },
-    "rich_text_amd_UhYWef": {
-      "type": "rich-text-v2",
+    "featured_collection_custom": {
+      "type": "featured-collection",
+      "name": "Featured collection",
+      "settings": {
+        "color_scheme": "scheme-4",
+        "heading": "Featured products",
+        "subheading": "Curated picks for your next session.",
+        "collection": "much-collection",
+        "products_to_show": 8,
+        "columns_mobile": "1",
+        "desktop_layout": "carousel",
+        "enable_autoplay": true,
+        "autoplay_interval": 3,
+        "show_view_all": true
+      }
+    },
+    "collection_list": {
+      "type": "collection-list",
+      "name": "Collection list",
+      "settings": {
+        "color_scheme": "scheme-4",
+        "heading": "Collections",
+        "subheading": "Explore our curated collections.",
+        "collections": [
+          "automated-collection",
+          "b2",
+          "bestsellers-collection",
+          "featured-products",
+          "hydrogen",
+          "much-collection"
+        ],
+        "columns_mobile": "2",
+        "desktop_layout": "grid",
+        "enable_autoplay": false,
+        "autoplay_interval": 4,
+        "show_view_all": true,
+        "view_all_link": "shopify://collections"
+      }
+    },
+    "rich_text_custom": {
+      "type": "rich-text",
       "blocks": {
         "heading_CREgWH": {
           "type": "heading",
@@ -127,47 +154,8 @@
         "color_scheme": "scheme-4"
       }
     },
-    "featured_collection_v2_qCN8EJ": {
-      "type": "featured-collection-v2",
-      "name": "Featured collection V2",
-      "settings": {
-        "color_scheme": "scheme-4",
-        "heading": "Featured products",
-        "subheading": "Curated picks for your next session.",
-        "collection": "much-collection",
-        "products_to_show": 8,
-        "columns_mobile": "1",
-        "desktop_layout": "carousel",
-        "enable_autoplay": true,
-        "autoplay_interval": 3,
-        "show_view_all": true
-      }
-    },
-    "collection_list_v2_9mhR73": {
-      "type": "collection-list-v2",
-      "name": "Collection list V2",
-      "settings": {
-        "color_scheme": "scheme-4",
-        "heading": "Collections",
-        "subheading": "Explore our curated collections.",
-        "collections": [
-          "automated-collection",
-          "b2",
-          "bestsellers-collection",
-          "featured-products",
-          "hydrogen",
-          "much-collection"
-        ],
-        "columns_mobile": "2",
-        "desktop_layout": "grid",
-        "enable_autoplay": false,
-        "autoplay_interval": 4,
-        "show_view_all": true,
-        "view_all_link": "shopify://collections"
-      }
-    },
-    "featured_product_v2_ReHmNV": {
-      "type": "featured-product-v2",
+    "featured_product_main": {
+      "type": "featured-product",
       "blocks": {
         "vendor_TNHgQn": {
           "type": "vendor",
@@ -226,7 +214,7 @@
         "text_with_icon_xegUd9",
         "view_details_Wh4niz"
       ],
-      "name": "Featured product v2",
+      "name": "Featured product",
       "settings": {
         "product": "the-3p-fulfilled-snowboard",
         "use_custom_color_scheme": false,
@@ -238,8 +226,8 @@
         "enable_video_looping": true
       }
     },
-    "featured_product_v2_niD6tp": {
-      "type": "featured-product-v2",
+    "featured_product_secondary": {
+      "type": "featured-product",
       "blocks": {
         "vendor_6VHq7E": {
           "type": "vendor",
@@ -298,7 +286,7 @@
         "text_with_icon_8qhfJA",
         "view_details_gpPVRr"
       ],
-      "name": "Featured product v2",
+      "name": "Featured product",
       "settings": {
         "product": "短袖t恤",
         "use_custom_color_scheme": false,
@@ -310,8 +298,8 @@
         "enable_video_looping": false
       }
     },
-    "featured_product_v2_3MJmjN": {
-      "type": "featured-product-v2",
+    "featured_product_tertiary": {
+      "type": "featured-product",
       "blocks": {
         "vendor_wG6Gff": {
           "type": "vendor",
@@ -370,7 +358,7 @@
         "text_with_icon_yzkq9R",
         "view_details_jE9EVz"
       ],
-      "name": "Featured product v2",
+      "name": "Featured product",
       "settings": {
         "product": "",
         "use_custom_color_scheme": false,
@@ -380,53 +368,6 @@
         "media_layout": "carousel",
         "enable_image_zoom": true,
         "enable_video_looping": false
-      }
-    },
-    "image_banner": {
-      "type": "image-banner",
-      "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Image banner",
-            "heading_size": "h0"
-          }
-        },
-        "text": {
-          "type": "text",
-          "settings": {
-            "text": "Give customers details about the banner image(s) or content on the template.",
-            "text_style": "body"
-          }
-        },
-        "button": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
-        }
-      },
-      "block_order": [
-        "heading",
-        "text",
-        "button"
-      ],
-      "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "image_behavior": "none",
-        "desktop_content_position": "bottom-center",
-        "desktop_content_alignment": "center",
-        "show_text_box": false,
-        "color_scheme": "scheme-3",
-        "stack_images_on_mobile": false,
-        "mobile_content_alignment": "center",
-        "show_text_below": false
       }
     },
     "rich_text": {
@@ -451,40 +392,26 @@
         "text"
       ],
       "settings": {
-        "desktop_content_position": "center",
+        "width": "am-page-width",
         "content_alignment": "center",
-        "color_scheme": "scheme-1",
-        "full_width": true,
         "padding_top": 40,
-        "padding_bottom": 0
+        "padding_bottom": 0,
+        "color_scheme": "scheme-1"
       }
     },
     "featured_collection": {
       "type": "featured-collection",
       "settings": {
+        "color_scheme": "scheme-1",
+        "heading": "Featured products",
+        "subheading": "Curated picks for your next session.",
         "collection": "automated-collection",
         "products_to_show": 8,
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "columns_desktop": 4,
-        "enable_desktop_slider": true,
-        "full_width": false,
-        "show_view_all": false,
-        "view_all_style": "solid",
-        "color_scheme": "scheme-1",
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
         "columns_mobile": "2",
-        "swipe_on_mobile": false,
-        "padding_top": 28,
-        "padding_bottom": 36
+        "desktop_layout": "carousel",
+        "enable_autoplay": false,
+        "autoplay_interval": 4,
+        "show_view_all": false
       }
     },
     "collage": {
@@ -622,14 +549,13 @@
     }
   },
   "order": [
-    "image_banner_v2_AQ9cbt",
-    "rich_text_amd_UhYWef",
-    "featured_collection_v2_qCN8EJ",
-    "collection_list_v2_9mhR73",
-    "featured_product_v2_ReHmNV",
-    "featured_product_v2_niD6tp",
-    "featured_product_v2_3MJmjN",
     "image_banner",
+    "featured_collection_custom",
+    "collection_list",
+    "rich_text_custom",
+    "featured_product_main",
+    "featured_product_secondary",
+    "featured_product_tertiary",
     "rich_text",
     "featured_collection",
     "collage",

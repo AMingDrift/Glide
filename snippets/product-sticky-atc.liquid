@@ -1,0 +1,195 @@
+<div
+  class="product-sticky-atc"
+  data-sticky-atc
+>
+  <div class="product-sticky-atc__backdrop"></div>
+
+  <div class="product-sticky-atc__inner">
+    <div class="product-sticky-atc__pill">
+      {%- if product != blank and product.featured_image -%}
+        <div class="product-sticky-atc__thumb">
+          {{
+            product.featured_image
+            | image_url: width: 64, height: 64, crop: 'center'
+            | image_tag: class: 'product-sticky-atc__thumb-img', loading: 'lazy', data-sticky-atc-thumb: true
+          }}
+        </div>
+      {%- endif -%}
+
+      <div class="product-sticky-atc__info">
+        {%- if product != blank -%}
+          <div class="product-sticky-atc__title u-text-block" data-sticky-atc-title>
+            {{ product.title | escape }}
+          </div>
+          {%- assign current_variant = product.selected_or_first_available_variant -%}
+          <div class="product-sticky-atc__price u-text-block" data-sticky-atc-price>
+            {{ current_variant.price | money }}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="product-sticky-atc__actions">
+        {%- render 'product-main-buy-buttons',
+          product: product,
+          block: null,
+          section: section,
+          placeholder: false,
+          context: 'sticky'
+        -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .product-sticky-atc {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .product-sticky-atc__backdrop {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0));
+    pointer-events: none;
+  }
+
+  .product-sticky-atc__inner {
+    position: relative;
+    max-width: var(--page-width, 1200px);
+    margin: 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 1rem 1.25rem;
+    pointer-events: none;
+  }
+
+  .product-sticky-atc__pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    background-color: rgb(var(--color-background, 255, 255, 255));
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 10px #ffffff1a;
+    opacity: 0;
+    transform: translateY(12px);
+    visibility: hidden;
+    transition: opacity 150ms ease-out, transform 150ms ease-out, visibility 150ms ease-out;
+  }
+
+  .product-sticky-atc--visible .product-sticky-atc__pill {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  .product-sticky-atc__thumb {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .product-sticky-atc__thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .product-sticky-atc__info {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .product-sticky-atc__title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .product-sticky-atc__price {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 0.05rem;
+  }
+
+  .product-sticky-atc__actions {
+    flex: 0 0 auto;
+  }
+
+  .product-sticky-atc .product-main__buy {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-sticky-atc__inner {
+      padding: 0 0.75rem 1rem;
+      justify-content: center;
+    }
+
+    .product-sticky-atc__pill {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    const sticky = document.querySelector('[data-sticky-atc]');
+    if (!sticky) return;
+    const productMain = sticky.closest('.product-main');
+    if (!productMain) return;
+
+    const titleEl = sticky.querySelector('[data-sticky-atc-title]');
+    const priceEl = sticky.querySelector('[data-sticky-atc-price]');
+    const thumbImg = sticky.querySelector('[data-sticky-atc-thumb]');
+
+    function updateThumbFromActiveMedia() {
+      if (!thumbImg) return;
+
+      const activeMediaImg = productMain.querySelector(
+        '[data-product-main-main-media] .product-main__image.is-active img'
+      );
+
+      if (!activeMediaImg) return;
+
+      thumbImg.src = activeMediaImg.currentSrc || activeMediaImg.src;
+      if (activeMediaImg.srcset) thumbImg.srcset = activeMediaImg.srcset;
+      if (activeMediaImg.sizes) thumbImg.sizes = activeMediaImg.sizes;
+      thumbImg.alt = activeMediaImg.alt || '';
+    }
+
+    function updatePriceFromMain() {
+      if (!priceEl) return;
+
+      const activePriceInner = productMain.querySelector('[data-product-price] .product-main__price-inner');
+
+      if (!activePriceInner) return;
+
+      priceEl.innerHTML = activePriceInner.innerHTML;
+    }
+
+    function handleVariantChange(event) {
+      updateThumbFromActiveMedia();
+      updatePriceFromMain();
+    }
+
+    productMain.addEventListener('product:variant-change', handleVariantChange);
+
+    updateThumbFromActiveMedia();
+    updatePriceFromMain();
+  })();
+{% endjavascript %}

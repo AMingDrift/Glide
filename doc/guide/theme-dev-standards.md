@@ -1,4 +1,6 @@
-# 当前开发策略
+# 当前策略
+
+## 开发策略
 
 1. 每个 section 优先完成结构、基础样式和必要交互，保证符合 Shopify 规范，并能在 Theme Editor 中正常使用和配置。
 2. 开发阶段所有文案统一使用英文硬编码，等整体结构稳定后，再在最后统一替换为翻译 key（`{{ '...' | t }}`），并补全 `locales/en.default.json`。
@@ -7,3 +9,10 @@
 5. 全局统一接入 `shopify:section:load` 等 Theme Editor 事件，并通过统一的注册方式在各 section 中初始化和清理 JavaScript 逻辑，避免重复绑定和内存泄漏。
 6. 对有独立交互逻辑的 UI 组件，优先封装为 Web Component（Custom Element），通过 `class Xxxx extends HTMLElement` + `customElements.define` 的方式，将结构、状态与行为绑定到单一标签（如 `<price-range>`）上，只在组件内部操作子元素，避免依赖全局脚本 + data attributes 的扫描初始化模式。
 7. 所有需要翻译的文案统一以「传 key 给组件（如 label_t: 'cart.summary.discount_code_label'），由组件内部统一调用 | t 解析」的方式实现，这样既便于后期集中整理翻译，又保证各处文案处理逻辑一致可控。
+
+## 重构schema策略
+
+1. schema中重构时不要删除visible_if 语法，因为目前这个语法是生效的
+2. 对于一些main-product，main-search等section而言，不要有presets
+3. 目前开发阶段不要使用翻译key，等最后上线前统一替换为翻译key
+4. 对于`Use custom color scheme`和`Show breadcrumbs`不需要加header，直接放theme editor开头
