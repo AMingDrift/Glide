@@ -479,6 +479,40 @@
       return img;
     }
 
+    pauseBackgroundVideos() {
+      if (this._videoPlaybackStates) return;
+
+      this._videoPlaybackStates = new Map();
+
+      this.mediaContainers.forEach((container) => {
+        container.querySelectorAll('video').forEach((video) => {
+          if (this._videoPlaybackStates.has(video)) return;
+
+          this._videoPlaybackStates.set(video, {
+            wasPaused: video.paused,
+            wasEnded: video.ended,
+          });
+
+          video.pause();
+        });
+      });
+    }
+
+    restoreBackgroundVideos() {
+      const states = this._videoPlaybackStates;
+      this._videoPlaybackStates = null;
+
+      if (!states) return;
+
+      states.forEach((state, video) => {
+        if (!video.isConnected || state.wasPaused || state.wasEnded) {
+          video.pause();
+        } else {
+          this.tryPlay(video);
+        }
+      });
+    }
+
     borrowVideoPlayer(container) {
       const player = container.querySelector('product-main-video-player');
       const video = player?.querySelector('video');
