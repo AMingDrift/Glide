@@ -196,7 +196,9 @@
       this._listening = false;
 
       this.handleToggleClick = this.handleToggleClick.bind(this);
+      this.handleSoundClick = this.handleSoundClick.bind(this);
       this.syncPlaybackState = this.syncPlaybackState.bind(this);
+      this.syncSoundState = this.syncSoundState.bind(this);
     }
 
     connectedCallback() {
@@ -205,6 +207,7 @@
       if (firstConnection) {
         this.video = this.querySelector('.product-main__video');
         this.toggleBtn = this.querySelector('[data-video-toggle]');
+        this.soundBtn = this.querySelector('.product-main__sound-toggle');
 
         if (!this.video || !this.toggleBtn) return;
 
@@ -223,11 +226,18 @@
         this.video.addEventListener('play', this.syncPlaybackState);
         this.video.addEventListener('pause', this.syncPlaybackState);
         this.video.addEventListener('ended', this.syncPlaybackState);
+        this.video.addEventListener('volumechange', this.syncSoundState);
+
+        if (this.soundBtn) {
+          this.soundBtn.addEventListener('click', this.handleSoundClick);
+          this.soundBtn.disabled = false;
+        }
 
         this._listening = true;
       }
 
       this.syncPlaybackState();
+      this.syncSoundState();
 
       if (firstConnection && this.shouldAutoplay) {
         const promise = this.video.play();
@@ -245,6 +255,12 @@
       this.video.removeEventListener('play', this.syncPlaybackState);
       this.video.removeEventListener('pause', this.syncPlaybackState);
       this.video.removeEventListener('ended', this.syncPlaybackState);
+      this.video.removeEventListener('volumechange', this.syncSoundState);
+
+      if (this.soundBtn) {
+        this.soundBtn.removeEventListener('click', this.handleSoundClick);
+        this.soundBtn.disabled = true;
+      }
 
       this._listening = false;
     }
@@ -253,6 +269,33 @@
       if (!this.video || !this.toggleBtn) return;
 
       this.toggleBtn.classList.toggle('is-playing', !this.video.paused && !this.video.ended);
+    }
+
+    syncSoundState() {
+      if (!this.video || !this.soundBtn) return;
+
+      const isUnmuted = !this.video.muted && this.video.volume > 0;
+
+      this.soundBtn.classList.toggle('is-unmuted', isUnmuted);
+      this.soundBtn.setAttribute('aria-pressed', String(isUnmuted));
+    }
+
+    handleSoundClick(event) {
+      event.stopPropagation();
+
+      if (!this.video) return;
+
+      if (this.video.muted || this.video.volume === 0) {
+        if (this.video.volume === 0) {
+          this.video.volume = 1;
+        }
+
+        this.video.muted = false;
+      } else {
+        this.video.muted = true;
+      }
+
+      this.syncSoundState();
     }
 
     handleToggleClick(event) {
