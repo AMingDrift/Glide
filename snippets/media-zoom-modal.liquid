@@ -612,6 +612,7 @@
       if (this.mediaContainers.length <= 1) return;
 
       const version = this._dragVersion;
+      const count = this.mediaContainers.length;
 
       let pointerId = null;
       let startX = 0;
@@ -679,8 +680,9 @@
 
         removePreviews();
 
-        previousPreview = this.createDragPreview(this.modalIndex - 1);
-        nextPreview = this.createDragPreview(this.modalIndex + 1);
+        previousPreview = this.createDragPreview((this.modalIndex - 1 + count) % count);
+
+        nextPreview = this.createDragPreview((this.modalIndex + 1) % count);
 
         if (previousPreview) {
           this.modalMediaContainer.appendChild(previousPreview);
@@ -708,11 +710,7 @@
 
         distance = event.clientX - startX;
 
-        const atBoundary =
-          (this.modalIndex === 0 && distance > 0) ||
-          (this.modalIndex === this.mediaContainers.length - 1 && distance < 0);
-
-        paint(distance * (atBoundary ? 0.35 : 1));
+        paint(distance);
 
         if (event.cancelable) {
           event.preventDefault();
@@ -736,10 +734,10 @@
         settling = true;
 
         const direction = distance < 0 ? 1 : -1;
-        const nextIndex = this.modalIndex + direction;
 
-        const shouldSwitch =
-          !cancelled && Math.abs(distance) > 5 && nextIndex >= 0 && nextIndex < this.mediaContainers.length;
+        const nextIndex = (this.modalIndex + direction + count) % count;
+
+        const shouldSwitch = !cancelled && Math.abs(distance) > 30;
 
         const duration = shouldSwitch ? 300 : 180;
 
