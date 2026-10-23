@@ -521,6 +521,7 @@
 
       const marker = document.createComment('media-zoom-video-position');
       const parent = player.parentNode;
+      const state = this._videoPlaybackStates?.get(video);
 
       parent.insertBefore(marker, player);
 
@@ -530,8 +531,8 @@
         marker,
         parent,
         nextSibling: player.nextSibling,
-        wasPaused: video.paused,
-        wasEnded: video.ended,
+        wasPaused: state ? state.wasPaused : video.paused,
+        wasEnded: state ? state.wasEnded : video.ended,
       };
 
       return player;
