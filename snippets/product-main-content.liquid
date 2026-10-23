@@ -1,8 +1,9 @@
 {% comment %}
   TODO:
-   social_share 写死了 show_label: true，没有使用 block 的设置。
-   vendor 链接的新窗口判断没有完全遵循链接优先级，可能影响实际使用的 vendor 链接。
-   仅显示 Barcode 时，前面也会出现 / 分隔符。
+  social share 改为读取 block.settings.show_label。
+  vendor 的新窗口判断与最终采用的链接来源保持一致。
+  单独显示 Barcode 时，不输出前导 /。
+  占位的 view_details 避免使用 href="#"。
 {% endcomment %}
 
 {% stylesheet %}
