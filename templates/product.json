@@ -245,79 +245,6 @@
         "color_scheme": "scheme-4"
       }
     },
-    "featured_product_product_page": {
-      "type": "featured-product",
-      "blocks": {
-        "vendor_HkFBVy": {
-          "type": "vendor",
-          "settings": {}
-        },
-        "title_pBfG3W": {
-          "type": "title",
-          "settings": {
-            "heading_size": "medium"
-          }
-        },
-        "price_njppLq": {
-          "type": "price",
-          "settings": {
-            "heading_size": "large"
-          }
-        },
-        "stock_status_N4PjVH": {
-          "type": "stock_status",
-          "settings": {
-            "text_size": "medium"
-          }
-        },
-        "variant_picker_HGNQpD": {
-          "type": "variant_picker",
-          "settings": {
-            "style": "buttons",
-            "enable_color_swatches": false
-          }
-        },
-        "buy_buttons_fjjpiB": {
-          "type": "buy_buttons",
-          "settings": {}
-        },
-        "text_with_icon_CUGEN3": {
-          "type": "text_with_icon",
-          "settings": {
-            "icon": "shipping",
-            "text": "<p>Free shipping over $50</p>"
-          }
-        },
-        "view_details_yNHKLe": {
-          "type": "view_details",
-          "settings": {
-            "label": "View details"
-          }
-        }
-      },
-      "block_order": [
-        "vendor_HkFBVy",
-        "title_pBfG3W",
-        "price_njppLq",
-        "stock_status_N4PjVH",
-        "variant_picker_HGNQpD",
-        "buy_buttons_fjjpiB",
-        "text_with_icon_CUGEN3",
-        "view_details_yNHKLe"
-      ],
-      "disabled": true,
-      "name": "Featured product",
-      "settings": {
-        "product": "短袖t恤",
-        "use_custom_color_scheme": false,
-        "color_scheme": "",
-        "enable_sticky_columns": true,
-        "media_size": "media-size--medium",
-        "media_layout": "carousel",
-        "enable_image_zoom": true,
-        "enable_video_looping": false
-      }
-    },
     "product_recommendations_BnqFWn": {
       "type": "product-recommendations",
       "name": "Product recommendations",
@@ -331,12 +258,84 @@
         "enable_autoplay": false,
         "autoplay_interval": 4
       }
+    },
+    "featured_product_Gx4HVk": {
+      "type": "featured-product",
+      "blocks": {
+        "vendor_bDmGjC": {
+          "type": "vendor",
+          "settings": {}
+        },
+        "title_NJtFwE": {
+          "type": "title",
+          "settings": {
+            "heading_size": "medium"
+          }
+        },
+        "price_wnTQpR": {
+          "type": "price",
+          "settings": {
+            "heading_size": "large"
+          }
+        },
+        "stock_status_zgqRPn": {
+          "type": "stock_status",
+          "settings": {
+            "text_size": "medium"
+          }
+        },
+        "variant_picker_ba4GH3": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons",
+            "enable_color_swatches": false
+          }
+        },
+        "buy_buttons_7CFMyA": {
+          "type": "buy_buttons",
+          "settings": {}
+        },
+        "text_with_icon_3NpLaV": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": "<p>Free shipping over $50</p>"
+          }
+        },
+        "view_details_NxR8Px": {
+          "type": "view_details",
+          "settings": {
+            "label": "View details"
+          }
+        }
+      },
+      "block_order": [
+        "vendor_bDmGjC",
+        "title_NJtFwE",
+        "price_wnTQpR",
+        "stock_status_zgqRPn",
+        "variant_picker_ba4GH3",
+        "buy_buttons_7CFMyA",
+        "text_with_icon_3NpLaV",
+        "view_details_NxR8Px"
+      ],
+      "name": "Featured product",
+      "settings": {
+        "product": "the-3p-fulfilled-snowboard",
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "enable_sticky_columns": true,
+        "media_size": "media-size--medium",
+        "media_layout": "carousel",
+        "enable_image_zoom": true,
+        "enable_video_looping": false
+      }
     }
   },
   "order": [
     "main",
     "image_banner_VTjUPx",
-    "featured_product_product_page",
-    "product_recommendations_BnqFWn"
+    "product_recommendations_BnqFWn",
+    "featured_product_Gx4HVk"
   ]
 }
