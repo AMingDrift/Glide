@@ -737,7 +737,7 @@
 
         const nextIndex = (this.modalIndex + direction + count) % count;
 
-        const shouldSwitch = !cancelled && Math.abs(distance) > 30;
+        const shouldSwitch = !cancelled && Math.abs(distance) > 5;
 
         const duration = shouldSwitch ? 300 : 180;
 
