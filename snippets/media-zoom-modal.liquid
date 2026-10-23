@@ -545,7 +545,9 @@
 
       this.borrowedPlayer = null;
 
-      const { player, video, marker, parent, nextSibling, wasPaused, wasEnded } = record;
+      const { player, video, marker, parent, nextSibling } = record;
+
+      video.pause();
 
       if (marker.parentNode) {
         marker.replaceWith(player);
@@ -553,11 +555,7 @@
         parent.insertBefore(player, nextSibling?.parentNode === parent ? nextSibling : null);
       }
 
-      if (wasPaused || wasEnded || !player.isConnected) {
-        video.pause();
-      } else {
-        this.tryPlay(video);
-      }
+      video.pause();
     }
 
     tryPlay(video) {
@@ -831,10 +829,10 @@
         this.setAttribute('open', '');
 
         this._previousOverflow = document.documentElement.style.overflow;
-
         document.documentElement.style.overflow = 'hidden';
         this._scrollLocked = true;
 
+        this.pauseBackgroundVideos();
         this.updateModalMedia();
       } catch (error) {
         this.close();
