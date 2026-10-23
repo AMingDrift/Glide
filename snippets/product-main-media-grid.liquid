@@ -1,10 +1,10 @@
 {% doc %}
-  Renders product media in a grid with shared large images.
+  Renders product media in a fixed-ratio grid.
 
   @param {product} product - Product to display
   @param {section} section - Parent section
-  @param {boolean} [enable_video_looping] - Loop product videos
-  @param {string} [image_ratio] - Image aspect ratio key
+  @param {boolean} [enable_video_looping] - Loop videos
+  @param {string} [image_ratio] - Media aspect ratio key
 {% enddoc %}
 
 {% liquid
@@ -13,9 +13,27 @@
   endif
 
   assign video_should_loop = enable_video_looping | default: section.settings.enable_video_looping, allow_false: true | default: false, allow_false: true
+  assign ratio_key = image_ratio | default: section.settings.image_ratio | default: 'standard'
+
+  case ratio_key
+    when 'square'
+      assign grid_ratio = '1 / 1'
+    when 'portrait'
+      assign grid_ratio = '3 / 4'
+    when 'landscape'
+      assign grid_ratio = '16 / 9'
+    when 'wide'
+      assign grid_ratio = '21 / 9'
+    else
+      assign grid_ratio = '4 / 3'
+  endcase
 %}
 
-<div class="product-main__media-grid" data-product-main-main-media>
+<div
+  class="product-main__media-grid"
+  style="--product-grid-ratio: {{ grid_ratio }};"
+  data-product-main-main-media
+>
   {% for media in product.media %}
     <div
       class="product-main__media-grid-item"
@@ -31,7 +49,7 @@
       {% if media.media_type == 'image' %}
         {% render 'am-ratio-image',
           image: media,
-          ratio: image_ratio,
+          ratio: ratio_key,
           wrapper_class: 'product-main__media-grid-image-wrapper',
           image_class: 'product-main__media-grid-image',
           width: 1600,
@@ -63,6 +81,7 @@
   .product-main__media-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    align-items: start;
     gap: 8px;
     width: 100%;
   }
@@ -82,32 +101,35 @@
   .product-main__media-grid-item {
     position: relative;
     width: 100%;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: var(--product-grid-ratio, 4 / 3);
     overflow: hidden;
     border-radius: 10px;
     background: transparent;
   }
 
-  .product-main__media-grid-image-wrapper {
+  .product-main__media-grid-item > .product-main__media-grid-image-wrapper,
+  .product-main__media-grid-item > .product-main-video-player,
+  .product-main__media-grid-item > .product-main__media-grid-other {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    box-sizing: border-box;
+    aspect-ratio: auto;
   }
 
-  .product-main__media-grid-image,
-  .product-main__media-grid-other {
+  .product-main__media-grid-item .product-main__media-grid-image,
+  .product-main__media-grid-item .product-main__media-grid-other {
     width: 100%;
     height: 100%;
     display: block;
     object-fit: cover;
     border-radius: 10px;
-  }
-
-  .product-main__media-grid-item .product-main-video-player {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   .product-main__media-grid-item .product-main__video {
