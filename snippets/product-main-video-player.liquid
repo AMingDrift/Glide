@@ -29,6 +29,23 @@
       controls: false
   }}
 
+  {% if section.settings.show_sound_control %}
+    <button
+      type="button"
+      class="product-main__sound-toggle"
+      aria-label="{{ 'product_video.sound_control' | t }}"
+      disabled
+    >
+      <span class="product-main__sound-icon product-main__sound-icon--on">
+        {% render 'icon-volume-on' %}
+      </span>
+
+      <span class="product-main__sound-icon product-main__sound-icon--off">
+        {% render 'icon-volume-off' %}
+      </span>
+    </button>
+  {% endif %}
+
   <button
     type="button"
     class="product-main__video-toggle"
