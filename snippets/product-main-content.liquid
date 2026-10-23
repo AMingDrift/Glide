@@ -1,3 +1,10 @@
+{% comment %}
+  标题固定为 h1，featured 场景建议使用 h2，通过参数区分，不影响产品页。
+  social_share 写死了 show_label: true，没有使用 block 的设置。
+  vendor 链接的新窗口判断没有完全遵循链接优先级，可能影响实际使用的 vendor 链接。
+  仅显示 Barcode 时，前面也会出现 / 分隔符。
+{% endcomment %}
+
 {% stylesheet %}
   @media screen and (min-width: 1024px) {
     .product-main__media-column,
