@@ -739,7 +739,7 @@
         const nextIndex = this.modalIndex + direction;
 
         const shouldSwitch =
-          !cancelled && Math.abs(distance) > 30 && nextIndex >= 0 && nextIndex < this.mediaContainers.length;
+          !cancelled && Math.abs(distance) > 10 && nextIndex >= 0 && nextIndex < this.mediaContainers.length;
 
         const duration = shouldSwitch ? 300 : 180;
 
