@@ -847,9 +847,10 @@
 
       this.removeAttribute('open');
 
+      this.restoreBackgroundVideos();
+
       if (this._scrollLocked) {
         document.documentElement.style.overflow = this._previousOverflow;
-
         this._scrollLocked = false;
       }
     }
