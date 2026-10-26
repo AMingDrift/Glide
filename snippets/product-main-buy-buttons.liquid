@@ -301,17 +301,16 @@
 
           <div class="product-main__actions-row">
             {%- if show_quantity_selector -%}
-              123
               {% render 'am-quantity-input',
                 name: 'quantity',
-                min: 1,
-                increment: 1,
-                value: 1,
-                disabled: true,
+                min: qty_min,
+                max: qty_max,
+                increment: qty_increment,
+                value: qty_initial,
                 decrease_label_key: 'products.product.quantity.decrease',
                 increase_label_key: 'products.product.quantity.increase',
                 input_label_key: 'products.product.quantity.input_label',
-                product_title: 'Product'
+                product_title: product.title
               %}
             {%- endif -%}
 
