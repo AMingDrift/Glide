@@ -303,14 +303,14 @@
             {%- if show_quantity_selector -%}
               {% render 'am-quantity-input',
                 name: 'quantity',
-                min: qty_min,
-                max: qty_max,
-                increment: qty_increment,
-                value: qty_initial,
+                min: 1,
+                increment: 1,
+                value: 1,
+                disabled: true,
                 decrease_label_key: 'products.product.quantity.decrease',
                 increase_label_key: 'products.product.quantity.increase',
                 input_label_key: 'products.product.quantity.input_label',
-                product_title: product.title
+                product_title: 'Product'
               %}
             {%- endif -%}
 
