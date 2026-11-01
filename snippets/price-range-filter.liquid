@@ -102,37 +102,11 @@
 
       <div class="price-range-filter__options">
         <div class="price-range-filter__field">
-          {% render 'components-input-number',
-            label: 'Min',
-            name: filter.min_value.param_name,
-            value: min_value_units | strip,
-            min: slider_min_units,
-            max: slider_max_units,
-            step: '0.01',
-            inputmode: 'decimal',
-            placeholder: min_placeholder,
-            data_role: 'price-min-display',
-            currency_symbol: currency_symbol,
-            show_currency: true,
-            wrapper_class: ''
-          %}
+          {% render 'components-input-number', label: 'Min', name: filter.min_value.param_name, value: min_value_units, min: slider_min_units, max: slider_max_units, step: '0.01', inputmode: 'decimal', placeholder: min_placeholder, data_role: 'price-min-display', currency_symbol: currency_symbol, show_currency: true, wrapper_class: '' %}
         </div>
 
         <div class="price-range-filter__field">
-          {% render 'components-input-number',
-            label: 'Max',
-            name: filter.max_value.param_name,
-            value: max_value_units | strip,
-            min: slider_min_units,
-            max: slider_max_units,
-            step: '0.01',
-            inputmode: 'decimal',
-            placeholder: max_placeholder,
-            data_role: 'price-max-display',
-            currency_symbol: currency_symbol,
-            show_currency: true,
-            wrapper_class: ''
-          %}
+          {% render 'components-input-number', label: 'Max', name: filter.max_value.param_name, value: max_value_units, min: slider_min_units, max: slider_max_units, step: '0.01', inputmode: 'decimal', placeholder: max_placeholder, data_role: 'price-max-display', currency_symbol: currency_symbol, show_currency: true, wrapper_class: '' %}
         </div>
       </div>
     </price-range-filter>
@@ -385,3 +359,50 @@
     }
   })();
 {% endjavascript %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: |-
+    {% render 'components-input-number',
+                label: 'Min',
+                name: filter.min_value.param_name,
+                value: min_value_units | strip,
+                min: slider_min_units,
+                max: slider_max_units,
+                step: '0.01',
+                inputmode: 'decimal',
+                placeholder: min_placeholder,
+                data_role: 'price-min-display',
+                currency_symbol: currency_symbol,
+                show_currency: true,
+                wrapper_class: ''
+              %}
+  to: "{% render 'components-input-number', label: 'Min', name: filter.min_value.param_name,
+    value: min_value_units, min: slider_min_units, max: slider_max_units, step: '0.01',
+    inputmode: 'decimal', placeholder: min_placeholder, data_role: 'price-min-display',
+    currency_symbol: currency_symbol, show_currency: true, wrapper_class: '' %}"
+  position: 3433..3762
+- from: |-
+    {% render 'components-input-number',
+                label: 'Max',
+                name: filter.max_value.param_name,
+                value: max_value_units | strip,
+                min: slider_min_units,
+                max: slider_max_units,
+                step: '0.01',
+                inputmode: 'decimal',
+                placeholder: max_placeholder,
+                data_role: 'price-max-display',
+                currency_symbol: currency_symbol,
+                show_currency: true,
+                wrapper_class: ''
+              %}
+  to: "{% render 'components-input-number', label: 'Max', name: filter.max_value.param_name,
+    value: max_value_units, min: slider_min_units, max: slider_max_units, step: '0.01',
+    inputmode: 'decimal', placeholder: max_placeholder, data_role: 'price-max-display',
+    currency_symbol: currency_symbol, show_currency: true, wrapper_class: '' %}"
+  position: 3837..4166
+{% endcomment %}
