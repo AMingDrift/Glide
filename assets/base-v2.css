@@ -287,7 +287,8 @@ ol {
 
 .u-text-block {
   word-break: break-word;
-  letter-spacing: normal;
+  /* letter-spacing: normal; */
+  overflow-wrap: anywhere;
 }
 
 /* 5.7 导航/重要链接 + RTE 链接：统一的细下划线风格 */
