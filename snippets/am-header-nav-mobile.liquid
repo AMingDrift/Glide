@@ -215,11 +215,10 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     background-color: rgba(var(--color-background), 1);
     opacity: 0;
     pointer-events: none;
-    transform: translate3d(100%, 0, 0); /* 默认在右侧屏外 */
+    transform: translate3d(100%, 0, 0);
     transition: transform 200ms ease-out, opacity 200ms ease-out;
   }
 
-  /* 三种位置状态 */
   .am-header-drawer-menu__panel--left {
     transform: translate3d(-100%, 0, 0);
   }
@@ -232,7 +231,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     transform: translate3d(100%, 0, 0);
   }
 
-  /* active 只控制可见性和点击性 */
   .am-header-drawer-menu__panel--active {
     opacity: 1;
     pointer-events: auto;
@@ -263,7 +261,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
   .am-header-drawer-menu__title {
     margin-left: auto;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size-large);
     font-weight: 600;
   }
 
@@ -280,7 +278,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     flex-shrink: 0;
     padding-top: 0.5rem;
     margin-top: 0.5rem;
-    /* border-top: 1px solid rgba(var(--color-foreground), 0.08); */
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -292,16 +289,13 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     gap: 0.4rem;
     text-decoration: none;
     color: rgba(var(--color-foreground), 0.9);
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
   }
 
   .am-header-drawer-menu__footer-link-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .am-header-drawer-menu__footer-link-icon {
     width: 1.5rem;
     height: 1.5rem;
   }
@@ -329,14 +323,14 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size-large);
     text-decoration: none;
     color: rgba(var(--color-foreground), 0.9);
     cursor: pointer;
   }
 
   .am-header-drawer-menu__link--has-children .am-header-drawer-menu__link-icon {
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
   }
 
   .am-header__nav-parent-chevron {
@@ -346,12 +340,10 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     margin-left: 0.15rem;
   }
 
-  /* drawer 中，有子菜单的 link，chevron 默认指向右侧 */
   .am-header-drawer-menu__link--has-children .am-header__nav-parent-chevron .icon-chevron {
     transform: rotate(-90deg);
   }
 
-  /* 返回按钮中的 chevron 指向左侧 */
   .am-header__nav-parent-chevron--back .icon-chevron {
     transform: rotate(90deg);
   }
@@ -364,7 +356,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
     .am-header-drawer-menu__link {
       padding: 0.4rem 0;
-      font-size: 0.8125rem;
     }
   }
 {% endstylesheet %}
