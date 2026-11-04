@@ -19,7 +19,9 @@
       style="--animation-order: 2;"
     {% endif %}
   >
-    <h1 class="am-main-blog__title">{{ blog.title }}</h1>
+    <h1 class="am-main-blog__title heading--large u-text-block">
+      {{ blog.title }}
+    </h1>
 
     {%- assign tags_size = blog.tags | size -%}
     {%- if section.settings.show_tags and tags_size > 0 -%}
