@@ -309,7 +309,6 @@
 
   .product-main .variant-picker__option-label {
     margin: 0 0 4px;
-    font-size: 0.9rem;
     font-weight: 500;
     color: rgb(var(--color-foreground, 255, 255, 255));
   }
@@ -327,7 +326,7 @@
       rgb(var(--color-background, 0, 0, 0)) 40%
     );
     background-color: transparent;
-    font-size: 0.9rem;
+    font: inherit;
     color: rgb(var(--color-foreground, 255, 255, 255));
   }
 
@@ -342,7 +341,8 @@
     padding: 6px 12px;
     background-color: transparent;
     cursor: pointer;
-    font-size: 0.9rem;
+    font: inherit;
+    line-height: var(--line-height-button);
     position: relative;
     overflow: hidden;
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease;
@@ -410,10 +410,6 @@
     );
     background-color: rgb(var(--color-background, 0, 0, 0));
     flex-shrink: 0;
-  }
-
-  .product-main .variant-picker__label {
-    font-size: 0.85rem;
   }
 
   .product-main .variant-picker__value.is-unavailable {
