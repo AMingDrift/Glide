@@ -4,9 +4,7 @@
   @param {string} [heading] - Direct heading text.
   @param {string} [heading_key] - Translation key for the heading. If provided, it is translated with `t`.
   @param {string} [icon] - Optional icon type: `shipping`, `returns`, `secure`, `support`, `warranty`, `eco`, or `none`.
-
   @param {boolean} [open=false] - Whether the block is open by default.
-
   @param {string} [content] - HTML content for the collapsible body.
   @param {string} [inner_modifier] - Optional modifier class for the inner container, appended to `collapsible-block__inner`.
 
@@ -131,6 +129,7 @@
     background: none;
     cursor: pointer;
     color: rgb(var(--color-foreground));
+    font: inherit;
   }
 
   .collapsible-block__summary-left {
@@ -152,7 +151,6 @@
   }
 
   .collapsible-block__summary-text {
-    font-size: 14.4px;
     font-weight: 600;
     letter-spacing: normal;
   }
@@ -179,7 +177,6 @@
 
   .collapsible-block__body {
     margin-top: 0;
-    font-size: 0.95rem;
     line-height: 1.7;
     letter-spacing: normal;
     height: 0;
@@ -195,12 +192,8 @@
     transform: translateY(0);
   }
 
-  /* 无标题时的静态 body，始终可见且不参与高度动画 */
   .collapsible-block__body--static {
     margin-top: 8px;
-    font-size: 0.95rem;
-    line-height: 1.7;
-    letter-spacing: normal;
     height: auto;
     opacity: 1;
     transform: none;
