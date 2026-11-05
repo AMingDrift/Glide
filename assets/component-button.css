@@ -1,20 +1,18 @@
 /* ============================================
    Button Base Styles
    ============================================ */
-/* DEBUG: updated at 2026-04-22 14:30 */
 :root {
   --button-padding-y: 10px;
   --button-padding-x: 26px;
-  --button-font: 'DM Sans', sans-serif;
-  --button-font-style: normal;
+  --button-font: var(--body-font-family);
+  --button-font-style: var(--body-font-style);
   --button-font-weight: 500;
-  --button-font-size: 0.72rem;
+  --button-font-size: var(--body-font-size);
   --button-border-radius: 6px;
 }
 
 @media (min-width: 750px) {
   :root {
-    --button-font-size: 0.9rem;
     --button-padding-y: 12px;
     --button-padding-x: 33px;
   }
