@@ -350,7 +350,7 @@
                         {{ product.vendor | escape }}
                       </a>
                     {%- else -%}
-                      <span class="u-text-block">{{ product.vendor | escape }}</span>
+                      <span>{{ product.vendor | escape }}</span>
                     {%- endif -%}
                   </div>
                 {%- endif -%}
@@ -385,8 +385,8 @@
                       class="product-main__price-inner"
                       data-product-price-for-variant-id="placeholder"
                     >
-                      <span class="product-main__price-current u-text-block">$99.00</span>
-                      <span class="product-main__price-compare u-text-block">$129.00</span>
+                      <span class="product-main__price-current">$99.00</span>
+                      <span class="product-main__price-compare">$129.00</span>
                     </div>
                   {%- else -%}
                     {%- assign current_variant = product.selected_or_first_available_variant -%}
