@@ -542,15 +542,15 @@
                   {%- if current_variant.sku != blank or current_variant.barcode != blank -%}
                     <div class="product-main__sku u-text-block" {{ block.shopify_attributes }}>
                       {%- if block.settings.show_sku and current_variant.sku != blank -%}
-                        <span class="product-main__sku-label u-text-block">SKU:</span>
-                        <span class="product-main__sku-value u-text-block">
+                        <span class="product-main__sku-label">SKU:</span>
+                        <span class="product-main__sku-value">
                           {{ current_variant.sku | escape }}
                         </span>
                       {%- endif -%}
                       {%- if block.settings.show_barcode and current_variant.barcode != blank -%}
-                        <span class="product-main__sku-separator u-text-block" aria-hidden="true">/</span>
-                        <span class="product-main__sku-label u-text-block">Barcode:</span>
-                        <span class="product-main__sku-value u-text-block">
+                        <span class="product-main__sku-separator" aria-hidden="true">/</span>
+                        <span class="product-main__sku-label">Barcode:</span>
+                        <span class="product-main__sku-value">
                           {{ current_variant.barcode | escape }}
                         </span>
                       {%- endif -%}
