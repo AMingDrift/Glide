@@ -322,7 +322,7 @@
               {%- when 'vendor' -%}
                 {%- if is_placeholder -%}
                   <div class="product-main__vendor u-text-block" {{ block.shopify_attributes }}>
-                    <span class="u-text-block">Brand name</span>
+                    <span>Brand name</span>
                   </div>
                 {%- elsif product.vendor != blank -%}
                   {%- assign use_vendor_collection = block.settings.link_to_vendor_collection -%}
