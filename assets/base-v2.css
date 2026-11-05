@@ -89,11 +89,6 @@
   /* 文本最大宽度 */
   --max-width-block-text: 950px;
 
-  /* TODO: use {{}} to get font-family from shopify theme.liquid */
-  --body-font-family: "DM Sans", sans-serif;
-  --body-font-style: normal;
-  --body-font-weight: 400;
-
   /* 标题字号（根据基准 + scale 计算） */
   --heading-font-size-small: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 0.7);
   --heading-font-size-medium: calc(var(--heading-base-size) * var(--mobile-scale-heading-font));
