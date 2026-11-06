@@ -118,8 +118,8 @@
         --font-heading-style: {{ settings.type_header_font.style }};
         --font-heading-weight: {{ settings.type_header_font.weight }};
 
-        --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }};
-        --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }};
+        --font-body-scale: {{ settings.body_scale | divided_by: 100.0 }}; /* 保留供 Dawn 原有代码兼容使用；自定义及整改组件统一使用 base-v2.css 的字号与缩放体系，不再引用此变量。 */
+        --font-heading-scale: {{ settings.heading_scale | times: 1.0 | divided_by: settings.body_scale }}; /* 保留供 Dawn 原有代码兼容使用；自定义及整改组件统一使用 base-v2.css 的字号与缩放体系，不再引用此变量。 */
 
         --media-padding: {{ settings.media_padding }}px;
         --media-border-opacity: {{ settings.media_border_opacity | divided_by: 100.0 }};
