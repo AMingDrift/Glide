@@ -76,7 +76,6 @@
 
   /* 字体基准值 */
   /* 全局字号缩放由主题设置控制，字号档位及移动端缩放仍由本文件管理。 */
-
   /* Dawn 标题比例已除以正文比例，乘回正文比例后得到独立的标题设置比例。 */
   --heading-base-size: calc(2rem * var(--font-body-scale) * var(--font-heading-scale));
   --body-base-size: calc(0.875rem * var(--font-body-scale));
