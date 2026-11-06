@@ -132,11 +132,22 @@
   }
 
   .am-footer__heading {
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     font-weight: 600;
     margin: 0 0 0.75rem;
     text-transform: uppercase;
     color: rgba(var(--color-foreground), 0.85);
+  }
+
+  .am-footer__text {
+    font-size: inherit;
+    color: rgba(var(--color-foreground), 0.8);
+  }
+
+  .am-footer__copyright {
+    font-size: var(--body-font-size-small);
+    margin: 0;
+    color: rgba(var(--color-foreground), 0.7);
   }
 
   .am-footer__text {
