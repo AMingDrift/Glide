@@ -134,7 +134,7 @@ body {
   font-family: var(--font-body-family);
   font-size: var(--body-font-size);
   font-style: var(--font-body-style);
-  font-weight: var(--body-font-weight);
+  font-weight: var(--font-body-weight);
   line-height: var(--line-height-body);
   overflow-x: hidden;
   overflow-y: scroll; /* 固定纵向滚动条，避免因滚动条出现/消失导致 layout shift */
