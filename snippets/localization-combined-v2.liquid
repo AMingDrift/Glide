@@ -109,12 +109,22 @@
     color: inherit;
   }
 
+  .lan-local-combined__summary .popup-pill__current {
+    font-size: var(--body-font-size-small);
+    line-height: var(--line-height-button);
+  }
+
   .lan-local-combined {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     min-width: 14rem;
     max-width: 16rem;
+    font-family: var(--font-body-family);
+    font-size: var(--body-font-size-small);
+    font-style: var(--font-body-style);
+    font-weight: var(--font-body-weight);
+    line-height: var(--line-height-body);
   }
 
   .lan-local-combined__section {
@@ -125,7 +135,7 @@
 
   .lan-local-combined__label {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: inherit;
     font-weight: 600;
     letter-spacing: 0.01em;
     text-transform: uppercase;
@@ -152,10 +162,12 @@
     display: block;
     width: 100%;
     padding: 0.375rem 0.5rem;
-    text-align: left;
-    font-size: 0.8125rem;
-    line-height: 1.25;
-    font-weight: normal;
+    text-align: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    line-height: var(--line-height-button);
     border-radius: 0.375rem;
     background: transparent;
     border: 0;
