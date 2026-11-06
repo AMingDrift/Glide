@@ -46,7 +46,17 @@
 
       <span hidden data-popup-content-length="{{ popup_content | strip | size }}"></span>
 
-      {% render 'popup-pill', summary_label: 'Language', summary_text: localization.language.endonym_name, summary_icon: 'globe', popup_label: 'Language', popup_alignment: 'end', max_height: 260, elevate_to_body: true, content: popup_content, is_header: true %}
+      {% render 'popup-pill',
+        summary_label: 'Language',
+        summary_text: localization.language.endonym_name,
+        summary_icon: 'globe',
+        popup_label: 'Language',
+        popup_alignment: 'end',
+        max_height: 260,
+        elevate_to_body: true,
+        content: popup_content,
+        is_header: true
+      %}
     {%- endform -%}
   </localization-form>
 {%- endif -%}
@@ -67,6 +77,11 @@
     padding: 0.25rem;
     max-height: 12rem;
     overflow-y: auto;
+    font-family: var(--font-body-family);
+    font-size: var(--body-font-size-small);
+    font-style: var(--font-body-style);
+    font-weight: var(--font-body-weight);
+    line-height: var(--line-height-body);
   }
 
   .lan-local__item {
@@ -82,10 +97,12 @@
     width: 100%;
     padding-inline: 0.5rem;
     padding-block: 0.375rem;
-    text-align: left;
-    font-size: 0.8125rem;
-    line-height: 1.25;
-    font-weight: normal;
+    text-align: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    line-height: var(--line-height-button);
     border-radius: 0.375rem;
     background: transparent;
     border: 0;
@@ -102,26 +119,25 @@
   }
 {% endstylesheet %}
 {% comment %}
+  This file has been rewritten to preserve the original behavior.
 
-This file has been rewritten to preserve the original behavior.
-
----
-Changes:
-- from: |-
-    {%
-            render 'popup-pill',
-            summary_label: 'Language',
-            summary_text: localization.language.endonym_name | capitalize,
-            summary_icon: 'globe',
-            popup_label: 'Language',
-            popup_alignment: 'end',
-            max_height: 260,
-            elevate_to_body: true,
-            content: popup_content,
-            is_header: true
-          %}
-  to: "{% render 'popup-pill', summary_label: 'Language', summary_text: localization.language.endonym_name,
-    summary_icon: 'globe', popup_label: 'Language', popup_alignment: 'end', max_height:
-    260, elevate_to_body: true, content: popup_content, is_header: true %}"
-  position: 1971..2226
+  ---
+  Changes:
+  - from: |-
+      {%
+              render 'popup-pill',
+              summary_label: 'Language',
+              summary_text: localization.language.endonym_name | capitalize,
+              summary_icon: 'globe',
+              popup_label: 'Language',
+              popup_alignment: 'end',
+              max_height: 260,
+              elevate_to_body: true,
+              content: popup_content,
+              is_header: true
+            %}
+    to: "{% render 'popup-pill', summary_label: 'Language', summary_text: localization.language.endonym_name,
+      summary_icon: 'globe', popup_label: 'Language', popup_alignment: 'end', max_height:
+      260, elevate_to_body: true, content: popup_content, is_header: true %}"
+    position: 1971..2226
 {% endcomment %}
