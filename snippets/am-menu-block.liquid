@@ -7,7 +7,6 @@
 {% liquid
   assign menu_desktop_layout = block.settings.desktop_layout | default: 'vertical'
   assign menu_columns_span = block.settings.columns_wide_desktop | default: 1
-  assign menu_open_mobile = block.settings.open_by_default_mobile | default: false
 %}
 
 {% capture menu_block_list %}
