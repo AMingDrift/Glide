@@ -33,6 +33,9 @@
   {{ block.shopify_attributes }}
 >
   <div class="am-footer__menu-collapsible">
+    {% liquid
+      assign menu_open_mobile = block.settings.open_by_default_mobile | default: false
+    %}
     {% render 'collapsible-block',
       heading: block.settings.heading,
       icon: 'none',
