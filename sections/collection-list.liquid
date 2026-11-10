@@ -72,15 +72,14 @@
                </a>
 
                <div class="collection-list-v2__info">
-                 <h3 class="collection-list-v2__title">
-                   <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
-                 </h3>
-                 {% if collection.all_products_count > 0 %}
-                   <p class="collection-list-v2__product-count">
-                     {{ collection.all_products_count }}
-                     {{ collection.all_products_count | pluralize: 'product', 'products' }}
-                   </p>
-                 {% endif %}
+                 <h3 class="collection-list-v2__title u-text-block">
+  <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+</h3>
+{% if collection.all_products_count > 0 %}
+  <p class="collection-list-v2__product-count">
+    {{ 'collection_list.product_count' | t: count: collection.all_products_count }}
+  </p>
+{% endif %}
                </div>
              </article>
            {% endif %}
