@@ -23,12 +23,17 @@
       style="--animation-order: 2;"
     {% endif %}
   >
-    <div class="featured-collection-v2__header-text">
+    <div class="featured-collection-v2__header-text u-text-block">
       {% if section.settings.heading != blank %}
-        <h2 class="featured-collection-v2__heading">{{ section.settings.heading | escape }}</h2>
+        <h2 class="featured-collection-v2__heading heading--small">
+          {{ section.settings.heading | escape }}
+        </h2>
       {% endif %}
+
       {% if section.settings.subheading != blank %}
-        <p class="featured-collection-v2__subheading">{{ section.settings.subheading | escape }}</p>
+        <p class="featured-collection-v2__subheading">
+          {{ section.settings.subheading | escape }}
+        </p>
       {% endif %}
     </div>
 
@@ -37,7 +42,7 @@
         href="{{ collection.url }}"
         class="button button--secondary featured-collection-v2__view-all-button"
       >
-        View all products
+        {{ 'featured_collection.view_all' | t }}
       </a>
     {% endif %}
   </div>
@@ -65,13 +70,13 @@
     %}
   {% else %}
     <p
-      class="featured-collection-v2__empty{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+      class="featured-collection-v2__empty u-text-block{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
       {% if settings.animations_reveal_on_scroll %}
         data-cascade
         style="--animation-order: 2;"
       {% endif %}
     >
-      No products found in this collection.
+      {{ 'featured_collection.empty' | t }}
     </p>
   {% endif %}
 </section>
@@ -96,7 +101,6 @@
   }
 
   .featured-collection-v2__heading {
-    font-size: 1.5rem;
     color: inherit;
     margin: 0 0 0.35rem;
   }
