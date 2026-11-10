@@ -1,5 +1,5 @@
 {% doc %}
-  Renders the cart summary inside a cart section that provides a data-cart-section root and discount data for Ajax updates.
+  Renders the cart summary inside a cart section providing a data-cart-section root and discount data for Ajax updates.
 
   @example
   {% render 'am-cart-summary' %}
@@ -19,6 +19,7 @@
     row_class: 'am-main-cart-items__discount-input-row'
   %}
 {%- endcapture -%}
+
 <aside
   class="am-main-cart-items__summary"
   aria-label="{{ 'cart.summary.aria_label' | t }}"
@@ -48,7 +49,7 @@
 
       <div class="am-main-cart-items__summary-divider"></div>
 
-      <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--estimated">
+      <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--estimated text--large">
         <span class="am-main-cart-items__summary-label">
           {{ 'cart.summary.estimated_total' | t }}
         </span>
@@ -57,7 +58,7 @@
         </span>
       </div>
 
-      <p class="am-main-cart-items__summary-note">
+      <p class="am-main-cart-items__summary-note text--small u-text-block">
         {% if cart.taxes_included and shop.shipping_policy.body != blank %}
           {{ 'cart.summary.taxes_included_and_shipping_at_checkout' | t }}
         {% elsif cart.taxes_included %}
@@ -82,7 +83,6 @@
 
 {% stylesheet %}
   .am-main-cart-items__summary-heading {
-    font-size: var(--body-font-size-large);
     font-weight: 600;
     margin-bottom: 0.75rem;
     color: rgba(var(--color-foreground), 1);
@@ -116,7 +116,6 @@
 
   .am-main-cart-items__summary-row--estimated {
     font-weight: 600;
-    font-size: var(--body-font-size-large);
   }
 
   .am-main-cart-items__summary-label {
@@ -135,7 +134,6 @@
 
   .am-main-cart-items__summary-note {
     margin: 0;
-    font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.7);
   }
 
