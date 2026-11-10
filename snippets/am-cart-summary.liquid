@@ -1,16 +1,9 @@
-{%- comment -%}
-  Cart summary snippet.
-  Renders the cart order summary (discount code, discount amount, estimated total, taxes note, checkout button)
-  for use inside the main cart section.
+{% doc %}
+  Renders the cart summary inside a cart section that provides a data-cart-section root and discount data for Ajax updates.
 
-  Usage:
+  @example
   {% render 'am-cart-summary' %}
-
-  This snippet assumes it is rendered inside a cart section that:
-  - Provides a [data-cart-section] root container.
-  - Adds data-cart-url="{{ routes.cart_url }}" on that container or on the section element.
-  - Uses [data-cart-total] for the totals area so Ajax cart updates can patch it.
-{%- endcomment -%}
+{% enddoc %}
 
 {%- capture cart_discount_collapsible_content -%}
   {% render 'components-input-button-group',
