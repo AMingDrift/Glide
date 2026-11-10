@@ -149,6 +149,14 @@
     );
     transition: box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
     color: rgb(var(--color-foreground, 255, 255, 255));
+    font-size: var(--body-font-size);
+  }
+
+  .product__quantity-button,
+  .product__quantity-input {
+    font-family: inherit;
+    font-style: inherit;
+    font-weight: inherit;
   }
 
   .product__quantity-button {
@@ -160,7 +168,7 @@
     background: transparent;
     border: 0;
     cursor: pointer;
-    font-size: 1.1rem;
+    font-size: var(--body-font-size-large);
     line-height: 1;
     color: inherit;
     outline: none;
@@ -189,13 +197,15 @@
     box-shadow: none;
     background: transparent;
     padding: 0 4px;
-    font-size: 0.9rem;
+    font-size: inherit;
     color: inherit;
     -moz-appearance: textfield;
     -webkit-appearance: none;
     appearance: none;
     height: var(--am-quantity-height);
-    line-height: var(--am-quantity-height);
+
+    /* 行高独立于控件高度，避免 auto 成为无效的 line-height。 */
+    line-height: var(--line-height-button);
   }
 
   .product__quantity-input:focus {
