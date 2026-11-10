@@ -1,15 +1,11 @@
-{% comment %} snippets/am-cart-line-item-product.liquid {% endcomment %}
 {% comment %}
-  负责渲染 cart line item 的「商品信息部分」，用于：
-    - Cart 页面 product 列（mode: 'table'）
-    - Cart Drawer 列表行（mode: 'drawer'）
+  商品信息，供购物车页面和 Cart Drawer 共用。
 
   参数：
-    - item: line item 对象（必填）
-    - index0: 行索引（可选，默认 0）
-    - mode: 'table' | 'drawer'
+    - item: line item 对象
+    - index0: 行索引，默认 0
+    - mode: 'table' | 'drawer'，默认 'table'
 {% endcomment %}
-{% comment %} TODO: 移动端适配  {% endcomment %}
 
 {% assign item = item | default: line_item %}
 {% assign index0 = index0 | default: 0 %}
@@ -35,29 +31,25 @@
   <div class="am-cart-line-item__details">
     <a
       href="{{ item.url }}"
-      class="am-cart-line-item__title"
+      class="am-cart-line-item__title text--large u-text-block"
     >
       {{ item.product.title }}
     </a>
 
-    {%- comment -%}
-      Drawer 模式：在标题下方显示当前单价（现价 + 划线原价）
-    {%- endcomment -%}
+    {% comment %} Drawer 模式：标题下显示当前单价。 {% endcomment %}
     {% if is_drawer %}
-      <div class="am-cart-line-item__unit-prices am-cart-line-item__unit-prices--drawer">
+      <div class="am-cart-line-item__unit-prices am-cart-line-item__unit-prices--drawer u-text-block">
         <span class="am-cart-line-item__unit-price--current">
           {{ item.final_price | money_with_currency }}
         </span>
       </div>
     {% endif %}
 
-    {%- comment -%}
-      行级折扣标签
-    {%- endcomment -%}
+    {% comment %} 行级折扣标签 {% endcomment %}
     {% if item.line_level_discount_allocations.size > 0 %}
       <div class="am-cart-line-item__discounts">
         {% for discount_allocation in item.line_level_discount_allocations %}
-          <span class="am-cart-line-item__discount-badge">
+          <span class="am-cart-line-item__discount-badge u-text-block">
             {{ discount_allocation.discount_application.title }}
           </span>
         {% endfor %}
@@ -65,63 +57,62 @@
     {% endif %}
 
     {% capture item_details %}
-  {% if item.variant and item.product.options_with_values.size > 0 %}
-    {% assign variant_values = item.variant.options %}
+      {% if item.variant and item.product.options_with_values.size > 0 %}
+        {% assign variant_values = item.variant.options %}
 
-    {% for option in item.product.options_with_values %}
-      {% assign option_index = forloop.index0 %}
-      {% assign option_value = variant_values[option_index] %}
+        {% for option in item.product.options_with_values %}
+          {% assign option_index = forloop.index0 %}
+          {% assign option_value = variant_values[option_index] %}
 
-      {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
-        <div class="am-cart-line-item__property">
-          <dt class="am-cart-line-item__property-label">
-            {{ option.name | escape }}:
-          </dt>
-          <dd class="am-cart-line-item__property-value">
-            {{ option_value | escape }}
-          </dd>
-        </div>
+          {% if option_value and option.name != 'Title' and option_value != 'Default Title' %}
+            <div class="am-cart-line-item__property">
+              <dt class="am-cart-line-item__property-label">
+                {{ option.name | escape }}:
+              </dt>
+              <dd class="am-cart-line-item__property-value">
+                {{ option_value | escape }}
+              </dd>
+            </div>
+          {% endif %}
+        {% endfor %}
       {% endif %}
-    {% endfor %}
-  {% endif %}
 
-  {% for property in item.properties %}
-    {% if property.first == 'Send as a gift' %}
-      {% continue %}
-    {% endif %}
+      {% for property in item.properties %}
+        {% if property.first == 'Send as a gift' %}
+          {% continue %}
+        {% endif %}
 
-    {% if property.last != blank %}
-      <div class="am-cart-line-item__property">
-        <dt class="am-cart-line-item__property-label">
-          {{ property.first | escape }}:
-        </dt>
-        <dd class="am-cart-line-item__property-value">
-          {{ property.last | escape }}
-        </dd>
-      </div>
-    {% endif %}
-  {% endfor %}
-{% endcapture %}
+        {% if property.last != blank %}
+          <div class="am-cart-line-item__property">
+            <dt class="am-cart-line-item__property-label">
+              {{ property.first | escape }}:
+            </dt>
+            <dd class="am-cart-line-item__property-value">
+              {{ property.last | escape }}
+            </dd>
+          </div>
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
 
     {% assign item_details = item_details | strip %}
 
     {% if item_details != blank %}
-      <dl class="am-cart-line-item__properties">
+      <dl class="am-cart-line-item__properties u-text-block">
         {{ item_details }}
       </dl>
     {% endif %}
 
     {% if item.selling_plan_allocation %}
-      <p class="am-cart-line-item__selling-plan">
+      <p class="am-cart-line-item__selling-plan u-text-block">
         {{ item.selling_plan_allocation.selling_plan.name | escape }}
       </p>
     {% endif %}
 
-    {%- comment -%}
-      移动端数量 + 删除控件：
-      - table 模式：默认只在小屏 CSS 下显示
-      - drawer 模式：所有视口都显示，所以添加强制显示的类
-    {%- endcomment -%}
+    {% comment %}
+      table：仅在小屏显示。
+      drawer：所有视口显示。
+    {% endcomment %}
     <div class="am-cart-line-item__mobile-controls{% if is_drawer %} am-cart-line-item__mobile-controls--force-show{% endif %}">
       <div class="am-cart-line-item__mobile-quantity">
         {% render 'am-quantity-input',
@@ -187,13 +178,12 @@
     max-width: 100%;
   }
 
+  /* 字号由 text--large 管理，折行由 u-text-block 管理。 */
   .am-cart-line-item__title {
-    font-size: 1rem;
     font-weight: 500;
     color: rgba(var(--color-foreground), 1);
     text-decoration: none;
     display: inline-flex;
-    overflow-wrap: anywhere;
   }
 
   .am-cart-line-item__title:hover {
@@ -210,21 +200,26 @@
   .am-cart-line-item__discount-badge {
     display: inline-flex;
     align-items: center;
+    min-width: 0;
+    max-width: 100%;
     padding: 0.125rem 0.4rem;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
     line-height: 1.2;
     background: rgba(var(--color-accent, 0, 128, 96), 0.08);
     color: rgba(var(--color-accent-foreground, var(--color-foreground)), 0.9);
-    white-space: nowrap;
+    white-space: normal;
   }
 
+  /* 规格字号、行高与折行由父容器统一管理。 */
   .am-cart-line-item__properties {
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
     margin: 0;
     padding: 0;
+    font-size: var(--body-font-size-small);
+    line-height: 1.4;
   }
 
   .am-cart-line-item__property {
@@ -232,8 +227,6 @@
     flex-wrap: wrap;
     row-gap: 0;
     column-gap: 0.25rem;
-    font-size: 0.75rem;
-    line-height: 1.4;
   }
 
   .am-cart-line-item__property-label,
@@ -241,7 +234,6 @@
     flex: 0 1 auto;
     min-width: 0;
     max-width: 100%;
-    overflow-wrap: anywhere;
   }
 
   .am-cart-line-item__property-label {
@@ -255,24 +247,28 @@
   }
 
   .am-cart-line-item__selling-plan {
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     color: rgba(var(--color-foreground), 0.65);
   }
 
-  .am-cart-line-item__unit-prices {
+  /* 商品信息与购物车表格共用价格样式，统一引用正文档位。 */
+  .am-cart-line-item__unit-prices,
+  .am-cart-line-item__price {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
   }
 
-  .am-cart-line-item__unit-price--current {
+  .am-cart-line-item__unit-price--current,
+  .am-cart-line-item__price--current {
     font-weight: 500;
     color: rgba(var(--color-foreground), 1);
   }
 
-  .am-cart-line-item__unit-price--compare {
-    font-size: 0.75rem;
+  .am-cart-line-item__unit-price--compare,
+  .am-cart-line-item__price--compare {
+    font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.6);
     text-decoration: line-through;
   }
@@ -285,29 +281,11 @@
     display: none;
   }
 
-  .am-cart-line-item__price {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    font-size: 0.875rem;
-  }
-
-  .am-cart-line-item__price--current {
-    font-weight: 500;
-    color: rgba(var(--color-foreground), 1);
-  }
-
-  .am-cart-line-item__price--compare {
-    font-size: 0.75rem;
-    color: rgba(var(--color-foreground), 0.6);
-    text-decoration: line-through;
-  }
-
   .am-cart-line-item__remove {
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: inherit;
     text-decoration: none;
     padding: 0;
     color: rgba(var(--color-foreground), 1);
