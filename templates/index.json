@@ -16,7 +16,7 @@
           "type": "heading",
           "settings": {
             "heading": "Image banner",
-            "heading_size": "h0"
+            "heading_size": "medium"
           }
         },
         "text": {
@@ -159,7 +159,12 @@
       "blocks": {
         "vendor_TNHgQn": {
           "type": "vendor",
-          "settings": {}
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "open_in_new_tab": false,
+            "link": ""
+          }
         },
         "title_FkVQcH": {
           "type": "title",
@@ -188,7 +193,11 @@
         },
         "buy_buttons_bBKyi3": {
           "type": "buy_buttons",
-          "settings": {}
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient_form": false
+          }
         },
         "text_with_icon_xegUd9": {
           "type": "text_with_icon",
@@ -219,10 +228,13 @@
         "product": "the-3p-fulfilled-snowboard",
         "use_custom_color_scheme": false,
         "color_scheme": "scheme-4",
+        "desktop_width": "am-page-width",
         "enable_sticky_columns": true,
         "media_size": "media-size--medium",
         "media_layout": "grid",
+        "image_ratio": "standard",
         "enable_image_zoom": true,
+        "show_sound_control": false,
         "enable_video_looping": true
       }
     },
@@ -231,7 +243,12 @@
       "blocks": {
         "vendor_6VHq7E": {
           "type": "vendor",
-          "settings": {}
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "open_in_new_tab": false,
+            "link": ""
+          }
         },
         "title_r8TFC9": {
           "type": "title",
@@ -260,7 +277,11 @@
         },
         "buy_buttons_44dN4K": {
           "type": "buy_buttons",
-          "settings": {}
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient_form": false
+          }
         },
         "text_with_icon_8qhfJA": {
           "type": "text_with_icon",
@@ -291,10 +312,13 @@
         "product": "短袖t恤",
         "use_custom_color_scheme": false,
         "color_scheme": "",
+        "desktop_width": "am-page-width",
         "enable_sticky_columns": true,
         "media_size": "media-size--medium",
         "media_layout": "carousel",
+        "image_ratio": "standard",
         "enable_image_zoom": true,
+        "show_sound_control": false,
         "enable_video_looping": false
       }
     },
@@ -303,7 +327,12 @@
       "blocks": {
         "vendor_wG6Gff": {
           "type": "vendor",
-          "settings": {}
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "open_in_new_tab": false,
+            "link": ""
+          }
         },
         "title_mzJWBr": {
           "type": "title",
@@ -332,7 +361,11 @@
         },
         "buy_buttons_MVFGD9": {
           "type": "buy_buttons",
-          "settings": {}
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient_form": false
+          }
         },
         "text_with_icon_yzkq9R": {
           "type": "text_with_icon",
@@ -363,10 +396,13 @@
         "product": "",
         "use_custom_color_scheme": false,
         "color_scheme": "",
+        "desktop_width": "am-page-width",
         "enable_sticky_columns": true,
         "media_size": "media-size--medium",
         "media_layout": "carousel",
+        "image_ratio": "standard",
         "enable_image_zoom": true,
+        "show_sound_control": false,
         "enable_video_looping": false
       }
     },
