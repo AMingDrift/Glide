@@ -1,20 +1,23 @@
-{% comment %} sections/main-cart-items.liquid (was sections/am-main-cart-items.liquid) {% endcomment %}
+{% comment %} sections/main-cart-items.liquid {% endcomment %}
 
 <section
   id="am-main-cart-items"
-  class="am-main-cart-items am-page-width u-text-block"
+  class="am-main-cart-items am-page-width"
   data-cart-section
   data-section-type="am-main-cart-items"
   data-cart-url="{{ routes.cart_url }}"
 >
   <div class="am-main-cart-items__inner">
-    <h1 class="am-main-cart-items__heading">{{ 'cart.items.heading' | t }}</h1>
+    <h1 class="am-main-cart-items__heading heading--medium u-text-block">
+      {{ 'cart.items.heading' | t }}
+    </h1>
 
     {% if cart == empty %}
-      <div class="am-main-cart-items__empty-state">
-        <p class="am-main-cart-items__empty-text">
+      <div class="am-main-cart-items__empty-state u-text-center">
+        <p class="am-main-cart-items__empty-text text--large u-text-block">
           {{ 'cart.items.empty' | t }}
         </p>
+
         <a
           href="{{ routes.all_products_collection_url | default: routes.root_url }}"
           class="button"
@@ -38,31 +41,31 @@
                 <tr role="row">
                   <th
                     scope="col"
-                    class="am-main-cart-items__column am-main-cart-items__column--product"
+                    class="am-main-cart-items__column am-main-cart-items__column--product u-text-left"
                   >
                     {{ 'cart.items.column_product' | t }}
                   </th>
                   <th
                     scope="col"
-                    class="am-main-cart-items__column am-main-cart-items__column--price"
+                    class="am-main-cart-items__column am-main-cart-items__column--price u-text-left"
                   >
                     {{ 'cart.items.column_price' | t }}
                   </th>
                   <th
                     scope="col"
-                    class="am-main-cart-items__column am-main-cart-items__column--quantity"
+                    class="am-main-cart-items__column am-main-cart-items__column--quantity u-text-left"
                   >
                     {{ 'cart.items.column_quantity' | t }}
                   </th>
                   <th
                     scope="col"
-                    class="am-main-cart-items__column am-main-cart-items__column--summary"
+                    class="am-main-cart-items__column am-main-cart-items__column--summary u-text-left"
                   >
                     {{ 'cart.items.column_total' | t }}
                   </th>
                   <th
                     scope="col"
-                    class="am-main-cart-items__column am-main-cart-items__column--actions"
+                    class="am-main-cart-items__column am-main-cart-items__column--actions u-text-center"
                   ></th>
                 </tr>
               </thead>
@@ -83,36 +86,26 @@
 </section>
 
 {% stylesheet %}
-  .am-main-cart-items {
-  }
-
-  .am-main-cart-items__inner {
-  }
-
   .am-main-cart-items__heading {
-    font-size: 2rem;
     font-weight: 600;
     margin-bottom: 1.5rem;
     color: rgba(var(--color-foreground), 1);
   }
 
-  /* 空购物车状态 */
   .am-main-cart-items__empty-state {
     min-height: 320px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
     gap: 1rem;
   }
 
   .am-main-cart-items__empty-text {
-    font-size: 1rem;
     color: rgba(var(--color-foreground), 0.75);
   }
 
-  /* 主内容布局：左侧列表 + 右侧 summary（summary 本身的样式在 snippet 中） */
+  /* 主内容布局：列表 + summary */
   .am-main-cart-items__content {
     display: flex;
     flex-direction: row;
@@ -130,11 +123,12 @@
     margin-left: 2rem;
   }
 
-  /* 表格和行样式 */
+  /* 表格继承全局正文字号，不建立独立字号体系。 */
   .am-main-cart-items__table {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
+    font-size: inherit;
   }
 
   .am-main-cart-items__header {
@@ -142,9 +136,8 @@
   }
 
   .am-main-cart-items__column {
-    text-align: left;
     padding: 0.75rem 0.5rem;
-    font-size: 0.875rem;
+    font-size: inherit;
     font-weight: 500;
     color: rgba(var(--color-foreground), 0.7);
   }
@@ -210,21 +203,18 @@
   .am-main-cart-items__column--actions,
   .am-main-cart-items__cell--actions {
     width: 24px;
-    text-align: center;
   }
 
+  /* 单元格由 snippet 输出；暂保留对齐，待关联文件统一接入工具类。 */
+  .am-main-cart-items__cell--actions,
   .am-main-cart-items__cell--quantity {
     text-align: center;
   }
 
   @media (max-width: 768px) {
-    /* 列显示控制：移动端隐藏部分列 */
     .am-main-cart-items__column--price,
     .am-main-cart-items__column--quantity,
-    .am-main-cart-items__column--actions {
-      display: none;
-    }
-
+    .am-main-cart-items__column--actions,
     .am-main-cart-items__cell--price,
     .am-main-cart-items__cell--quantity,
     .am-main-cart-items__cell--actions {
@@ -235,10 +225,8 @@
       padding: 0.75rem 0.5rem;
     }
 
-    .am-main-cart-items__column--summary {
-      text-align: right;
-    }
-
+    /* 仅移动端改变合计对齐，现有工具类没有响应式变体。 */
+    .am-main-cart-items__column--summary,
     .am-main-cart-items__cell--summary {
       text-align: right;
     }
@@ -252,7 +240,6 @@
       gap: 0.25rem;
     }
 
-    /* 移动端：上下布局（列表上，summary 下） */
     .am-main-cart-items__content {
       flex-direction: column;
       gap: 1.5rem;
@@ -263,9 +250,7 @@
       margin-left: 0;
       width: 100%;
     }
-  }
 
-  @media (max-width: 768px) {
     .am-main-cart-items__content-main {
       flex: 0 0 auto;
       width: 100%;
