@@ -19,10 +19,14 @@
   >
     <div class="collection-list-v2__header-text">
       {% if section.settings.heading != blank %}
-        <h2 class="collection-list-v2__heading">{{ section.settings.heading | escape }}</h2>
+        <h2 class="collection-list-v2__heading heading--small u-text-block">
+          {{ section.settings.heading | escape }}
+        </h2>
       {% endif %}
       {% if section.settings.subheading != blank %}
-        <p class="collection-list-v2__subheading">{{ section.settings.subheading | escape }}</p>
+        <p class="collection-list-v2__subheading u-text-block">
+          {{ section.settings.subheading | escape }}
+        </p>
       {% endif %}
     </div>
 
