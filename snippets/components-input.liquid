@@ -101,14 +101,13 @@
 
 {% stylesheet %}
   .components-input {
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     color: rgba(var(--color-foreground), 1);
   }
 
   .components-input__label {
     display: block;
     margin-bottom: 0.35rem;
-    font-size: 0.875rem;
     color: rgba(var(--color-foreground), 0.75);
   }
 
@@ -119,7 +118,10 @@
     border: 1px solid rgba(var(--color-foreground), 0.15);
     background-color: rgba(var(--color-background), 1);
     color: rgba(var(--color-foreground), 1);
-    font-size: 0.875rem;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
   }
 
   .components-input__field::placeholder {
@@ -132,18 +134,19 @@
     box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.15);
   }
 
-  .components-input__help {
+  .components-input__help,
+  .components-input__error {
     margin-top: 0.35rem;
     margin-bottom: 0;
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
+  }
+
+  .components-input__help {
     color: rgba(var(--color-foreground), 0.6);
   }
 
   .components-input__error {
-    margin-top: 0.35rem;
-    margin-bottom: 0;
-    font-size: 0.75rem;
-    color: rgb(220, 38, 38); /* 轻微红色，可根据主题变量调整 */
+    color: rgb(220, 38, 38);
   }
 
   .components-input--error .components-input__field {
