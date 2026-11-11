@@ -36,7 +36,14 @@
       {% if search.sort_options.size > 1 %}
         <div class="search-controls__sort-wrapper">
           <span class="search-controls__sort-prefix">{{ 'search.controls.sort_by' | t }}:</span>
-          {% render 'components-select', name: 'sort_by', label_text: 'search.controls.sort_by', options: search.sort_options, current_value: current_sort_by, popup_alignment: 'end', wrapper_class: 'search-controls__sort' %}
+          {% render 'components-select',
+            name: 'sort_by',
+            label_text: 'search.controls.sort_by',
+            options: search.sort_options,
+            current_value: current_sort_by,
+            popup_alignment: 'end',
+            wrapper_class: 'search-controls__sort'
+          %}
         </div>
       {% endif %}
     </div>
@@ -111,7 +118,15 @@
           <div class="search-controls__active-facets">
             {% for filter in search.filters %}
               {%- for filter_value in filter.active_values -%}
-                {% render 'components-badge', href: filter_value.url_to_remove, label: filter.label, value: filter_value.label, removable: true, remove_aria_label: 'search.controls.remove_filter', t: filter, variant_class: 'search-controls__badge' %}
+                {% render 'components-badge',
+                  href: filter_value.url_to_remove,
+                  label: filter.label,
+                  value: filter_value.label,
+                  removable: true,
+                  remove_aria_label: 'search.controls.remove_filter',
+                  t: filter,
+                  variant_class: 'search-controls__badge'
+                %}
               {%- endfor -%}
 
               {%- if filter.type == 'price_range' -%}
@@ -130,7 +145,14 @@
                     {%- endif -%}
                   {% endcapture %}
 
-                  {% render 'components-badge', href: filter.url_to_remove, label: filter.label, value: price_range_text, removable: true, remove_aria_label: 'search.controls.remove_price_filter', variant_class: 'search-controls__badge' %}
+                  {% render 'components-badge',
+                    href: filter.url_to_remove,
+                    label: filter.label,
+                    value: price_range_text,
+                    removable: true,
+                    remove_aria_label: 'search.controls.remove_price_filter',
+                    variant_class: 'search-controls__badge'
+                  %}
                 {%- endif -%}
               {%- endif -%}
             {% endfor %}
@@ -185,7 +207,6 @@
   }
 
   .search-controls__result-count {
-    font-size: 0.875rem;
     line-height: 1.4;
     opacity: 0.8;
   }
@@ -407,51 +428,50 @@
   })();
 {% endjavascript %}
 {% comment %}
+  This file has been rewritten to preserve the original behavior.
 
-This file has been rewritten to preserve the original behavior.
-
----
-Changes:
-- from: |-
-    {%
-                render 'components-select',
-                name: 'sort_by',
-                label_text: 'search.controls.sort_by' | t,
-                options: search.sort_options,
-                current_value: current_sort_by,
-                popup_alignment: 'end',
-                wrapper_class: 'search-controls__sort'
-              %}
-  to: "{% render 'components-select', name: 'sort_by', label_text: 'search.controls.sort_by',
-    options: search.sort_options, current_value: current_sort_by, popup_alignment:
-    'end', wrapper_class: 'search-controls__sort' %}"
-  position: 1440..1654
-- from: |-
-    {%
-                      render 'components-badge',
-                      href: filter_value.url_to_remove,
-                      label: filter.label,
-                      value: filter_value.label,
-                      removable: true,
-                      remove_aria_label: 'search.controls.remove_filter' | t: filter: filter.label, value: filter_value.label,
-                      variant_class: 'search-controls__badge'
-                    %}
-  to: "{% render 'components-badge', href: filter_value.url_to_remove, label: filter.label,
-    value: filter_value.label, removable: true, remove_aria_label: 'search.controls.remove_filter',
-    t: filter, variant_class: 'search-controls__badge' %}"
-  position: 4506..4740
-- from: |-
-    {%
+  ---
+  Changes:
+  - from: |-
+      {%
+                  render 'components-select',
+                  name: 'sort_by',
+                  label_text: 'search.controls.sort_by' | t,
+                  options: search.sort_options,
+                  current_value: current_sort_by,
+                  popup_alignment: 'end',
+                  wrapper_class: 'search-controls__sort'
+                %}
+    to: "{% render 'components-select', name: 'sort_by', label_text: 'search.controls.sort_by',
+      options: search.sort_options, current_value: current_sort_by, popup_alignment:
+      'end', wrapper_class: 'search-controls__sort' %}"
+    position: 1440..1654
+  - from: |-
+      {%
                         render 'components-badge',
-                        href: filter.url_to_remove,
+                        href: filter_value.url_to_remove,
                         label: filter.label,
-                        value: price_range_text | strip,
+                        value: filter_value.label,
                         removable: true,
-                        remove_aria_label: 'search.controls.remove_price_filter' | t,
+                        remove_aria_label: 'search.controls.remove_filter' | t: filter: filter.label, value: filter_value.label,
                         variant_class: 'search-controls__badge'
                       %}
-  to: "{% render 'components-badge', href: filter.url_to_remove, label: filter.label,
-    value: price_range_text, removable: true, remove_aria_label: 'search.controls.remove_price_filter',
-    variant_class: 'search-controls__badge' %}"
-  position: 5477..5698
+    to: "{% render 'components-badge', href: filter_value.url_to_remove, label: filter.label,
+      value: filter_value.label, removable: true, remove_aria_label: 'search.controls.remove_filter',
+      t: filter, variant_class: 'search-controls__badge' %}"
+    position: 4506..4740
+  - from: |-
+      {%
+                          render 'components-badge',
+                          href: filter.url_to_remove,
+                          label: filter.label,
+                          value: price_range_text | strip,
+                          removable: true,
+                          remove_aria_label: 'search.controls.remove_price_filter' | t,
+                          variant_class: 'search-controls__badge'
+                        %}
+    to: "{% render 'components-badge', href: filter.url_to_remove, label: filter.label,
+      value: price_range_text, removable: true, remove_aria_label: 'search.controls.remove_price_filter',
+      variant_class: 'search-controls__badge' %}"
+    position: 5477..5698
 {% endcomment %}
