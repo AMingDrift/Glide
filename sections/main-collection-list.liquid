@@ -1,7 +1,15 @@
-{% assign list_anchor_id = 'collection-list-v2-' | append: section.id %}
+{% liquid
+  assign per_page = settings.pagination_results_per_page | default: 24
+
+  if section.settings.use_custom_pagination and section.settings.results_per_page != blank
+    assign per_page = section.settings.results_per_page
+  endif
+
+  assign list_anchor_id = 'collection-list-v2-' | append: section.id
+%}
 
 <div class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-list gradient' %}">
-  {% paginate collections by section.settings.collections_per_page %}
+  {% paginate collections by per_page %}
     {% render 'collection-list-content', list_section: section, collection_items: collections, is_main: true %}
 
     {% render 'am-pagination',
@@ -100,13 +108,24 @@
       "default": "2"
     },
     {
+      "type": "header",
+      "content": "t:pagination.settings.header"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_pagination",
+      "label": "t:pagination.settings.use_custom_pagination",
+      "default": false
+    },
+    {
       "type": "range",
-      "id": "collections_per_page",
-      "label": "t:collection_listing.per_page",
+      "id": "results_per_page",
+      "label": "t:pagination.settings.results_per_page",
       "min": 4,
       "max": 48,
-      "step": 4,
-      "default": 24
+      "step": 2,
+      "default": 12,
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
     }
   ]
 }
