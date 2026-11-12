@@ -1,0 +1,142 @@
+{% doc %}
+  Renders a shared collection list.
+
+  @param {object} list_section - Owning section
+  @param {object[]} collection_items - Collections to render
+  @param {boolean} [is_main] - Render the collection listing page
+
+  @example
+  {% render 'collection-list-content', list_section: section, collection_items: section.settings.collections %}
+{% enddoc %}
+
+{% liquid
+  assign config = list_section.settings
+  assign layout = config.desktop_layout | default: 'carousel'
+
+  if is_main
+    assign layout = 'grid'
+  endif
+%}
+
+<div
+  id="collection-list-v2-{{ list_section.id }}"
+  class="collection-list-v2 color-{{ config.color_scheme }} gradient collection-list-v2--mobile-cols-{{ config.columns_mobile }} collection-list-v2--desktop-{{ layout }}{% if is_main %} collection-list-v2--main{% endif %}"
+  style="--mobile-columns: {{ config.columns_mobile }}; --desktop-columns: {{ config.columns_desktop | default: 4 }};"
+>
+  <div class="collection-list-v2__header">
+    <div class="collection-list-v2__header-text">
+      {% if config.heading != blank %}
+        {% if is_main %}
+          <h1 class="collection-list-v2__heading heading--small u-text-block">
+            {{ config.heading | escape }}
+          </h1>
+        {% else %}
+          <h2 class="collection-list-v2__heading heading--small u-text-block">
+            {{ config.heading | escape }}
+          </h2>
+        {% endif %}
+      {% elsif is_main %}
+        <h1 class="collection-list-v2__heading heading--small u-text-block">
+          {{ 'collection_listing.title' | t }}
+        </h1>
+      {% endif %}
+
+      {% if config.subheading != blank %}
+        <p class="collection-list-v2__subheading u-text-block">
+          {{ config.subheading | escape }}
+        </p>
+      {% endif %}
+    </div>
+
+    {% unless is_main %}
+      {% if collection_items.size > 0 and config.show_view_all and config.view_all_link != blank %}
+        <a
+          href="{{ config.view_all_link }}"
+          class="button button--secondary collection-list-v2__view-all-button"
+        >
+          {{ 'collection_listing.view_all' | t }}
+        </a>
+      {% endif %}
+    {% endunless %}
+  </div>
+
+  {% capture items_html %}
+    {% for item in collection_items %}
+      <article class="collection-list-v2__item carousel-core__item">
+        <a
+          href="{{ item.url }}"
+          class="collection-list-v2__image-link"
+          aria-label="{{ item.title | escape }}"
+        >
+          {% assign item_image = item.featured_image %}
+
+          <div class="collection-list-v2__image-wrapper">
+            {% if item_image %}
+              {{
+                item_image
+                | image_url: width: 800
+                | image_tag:
+                  loading: 'lazy',
+                  class: 'collection-list-v2__image',
+                  draggable: 'false',
+                  widths: '260, 400, 600, 800',
+                  sizes: '(min-width: 768px) 25vw, 100vw'
+              }}
+            {% else %}
+              <div
+                class="collection-list-v2__image collection-list-v2__image--placeholder"
+                aria-hidden="true"
+              >
+                {{ 'collection-1' | placeholder_svg_tag }}
+              </div>
+            {% endif %}
+          </div>
+        </a>
+
+        <div class="collection-list-v2__info">
+          {% if is_main %}
+            <h2 class="collection-list-v2__title u-text-block">
+              <a href="{{ item.url }}">{{ item.title | escape }}</a>
+            </h2>
+          {% else %}
+            <h3 class="collection-list-v2__title u-text-block">
+              <a href="{{ item.url }}">{{ item.title | escape }}</a>
+            </h3>
+          {% endif %}
+
+          {% if item.all_products_count > 0 %}
+            <p class="collection-list-v2__product-count">
+              {{ 'collection_listing.product_count' | t: count: item.all_products_count }}
+            </p>
+          {% endif %}
+        </div>
+      </article>
+    {% else %}
+      <p class="collection-list-v2__empty">
+        {% if is_main %}
+          {{ 'collection_listing.empty' | t }}
+        {% else %}
+          {{ 'collection_listing.none_selected' | t }}
+        {% endif %}
+      </p>
+    {% endfor %}
+  {% endcapture %}
+
+  {% if is_main %}
+    <div class="collection-list-v2__main-grid">
+      {{ items_html }}
+    </div>
+  {% elsif collection_items.size > 0 %}
+    {% render 'list-layout-wrapper',
+      items_html: items_html,
+      namespace: 'collection-list-v2',
+      section_id: list_section.id,
+      desktop_layout: layout,
+      mobile_columns: config.columns_mobile,
+      enable_autoplay: config.enable_autoplay,
+      autoplay_interval: config.autoplay_interval
+    %}
+  {% else %}
+    {{ items_html }}
+  {% endif %}
+</div>
