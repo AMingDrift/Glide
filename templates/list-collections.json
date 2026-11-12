@@ -10,12 +10,11 @@
 {
   "sections": {
     "main": {
-      "type": "collection-list",
-      "settings": {
-        "desktop_layout": "grid",
-        "show_view_all": false
-      }
+      "type": "main-collection-list",
+      "settings": {}
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
