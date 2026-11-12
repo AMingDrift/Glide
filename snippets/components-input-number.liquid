@@ -168,7 +168,7 @@
   }
 
   .c-input-number__label {
-    font-size: 0.85rem;
+    font-size: var(--body-font-size);
     color: rgba(var(--color-foreground), 0.9);
   }
 
@@ -182,14 +182,13 @@
     background-color: transparent;
     border: 1px solid rgba(var(--color-foreground), 0.15);
     color: rgba(var(--color-foreground), 1);
-    font-size: 1.1rem;
+    font-size: var(--body-font-size-large);
     font-weight: 500;
+    line-height: 1.2;
   }
 
   .c-input-number__currency {
     flex-shrink: 0;
-    font-size: 1.1rem;
-    line-height: 1.2;
     transform: translateY(1px);
   }
 
@@ -197,8 +196,10 @@
     background: transparent;
     border: none;
     color: inherit;
-    font-size: 1.1rem;
-    line-height: 1.2;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    line-height: inherit;
     font-weight: inherit;
     outline: none;
     width: 100%;
@@ -228,17 +229,18 @@
     appearance: textfield;
   }
 
-  .c-input-number__help {
+  .c-input-number__help,
+  .c-input-number__error {
     margin-top: 0.25rem;
     margin-bottom: 0;
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
+  }
+
+  .c-input-number__help {
     color: rgba(var(--color-foreground), 0.6);
   }
 
   .c-input-number__error {
-    margin-top: 0.25rem;
-    margin-bottom: 0;
-    font-size: 0.75rem;
     color: rgb(220, 38, 38);
   }
 

@@ -98,7 +98,7 @@
 
 {% stylesheet %}
   .am-breadcrumb {
-    font-size: 0.8125rem;
+    font-size: var(--body-font-size-small);
     margin-bottom: 2rem !important;
     color: rgba(var(--color-foreground), 0.7);
   }
@@ -110,7 +110,7 @@
     gap: 0.25rem;
     list-style: none;
     margin: 0;
-    padding: 0.75rem 1rem; /* 内边距放到 list 上 */
+    padding: 0.75rem 1rem;
     border-radius: 12px;
     background-color: rgba(var(--color-foreground), 0.1);
   }
@@ -126,13 +126,7 @@
   }
 
   .am-breadcrumb__link {
-    text-decoration: none;
     color: inherit;
-  }
-
-  .am-breadcrumb__link:hover,
-  .am-breadcrumb__link:focus-visible {
-    text-decoration: underline;
   }
 
   .am-breadcrumb__current {

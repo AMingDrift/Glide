@@ -14,9 +14,9 @@
   >
     {% if section.settings.heading != blank or section.settings.subheading != blank %}
       <div class="product-recommendations-v2__header">
-        <div class="product-recommendations-v2__header-text">
+        <div class="product-recommendations-v2__header-text u-text-block">
           {% if section.settings.heading != blank %}
-            <h2 class="product-recommendations-v2__heading">
+            <h2 class="product-recommendations-v2__heading heading--small">
               {{ section.settings.heading | escape }}
             </h2>
           {% endif %}
@@ -72,7 +72,6 @@
   }
 
   .product-recommendations-v2__heading {
-    font-size: 1.5rem;
     color: inherit;
     margin: 0 0 0.35rem;
   }

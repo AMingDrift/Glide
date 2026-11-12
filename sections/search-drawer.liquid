@@ -1,4 +1,4 @@
-{% comment %} sections/search-drawer.liquid (was sections/am-search-drawer.liquid) {% endcomment %}
+{% comment %} sections/search-drawer.liquid {% endcomment %}
 
 {% capture search_body %}
   <div class="am-main-search-drawer" data-search-drawer>
@@ -21,7 +21,7 @@
 
 {% capture search_footer %}
   {% render 'am-search-view-all-button',
-    button_class: 'am-main-search-drawer__view-all',
+    button_class: 'am-main-search-drawer__view-all u-text-center',
     input_selector: '#SearchDrawer-Input'
   %}
 {% endcapture %}
@@ -62,7 +62,7 @@
     border: none;
     outline: none;
     background: transparent;
-    font-size: 0.95rem;
+    font-size: var(--body-font-size);
     color: rgba(var(--color-foreground), 0.9);
     -webkit-appearance: none;
   }
@@ -117,7 +117,7 @@
   }
 
   .am-main-search-drawer__suggestions {
-    font-size: 0.85rem;
+    font-size: var(--body-font-size);
     color: rgba(var(--color-foreground), 0.7);
     display: flex;
     flex-direction: column;
@@ -130,12 +130,13 @@
     gap: 0.5rem;
   }
 
+  /* 保留 hidden 优先级，避免分组的 flex 显示规则覆盖隐藏状态。 */
   .am-main-search-drawer__group[hidden] {
     display: none !important;
   }
 
   .am-main-search-drawer__group-title {
-    font-size: 0.8rem;
+    font-size: var(--body-font-size-small);
     font-weight: 600;
     letter-spacing: 0.04em;
     color: rgba(var(--color-foreground), 0.7);
@@ -192,12 +193,11 @@
   }
 
   .am-main-search-drawer__item-vendor {
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.6);
   }
 
   .am-main-search-drawer__item-title {
-    font-size: 0.9rem;
     line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
@@ -205,13 +205,12 @@
   }
 
   .am-main-search-drawer__item-price {
-    font-size: 0.8rem;
+    font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.7);
   }
 
   .am-main-search-drawer__view-all {
     width: 100%;
-    text-align: center;
   }
 {% endstylesheet %}
 
