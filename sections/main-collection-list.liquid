@@ -1,0 +1,94 @@
+{% paginate collections by section.settings.collections_per_page %}
+  {% render 'collection-list-content', list_section: section, collection_items: collections, is_main: true %}
+
+  {% if paginate.pages > 1 %}
+    <nav
+      class="collection-list-pagination"
+      aria-label="{{ 'collection_listing.pagination' | t }}"
+    >
+      {% assign previous_label = 'collection_listing.previous' | t %}
+      {% assign next_label = 'collection_listing.next' | t %}
+
+      {{ paginate | default_pagination: previous: previous_label, next: next_label }}
+    </nav>
+  {% endif %}
+{% endpaginate %}
+
+{% stylesheet %}
+  .collection-list-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.2rem;
+    padding: 0 16px 32px;
+  }
+
+  .collection-list-pagination a,
+  .collection-list-pagination .current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: inherit;
+  }
+
+  .collection-list-pagination .current {
+    font-weight: 700;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:collection_listing.main_name",
+  "tag": "section",
+  "enabled_on": {
+    "templates": ["list-collections"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:collection_listing.color_scheme"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:collection_listing.heading"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:collection_listing.subheading"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:collection_listing.columns_desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:collection_listing.columns_mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "collections_per_page",
+      "label": "t:collection_listing.per_page",
+      "min": 12,
+      "max": 48,
+      "step": 12,
+      "default": 24
+    }
+  ]
+}
+{% endschema %}
