@@ -1,16 +1,3 @@
-{% doc %}
-  Renders a shared collection list.
-
-  @param {object} list_section - Owning section
-  @param {object[]} [collection_items] - Selected collections for non-main sections
-  @param {string} [rendered_items] - Pre-rendered cards for the main collection listing
-  @param {boolean} [is_main] - Render the collection listing page
-
-  @example
-  {% render 'collection-list-content', list_section: section, collection_items: section.settings.collections %}
-  @example
-  {% render 'collection-list-content', list_section: section, rendered_items: rendered_items, is_main: true %}
-{% enddoc %}
 {% liquid
   assign per_page = settings.pagination_results_per_page | default: 24
 
