@@ -1,0 +1,56 @@
+{% doc %}
+  Renders a collection card.
+
+  @param {collection} item - Collection to render
+  @param {boolean} [is_main] - Use a level-two heading
+{% enddoc %}
+
+<article class="collection-list-v2__item carousel-core__item">
+  <a
+    href="{{ item.url }}"
+    class="collection-list-v2__image-link"
+    aria-label="{{ item.title | escape }}"
+  >
+    {% assign item_image = item.featured_image %}
+
+    <div class="collection-list-v2__image-wrapper">
+      {% if item_image %}
+        {{
+          item_image
+          | image_url: width: 800
+          | image_tag:
+            loading: 'lazy',
+            class: 'collection-list-v2__image',
+            draggable: 'false',
+            widths: '260, 400, 600, 800',
+            sizes: '(min-width: 768px) 25vw, 100vw'
+        }}
+      {% else %}
+        <div
+          class="collection-list-v2__image collection-list-v2__image--placeholder"
+          aria-hidden="true"
+        >
+          {{ 'collection-1' | placeholder_svg_tag }}
+        </div>
+      {% endif %}
+    </div>
+  </a>
+
+  <div class="collection-list-v2__info">
+    {% if is_main %}
+      <h2 class="collection-list-v2__title u-text-block">
+        <a href="{{ item.url }}">{{ item.title | escape }}</a>
+      </h2>
+    {% else %}
+      <h3 class="collection-list-v2__title u-text-block">
+        <a href="{{ item.url }}">{{ item.title | escape }}</a>
+      </h3>
+    {% endif %}
+
+    {% if item.all_products_count > 0 %}
+      <p class="collection-list-v2__product-count">
+        {{ 'collection_listing.product_count' | t: count: item.all_products_count }}
+      </p>
+    {% endif %}
+  </div>
+</article>
