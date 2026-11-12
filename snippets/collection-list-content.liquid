@@ -144,70 +144,8 @@
     column-gap: 6px;
   }
 
-  .collection-list-v2__item {
-    display: flex;
-    flex-direction: column;
+  .collection-list-v2:not(.collection-list-v2--main) .collection-list-card {
     width: min(260px, 70vw);
-    min-width: 0;
-  }
-
-  .collection-list-v2__image-link {
-    display: block;
-  }
-
-  .collection-list-v2__image-wrapper {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.04);
-  }
-
-  .collection-list-v2__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    user-select: none;
-  }
-
-  .collection-list-v2__image--placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .collection-list-v2__image--placeholder svg {
-    max-width: 60%;
-    max-height: 60%;
-  }
-
-  .collection-list-v2__info {
-    margin-top: 0.75rem;
-    font-size: var(--body-font-size, 1.6rem);
-  }
-
-  .collection-list-v2__title {
-    font-size: inherit;
-    margin: 0 0 0.25rem;
-    color: inherit;
-    line-height: var(--line-height-heading, 1.2);
-  }
-
-  .collection-list-v2__title a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .collection-list-v2__title a:hover {
-    text-decoration: underline;
-  }
-
-  .collection-list-v2__product-count {
-    margin: 0;
-    font-size: var(--body-font-size-small, 1.4rem);
-    opacity: 0.7;
   }
 
   .collection-list-v2__empty {
@@ -223,17 +161,13 @@
     gap: 24px 12px;
   }
 
-  .collection-list-v2--main .collection-list-v2__item {
-    width: 100%;
-  }
-
   @media (min-width: 768px) {
     .collection-list-v2 {
       padding-block: 64px;
       padding-inline: 3rem;
     }
 
-    .collection-list-v2__item {
+    .collection-list-v2:not(.collection-list-v2--main) .collection-list-card {
       width: 260px;
     }
 
