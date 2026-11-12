@@ -10,7 +10,20 @@
 
 <div class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-list gradient' %}">
   {% paginate collections by per_page %}
-    {% render 'collection-list-content', list_section: section, collection_items: collections, is_main: true %}
+    {% capture rendered_items %}
+      {% for item in collections %}
+        {% render 'collection-list-card',
+          item: item,
+          is_main: true
+        %}
+      {% else %}
+        <p class="collection-list-v2__empty">
+          {{ 'collection_listing.empty' | t }}
+        </p>
+      {% endfor %}
+    {% endcapture %}
+
+    {% render 'collection-list-content', list_section: section, rendered_items: rendered_items, is_main: true %}
 
     {% render 'am-pagination',
       paginate: paginate,
