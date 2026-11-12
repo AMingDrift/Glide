@@ -1,26 +1,39 @@
-{% paginate collections by section.settings.collections_per_page %}
-  {% render 'collection-list-content', list_section: section, collection_items: collections, is_main: true %}
+<div class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-list gradient' %}">
+  {% paginate collections by section.settings.collections_per_page %}
+    {% render 'collection-list-content', list_section: section, collection_items: collections, is_main: true %}
 
-  {% if paginate.pages > 1 %}
-    <nav
-      class="collection-list-pagination"
-      aria-label="{{ 'collection_listing.pagination' | t }}"
-    >
-      {% assign previous_label = 'collection_listing.previous' | t %}
-      {% assign next_label = 'collection_listing.next' | t %}
+    {% if paginate.pages > 1 %}
+      <nav
+        class="collection-list-pagination"
+        aria-label="{{ 'collection_listing.pagination' | t }}"
+      >
+        {% assign previous_label = 'collection_listing.previous' | t %}
+        {% assign next_label = 'collection_listing.next' | t %}
 
-      {{ paginate | default_pagination: previous: previous_label, next: next_label }}
-    </nav>
-  {% endif %}
-{% endpaginate %}
+        {{ paginate | default_pagination: previous: previous_label, next: next_label }}
+      </nav>
+    {% endif %}
+  {% endpaginate %}
+</div>
 
 {% stylesheet %}
+  .main-collection-list {
+    color: rgb(var(--color-foreground));
+    background-color: rgb(var(--color-background));
+    background-image: var(--gradient-background);
+  }
+
+  .main-collection-list .collection-list-v2__image-wrapper {
+    background: rgba(var(--color-foreground), 0.04);
+  }
+
   .collection-list-pagination {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 1.2rem;
     padding: 0 16px 32px;
+    color: inherit;
   }
 
   .collection-list-pagination a,
@@ -47,9 +60,17 @@
   },
   "settings": [
     {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "t:collection_listing.use_custom_color_scheme",
+      "default": false
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:collection_listing.color_scheme"
+      "label": "t:collection_listing.color_scheme",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
     {
       "type": "text",
@@ -75,8 +96,14 @@
       "id": "columns_mobile",
       "label": "t:collection_listing.columns_mobile",
       "options": [
-        { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
       ],
       "default": "2"
     },
