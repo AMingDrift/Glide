@@ -1,175 +1,78 @@
-{% comment %} sections/collection-list.liquid (was sections/collection-list-v2.liquid) {% endcomment %}
-
-<section
-  class="collection-list-v2 color-{{ section.settings.color_scheme }} collection-list-v2--mobile-cols-{{ section.settings.columns_mobile }} collection-list-v2--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
-  id="collection-list-v2-{{ section.id }}"
-  {% if settings.animations_reveal_on_scroll %}
-    data-cascade
-    style="--animation-order: 1;"
-  {% endif %}
->
-  {%- assign selected_collections = section.settings.collections -%}
-
-  <div
-    class="collection-list-v2__header{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-    {% if settings.animations_reveal_on_scroll %}
-      data-cascade
-      style="--animation-order: 2;"
-    {% endif %}
-  >
-    <div class="collection-list-v2__header-text">
-      {% if section.settings.heading != blank %}
-        <h2 class="collection-list-v2__heading heading--small u-text-block">
-          {{ section.settings.heading | escape }}
-        </h2>
-      {% endif %}
-      {% if section.settings.subheading != blank %}
-        <p class="collection-list-v2__subheading u-text-block">
-          {{ section.settings.subheading | escape }}
-        </p>
-      {% endif %}
-    </div>
-
-    {% if selected_collections.size > 0
-      and section.settings.show_view_all
-      and section.settings.view_all_link != blank
-    %}
-      <a
-        href="{{ section.settings.view_all_link }}"
-        class="button button--secondary collection-list-v2__view-all-button"
-      >
-        View all collections
-      </a>
-    {% endif %}
-  </div>
-
-  {% if selected_collections.size > 0 %}
-    {% capture carousel_items %}
-         {% for collection in selected_collections %}
-           {% if collection %}
-             <article
-               class="collection-list-v2__item carousel-core__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-               {% if settings.animations_reveal_on_scroll %}
-                 data-cascade
-                 style="--animation-order: {{ forloop.index }};"
-               {% endif %}
-             >
-               <a href="{{ collection.url }}" class="collection-list-v2__image-link">
-                 {%- assign collection_image = collection.image | default: collection.products.first.featured_image -%}
-                 <div class="collection-list-v2__image-wrapper">
-                   {% if collection_image %}
-                     {{
-                       collection_image
-                       | image_url: width: 600
-                       | image_tag: loading: 'lazy', class: 'collection-list-v2__image', draggable: 'false'
-                     }}
-                   {% else %}
-                     <div class="collection-list-v2__image collection-list-v2__image--placeholder">
-                       {{ 'collection-1' | placeholder_svg_tag }}
-                     </div>
-                   {% endif %}
-                 </div>
-               </a>
-
-               <div class="collection-list-v2__info">
-                 <h3 class="collection-list-v2__title u-text-block">
-                   <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
-                 </h3>
-                 {% if collection.all_products_count > 0 %}
-                   <p class="collection-list-v2__product-count">
-                     {{ collection.all_products_count }}
-                     {{ collection.all_products_count | pluralize: 'product', 'products' }}
-                   </p>
-                 {% endif %}
-               </div>
-             </article>
-           {% endif %}
-         {% endfor %}
-       {% endcapture %}
-
-    {% render 'list-layout-wrapper',
-      items_html: carousel_items,
-      namespace: 'collection-list-v2',
-      section_id: section.id,
-      desktop_layout: section.settings.desktop_layout,
-      mobile_columns: section.settings.columns_mobile,
-      enable_autoplay: section.settings.enable_autoplay,
-      autoplay_interval: section.settings.autoplay_interval
-    %}
-  {% else %}
-    <p
-      class="collection-list-v2__empty{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-      {% if settings.animations_reveal_on_scroll %}
-        data-cascade
-        style="--animation-order: 2;"
-      {% endif %}
-    >
-      No collections selected.
-    </p>
-  {% endif %}
-</section>
+{% render 'collection-list-content', list_section: section, collection_items: section.settings.collections %}
 
 {% schema %}
 {
-  "name": "Collection list",
+  "name": "t:featured_collections.name",
   "tag": "section",
   "enabled_on": {
-    "templates": ["index", "collection", "list-collections", "product", "page"]
+    "templates": ["index", "collection", "product", "page"]
   },
   "settings": [
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:featured_collections.color_scheme",
       "default": "background-1"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading",
-      "default": "Collections"
+      "label": "t:featured_collections.heading",
+      "default": "t:featured_collections.default_heading"
     },
     {
       "type": "text",
       "id": "subheading",
-      "label": "Subheading",
-      "default": "Explore our curated collections."
+      "label": "t:featured_collections.subheading",
+      "default": "t:featured_collections.default_subheading"
     },
     {
       "type": "collection_list",
       "id": "collections",
-      "label": "Collections"
+      "label": "t:featured_collections.collections"
     },
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "Mobile columns",
+      "label": "t:featured_collections.columns_mobile",
       "options": [
-        { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
       ],
       "default": "1"
     },
     {
       "type": "select",
       "id": "desktop_layout",
-      "label": "Desktop layout",
+      "label": "t:featured_collections.desktop_layout",
       "options": [
-        { "value": "carousel", "label": "Carousel (slider)" },
-        { "value": "grid", "label": "Grid" }
+        {
+          "value": "carousel",
+          "label": "t:featured_collections.carousel"
+        },
+        {
+          "value": "grid",
+          "label": "t:featured_collections.grid"
+        }
       ],
       "default": "carousel"
     },
     {
       "type": "checkbox",
       "id": "enable_autoplay",
-      "label": "Enable auto-play",
+      "label": "t:featured_collections.enable_autoplay",
       "default": false
     },
     {
       "type": "range",
       "id": "autoplay_interval",
-      "label": "Auto-play interval (seconds)",
+      "label": "t:featured_collections.autoplay_interval",
       "min": 2,
       "max": 10,
       "step": 1,
@@ -178,19 +81,19 @@
     {
       "type": "checkbox",
       "id": "show_view_all",
-      "label": "Show \"View all collections\" link",
+      "label": "t:featured_collections.show_view_all",
       "default": true
     },
     {
       "type": "url",
       "id": "view_all_link",
-      "label": "View all collections link"
+      "label": "t:featured_collections.view_all_link"
     }
   ],
   "presets": [
     {
-      "name": "Collection list",
-      "category": "Collection"
+      "name": "t:featured_collections.name",
+      "category": "t:featured_collections.category"
     }
   ]
 }
