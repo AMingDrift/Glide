@@ -1,18 +1,14 @@
+{% assign list_anchor_id = 'collection-list-v2-' | append: section.id %}
+
 <div class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-list gradient' %}">
   {% paginate collections by section.settings.collections_per_page %}
     {% render 'collection-list-content', list_section: section, collection_items: collections, is_main: true %}
 
-    {% if paginate.pages > 1 %}
-      <nav
-        class="collection-list-pagination"
-        aria-label="{{ 'collection_listing.pagination' | t }}"
-      >
-        {% assign previous_label = 'collection_listing.previous' | t %}
-        {% assign next_label = 'collection_listing.next' | t %}
-
-        {{ paginate | default_pagination: previous: previous_label, next: next_label }}
-      </nav>
-    {% endif %}
+    {% render 'am-pagination',
+      paginate: paginate,
+      wrapper_class: 'main-collection-list__pagination',
+      anchor_id: list_anchor_id
+    %}
   {% endpaginate %}
 </div>
 
@@ -27,27 +23,23 @@
     background: rgba(var(--color-foreground), 0.04);
   }
 
-  .collection-list-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1.2rem;
+  .main-collection-list__pagination {
     padding: 0 16px 32px;
     color: inherit;
   }
 
-  .collection-list-pagination a,
-  .collection-list-pagination .current {
-    display: inline-flex;
-    align-items: center;
+  .main-collection-list__pagination .am-pagination__list {
+    flex-wrap: wrap;
     justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    color: inherit;
   }
 
-  .collection-list-pagination .current {
-    font-weight: 700;
+  .main-collection-list__pagination .am-pagination__link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .main-collection-list__pagination a.am-pagination__link {
+    color: inherit;
   }
 {% endstylesheet %}
 
