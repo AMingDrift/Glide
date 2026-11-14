@@ -59,17 +59,11 @@
       <div class="am-footer__secondary">
         {% if has_footer_country or has_footer_language %}
           <div class="am-footer__secondary-left">
-            {% comment %} TODO: 参照header.liquid中的 render 'am-localization-selector' {% endcomment %}
-            {% if has_footer_country and has_footer_language %}
-              {% render 'localization-combined-v2', id: 'FooterLocalizationForm' %}
-            {% else %}
-              {% if has_footer_country %}
-                {% render 'country-localization-v2', id: 'FooterCountryForm' %}
-              {% endif %}
-              {% if has_footer_language %}
-                {% render 'language-localization-v2', id: 'FooterLanguageForm' %}
-              {% endif %}
-            {% endif %}
+            {% render 'am-localization-selector',
+              enable_country: has_footer_country,
+              enable_language: has_footer_language,
+              context: 'Footer'
+            %}
           </div>
         {% endif %}
 
