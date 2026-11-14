@@ -108,27 +108,3 @@
     background-color: rgba(var(--color-foreground), 0.1);
   }
 {% endstylesheet %}
-{% comment %}
-  This file has been rewritten to preserve the original behavior.
-
-  ---
-  Changes:
-  - from: |-
-      {%
-              render 'popup-pill',
-              summary_label: 'Country or region',
-              summary_text: localization.country.name | append: ' (' | append: localization.country.currency.iso_code | append: ' ' | append: localization.country.currency.symbol | append: ')',
-              summary_icon: 'globe',
-              popup_label: 'Country or region',
-              popup_alignment: 'end',
-              max_height: 260,
-              elevate_to_body: true,
-              content: popup_content,
-              is_header: true
-            %}
-    to: "{% render 'popup-pill', summary_label: 'Country or region', summary_text: localization.country.name,
-      append: ')', summary_icon: 'globe', popup_label: 'Country or region', popup_alignment:
-      'end', max_height: 260, elevate_to_body: true, content: popup_content, is_header:
-      true %}"
-    position: 2016..2293
-{% endcomment %}
