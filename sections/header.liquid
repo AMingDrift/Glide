@@ -60,7 +60,7 @@
           <a
             href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
             class="am-header__icon am-header__icon--account small-hide"
-            aria-label="Account"
+            aria-label="{{ 'customer.account.title' | t | escape }}"
           >
             <span class="am-header__icon-inner">
               {% render 'icon-account' %}
