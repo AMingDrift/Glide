@@ -73,7 +73,7 @@
             <button
               type="button"
               class="am-header__icon am-header__icon--search"
-              aria-label="{{ 'search.general.title' | t }}"
+              aria-label="{{ 'search.general.title' | t | escape }}"
             >
               <span class="am-header__icon-inner">
                 {% render 'icon-search' %}
@@ -92,7 +92,7 @@
             <button
               type="button"
               class="am-header__icon am-header__icon--cart"
-              aria-label="{{ 'cart.items.heading' | t }}"
+              aria-label="{{ 'cart.general.title' | t | escape }}"
             >
               <span class="am-header__icon-inner">
                 {% render 'icon-cart' %}
@@ -108,19 +108,15 @@
   </div>
 </header>
 
-{%- comment -%}
-  Header Drawer：使用通用 am-drawer 组件
-{%- endcomment -%}
-
 {% capture header_drawer_body %}
   {% if section.settings.main_menu != blank %}
-  {% render 'am-header-nav-mobile',
-    menu: section.settings.main_menu,
-    enable_country: section.settings.enable_country_selector,
-    enable_language: section.settings.enable_language_selector,
-    show_account_icon: section.settings.show_account_icon
-  %}
-{% endif %}
+    {% render 'am-header-nav-mobile',
+      menu: section.settings.main_menu,
+      enable_country: section.settings.enable_country_selector,
+      enable_language: section.settings.enable_language_selector,
+      show_account_icon: section.settings.show_account_icon
+    %}
+  {% endif %}
 {% endcapture %}
 
 {% render 'am-drawer',
