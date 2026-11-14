@@ -1,26 +1,11 @@
-{%- comment -%}
-  am-header-menu-toggle.liquid
+{% doc %}
+  Renders the header mobile menu toggle.
+{% enddoc %}
 
-  Header 左侧菜单按钮（汉堡 / 关闭），负责 toggle #am-header-drawer：
-
-  - 点击按钮：
-    - 如果 drawer 已打开 → 调用 drawer.close()
-    - 如果 drawer 关闭 → 先准备 offset + overlay 行为，再 drawer.open()
-  - 通过 MutationObserver 监听 drawer class 变化，同步按钮 .is-open 状态
-  - CSS 在本 snippet 内定义，不依赖外部样式
-
-  依赖：
-  - header drawer id 固定为 "am-header-drawer"
-  - header 元素 class 为 ".am-header"
-{%- endcomment -%}
-
-{%- comment -%}
-  按钮 HTML：放在 header 左侧，调用此 snippet 即可
-{%- endcomment -%}
 <button
   class="am-header__icon am-header__icon--menu large-up-hide"
   type="button"
-  aria-label="Open menu"
+  aria-label="{{ 'navigation.header.open_menu' | t | escape }}"
   data-am-header-menu-toggle
 >
   <span class="am-header__icon-inner">
