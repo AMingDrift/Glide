@@ -81,7 +81,7 @@
       %}
       <div class="am-footer__bottom-inner">
         <p class="am-footer__copyright">
-          {{ 'footer.footer_copyright' | t: year: current_year, shop_name: shop.name }}
+          {{ 'footer.footer_copyright' | t: year: current_year, shop_name: shop.name | escape }}
         </p>
 
         {% if section.settings.show_footer_payment_icons %}
