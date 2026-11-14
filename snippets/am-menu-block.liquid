@@ -1,28 +1,23 @@
 {% doc %}
-  Renders a footer menu block with mobile collapsible behavior.
+  Reusable footer menu block with mobile collapsible behavior.
 
-  @param {block} block - The menu block from the section loop.
+  @param {block} block - The menu block object from a section loop.
 {% enddoc %}
 
 {% liquid
   assign menu_desktop_layout = block.settings.desktop_layout | default: 'vertical'
   assign menu_columns_span = block.settings.columns_wide_desktop | default: 1
-  assign menu_aria_label = block.settings.heading
-
-  if menu_aria_label == blank
-    assign menu_aria_label = 'footer.menu_aria_label' | t
-  endif
 %}
 
 {% capture menu_block_list %}
   {% if block.settings.menu != blank %}
     <ul
-      class="am-footer__menu am-footer__menu--{{ menu_desktop_layout | escape }} u-text-block"
-      aria-label="{{ menu_aria_label | escape }}"
+      class="am-footer__menu am-footer__menu--{{ menu_desktop_layout }} u-text-block"
+      aria-label="{{ block.settings.heading | default: 'footer.menu_aria_label' | t }}"
     >
       {% for link in block.settings.menu.links %}
         <li class="am-footer__menu-item">
-          <a href="{{ link.url | escape }}" class="am-footer__menu-link">
+          <a href="{{ link.url }}" class="am-footer__menu-link">
             {{ link.title | escape }}
           </a>
         </li>
