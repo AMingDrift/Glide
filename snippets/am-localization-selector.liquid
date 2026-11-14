@@ -1,21 +1,9 @@
 {% doc %}
-  Wrapper for localization selectors (language + country/region).
+  Renders the shared language and country selector wrapper.
 
-  Delegates actual UI to existing v2 snippets:
-  - localization-combined-v2
-  - country-localization-v2
-  - language-localization-v2
-
-  @param {boolean} enable_country
-  @param {boolean} enable_language
-  @param {string} context - 'header' | 'drawer' | 'announcement'
-
-  @example
-  {% render 'am-localization-selector',
-    enable_country: true,
-    enable_language: true,
-    context: 'header'
-  %}
+  @param {boolean} [enable_country] - Whether to enable country selection.
+  @param {boolean} [enable_language] - Whether to enable language selection.
+  @param {string} [context] - The placement: header, drawer, or announcement. Defaults to header.
 {% enddoc %}
 
 {% liquid
@@ -36,21 +24,21 @@
   endif
 %}
 
-{%- if show_country or show_language -%}
-  <div class="am-localization am-localization--{{ context_key }}">
-    {%- if show_country and show_language -%}
+{% if show_country or show_language %}
+  <div class="am-localization am-localization--{{ context_key | escape }}">
+    {% if show_country and show_language %}
       {% render 'localization-combined-v2', id: combined_id %}
-    {%- else -%}
-      {%- if show_country -%}
+    {% else %}
+      {% if show_country %}
         {% render 'country-localization-v2', id: country_id %}
-      {%- endif -%}
+      {% endif %}
 
-      {%- if show_language -%}
+      {% if show_language %}
         {% render 'language-localization-v2', id: language_id %}
-      {%- endif -%}
-    {%- endif -%}
+      {% endif %}
+    {% endif %}
   </div>
-{%- endif -%}
+{% endif %}
 
 {% stylesheet %}
   .am-localization {
