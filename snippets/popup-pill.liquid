@@ -58,6 +58,19 @@
     endif
   endif
 %}
+
+{% liquid
+  assign resolved_summary_label = summary_label
+  if summary_label_t != blank
+    assign resolved_summary_label = summary_label_t | t
+  endif
+
+  assign resolved_popup_label = popup_label
+  if popup_label_t != blank
+    assign resolved_popup_label = popup_label_t | t
+  endif
+%}
+
 <popup-pill
   class="popup-pill-root{% if variant_class %} {{ variant_class }}{% endif %} popup-pill-root--align-{{ alignment }}"
   data-default-align="{{ alignment }}"
