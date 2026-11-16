@@ -199,104 +199,123 @@
 
 {% javascript %}
   (() => {
-    if (window.customElements && !customElements.get('am-collapsible-block')) {
-      class AMCollapsibleBlock extends HTMLElement {
-        constructor() {
-          super();
-          this._isAnimating = false;
+    if (!window.customElements || customElements.get('am-collapsible-block')) return;
+
+    let nextId = 0;
+
+    class AMCollapsibleBlock extends HTMLElement {
+      connectedCallback() {
+        if (this._connected) return;
+
+        this._summary = this.querySelector('.collapsible-block__summary');
+        this._body = this.querySelector('.collapsible-block__body');
+
+        if (!this._summary || !this._body) return;
+
+        this._connected = true;
+        this._onClick = () => this._setExpanded(!this.hasAttribute('open'));
+        this._summary.addEventListener('click', this._onClick);
+
+        if (!this._body.id) {
+          let id;
+
+          do {
+            id = `am-collapsible-panel-${++nextId}`;
+          } while (document.getElementById(id));
+
+          this._body.id = id;
         }
 
-        connectedCallback() {
-          this._summary = this.querySelector('.collapsible-block__summary');
-          this._body = this.querySelector('.collapsible-block__body');
+        this._summary.setAttribute('aria-controls', this._body.id);
 
-          if (!this._summary || !this._body) return;
-
-          if (this.dataset.open === 'true') {
-            this.setAttribute('open', '');
-            this._body.style.height = 'auto';
-            this._body.style.opacity = '1';
-            this._body.style.transform = 'translateY(0)';
-            this._body.setAttribute('aria-hidden', 'false');
-          } else {
-            this._body.style.height = '0px';
-            this._body.setAttribute('aria-hidden', 'true');
+        this._motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this._onMotionChange = () => {
+          if (this._motion.matches) {
+            this._setExpanded(this.hasAttribute('open'), false);
           }
+        };
 
-          this._onSummaryClick = this._onSummaryClick.bind(this);
-          this._summary.addEventListener('click', this._onSummaryClick);
-        }
+        this._motion.addEventListener('change', this._onMotionChange);
 
-        disconnectedCallback() {
-          if (this._summary && this._onSummaryClick) {
-            this._summary.removeEventListener('click', this._onSummaryClick);
-          }
-        }
+        const expanded = this._initialized ? this.hasAttribute('open') : this.dataset.open === 'true';
 
-        _onSummaryClick(event) {
-          event.preventDefault();
-          if (this._isAnimating || !this._body) return;
+        this._initialized = true;
+        this._setExpanded(expanded, false);
+      }
 
-          if (this.hasAttribute('open')) {
-            this._close();
-          } else {
-            this._open();
-          }
-        }
+      disconnectedCallback() {
+        this._cancelAnimation();
+        this._summary?.removeEventListener('click', this._onClick);
+        this._motion?.removeEventListener('change', this._onMotionChange);
+        this._connected = false;
+      }
 
-        _open() {
-          if (this.hasAttribute('open')) return;
-          this._isAnimating = true;
-          this.setAttribute('open', '');
-
-          this._body.style.height = '0px';
-          const endHeight = this._body.scrollHeight;
-
-          requestAnimationFrame(() => {
-            this._body.style.height = endHeight + 'px';
-          });
-
-          const onEnd = (e) => {
-            if (e.propertyName === 'height') {
-              this._body.style.height = 'auto';
-              this._body.style.opacity = '1';
-              this._body.style.transform = 'translateY(0)';
-              this._body.setAttribute('aria-hidden', 'false');
-              this._isAnimating = false;
-              this._body.removeEventListener('transitionend', onEnd);
-            }
-          };
-
-          this._body.addEventListener('transitionend', onEnd);
-        }
-
-        _close() {
-          if (!this.hasAttribute('open')) return;
-          this._isAnimating = true;
-
-          const startHeight = this._body.scrollHeight;
-          this._body.style.height = startHeight + 'px';
-
-          requestAnimationFrame(() => {
-            this._body.style.height = '0px';
-          });
-
-          const onEnd = (e) => {
-            if (e.propertyName === 'height') {
-              this.removeAttribute('open');
-              this._body.style.opacity = '0';
-              this._body.style.transform = 'translateY(-3px)';
-              this._body.setAttribute('aria-hidden', 'true');
-              this._isAnimating = false;
-              this._body.removeEventListener('transitionend', onEnd);
-            }
-          };
-
-          this._body.addEventListener('transitionend', onEnd);
+      _cancelAnimation() {
+        if (this._animation) {
+          this._animation.onfinish = null;
+          this._animation.cancel();
+          this._animation = null;
         }
       }
 
-      customElements.define('am-collapsible-block', AMCollapsibleBlock);
+      _setExpanded(expanded, animate = true) {
+        const body = this._body;
+        const start = body.getBoundingClientRect().height;
+        const current = getComputedStyle(body);
+        const opacity = current.opacity;
+        const transform = current.transform;
+
+        this._cancelAnimation();
+
+        if (!expanded && body.contains(document.activeElement)) {
+          this._summary.focus();
+        }
+
+        this.toggleAttribute('open', expanded);
+        this._summary.setAttribute('aria-expanded', String(expanded));
+
+        body.setAttribute('aria-hidden', String(!expanded));
+        body.inert = !expanded;
+        body.style.transition = 'none';
+        body.style.height = expanded ? 'auto' : '0px';
+        body.style.opacity = expanded ? '1' : '0';
+        body.style.transform = expanded ? 'translateY(0)' : 'translateY(-3px)';
+
+        const end = expanded ? body.getBoundingClientRect().height : 0;
+
+        if (!animate || this._motion.matches || typeof body.animate !== 'function') {
+          return;
+        }
+
+        const animation = body.animate(
+          [
+            {
+              height: `${start}px`,
+              opacity,
+              transform,
+            },
+            {
+              height: `${end}px`,
+              opacity: expanded ? '1' : '0',
+              transform: expanded ? 'translateY(0)' : 'translateY(-3px)',
+            },
+          ],
+          {
+            duration: 180,
+            easing: 'ease-in-out',
+          }
+        );
+
+        this._animation = animation;
+
+        animation.onfinish = () => {
+          if (this._animation === animation) {
+            this._animation = null;
+          }
+        };
+      }
     }
+
+    customElements.define('am-collapsible-block', AMCollapsibleBlock);
   })();
 {% endjavascript %}
