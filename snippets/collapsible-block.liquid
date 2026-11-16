@@ -1,36 +1,32 @@
 {% doc %}
-  Collapsible block web component.
+  Renders a collapsible block with a plain-text heading and HTML content.
 
-  @param {string} [heading] - Direct heading text.
-  @param {string} [heading_key] - Translation key for the heading. If provided, it is translated with `t`.
-  @param {string} [icon] - Optional icon type: `shipping`, `returns`, `secure`, `support`, `warranty`, `eco`, or `none`.
-  @param {boolean} [open=false] - Whether the block is open by default.
-  @param {string} [content] - HTML content for the collapsible body.
-  @param {string} [inner_modifier] - Optional modifier class for the inner container, appended to `collapsible-block__inner`.
-
-  @example
-  {% render 'collapsible-block', heading_key: 'cart.summary.discount_code', icon: 'none', open: false, content: '<p>Content</p>' %}
+  @param {string} [heading] - Heading text.
+  @param {string} [heading_key] - Translation key for the heading.
+  @param {string} [icon] - Icon type.
+  @param {boolean} [open] - Initial expanded state.
+  @param {string} [content] - Body HTML.
+  @param {string} [inner_modifier] - Additional inner classes.
+  @param {block} [block] - Optional settings fallback.
 {% enddoc %}
 
-{%- assign cb_heading = heading | default: block.settings.heading -%}
-{%- assign cb_heading_key = heading_key | default: block.settings.heading_key -%}
-{%- assign cb_icon = icon | default: block.settings.icon | default: 'none' -%}
-{%- assign cb_open = open | default: block.settings.open_by_default -%}
-{%- assign cb_content = content | default: block.settings.content -%}
-{%- assign cb_inner_modifier = inner_modifier | default: '' -%}
+{%- liquid
+  assign cb_heading = heading | default: block.settings.heading
+  assign cb_heading_key = heading_key | default: block.settings.heading_key
+  assign cb_icon = icon | default: block.settings.icon | default: 'none'
+  assign cb_open = open | default: block.settings.open_by_default, allow_false: true
+  assign cb_content = content | default: block.settings.content
+  assign cb_inner_modifier = inner_modifier | default: ''
 
-{%- if cb_heading_key -%}
-  {%- assign cb_heading_translated = cb_heading_key | t -%}
-{%- else -%}
-  {%- assign cb_heading_translated = cb_heading -%}
-{%- endif -%}
+  if cb_heading_key != blank
+    assign cb_heading_translated = cb_heading_key | t
+  else
+    assign cb_heading_translated = cb_heading
+  endif
+-%}
 
 {%- if cb_heading_translated == blank -%}
-  {%- comment -%}
-    没有标题：不渲染可折叠结构，直接输出内容。
-    仍然可以应用 inner_modifier，以保持 footer 等场景的样式一致。
-  {%- endcomment -%}
-  <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier }}{% endif %}">
+  <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier | escape }}{% endif %}">
     <div class="collapsible-block__body collapsible-block__body--static">
       {{ cb_content }}
     </div>
@@ -39,15 +35,15 @@
   <am-collapsible-block
     class="collapsible-block"
     data-collapsible-block
-    data-icon="{{ cb_icon }}"
+    data-icon="{{ cb_icon | escape }}"
     {% if cb_open %}
       data-open="true"
     {% endif %}
   >
-    <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier }}{% endif %}">
+    <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier | escape }}{% endif %}">
       <button class="collapsible-block__summary" type="button">
         <span class="collapsible-block__summary-left">
-          {%- if cb_icon and cb_icon != 'none' -%}
+          {%- if cb_icon != blank and cb_icon != 'none' -%}
             <span class="collapsible-block__summary-icon" aria-hidden="true">
               {%- case cb_icon -%}
                 {%- when 'shipping' -%}
