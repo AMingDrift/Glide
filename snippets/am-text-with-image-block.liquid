@@ -34,7 +34,7 @@
 <div class="am-footer__text-image">
   {% if block.settings.image_link != blank %}
     <a
-      href="{{ block.settings.image_link }}"
+      href="{{ block.settings.image_link | escape }}"
       class="am-footer__text-image-link"
       style="{{ link_style }}"
       {% if block.settings.image_link_new_tab %}
