@@ -1,5 +1,62 @@
 {% doc %}
-  Renders a plain-text input label, input, action button, and optional help text.
+  Generic input + button inline group.
+
+Renders a labeled input with an action button. It exposes the Web Component
+<components-input-button-group>, which:
+- Handles Enter key on the input (submits or triggers click).
+- Dispatches a custom event "components-input-button-group:submit" with { value, button }.
+
+Translations:
+- Prefer passing translation keys (e.g. label_t: 'cart.summary.discount_code_label'),
+  and this component will call the t filter internally.
+- If you pass raw text (label), it will be rendered as-is.
+
+Params:
+- id:                Input id (and label for attribute)
+
+- label_t:           Translation key for label (preferred)
+- label:             Raw label text (fallback if label_t is blank)
+
+- help_text_t:       Translation key for help text (preferred)
+- help_text:         Raw help text (fallback)
+
+- input_type:        Input type (text, email, number...), default "text"
+- input_name:        Input name attribute
+
+- input_placeholder_t: Translation key for placeholder (preferred)
+- input_placeholder:   Raw placeholder text (fallback)
+
+- input_value:       Initial value (optional)
+- input_autocomplete: Autocomplete hint, e.g. "email", "off" (optional)
+- input_inputmode:    Soft keyboard hint, e.g. "email", "numeric" (optional)
+
+- button_type:       Button type. For submit inside a form, use "submit".
+                     Default "button".
+
+- button_label_t:    Translation key for button text (preferred)
+- button_label:      Raw button text (fallback)
+
+- wrapper_class:     Extra classes for the outer wrapper (layout integration)
+- row_class:         Extra classes for the row wrapper (layout integration)
+
+用法示例：
+
+{% liquid
+  assign input_button_id = 'FooterEmail-' | append: section.id
+%}
+{%
+  render 'components-input-button-group',
+  id: input_button_id,
+  input_type: 'email',
+  input_name: 'contact[email]',
+  input_placeholder_t: 'footer.newsletter.email_placeholder',
+  input_autocomplete: 'email',
+  input_inputmode: 'email',
+  button_type: 'submit',
+  button_label_t: 'footer.newsletter.submit',
+  wrapper_class: 'am-footer__newsletter-wrapper',
+  row_class: 'am-footer__newsletter-fields'
+%}
 {% enddoc %}
 
 {% liquid
