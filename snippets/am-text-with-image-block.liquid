@@ -92,7 +92,7 @@
   {%- endcomment -%}
   <div class="am-footer__text-static">
     {%- if block.settings.heading != blank -%}
-      <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
+      <h2 class="am-footer__heading">{{ block.settings.heading | escape }}</h2>
     {%- endif -%}
     {{ text_with_image_inner }}
   </div>
