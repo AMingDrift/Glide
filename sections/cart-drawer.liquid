@@ -3,20 +3,20 @@
     class="am-main-cart-drawer__inner-body"
     data-cart-section
     data-section-type="main-cart-drawer"
-    data-cart-url="{{ routes.cart_url }}"
-    data-cart-item-count="{{ cart.item_count }}"
+    data-cart-url="{{ routes.cart_url | escape }}"
+    data-cart-item-count="{{ cart.item_count | escape }}"
   >
     {% if cart == empty %}
       <div class="am-main-cart-drawer__empty-state u-text-center">
         <p class="am-main-cart-drawer__empty-text text--medium u-text-block">
-          {{ 'cart.items.empty' | t }}
+          {{ 'cart.items.empty' | t | escape }}
         </p>
 
         <a
-          href="{{ routes.all_products_collection_url | default: routes.root_url }}"
+          href="{{ routes.all_products_collection_url | default: routes.root_url | escape }}"
           class="button"
         >
-          {{ 'cart.items.continue_shopping' | t }}
+          {{ 'cart.items.continue_shopping' | t | escape }}
         </a>
       </div>
     {% else %}
@@ -47,7 +47,7 @@
     <div class="am-main-cart-drawer__footer-inner">
       <div class="am-main-cart-drawer__totals text--medium">
         <span class="am-main-cart-drawer__totals-label">
-          {{ 'cart.items.subtotal' | t }}
+          {{ 'cart.items.subtotal' | t | escape }}
         </span>
 
         <span class="am-main-cart-drawer__totals-value" data-cart-total>
@@ -57,14 +57,14 @@
 
       <div class="am-main-cart-drawer__actions">
         <a
-          href="{{ routes.cart_url }}"
+          href="{{ routes.cart_url | escape }}"
           class="button button--secondary u-text-center"
         >
-          {{ 'cart.items.view_cart' | t }}
+          {{ 'cart.items.view_cart' | t | escape }}
         </a>
 
         <form
-          action="{{ routes.cart_url }}"
+          action="{{ routes.cart_url | escape }}"
           method="post"
           class="am-main-cart-drawer__checkout"
         >
@@ -73,7 +73,7 @@
             name="checkout"
             class="button button--primary u-text-center"
           >
-            {{ 'cart.items.checkout' | t }}
+            {{ 'cart.items.checkout' | t | escape }}
           </button>
         </form>
       </div>
