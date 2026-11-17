@@ -46,31 +46,31 @@
 
   if decrease_label_key != blank
     if product_title != blank
-      assign decrease_label_resolved = decrease_label_key | t: product: product_title | escape
+      assign decrease_label_resolved = decrease_label_key | t: product: product_title
     else
-      assign decrease_label_resolved = decrease_label_key | t | escape
+      assign decrease_label_resolved = decrease_label_key | t
     endif
   endif
 
   if increase_label_key != blank
     if product_title != blank
-      assign increase_label_resolved = increase_label_key | t: product: product_title | escape
+      assign increase_label_resolved = increase_label_key | t: product: product_title
     else
-      assign increase_label_resolved = increase_label_key | t | escape
+      assign increase_label_resolved = increase_label_key | t
     endif
   endif
 
   if input_label_key != blank
     if product_title != blank
-      assign input_label_resolved = input_label_key | t: product: product_title | escape
+      assign input_label_resolved = input_label_key | t: product: product_title
     else
-      assign input_label_resolved = input_label_key | t | escape
+      assign input_label_resolved = input_label_key | t
     endif
   endif
 %}
 
 <am-quantity-input
-  class="product__quantity{% if wrapper_extra_class != blank %} {{ wrapper_extra_class }}{% endif %}"
+  class="product__quantity{% if wrapper_extra_class != blank %} {{ wrapper_extra_class | escape }}{% endif %}"
   data-quantity-wrapper
   {% if is_disabled %}
     aria-disabled="true"
@@ -78,10 +78,10 @@
 >
   <button
     type="button"
-    class="product__quantity-button product__quantity-button--decrease{% if button_extra_class != blank %} {{ button_extra_class }}{% endif %}"
+    class="product__quantity-button product__quantity-button--decrease{% if button_extra_class != blank %} {{ button_extra_class | escape }}{% endif %}"
     data-quantity-delta="decrease"
-    {% if decrease_label_resolved %}
-      aria-label="{{ decrease_label_resolved }}"
+    {% if decrease_label_resolved != blank %}
+      aria-label="{{ decrease_label_resolved | escape }}"
     {% endif %}
     {% if is_disabled %}
       disabled
@@ -91,25 +91,25 @@
   </button>
 
   <input
-    class="product__quantity-input{% if input_extra_class != blank %} {{ input_extra_class }}{% endif %}"
+    class="product__quantity-input{% if input_extra_class != blank %} {{ input_extra_class | escape }}{% endif %}"
     type="number"
-    name="{{ q_name }}"
+    name="{{ q_name | escape }}"
     {% if q_id %}
-      id="{{ q_id }}"
+      id="{{ q_id | escape }}"
     {% endif %}
-    min="{{ q_min }}"
-    value="{{ q_value }}"
+    min="{{ q_min | escape }}"
+    value="{{ q_value | escape }}"
     inputmode="numeric"
     pattern="[0-9]*"
-    {% if input_label_resolved %}
-      aria-label="{{ input_label_resolved }}"
+    {% if input_label_resolved != blank %}
+      aria-label="{{ input_label_resolved | escape }}"
     {% endif %}
     data-quantity-input
-    data-quantity-min="{{ q_min }}"
+    data-quantity-min="{{ q_min | escape }}"
     {% if q_max %}
-      data-quantity-max="{{ q_max }}"
+      data-quantity-max="{{ q_max | escape }}"
     {% endif %}
-    data-quantity-increment="{{ q_increment }}"
+    data-quantity-increment="{{ q_increment | escape }}"
     {% if is_disabled %}
       disabled
     {% endif %}
@@ -117,10 +117,10 @@
 
   <button
     type="button"
-    class="product__quantity-button product__quantity-button--increase{% if button_extra_class != blank %} {{ button_extra_class }}{% endif %}"
+    class="product__quantity-button product__quantity-button--increase{% if button_extra_class != blank %} {{ button_extra_class | escape }}{% endif %}"
     data-quantity-delta="increase"
-    {% if increase_label_resolved %}
-      aria-label="{{ increase_label_resolved }}"
+    {% if increase_label_resolved != blank %}
+      aria-label="{{ increase_label_resolved | escape }}"
     {% endif %}
     {% if is_disabled %}
       disabled
