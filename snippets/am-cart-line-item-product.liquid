@@ -19,7 +19,7 @@
 <am-cart-line-item
   class="am-cart-line-item"
   data-line-index="{{ index0 }}"
-  data-line-key="{{ item.key }}"
+  data-line-key="{{ item.key | escape }}"
   data-line-quantity="{{ item.quantity }}"
 >
   <div class="am-cart-line-item__media">
