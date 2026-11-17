@@ -30,10 +30,10 @@
 
   <div class="am-cart-line-item__details">
     <a
-      href="{{ item.url }}"
+      href="{{ item.url | escape }}"
       class="am-cart-line-item__title text--large u-text-block"
     >
-      {{ item.product.title }}
+      {{ item.product.title | escape }}
     </a>
 
     {% comment %} Drawer 模式：标题下显示当前单价。 {% endcomment %}
