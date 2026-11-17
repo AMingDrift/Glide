@@ -305,7 +305,7 @@
             sections_url: window.location.pathname,
           };
 
-          const response = await fetch('/cart/change.js', {
+          const response = await fetch(window.Shopify.routes.root + 'cart/change.js', {
             method: 'POST',
             headers: {
               Accept: 'application/json',
