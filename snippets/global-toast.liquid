@@ -115,7 +115,8 @@
 
       var closeBtn = document.createElement('button');
       closeBtn.className = 'global-toast__close';
-      closeBtn.setAttribute('aria-label', 'Close notification');
+      var closeNotificationLabel = {{ 'general.accessibility.close_notification' | t | json }};
+      closeBtn.setAttribute('aria-label', closeNotificationLabel);
       closeBtn.innerHTML = '\u00d7';
 
       toast.appendChild(messageEl);
