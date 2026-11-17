@@ -131,7 +131,7 @@
         type="button"
         class="am-cart-line-item__remove am-cart-line-item__remove--mobile"
         data-remove-line
-        aria-label="{{ 'cart.items.remove' | t }}"
+        aria-label="{{ 'cart.items.remove' | t | escape }}"
       >
         <span class="am-cart-line-item__remove-icon">
           {% render 'icon-delete' %}
