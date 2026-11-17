@@ -328,6 +328,11 @@
     "toast": {
       "update_error": "Cart update failed. Please try again.",
       "quantity_exceeds_stock": "Only %{quantity} items are available in stock."
+    },
+    "errors": {
+      "update_error": "Cart update failed. Please try again.",
+      "quantity_exceeds_stock": "Only {{ quantity }} items are available in stock.",
+      "quantity_exceeds_stock_fallback": "The quantity you selected exceeds available stock."
     }
   },
   "footer": {
