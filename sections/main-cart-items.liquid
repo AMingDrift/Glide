@@ -411,9 +411,6 @@
 
       // 读取多语言翻译文本
       const translations = sectionId ? getCartTranslations(sectionId) : {};
-      const genericErrorMsg = translations.update_error || 'Cart update failed. Please try again.';
-      const stockErrorTemplate =
-        translations.quantity_exceeds_stock || 'The quantity you selected exceeds available stock.';
 
       form.addEventListener('change', (event) => {
         const input = event.target.closest('[data-quantity-input]');
