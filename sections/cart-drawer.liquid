@@ -187,10 +187,13 @@
   }
 {% endstylesheet %}
 
-<script type="application/json" id="cart-translations-{{ section.id }}">
+{%- capture quantity_placeholder -%}%{quantity}{%- endcapture -%}
+
+<script type="application/json" id="cart-translations-{{ section.id | escape }}">
   {
-    "update_error": {{ 'cart.toast.update_error' | t | json }},
-    "quantity_exceeds_stock": {{ 'cart.toast.quantity_exceeds_stock' | t | json }}
+    "update_error": {{ 'cart.errors.update_error' | t | json }},
+    "quantity_exceeds_stock": {{ 'cart.errors.quantity_exceeds_stock' | t: quantity: quantity_placeholder | json }},
+    "quantity_exceeds_stock_fallback": {{ 'cart.errors.quantity_exceeds_stock_fallback' | t | json }}
   }
 </script>
 
