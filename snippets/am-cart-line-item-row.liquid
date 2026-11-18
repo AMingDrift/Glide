@@ -1,27 +1,20 @@
-{% comment %}
+{% doc %}
   Renders a cart table row.
 
-  Parameters:
-    - line_item: cart line item
-    - line_index: zero-based line index, explicitly passed by the caller
-{% endcomment %}
+  @param {line_item} line_item - Cart line item.
+  @param {number} line_index - Zero-based line index.
+{% enddoc %}
 
 {% assign item = line_item %}
-{% assign index0 = line_index | default: forloop.index0 %}
+{% assign index0 = line_index | default: 0 %}
 
-<tr
-  role="row"
-  class="am-main-cart-items__row"
-  data-cart-item
->
-  {% comment %} 商品信息 {% endcomment %}
+<tr class="am-main-cart-items__row" data-cart-item>
   <td class="am-main-cart-items__cell am-main-cart-items__cell--product">
     <div class="am-main-cart-items__cell-inner">
       {% render 'am-cart-line-item-product', item: item, index0: index0, mode: 'table' %}
     </div>
   </td>
 
-  {% comment %} 单价：现价与原价 {% endcomment %}
   <td class="am-main-cart-items__cell am-main-cart-items__cell--price">
     <div class="am-main-cart-items__cell-inner">
       <div class="am-cart-line-item__unit-prices u-text-block">
@@ -30,15 +23,14 @@
         </span>
 
         {% if item.original_price > item.final_price %}
-          <span class="am-cart-line-item__unit-price--compare">
+          <s class="am-cart-line-item__unit-price--compare">
             {{ item.original_price | money_with_currency }}
-          </span>
+          </s>
         {% endif %}
       </div>
     </div>
   </td>
 
-  {% comment %} 桌面端数量控件 {% endcomment %}
   <td class="am-main-cart-items__cell am-main-cart-items__cell--quantity">
     <div class="am-main-cart-items__cell-inner">
       {% render 'am-quantity-input',
@@ -54,7 +46,6 @@
     </div>
   </td>
 
-  {% comment %} 行小计 {% endcomment %}
   <td class="am-main-cart-items__cell am-main-cart-items__cell--summary">
     <div class="am-main-cart-items__cell-inner am-cart-line-item__summary">
       <span class="am-cart-line-item__price" data-line-price>
@@ -63,24 +54,23 @@
         </span>
 
         {% if item.original_line_price > item.final_line_price %}
-          <span class="am-cart-line-item__price--compare">
+          <s class="am-cart-line-item__price--compare">
             {{ item.original_line_price | money_with_currency }}
-          </span>
+          </s>
         {% endif %}
       </span>
     </div>
   </td>
 
-  {% comment %} 桌面端删除按钮 {% endcomment %}
   <td class="am-main-cart-items__cell am-main-cart-items__cell--actions">
     <div class="am-main-cart-items__cell-inner am-cart-line-item__actions u-flex-justify-right">
       <button
         type="button"
         class="am-cart-line-item__remove am-cart-line-item__remove--desktop"
         data-remove-line
-        aria-label="{{ 'cart.items.remove' | t }}"
+        aria-label="{{ 'cart.items.remove' | t | escape }}"
       >
-        <span class="am-cart-line-item__remove-icon">
+        <span class="am-cart-line-item__remove-icon" aria-hidden="true">
           {% render 'icon-delete' %}
         </span>
       </button>
