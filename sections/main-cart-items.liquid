@@ -287,7 +287,9 @@
   {
     "update_error": {{ 'cart.errors.update_error' | t | json }},
     "quantity_exceeds_stock": {{ 'cart.errors.quantity_exceeds_stock' | t: quantity: quantity_placeholder | json }},
-    "quantity_exceeds_stock_fallback": {{ 'cart.errors.quantity_exceeds_stock_fallback' | t | json }}
+    "quantity_exceeds_stock_fallback": {{ 'cart.errors.quantity_exceeds_stock_fallback' | t | json }},
+    "discount_invalid": {{ 'cart.errors.discount_invalid' | t | json }},
+    "discount_applied": {{ 'cart.notification.discount_applied' | t | json }}
   }
 </script>
 
