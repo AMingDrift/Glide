@@ -306,7 +306,7 @@
       };
 
       window.themeUtils.updateCartSections({
-        endpoint: '/cart/update.js',
+        endpoint: window.Shopify.routes.root + 'cart/update.js',
         payload: payload,
         sectionWrappers: [
           {
