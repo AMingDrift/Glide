@@ -1,5 +1,6 @@
 {% doc %}
-  Renders the cart summary inside a cart section providing a data-cart-section root and discount data for Ajax updates.
+  Renders the cart summary inside a cart section providing
+  discount data and translations for Ajax updates.
 
   @example
   {% render 'am-cart-summary' %}
@@ -22,10 +23,10 @@
 
 <aside
   class="am-main-cart-items__summary"
-  aria-label="{{ 'cart.summary.aria_label' | t }}"
+  aria-label="{{ 'cart.summary.aria_label' | t | escape }}"
 >
   <h2 class="am-main-cart-items__summary-heading text--large u-text-block">
-    {{ 'cart.summary.heading' | t }}
+    {{ 'cart.summary.heading' | t | escape }}
   </h2>
 
   <div class="am-main-cart-items__summary-box">
@@ -41,7 +42,7 @@
       {% if cart.total_discount > 0 %}
         <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--discount">
           <span class="am-main-cart-items__summary-label">
-            {{ 'cart.summary.discount' | t }}
+            {{ 'cart.summary.discount' | t | escape }}
           </span>
           <span class="am-main-cart-items__summary-value"> -{{ cart.total_discount | money }} </span>
         </div>
@@ -51,7 +52,7 @@
 
       <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--estimated text--large">
         <span class="am-main-cart-items__summary-label">
-          {{ 'cart.summary.estimated_total' | t }}
+          {{ 'cart.summary.estimated_total' | t | escape }}
         </span>
         <span class="am-main-cart-items__summary-value">
           {{ cart.total_price | money }}
@@ -60,13 +61,13 @@
 
       <p class="am-main-cart-items__summary-note text--small u-text-block">
         {% if cart.taxes_included and shop.shipping_policy.body != blank %}
-          {{ 'cart.summary.taxes_included_and_shipping_at_checkout' | t }}
+          {{ 'cart.summary.taxes_included_and_shipping_at_checkout' | t | escape }}
         {% elsif cart.taxes_included %}
-          {{ 'cart.summary.taxes_included' | t }}
+          {{ 'cart.summary.taxes_included' | t | escape }}
         {% elsif shop.shipping_policy.body != blank %}
-          {{ 'cart.summary.taxes_and_shipping_at_checkout' | t }}
+          {{ 'cart.summary.taxes_and_shipping_at_checkout' | t | escape }}
         {% else %}
-          {{ 'cart.summary.taxes_and_shipping' | t }}
+          {{ 'cart.summary.taxes_and_shipping' | t | escape }}
         {% endif %}
       </p>
     </div>
@@ -76,7 +77,7 @@
       name="checkout"
       class="button am-main-cart-items__summary-checkout"
     >
-      {{ 'cart.summary.checkout' | t }}
+      {{ 'cart.summary.checkout' | t | escape }}
     </button>
   </div>
 </aside>
