@@ -140,6 +140,88 @@ Params:
   {% endif %}
 </components-input-button-group>
 
+{% stylesheet %}
+  .components-input-button-group {
+    font-size: var(--body-font-size);
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .components-input-button-group__label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: rgba(var(--color-foreground), 0.75);
+  }
+
+  .components-input-button-group__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* 表单控件显式继承正文的字体属性，不重复声明全局字体族。 */
+  .components-input-button-group__input,
+  .components-input-button-group__button {
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+  }
+
+  .components-input-button-group__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(var(--color-foreground), 0.15);
+    background-color: rgba(var(--color-background), 1);
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .components-input-button-group__input::placeholder {
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .components-input-button-group__input:focus-visible {
+    border-color: rgba(var(--color-foreground), 0.4);
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.15);
+  }
+
+  .components-input-button-group__button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    background-color: rgb(var(--color-button));
+    color: rgb(var(--color-button-text));
+  }
+
+  .components-input-button-group__button:hover,
+  .components-input-button-group__button:focus-visible {
+    filter: brightness(0.96);
+  }
+
+  .components-input-button-group__help {
+    margin-top: 0.35rem;
+    margin-bottom: 0;
+    font-size: var(--body-font-size-small);
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  @media (max-width: 768px) {
+    .components-input-button-group__row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .components-input-button-group__button {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
 {% javascript %}
   (() => {
     if (!window.customElements || customElements.get('components-input-button-group')) return;
