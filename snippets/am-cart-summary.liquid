@@ -163,6 +163,41 @@
 
 {% javascript %}
   (() => {
+    function getDiscountTranslations(sectionId) {
+      var element = document.getElementById('cart-translations-' + sectionId);
+      if (!element) return {};
+
+      try {
+        var data = JSON.parse(element.textContent || '{}');
+
+        return {
+          error: data && data.discount_invalid,
+          success: data && data.discount_applied,
+        };
+      } catch (error) {
+        console.error('[cart-summary] Failed to parse discount translations:', error);
+        return {};
+      }
+    }
+
+    function showDiscountToast(sectionId, type) {
+      var message = getDiscountTranslations(sectionId)[type];
+
+      if (typeof message !== 'string' || !message.trim()) {
+        console.error('[cart-summary] Missing discount translation:', type);
+        return;
+      }
+
+      if (typeof window.showToast === 'function') {
+        window.showToast(message, {
+          type: type,
+          duration: type === 'error' ? 4000 : 3000,
+        });
+      } else {
+        console.log('[cart-summary] Discount feedback:', message);
+      }
+    }
+
     function getCartDiscountData(sectionId) {
       var el = document.getElementById('cart-discounts-' + sectionId);
       if (!el) return { line_level_discounts: [] };
@@ -170,9 +205,11 @@
       try {
         var jsonText = el.textContent || el.innerText || '{}';
         var data = JSON.parse(jsonText);
+
         if (!data || !Array.isArray(data.line_level_discounts)) {
           return { line_level_discounts: [] };
         }
+
         return data;
       } catch (e) {
         console.warn('[cart-summary] Failed to parse cart discounts JSON:', e);
@@ -192,11 +229,14 @@
 
       var seen = {};
       var deduped = [];
+
       codes.forEach(function (code) {
         var trimmed = (code || '').trim();
         if (!trimmed) return;
+
         var key = trimmed.toUpperCase();
         if (seen[key]) return;
+
         seen[key] = true;
         deduped.push(trimmed);
       });
@@ -213,11 +253,14 @@
 
       var seen = {};
       var deduped = [];
+
       codes.forEach(function (code) {
         var trimmed = (code || '').trim();
         if (!trimmed) return;
+
         var key = trimmed.toUpperCase();
         if (seen[key]) return;
+
         seen[key] = true;
         deduped.push(trimmed);
       });
@@ -225,33 +268,10 @@
       return deduped;
     }
 
-    function showDiscountErrorToast(message) {
-      var finalMessage = message || 'Discount invalid. Please make sure the discount details are correct.';
-      if (window.showToast && typeof window.showToast === 'function') {
-        window.showToast(finalMessage, {
-          type: 'error',
-          duration: 4000,
-        });
-      } else {
-        console.error('[cart-summary] Discount error:', finalMessage);
-      }
-    }
-
-    function showDiscountSuccessToast(message) {
-      var finalMessage = message || 'Discount applied!';
-      if (window.showToast && typeof window.showToast === 'function') {
-        window.showToast(finalMessage, {
-          type: 'success',
-          duration: 3000,
-        });
-      } else {
-        console.log('[cart-summary] Discount success:', finalMessage);
-      }
-    }
-
-    async function hitCheckoutWithDiscounts(combinedCodes) {
+    async function hitCheckoutWithDiscounts(combinedCodes, sectionId) {
       var discountParam = combinedCodes.join(',');
-      var url = '/checkout?skip_shop_pay=true&discount=' + encodeURIComponent(discountParam);
+      var url =
+        window.Shopify.routes.root + 'checkout?skip_shop_pay=true&discount=' + encodeURIComponent(discountParam);
 
       try {
         var response = await fetch(url, {
@@ -262,14 +282,14 @@
         var isRedirect = response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
 
         if (!isRedirect) {
-          showDiscountErrorToast();
+          showDiscountToast(sectionId, 'error');
           return false;
         }
 
         return true;
       } catch (error) {
         console.error('[cart-summary] Failed to call checkout with discount', error);
-        showDiscountErrorToast();
+        showDiscountToast(sectionId, 'error');
         return false;
       }
     }
@@ -308,14 +328,14 @@
           });
 
           if (!matched || matched.applicable === false) {
-            showDiscountErrorToast();
+            showDiscountToast(sectionId, 'error');
           } else {
-            showDiscountSuccessToast();
+            showDiscountToast(sectionId, 'success');
           }
         },
         onErrorFallback: function (error) {
           console.error('[cart-summary] Cart update.js error for discount_codes:', error);
-          showDiscountErrorToast();
+          showDiscountToast(sectionId, 'error');
         },
       });
     }
@@ -328,6 +348,7 @@
         window.themeUtils && typeof window.themeUtils.showButtonSpinner === 'function'
           ? window.themeUtils.showButtonSpinner
           : null;
+
       var hideButtonSpinner =
         window.themeUtils && typeof window.themeUtils.hideButtonSpinner === 'function'
           ? window.themeUtils.hideButtonSpinner
@@ -339,6 +360,7 @@
 
       try {
         var combinedCodes = buildCombinedCodesFromCart(sectionId, code);
+
         if (!combinedCodes.length) {
           if (button && hideButtonSpinner) {
             hideButtonSpinner(button);
@@ -346,7 +368,7 @@
           return;
         }
 
-        var ok = await hitCheckoutWithDiscounts(combinedCodes);
+        var ok = await hitCheckoutWithDiscounts(combinedCodes, sectionId);
 
         refreshCartSectionAndCheckDiscounts(sectionId, sectionWrapper, code, combinedCodes);
       } catch (e) {
@@ -362,6 +384,7 @@
       if (!root) return;
 
       var containers = root.querySelectorAll('[data-cart-section]');
+
       if (!containers.length) {
         containers = [root];
       }
@@ -369,6 +392,7 @@
       var sectionWrapper =
         root.closest('.shopify-section') ||
         document.querySelector('.shopify-section[data-section-type="am-main-cart-items"]');
+
       var sectionDomId = sectionWrapper ? sectionWrapper.id : null;
       var sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
 
@@ -409,6 +433,7 @@
           if (typeof prevOnLoad === 'function') {
             prevOnLoad(container);
           }
+
           initCartDiscountComponent(container);
         },
         onUnload: function (container) {
