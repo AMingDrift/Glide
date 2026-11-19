@@ -16,8 +16,8 @@
 
 <button
   type="button"
-  class="ui-circle-arrow-button {{ extra_classes }}"
-  aria-label="{{ aria_label }}"
+  class="ui-circle-arrow-button {{ extra_classes | escape }}"
+  aria-label="{{ aria_label | escape }}"
 >
   <span class="ui-circle-arrow-button__icon" aria-hidden="true">
     {% if direction == 'prev' %}
