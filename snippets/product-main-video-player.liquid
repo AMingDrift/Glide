@@ -51,7 +51,7 @@
     class="product-main__video-toggle"
     data-media-index="{{ media_index }}"
     data-video-toggle
-    aria-label="Play or pause video"
+    aria-label="{{ 'products.product.media.play_pause_video' | t | escape }}"
   >
     {% render 'icon-play', class: 'product-main__video-icon product-main__video-icon--play' %}
     {% render 'icon-pause', class: 'product-main__video-icon product-main__video-icon--pause' %}
