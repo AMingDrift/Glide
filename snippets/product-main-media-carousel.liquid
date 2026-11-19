@@ -59,28 +59,29 @@
       >
         <div class="product-main__thumbs-track">
           {%- for media in product.media -%}
+            {%- assign thumbnail_alt = media.alt | default: product.title -%}
+
             <button
               type="button"
               class="product-main__thumb{% if forloop.first %} is-active{% endif %}"
               data-media-index="{{ forloop.index0 }}"
               data-media-id="{{ media.id }}"
-              aria-label="{{ media.alt | default: product.title | escape }}"
+              aria-label="{{ thumbnail_alt | escape }}"
             >
               <span class="product-main__thumb-inner">
                 {% if media.media_type == 'image' %}
                   {{
                     media
                     | image_url: width: 160
-                    | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: media.alt
-                    | default: product.title
+                    | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: thumbnail_alt
                   }}
                 {% else %}
                   {{
                     media.preview_image
                     | image_url: width: 160
-                    | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: media.alt
-                    | default: product.title
+                    | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: thumbnail_alt
                   }}
+
                   {% if media.media_type == 'video' %}
                     <span class="product-main__thumb-play" aria-hidden="true">
                       <svg
