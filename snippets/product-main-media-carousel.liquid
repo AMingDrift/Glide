@@ -28,13 +28,12 @@
   data-enable-video-looping="{{ enable_video_looping }}"
 >
   <div class="product-main__viewer">
-    <div class="product-main__thumbs" aria-label="Product media thumbnails">
-      <!-- thumbs 保持不变 -->
+    <div class="product-main__thumbs" aria-label="{{ 'products.product.media.thumbnails_label' | t | escape }}">
       <button
         type="button"
         class="product-main__thumbs-arrow product-main__thumbs-arrow--up"
         data-product-main-thumbs-arrow-up
-        aria-label="Scroll thumbnails up"
+        aria-label="{{ 'products.product.media.scroll_thumbnails_up' | t | escape }}"
       >
         <svg
           class="product-main__thumbs-arrow-icon product-main__thumbs-arrow-icon--up"
@@ -104,7 +103,7 @@
         type="button"
         class="product-main__thumbs-arrow product-main__thumbs-arrow--down"
         data-product-main-thumbs-arrow-down
-        aria-label="Scroll thumbnails down"
+        aria-label="{{ 'products.product.media.scroll_thumbnails_down' | t | escape }}"
       >
         <svg
           class="product-main__thumbs-arrow-icon product-main__thumbs-arrow-icon--down"
