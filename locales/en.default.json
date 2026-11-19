@@ -143,10 +143,18 @@
   },
   "products": {
     "product": {
+      "description": "Description",
+      "sku_label": "SKU:",
+      "barcode_label": "Barcode:",
+      "view_details": "View details",
+      "placeholder": {
+        "vendor": "Brand name",
+        "title": "Featured product title",
+        "custom_text": "Highlight key benefits, materials, or use cases here to help customers make a confident decision."
+      },
       "add_to_cart": "Add to cart",
       "choose_options": "Choose options",
       "choose_product_options": "Choose options for {{ product_name }}",
-      "description": "Description",
       "inventory_in_stock": "In stock",
       "inventory_in_stock_show_count": "{{ quantity }} in stock",
       "inventory_low_stock": "Low stock",
