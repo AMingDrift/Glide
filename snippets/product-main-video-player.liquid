@@ -51,12 +51,17 @@
     </button>
   {% endif %}
 
+  {% assign play_label = 'products.product.media.play_video' | t %}
+  {% assign pause_label = 'products.product.media.pause_video' | t %}
+
   <button
     type="button"
     class="product-main__video-toggle"
     data-media-index="{{ media_index }}"
     data-video-toggle
-    aria-label="{{ 'products.product.media.play_pause_video' | t | escape }}"
+    data-label-play="{{ play_label | escape }}"
+    data-label-pause="{{ pause_label | escape }}"
+    aria-label="{{ play_label | escape }}"
   >
     {% render 'icon-play', class: 'product-main__video-icon product-main__video-icon--play' %}
     {% render 'icon-pause', class: 'product-main__video-icon product-main__video-icon--pause' %}
