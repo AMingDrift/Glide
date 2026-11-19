@@ -1,23 +1,21 @@
-{% comment %}
-  components-textarea.liquid
+{% doc %}
+  Renders a textarea with plain-text labels and messages.
 
-  通用多行文本输入组件，API 风格与 components-input 保持一致。
-
-  @param {string} id
-  @param {string} name
-  @param {string} [label]
-  @param {string} [label_t]
-  @param {string} [value]
-  @param {string} [placeholder]
-  @param {string} [placeholder_t]
-  @param {string} [help_text]
-  @param {string} [help_text_t]
-  @param {string} [error_text]
-  @param {string} [error_text_t]
-  @param {boolean} [required]
-  @param {string} [wrapper_class]
-  @param {integer} [rows]
-{% endcomment %}
+  @param {string} id - Textarea ID
+  @param {string} name - Field name
+  @param {string} [label] - Plain-text label
+  @param {string} [label_t] - Label translation key
+  @param {string} [value] - Field value
+  @param {string} [placeholder] - Placeholder text
+  @param {string} [placeholder_t] - Placeholder translation key
+  @param {string} [help_text] - Plain-text help
+  @param {string} [help_text_t] - Help translation key
+  @param {string} [error_text] - Plain-text error
+  @param {string} [error_text_t] - Error translation key
+  @param {boolean} [required] - Required state
+  @param {string} [wrapper_class] - Additional wrapper classes
+  @param {number} [rows] - Number of visible lines
+{% enddoc %}
 
 {% liquid
   assign resolved_label = blank
@@ -75,42 +73,39 @@
   assign textarea_rows = rows | default: 4
 %}
 
-<div class="components-input {{ wrapper_class }}{% if has_error %} components-input--error{% endif %}">
+<div class="components-input {{ wrapper_class | escape }}{% if has_error %} components-input--error{% endif %}">
   {% if resolved_label != blank %}
-    <label
-      for="{{ id }}"
-      class="components-input__label"
-    >
-      {{ resolved_label }}
+    <label for="{{ id | escape }}" class="components-input__label">
+      {{ resolved_label | escape }}
     </label>
   {% endif %}
 
   <textarea
-    id="{{ id }}"
-    name="{{ name }}"
+    id="{{ id | escape }}"
+    name="{{ name | escape }}"
     class="components-input__field components-input__field--textarea"
-    rows="{{ textarea_rows }}"
-    placeholder="{{ resolved_placeholder }}"
+    rows="{{ textarea_rows | escape }}"
+    placeholder="{{ resolved_placeholder | escape }}"
     {% if has_error %}
       aria-invalid="true"
     {% endif %}
     {% if describedby != '' %}
-      aria-describedby="{{ describedby }}"
+      aria-describedby="{{ describedby | escape }}"
     {% endif %}
     {% if required %}
       required
     {% endif %}
-  >{{ value }}</textarea>
+  >{{ value | escape }}</textarea>
 
   {% if resolved_help_text != blank %}
-    <p id="{{ help_id }}" class="components-input__help">
-      {{ resolved_help_text }}
+    <p id="{{ help_id | escape }}" class="components-input__help">
+      {{ resolved_help_text | escape }}
     </p>
   {% endif %}
 
   {% if resolved_error_text != blank %}
-    <p id="{{ error_id }}" class="components-input__error">
-      {{ resolved_error_text }}
+    <p id="{{ error_id | escape }}" class="components-input__error">
+      {{ resolved_error_text | escape }}
     </p>
   {% endif %}
 </div>
