@@ -7,7 +7,7 @@
 
 {% if article and article != empty %}
   <article class="article-card">
-    <a href="{{ article.url }}" class="article-card__link">
+    <a href="{{ article.url | escape }}" class="article-card__link">
       {% assign has_image = article.image | default: null %}
 
       {% if has_image %}
@@ -27,12 +27,12 @@
 
         <div class="article-card__meta">
           {% if article.author %}
-            <span class="article-card__meta-author">{{ article.author }}</span>
+            <span class="article-card__meta-author">{{ article.author | escape }}</span>
           {% endif %}
           {% if article.published_at %}
             <span class="article-card__meta-separator">·</span>
-            <time class="article-card__meta-date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
-              {{ article.published_at | date: '%b %d, %Y' }}
+            <time class="article-card__meta-date" datetime="{{ article.published_at | date: '%Y-%m-%d' | escape }}">
+              {{ article.published_at | date: '%b %d, %Y' | escape }}
             </time>
           {% endif %}
         </div>
