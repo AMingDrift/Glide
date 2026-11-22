@@ -207,6 +207,7 @@
         class="am-main-search__panel am-main-search__panel--page"
         data-search-panel="page"
         data-remote-panel="page"
+        data-results-count="{{ search.results_count | default: 0 | escape }}"
       >
         {% render 'am-main-search-pages-panel', search: search, paginate: paginate %}
       </div>
