@@ -33,28 +33,28 @@
 
 <am-search-form
   class="am-search-form-root"
-  data-input-id="{{ input_id_value }}"
+  data-input-id="{{ input_id_value | escape }}"
 >
   <form
-    action="{{ routes.search_url }}"
+    action="{{ routes.search_url | escape }}"
     method="get"
     role="search"
     {% if form_id_attr != '' %}
-      id="{{ form_id_attr }}"
+      id="{{ form_id_attr | escape }}"
     {% endif %}
-    class="{{ form_class }}"
+    class="{{ form_class | escape }}"
     {{ extra_form_attributes }}
   >
-    <div class="{{ wrapper_class }}">
+    <div class="{{ wrapper_class | escape }}">
       <input
-        id="{{ input_id_value }}"
-        class="{{ input_class }}"
+        id="{{ input_id_value | escape }}"
+        class="{{ input_class | escape }}"
         type="search"
         name="q"
         value="{{ search.terms | escape }}"
-        placeholder="{{ 'search.general.placeholder' | t }}"
+        placeholder="{{ 'search.general.placeholder' | t | escape }}"
         autocomplete="on"
-        aria-label="{{ 'search.general.title' | t }}"
+        aria-label="{{ 'search.general.title' | t | escape }}"
       >
 
       <input type="hidden" name="type" value="product">
@@ -63,17 +63,17 @@
 
       <button
         type="button"
-        class="{{ clear_button_class }}"
-        aria-label="{{ 'search.general.clear' | t }}"
+        class="{{ clear_button_class | escape }}"
+        aria-label="{{ 'search.general.clear' | t | escape }}"
         data-search-clear
       >
         {% render 'icon-close' %}
       </button>
 
       <button
-        class="{{ submit_button_class }}"
+        class="{{ submit_button_class | escape }}"
         type="submit"
-        aria-label="{{ 'search.general.submit' | t }}"
+        aria-label="{{ 'search.general.submit' | t | escape }}"
       >
         {% render 'icon-search' %}
       </button>
