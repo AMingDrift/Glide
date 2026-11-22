@@ -1,10 +1,9 @@
-{%- comment -%}
-  Reusable predictive search snippet.
+{% doc %}
+  Renders predictive search result groups.
 
-  参数：
-  - id: 可选，赋给根节点 id
-  - limit: 可选，每类资源最大条数，默认 6
-{%- endcomment -%}
+  @param {string} [id] - Optional root element ID.
+  @param {number} [limit] - Optional result limit, defaults to 6.
+{% enddoc %}
 
 {%- liquid
   assign predictive_limit = limit | default: 6
@@ -13,36 +12,36 @@
 <div
   class="am-predictive-search"
   data-am-predictive-root
-  data-predictive-limit="{{ predictive_limit }}"
+  data-predictive-limit="{{ predictive_limit | escape }}"
   {% if id %}
-    id="{{ id }}"
+    id="{{ id | escape }}"
   {% endif %}
   aria-live="polite"
 >
   <div class="am-predictive-search__group" data-search-group="suggestions" hidden>
     <div class="am-predictive-search__group-title">
-      {{ 'search.drawer.suggestions' | t }}
+      {{ 'search.drawer.suggestions' | t | escape }}
     </div>
     <ul class="am-predictive-search__list am-predictive-search__list--pills" data-search-list="suggestions"></ul>
   </div>
 
   <div class="am-predictive-search__group" data-search-group="products" hidden>
     <div class="am-predictive-search__group-title">
-      {{ 'search.drawer.products' | t }}
+      {{ 'search.drawer.products' | t | escape }}
     </div>
     <ul class="am-predictive-search__list" data-search-list="products"></ul>
   </div>
 
   <div class="am-predictive-search__group" data-search-group="pages" hidden>
     <div class="am-predictive-search__group-title">
-      {{ 'search.drawer.pages' | t }}
+      {{ 'search.drawer.pages' | t | escape }}
     </div>
     <ul class="am-predictive-search__list am-predictive-search__list--pills" data-search-list="pages"></ul>
   </div>
 
   <div class="am-predictive-search__group" data-search-group="articles" hidden>
     <div class="am-predictive-search__group-title">
-      {{ 'search.drawer.articles' | t }}
+      {{ 'search.drawer.articles' | t | escape }}
     </div>
     <ul class="am-predictive-search__list" data-search-list="articles"></ul>
   </div>
