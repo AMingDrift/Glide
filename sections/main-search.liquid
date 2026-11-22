@@ -489,6 +489,24 @@
         var basePath = window.location.pathname || '/search';
         var mainSectionId = section.getAttribute('data-section-id');
 
+        function updatePanelCount(type, remotePanel) {
+          var rawCount = remotePanel.getAttribute('data-results-count');
+          if (rawCount === null || !/^\d+$/.test(rawCount)) return;
+
+          var totalCount = Number(rawCount);
+          if (!Number.isSafeInteger(totalCount)) return;
+
+          var localPanel = panels[type];
+          if (localPanel) {
+            localPanel.setAttribute('data-results-count', String(totalCount));
+          }
+
+          var countEl = tabCountEls[type];
+          if (countEl) {
+            countEl.textContent = '(' + totalCount + ')';
+          }
+        }
+
         function fetchPanel(type) {
           var url = new URL(basePath, window.location.origin);
           url.searchParams.set('q', q);
