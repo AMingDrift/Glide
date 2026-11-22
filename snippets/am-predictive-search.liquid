@@ -373,7 +373,7 @@
 
             var price = type === 'products' && item.price ? item.price : null;
 
-            var html = '<a class="am-predictive-search__item-link" href="' + url + '">';
+            var html = '<a class="am-predictive-search__item-link" href="' + escapeHtml(url) + '">';
 
             if (imageUrl) {
               html +=
