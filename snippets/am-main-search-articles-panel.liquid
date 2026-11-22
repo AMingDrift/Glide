@@ -20,6 +20,6 @@
   </div>
 {% elsif search.performed and search.terms != blank %}
   <p class="am-main-search__empty">
-    {{ 'search.results.empty' | t }}
+    {{ 'search.results.empty' | t | escape }}
   </p>
 {% endif %}
