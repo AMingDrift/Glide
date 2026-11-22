@@ -14,14 +14,14 @@
 {% capture list_filter_content %}
   <div class="list-filter-popup__header">
     <span class="list-filter-popup__selected">
-      {{ 'collections.list_filter.selected_count' | t: count: active_values_count }}
+      {{ 'collections.list_filter.selected_count' | t: count: active_values_count | escape }}
     </span>
     <button
       type="button"
       class="list-filter-popup__reset"
       data-filter-reset="list"
     >
-      {{ 'collections.list_filter.reset' | t }}
+      {{ 'collections.list_filter.reset' | t | escape }}
     </button>
   </div>
 
