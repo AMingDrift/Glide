@@ -194,6 +194,7 @@
         class="am-main-search__panel am-main-search__panel--article"
         data-search-panel="article"
         data-remote-panel="article"
+        data-results-count="{{ search.results_count | default: 0 | escape }}"
       >
         {% render 'am-main-search-articles-panel',
           search: search,
