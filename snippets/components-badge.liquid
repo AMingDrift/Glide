@@ -1,19 +1,15 @@
-{% comment %}
-  components-badge.liquid
+{% doc %}
+  Renders a text, linked, or removable badge.
+  Pass translated plain text from the caller.
 
-  通用 badge 组件（小标签），支持：
-  - 纯展示：显示文本
-  - 可点击：带 href 链接
-  - 可移除：右侧 X 图标（Lucide X），点击整个 badge 触发移除链接
-
-  @param {string} text                 - 显示在 badge 里的主文本（如果不拆 label/value，可直接用这个）
-  @param {string} [label]              - 可选，前缀 label，例如 "Color"
-  @param {string} [value]              - 可选，主值，例如 "Blue"
-  @param {string} [href]               - 可选，点击 badge 跳转的链接（filter 用 url_to_remove）
-  @param {boolean} [removable]         - 是否显示右侧 X 图标，默认 true
-  @param {string} [remove_aria_label]  - 屏幕阅读器文本（例如 "Remove filter Color: Blue"）
-  @param {string} [variant_class]      - 额外 class，用于外层自定义样式（例如 "components-badge--small"）
-{% endcomment %}
+  @param {string} [text] - Main text when label and value are not provided.
+  @param {string} [label] - Optional label prefix.
+  @param {string} [value] - Optional displayed value.
+  @param {string} [href] - Optional destination or filter removal URL.
+  @param {boolean} [removable] - Show the removal icon. Defaults to true.
+  @param {string} [remove_aria_label] - Translated removal description, with interpolation resolved by the caller.
+  @param {string} [variant_class] - Additional wrapper classes.
+{% enddoc %}
 
 {% liquid
   if label and value
@@ -29,20 +25,20 @@
 
 {%- if href -%}
   <a
-    href="{{ href }}"
-    class="components-badge{% if variant_class %} {{ variant_class }}{% endif %}"
+    href="{{ href | escape }}"
+    class="components-badge{% if variant_class %} {{ variant_class | escape }}{% endif %}"
   >
 {%- else -%}
-  <span class="components-badge{% if variant_class %} {{ variant_class }}{% endif %}">
+  <span class="components-badge{% if variant_class %} {{ variant_class | escape }}{% endif %}">
 {%- endif -%}
 {%- if has_label_and_value -%}
   <span class="components-badge__text">
-    <span class="components-badge__label">{{ label }}:</span>
-    <span class="components-badge__value">{{ value }}</span>
+    <span class="components-badge__label">{{ label | escape }}:</span>
+    <span class="components-badge__value">{{ value | escape }}</span>
   </span>
 {%- else -%}
   <span class="components-badge__text">
-    {{ text }}
+    {{ text | escape }}
   </span>
 {%- endif -%}
 
@@ -63,7 +59,7 @@
     </svg>
   </span>
   {%- if remove_aria_label -%}
-    <span class="visually-hidden">{{ remove_aria_label }}</span>
+    <span class="visually-hidden">{{ remove_aria_label | escape }}</span>
   {%- endif -%}
 {%- endif -%}
 {%- if href -%}
