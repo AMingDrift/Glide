@@ -1,14 +1,7 @@
 {% doc %}
-  components-swatch-filter.liquid
-
   Renders a list-style collection filter as color swatches.
 
-  优先顺序：
-  1. 如果 Search & Discovery 为该 filter value 配置了 swatch，则使用 filter_value.swatch.color。
-  2. 如果没有 swatch.color，则显示一个有边框的空白圆点。
-  3. 是否对“这个 filter 是颜色类”做区分，由外层（例如 collection-list-filter）通过 has_swatch 决定是否调用此 snippet。
-
-  @param {filter} filter - A list-type collection filter object.
+  @param {filter} filter - A list-type collection filter object
 {% enddoc %}
 
 <div class="components-swatch-filter" data-components-swatch-filter>
@@ -22,8 +15,8 @@
     <label class="components-swatch-filter__option">
       <input
         type="checkbox"
-        name="{{ filter.param_name }}"
-        value="{{ filter_value.value }}"
+        name="{{ filter.param_name | escape }}"
+        value="{{ filter_value.value | escape }}"
         class="components-swatch-filter__checkbox"
         {% if filter_value.active %}
           checked
@@ -32,17 +25,14 @@
       <span
         class="components-swatch-filter__swatch"
         {% if swatch_color != blank %}
-          style="background-color: {{ swatch_color }};"
+          style="background-color: {{ swatch_color | escape }};"
         {% endif %}
         aria-hidden="true"
       ></span>
-      {%- comment -%}
-        保留文字给屏幕阅读器，但不在视觉上展示
-      {%- endcomment -%}
       <span class="visually-hidden">
-        {{ filter_value.label }}
+        {{ filter_value.label | escape }}
         {% if filter_value.count %}
-          ({{ filter_value.count }})
+          ({{ filter_value.count | escape }})
         {% endif %}
       </span>
     </label>
