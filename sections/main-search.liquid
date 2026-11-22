@@ -409,9 +409,7 @@
           document.querySelector('header.am-header');
 
         var headerHeight = 0;
-        if (headerEl) {
-          headerHeight = headerEl.offsetHeight || 0;
-        }
+        if (headerEl) headerHeight = headerEl.offsetHeight || 0;
 
         var extraMargin = 16;
         var offset = headerHeight + extraMargin;
@@ -443,6 +441,7 @@
 
           panels.forEach(function (panel) {
             var panelType = panel.getAttribute('data-search-panel');
+
             if (panelType === type) {
               panel.classList.add('am-main-search__panel--active');
             } else {
@@ -464,8 +463,10 @@
         tabs.forEach(function (tab) {
           tab.addEventListener('click', function (event) {
             event.preventDefault();
+
             var type = tab.getAttribute('data-type');
             if (!type) return;
+
             setActiveTab(type);
           });
         });
@@ -530,14 +531,7 @@
               var remoteWrapper = temp.querySelector('[data-remote-panel="' + type + '"]');
               if (remoteWrapper) {
                 localPanel.innerHTML = remoteWrapper.innerHTML;
-              }
-
-              var items = localPanel.querySelectorAll('.article-card, .page-result-card');
-              var totalCount = items.length;
-
-              var countEl = tabCountEls[type];
-              if (countEl) {
-                countEl.textContent = '(' + totalCount + ')';
+                updatePanelCount(type, remoteWrapper);
               }
 
               localPanel.addEventListener('click', function (event) {
@@ -545,6 +539,7 @@
                 if (!link || !localPanel.contains(link)) return;
 
                 event.preventDefault();
+
                 var href = link.getAttribute('href');
                 if (!href) return;
 
@@ -563,9 +558,11 @@
                   .then(function (htmlText) {
                     var temp2 = document.createElement('div');
                     temp2.innerHTML = htmlText;
+
                     var remote2 = temp2.querySelector('[data-remote-panel="' + type + '"]');
                     if (remote2) {
                       localPanel.innerHTML = remote2.innerHTML;
+                      updatePanelCount(type, remote2);
                     }
 
                     scrollToTabs();
@@ -593,6 +590,7 @@
     document.addEventListener('DOMContentLoaded', function () {
       var section = document.querySelector('[data-section-type="am-main-search"]');
       if (!section) return;
+
       initAmMainSearch(section);
     });
 
