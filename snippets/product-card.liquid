@@ -2,13 +2,11 @@
   Renders a reusable product card component.
 
   @param {product} product - The product to display
-  @param {string} [wrapper_class] - Optional extra wrapper classes (for carousels or grids)
-  @param {number} [index] - Optional animation order when used in cascaded lists
+  @param {string} [wrapper_class] - Extra wrapper classes
+  @param {number} [index] - Animation order
 
   @example
   {% render 'product-card', product: product %}
-  {% render 'product-card', product: product, wrapper_class: 'carousel-core__item' %}
-  {% render 'product-card', product: product, wrapper_class: 'carousel-core__item', index: 1 %}
 {% enddoc %}
 
 {% if product %}
@@ -25,14 +23,14 @@
   {% assign animation_order = index | default: 1 %}
 
   <article
-    class="product-card{% if wrapper_class %} {{ wrapper_class }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-    data-product-id="{{ product.id }}"
+    class="product-card{% if wrapper_class %} {{ wrapper_class | escape }}{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    data-product-id="{{ product.id | escape }}"
     {% if settings.animations_reveal_on_scroll %}
       data-cascade
-      style="--animation-order: {{ animation_order }};"
+      style="--animation-order: {{ animation_order | escape }};"
     {% endif %}
   >
-    <a href="{{ product.url }}" class="product-card__image-link" data-arrow-anchor>
+    <a href="{{ product.url | escape }}" class="product-card__image-link" data-arrow-anchor>
       {% assign primary_image = product.featured_image %}
       {% assign secondary_image = product.images[1] %}
 
@@ -40,7 +38,9 @@
         {% if is_sold_out or has_compare_price %}
           <div class="product-card__badge-wrapper">
             {% if is_sold_out %}
-              <span class="product-card__badge product-card__badge--sold-out">SOLD OUT</span>
+              <span class="product-card__badge product-card__badge--sold-out">
+                {{- 'products.product.sold_out' | t | upcase | escape -}}
+              </span>
             {% elsif has_compare_price %}
               {% assign discount_raw = product.compare_at_price_max
                 | minus: product.price
@@ -50,7 +50,9 @@
               {% assign discount_percent = discount_raw | round %}
 
               {% if discount_percent > 0 %}
-                <span class="product-card__badge product-card__badge--discount">SAVE {{ discount_percent }}%</span>
+                <span class="product-card__badge product-card__badge--discount">
+                  {{- 'products.product.save_percentage' | t: percentage: discount_percent | escape -}}
+                </span>
               {% endif %}
             {% endif %}
           </div>
@@ -86,7 +88,7 @@
 
     <div class="product-card__info">
       <h3 class="product-card__title">
-        <a href="{{ product.url }}">{{ product.title | escape }}</a>
+        <a href="{{ product.url | escape }}">{{ product.title | escape }}</a>
       </h3>
 
       {% render 'product-stock-status', product: product %}
@@ -94,10 +96,13 @@
       <div class="product-card__price">
         {%- assign min_price = product.price_min | default: product.price -%}
         {%- assign max_compare_at = product.compare_at_price_max -%}
+        {%- assign formatted_min_price = min_price | money -%}
 
         {%- if max_compare_at > min_price -%}
           {%- if product.price_varies -%}
-            <span class="product-card__price--sale"> From {{ min_price | money }} </span>
+            <span class="product-card__price--sale">
+              {{- 'products.product.price.from_price_html' | t: price: formatted_min_price -}}
+            </span>
           {%- else -%}
             <span class="product-card__price--sale">
               {{ min_price | money }}
@@ -109,7 +114,9 @@
           </span>
         {%- else -%}
           {%- if product.price_varies -%}
-            <span class="product-card__price--regular"> From {{ min_price | money }} </span>
+            <span class="product-card__price--regular">
+              {{- 'products.product.price.from_price_html' | t: price: formatted_min_price -}}
+            </span>
           {%- else -%}
             <span class="product-card__price--regular">
               {{ min_price | money }}
