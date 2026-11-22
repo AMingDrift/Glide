@@ -1,11 +1,12 @@
-{%- comment -%}
-  Page result card for search results.
-  @param page
-{%- endcomment -%}
+{% doc %}
+  Renders a page result card for search results.
+
+  @param {page} page - The page to display.
+{% enddoc %}
 
 <a
   class="page-result-card"
-  href="{{ page.url }}"
+  href="{{ page.url | escape }}"
 >
   <div class="page-result-card__info">
     <h3 class="page-result-card__title">
@@ -14,7 +15,7 @@
 
     {% if page.content != blank %}
       <p class="page-result-card__excerpt">
-        {{ page.content | strip_html | truncate: 100 }}
+        {{ page.content | strip_html | truncate: 100 | escape }}
       </p>
     {% endif %}
   </div>
