@@ -28,14 +28,14 @@
       <picture class="image-banner-section__image-wrapper">
         {% if section.settings.image_mobile != blank %}
           <source
-            srcset="{{ section.settings.image_mobile | image_url: width: 900 }}"
+            srcset="{{ section.settings.image_mobile | image_url: width: 900 | escape }}"
             media="(max-width: 749px)"
           >
         {% endif %}
 
         {% if section.settings.image_desktop != blank %}
           <img
-            src="{{ section.settings.image_desktop | image_url: width: 1800 }}"
+            src="{{ section.settings.image_desktop | image_url: width: 1800 | escape }}"
             alt="{{ section.settings.image_desktop.alt | escape }}"
             loading="lazy"
             width="{{ section.settings.image_desktop.width }}"
@@ -124,7 +124,7 @@
                           role="link"
                           aria-disabled="true"
                         {% else %}
-                          href="{{ block.settings.button_link }}"
+                          href="{{ block.settings.button_link | escape }}"
                         {% endif %}
                         class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
                       >
@@ -138,7 +138,7 @@
                           role="link"
                           aria-disabled="true"
                         {% else %}
-                          href="{{ block.settings.button_link_2 }}"
+                          href="{{ block.settings.button_link_2 | escape }}"
                         {% endif %}
                         class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
                       >
