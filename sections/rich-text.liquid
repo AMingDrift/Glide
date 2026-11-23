@@ -121,16 +121,16 @@
                   class="rich-text-section__video"
                   controls
                   {% if block.settings.image != blank %}
-                    poster="{{ block.settings.image | image_url: width: 1500 }}"
+                    poster="{{ block.settings.image | image_url: width: 1500 | escape }}"
                   {% endif %}
                   {% if block.settings.alt_text != blank %}
-                    aria-label="{{ block.settings.alt_text }}"
+                    aria-label="{{ block.settings.alt_text | escape }}"
                   {% endif %}
                 >
                   {%- for source in block.settings.video.sources -%}
-                    <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                    <source src="{{ source.url | escape }}" type="{{ source.mime_type | escape }}">
                   {%- endfor -%}
-                  Your browser does not support the video tag.
+                  {{ 'general.media.video_not_supported' | t | escape }}
                 </video>
 
               {%- elsif block.settings.video_url != blank -%}
