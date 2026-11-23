@@ -11,7 +11,7 @@
 {% endcomment %}
 
 <section
-  class="am-main-blog {{ section.settings.width }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+  class="am-main-blog {{ section.settings.width | escape }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
   data-section-type="am-main-blog"
   {% if settings.animations_reveal_on_scroll %}
     data-cascade
@@ -26,7 +26,7 @@
     {% endif %}
   >
     <h1 class="am-main-blog__title heading--large u-text-block">
-      {{ blog.title }}
+      {{ blog.title | escape }}
     </h1>
 
     {%- assign tags_size = blog.tags | size -%}
@@ -39,23 +39,23 @@
         {% endif %}
       >
         <a
-          href="{{ blog.url }}"
+          href="{{ blog.url | escape }}"
           class="am-main-blog__tag button--pill-toggle--invert"
           role="button"
           aria-pressed="{% if current_tags == blank %}true{% else %}false{% endif %}"
         >
-          {{ 'blogs.tags.all' | t }}
+          {{ 'blogs.tags.all' | t | escape }}
         </a>
 
         {%- for tag in blog.tags -%}
           {%- assign tag_handle = tag | handle -%}
           <a
-            href="{{ blog.url | append: '/tagged/' | append: tag_handle }}"
+            href="{{ blog.url | append: '/tagged/' | append: tag_handle | escape }}"
             class="am-main-blog__tag button--pill-toggle--invert"
             role="button"
             aria-pressed="{% if current_tags contains tag %}true{% else %}false{% endif %}"
           >
-            {{ tag }}
+            {{ tag | escape }}
           </a>
         {%- endfor -%}
       </div>
@@ -82,9 +82,6 @@
           style="--animation-order: 4;"
         {% endif %}
       >
-        {%- comment -%}
-          第一行：如果 first_row_columns_int > 0，则单独渲染第一行，最多 first_row_columns_int 个
-        {%- endcomment -%}
         {%- if first_row_columns_int > 0 -%}
           <div
             class="am-card-grid am-main-blog__grid--first-row"
@@ -95,18 +92,12 @@
             {%- endfor -%}
           </div>
 
-          {%- comment -%}
-            剩余行：从 first_row_columns_int 开始 offset，全部按默认列数排布
-          {%- endcomment -%}
           <div class="am-card-grid">
             {%- for article in blog.articles offset: first_row_columns_int -%}
               {%- render 'am-article-card', article: article, image_ratio: section.settings.image_ratio -%}
             {%- endfor -%}
           </div>
         {%- else -%}
-          {%- comment -%}
-            没有设置第一行特殊列数：全部文章在一个 grid 里渲染
-          {%- endcomment -%}
           <div class="am-card-grid">
             {%- for article in blog.articles -%}
               {%- render 'am-article-card', article: article, image_ratio: section.settings.image_ratio -%}
@@ -124,7 +115,7 @@
           style="--animation-order: 2;"
         {% endif %}
       >
-        {{ 'blogs.general.empty' | t }}
+        {{ 'blogs.general.empty' | t | escape }}
       </p>
     {% endif %}
   {%- endpaginate -%}
