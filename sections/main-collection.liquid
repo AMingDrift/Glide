@@ -78,7 +78,7 @@
               style="--animation-order: 3;"
             {% endif %}
           >
-            No products found in this collection.
+            {{ 'collections.general.empty' | t | escape }}
           </p>
         {% endif %}
       </div>
@@ -88,7 +88,7 @@
   </section>
 {% else %}
   <section class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection am-main-collection--no-collection' %}">
-    <p class="u-text-block">No collection context available for this template.</p>
+    <p class="u-text-block">{{ 'collections.general.no_context' | t | escape }}</p>
   </section>
 {% endif %}
 
