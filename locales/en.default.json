@@ -288,6 +288,14 @@
       "no_context": "No collection context available for this template."
     },
     "controls": {
+      "product_count_all": {
+        "one": "Showing {{ count }} product",
+        "other": "Showing {{ count }} products"
+      },
+      "product_count_partial": {
+        "one": "Showing {{ count }} of {{ total }} products",
+        "other": "Showing {{ count }} of {{ total }} products"
+      },
       "filter": "Filter",
       "product_count_all_one": "Showing 1 product",
       "product_count_all_other": "Showing {{ count }} products",
