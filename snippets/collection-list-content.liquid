@@ -40,7 +40,7 @@
         {% endif %}
       {% elsif is_main %}
         <h1 class="collection-list-v2__heading heading--small u-text-block">
-          {{ 'collection_listing.title' | t }}
+          {{ 'collections.list.general.title' | t | escape }}
         </h1>
       {% endif %}
 
@@ -57,7 +57,7 @@
           href="{{ config.view_all_link }}"
           class="button button--secondary collection-list-v2__view-all-button"
         >
-          {{ 'collection_listing.view_all' | t }}
+          {{ 'collections.list.view_all' | t | escape }}
         </a>
       {% endif %}
     {% endunless %}
@@ -71,7 +71,7 @@
         {% render 'collection-list-card', item: item %}
       {% else %}
         <p class="collection-list-v2__empty">
-          {{ 'collection_listing.none_selected' | t }}
+          {{ 'collections.list.general.none_selected' | t | escape }}
         </p>
       {% endfor %}
     {% endcapture %}
