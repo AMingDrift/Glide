@@ -49,7 +49,7 @@
 
     {% if item.all_products_count > 0 %}
       <p class="collection-list-card__product-count">
-        {{ 'collection_listing.product_count' | t: count: item.all_products_count }}
+        {{ 'collections.list.product_count' | t: count: item.all_products_count | escape }}
       </p>
     {% endif %}
   </div>
