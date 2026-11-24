@@ -269,11 +269,8 @@
         items.forEach((item, index) => {
           const active = index === currentIndex;
           item.setAttribute('aria-hidden', String(!active));
-          const label = `${index + 1} of ${items.length}`;
-          item.setAttribute('aria-label', label);
         });
       }
-
       function scrollToIndex(index, smooth = true) {
         if (!hasMultipleItems) {
           currentIndex = 0;
