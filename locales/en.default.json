@@ -109,6 +109,12 @@
   },
   "blogs": {
     "article": {
+      "meta": {
+        "by_author": "By {{ author }}"
+      },
+      "sidebar": {
+        "aria_label": "Article sidebar"
+      },
       "blog": "Blog",
       "read_more_title": "Read more: {{ title }}",
       "comments": {
