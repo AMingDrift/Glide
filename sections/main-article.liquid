@@ -79,7 +79,7 @@
               <div class="am-main-article__meta {{ heading_meta_align_class }}">
                 {% if section.settings.show_author and article.author %}
                   <span class="am-main-article__author u-text-block">
-                    {{ 'article.meta.by_author' | t: author: article.author }}
+                    {{ 'blogs.article.meta.by_author' | t: author: article.author | escape }}
                   </span>
                 {% endif %}
 
@@ -111,7 +111,7 @@
           <aside
             class="am-main-article__sidebar"
             data-slot="right"
-            aria-label="{{ 'article.sidebar.aria_label' | t }}"
+            aria-label="{{ 'blogs.article.sidebar.aria_label' | t | escape }}"
           >
             {% for block in section.blocks %}
               <section
