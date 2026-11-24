@@ -1,8 +1,5 @@
-{% comment %} sections/announcement-bar.liquid (was sections/announcement-bar-v2.liquid) {% endcomment %}
-
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
-{% comment %} 设置为56高于am-header，确保popup-pill panel不被am-header遮挡 {% endcomment %}
 <style>
   #shopify-section-{{ section.id }} {
     z-index: {% if section.settings.enable_sticky_header %}
@@ -23,9 +20,9 @@
 </script>
 
 <section
-  class="announcement-bar-v2 color-{{ section.settings.color_scheme }} {{ section.settings.width }}"
+  class="announcement-bar-v2 color-{{ section.settings.color_scheme | escape }} {{ section.settings.width | escape }}"
   role="region"
-  aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
+  aria-label="{{ 'sections.announcements.announcement_bar' | t | escape }}"
   style="--section-padding-block: {{ section.settings.padding_block | default: 0 }}px"
 >
   <div class="announcement-bar-v2__inner">
@@ -33,17 +30,17 @@
       <div
         class="announcement-bar-snaps"
         role="region"
-        aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
+        aria-label="{{ 'sections.announcements.announcement_bar' | t | escape }}"
         data-announcement-snaps
-        data-autoplay="{{ section.settings.auto_rotate }}"
-        data-autoplay-interval="{{ section.settings.change_slides_speed }}"
-        data-loop="{{ section.settings.loop }}"
+        data-autoplay="{{ section.settings.auto_rotate | escape }}"
+        data-autoplay-interval="{{ section.settings.change_slides_speed | escape }}"
+        data-loop="{{ section.settings.loop | escape }}"
       >
         {% if section.settings.show_arrows and section.blocks.size > 1 %}
           <button
             type="button"
             class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--prev"
-            aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
+            aria-label="{{ 'sections.announcements.previous_announcement' | t | escape }}"
           >
             <svg
               class="announcement-bar-snaps__arrow-icon announcement-bar-snaps__arrow-icon--prev"
@@ -70,23 +67,25 @@
               <div
                 class="announcement-bar-snaps__item"
                 role="group"
-                aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
-                aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+                aria-roledescription="{{ 'sections.announcements.announcement' | t | escape }}"
+                aria-label="{{ 'sections.announcements.position' | t: index: forloop.index, total: forloop.length | escape }}"
                 {{ block.shopify_attributes }}
               >
                 {%- if block.settings.text != blank -%}
                   {%- if block.settings.link != blank -%}
                     <a
-                      href="{{ block.settings.link }}"
+                      href="{{ block.settings.link | escape }}"
                       class="announcement-bar__link link link--text focus-inset animate-arrow"
                     >
                   {%- endif -%}
-                  <p class="announcement-bar__message text--{{ section.settings.text_size | default: 'medium' }} leading--tight">
+
+                  <p class="announcement-bar__message text--{{ section.settings.text_size | default: 'medium' | escape }} leading--tight">
                     <span>{{ block.settings.text | escape }}</span>
                     {%- if block.settings.link != blank -%}
                       {{- 'icon-arrow.svg' | inline_asset_content -}}
                     {%- endif -%}
                   </p>
+
                   {%- if block.settings.link != blank -%}
                     </a>
                   {%- endif -%}
@@ -100,7 +99,7 @@
           <button
             type="button"
             class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--next"
-            aria-label="{{ 'sections.announcements.next_announcement' | t }}"
+            aria-label="{{ 'sections.announcements.next_announcement' | t | escape }}"
           >
             <svg
               class="announcement-bar-snaps__arrow-icon announcement-bar-snaps__arrow-icon--next"
