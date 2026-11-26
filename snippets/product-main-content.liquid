@@ -253,6 +253,10 @@
                       <div class="product-main__custom-text-body rte-article-body u-text-block">
                         {{ block.settings.content }}
                       </div>
+                    {%- else -%}
+                      <div class="product-main__custom-text-body u-text-block">
+                        {{ 'products.product.placeholder.custom_text' | t | escape }}
+                      </div>
                     {%- endif -%}
                   </div>
                 {%- endif -%}
