@@ -279,6 +279,90 @@
         "enable_video_looping": true
       }
     },
+    "featured_product_4CqcCc": {
+      "type": "featured-product",
+      "blocks": {
+        "vendor_hH8QmD": {
+          "type": "vendor",
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "open_in_new_tab": false,
+            "link": ""
+          }
+        },
+        "title_pxKTNX": {
+          "type": "title",
+          "settings": {
+            "heading_size": "medium"
+          }
+        },
+        "price_4FzcBM": {
+          "type": "price",
+          "settings": {
+            "heading_size": "large"
+          }
+        },
+        "stock_status_8mUFRa": {
+          "type": "stock_status",
+          "settings": {
+            "text_size": "medium"
+          }
+        },
+        "variant_picker_ThFzXK": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons",
+            "enable_color_swatches": false
+          }
+        },
+        "buy_buttons_X799Lk": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient_form": false
+          }
+        },
+        "text_with_icon_enhMy6": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": ""
+          }
+        },
+        "view_details_YQzJCf": {
+          "type": "view_details",
+          "settings": {
+            "label": ""
+          }
+        }
+      },
+      "block_order": [
+        "vendor_hH8QmD",
+        "title_pxKTNX",
+        "price_4FzcBM",
+        "stock_status_8mUFRa",
+        "variant_picker_ThFzXK",
+        "buy_buttons_X799Lk",
+        "text_with_icon_enhMy6",
+        "view_details_YQzJCf"
+      ],
+      "name": "Featured product",
+      "settings": {
+        "product": "gift-card",
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "desktop_width": "am-page-width",
+        "enable_sticky_columns": true,
+        "media_size": "media-size--medium",
+        "media_layout": "carousel",
+        "image_ratio": "standard",
+        "enable_image_zoom": true,
+        "show_sound_control": false,
+        "enable_video_looping": false
+      }
+    },
     "featured_product_secondary": {
       "type": "featured-product",
       "blocks": {
@@ -641,6 +725,7 @@
     "collection_list_ccMBi4",
     "rich_text_custom",
     "featured_product_main",
+    "featured_product_4CqcCc",
     "featured_product_secondary",
     "featured_product_tertiary",
     "rich_text",
