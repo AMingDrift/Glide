@@ -173,6 +173,13 @@
     "featured_product_main": {
       "type": "featured-product",
       "blocks": {
+        "sku_barcode_KAeFm9": {
+          "type": "sku_barcode",
+          "settings": {
+            "show_sku": true,
+            "show_barcode": true
+          }
+        },
         "vendor_TNHgQn": {
           "type": "vendor",
           "settings": {
@@ -245,6 +252,7 @@
         }
       },
       "block_order": [
+        "sku_barcode_KAeFm9",
         "vendor_TNHgQn",
         "title_FkVQcH",
         "price_cqqkDt",
