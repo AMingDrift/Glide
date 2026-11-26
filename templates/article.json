@@ -15,7 +15,7 @@
         "toc": {
           "type": "table_of_contents",
           "settings": {
-            "toc_heading": "Table of contents",
+            "toc_heading": "Test table of contents",
             "include_h3": true
           }
         },
@@ -23,7 +23,11 @@
           "type": "promotion_banner",
           "settings": {
             "show_promotion": true,
+            "promotion_caption": "Short subheading",
             "promotion_image": "shopify://shop_images/2.jpg",
+            "promotion_overlay_opacity": 30,
+            "promotion_horizontal_alignment": "center",
+            "promotion_vertical_alignment": "center",
             "promotion_heading": "abc",
             "promotion_text": "aaa",
             "promotion_link_url": "shopify://blogs/news/test-snowboard-2",
