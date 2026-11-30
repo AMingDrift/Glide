@@ -3020,6 +3020,68 @@
               "label": "Outline style"
             }
           }
+        },
+        "button": {
+          "name": "Buttons",
+          "settings": {
+            "button_1_header": {
+              "content": "Button 1"
+            },
+            "button_label": {
+              "label": "Label",
+              "info": "Leave blank to hide",
+              "default": "Button label"
+            },
+            "button_link": {
+              "label": "Link"
+            },
+            "button_style_secondary": {
+              "label": "Outline style"
+            },
+            "button_2_header": {
+              "content": "Button 2"
+            },
+            "button_label_2": {
+              "label": "Label",
+              "info": "Leave label blank to hide"
+            },
+            "button_link_2": {
+              "label": "Link"
+            },
+            "button_style_secondary_2": {
+              "label": "Outline style"
+            }
+          }
+        },
+        "media": {
+          "name": "Media",
+          "settings": {
+            "media_content_header": {
+              "content": "Media Content"
+            },
+            "image": {
+              "label": "Image",
+              "info": "Used as standalone image or video poster"
+            },
+            "video_url": {
+              "label": "YouTube or Vimeo video link",
+              "info": "Paste the full YouTube or Vimeo video link"
+            },
+            "video": {
+              "label": "Upload Video",
+              "info": "Upload your own video file (MP4, MOV, etc.)"
+            },
+            "alt_text": {
+              "label": "Alt Text",
+              "info": "Describe the media for accessibility"
+            },
+            "layout_header": {
+              "content": "Layout"
+            },
+            "media_width": {
+              "label": "Media Width"
+            }
+          }
         }
       },
       "presets": {
