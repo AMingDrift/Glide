@@ -166,36 +166,36 @@
 
 {% schema %}
 {
-  "name": "Featured collection",
+  "name": "t:sections.featured-collection.name",
   "tag": "section",
   "settings": [
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:sections.all.colors.label",
       "default": "background-1"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading",
-      "default": "Featured products"
+      "label": "t:sections.featured-collection.settings.heading.label",
+      "default": "t:sections.featured-collection.settings.heading.default"
     },
     {
       "type": "text",
       "id": "subheading",
-      "label": "Subheading",
-      "default": "Curated picks for your next session."
+      "label": "t:sections.featured-collection.settings.subheading.label",
+      "default": "t:sections.featured-collection.settings.subheading.default"
     },
     {
       "type": "collection",
       "id": "collection",
-      "label": "Collection"
+      "label": "t:sections.featured-collection.settings.collection.label"
     },
     {
       "type": "range",
       "id": "products_to_show",
-      "label": "Products to show",
+      "label": "t:sections.featured-collection.settings.products_to_show.label",
       "min": 4,
       "max": 16,
       "step": 1,
@@ -204,33 +204,45 @@
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "Mobile columns",
+      "label": "t:sections.featured-collection.settings.columns_mobile.label",
       "options": [
-        { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
       ],
       "default": "1"
     },
     {
       "type": "select",
       "id": "desktop_layout",
-      "label": "Desktop layout",
+      "label": "t:sections.featured-collection.settings.desktop_layout.label",
       "options": [
-        { "value": "carousel", "label": "Carousel (slider)" },
-        { "value": "grid", "label": "Grid" }
+        {
+          "value": "carousel",
+          "label": "t:sections.featured-collection.settings.desktop_layout.options.carousel.label"
+        },
+        {
+          "value": "grid",
+          "label": "t:sections.featured-collection.settings.desktop_layout.options.grid.label"
+        }
       ],
       "default": "carousel"
     },
     {
       "type": "checkbox",
       "id": "enable_autoplay",
-      "label": "Enable auto-play",
+      "label": "t:sections.featured-collection.settings.enable_autoplay.label",
       "default": false
     },
     {
       "type": "range",
       "id": "autoplay_interval",
-      "label": "Auto-play interval (seconds)",
+      "label": "t:sections.featured-collection.settings.autoplay_interval.label",
       "min": 2,
       "max": 10,
       "step": 1,
@@ -239,14 +251,14 @@
     {
       "type": "checkbox",
       "id": "show_view_all",
-      "label": "Show \"View all\" link",
+      "label": "t:sections.featured-collection.settings.show_view_all.label",
       "default": true
     }
   ],
   "presets": [
     {
-      "name": "Featured collection",
-      "category": "Collection"
+      "name": "t:sections.featured-collection.presets.name",
+      "category": "t:sections.featured-collection.presets.category"
     }
   ]
 }
