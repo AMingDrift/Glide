@@ -681,60 +681,47 @@
     "collection-list": {
       "name": "Collection list",
       "settings": {
-        "title": {
-          "default": "Collections",
-          "label": "Heading"
+        "heading": {
+          "label": "Heading",
+          "default": "Collections"
         },
-        "header_layout": {
-          "content": "Layout"
+        "subheading": {
+          "label": "Subheading",
+          "default": "Explore our curated collections."
         },
-        "image_ratio": {
-          "label": "Image ratio",
-          "options__1": {
-            "label": "Adapt to image"
-          },
-          "options__2": {
-            "label": "Portrait"
-          },
-          "options__3": {
-            "label": "Square"
-          }
-        },
-        "columns_desktop": {
-          "label": "Columns"
-        },
-        "show_view_all": {
-          "label": "\"View all\" button",
-          "info": "Visible if list has more collections than shown"
-        },
-        "header_mobile": {
-          "content": "Mobile layout"
+        "collections": {
+          "label": "Collections"
         },
         "columns_mobile": {
-          "label": "Columns",
-          "options__1": {
-            "label": "1"
-          },
-          "options__2": {
-            "label": "2"
-          }
+          "label": "Mobile columns"
         },
-        "swipe_on_mobile": {
-          "label": "Carousel"
-        }
-      },
-      "blocks": {
-        "featured_collection": {
-          "name": "Collection",
-          "settings": {
-            "collection": {
-              "label": "Collection"
+        "desktop_layout": {
+          "label": "Desktop layout",
+          "options": {
+            "carousel": {
+              "label": "Carousel (slider)"
+            },
+            "grid": {
+              "label": "Grid"
             }
           }
+        },
+        "enable_autoplay": {
+          "label": "Enable auto-play"
+        },
+        "autoplay_interval": {
+          "label": "Auto-play interval (seconds)"
+        },
+        "show_view_all": {
+          "label": "Show view all collections link"
+        },
+        "view_all_link": {
+          "label": "View all collections link"
         }
       },
       "presets": {
-        "name": "Collection list"
+        "name": "Collection list",
+        "category": "Collection"
       }
     },
     "contact-form": {
