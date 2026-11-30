@@ -2957,11 +2957,13 @@
             },
             "text_style": {
               "label": "Style",
-              "options__1": {
-                "label": "Subtitle"
-              },
-              "options__2": {
-                "label": "Uppercase"
+              "options": {
+                "subtitle": {
+                  "label": "Subtitle"
+                },
+                "uppercase": {
+                  "label": "Uppercase"
+                }
               }
             },
             "caption_size": {
