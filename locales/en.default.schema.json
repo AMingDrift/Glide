@@ -495,11 +495,35 @@
     "announcement-bar": {
       "name": "Announcement bar",
       "settings": {
+        "layout_header": {
+          "content": "Layout"
+        },
+        "enable_sticky_header": {
+          "label": "Enable sticky header"
+        },
+        "padding_block": {
+          "label": "Vertical padding"
+        },
+        "colors_header": {
+          "content": "Colors"
+        },
+        "text_header": {
+          "content": "Text"
+        },
+        "carousel_header": {
+          "content": "Carousel settings"
+        },
         "auto_rotate": {
-          "label": "Auto rotate announcements"
+          "label": "Auto-rotate announcements"
         },
         "change_slides_speed": {
-          "label": "Change every"
+          "label": "Change announcements every"
+        },
+        "show_arrows": {
+          "label": "Show navigation arrows"
+        },
+        "loop": {
+          "label": "Loop announcements"
         },
         "heading_utilities": {
           "content": "Utilities"
