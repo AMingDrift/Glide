@@ -2906,32 +2906,8 @@
     "rich-text": {
       "name": "Rich text",
       "settings": {
-        "desktop_content_position": {
-          "options__1": {
-            "label": "Left"
-          },
-          "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Right"
-          },
-          "label": "Content position"
-        },
         "content_alignment": {
-          "options__1": {
-            "label": "Left"
-          },
-          "options__2": {
-            "label": "Center"
-          },
-          "options__3": {
-            "label": "Right"
-          },
           "label": "Content alignment"
-        },
-        "full_width": {
-          "label": "Full width"
         }
       },
       "blocks": {
@@ -2947,10 +2923,6 @@
         "caption": {
           "name": "Caption",
           "settings": {
-            "text": {
-              "label": "Text",
-              "default": "Add a tagline"
-            },
             "caption": {
               "label": "Text",
               "default": "Add a tagline"
@@ -2965,18 +2937,6 @@
                   "label": "Uppercase"
                 }
               }
-            },
-            "caption_size": {
-              "label": "Size",
-              "options__1": {
-                "label": "Small"
-              },
-              "options__2": {
-                "label": "Medium"
-              },
-              "options__3": {
-                "label": "Large"
-              }
             }
           }
         },
@@ -2986,38 +2946,6 @@
             "text": {
               "label": "Text",
               "default": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"
-            }
-          }
-        },
-        "buttons": {
-          "name": "Buttons",
-          "settings": {
-            "header_button1": {
-              "content": "Button 1"
-            },
-            "button_label_1": {
-              "label": "Label",
-              "info": "Leave blank to hide",
-              "default": "Button label"
-            },
-            "button_link_1": {
-              "label": "Link"
-            },
-            "button_style_secondary_1": {
-              "label": "Outline style"
-            },
-            "header_button2": {
-              "content": "Button 2"
-            },
-            "button_label_2": {
-              "label": "Label",
-              "info": "Leave label blank to hide"
-            },
-            "button_link_2": {
-              "label": "Link"
-            },
-            "button_style_secondary_2": {
-              "label": "Outline style"
             }
           }
         },
