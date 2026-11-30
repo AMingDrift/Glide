@@ -1271,129 +1271,142 @@
       }
     },
     "image-banner": {
-      "name": "Image banner",
-      "settings": {
-        "media": {
-          "content": "Media"
+  "name": "Image banner",
+  "settings": {
+    "layout": {
+      "content": "Layout"
+    },
+    "banner_height": {
+      "label": "Banner height"
+    },
+    "desktop_layout_header": {
+      "content": "Desktop layout"
+    },
+    "horizontal_alignment": {
+      "label": "Horizontal alignment",
+      "options": {
+        "left": {
+          "label": "Left"
         },
-        "image": {
-          "label": "Image"
+        "center": {
+          "label": "Center"
         },
-        "video": {
-          "label": "Background video",
-          "info": "Autoplays on loop when added. Video is muted to allow autoplay."
-        },
-        "layout": {
-          "content": "Layout"
-        },
-        "width": {
-          "label": "Width",
-          "options__1": {
-            "label": "Page width"
-          },
-          "options__2": {
-            "label": "Full width"
-          }
-        },
-        "content_alignment": {
-          "label": "Content alignment"
-        },
-        "padding_top": {
-          "label": "Top padding"
-        },
-        "padding_bottom": {
-          "label": "Bottom padding"
+        "right": {
+          "label": "Right"
         }
-      },
-      "blocks": {
-        "heading": {
-          "name": "Heading",
-          "settings": {
-            "heading": {
-              "label": "Heading",
-              "default": "Image banner"
-            },
-            "heading_size": {
-              "label": "Heading size"
-            }
-          }
-        },
-        "caption": {
-          "name": "Caption",
-          "settings": {
-            "caption": {
-              "label": "Caption",
-              "default": "Add a tagline"
-            },
-            "text_style": {
-              "label": "Text style",
-              "options__1": {
-                "label": "Subtitle"
-              },
-              "options__2": {
-                "label": "Uppercase"
-              }
-            },
-            "text_size": {
-              "label": "Text size",
-              "options__1": {
-                "label": "Small"
-              },
-              "options__2": {
-                "label": "Medium"
-              },
-              "options__3": {
-                "label": "Large"
-              }
-            }
-          }
-        },
-        "text": {
-          "name": "Text",
-          "settings": {
-            "text": {
-              "label": "Description",
-              "default": "Give customers details about the banner image(s) or content on the template."
-            }
-          }
-        },
-        "buttons": {
-          "name": "Buttons",
-          "settings": {
-            "header_button1": {
-              "content": "Button 1"
-            },
-            "button_label_1": {
-              "label": "Label",
-              "info": "Leave blank to hide",
-              "default": "Button label"
-            },
-            "button_link_1": {
-              "label": "Link"
-            },
-            "button_style_secondary_1": {
-              "label": "Outline style"
-            },
-            "header_button2": {
-              "content": "Button 2"
-            },
-            "button_label_2": {
-              "label": "Label",
-              "info": "Leave blank to hide"
-            },
-            "button_link_2": {
-              "label": "Link"
-            },
-            "button_style_secondary_2": {
-              "label": "Outline style"
-            }
-          }
-        }
-      },
-      "presets": {
-        "name": "Image banner V2"
       }
     },
+    "vertical_alignment": {
+      "label": "Vertical alignment",
+      "options": {
+        "top": {
+          "label": "Top"
+        },
+        "center": {
+          "label": "Center"
+        },
+        "bottom": {
+          "label": "Bottom"
+        }
+      }
+    },
+    "content_offset_x": {
+      "label": "Content horizontal offset"
+    },
+    "content_offset_y": {
+      "label": "Content vertical offset"
+    },
+    "images_header": {
+      "content": "Images"
+    },
+    "image_desktop": {
+      "label": "Desktop image"
+    },
+    "image_mobile": {
+      "label": "Mobile image"
+    },
+    "overlay_opacity": {
+      "label": "Image overlay opacity"
+    },
+    "colors_header": {
+      "content": "Colors"
+    }
+  },
+  "blocks": {
+    "caption": {
+      "name": "Caption",
+      "settings": {
+        "caption": {
+          "label": "Caption text",
+          "default": "Short subheading"
+        },
+        "text_style": {
+          "label": "Text style",
+          "options": {
+            "subtitle": {
+              "label": "Subtitle"
+            },
+            "uppercase": {
+              "label": "Uppercase"
+            }
+          }
+        }
+      }
+    },
+    "heading": {
+      "name": "Heading",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "Image banner heading"
+        }
+      }
+    },
+    "text": {
+      "name": "Text",
+      "settings": {
+        "text": {
+          "label": "Text",
+          "default": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>"
+        }
+      }
+    },
+    "buttons": {
+      "name": "Buttons",
+      "settings": {
+        "button_1_header": {
+          "content": "Primary button"
+        },
+        "button_label": {
+          "label": "Primary button label",
+          "default": "Shop now"
+        },
+        "button_link": {
+          "label": "Primary button link"
+        },
+        "button_style_secondary": {
+          "label": "Use secondary style for primary button"
+        },
+        "button_2_header": {
+          "content": "Secondary button"
+        },
+        "button_label_2": {
+          "label": "Secondary button label",
+          "default": "Learn more"
+        },
+        "button_link_2": {
+          "label": "Secondary button link"
+        },
+        "button_style_secondary_2": {
+          "label": "Use secondary style for secondary button"
+        }
+      }
+    }
+  },
+  "presets": {
+    "name": "Image banner"
+  }
+},
     
     "image-with-text": {
       "name": "Image with text",
