@@ -317,7 +317,7 @@
 
 {% schema %}
 {
-  "name": "Image banner",
+  "name": "t:sections.image-banner.name",
   "tag": "section",
   "class": "section",
   "disabled_on": {
@@ -326,7 +326,7 @@
   "settings": [
     {
       "type": "header",
-      "content": "Layout"
+      "content": "t:sections.image-banner.settings.layout.content"
     },
     {
       "type": "select",
@@ -351,57 +351,57 @@
       "max": 800,
       "step": 20,
       "unit": "px",
-      "label": "Banner height",
+      "label": "t:sections.image-banner.settings.banner_height.label",
       "default": 480
     },
     {
       "type": "header",
-      "content": "Desktop layout"
+      "content": "t:sections.image-banner.settings.desktop_layout_header.content"
     },
     {
       "type": "select",
       "id": "horizontal_alignment",
-      "label": "Horizontal alignment",
+      "label": "t:sections.image-banner.settings.horizontal_alignment.label",
       "default": "center",
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "t:sections.image-banner.settings.horizontal_alignment.options.left.label"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:sections.image-banner.settings.horizontal_alignment.options.center.label"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "t:sections.image-banner.settings.horizontal_alignment.options.right.label"
         }
       ]
     },
     {
       "type": "select",
       "id": "vertical_alignment",
-      "label": "Vertical alignment",
+      "label": "t:sections.image-banner.settings.vertical_alignment.label",
       "default": "center",
       "options": [
         {
           "value": "top",
-          "label": "Top"
+          "label": "t:sections.image-banner.settings.vertical_alignment.options.top.label"
         },
         {
           "value": "center",
-          "label": "Center"
+          "label": "t:sections.image-banner.settings.vertical_alignment.options.center.label"
         },
         {
           "value": "bottom",
-          "label": "Bottom"
+          "label": "t:sections.image-banner.settings.vertical_alignment.options.bottom.label"
         }
       ]
     },
     {
       "type": "range",
       "id": "content_offset_x",
-      "label": "Content horizontal offset",
+      "label": "t:sections.image-banner.settings.content_offset_x.label",
       "min": -100,
       "max": 100,
       "step": 5,
@@ -411,7 +411,7 @@
     {
       "type": "range",
       "id": "content_offset_y",
-      "label": "Content vertical offset",
+      "label": "t:sections.image-banner.settings.content_offset_y.label",
       "min": -100,
       "max": 100,
       "step": 5,
@@ -420,17 +420,17 @@
     },
     {
       "type": "header",
-      "content": "Images"
+      "content": "t:sections.image-banner.settings.images_header.content"
     },
     {
       "type": "image_picker",
       "id": "image_desktop",
-      "label": "Desktop image"
+      "label": "t:sections.image-banner.settings.image_desktop.label"
     },
     {
       "type": "image_picker",
       "id": "image_mobile",
-      "label": "Mobile image"
+      "label": "t:sections.image-banner.settings.image_mobile.label"
     },
     {
       "type": "range",
@@ -439,31 +439,31 @@
       "max": 100,
       "step": 5,
       "unit": "%",
-      "label": "Image overlay opacity",
+      "label": "t:sections.image-banner.settings.overlay_opacity.label",
       "default": 20
     },
     {
       "type": "header",
-      "content": "Colors"
+      "content": "t:sections.image-banner.settings.colors_header.content"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:sections.all.colors.label",
       "default": "scheme-1"
     }
   ],
   "blocks": [
     {
       "type": "caption",
-      "name": "Caption",
+      "name": "t:sections.image-banner.blocks.caption.name",
       "limit": 1,
       "settings": [
         {
           "type": "text",
           "id": "caption",
-          "label": "Caption text",
-          "default": "Short subheading"
+          "label": "t:sections.image-banner.blocks.caption.settings.caption.label",
+          "default": "t:sections.image-banner.blocks.caption.settings.caption.default"
         },
         {
           "type": "select",
@@ -471,15 +471,15 @@
           "options": [
             {
               "value": "subtitle",
-              "label": "Subtitle"
+              "label": "t:sections.image-banner.blocks.caption.settings.text_style.options.subtitle.label"
             },
             {
               "value": "uppercase",
-              "label": "Uppercase"
+              "label": "t:sections.image-banner.blocks.caption.settings.text_style.options.uppercase.label"
             }
           ],
           "default": "subtitle",
-          "label": "Text style"
+          "label": "t:sections.image-banner.blocks.caption.settings.text_style.label"
         },
         {
           "type": "select",
@@ -487,32 +487,32 @@
           "options": [
             {
               "value": "small",
-              "label": "Small"
+              "label": "t:sections.all.settings.font_size.tokens.small"
             },
             {
               "value": "medium",
-              "label": "Medium"
+              "label": "t:sections.all.settings.font_size.tokens.medium"
             },
             {
               "value": "large",
-              "label": "Large"
+              "label": "t:sections.all.settings.font_size.tokens.large"
             }
           ],
           "default": "medium",
-          "label": "Text size"
+          "label": "t:sections.all.settings.font_size.text_size.label"
         }
       ]
     },
     {
       "type": "heading",
-      "name": "Heading",
+      "name": "t:sections.image-banner.blocks.heading.name",
       "limit": 1,
       "settings": [
         {
           "type": "inline_richtext",
           "id": "heading",
-          "default": "Image banner heading",
-          "label": "Heading"
+          "default": "t:sections.image-banner.blocks.heading.settings.heading.default",
+          "label": "t:sections.image-banner.blocks.heading.settings.heading.label"
         },
         {
           "type": "select",
@@ -520,92 +520,92 @@
           "options": [
             {
               "value": "small",
-              "label": "Small"
+              "label": "t:sections.all.settings.font_size.tokens.small"
             },
             {
               "value": "medium",
-              "label": "Medium"
+              "label": "t:sections.all.settings.font_size.tokens.medium"
             },
             {
               "value": "large",
-              "label": "Large"
+              "label": "t:sections.all.settings.font_size.tokens.large"
             },
             {
               "value": "extra-large",
-              "label": "Extra large"
+              "label": "t:sections.all.settings.font_size.tokens.extra_large"
             }
           ],
           "default": "large",
-          "label": "Heading size"
+          "label": "t:sections.all.settings.font_size.heading_size.label"
         }
       ]
     },
     {
       "type": "text",
-      "name": "Text",
+      "name": "t:sections.image-banner.blocks.text.name",
       "limit": 1,
       "settings": [
         {
           "type": "richtext",
           "id": "text",
-          "default": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>",
-          "label": "Text"
+          "default": "t:sections.image-banner.blocks.text.settings.text.default",
+          "label": "t:sections.image-banner.blocks.text.settings.text.label"
         }
       ]
     },
     {
       "type": "buttons",
-      "name": "Buttons",
+      "name": "t:sections.image-banner.blocks.buttons.name",
       "limit": 2,
       "settings": [
         {
           "type": "header",
-          "content": "Primary button"
+          "content": "t:sections.image-banner.blocks.buttons.settings.button_1_header.content"
         },
         {
           "type": "text",
           "id": "button_label",
-          "default": "Shop now",
-          "label": "Primary button label"
+          "default": "t:sections.image-banner.blocks.buttons.settings.button_label.default",
+          "label": "t:sections.image-banner.blocks.buttons.settings.button_label.label"
         },
         {
           "type": "url",
           "id": "button_link",
-          "label": "Primary button link"
+          "label": "t:sections.image-banner.blocks.buttons.settings.button_link.label"
         },
         {
           "type": "checkbox",
           "id": "button_style_secondary",
           "default": false,
-          "label": "Use secondary style for primary button"
+          "label": "t:sections.image-banner.blocks.buttons.settings.button_style_secondary.label"
         },
         {
           "type": "header",
-          "content": "Secondary button"
+          "content": "t:sections.image-banner.blocks.buttons.settings.button_2_header.content"
         },
         {
           "type": "text",
           "id": "button_label_2",
-          "label": "Secondary button label",
-          "default": "Learn more"
+          "label": "t:sections.image-banner.blocks.buttons.settings.button_label_2.label",
+          "default": "t:sections.image-banner.blocks.buttons.settings.button_label_2.default"
         },
         {
           "type": "url",
           "id": "button_link_2",
-          "label": "Secondary button link"
+          "label": "t:sections.image-banner.blocks.buttons.settings.button_link_2.label"
         },
         {
           "type": "checkbox",
           "id": "button_style_secondary_2",
           "default": true,
-          "label": "Use secondary style for secondary button"
+          "label": "t:sections.image-banner.blocks.buttons.settings.button_style_secondary_2.label"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Image banner",
+      "name": "t:sections.image-banner.presets.name",
       "blocks": [
         {
           "type": "caption"
