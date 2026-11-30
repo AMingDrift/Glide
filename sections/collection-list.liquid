@@ -2,7 +2,7 @@
 
 {% schema %}
 {
-  "name": "t:featured_collections.name",
+  "name": "t:sections.collection-list.name",
   "tag": "section",
   "enabled_on": {
     "templates": ["index", "collection", "product", "page"]
@@ -11,30 +11,30 @@
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:featured_collections.color_scheme",
+      "label": "t:sections.all.colors.label",
       "default": "background-1"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "t:featured_collections.heading",
-      "default": "t:featured_collections.default_heading"
+      "label": "t:sections.collection-list.settings.heading.label",
+      "default": "t:sections.collection-list.settings.heading.default"
     },
     {
       "type": "text",
       "id": "subheading",
-      "label": "t:featured_collections.subheading",
-      "default": "t:featured_collections.default_subheading"
+      "label": "t:sections.collection-list.settings.subheading.label",
+      "default": "t:sections.collection-list.settings.subheading.default"
     },
     {
       "type": "collection_list",
       "id": "collections",
-      "label": "t:featured_collections.collections"
+      "label": "t:sections.collection-list.settings.collections.label"
     },
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "t:featured_collections.columns_mobile",
+      "label": "t:sections.collection-list.settings.columns_mobile.label",
       "options": [
         {
           "value": "1",
@@ -50,15 +50,15 @@
     {
       "type": "select",
       "id": "desktop_layout",
-      "label": "t:featured_collections.desktop_layout",
+      "label": "t:sections.collection-list.settings.desktop_layout.label",
       "options": [
         {
           "value": "carousel",
-          "label": "t:featured_collections.carousel"
+          "label": "t:sections.collection-list.settings.desktop_layout.options.carousel.label"
         },
         {
           "value": "grid",
-          "label": "t:featured_collections.grid"
+          "label": "t:sections.collection-list.settings.desktop_layout.options.grid.label"
         }
       ],
       "default": "carousel"
@@ -66,13 +66,13 @@
     {
       "type": "checkbox",
       "id": "enable_autoplay",
-      "label": "t:featured_collections.enable_autoplay",
+      "label": "t:sections.collection-list.settings.enable_autoplay.label",
       "default": false
     },
     {
       "type": "range",
       "id": "autoplay_interval",
-      "label": "t:featured_collections.autoplay_interval",
+      "label": "t:sections.collection-list.settings.autoplay_interval.label",
       "min": 2,
       "max": 10,
       "step": 1,
@@ -81,19 +81,19 @@
     {
       "type": "checkbox",
       "id": "show_view_all",
-      "label": "t:featured_collections.show_view_all",
+      "label": "t:sections.collection-list.settings.show_view_all.label",
       "default": true
     },
     {
       "type": "url",
       "id": "view_all_link",
-      "label": "t:featured_collections.view_all_link"
+      "label": "t:sections.collection-list.settings.view_all_link.label"
     }
   ],
   "presets": [
     {
-      "name": "t:featured_collections.name",
-      "category": "t:featured_collections.category"
+      "name": "t:sections.collection-list.presets.name",
+      "category": "t:sections.collection-list.presets.category"
     }
   ]
 }
