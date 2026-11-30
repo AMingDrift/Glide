@@ -506,7 +506,7 @@
 
 {% schema %}
 {
-  "name": "Announcement bar",
+  "name": "t:sections.announcement-bar.name",
   "max_blocks": 12,
   "class": "announcement-bar-section announcement-bar-section--v2",
   "enabled_on": {
@@ -515,7 +515,7 @@
   "settings": [
     {
       "type": "header",
-      "content": "Layout"
+      "content": "t:sections.all.layout"
     },
     {
       "type": "select",
@@ -536,13 +536,13 @@
     {
       "type": "checkbox",
       "id": "enable_sticky_header",
-      "label": "Enable sticky header",
+      "label": "t:sections.announcement-bar.settings.enable_sticky_header.label",
       "default": false
     },
     {
       "type": "range",
       "id": "padding_block",
-      "label": "Vertical padding",
+      "label": "t:sections.announcement-bar.settings.padding_block.label",
       "min": 0,
       "max": 100,
       "step": 1,
@@ -551,37 +551,46 @@
     },
     {
       "type": "header",
-      "content": "Colors"
+      "content": "t:sections.announcement-bar.settings.colors_header.content"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:sections.all.colors.label",
       "default": "scheme-4"
     },
     {
       "type": "header",
-      "content": "Text"
+      "content": "t:sections.announcement-bar.settings.text_header.content"
     },
     {
       "type": "select",
       "id": "text_size",
-      "label": "Text size",
+      "label": "t:sections.all.settings.font_size.text_size.label",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
+        {
+          "value": "small",
+          "label": "t:sections.all.settings.font_size.tokens.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:sections.all.settings.font_size.tokens.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.all.settings.font_size.tokens.large"
+        }
       ],
       "default": "medium"
     },
     {
       "type": "header",
-      "content": "Carousel settings"
+      "content": "t:sections.announcement-bar.settings.carousel_header.content"
     },
     {
       "type": "checkbox",
       "id": "auto_rotate",
-      "label": "Auto-rotate announcements",
+      "label": "t:sections.announcement-bar.settings.auto_rotate.label",
       "default": false
     },
     {
@@ -591,37 +600,37 @@
       "max": 10,
       "step": 1,
       "unit": "s",
-      "label": "Change announcements every",
+      "label": "t:sections.announcement-bar.settings.change_slides_speed.label",
       "default": 5
     },
     {
       "type": "checkbox",
       "id": "show_arrows",
-      "label": "Show navigation arrows",
+      "label": "t:sections.announcement-bar.settings.show_arrows.label",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "loop",
-      "label": "Loop announcements",
+      "label": "t:sections.announcement-bar.settings.loop.label",
       "default": true
     }
   ],
   "blocks": [
     {
       "type": "announcement",
-      "name": "Announcement",
+      "name": "t:sections.announcement-bar.blocks.announcement.name",
       "settings": [
         {
           "type": "text",
           "id": "text",
-          "label": "Text",
-          "default": "Welcome to our store"
+          "label": "t:sections.announcement-bar.blocks.announcement.settings.text.label",
+          "default": "t:sections.announcement-bar.blocks.announcement.settings.text.default"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "Link"
+          "label": "t:sections.announcement-bar.blocks.announcement.settings.link.label"
         }
       ]
     }
