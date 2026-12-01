@@ -2087,25 +2087,90 @@
     },
     "main-product": {
       "name": "Product information",
-      "blocks": {
-        "text": {
-          "name": "Text",
-          "settings": {
-            "text": {
-              "label": "Text",
-              "default": "Text block"
+      "settings": {
+        "desktop_width": {
+          "label": "Desktop section width"
+        },
+        "enable_sticky_columns": {
+          "label": "Enable sticky columns"
+        },
+        "enable_sticky_add_to_cart": {
+          "label": "Enable sticky add to cart"
+        },
+        "media_size": {
+          "label": "Desktop media size",
+          "options": {
+            "small": {
+              "label": "Small"
             },
-            "text_style": {
-              "label": "Style",
-              "options__1": {
-                "label": "Body"
-              },
-              "options__2": {
-                "label": "Subtitle"
-              },
-              "options__3": {
-                "label": "Uppercase"
-              }
+            "medium": {
+              "label": "Medium"
+            },
+            "large": {
+              "label": "Large"
+            }
+          }
+        },
+        "media_layout": {
+          "label": "Media layout",
+          "options": {
+            "carousel": {
+              "label": "Carousel"
+            },
+            "grid": {
+              "label": "Grid"
+            }
+          }
+        },
+        "image_ratio": {
+          "label": "Image ratio",
+          "options": {
+            "square": {
+              "label": "Square 1:1"
+            },
+            "standard": {
+              "label": "Standard 4:3"
+            },
+            "landscape": {
+              "label": "Landscape 16:9"
+            },
+            "portrait": {
+              "label": "Portrait 3:4"
+            },
+            "wide": {
+              "label": "Wide 21:9"
+            }
+          }
+        },
+        "enable_image_zoom": {
+          "label": "Enable image zoom"
+        },
+        "show_sound_control": {
+          "label": "Show sound control",
+          "info": "Videos are muted by default. Enable this setting to display the sound toggle button."
+        },
+        "enable_video_looping": {
+          "label": "Enable video looping"
+        }
+      },
+      "blocks": {
+        "vendor": {
+          "name": "Vendor",
+          "settings": {
+            "link_to_vendor_collection": {
+              "label": "Link vendor to associated collection"
+            },
+            "link_priority_info": {
+              "content": "When vendor collection link is enabled, the page and link settings below are ignored. Priority: vendor collection > selected page > link."
+            },
+            "page": {
+              "label": "Select page"
+            },
+            "open_in_new_tab": {
+              "label": "Open this link in a new tab"
+            },
+            "link": {
+              "label": "Link"
             }
           }
         },
@@ -2113,463 +2178,190 @@
           "name": "Title"
         },
         "price": {
-          "name": "Price"
-        },
-        "inventory": {
-          "name": "Inventory status",
+          "name": "Price",
           "settings": {
-            "text_style": {
-              "label": "Text style",
-              "options__1": {
-                "label": "Body"
-              },
-              "options__2": {
-                "label": "Subtitle"
-              },
-              "options__3": {
-                "label": "Uppercase"
-              }
-            },
-            "inventory_threshold": {
-              "label": "Low inventory threshold"
-            },
-            "show_inventory_quantity": {
-              "label": "Inventory count"
+            "heading_size": {
+              "label": "Price size"
             }
           }
         },
-        "quantity_selector": {
-          "name": "Quantity selector"
+        "stock_status": {
+          "name": "Stock status",
+          "settings": {
+            "text_size": {
+              "label": "Stock text size"
+            }
+          }
         },
         "variant_picker": {
           "name": "Variant picker",
           "settings": {
-            "picker_type": {
+            "style": {
               "label": "Style",
-              "options__1": {
-                "label": "Dropdown"
-              },
-              "options__2": {
-                "label": "Pills"
+              "options": {
+                "buttons": {
+                  "label": "Buttons"
+                },
+                "dropdown": {
+                  "label": "Dropdowns"
+                }
               }
             },
-            "swatch_shape": {
-              "label": "Swatch",
-              "info": "Learn more about [swatches](https://help.shopify.com/en/manual/online-store/themes/theme-structure/theme-settings#options-with-swatches) on product options",
-              "options__1": {
-                "label": "Circle"
-              },
-              "options__2": {
-                "label": "Square"
-              },
-              "options__3": {
-                "label": "None"
-              }
+            "enable_color_swatches": {
+              "label": "Enable color swatches"
             }
           }
         },
         "buy_buttons": {
           "name": "Buy buttons",
           "settings": {
-            "show_dynamic_checkout": {
-              "label": "Dynamic checkout buttons",
-              "info": "Customers will see their preferred payment option. [Learn more](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)"
+            "show_quantity_selector": {
+              "label": "Show quantity selector"
             },
-            "show_gift_card_recipient": {
-              "label": " Gift card sending options",
-              "info": "Customers can add a personal message and schedule the send date. [Learn more](https://help.shopify.com/manual/online-store/themes/customizing-themes/add-gift-card-recipient-fields)"
+            "show_dynamic_checkout": {
+              "label": "Show dynamic checkout buttons",
+              "info": "Customers can check out faster. [Learn more](https://help.shopify.com/en/manual/online-store/dynamic-checkout/dynamic-checkout)"
+            },
+            "show_gift_card_recipient_form": {
+              "label": "Show recipient information form for gift card products"
             }
           }
         },
-        "pickup_availability": {
-          "name": "Pickup availability"
-        },
-        "description": {
-          "name": "Description"
-        },
-        "sku": {
-          "name": "SKU",
+        "text_with_icon": {
+          "name": "Text with icon",
           "settings": {
-            "text_style": {
-              "label": "Text style",
-              "options__1": {
-                "label": "Body"
-              },
-              "options__2": {
-                "label": "Subtitle"
-              },
-              "options__3": {
-                "label": "Uppercase"
+            "icon": {
+              "label": "Icon type",
+              "options": {
+                "none": {
+                  "label": "None"
+                },
+                "shipping": {
+                  "label": "Shipping"
+                },
+                "returns": {
+                  "label": "Returns"
+                },
+                "secure": {
+                  "label": "Secure checkout"
+                },
+                "support": {
+                  "label": "Customer support"
+                },
+                "warranty": {
+                  "label": "Warranty / guarantee"
+                },
+                "eco": {
+                  "label": "Eco / sustainability"
+                }
               }
-            }
-          }
-        },
-        "share": {
-          "name": "Share",
-          "settings": {
+            },
             "text": {
               "label": "Text",
-              "default": "Share"
+              "default": "<p>Free shipping on orders over $50.</p>"
+            }
+          }
+        },
+        "description": {
+          "name": "Description",
+          "settings": {
+            "collapsible": {
+              "label": "Show as collapsible panel"
+            },
+            "open_by_default": {
+              "label": "Open by default"
             }
           }
         },
         "collapsible_tab": {
-          "name": "Collapsible row",
+          "name": "Collapsible tab",
           "settings": {
             "heading": {
               "label": "Heading",
-              "default": "Collapsible row"
+              "default": "More information"
+            },
+            "icon": {
+              "label": "Icon type",
+              "options": {
+                "none": {
+                  "label": "None"
+                },
+                "shipping": {
+                  "label": "Shipping"
+                },
+                "returns": {
+                  "label": "Returns"
+                },
+                "secure": {
+                  "label": "Secure checkout"
+                },
+                "support": {
+                  "label": "Customer support"
+                },
+                "warranty": {
+                  "label": "Warranty / guarantee"
+                },
+                "eco": {
+                  "label": "Eco / sustainability"
+                }
+              }
+            },
+            "open_by_default": {
+              "label": "Open by default"
             },
             "content": {
-              "label": "Row content"
-            },
-            "page": {
-              "label": "Row content from page"
-            },
-            "icon": {
-              "label": "Icon",
-              "options__1": {
-                "label": "None"
-              },
-              "options__2": {
-                "label": "Apple"
-              },
-              "options__3": {
-                "label": "Banana"
-              },
-              "options__4": {
-                "label": "Bottle"
-              },
-              "options__5": {
-                "label": "Box"
-              },
-              "options__6": {
-                "label": "Carrot"
-              },
-              "options__7": {
-                "label": "Chat bubble"
-              },
-              "options__8": {
-                "label": "Check mark"
-              },
-              "options__9": {
-                "label": "Clipboard"
-              },
-              "options__10": {
-                "label": "Dairy"
-              },
-              "options__11": {
-                "label": "Dairy free"
-              },
-              "options__12": {
-                "label": "Dryer"
-              },
-              "options__13": {
-                "label": "Eye"
-              },
-              "options__14": {
-                "label": "Fire"
-              },
-              "options__15": {
-                "label": "Gluten free"
-              },
-              "options__16": {
-                "label": "Heart"
-              },
-              "options__17": {
-                "label": "Iron"
-              },
-              "options__18": {
-                "label": "Leaf"
-              },
-              "options__19": {
-                "label": "Leather"
-              },
-              "options__20": {
-                "label": "Lightning bolt"
-              },
-              "options__21": {
-                "label": "Lipstick"
-              },
-              "options__22": {
-                "label": "Lock"
-              },
-              "options__23": {
-                "label": "Map pin"
-              },
-              "options__24": {
-                "label": "Nut free"
-              },
-              "options__25": {
-                "label": "Pants"
-              },
-              "options__26": {
-                "label": "Paw print"
-              },
-              "options__27": {
-                "label": "Pepper"
-              },
-              "options__28": {
-                "label": "Perfume"
-              },
-              "options__29": {
-                "label": "Plane"
-              },
-              "options__30": {
-                "label": "Plant"
-              },
-              "options__31": {
-                "label": "Price tag"
-              },
-              "options__32": {
-                "label": "Question mark"
-              },
-              "options__33": {
-                "label": "Recycle"
-              },
-              "options__34": {
-                "label": "Return"
-              },
-              "options__35": {
-                "label": "Ruler"
-              },
-              "options__36": {
-                "label": "Serving dish"
-              },
-              "options__37": {
-                "label": "Shirt"
-              },
-              "options__38": {
-                "label": "Shoe"
-              },
-              "options__39": {
-                "label": "Silhouette"
-              },
-              "options__40": {
-                "label": "Snowflake"
-              },
-              "options__41": {
-                "label": "Star"
-              },
-              "options__42": {
-                "label": "Stopwatch"
-              },
-              "options__43": {
-                "label": "Truck"
-              },
-              "options__44": {
-                "label": "Washing"
-              }
+              "label": "Content"
             }
           }
         },
-        "popup": {
-          "name": "Pop-up",
+        "custom_text": {
+          "name": "Custom text",
           "settings": {
-            "link_label": {
-              "label": "Link label",
-              "default": "Pop-up link text"
-            },
-            "page": {
-              "label": "Page"
-            }
-          }
-        },
-        "rating": {
-          "name": "Product rating",
-          "settings": {
-            "paragraph": {
-              "content": "An app is required for product ratings. [Learn more](https://help.shopify.com/manual/online-store/themes/theme-structure/page-types/product-pages#product-rating-block)"
-            }
-          }
-        },
-        "complementary_products": {
-          "name": "Complementary products",
-          "settings": {
-            "paragraph": {
-              "content": "Manage complementary products in the [Search & Discovery app](https://help.shopify.com/manual/online-store/search-and-discovery/product-recommendations)"
-            },
             "heading": {
-              "label": "Heading",
-              "default": "Pairs well with"
+              "label": "Heading"
             },
-            "make_collapsible_row": {
-              "label": "Collapsible row"
-            },
-            "icon": {
-              "info": "Shown when collapsible row is selected"
-            },
-            "product_list_limit": {
-              "label": "Product count"
-            },
-            "products_per_page": {
-              "label": "Products per page"
-            },
-            "pagination_style": {
-              "label": "Pagination",
-              "options": {
-                "option_1": "Dots",
-                "option_2": "Counter",
-                "option_3": "Numbers"
-              }
-            },
-            "product_card": {
-              "heading": "Product card"
-            },
-            "image_ratio": {
-              "label": "Image ratio",
-              "options": {
-                "option_1": "Portrait",
-                "option_2": "Square"
-              }
-            },
-            "enable_quick_add": {
-              "label": "Quick add"
+            "content": {
+              "label": "Content"
             }
           }
         },
-        "icon_with_text": {
-          "name": "Icon with text",
+        "social_share": {
+          "name": "Social share",
           "settings": {
-            "layout": {
-              "label": "Layout",
-              "options__1": {
-                "label": "Horizontal"
-              },
-              "options__2": {
-                "label": "Vertical"
-              }
-            },
-            "pairing_1": {
-              "label": "Pairing 1",
-              "info": "Choose an icon or add an image for each pairing"
-            },
-            "heading": {
-              "info": "Leave blank to hide this pairing"
-            },
-            "icon_1": {
-              "label": "Icon"
-            },
-            "image_1": {
-              "label": "Image"
-            },
-            "heading_1": {
-              "label": "Heading",
-              "default": "Heading"
-            },
-            "pairing_2": {
-              "label": "Pairing 2"
-            },
-            "icon_2": {
-              "label": "Icon"
-            },
-            "image_2": {
-              "label": "Image"
-            },
-            "heading_2": {
-              "label": "Heading",
-              "default": "Heading"
-            },
-            "pairing_3": {
-              "label": "Pairing 3"
-            },
-            "icon_3": {
-              "label": "Icon"
-            },
-            "image_3": {
-              "label": "Image"
-            },
-            "heading_3": {
-              "label": "Heading",
-              "default": "Heading"
+            "show_label": {
+              "label": "Show label"
             }
           }
-        }
-      },
-      "settings": {
-        "header": {
-          "content": "Media"
         },
-        "enable_sticky_info": {
-          "label": "Sticky content"
-        },
-        "gallery_layout": {
-          "label": "Layout",
-          "options__1": {
-            "label": "Stacked"
-          },
-          "options__2": {
-            "label": "2 columns"
-          },
-          "options__3": {
-            "label": "Thumbnails"
-          },
-          "options__4": {
-            "label": "Thumbnail carousel"
+        "spacer": {
+          "name": "Spacer",
+          "settings": {
+            "size": {
+              "label": "Gap",
+              "options": {
+                "small": {
+                  "label": "Small"
+                },
+                "medium": {
+                  "label": "Medium"
+                },
+                "large": {
+                  "label": "Large"
+                }
+              }
+            }
           }
         },
-        "constrain_to_viewport": {
-          "label": "Constrain to screen height"
-        },
-        "media_size": {
-          "label": "Width",
-          "options__1": {
-            "label": "Small"
-          },
-          "options__2": {
-            "label": "Medium"
-          },
-          "options__3": {
-            "label": "Large"
+        "sku_barcode": {
+          "name": "SKU / Barcode",
+          "settings": {
+            "show_sku": {
+              "label": "Show SKU"
+            },
+            "show_barcode": {
+              "label": "Show barcode"
+            }
           }
-        },
-        "image_zoom": {
-          "label": "Zoom",
-          "options__1": {
-            "label": "Open lightbox"
-          },
-          "options__2": {
-            "label": "Click and hover"
-          },
-          "options__3": {
-            "label": "No zoom"
-          }
-        },
-        "media_position": {
-          "label": "Position",
-          "options__1": {
-            "label": "Left"
-          },
-          "options__2": {
-            "label": "Right"
-          }
-        },
-        "media_fit": {
-          "label": "Fit",
-          "options__1": {
-            "label": "Original"
-          },
-          "options__2": {
-            "label": "Fill"
-          }
-        },
-        "mobile_thumbnails": {
-          "label": "Mobile layout",
-          "options__1": {
-            "label": "2 columns"
-          },
-          "options__2": {
-            "label": "Show thumbnails"
-          },
-          "options__3": {
-            "label": "Hide thumbnails"
-          }
-        },
-        "hide_variants": {
-          "label": "Hide other variant media after one is selected"
-        },
-        "enable_video_looping": {
-          "label": "Loop video"
         }
       }
     },
