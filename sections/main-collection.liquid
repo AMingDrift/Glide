@@ -229,42 +229,42 @@
 
 {% schema %}
 {
-  "name": "Product grid",
+  "name": "t:sections.main-collection.name",
   "tag": "section",
   "settings": [
     {
       "type": "checkbox",
       "id": "use_custom_color_scheme",
-      "label": "Use custom color scheme",
+      "label": "t:sections.all.settings.use_custom_color_scheme.label",
       "default": false
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:sections.all.colors.label",
       "default": "scheme-1",
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
     {
       "type": "checkbox",
       "id": "show_description",
-      "label": "Show collection description",
+      "label": "t:sections.main-collection.settings.show_description.label",
       "default": true
     },
     {
       "type": "header",
-      "content": "t:pagination.settings.header"
+      "content": "t:sections.all.settings.pagination.header.content"
     },
     {
       "type": "checkbox",
       "id": "use_custom_pagination",
-      "label": "t:pagination.settings.use_custom_pagination",
+      "label": "t:sections.all.settings.pagination.use_custom_pagination.label",
       "default": false
     },
     {
       "type": "range",
       "id": "results_per_page",
-      "label": "t:pagination.settings.results_per_page",
+      "label": "t:sections.all.settings.pagination.results_per_page.label",
       "min": 4,
       "max": 48,
       "step": 2,
@@ -274,7 +274,7 @@
     {
       "type": "range",
       "id": "grid_columns_desktop",
-      "label": "Products per row on desktop in grid view",
+      "label": "t:sections.main-collection.settings.grid_columns_desktop.label",
       "min": 2,
       "max": 6,
       "step": 1,
