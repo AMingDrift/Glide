@@ -70,7 +70,7 @@
 
 {% schema %}
 {
-  "name": "am Main page",
+  "name": "t:sections.main-page.name",
   "tag": "section",
   "settings": [
     {
@@ -85,17 +85,17 @@
     },
     {
       "type": "header",
-      "content": "Breadcrumbs"
+      "content": "t:sections.main-page.settings.breadcrumbs_header.content"
     },
     {
       "type": "checkbox",
       "id": "show_breadcrumbs",
-      "label": "Show breadcrumbs",
+      "label": "t:sections.all.settings.show_breadcrumbs.label",
       "default": false
     },
     {
       "type": "header",
-      "content": "Page title"
+      "content": "t:sections.main-page.settings.page_title_header.content"
     },
     {
       "type": "select",
@@ -121,11 +121,11 @@
       "type": "text_alignment",
       "id": "heading_alignment",
       "default": "left",
-      "label": "t:sections.rich-text.settings.content_alignment.label"
+      "label": "t:sections.main-page.settings.heading_alignment.label"
     },
     {
       "type": "header",
-      "content": "Page content"
+      "content": "t:sections.main-page.settings.page_content_header.content"
     },
     {
       "type": "select",
@@ -149,7 +149,7 @@
   ],
   "presets": [
     {
-      "name": "am Main page"
+      "name": "t:sections.main-page.name"
     }
   ]
 }
