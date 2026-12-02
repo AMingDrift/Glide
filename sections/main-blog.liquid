@@ -3,11 +3,6 @@
    main-blog (was am-main-blog)
    Blog 列表主 section，使用 am-article-card 和 am-pagination，
    现在支持 Page width / Full width 切换（通过 section.settings.width）。
-  TODO: 字体整改完成后，为 main-blog 添加 breadcrumbs。
-    - 在博客列表主标题区域添加面包屑导航。
-    - 检查普通列表页、标签筛选页及分页状态下的路径与链接。
-    - 检查移动端换行及与标题、标签区域的间距。
-  本轮仅记录待办，不修改布局、交互或 schema。
 {% endcomment %}
 
 <section
@@ -18,6 +13,12 @@
     style="--animation-order: 1;"
   {% endif %}
 >
+  {%- if section.settings.show_breadcrumbs -%}
+    <div class="am-main-blog__breadcrumbs{% if section.settings.width == 'am-full-width' %} am-page-width{% endif %}">
+      {% render 'am-breadcrumb', resource: blog %}
+    </div>
+  {%- endif -%}
+
   <header
     class="am-main-blog__header{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
     {% if settings.animations_reveal_on_scroll %}
@@ -122,6 +123,10 @@
 </section>
 
 {% stylesheet %}
+  .am-main-blog__breadcrumbs {
+    margin-bottom: 1.5rem;
+  }
+
   .am-main-blog__header {
     margin-bottom: 1.5rem;
     text-align: center;
@@ -175,6 +180,16 @@
       ],
       "default": "am-page-width",
       "label": "t:sections.all.settings.width.label"
+    },
+    {
+      "type": "header",
+      "content": "Breadcrumbs"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "default": true
     },
     {
       "type": "checkbox",
