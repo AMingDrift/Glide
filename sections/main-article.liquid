@@ -43,6 +43,12 @@
     data-section-type="am-main-article"
     aria-labelledby="am-main-article-title-{{ section.id }}"
   >
+    {%- if section.settings.show_breadcrumbs -%}
+      <div class="am-main-article__breadcrumbs{% if section.settings.width == 'am-full-width' %} am-page-width{% endif %}">
+        {% render 'am-breadcrumb', resource: article %}
+      </div>
+    {%- endif -%}
+
     {% if article.image %}
       <div class="am-main-article__media-container">
         {% render 'am-ratio-image',
