@@ -1301,89 +1301,46 @@
     "header": {
       "name": "Header",
       "settings": {
-        "logo_help": {
-          "content": "Edit your logo in [theme settings](/editor?context=theme&category=logo)"
+        "enable_sticky_header": {
+          "label": "Enable sticky header"
         },
-        "logo_position": {
-          "label": "Logo position",
-          "options__1": {
-            "label": "Middle left"
-          },
-          "options__2": {
-            "label": "Top left"
-          },
-          "options__3": {
-            "label": "Top center"
-          },
-          "options__4": {
-            "label": "Middle center"
-          }
+        "logo": {
+          "label": "Logo image"
         },
-        "menu": {
-          "label": "Menu"
+        "logo_width_desktop": {
+          "label": "Desktop logo width"
         },
-        "menu_type_desktop": {
-          "label": "Menu type",
-          "options__1": {
-            "label": "Dropdown"
-          },
-          "options__2": {
-            "label": "Mega menu"
-          },
-          "options__3": {
-            "label": "Drawer"
-          }
+        "logo_width_mobile": {
+          "label": "Mobile logo width"
         },
-        "show_line_separator": {
-          "label": "Separator line"
+        "main_menu": {
+          "label": "Main menu"
         },
-        "header__1": {
-          "content": "Color"
+        "icons_header": {
+          "content": "Icons"
         },
-        "menu_color_scheme": {
-          "label": "Menu color scheme"
+        "show_search_icon": {
+          "label": "Show search icon"
         },
-        "sticky_header_type": {
-          "label": "Sticky header",
-          "options__1": {
-            "label": "None"
-          },
-          "options__2": {
-            "label": "On scroll up"
-          },
-          "options__3": {
-            "label": "Always"
-          },
-          "options__4": {
-            "label": "Always, reduce logo size"
-          }
+        "show_cart_icon": {
+          "label": "Show cart icon"
         },
-        "header__utilities": {
-          "content": "Utilities"
+        "show_account_icon": {
+          "label": "Show account icon"
+        },
+        "localization_header": {
+          "content": "Localization"
+        },
+        "localization_help": {
+          "content": "Configure country and language selectors for the header and mobile menu."
         },
         "enable_country_selector": {
-          "label": "Country/region selector",
-          "info": "[Manage countries/regions](/admin/settings/markets)"
+          "label": "Enable country selector",
+          "info": "Show a country selector in the header and mobile menu."
         },
         "enable_language_selector": {
-          "label": "Language selector",
-          "info": "[Manage languages](/admin/settings/languages)"
-        },
-        "margin_bottom": {
-          "label": "Bottom margin"
-        },
-        "mobile_logo_position": {
-          "label": "Mobile logo position",
-          "options__1": {
-            "label": "Center"
-          },
-          "options__2": {
-            "label": "Left"
-          }
-        },
-        "enable_customer_avatar": {
-          "label": "Customer account avatar",
-          "info": "Only visible when customers are signed in with Shop. [Manage customer accounts](/admin/settings/customer_accounts)"
+          "label": "Enable language selector",
+          "info": "Show a language selector in the header and mobile menu."
         }
       }
     },
