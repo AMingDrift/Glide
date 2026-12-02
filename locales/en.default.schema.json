@@ -1837,47 +1837,140 @@
     },
     "main-article": {
       "name": "Blog post",
+      "settings": {
+        "show_sidebar": {
+          "label": "Show sidebar"
+        },
+        "show_author": {
+          "label": "Show author"
+        },
+        "show_date": {
+          "label": "Show date"
+        },
+        "blog_title_header": {
+          "content": "Blog title"
+        },
+        "heading_alignment": {
+          "label": "Content alignment"
+        },
+        "blog_content_header": {
+          "content": "Blog content"
+        },
+        "comments_header": {
+          "content": "Comments"
+        },
+        "show_comments": {
+          "label": "Show comments"
+        },
+        "comments_per_page": {
+          "label": "Comments per page"
+        },
+        "related_cards_header": {
+          "content": "Related cards"
+        },
+        "related_posts_header": {
+          "content": "Related posts"
+        },
+        "show_related_posts": {
+          "label": "Show related posts"
+        },
+        "related_posts_heading": {
+          "label": "Heading for related posts section",
+          "default": "Related posts"
+        },
+        "related_posts_max": {
+          "label": "Number of related posts to show"
+        }
+      },
       "blocks": {
-        "featured_image": {
-          "name": "Featured image",
+        "table_of_contents": {
+          "name": "Table of contents",
           "settings": {
-            "image_height": {
-              "label": "Image height",
-              "options__1": {
-                "label": "Adapt to image"
-              },
-              "options__2": {
-                "label": "Small"
-              },
-              "options__3": {
-                "label": "Medium"
-              },
-              "options__4": {
-                "label": "Large"
-              }
-            }
-          }
-        },
-        "title": {
-          "name": "Title",
-          "settings": {
-            "blog_show_date": {
-              "label": "Date"
+            "toc_heading": {
+              "label": "Table of contents heading",
+              "default": "Table of contents"
             },
-            "blog_show_author": {
-              "label": "Author"
+            "include_h3": {
+              "label": "Include H3 headings"
             }
           }
         },
-        "content": {
-          "name": "Content"
-        },
-        "share": {
-          "name": "Share",
+        "promotion_banner": {
+          "name": "Promotion banner",
           "settings": {
-            "text": {
-              "label": "Text",
-              "default": "Share"
+            "show_promotion": {
+              "label": "Show promotion banner"
+            },
+            "promotion_caption": {
+              "label": "Promotion caption",
+              "default": "Short subheading"
+            },
+            "promotion_image": {
+              "label": "Promotion image"
+            },
+            "promotion_overlay_opacity": {
+              "label": "Promotion overlay opacity"
+            },
+            "promotion_horizontal_alignment": {
+              "label": "Horizontal alignment",
+              "options": {
+                "left": {
+                  "label": "Left"
+                },
+                "center": {
+                  "label": "Center"
+                },
+                "right": {
+                  "label": "Right"
+                }
+              }
+            },
+            "promotion_vertical_alignment": {
+              "label": "Vertical alignment",
+              "options": {
+                "top": {
+                  "label": "Top"
+                },
+                "center": {
+                  "label": "Center"
+                },
+                "bottom": {
+                  "label": "Bottom"
+                }
+              }
+            },
+            "promotion_heading": {
+              "label": "Promotion heading"
+            },
+            "promotion_text": {
+              "label": "Promotion text"
+            },
+            "promotion_link_url": {
+              "label": "Promotion link URL"
+            },
+            "promotion_link_label": {
+              "label": "Promotion link label"
+            }
+          }
+        },
+        "article_tags": {
+          "name": "Article tags",
+          "settings": {
+            "tags_heading": {
+              "label": "Tags heading",
+              "default": "Tags"
+            }
+          }
+        },
+        "social_sharing": {
+          "name": "Social sharing",
+          "settings": {
+            "show_label": {
+              "label": "Show label"
+            },
+            "label_text": {
+              "label": "Label text",
+              "default": "Share this article"
             }
           }
         }
