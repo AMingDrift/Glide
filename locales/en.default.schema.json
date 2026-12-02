@@ -468,6 +468,29 @@
         "show_breadcrumbs": {
           "label": "Show breadcrumbs"
         },
+        "image_ratio": {
+          "label": "Image ratio",
+          "options": {
+            "natural": {
+              "label": "Original"
+            },
+            "square": {
+              "label": "Square (1:1)"
+            },
+            "standard": {
+              "label": "Standard (4:3)"
+            },
+            "landscape": {
+              "label": "Landscape (16:9)"
+            },
+            "portrait": {
+              "label": "Portrait (3:4)"
+            },
+            "wide": {
+              "label": "Wide (21:9)"
+            }
+          }
+        },
         "width": {
           "label": "Width",
           "options": {
