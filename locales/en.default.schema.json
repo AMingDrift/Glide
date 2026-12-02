@@ -2202,7 +2202,21 @@
       "name": "Order"
     },
     "main-page": {
-      "name": "Page"
+      "name": "Page",
+      "settings": {
+        "breadcrumbs_header": {
+          "content": "Breadcrumbs"
+        },
+        "page_title_header": {
+          "content": "Page title"
+        },
+        "heading_alignment": {
+          "label": "Content alignment"
+        },
+        "page_content_header": {
+          "content": "Page content"
+        }
+      }
     },
     "main-password-footer": {
       "name": "Password footer"
