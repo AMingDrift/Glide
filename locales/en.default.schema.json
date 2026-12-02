@@ -1174,8 +1174,40 @@
     },
     "footer": {
       "name": "Footer",
+      "settings": {
+        "columns_desktop": {
+          "label": "Number of footer columns on desktop"
+        },
+        "border_header": {
+          "content": "Border"
+        },
+        "show_footer_top_border": {
+          "label": "Show top border above footer"
+        },
+        "localization_header": {
+          "content": "Localization"
+        },
+        "enable_footer_country_selector": {
+          "label": "Enable country selector in footer"
+        },
+        "enable_footer_language_selector": {
+          "label": "Enable language selector in footer"
+        },
+        "social_header": {
+          "content": "Social"
+        },
+        "show_footer_social_icons": {
+          "label": "Show social icons in footer bar"
+        },
+        "payment_methods_header": {
+          "content": "Payment methods"
+        },
+        "show_footer_payment_icons": {
+          "label": "Show payment icons"
+        }
+      },
       "blocks": {
-        "link_list": {
+        "menu": {
           "name": "Menu",
           "settings": {
             "heading": {
@@ -1184,75 +1216,75 @@
             },
             "menu": {
               "label": "Menu"
-            }
-          }
-        },
-        "brand_information": {
-          "name": "Brand information",
-          "settings": {
-            "paragraph": {
-              "content": "Manage brand info in [theme settings](/editor?context=theme&category=brand%20information)"
             },
-            "show_social": {
-              "label": "Social media icons",
-              "info": "[Manage social accounts](/editor?context=theme&category=social%20media)"
+            "open_by_default_mobile": {
+              "label": "Open by default on mobile"
+            },
+            "columns_wide_desktop": {
+              "label": "Number of columns spanned on desktop"
+            },
+            "desktop_layout": {
+              "label": "Menu layout on desktop",
+              "options": {
+                "vertical": {
+                  "label": "Vertical"
+                },
+                "horizontal": {
+                  "label": "Horizontal"
+                }
+              }
             }
           }
         },
-        "text": {
-          "name": "Text",
+        "text_with_image": {
+          "name": "Text with image",
           "settings": {
             "heading": {
               "label": "Heading",
               "default": "Heading"
             },
             "subtext": {
-              "label": "Subtext",
+              "label": "Text",
               "default": "<p>Share contact information, store details, and brand content with your customers.</p>"
+            },
+            "image": {
+              "label": "Image"
+            },
+            "image_width": {
+              "label": "Image width"
+            },
+            "image_link": {
+              "label": "Image link"
+            },
+            "image_link_new_tab": {
+              "label": "Open this link in a new tab"
+            },
+            "open_by_default_mobile": {
+              "label": "Open by default on mobile"
+            },
+            "columns_wide_desktop": {
+              "label": "Number of columns spanned on desktop"
             }
           }
-        }
-      },
-      "settings": {
-        "newsletter_enable": {
-          "label": "Email signup"
         },
-        "newsletter_heading": {
-          "label": "Heading",
-          "default": "Subscribe to our emails"
-        },
-        "header__1": {
-          "content": "Email signup",
-          "info": "Signups add [customer profiles](https://help.shopify.com/manual/customers/manage-customers)"
-        },
-        "show_social": {
-          "label": "Social media icons",
-          "info": "[Manage social accounts](/editor?context=theme&category=social%20media)"
-        },
-        "enable_country_selector": {
-          "label": "Country/region selector",
-          "info": "[Manage countries/regions](/admin/settings/markets)"
-        },
-        "enable_language_selector": {
-          "label": "Language selector",
-          "info": "[Manage languages](/admin/settings/languages)"
-        },
-        "payment_enable": {
-          "label": "Payment method icons"
-        },
-        "show_policy": {
-          "label": "Policy links",
-          "info": "[Manage policies](/admin/settings/legal)"
-        },
-        "margin_top": {
-          "label": "Top margin"
-        },
-        "header__9": {
-          "content": "Utilities"
-        },
-        "enable_follow_on_shop": {
-          "label": "Follow on Shop",
-          "info": "Shop Pay must be enabled. [Learn more](https://help.shopify.com/manual/online-store/themes/customizing-themes/follow-on-shop)"
+        "newsletter": {
+          "name": "Newsletter",
+          "settings": {
+            "heading": {
+              "label": "Heading",
+              "default": "Subscribe to our emails"
+            },
+            "subtext": {
+              "label": "Text",
+              "default": "<p>Be the first to know about new collections and exclusive offers.</p>"
+            },
+            "open_by_default_mobile": {
+              "label": "Open by default on mobile"
+            },
+            "columns_wide_desktop": {
+              "label": "Number of columns spanned on desktop"
+            }
+          }
         }
       }
     },
