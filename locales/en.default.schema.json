@@ -1999,39 +1999,22 @@
     "main-blog": {
       "name": "Blog posts",
       "settings": {
-        "show_image": {
-          "label": "Featured image"
+        "breadcrumbs_header": {
+          "content": "Breadcrumbs"
         },
-        "show_date": {
-          "label": "Date"
+        "show_tags": {
+          "label": "Show tags filter"
         },
-        "show_author": {
-          "label": "Author"
+        "first_row_columns": {
+          "label": "Number of columns on first row"
         },
-        "layout": {
-          "label": "Layout",
-          "options__1": {
-            "label": "Grid"
-          },
-          "options__2": {
-            "label": "Collage"
-          }
-        },
-        "image_height": {
-          "label": "Image height",
-          "options__1": {
-            "label": "Adapt to image"
-          },
-          "options__2": {
-            "label": "Small"
-          },
-          "options__3": {
-            "label": "Medium"
-          },
-          "options__4": {
-            "label": "Large"
-          }
+        "cards_header": {
+          "content": "Blog cards"
         }
+      },
+      "presets": {
+        "name": "Main blog",
+        "category": "Blog"
       }
     },
     "main-cart-footer": {
