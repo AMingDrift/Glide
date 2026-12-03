@@ -2836,6 +2836,54 @@
         "name": "Quick order list"
       }
     },
+    "product-recommendations": {
+      "name": "Product recommendations",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "You may also like"
+        },
+        "subheading": {
+          "label": "Subheading",
+          "default": "Discover more products you might love."
+        },
+        "products_to_show": {
+          "label": "Products to show"
+        },
+        "columns_mobile": {
+          "label": "Mobile columns",
+          "options": {
+            "one": {
+              "label": "1"
+            },
+            "two": {
+              "label": "2"
+            }
+          }
+        },
+        "desktop_layout": {
+          "label": "Desktop layout",
+          "options": {
+            "carousel": {
+              "label": "Carousel (slider)"
+            },
+            "grid": {
+              "label": "Grid"
+            }
+          }
+        },
+        "enable_autoplay": {
+          "label": "Enable auto-play"
+        },
+        "autoplay_interval": {
+          "label": "Auto-play interval (seconds)"
+        }
+      },
+      "presets": {
+        "name": "Product recommendations",
+        "category": "Product"
+      }
+    },
     "related-products": {
       "name": "Related products",
       "settings": {
