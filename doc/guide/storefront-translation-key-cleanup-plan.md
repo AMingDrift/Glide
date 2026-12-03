@@ -31,7 +31,7 @@
 | footer.newsletter.submit | newsletter.button.label | 可删除 |
 | footer.newsletter.success | newsletter.success | 可删除 |
 
-我确认dawn代码没有被模板、section 或 snippet 调用，接下来我发送你目前最新的en.default.json
+我确认dawn代码没有被模板、section 或 snippet 调用
 
 
 ## 3. 暂时不能整组删除的分类

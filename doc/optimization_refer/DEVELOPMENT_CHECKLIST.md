@@ -128,7 +128,7 @@
 ### 📝 Schema 和翻译检查
 
 - [ ] **翻译密钥**: 所有用户可见文本是否使用翻译密钥?
-  - ✅ `"label": "t:sections.rich-text-v2.settings.width.label"`
+  - ✅ `"label": "t:sections.rich-text.settings.width.label"`
   - ❌ `"label": "Width"` (硬编码)
 
 - [ ] **Preset**: 是否定义了 `presets` 让用户快速添加?
