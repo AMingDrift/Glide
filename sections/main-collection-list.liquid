@@ -62,7 +62,7 @@
 
 {% schema %}
 {
-  "name": "t:collection_listing.main_name",
+  "name": "t:sections.main-collection-list.name",
   "tag": "section",
   "enabled_on": {
     "templates": ["list-collections"]
@@ -71,30 +71,30 @@
     {
       "type": "checkbox",
       "id": "use_custom_color_scheme",
-      "label": "t:collection_listing.use_custom_color_scheme",
+      "label": "t:sections.all.settings.use_custom_color_scheme.label",
       "default": false
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "t:collection_listing.color_scheme",
+      "label": "t:sections.all.colors.label",
       "default": "scheme-1",
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "t:collection_listing.heading"
+      "label": "t:sections.main-collection-list.settings.heading.label"
     },
     {
       "type": "text",
       "id": "subheading",
-      "label": "t:collection_listing.subheading"
+      "label": "t:sections.main-collection-list.settings.subheading.label"
     },
     {
       "type": "range",
       "id": "columns_desktop",
-      "label": "t:collection_listing.columns_desktop",
+      "label": "t:sections.main-collection-list.settings.columns_desktop.label",
       "min": 2,
       "max": 6,
       "step": 1,
@@ -103,7 +103,7 @@
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "t:collection_listing.columns_mobile",
+      "label": "t:sections.main-collection-list.settings.columns_mobile.label",
       "options": [
         {
           "value": "1",
@@ -118,18 +118,18 @@
     },
     {
       "type": "header",
-      "content": "t:pagination.settings.header"
+      "content": "t:sections.all.settings.pagination.header.content"
     },
     {
       "type": "checkbox",
       "id": "use_custom_pagination",
-      "label": "t:pagination.settings.use_custom_pagination",
+      "label": "t:sections.all.settings.pagination.use_custom_pagination.label",
       "default": false
     },
     {
       "type": "range",
       "id": "results_per_page",
-      "label": "t:pagination.settings.results_per_page",
+      "label": "t:sections.all.settings.pagination.results_per_page.label",
       "min": 4,
       "max": 48,
       "step": 2,
