@@ -169,29 +169,29 @@
         {
           "type": "checkbox",
           "id": "link_to_vendor_collection",
-          "label": "t:sections.featured-product.blocks.vendor.settings.link_to_vendor_collection.label",
+          "label": "t:sections.all.settings.product_vendor.link_to_vendor_collection.label",
           "default": true
         },
         {
           "type": "paragraph",
-          "content": "t:sections.featured-product.blocks.vendor.settings.link_priority_info.content"
+          "content": "t:sections.all.settings.product_vendor.link_priority_info.content"
         },
         {
           "type": "page",
           "id": "page",
-          "label": "t:sections.featured-product.blocks.vendor.settings.page.label"
+          "label": "t:sections.all.settings.product_vendor.page.label"
         },
         {
           "type": "checkbox",
           "id": "open_in_new_tab",
-          "label": "t:sections.featured-product.blocks.vendor.settings.open_in_new_tab.label",
+          "label": "t:sections.all.settings.product_vendor.open_in_new_tab.label",
           "default": false,
           "visible_if": "{{ block.settings.link_to_vendor_collection == false and block.settings.page != blank }}"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "t:sections.featured-product.blocks.vendor.settings.link.label",
+          "label": "t:sections.all.settings.product_vendor.link.label",
           "visible_if": "{{ block.settings.link_to_vendor_collection == false and block.settings.page == blank }}"
         }
       ]
@@ -235,7 +235,7 @@
         {
           "type": "select",
           "id": "heading_size",
-          "label": "t:sections.featured-product.blocks.price.settings.heading_size.label",
+          "label": "t:sections.all.settings.font_size.price_size.label",
           "options": [
             {
               "value": "small",
@@ -266,7 +266,7 @@
         {
           "type": "select",
           "id": "text_size",
-          "label": "t:sections.featured-product.blocks.stock_status.settings.text_size.label",
+          "label": "t:sections.all.settings.font_size.stock_text_size.label",
           "options": [
             {
               "value": "small",
@@ -293,15 +293,15 @@
         {
           "type": "select",
           "id": "style",
-          "label": "t:sections.featured-product.blocks.variant_picker.settings.style.label",
+          "label": "t:sections.all.settings.product_variant_picker.style.label",
           "options": [
             {
               "value": "buttons",
-              "label": "t:sections.featured-product.blocks.variant_picker.settings.style.options.buttons.label"
+              "label": "t:sections.all.settings.product_variant_picker.style.options.buttons.label"
             },
             {
               "value": "dropdown",
-              "label": "t:sections.featured-product.blocks.variant_picker.settings.style.options.dropdown.label"
+              "label": "t:sections.all.settings.product_variant_picker.style.options.dropdown.label"
             }
           ],
           "default": "buttons"
@@ -309,7 +309,7 @@
         {
           "type": "checkbox",
           "id": "enable_color_swatches",
-          "label": "t:sections.featured-product.blocks.variant_picker.settings.enable_color_swatches.label",
+          "label": "t:sections.all.settings.product_variant_picker.enable_color_swatches.label",
           "default": false
         }
       ]
@@ -322,20 +322,20 @@
         {
           "type": "checkbox",
           "id": "show_quantity_selector",
-          "label": "t:sections.featured-product.blocks.buy_buttons.settings.show_quantity_selector.label",
+          "label": "t:sections.all.settings.product_buy_buttons.show_quantity_selector.label",
           "default": true
         },
         {
           "type": "checkbox",
           "id": "show_dynamic_checkout",
-          "label": "t:sections.featured-product.blocks.buy_buttons.settings.show_dynamic_checkout.label",
-          "info": "t:sections.featured-product.blocks.buy_buttons.settings.show_dynamic_checkout.info",
+          "label": "t:sections.all.settings.product_buy_buttons.show_dynamic_checkout.label",
+          "info": "t:sections.all.settings.product_buy_buttons.show_dynamic_checkout.info",
           "default": true
         },
         {
           "type": "checkbox",
           "id": "show_gift_card_recipient_form",
-          "label": "t:sections.featured-product.blocks.buy_buttons.settings.show_gift_card_recipient_form.label",
+          "label": "t:sections.all.settings.product_buy_buttons.show_gift_card_recipient_form.label",
           "default": false
         }
       ]
@@ -347,35 +347,35 @@
         {
           "type": "select",
           "id": "icon",
-          "label": "t:sections.featured-product.blocks.text_with_icon.settings.icon.label",
+          "label": "t:sections.all.settings.product_icon.label",
           "options": [
             {
               "value": "none",
-              "label": "t:sections.featured-product.blocks.text_with_icon.settings.icon.options.none.label"
+              "label": "t:sections.all.settings.product_icon.options.none.label"
             },
             {
               "value": "shipping",
-              "label": "t:sections.featured-product.blocks.text_with_icon.settings.icon.options.shipping.label"
+              "label": "t:sections.all.settings.product_icon.options.shipping.label"
             },
             {
               "value": "returns",
-              "label": "t:sections.featured-product.blocks.text_with_icon.settings.icon.options.returns.label"
+              "label": "t:sections.all.settings.product_icon.options.returns.label"
             },
             {
               "value": "secure",
-              "label": "t:sections.featured-product.blocks.text_with_icon.settings.icon.options.secure.label"
+              "label": "t:sections.all.settings.product_icon.options.secure.label"
             },
             {
               "value": "support",
-              "label": "t:sections.featured-product.blocks.text_with_icon.settings.icon.options.support.label"
+              "label": "t:sections.all.settings.product_icon.options.support.label"
             },
             {
               "value": "warranty",
-              "label": "t:sections.featured-product.blocks.text_with_icon.settings.icon.options.warranty.label"
+              "label": "t:sections.all.settings.product_icon.options.warranty.label"
             },
             {
               "value": "eco",
-              "label": "t:sections.featured-product.blocks.text_with_icon.settings.icon.options.eco.label"
+              "label": "t:sections.all.settings.product_icon.options.eco.label"
             }
           ],
           "default": "shipping"
@@ -383,7 +383,7 @@
         {
           "type": "richtext",
           "id": "text",
-          "label": "t:sections.featured-product.blocks.text_with_icon.settings.text.label"
+          "label": "t:sections.all.settings.text.label"
         }
       ]
     },
@@ -394,13 +394,13 @@
         {
           "type": "checkbox",
           "id": "collapsible",
-          "label": "t:sections.featured-product.blocks.description.settings.collapsible.label",
+          "label": "t:sections.all.settings.collapsible_panel.collapsible.label",
           "default": true
         },
         {
           "type": "checkbox",
           "id": "open_by_default",
-          "label": "t:sections.featured-product.blocks.description.settings.open_by_default.label",
+          "label": "t:sections.all.settings.collapsible_panel.open_by_default.label",
           "default": true,
           "visible_if": "{{ block.settings.collapsible }}"
         }
@@ -413,40 +413,40 @@
         {
           "type": "text",
           "id": "heading",
-          "label": "t:sections.featured-product.blocks.collapsible_tab.settings.heading.label"
+          "label": "t:sections.all.settings.heading.label"
         },
         {
           "type": "select",
           "id": "icon",
-          "label": "t:sections.featured-product.blocks.collapsible_tab.settings.icon.label",
+          "label": "t:sections.all.settings.product_icon.label",
           "options": [
             {
               "value": "none",
-              "label": "t:sections.featured-product.blocks.collapsible_tab.settings.icon.options.none.label"
+              "label": "t:sections.all.settings.product_icon.options.none.label"
             },
             {
               "value": "shipping",
-              "label": "t:sections.featured-product.blocks.collapsible_tab.settings.icon.options.shipping.label"
+              "label": "t:sections.all.settings.product_icon.options.shipping.label"
             },
             {
               "value": "returns",
-              "label": "t:sections.featured-product.blocks.collapsible_tab.settings.icon.options.returns.label"
+              "label": "t:sections.all.settings.product_icon.options.returns.label"
             },
             {
               "value": "secure",
-              "label": "t:sections.featured-product.blocks.collapsible_tab.settings.icon.options.secure.label"
+              "label": "t:sections.all.settings.product_icon.options.secure.label"
             },
             {
               "value": "support",
-              "label": "t:sections.featured-product.blocks.collapsible_tab.settings.icon.options.support.label"
+              "label": "t:sections.all.settings.product_icon.options.support.label"
             },
             {
               "value": "warranty",
-              "label": "t:sections.featured-product.blocks.collapsible_tab.settings.icon.options.warranty.label"
+              "label": "t:sections.all.settings.product_icon.options.warranty.label"
             },
             {
               "value": "eco",
-              "label": "t:sections.featured-product.blocks.collapsible_tab.settings.icon.options.eco.label"
+              "label": "t:sections.all.settings.product_icon.options.eco.label"
             }
           ],
           "default": "none"
@@ -454,13 +454,13 @@
         {
           "type": "checkbox",
           "id": "open_by_default",
-          "label": "t:sections.featured-product.blocks.collapsible_tab.settings.open_by_default.label",
+          "label": "t:sections.all.settings.collapsible_panel.open_by_default.label",
           "default": false
         },
         {
           "type": "richtext",
           "id": "content",
-          "label": "t:sections.featured-product.blocks.collapsible_tab.settings.content.label"
+          "label": "t:sections.all.settings.content.label"
         }
       ]
     },
@@ -471,7 +471,7 @@
         {
           "type": "text",
           "id": "heading",
-          "label": "t:sections.featured-product.blocks.custom_text.settings.heading.label"
+          "label": "t:sections.all.settings.heading.label"
         },
         {
           "type": "select",
@@ -500,7 +500,7 @@
         {
           "type": "richtext",
           "id": "content",
-          "label": "t:sections.featured-product.blocks.custom_text.settings.content.label"
+          "label": "t:sections.all.settings.content.label"
         }
       ]
     },
