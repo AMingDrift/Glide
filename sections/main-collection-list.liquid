@@ -1,0 +1,141 @@
+{% liquid
+  assign per_page = settings.pagination_results_per_page | default: 24
+
+  if section.settings.use_custom_pagination and section.settings.results_per_page != blank
+    assign per_page = section.settings.results_per_page
+  endif
+
+  assign list_anchor_id = 'collection-list-v2-' | append: section.id
+%}
+
+<div class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-list gradient' %}">
+  {% paginate collections by per_page %}
+    {% capture rendered_items %}
+      {% for item in collections %}
+        {% render 'collection-list-card',
+          item: item,
+          is_main: true
+        %}
+      {% else %}
+        <p class="collection-list-v2__empty">
+          {{ 'collection_listing.empty' | t }}
+        </p>
+      {% endfor %}
+    {% endcapture %}
+
+    {% render 'collection-list-content', list_section: section, rendered_items: rendered_items, is_main: true %}
+
+    {% render 'am-pagination',
+      paginate: paginate,
+      wrapper_class: 'main-collection-list__pagination',
+      anchor_id: list_anchor_id
+    %}
+  {% endpaginate %}
+</div>
+
+{% stylesheet %}
+  .main-collection-list {
+    color: rgb(var(--color-foreground));
+    background-color: rgb(var(--color-background));
+    background-image: var(--gradient-background);
+  }
+
+  .main-collection-list__pagination {
+    padding: 0 16px 32px;
+    color: inherit;
+  }
+
+  .main-collection-list__pagination .am-pagination__list {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .main-collection-list__pagination .am-pagination__link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .main-collection-list__pagination a.am-pagination__link {
+    color: inherit;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.main-collection-list.name",
+  "tag": "section",
+  "enabled_on": {
+    "templates": ["list-collections"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "t:sections.all.settings.use_custom_color_scheme.label",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.main-collection-list.settings.heading.label"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:sections.main-collection-list.settings.subheading.label"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:sections.main-collection-list.settings.columns_desktop.label",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:sections.main-collection-list.settings.columns_mobile.label",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.settings.pagination.header.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_custom_pagination",
+      "label": "t:sections.all.settings.pagination.use_custom_pagination.label",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "label": "t:sections.all.settings.pagination.results_per_page.label",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "default": 12,
+      "visible_if": "{{ section.settings.use_custom_pagination }}"
+    }
+  ]
+}
+{% endschema %}

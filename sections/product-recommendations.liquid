@@ -14,9 +14,9 @@
   >
     {% if section.settings.heading != blank or section.settings.subheading != blank %}
       <div class="product-recommendations-v2__header">
-        <div class="product-recommendations-v2__header-text">
+        <div class="product-recommendations-v2__header-text u-text-block">
           {% if section.settings.heading != blank %}
-            <h2 class="product-recommendations-v2__heading">
+            <h2 class="product-recommendations-v2__heading heading--small">
               {{ section.settings.heading | escape }}
             </h2>
           {% endif %}
@@ -72,7 +72,6 @@
   }
 
   .product-recommendations-v2__heading {
-    font-size: 1.5rem;
     color: inherit;
     margin: 0 0 0.35rem;
   }
@@ -186,7 +185,7 @@
 
 {% schema %}
 {
-  "name": "Product recommendations",
+  "name": "t:sections.product-recommendations.name",
   "tag": "section",
   "enabled_on": {
     "templates": ["product"]
@@ -195,25 +194,25 @@
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:sections.all.colors.label",
       "default": "background-1"
     },
     {
       "type": "text",
       "id": "heading",
-      "label": "Heading",
-      "default": "You may also like"
+      "label": "t:sections.product-recommendations.settings.heading.label",
+      "default": "t:sections.product-recommendations.settings.heading.default"
     },
     {
       "type": "text",
       "id": "subheading",
-      "label": "Subheading",
-      "default": "Discover more products you might love."
+      "label": "t:sections.product-recommendations.settings.subheading.label",
+      "default": "t:sections.product-recommendations.settings.subheading.default"
     },
     {
       "type": "range",
       "id": "products_to_show",
-      "label": "Products to show",
+      "label": "t:sections.product-recommendations.settings.products_to_show.label",
       "min": 2,
       "max": 12,
       "step": 1,
@@ -222,33 +221,45 @@
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "Mobile columns",
+      "label": "t:sections.product-recommendations.settings.columns_mobile.label",
       "options": [
-        { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        {
+          "value": "1",
+          "label": "t:sections.product-recommendations.settings.columns_mobile.options.one.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.product-recommendations.settings.columns_mobile.options.two.label"
+        }
       ],
       "default": "1"
     },
     {
       "type": "select",
       "id": "desktop_layout",
-      "label": "Desktop layout",
+      "label": "t:sections.product-recommendations.settings.desktop_layout.label",
       "options": [
-        { "value": "carousel", "label": "Carousel (slider)" },
-        { "value": "grid", "label": "Grid" }
+        {
+          "value": "carousel",
+          "label": "t:sections.product-recommendations.settings.desktop_layout.options.carousel.label"
+        },
+        {
+          "value": "grid",
+          "label": "t:sections.product-recommendations.settings.desktop_layout.options.grid.label"
+        }
       ],
       "default": "carousel"
     },
     {
       "type": "checkbox",
       "id": "enable_autoplay",
-      "label": "Enable auto-play",
+      "label": "t:sections.product-recommendations.settings.enable_autoplay.label",
       "default": false
     },
     {
       "type": "range",
       "id": "autoplay_interval",
-      "label": "Auto-play interval (seconds)",
+      "label": "t:sections.product-recommendations.settings.autoplay_interval.label",
       "min": 2,
       "max": 10,
       "step": 1,
@@ -257,8 +268,8 @@
   ],
   "presets": [
     {
-      "name": "Product recommendations",
-      "category": "Product"
+      "name": "t:sections.product-recommendations.presets.name",
+      "category": "t:sections.product-recommendations.presets.category"
     }
   ]
 }

@@ -1,10 +1,9 @@
-{%- comment -%}
-  Reusable predictive search snippet.
+{% doc %}
+  Renders predictive search result groups.
 
-  参数：
-  - id: 可选，赋给根节点 id
-  - limit: 可选，每类资源最大条数，默认 6
-{%- endcomment -%}
+  @param {string} [id] - Optional root element ID.
+  @param {number} [limit] - Optional result limit, defaults to 6.
+{% enddoc %}
 
 {%- liquid
   assign predictive_limit = limit | default: 6
@@ -13,36 +12,36 @@
 <div
   class="am-predictive-search"
   data-am-predictive-root
-  data-predictive-limit="{{ predictive_limit }}"
+  data-predictive-limit="{{ predictive_limit | escape }}"
   {% if id %}
-    id="{{ id }}"
+    id="{{ id | escape }}"
   {% endif %}
   aria-live="polite"
 >
   <div class="am-predictive-search__group" data-search-group="suggestions" hidden>
     <div class="am-predictive-search__group-title">
-      {{ 'search.drawer.suggestions' | t }}
+      {{ 'search.drawer.suggestions' | t | escape }}
     </div>
     <ul class="am-predictive-search__list am-predictive-search__list--pills" data-search-list="suggestions"></ul>
   </div>
 
   <div class="am-predictive-search__group" data-search-group="products" hidden>
     <div class="am-predictive-search__group-title">
-      {{ 'search.drawer.products' | t }}
+      {{ 'search.drawer.products' | t | escape }}
     </div>
     <ul class="am-predictive-search__list" data-search-list="products"></ul>
   </div>
 
   <div class="am-predictive-search__group" data-search-group="pages" hidden>
     <div class="am-predictive-search__group-title">
-      {{ 'search.drawer.pages' | t }}
+      {{ 'search.drawer.pages' | t | escape }}
     </div>
     <ul class="am-predictive-search__list am-predictive-search__list--pills" data-search-list="pages"></ul>
   </div>
 
   <div class="am-predictive-search__group" data-search-group="articles" hidden>
     <div class="am-predictive-search__group-title">
-      {{ 'search.drawer.articles' | t }}
+      {{ 'search.drawer.articles' | t | escape }}
     </div>
     <ul class="am-predictive-search__list" data-search-list="articles"></ul>
   </div>
@@ -50,7 +49,7 @@
 
 {% stylesheet %}
   .am-predictive-search {
-    font-size: 0.85rem;
+    font-size: var(--body-font-size);
     color: rgba(var(--color-foreground), 0.7);
     display: flex;
     flex-direction: column;
@@ -64,11 +63,11 @@
   }
 
   .am-predictive-search__group[hidden] {
-    display: none !important;
+    display: none;
   }
 
   .am-predictive-search__group-title {
-    font-size: 0.8rem;
+    font-size: var(--body-font-size-small);
     font-weight: 600;
     letter-spacing: 0.04em;
     color: rgba(var(--color-foreground), 0.7);
@@ -125,12 +124,11 @@
   }
 
   .am-predictive-search__item-vendor {
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.6);
   }
 
   .am-predictive-search__item-title {
-    font-size: 0.9rem;
     line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
@@ -138,7 +136,7 @@
   }
 
   .am-predictive-search__item-price {
-    font-size: 0.8rem;
+    font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.7);
   }
 {% endstylesheet %}
@@ -375,13 +373,13 @@
 
             var price = type === 'products' && item.price ? item.price : null;
 
-            var html = '<a class="am-predictive-search__item-link" href="' + url + '">';
+            var html = '<a class="am-predictive-search__item-link" href="' + escapeHtml(url) + '">';
 
             if (imageUrl) {
               html +=
                 '<span class="am-predictive-search__item-image-wrapper">' +
                 '<img src="' +
-                imageUrl +
+                escapeHtml(imageUrl) +
                 '" alt="' +
                 escapeHtml(title) +
                 '" class="am-predictive-search__item-image" loading="lazy">' +

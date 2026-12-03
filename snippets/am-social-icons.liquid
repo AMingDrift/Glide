@@ -1,37 +1,12 @@
 {% doc %}
-  TODO: am-social-icons.liquid 完善图标和样式
-  Reusable social icons component.
+  Renders sharing links or brand social profiles.
 
-  Modes:
-  - mode: 'share' (default) → Share current product/page via Facebook, X, Email, Pinterest, WhatsApp, SMS.
-  - mode: 'links'          → Link to brand social profiles.
-
-  Share mode uses global settings from settings_schema.json:
-  - settings.social_sharing_facebook
-  - settings.social_sharing_x
-  - settings.social_sharing_email
-  - settings.social_sharing_pinterest
-  - settings.social_sharing_whatsapp
-  - settings.social_sharing_sms
-
-  Links mode uses profile link settings from settings_schema.json:
-  - settings.social_facebook_link
-  - settings.social_instagram_link
-  - settings.social_youtube_link
-  - settings.social_tiktok_link
-  - settings.social_twitter_link
-  - settings.social_snapchat_link
-  - settings.social_pinterest_link
-  - settings.social_tumblr_link
-  - settings.social_vimeo_link
-
-  @param {block} [block] - Optional block object (for {{ block.shopify_attributes }} and per-block settings).
-  @param {product} [product] - Used in 'share' mode to derive share URL and title.
-  @param {string} [url] - Explicit share URL override (share mode). Falls back to canonical_url / product.url / request.origin.
-  @param {string} [title] - Explicit share title override (share mode). Falls back to page_title / product.title / shop.name.
-  @param {boolean} [show_label] - Override to show/hide label. Defaults to block.settings.show_label if available, else false.
-
-  @param {string} [mode='share'] - 'share' or 'links'.
+  @param {block} [block] - Optional block.
+  @param {product} [product] - Product to share.
+  @param {string} [url] - Share URL override.
+  @param {string} [title] - Share title override.
+  @param {boolean} [show_label] - Show the label.
+  @param {string} [mode] - Share or links mode.
 {% enddoc %}
 
 {%- liquid
@@ -83,9 +58,9 @@
   {%- if resolved_show_label -%}
     <span class="am-social-icons__label">
       {%- if is_share_mode -%}
-        Share:
+        {{ 'general.social.share_label' | t | escape }}
       {%- else -%}
-        Follow us:
+        {{ 'general.social.follow_label' | t | escape }}
       {%- endif -%}
     </span>
   {%- endif -%}
@@ -102,7 +77,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-facebook.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Share on Facebook</span>
+          <span class="visually-hidden">{{ 'general.social.alt_text.share_on_facebook' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -116,7 +91,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-twitter.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Share on X</span>
+          <span class="visually-hidden">{{ 'general.social.alt_text.share_on_twitter' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -128,7 +103,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-share.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Share via email</span>
+          <span class="visually-hidden">{{ 'general.social.alt_text.share_via_email' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -143,7 +118,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-pinterest.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Pin on Pinterest</span>
+          <span class="visually-hidden">{{ 'general.social.alt_text.share_on_pinterest' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -157,7 +132,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Share via WhatsApp</span>
+          <span class="visually-hidden">{{ 'general.social.alt_text.share_via_whatsapp' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -169,7 +144,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-chat-bubble.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Share via SMS</span>
+          <span class="visually-hidden">{{ 'general.social.alt_text.share_via_sms' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -184,7 +159,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-facebook.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Facebook</span>
+          <span class="visually-hidden">{{ 'general.social.links.facebook' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -198,7 +173,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-twitter.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">X</span>
+          <span class="visually-hidden">{{ 'general.social.links.twitter' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -212,7 +187,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-instagram.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Instagram</span>
+          <span class="visually-hidden">{{ 'general.social.links.instagram' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -226,7 +201,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-youtube.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">YouTube</span>
+          <span class="visually-hidden">{{ 'general.social.links.youtube' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -240,7 +215,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-tiktok.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">TikTok</span>
+          <span class="visually-hidden">{{ 'general.social.links.tiktok' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -254,7 +229,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-snapchat.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Snapchat</span>
+          <span class="visually-hidden">{{ 'general.social.links.snapchat' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -268,7 +243,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-pinterest.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Pinterest</span>
+          <span class="visually-hidden">{{ 'general.social.links.pinterest' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -282,7 +257,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-tumblr.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Tumblr</span>
+          <span class="visually-hidden">{{ 'general.social.links.tumblr' | t | escape }}</span>
         </a>
       {%- endif -%}
 
@@ -296,7 +271,7 @@
           <span class="am-social-icons__svg" aria-hidden="true">
             {{- 'icon-vimeo.svg' | inline_asset_content -}}
           </span>
-          <span class="visually-hidden">Vimeo</span>
+          <span class="visually-hidden">{{ 'general.social.links.vimeo' | t | escape }}</span>
         </a>
       {%- endif -%}
     {%- endif -%}

@@ -1,18 +1,20 @@
-{%- comment -%}
-  通用 Drawer 组件（支持 header/body/footer、使用 <am-drawer> 元素）
+{% doc %}
+  Renders a shared drawer with optional header and footer HTML.
 
-  参数：
-  - id            : Drawer DOM id
-  - title_t       : 标题翻译 key（只在未传 header 时生效）
-  - close_label_t : 关闭按钮 aria-label 翻译 key（只在未传 header 时生效）
-  - header        : 可选，自定义 header HTML
-  - body          : 中间内容 HTML（必传）
-  - footer        : 可选，底部 HTML（例如小计 / 按钮）
-{%- endcomment -%}
+  @param {string} id - The drawer DOM ID.
+  @param {string} body - The drawer body HTML.
+  @param {string} [title_t] - The default header title translation key.
+  @param {string} [close_label_t] - The default header close button translation key.
+  @param {string} [header] - Custom header HTML.
+  @param {boolean} [hide_header] - Whether to hide the header.
+  @param {string} [footer] - Custom footer HTML.
+  @param {boolean} [data_no_overlay] - Whether to disable the overlay.
+  @param {boolean} [data_overlay_below_header] - Whether to position the overlay below the header.
+{% enddoc %}
 
 <am-drawer
   class="am-main-drawer"
-  id="{{ id }}"
+  id="{{ id | escape }}"
   data-lock-scroll="true"
   {% if data_no_overlay %}
     data-no-overlay="true"
@@ -23,7 +25,6 @@
   aria-hidden="true"
 >
   <div class="am-main-drawer__inner">
-    {%- comment -%} Header {%- endcomment -%}
     {% unless hide_header %}
       {% if header %}
         <div class="am-main-drawer__header">
@@ -32,8 +33,8 @@
       {% else %}
         <header class="am-main-drawer__header">
           {% if title_t %}
-            <h2 class="am-main-drawer__title">
-              {{ title_t | t }}
+            <h2 class="am-main-drawer__title heading--small u-text-block">
+              {{ title_t | t | escape }}
             </h2>
           {% endif %}
           <button
@@ -41,7 +42,7 @@
             class="am-main-drawer__close"
             data-am-drawer-close
             {% if close_label_t %}
-              aria-label="{{ close_label_t | t }}"
+              aria-label="{{ close_label_t | t | escape }}"
             {% endif %}
           >
             {% render 'icon-close' %}
@@ -50,12 +51,10 @@
       {% endif %}
     {% endunless %}
 
-    {%- comment -%} 中间可滚动区域 {%- endcomment -%}
     <div class="am-main-drawer__body">
       {{ body }}
     </div>
 
-    {%- comment -%} 底部固定区域 {%- endcomment -%}
     {% if footer %}
       <footer class="am-main-drawer__footer">
         {{ footer }}
@@ -87,16 +86,12 @@
     --am-drawer-transform-closed: translate3d(calc(100% + 1.5rem), 0, 0);
     transform: var(--am-drawer-transform-closed);
 
-    /* 采用和 shadcn / vaul 一致的时长和缓动曲线 */
     transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
-
     border: 1px solid rgba(var(--color-foreground), 0.08);
-
     touch-action: none;
     will-change: transform;
   }
 
-  /* 打开态统一是回到 0 */
   .am-main-drawer--open {
     transform: translate3d(0, 0, 0);
   }
@@ -116,7 +111,6 @@
   }
 
   .am-main-drawer__title {
-    font-size: 1.25rem;
     font-weight: 600;
     margin: 0;
   }
@@ -124,6 +118,7 @@
   .am-main-drawer__close {
     background: none;
     border: none;
+    /* 保留原字号以维持关闭按钮行盒高度；SVG 尺寸独立控制。 */
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;

@@ -28,7 +28,6 @@
       assign grid_ratio = '4 / 3'
   endcase
 %}
-
 <div
   class="product-main__media-grid"
   style="--product-grid-ratio: {{ grid_ratio }};"
@@ -107,6 +106,10 @@
     overflow: hidden;
     border-radius: 10px;
     background: transparent;
+  }
+
+  .product-main__media-grid-item:only-child {
+    grid-column: 1 / -1;
   }
 
   .product-main__media-grid-item > .product-main__media-grid-image-wrapper,

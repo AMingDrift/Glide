@@ -1,6 +1,6 @@
 {% doc %}
-  Renders collection controls including filter toggle, product count,
-  sort select, view mode toggle, filters, and active facets.
+  Renders collection controls including filters, product count,
+  sorting, view mode, and active facets.
 
   @param {collection} collection - The current collection
   @param {string} current_sort_by - The current sort_by value
@@ -18,43 +18,42 @@
         <span class="collection-controls__filter-icon">
           {% render 'icon-filter', class: 'collection-controls__filter-icon-svg', width: 16, height: 16 %}
         </span>
-        <span>{{ 'collections.controls.filter' | t }}</span>
+        <span>{{ 'collections.controls.filter' | t | escape }}</span>
       </button>
 
       <span class="collection-controls__product-count">
         {% if collection.products_count == collection.all_products_count %}
-          {% if collection.all_products_count == 1 %}
-            {{ 'collections.controls.product_count_all_one' | t: count: collection.all_products_count }}
-          {% else %}
-            {{ 'collections.controls.product_count_all_other' | t: count: collection.all_products_count }}
-          {% endif %}
+          {{ 'collections.controls.product_count_all' | t: count: collection.all_products_count | escape }}
         {% else %}
-          {% if collection.products_count == 1 %}
-            {{
-              'collections.controls.product_count_partial_one'
-              | t: count: collection.products_count, total: collection.all_products_count
-            }}
-          {% else %}
-            {{
-              'collections.controls.product_count_partial_other'
-              | t: count: collection.products_count, total: collection.all_products_count
-            }}
-          {% endif %}
+          {{
+            'collections.controls.product_count_partial'
+            | t: count: collection.products_count, total: collection.all_products_count
+            | escape
+          }}
         {% endif %}
       </span>
     </div>
 
     <div class="collection-controls__top-right">
       {% if collection.sort_options.size > 1 %}
+        {% assign sort_label = 'collections.controls.sort_by' | t %}
+
         <div class="collection-controls__sort-wrapper">
-          <span class="collection-controls__sort-prefix">{{ 'collections.controls.sort_by' | t }}:</span>
-          {% render 'components-select', name: 'sort_by', label_text: 'collections.controls.sort_by', options: collection.sort_options, current_value: current_sort_by, popup_alignment: 'end', wrapper_class: 'collection-controls__sort' %}
+          <span class="collection-controls__sort-prefix">{{ sort_label | escape }}:</span>
+          {% render 'components-select',
+            name: 'sort_by',
+            label_text: sort_label,
+            options: collection.sort_options,
+            current_value: current_sort_by,
+            popup_alignment: 'end',
+            wrapper_class: 'collection-controls__sort'
+          %}
         </div>
       {% endif %}
 
       <div
         class="collection-controls__view-toggle"
-        aria-label="{{ 'collections.controls.view_mode' | t }}"
+        aria-label="{{ 'collections.controls.view_mode' | t | escape }}"
         role="group"
       >
         <button
@@ -66,7 +65,7 @@
           <span class="collection-controls__view-icon" aria-hidden="true">
             {% render 'icon-layout-list' %}
           </span>
-          <span class="visually-hidden">{{ 'collections.controls.view_list' | t }}</span>
+          <span class="visually-hidden">{{ 'collections.controls.view_list' | t | escape }}</span>
         </button>
 
         <button
@@ -78,7 +77,7 @@
           <span class="collection-controls__view-icon" aria-hidden="true">
             {% render 'icon-layout-grid' %}
           </span>
-          <span class="visually-hidden">{{ 'collections.controls.view_grid' | t }}</span>
+          <span class="visually-hidden">{{ 'collections.controls.view_grid' | t | escape }}</span>
         </button>
       </div>
     </div>
@@ -93,7 +92,7 @@
         {% for filter in collection.filters %}
           <div
             class="collection-controls__filter controls__filter"
-            data-filter-key="{{ filter.label | handleize }}-{{ filter.type }}"
+            data-filter-key="{{ filter.label | handleize | escape }}-{{ filter.type | escape }}"
           >
             {%- case filter.type -%}
               {%- when 'list' -%}
@@ -117,16 +116,16 @@
               {%- else -%}
                 <div class="collection-controls__filter-options collection-controls__filter-options--select">
                   <div class="collection-controls__select-wrap">
-                    <select name="{{ filter.param_name }}">
-                      <option value="">{{ 'collections.controls.filter_all' | t }}</option>
+                    <select name="{{ filter.param_name | escape }}">
+                      <option value="">{{ 'collections.controls.filter_all' | t | escape }}</option>
                       {% for filter_value in filter.values %}
                         <option
-                          value="{{ filter_value.value }}"
+                          value="{{ filter_value.value | escape }}"
                           {% if filter_value.active %}
                             selected
                           {% endif %}
                         >
-                          {{ filter_value.label }}
+                          {{ filter_value.label | escape }}
                         </option>
                       {% endfor %}
                     </select>
@@ -153,7 +152,15 @@
           <div class="collection-controls__active-facets">
             {% for filter in collection.filters %}
               {%- for filter_value in filter.active_values -%}
-                {% render 'components-badge', href: filter_value.url_to_remove, label: filter.label, value: filter_value.label, removable: true, remove_aria_label: 'collections.controls.remove_filter', t: filter, variant_class: 'collection-controls__badge' %}
+                {% render 'components-badge',
+                  href: filter_value.url_to_remove,
+                  label: filter.label,
+                  value: filter_value.label,
+                  removable: true,
+                  remove_aria_label: 'collections.controls.remove_filter',
+                  t: filter,
+                  variant_class: 'collection-controls__badge'
+                %}
               {%- endfor -%}
 
               {%- if filter.type == 'price_range' -%}
@@ -172,14 +179,21 @@
                     {%- endif -%}
                   {% endcapture %}
 
-                  {% render 'components-badge', href: filter.url_to_remove, label: filter.label, value: price_range_text, removable: true, remove_aria_label: 'collections.controls.remove_price_filter', variant_class: 'collection-controls__badge' %}
+                  {% render 'components-badge',
+                    href: filter.url_to_remove,
+                    label: filter.label,
+                    value: price_range_text,
+                    removable: true,
+                    remove_aria_label: 'collections.controls.remove_price_filter',
+                    variant_class: 'collection-controls__badge'
+                  %}
                 {%- endif -%}
               {%- endif -%}
             {% endfor %}
           </div>
 
-          <a href="{{ collection.url }}" class="collection-controls__clear resource-controls__clear">
-            {{ 'collections.controls.clear_all' | t }}
+          <a href="{{ collection.url | escape }}" class="collection-controls__clear resource-controls__clear">
+            {{ 'collections.controls.clear_all' | t | escape }}
           </a>
         </div>
       {% endif %}
@@ -224,7 +238,7 @@
   }
 
   .collection-controls__product-count {
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     line-height: 1.4;
     opacity: 0.8;
   }
@@ -236,7 +250,7 @@
   }
 
   .collection-controls__sort-prefix {
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
     line-height: 1.4;
     opacity: 0.7;
   }
@@ -306,7 +320,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
   }
 
   .collection-controls__filter-options--select .collection-controls__select-wrap {
@@ -337,7 +351,7 @@
     border: 1px solid rgba(var(--color-foreground), 0.18);
     background-color: rgba(var(--color-background), 1);
     color: rgba(var(--color-foreground), 1);
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     line-height: 1.4;
     appearance: none;
     -webkit-appearance: none;
@@ -374,7 +388,7 @@
   }
 
   .collection-controls__clear {
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     text-decoration: underline;
     color: rgba(var(--color-link, var(--color-foreground)), 1);
     white-space: nowrap;
@@ -483,52 +497,3 @@
     }
   })();
 {% endjavascript %}
-{% comment %}
-
-This file has been rewritten to preserve the original behavior.
-
----
-Changes:
-- from: |-
-    {%
-                render 'components-select',
-                name: 'sort_by',
-                label_text: 'collections.controls.sort_by' | t,
-                options: collection.sort_options,
-                current_value: current_sort_by,
-                popup_alignment: 'end',
-                wrapper_class: 'collection-controls__sort'
-              %}
-  to: "{% render 'components-select', name: 'sort_by', label_text: 'collections.controls.sort_by',
-    options: collection.sort_options, current_value: current_sort_by, popup_alignment:
-    'end', wrapper_class: 'collection-controls__sort' %}"
-  position: 2095..2322
-- from: |-
-    {%
-                      render 'components-badge',
-                      href: filter_value.url_to_remove,
-                      label: filter.label,
-                      value: filter_value.label,
-                      removable: true,
-                      remove_aria_label: 'collections.controls.remove_filter' | t: filter: filter.label, value: filter_value.label,
-                      variant_class: 'collection-controls__badge'
-                    %}
-  to: "{% render 'components-badge', href: filter_value.url_to_remove, label: filter.label,
-    value: filter_value.label, removable: true, remove_aria_label: 'collections.controls.remove_filter',
-    t: filter, variant_class: 'collection-controls__badge' %}"
-  position: 6342..6585
-- from: |-
-    {%
-                        render 'components-badge',
-                        href: filter.url_to_remove,
-                        label: filter.label,
-                        value: price_range_text | strip,
-                        removable: true,
-                        remove_aria_label: 'collections.controls.remove_price_filter' | t,
-                        variant_class: 'collection-controls__badge'
-                      %}
-  to: "{% render 'components-badge', href: filter.url_to_remove, label: filter.label,
-    value: price_range_text, removable: true, remove_aria_label: 'collections.controls.remove_price_filter',
-    variant_class: 'collection-controls__badge' %}"
-  position: 7322..7552
-{% endcomment %}

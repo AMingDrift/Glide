@@ -1,19 +1,15 @@
-{% comment %}
-  Renders a product media modal. Also see 'product-media-gallery'
+{% doc %}
+  Renders a product media modal within a section.
 
-  Accepts:
-  - product: {Object} Product liquid object
-  - variant_images: {Array} Product images associated with a variant
-
-  Usage:
-  {% render 'product-media-modal' %}
-{% endcomment %}
+  @param {product} product - Product to display
+  @param {string[]} [variant_images] - Image sources or identifiers associated with variants
+{% enddoc %}
 
 <product-modal id="ProductModal-{{ section.id }}" class="product-media-modal media-modal">
   <div
     class="product-media-modal__dialog color-{{ section.settings.color_scheme }} gradient"
     role="dialog"
-    aria-label="{{ 'products.modal.label' | t }}"
+    aria-label="{{ 'products.modal.label' | t | escape }}"
     aria-modal="true"
     tabindex="-1"
   >
@@ -21,7 +17,7 @@
       id="ModalClose-{{ section.id }}"
       type="button"
       class="product-media-modal__toggle"
-      aria-label="{{ 'accessibility.close' | t }}"
+      aria-label="{{ 'general.accessibility.close' | t | escape }}"
     >
       {{ 'icon-close.svg' | inline_asset_content }}
     </button>
@@ -29,7 +25,7 @@
     <div
       class="product-media-modal__content color-{{ section.settings.color_scheme }} gradient"
       role="document"
-      aria-label="{{ 'products.modal.label' | t }}"
+      aria-label="{{ 'products.modal.label' | t | escape }}"
       tabindex="0"
     >
       {%- liquid

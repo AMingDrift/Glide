@@ -1,5 +1,20 @@
-{% comment %} sections/main-article.liquid (was sections/am-main-article.liquid) {% endcomment %}
+{% comment %}
+  Default blog post
+   TODO: 字体整改完成后单独实施并验收
 
+   1. Breadcrumbs
+      - 在文章主标题区域添加面包屑导航。
+      - 检查链接、移动端换行及与标题的间距。(Sports and Fitness没有反应到am-breadcrumb上)
+
+   2. Sidebar 位置设置
+      - 在主题编辑器中增加侧栏位于左侧或右侧的选项。
+      - 默认保持当前右侧布局。
+      - 检查双栏宽度、sticky 行为及移动端内容顺序。
+      - 关闭侧栏时仍保持正文单栏布局。
+
+   本轮仅记录待办，不修改布局、交互或 schema。
+{% endcomment %}
+{% comment %} TODO: settings.color_scheme_announcement 使用错误 {% endcomment %}
 {%- liquid
   assign has_sidebar = section.settings.show_sidebar
   assign heading_align = section.settings.heading_alignment | default: 'left'
@@ -28,6 +43,12 @@
     data-section-type="am-main-article"
     aria-labelledby="am-main-article-title-{{ section.id }}"
   >
+    {%- if section.settings.show_breadcrumbs -%}
+      <div class="am-main-article__breadcrumbs{% if section.settings.width == 'am-full-width' %} am-page-width{% endif %}">
+        {% render 'am-breadcrumb', resource: article %}
+      </div>
+    {%- endif -%}
+
     {% if article.image %}
       <div class="am-main-article__media-container">
         {% render 'am-ratio-image',
@@ -64,7 +85,7 @@
               <div class="am-main-article__meta {{ heading_meta_align_class }}">
                 {% if section.settings.show_author and article.author %}
                   <span class="am-main-article__author u-text-block">
-                    {{ 'article.meta.by_author' | t: author: article.author }}
+                    {{ 'blogs.article.meta.by_author' | t: author: article.author | escape }}
                   </span>
                 {% endif %}
 
@@ -96,7 +117,7 @@
           <aside
             class="am-main-article__sidebar"
             data-slot="right"
-            aria-label="{{ 'article.sidebar.aria_label' | t }}"
+            aria-label="{{ 'blogs.article.sidebar.aria_label' | t | escape }}"
           >
             {% for block in section.blocks %}
               <section
@@ -242,6 +263,10 @@
 {% endstyle %}
 
 {% stylesheet %}
+  .am-main-article__breadcrumbs {
+    margin-bottom: 1.5rem;
+  }
+
   .am-main-article__media-container {
     width: 100%;
     margin: 0 auto 24px;
@@ -281,14 +306,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    justify-content: flex-start;
     align-items: center;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     opacity: 0.8;
   }
 
   .am-main-article__content {
-    font-size: 1rem;
     line-height: 1.7;
   }
 
@@ -310,7 +333,7 @@
   }
 
   .am-main-article__sidebar-heading {
-    font-size: 1.2rem;
+    font-size: var(--body-font-size-large);
     margin-bottom: 0.75rem;
   }
 
@@ -326,12 +349,6 @@
 
   .am-main-article__tags-list .am-main-article__tag {
     margin: 0;
-  }
-
-  @media (max-width: 749px) {
-    .am-main-article__content {
-      font-size: 0.95rem;
-    }
   }
 
   @media screen and (min-width: 1024px) {
@@ -357,27 +374,6 @@
     }
   }
 
-  .am-main-article__content h2 {
-    font-size: var(--body-font-size-large);
-    line-height: 1.5;
-    margin-top: 1.4em;
-    margin-bottom: 0.6em;
-    letter-spacing: normal;
-  }
-
-  .am-main-article__content h3 {
-    font-size: var(--body-font-size);
-    line-height: 1.5;
-    margin-top: 1.2em;
-    margin-bottom: 0.5em;
-    letter-spacing: normal;
-  }
-
-  .am-main-article__content p + h2,
-  .am-main-article__content p + h3 {
-    margin-top: 1.6em;
-  }
-
   .am-article-related .article-card {
     width: 100%;
     max-width: none;
@@ -386,9 +382,19 @@
 
 {% schema %}
 {
-  "name": "Main article",
+  "name": "t:sections.main-article.name",
   "tag": "section",
   "settings": [
+    {
+      "type": "header",
+      "content": "Breadcrumbs"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "default": true
+    },
     {
       "type": "range",
       "id": "article_page_width",
@@ -402,56 +408,56 @@
     {
       "type": "select",
       "id": "image_ratio",
-      "label": "t:shared.image_ratio",
+      "label": "t:sections.all.settings.image_ratio.label",
       "default": "wide",
       "options": [
         {
           "value": "natural",
-          "label": "t:shared.image_ratio__natural"
+          "label": "t:sections.all.settings.image_ratio.options.natural.label"
         },
         {
           "value": "square",
-          "label": "t:shared.image_ratio__square"
+          "label": "t:sections.all.settings.image_ratio.options.square.label"
         },
         {
           "value": "standard",
-          "label": "t:shared.image_ratio__standard"
+          "label": "t:sections.all.settings.image_ratio.options.standard.label"
         },
         {
           "value": "landscape",
-          "label": "t:shared.image_ratio__landscape"
+          "label": "t:sections.all.settings.image_ratio.options.landscape.label"
         },
         {
           "value": "portrait",
-          "label": "t:shared.image_ratio__portrait"
+          "label": "t:sections.all.settings.image_ratio.options.portrait.label"
         },
         {
           "value": "wide",
-          "label": "t:shared.image_ratio__wide"
+          "label": "t:sections.all.settings.image_ratio.options.wide.label"
         }
       ]
     },
     {
       "type": "checkbox",
       "id": "show_sidebar",
-      "label": "t:articles.settings.show_sidebar",
+      "label": "t:sections.main-article.settings.show_sidebar.label",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_author",
-      "label": "t:articles.settings.show_author",
+      "label": "t:sections.main-article.settings.show_author.label",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_date",
-      "label": "t:articles.settings.show_date",
+      "label": "t:sections.main-article.settings.show_date.label",
       "default": true
     },
     {
       "type": "header",
-      "content": "Blog title"
+      "content": "t:sections.main-article.settings.blog_title_header.content"
     },
     {
       "type": "select",
@@ -477,11 +483,11 @@
       "type": "text_alignment",
       "id": "heading_alignment",
       "default": "left",
-      "label": "t:sections.rich-text.settings.content_alignment.label"
+      "label": "t:sections.main-article.settings.heading_alignment.label"
     },
     {
       "type": "header",
-      "content": "Blog content"
+      "content": "t:sections.main-article.settings.blog_content_header.content"
     },
     {
       "type": "select",
@@ -504,18 +510,18 @@
     },
     {
       "type": "header",
-      "content": "t:articles.settings.comments_header"
+      "content": "t:sections.main-article.settings.comments_header.content"
     },
     {
       "type": "checkbox",
       "id": "show_comments",
-      "label": "t:articles.settings.show_comments",
+      "label": "t:sections.main-article.settings.show_comments.label",
       "default": true
     },
     {
       "type": "range",
       "id": "comments_per_page",
-      "label": "t:articles.settings.comments_per_page",
+      "label": "t:sections.main-article.settings.comments_per_page.label",
       "min": 3,
       "max": 10,
       "step": 1,
@@ -523,60 +529,60 @@
     },
     {
       "type": "header",
-      "content": "t:articles.settings.related_cards_header"
+      "content": "t:sections.main-article.settings.related_cards_header.content"
     },
     {
       "type": "select",
       "id": "related_image_ratio",
-      "label": "t:shared.image_ratio",
+      "label": "t:sections.all.settings.image_ratio.label",
       "default": "square",
       "options": [
         {
           "value": "natural",
-          "label": "t:shared.image_ratio__natural"
+          "label": "t:sections.all.settings.image_ratio.options.natural.label"
         },
         {
           "value": "square",
-          "label": "t:shared.image_ratio__square"
+          "label": "t:sections.all.settings.image_ratio.options.square.label"
         },
         {
           "value": "standard",
-          "label": "t:shared.image_ratio__standard"
+          "label": "t:sections.all.settings.image_ratio.options.standard.label"
         },
         {
           "value": "landscape",
-          "label": "t:shared.image_ratio__landscape"
+          "label": "t:sections.all.settings.image_ratio.options.landscape.label"
         },
         {
           "value": "portrait",
-          "label": "t:shared.image_ratio__portrait"
+          "label": "t:sections.all.settings.image_ratio.options.portrait.label"
         },
         {
           "value": "wide",
-          "label": "t:shared.image_ratio__wide"
+          "label": "t:sections.all.settings.image_ratio.options.wide.label"
         }
       ]
     },
     {
       "type": "header",
-      "content": "t:articles.settings.related_posts_header"
+      "content": "t:sections.main-article.settings.related_posts_header.content"
     },
     {
       "type": "checkbox",
       "id": "show_related_posts",
-      "label": "t:articles.settings.show_related_posts",
+      "label": "t:sections.main-article.settings.show_related_posts.label",
       "default": true
     },
     {
       "type": "text",
       "id": "related_posts_heading",
-      "label": "t:articles.settings.related_posts_heading",
-      "default": "Related posts"
+      "label": "t:sections.main-article.settings.related_posts_heading.label",
+      "default": "t:sections.main-article.settings.related_posts_heading.default"
     },
     {
       "type": "range",
       "id": "related_posts_max",
-      "label": "t:articles.settings.related_posts_max",
+      "label": "t:sections.main-article.settings.related_posts_max.label",
       "min": 2,
       "max": 4,
       "step": 1,
@@ -586,44 +592,44 @@
   "blocks": [
     {
       "type": "table_of_contents",
-      "name": "Table of contents",
+      "name": "t:sections.main-article.blocks.table_of_contents.name",
       "limit": 1,
       "settings": [
         {
           "type": "text",
           "id": "toc_heading",
-          "label": "t:articles.blocks.table_of_contents.toc_heading",
-          "default": "Table of contents"
+          "label": "t:sections.main-article.blocks.table_of_contents.settings.toc_heading.label",
+          "default": "t:sections.main-article.blocks.table_of_contents.settings.toc_heading.default"
         },
         {
           "type": "checkbox",
           "id": "include_h3",
-          "label": "Include H3 headings",
+          "label": "t:sections.main-article.blocks.table_of_contents.settings.include_h3.label",
           "default": true
         }
       ]
     },
     {
       "type": "promotion_banner",
-      "name": "Promotion banner",
+      "name": "t:sections.main-article.blocks.promotion_banner.name",
       "limit": 1,
       "settings": [
         {
           "type": "checkbox",
           "id": "show_promotion",
-          "label": "t:articles.blocks.promotion_banner.show_promotion",
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.show_promotion.label",
           "default": true
         },
         {
           "type": "text",
           "id": "promotion_caption",
-          "label": "t:articles.blocks.promotion_banner.promotion_caption",
-          "default": "Short subheading"
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_caption.label",
+          "default": "t:sections.main-article.blocks.promotion_banner.settings.promotion_caption.default"
         },
         {
           "type": "image_picker",
           "id": "promotion_image",
-          "label": "t:articles.blocks.promotion_banner.promotion_image"
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_image.label"
         },
         {
           "type": "range",
@@ -632,82 +638,100 @@
           "max": 100,
           "step": 5,
           "unit": "%",
-          "label": "t:articles.blocks.promotion_banner.promotion_overlay_opacity",
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_overlay_opacity.label",
           "default": 30
         },
         {
           "type": "select",
           "id": "promotion_horizontal_alignment",
-          "label": "t:articles.blocks.promotion_banner.horizontal_alignment",
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_horizontal_alignment.label",
           "default": "center",
           "options": [
-            { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Center" },
-            { "value": "right", "label": "Right" }
+            {
+              "value": "left",
+              "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_horizontal_alignment.options.left.label"
+            },
+            {
+              "value": "center",
+              "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_horizontal_alignment.options.center.label"
+            },
+            {
+              "value": "right",
+              "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_horizontal_alignment.options.right.label"
+            }
           ]
         },
         {
           "type": "select",
           "id": "promotion_vertical_alignment",
-          "label": "t:articles.blocks.promotion_banner.vertical_alignment",
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_vertical_alignment.label",
           "default": "center",
           "options": [
-            { "value": "top", "label": "Top" },
-            { "value": "center", "label": "Center" },
-            { "value": "bottom", "label": "Bottom" }
+            {
+              "value": "top",
+              "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_vertical_alignment.options.top.label"
+            },
+            {
+              "value": "center",
+              "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_vertical_alignment.options.center.label"
+            },
+            {
+              "value": "bottom",
+              "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_vertical_alignment.options.bottom.label"
+            }
           ]
         },
         {
           "type": "text",
           "id": "promotion_heading",
-          "label": "t:articles.blocks.promotion_banner.promotion_heading"
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_heading.label"
         },
         {
           "type": "textarea",
           "id": "promotion_text",
-          "label": "t:articles.blocks.promotion_banner.promotion_text"
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_text.label"
         },
         {
           "type": "url",
           "id": "promotion_link_url",
-          "label": "t:articles.blocks.promotion_banner.promotion_link_url"
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_link_url.label"
         },
         {
           "type": "text",
           "id": "promotion_link_label",
-          "label": "t:articles.blocks.promotion_banner.promotion_link_label"
+          "label": "t:sections.main-article.blocks.promotion_banner.settings.promotion_link_label.label"
         }
       ]
     },
     {
       "type": "article_tags",
-      "name": "Article tags",
+      "name": "t:sections.main-article.blocks.article_tags.name",
       "limit": 1,
       "settings": [
         {
           "type": "text",
           "id": "tags_heading",
-          "label": "t:articles.blocks.article_tags.tags_heading",
-          "default": "Tags"
+          "label": "t:sections.main-article.blocks.article_tags.settings.tags_heading.label",
+          "default": "t:sections.main-article.blocks.article_tags.settings.tags_heading.default"
         }
       ]
     },
     {
       "type": "social_sharing",
-      "name": "Social sharing",
+      "name": "t:sections.main-article.blocks.social_sharing.name",
       "limit": 1,
       "settings": [
         {
           "type": "checkbox",
           "id": "show_label",
-          "label": "t:articles.blocks.social_sharing.show_label",
+          "label": "t:sections.main-article.blocks.social_sharing.settings.show_label.label",
           "default": true
         },
         {
           "type": "text",
           "id": "label_text",
-          "label": "t:articles.blocks.social_sharing.label_text",
-          "default": "Share this article"
+          "label": "t:sections.main-article.blocks.social_sharing.settings.label_text.label",
+          "default": "t:sections.main-article.blocks.social_sharing.settings.label_text.default"
         }
       ]
     }

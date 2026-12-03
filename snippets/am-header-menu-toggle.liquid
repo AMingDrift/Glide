@@ -1,26 +1,13 @@
-{%- comment -%}
-  am-header-menu-toggle.liquid
+{% doc %}
+  Renders the header mobile menu toggle.
+{% enddoc %}
 
-  Header 左侧菜单按钮（汉堡 / 关闭），负责 toggle #am-header-drawer：
-
-  - 点击按钮：
-    - 如果 drawer 已打开 → 调用 drawer.close()
-    - 如果 drawer 关闭 → 先准备 offset + overlay 行为，再 drawer.open()
-  - 通过 MutationObserver 监听 drawer class 变化，同步按钮 .is-open 状态
-  - CSS 在本 snippet 内定义，不依赖外部样式
-
-  依赖：
-  - header drawer id 固定为 "am-header-drawer"
-  - header 元素 class 为 ".am-header"
-{%- endcomment -%}
-
-{%- comment -%}
-  按钮 HTML：放在 header 左侧，调用此 snippet 即可
-{%- endcomment -%}
 <button
   class="am-header__icon am-header__icon--menu large-up-hide"
   type="button"
-  aria-label="Open menu"
+  aria-label="{{ 'navigation.header.open_menu' | t | escape }}"
+  data-label-open="{{ 'navigation.header.open_menu' | t | escape }}"
+  data-label-close="{{ 'navigation.header.close_menu' | t | escape }}"
   data-am-header-menu-toggle
 >
   <span class="am-header__icon-inner">
@@ -82,8 +69,6 @@
 
     if (!drawer || !toggleButton) return;
 
-    // 计算 header 底部位置，并设置 --am-header-offset + data-no-overlay
-    //（原来在 am-drawer-trigger.js 中针对 header drawer 的逻辑）
     function prepareHeaderDrawer() {
       var headerEl = document.querySelector('.am-header');
       var offset = 0;
@@ -98,27 +83,31 @@
 
       var isMobile = window.innerWidth <= 768;
       if (isMobile) {
-        // Mobile：不显示 overlay，但仍锁滚动
         drawer.setAttribute('data-no-overlay', 'true');
       } else {
-        // PC：有 overlay（层级由 overlay 组件 & data-overlay-below-header 控制）
         drawer.removeAttribute('data-no-overlay');
       }
     }
 
-    // 点击按钮时 toggle header drawer
+    function syncToggleButton() {
+      var isOpen = drawer.classList.contains('am-main-drawer--open');
+      toggleButton.classList.toggle('is-open', isOpen);
+      toggleButton.setAttribute(
+        'aria-label',
+        isOpen ? toggleButton.dataset.labelClose : toggleButton.dataset.labelOpen
+      );
+    }
+
     toggleButton.addEventListener('click', function (event) {
       event.preventDefault();
 
       var isOpen = drawer.classList.contains('am-main-drawer--open');
 
       if (isOpen) {
-        // 已打开 → 关闭
         if (typeof drawer.close === 'function') {
           drawer.close();
         }
       } else {
-        // 未打开 → 打开前，先准备 offset 和 overlay 行为
         prepareHeaderDrawer();
         if (typeof drawer.open === 'function') {
           drawer.open();
@@ -126,27 +115,22 @@
       }
     });
 
-    // 观察 drawer 的 class 变化，保持按钮 .is-open 状态和图标同步
     if (window.MutationObserver) {
       var observer = new MutationObserver(function (mutations) {
         mutations.forEach(function (mutation) {
           if (mutation.attributeName === 'class') {
-            var isOpen = drawer.classList.contains('am-main-drawer--open');
-            toggleButton.classList.toggle('is-open', isOpen);
+            syncToggleButton();
           }
         });
       });
 
       observer.observe(drawer, { attributes: true });
     } else {
-      // 旧浏览器 fallback：简单轮询
-      setInterval(function () {
-        var isOpen = drawer.classList.contains('am-main-drawer--open');
-        toggleButton.classList.toggle('is-open', isOpen);
-      }, 200);
+      setInterval(syncToggleButton, 200);
     }
 
-    // 可选：如果窗口尺寸变化且 drawer 当前是打开状态，重新调整 offset/overlay 行为
+    syncToggleButton();
+
     window.addEventListener('resize', function () {
       if (drawer.classList.contains('am-main-drawer--open')) {
         prepareHeaderDrawer();

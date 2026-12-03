@@ -1,16 +1,10 @@
-{%- comment -%}
-  Cart summary snippet.
-  Renders the cart order summary (discount code, discount amount, estimated total, taxes note, checkout button)
-  for use inside the main cart section.
+{% doc %}
+  Renders the cart summary inside a cart section providing
+  discount data and translations for Ajax updates.
 
-  Usage:
+  @example
   {% render 'am-cart-summary' %}
-
-  This snippet assumes it is rendered inside a cart section that:
-  - Provides a [data-cart-section] root container.
-  - Adds data-cart-url="{{ routes.cart_url }}" on that container or on the section element.
-  - Uses [data-cart-total] for the totals area so Ajax cart updates can patch it.
-{%- endcomment -%}
+{% enddoc %}
 
 {%- capture cart_discount_collapsible_content -%}
   {% render 'components-input-button-group',
@@ -26,12 +20,13 @@
     row_class: 'am-main-cart-items__discount-input-row'
   %}
 {%- endcapture -%}
+
 <aside
   class="am-main-cart-items__summary"
-  aria-label="{{ 'cart.summary.aria_label' | t }}"
+  aria-label="{{ 'cart.summary.aria_label' | t | escape }}"
 >
-  <h2 class="am-main-cart-items__summary-heading">
-    {{ 'cart.summary.heading' | t }}
+  <h2 class="am-main-cart-items__summary-heading text--large u-text-block">
+    {{ 'cart.summary.heading' | t | escape }}
   </h2>
 
   <div class="am-main-cart-items__summary-box">
@@ -47,7 +42,7 @@
       {% if cart.total_discount > 0 %}
         <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--discount">
           <span class="am-main-cart-items__summary-label">
-            {{ 'cart.summary.discount' | t }}
+            {{ 'cart.summary.discount' | t | escape }}
           </span>
           <span class="am-main-cart-items__summary-value"> -{{ cart.total_discount | money }} </span>
         </div>
@@ -55,24 +50,24 @@
 
       <div class="am-main-cart-items__summary-divider"></div>
 
-      <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--estimated">
+      <div class="am-main-cart-items__summary-row am-main-cart-items__summary-row--estimated text--large">
         <span class="am-main-cart-items__summary-label">
-          {{ 'cart.summary.estimated_total' | t }}
+          {{ 'cart.summary.estimated_total' | t | escape }}
         </span>
         <span class="am-main-cart-items__summary-value">
           {{ cart.total_price | money }}
         </span>
       </div>
 
-      <p class="am-main-cart-items__summary-note">
+      <p class="am-main-cart-items__summary-note text--small u-text-block">
         {% if cart.taxes_included and shop.shipping_policy.body != blank %}
-          {{ 'cart.summary.taxes_included_and_shipping_at_checkout' | t }}
+          {{ 'cart.summary.taxes_included_and_shipping_at_checkout' | t | escape }}
         {% elsif cart.taxes_included %}
-          {{ 'cart.summary.taxes_included' | t }}
+          {{ 'cart.summary.taxes_included' | t | escape }}
         {% elsif shop.shipping_policy.body != blank %}
-          {{ 'cart.summary.taxes_and_shipping_at_checkout' | t }}
+          {{ 'cart.summary.taxes_and_shipping_at_checkout' | t | escape }}
         {% else %}
-          {{ 'cart.summary.taxes_and_shipping' | t }}
+          {{ 'cart.summary.taxes_and_shipping' | t | escape }}
         {% endif %}
       </p>
     </div>
@@ -82,14 +77,13 @@
       name="checkout"
       class="button am-main-cart-items__summary-checkout"
     >
-      {{ 'cart.summary.checkout' | t }}
+      {{ 'cart.summary.checkout' | t | escape }}
     </button>
   </div>
 </aside>
 
 {% stylesheet %}
   .am-main-cart-items__summary-heading {
-    font-size: 1.1rem;
     font-weight: 600;
     margin-bottom: 0.75rem;
     color: rgba(var(--color-foreground), 1);
@@ -100,6 +94,7 @@
     border: 1px solid rgba(var(--color-foreground), 0.08);
     padding: 1.25rem 1.25rem 1.5rem;
     background-color: rgba(var(--color-background), 1);
+    font-size: var(--body-font-size);
   }
 
   .am-main-cart-items__summary-totals {
@@ -114,7 +109,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    font-size: 0.9375rem;
   }
 
   .am-main-cart-items__summary-row--discount .am-main-cart-items__summary-value {
@@ -123,7 +117,6 @@
 
   .am-main-cart-items__summary-row--estimated {
     font-weight: 600;
-    font-size: 1rem;
   }
 
   .am-main-cart-items__summary-label {
@@ -142,7 +135,6 @@
 
   .am-main-cart-items__summary-note {
     margin: 0;
-    font-size: 0.8125rem;
     color: rgba(var(--color-foreground), 0.7);
   }
 
@@ -155,13 +147,10 @@
     margin-bottom: 1.25rem;
   }
 
-  .am-main-cart-items__discount .components-input-button-group__row {
-  }
-
   .am-main-cart-items__discount-help {
     margin-top: 0.35rem;
     margin-bottom: 0;
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.6);
   }
 
@@ -174,6 +163,41 @@
 
 {% javascript %}
   (() => {
+    function getDiscountTranslations(sectionId) {
+      var element = document.getElementById('cart-translations-' + sectionId);
+      if (!element) return {};
+
+      try {
+        var data = JSON.parse(element.textContent || '{}');
+
+        return {
+          error: data && data.discount_invalid,
+          success: data && data.discount_applied,
+        };
+      } catch (error) {
+        console.error('[cart-summary] Failed to parse discount translations:', error);
+        return {};
+      }
+    }
+
+    function showDiscountToast(sectionId, type) {
+      var message = getDiscountTranslations(sectionId)[type];
+
+      if (typeof message !== 'string' || !message.trim()) {
+        console.error('[cart-summary] Missing discount translation:', type);
+        return;
+      }
+
+      if (typeof window.showToast === 'function') {
+        window.showToast(message, {
+          type: type,
+          duration: type === 'error' ? 4000 : 3000,
+        });
+      } else {
+        console.log('[cart-summary] Discount feedback:', message);
+      }
+    }
+
     function getCartDiscountData(sectionId) {
       var el = document.getElementById('cart-discounts-' + sectionId);
       if (!el) return { line_level_discounts: [] };
@@ -181,9 +205,11 @@
       try {
         var jsonText = el.textContent || el.innerText || '{}';
         var data = JSON.parse(jsonText);
+
         if (!data || !Array.isArray(data.line_level_discounts)) {
           return { line_level_discounts: [] };
         }
+
         return data;
       } catch (e) {
         console.warn('[cart-summary] Failed to parse cart discounts JSON:', e);
@@ -203,11 +229,14 @@
 
       var seen = {};
       var deduped = [];
+
       codes.forEach(function (code) {
         var trimmed = (code || '').trim();
         if (!trimmed) return;
+
         var key = trimmed.toUpperCase();
         if (seen[key]) return;
+
         seen[key] = true;
         deduped.push(trimmed);
       });
@@ -224,11 +253,14 @@
 
       var seen = {};
       var deduped = [];
+
       codes.forEach(function (code) {
         var trimmed = (code || '').trim();
         if (!trimmed) return;
+
         var key = trimmed.toUpperCase();
         if (seen[key]) return;
+
         seen[key] = true;
         deduped.push(trimmed);
       });
@@ -236,33 +268,10 @@
       return deduped;
     }
 
-    function showDiscountErrorToast(message) {
-      var finalMessage = message || 'Discount invalid. Please make sure the discount details are correct.';
-      if (window.showToast && typeof window.showToast === 'function') {
-        window.showToast(finalMessage, {
-          type: 'error',
-          duration: 4000,
-        });
-      } else {
-        console.error('[cart-summary] Discount error:', finalMessage);
-      }
-    }
-
-    function showDiscountSuccessToast(message) {
-      var finalMessage = message || 'Discount applied!';
-      if (window.showToast && typeof window.showToast === 'function') {
-        window.showToast(finalMessage, {
-          type: 'success',
-          duration: 3000,
-        });
-      } else {
-        console.log('[cart-summary] Discount success:', finalMessage);
-      }
-    }
-
-    async function hitCheckoutWithDiscounts(combinedCodes) {
+    async function hitCheckoutWithDiscounts(combinedCodes, sectionId) {
       var discountParam = combinedCodes.join(',');
-      var url = '/checkout?skip_shop_pay=true&discount=' + encodeURIComponent(discountParam);
+      var url =
+        window.Shopify.routes.root + 'checkout?skip_shop_pay=true&discount=' + encodeURIComponent(discountParam);
 
       try {
         var response = await fetch(url, {
@@ -273,14 +282,14 @@
         var isRedirect = response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400);
 
         if (!isRedirect) {
-          showDiscountErrorToast();
+          showDiscountToast(sectionId, 'error');
           return false;
         }
 
         return true;
       } catch (error) {
         console.error('[cart-summary] Failed to call checkout with discount', error);
-        showDiscountErrorToast();
+        showDiscountToast(sectionId, 'error');
         return false;
       }
     }
@@ -297,7 +306,7 @@
       };
 
       window.themeUtils.updateCartSections({
-        endpoint: '/cart/update.js',
+        endpoint: window.Shopify.routes.root + 'cart/update.js',
         payload: payload,
         sectionWrappers: [
           {
@@ -319,14 +328,14 @@
           });
 
           if (!matched || matched.applicable === false) {
-            showDiscountErrorToast();
+            showDiscountToast(sectionId, 'error');
           } else {
-            showDiscountSuccessToast();
+            showDiscountToast(sectionId, 'success');
           }
         },
         onErrorFallback: function (error) {
           console.error('[cart-summary] Cart update.js error for discount_codes:', error);
-          showDiscountErrorToast();
+          showDiscountToast(sectionId, 'error');
         },
       });
     }
@@ -339,6 +348,7 @@
         window.themeUtils && typeof window.themeUtils.showButtonSpinner === 'function'
           ? window.themeUtils.showButtonSpinner
           : null;
+
       var hideButtonSpinner =
         window.themeUtils && typeof window.themeUtils.hideButtonSpinner === 'function'
           ? window.themeUtils.hideButtonSpinner
@@ -350,6 +360,7 @@
 
       try {
         var combinedCodes = buildCombinedCodesFromCart(sectionId, code);
+
         if (!combinedCodes.length) {
           if (button && hideButtonSpinner) {
             hideButtonSpinner(button);
@@ -357,7 +368,7 @@
           return;
         }
 
-        var ok = await hitCheckoutWithDiscounts(combinedCodes);
+        var ok = await hitCheckoutWithDiscounts(combinedCodes, sectionId);
 
         refreshCartSectionAndCheckDiscounts(sectionId, sectionWrapper, code, combinedCodes);
       } catch (e) {
@@ -373,6 +384,7 @@
       if (!root) return;
 
       var containers = root.querySelectorAll('[data-cart-section]');
+
       if (!containers.length) {
         containers = [root];
       }
@@ -380,6 +392,7 @@
       var sectionWrapper =
         root.closest('.shopify-section') ||
         document.querySelector('.shopify-section[data-section-type="am-main-cart-items"]');
+
       var sectionDomId = sectionWrapper ? sectionWrapper.id : null;
       var sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
 
@@ -420,6 +433,7 @@
           if (typeof prevOnLoad === 'function') {
             prevOnLoad(container);
           }
+
           initCartDiscountComponent(container);
         },
         onUnload: function (container) {

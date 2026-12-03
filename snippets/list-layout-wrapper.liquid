@@ -47,32 +47,38 @@
   endif
 
   assign container_animation_order = animation_order | default: 3
+  assign previous_label = 'general.slider.previous_slide' | t
+  assign next_label = 'general.slider.next_slide' | t
 -%}
 
 <carousel-core
-  class="{{ root_classes }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+  class="{{ root_classes | escape }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
   {% if section_id %}
-    data-section-id="{{ section_id }}"
+    data-section-id="{{ section_id | escape }}"
   {% endif %}
-  data-namespace="{{ namespace }}"
-  data-layout="{{ layout }}"
-  data-autoplay="{{ autoplay }}"
-  data-autoplay-interval="{{ interval }}"
-  data-carousel-loop="{{ loop_val }}"
-  data-carousel-show-arrows="{{ arrows }}"
-  data-carousel-drag="{{ drag }}"
+  data-namespace="{{ namespace | escape }}"
+  data-layout="{{ layout | escape }}"
+  data-autoplay="{{ autoplay | escape }}"
+  data-autoplay-interval="{{ interval | escape }}"
+  data-carousel-loop="{{ loop_val | escape }}"
+  data-carousel-show-arrows="{{ arrows | escape }}"
+  data-carousel-drag="{{ drag | escape }}"
   {% if settings.animations_reveal_on_scroll %}
     data-cascade
-    style="--animation-order: {{ container_animation_order }};"
+    style="--animation-order: {{ container_animation_order | escape }};"
   {% endif %}
 >
-  <div class="{{ namespace }}__viewport carousel-core__viewport">
-    <div class="{{ namespace }}__slider carousel-core__track" data-carousel-track>
+  <div class="{{ namespace | escape }}__viewport carousel-core__viewport">
+    <div class="{{ namespace | escape }}__slider carousel-core__track" data-carousel-track>
       {{ items_html }}
     </div>
 
-    {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous', extra_classes: prev_arrow_classes %}
-    {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next', extra_classes: next_arrow_classes %}
+    {% render 'ui-circle-arrow-button',
+      direction: 'prev',
+      aria_label: previous_label,
+      extra_classes: prev_arrow_classes
+    %}
+    {% render 'ui-circle-arrow-button', direction: 'next', aria_label: next_label, extra_classes: next_arrow_classes %}
   </div>
 </carousel-core>
 

@@ -1,15 +1,19 @@
 {% doc %}
   Renders enabled payment method icons for the footer.
 
-  Uses shop.enabled_payment_types and payment_type_svg_tag, similar to Dawn.
-
   @example
   {% render 'am-payments' %}
 {% enddoc %}
 
 {% if shop.enabled_payment_types.size > 0 %}
-  <div class="am-footer__payments" role="region" aria-label="{{ 'sections.footer.payment' | t }}">
-    <span class="visually-hidden">{{ 'sections.footer.payment' | t }}</span>
+  <div
+    class="am-footer__payments"
+    role="region"
+    aria-label="{{ 'sections.footer.payment' | t | escape }}"
+  >
+    <span class="visually-hidden">
+      {{ 'sections.footer.payment' | t | escape }}
+    </span>
     <ul class="am-footer__payments-list" role="list">
       {% for type in shop.enabled_payment_types %}
         <li class="am-footer__payments-item">

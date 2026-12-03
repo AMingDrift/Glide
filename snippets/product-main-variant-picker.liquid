@@ -1,19 +1,9 @@
 {% doc %}
-  Renders the variant picker for product-main section, supporting buttons or dropdowns
-  and optional color swatches. Styles inherit the active color scheme from the
-  parent .product-main section (color-scheme-{{ section_scheme_id }}).
+  Renders the product variant picker.
 
-  Expects to be rendered inside product-main with a block:
-  {% render 'product-main-variant-picker', product: product, block: block %}
-
-  The parent section is responsible for applying a color scheme class that defines
-  CSS variables like --color-foreground and --color-background.
-
-  @param {product} product - The product whose variants are being selected
-  @param {block} block - The block providing settings (style, swatches)
-  @param {boolean} [placeholder] - When true, renders a non-functional
-
-  preview without requiring a real product.
+  @param {product} product - Product to render
+  @param {block} block - Picker settings
+  @param {boolean} [placeholder] - Render disabled preview options
 {% enddoc %}
 
 {% liquid
@@ -27,12 +17,18 @@
     {{ block.shopify_attributes }}
   >
     {%- if is_placeholder -%}
+      {% assign color_keys = 'black,white,sand' | split: ',' %}
+      {% assign color_values = 'Black,White,Sand' | split: ',' %}
+      {% assign color_codes = '#111111,#f5f5f5,#d0c4a4' | split: ',' %}
+
       <fieldset
         class="variant-picker__option"
         data-variant-option
         data-option-position="1"
       >
-        <legend class="variant-picker__option-label">Color</legend>
+        <legend class="variant-picker__option-label">
+          {{ 'onboarding.variant_color' | t | escape }}
+        </legend>
 
         {%- if block.settings.style == 'dropdown' -%}
           <select
@@ -40,94 +36,60 @@
             name="options[Color]"
             disabled
           >
-            <option selected>Black</option>
-            <option>White</option>
-            <option>Sand</option>
+            {% for color in color_keys %}
+              {% assign translation_key = 'onboarding.variant_' | append: color %}
+
+              <option
+                value="{{ color_values[forloop.index0] | escape }}"
+                {% if forloop.first %}
+                  selected
+                {% endif %}
+              >
+                {{ translation_key | t | escape }}
+              </option>
+            {% endfor %}
           </select>
         {%- else -%}
           <div class="variant-picker__value-list" role="list">
-            {%- if block.settings.enable_color_swatches -%}
+            {% for color in color_keys %}
+              {% assign translation_key = 'onboarding.variant_' | append: color %}
+
               <button
                 type="button"
-                class="variant-picker__value variant-picker__value--swatch is-selected"
-                data-option-value="Black"
+                class="variant-picker__value{% if block.settings.enable_color_swatches %} variant-picker__value--swatch{% endif %}{% if forloop.first %} is-selected{% endif %}"
+                data-option-value="{{ color_values[forloop.index0] | escape }}"
                 role="listitem"
                 disabled
               >
-                <span
-                  class="variant-picker__swatch"
-                  style="background-color: #111111;"
-                  aria-hidden="true"
-                ></span>
-                <span class="variant-picker__label"> Black </span>
+                {% if block.settings.enable_color_swatches %}
+                  <span
+                    class="variant-picker__swatch"
+                    style="background-color: {{ color_codes[forloop.index0] }};"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="variant-picker__label">
+                    {{ translation_key | t | escape }}
+                  </span>
+                {% else %}
+                  {{ translation_key | t | escape }}
+                {% endif %}
               </button>
-              <button
-                type="button"
-                class="variant-picker__value variant-picker__value--swatch"
-                data-option-value="White"
-                role="listitem"
-                disabled
-              >
-                <span
-                  class="variant-picker__swatch"
-                  style="background-color: #f5f5f5;"
-                  aria-hidden="true"
-                ></span>
-                <span class="variant-picker__label"> White </span>
-              </button>
-              <button
-                type="button"
-                class="variant-picker__value variant-picker__value--swatch"
-                data-option-value="Sand"
-                role="listitem"
-                disabled
-              >
-                <span
-                  class="variant-picker__swatch"
-                  style="background-color: #d0c4a4;"
-                  aria-hidden="true"
-                ></span>
-                <span class="variant-picker__label"> Sand </span>
-              </button>
-            {%- else -%}
-              <button
-                type="button"
-                class="variant-picker__value is-selected"
-                data-option-value="Black"
-                role="listitem"
-                disabled
-              >
-                Black
-              </button>
-              <button
-                type="button"
-                class="variant-picker__value"
-                data-option-value="White"
-                role="listitem"
-                disabled
-              >
-                White
-              </button>
-              <button
-                type="button"
-                class="variant-picker__value"
-                data-option-value="Sand"
-                role="listitem"
-                disabled
-              >
-                Sand
-              </button>
-            {%- endif -%}
+            {% endfor %}
           </div>
         {%- endif -%}
       </fieldset>
+
+      {% assign size_keys = 'xs,s,m,l' | split: ',' %}
+      {% assign size_values = 'XS,S,M,L' | split: ',' %}
 
       <fieldset
         class="variant-picker__option"
         data-variant-option
         data-option-position="2"
       >
-        <legend class="variant-picker__option-label">Size</legend>
+        <legend class="variant-picker__option-label">
+          {{ 'onboarding.variant_size' | t | escape }}
+        </legend>
 
         {%- if block.settings.style == 'dropdown' -%}
           <select
@@ -135,49 +97,34 @@
             name="options[Size]"
             disabled
           >
-            <option>XS</option>
-            <option selected>S</option>
-            <option>M</option>
-            <option>L</option>
+            {% for size in size_keys %}
+              {% assign translation_key = 'onboarding.variant_size_' | append: size %}
+
+              <option
+                value="{{ size_values[forloop.index0] | escape }}"
+                {% if size == 's' %}
+                  selected
+                {% endif %}
+              >
+                {{ translation_key | t | escape }}
+              </option>
+            {% endfor %}
           </select>
         {%- else -%}
           <div class="variant-picker__value-list" role="list">
-            <button
-              type="button"
-              class="variant-picker__value"
-              data-option-value="XS"
-              role="listitem"
-              disabled
-            >
-              XS
-            </button>
-            <button
-              type="button"
-              class="variant-picker__value is-selected"
-              data-option-value="S"
-              role="listitem"
-              disabled
-            >
-              S
-            </button>
-            <button
-              type="button"
-              class="variant-picker__value"
-              data-option-value="M"
-              role="listitem"
-              disabled
-            >
-              M
-            </button>
-            <button
-              type="button"
-              class="variant-picker__value"
-              data-option-value="L"
-              role="listitem"
-              disabled
-            >
-              L
-            </button>
+            {% for size in size_keys %}
+              {% assign translation_key = 'onboarding.variant_size_' | append: size %}
+
+              <button
+                type="button"
+                class="variant-picker__value{% if size == 's' %} is-selected{% endif %}"
+                data-option-value="{{ size_values[forloop.index0] | escape }}"
+                role="listitem"
+                disabled
+              >
+                {{ translation_key | t | escape }}
+              </button>
+            {% endfor %}
           </div>
         {%- endif -%}
       </fieldset>
@@ -191,6 +138,7 @@
       {%- for option in product.options_with_values -%}
         {%- assign option_name_downcased = option.name | downcase -%}
         {%- assign is_color_option = false -%}
+
         {%- for swatch_name in swatch_option_names -%}
           {%- assign swatch_name_trimmed = swatch_name | strip -%}
           {%- if swatch_name_trimmed != '' and option_name_downcased contains swatch_name_trimmed -%}
@@ -204,7 +152,7 @@
           data-option-position="{{ option.position }}"
         >
           <legend class="variant-picker__option-label">
-            {{ option.name }}
+            {{ option.name | escape }}
           </legend>
 
           {%- if block.settings.style == 'dropdown' -%}
@@ -218,13 +166,14 @@
                 {%- else -%}
                   {%- assign is_selected = false -%}
                 {%- endif -%}
+
                 <option
                   value="{{ value | escape }}"
                   {% if is_selected %}
                     selected
                   {% endif %}
                 >
-                  {{ value }}
+                  {{ value | escape }}
                 </option>
               {%- endfor -%}
             </select>
@@ -278,7 +227,7 @@
                       aria-hidden="true"
                     ></span>
                     <span class="variant-picker__label">
-                      {{ value }}
+                      {{ value | escape }}
                     </span>
                   </button>
                 {%- else -%}
@@ -288,7 +237,7 @@
                     data-option-value="{{ value | escape }}"
                     role="listitem"
                   >
-                    {{ value }}
+                    {{ value | escape }}
                   </button>
                 {%- endif -%}
               {%- endfor -%}
@@ -309,7 +258,6 @@
 
   .product-main .variant-picker__option-label {
     margin: 0 0 4px;
-    font-size: 0.9rem;
     font-weight: 500;
     color: rgb(var(--color-foreground, 255, 255, 255));
   }
@@ -327,7 +275,7 @@
       rgb(var(--color-background, 0, 0, 0)) 40%
     );
     background-color: transparent;
-    font-size: 0.9rem;
+    font: inherit;
     color: rgb(var(--color-foreground, 255, 255, 255));
   }
 
@@ -342,7 +290,8 @@
     padding: 6px 12px;
     background-color: transparent;
     cursor: pointer;
-    font-size: 0.9rem;
+    font: inherit;
+    line-height: var(--line-height-button);
     position: relative;
     overflow: hidden;
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, opacity 150ms ease;
@@ -410,10 +359,6 @@
     );
     background-color: rgb(var(--color-background, 0, 0, 0));
     flex-shrink: 0;
-  }
-
-  .product-main .variant-picker__label {
-    font-size: 0.85rem;
   }
 
   .product-main .variant-picker__value.is-unavailable {

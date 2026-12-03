@@ -33,7 +33,7 @@
     <button
       type="button"
       class="product-main__sound-toggle"
-      aria-label="Video sound control"
+      aria-label="{{ 'products.product.media.sound_control' | t | escape }}"
       disabled
     >
       <span class="product-main__sound-icon product-main__sound-icon--on">
@@ -46,12 +46,17 @@
     </button>
   {% endif %}
 
+  {% assign play_label = 'products.product.media.play_video' | t %}
+  {% assign pause_label = 'products.product.media.pause_video' | t %}
+
   <button
     type="button"
     class="product-main__video-toggle"
     data-media-index="{{ media_index }}"
     data-video-toggle
-    aria-label="Play or pause video"
+    data-label-play="{{ play_label | escape }}"
+    data-label-pause="{{ pause_label | escape }}"
+    aria-label="{{ play_label | escape }}"
   >
     {% render 'icon-play', class: 'product-main__video-icon product-main__video-icon--play' %}
     {% render 'icon-pause', class: 'product-main__video-icon product-main__video-icon--pause' %}
@@ -282,7 +287,15 @@
     syncPlaybackState() {
       if (!this.video || !this.toggleBtn) return;
 
-      this.toggleBtn.classList.toggle('is-playing', !this.video.paused && !this.video.ended);
+      const isPlaying = !this.video.paused && !this.video.ended;
+
+      this.toggleBtn.classList.toggle('is-playing', isPlaying);
+
+      const label = isPlaying ? this.toggleBtn.dataset.labelPause : this.toggleBtn.dataset.labelPlay;
+
+      if (label) {
+        this.toggleBtn.setAttribute('aria-label', label);
+      }
     }
 
     syncSoundState() {

@@ -7,15 +7,17 @@
   {% render 'am-article-toc', block: block %}
 {% enddoc %}
 
+{% assign toc_heading_fallback = 'blogs.article.table_of_contents.title' | t %}
+
 <am-article-toc
   data-include-h3="{{ block.settings.include_h3 | json }}"
 >
   <nav
-    class="am-main-article__toc u-text-block"
-    aria-label="{{ block.settings.toc_heading | default: 'Table of contents' }}"
+    class="am-main-article__toc u-text-block u-text-left"
+    aria-label="{{ block.settings.toc_heading | default: toc_heading_fallback | escape }}"
   >
     {% if block.settings.toc_heading != blank %}
-      <h2 class="am-main-article__sidebar-heading u-text-block u-text-left">
+      <h2 class="am-main-article__sidebar-heading">
         {{ block.settings.toc_heading }}
       </h2>
     {% endif %}

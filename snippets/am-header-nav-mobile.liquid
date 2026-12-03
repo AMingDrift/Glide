@@ -1,19 +1,10 @@
 {% doc %}
-  Mobile / drawer navigation for am-header.
-Drilldown navigation (up to 3 levels) based on a link_list setting.
+  Renders the mobile header drilldown navigation.
 
-  @param {linklist} menu - The main menu selected in the header section
-  @param {boolean} enable_country - Whether to show country selector in the root panel footer
-  @param {boolean} enable_language - Whether to show language selector in the root panel footer
-  @param {boolean} show_account_icon - Whether to show account link in the root panel footer
-
-  @example
-  {% render 'am-header-nav-mobile',
-  menu: section.settings.main_menu,
-  enable_country: section.settings.enable_country_selector,
-  enable_language: section.settings.enable_language_selector,
-  show_account_icon: section.settings.show_account_icon
-%}
+  @param {linklist} menu - The selected navigation menu.
+  @param {boolean} enable_country - Whether to show the country selector.
+  @param {boolean} enable_language - Whether to show the language selector.
+  @param {boolean} show_account_icon - Whether to show the account link.
 {% enddoc %}
 
 {% liquid
@@ -22,11 +13,11 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
   assign show_account_icon = show_account_icon | default: false
 %}
 
-{%- if menu and menu.links and menu.links.size > 0 -%}
+{% if menu and menu.links and menu.links.size > 0 %}
   <nav
     class="am-header-drawer-menu"
     data-am-header-drawer-menu
-    aria-label="{{ 'navigation.drawer.aria_label' | t }}"
+    aria-label="{{ 'navigation.drawer.aria_label' | t | escape }}"
   >
     <div
       class="am-header-drawer-menu__panel am-header-drawer-menu__panel--active"
@@ -35,9 +26,9 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
       data-level="1"
     >
       <ul class="am-header-drawer-menu__list" role="menu">
-        {%- for link in menu.links -%}
+        {% for link in menu.links %}
           <li class="am-header-drawer-menu__item" role="none">
-            {%- if link.links != blank -%}
+            {% if link.links != blank %}
               <button
                 type="button"
                 class="am-header-drawer-menu__link am-header-drawer-menu__link--has-children"
@@ -45,29 +36,29 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                 data-am-header-drawer-next
                 data-am-header-drawer-target-id="{{ forloop.index0 }}"
               >
-                <span class="am-header-drawer-menu__link-label">{{ link.title }}</span>
+                <span class="am-header-drawer-menu__link-label">{{ link.title | escape }}</span>
                 <span class="am-header__nav-parent-chevron" aria-hidden="true">
                   {% render 'icon-chevron' %}
                 </span>
               </button>
-            {%- else -%}
+            {% else %}
               <a
-                href="{{ link.url }}"
+                href="{{ link.url | escape }}"
                 class="am-header-drawer-menu__link"
                 role="menuitem"
               >
-                <span class="am-header-drawer-menu__link-label">{{ link.title }}</span>
+                <span class="am-header-drawer-menu__link-label">{{ link.title | escape }}</span>
               </a>
-            {%- endif -%}
+            {% endif %}
           </li>
-        {%- endfor -%}
+        {% endfor %}
       </ul>
 
       <div class="am-header-drawer-menu__panel-footer medium-hide large-up-hide">
-        {%- if show_account_icon -%}
+        {% if show_account_icon %}
           <div class="am-header-drawer-menu__panel-footer-account">
             <a
-              href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+              href="{% if customer %}{{ routes.account_url | escape }}{% else %}{{ routes.account_login_url | escape }}{% endif %}"
               class="am-header-drawer-menu__footer-link am-header-drawer-menu__footer-link--account"
             >
               <span class="am-header-drawer-menu__footer-link-icon">
@@ -75,16 +66,16 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
               </span>
               <span class="am-header-drawer-menu__footer-link-label">
                 {% if customer %}
-                  {{ 'customer.account.title' | t }}
+                  {{ 'customer.account.title' | t | escape }}
                 {% else %}
-                  {{ 'customer.login.title' | t }}
+                  {{ 'customer.login.title' | t | escape }}
                 {% endif %}
               </span>
             </a>
           </div>
-        {%- endif -%}
+        {% endif %}
 
-        {%- if enable_country or enable_language -%}
+        {% if enable_country or enable_language %}
           <div class="am-header-drawer-menu__panel-footer-localization">
             {% render 'am-localization-selector',
               enable_country: enable_country,
@@ -92,13 +83,12 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
               context: 'drawer'
             %}
           </div>
-        {%- endif -%}
+        {% endif %}
       </div>
     </div>
 
-    {%- comment -%} 第二级面板 {%- endcomment -%}
-    {%- for link in menu.links -%}
-      {%- if link.links != blank -%}
+    {% for link in menu.links %}
+      {% if link.links != blank %}
         <div
           class="am-header-drawer-menu__panel"
           data-am-header-drawer-panel
@@ -111,21 +101,21 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
               type="button"
               class="am-header-drawer-menu__back"
               data-am-header-drawer-back
-              aria-label="{{ 'navigation.drawer.back' | t }}"
+              aria-label="{{ 'navigation.drawer.back' | t | escape }}"
             >
               <span class="am-header__nav-parent-chevron am-header__nav-parent-chevron--back" aria-hidden="true">
                 {% render 'icon-chevron' %}
               </span>
             </button>
             <div class="am-header-drawer-menu__title">
-              {{ link.title }}
+              {{ link.title | escape }}
             </div>
           </header>
 
           <ul class="am-header-drawer-menu__list" role="menu">
-            {%- for child_link in link.links -%}
+            {% for child_link in link.links %}
               <li class="am-header-drawer-menu__item" role="none">
-                {%- if child_link.links != blank -%}
+                {% if child_link.links != blank %}
                   <button
                     type="button"
                     class="am-header-drawer-menu__link am-header-drawer-menu__link--has-children"
@@ -133,28 +123,27 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                     data-am-header-drawer-next
                     data-am-header-drawer-target-id="{{ forloop.parentloop.index0 }}-{{ forloop.index0 }}"
                   >
-                    <span class="am-header-drawer-menu__link-label">{{ child_link.title }}</span>
+                    <span class="am-header-drawer-menu__link-label">{{ child_link.title | escape }}</span>
                     <span class="am-header__nav-parent-chevron" aria-hidden="true">
                       {% render 'icon-chevron' %}
                     </span>
                   </button>
-                {%- else -%}
+                {% else %}
                   <a
-                    href="{{ child_link.url }}"
+                    href="{{ child_link.url | escape }}"
                     class="am-header-drawer-menu__link"
                     role="menuitem"
                   >
-                    <span class="am-header-drawer-menu__link-label">{{ child_link.title }}</span>
+                    <span class="am-header-drawer-menu__link-label">{{ child_link.title | escape }}</span>
                   </a>
-                {%- endif -%}
+                {% endif %}
               </li>
-            {%- endfor -%}
+            {% endfor %}
           </ul>
         </div>
 
-        {%- comment -%} 第三级面板 {%- endcomment -%}
-        {%- for child_link in link.links -%}
-          {%- if child_link.links != blank -%}
+        {% for child_link in link.links %}
+          {% if child_link.links != blank %}
             <div
               class="am-header-drawer-menu__panel"
               data-am-header-drawer-panel
@@ -167,37 +156,37 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
                   type="button"
                   class="am-header-drawer-menu__back"
                   data-am-header-drawer-back
-                  aria-label="{{ 'navigation.drawer.back' | t }}"
+                  aria-label="{{ 'navigation.drawer.back' | t | escape }}"
                 >
                   <span class="am-header__nav-parent-chevron am-header__nav-parent-chevron--back" aria-hidden="true">
                     {% render 'icon-chevron' %}
                   </span>
                 </button>
                 <div class="am-header-drawer-menu__title">
-                  {{ child_link.title }}
+                  {{ child_link.title | escape }}
                 </div>
               </header>
 
               <ul class="am-header-drawer-menu__list" role="menu">
-                {%- for grandchild_link in child_link.links -%}
+                {% for grandchild_link in child_link.links %}
                   <li class="am-header-drawer-menu__item" role="none">
                     <a
-                      href="{{ grandchild_link.url }}"
+                      href="{{ grandchild_link.url | escape }}"
                       class="am-header-drawer-menu__link"
                       role="menuitem"
                     >
-                      <span class="am-header-drawer-menu__link-label">{{ grandchild_link.title }}</span>
+                      <span class="am-header-drawer-menu__link-label">{{ grandchild_link.title | escape }}</span>
                     </a>
                   </li>
-                {%- endfor -%}
+                {% endfor %}
               </ul>
             </div>
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endif -%}
-    {%- endfor -%}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
   </nav>
-{%- endif -%}
+{% endif %}
 
 {% stylesheet %}
   .am-header-drawer-menu {
@@ -215,11 +204,10 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     background-color: rgba(var(--color-background), 1);
     opacity: 0;
     pointer-events: none;
-    transform: translate3d(100%, 0, 0); /* 默认在右侧屏外 */
+    transform: translate3d(100%, 0, 0);
     transition: transform 200ms ease-out, opacity 200ms ease-out;
   }
 
-  /* 三种位置状态 */
   .am-header-drawer-menu__panel--left {
     transform: translate3d(-100%, 0, 0);
   }
@@ -232,7 +220,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     transform: translate3d(100%, 0, 0);
   }
 
-  /* active 只控制可见性和点击性 */
   .am-header-drawer-menu__panel--active {
     opacity: 1;
     pointer-events: auto;
@@ -263,7 +250,7 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
   .am-header-drawer-menu__title {
     margin-left: auto;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     font-weight: 600;
   }
 
@@ -280,7 +267,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     flex-shrink: 0;
     padding-top: 0.5rem;
     margin-top: 0.5rem;
-    /* border-top: 1px solid rgba(var(--color-foreground), 0.08); */
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -292,16 +278,13 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     gap: 0.4rem;
     text-decoration: none;
     color: rgba(var(--color-foreground), 0.9);
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
   }
 
   .am-header-drawer-menu__footer-link-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .am-header-drawer-menu__footer-link-icon {
     width: 1.5rem;
     height: 1.5rem;
   }
@@ -329,14 +312,14 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     text-decoration: none;
     color: rgba(var(--color-foreground), 0.9);
     cursor: pointer;
   }
 
   .am-header-drawer-menu__link--has-children .am-header-drawer-menu__link-icon {
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
   }
 
   .am-header__nav-parent-chevron {
@@ -346,12 +329,10 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
     margin-left: 0.15rem;
   }
 
-  /* drawer 中，有子菜单的 link，chevron 默认指向右侧 */
   .am-header-drawer-menu__link--has-children .am-header__nav-parent-chevron .icon-chevron {
     transform: rotate(-90deg);
   }
 
-  /* 返回按钮中的 chevron 指向左侧 */
   .am-header__nav-parent-chevron--back .icon-chevron {
     transform: rotate(90deg);
   }
@@ -364,7 +345,6 @@ Drilldown navigation (up to 3 levels) based on a link_list setting.
 
     .am-header-drawer-menu__link {
       padding: 0.4rem 0;
-      font-size: 0.8125rem;
     }
   }
 {% endstylesheet %}

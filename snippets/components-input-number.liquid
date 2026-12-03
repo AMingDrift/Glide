@@ -1,60 +1,53 @@
-{% comment %}
-  components-input-number.liquid
+{% doc %}
+  Renders a numeric input with optional currency, label, help and error text.
 
-  通用数字输入组件，支持货币符号 + label。
-
-  可用参数（保持向下兼容，新增 *_t / help / error 支持）：
-  - input_id: 自定义 id（可选，不传则使用 name）
-  - label_t / label: 文本标签（可选，支持翻译 key）
-  - help_text_t / help_text: 帮助文案（可选）
-  - error_text_t / error_text: 错误文案（可选）
-  - name: input 的 name（必填）
-  - value: input 的 value（可选）
-  - min: 最小值（可选）
-  - max: 最大值（可选）
-  - step: 步长（可选，默认 '1'）
-  - placeholder_t / placeholder: 占位文本（可选，支持翻译 key）
-  - inputmode: 'decimal' / 'numeric' 等（可选，默认 'decimal'）
-  - data_role: data-role 属性值（可选）
-  - currency_symbol: 货币符号（可选，通常从 theme 上下文传入）
-  - show_currency: 是否显示货币符号（可选，默认 true）
-  - wrapper_class: 外层额外类名（可选）
-  - required: 是否 required（可选，布尔）
-{% endcomment %}
+  @param {string} name - Input name
+  @param {string} [input_id] - Input ID
+  @param {string} [label_t] - Label translation key
+  @param {string} [label] - Plain-text label
+  @param {string} [help_text_t] - Help translation key
+  @param {string} [help_text] - Plain-text help
+  @param {string} [error_text_t] - Error translation key
+  @param {string} [error_text] - Plain-text error
+  @param {string} [placeholder_t] - Placeholder translation key
+  @param {string} [placeholder] - Placeholder
+  @param {number} [value] - Value
+  @param {number} [min] - Minimum
+  @param {number} [max] - Maximum
+  @param {string} [step] - Step
+  @param {string} [inputmode] - Input mode
+  @param {string} [data_role] - Data role
+  @param {string} [currency_symbol] - Currency symbol
+  @param {boolean} [show_currency] - Whether to show currency
+  @param {string} [wrapper_class] - Additional classes
+  @param {boolean} [required] - Whether required
+{% enddoc %}
 
 {% liquid
   assign input_id = input_id | default: name | default: ''
 
-  assign resolved_label = ''
+  assign resolved_label = label
   if label_t != blank
     assign resolved_label = label_t | t
-  else
-    assign resolved_label = label
   endif
 
-  assign resolved_help_text = ''
+  assign resolved_help_text = help_text
   if help_text_t != blank
     assign resolved_help_text = help_text_t | t
-  else
-    assign resolved_help_text = help_text
   endif
 
-  assign resolved_error_text = ''
+  assign resolved_error_text = error_text
   if error_text_t != blank
     assign resolved_error_text = error_text_t | t
-  else
-    assign resolved_error_text = error_text
   endif
 
-  assign resolved_placeholder = ''
+  assign resolved_placeholder = placeholder
   if placeholder_t != blank
     assign resolved_placeholder = placeholder_t | t
-  else
-    assign resolved_placeholder = placeholder
   endif
 
   assign has_label = false
-  if resolved_label != ''
+  if resolved_label != blank
     assign has_label = true
   endif
 
@@ -67,72 +60,72 @@
   assign inputmode_value = inputmode | default: 'decimal'
 
   assign has_error = false
-  if resolved_error_text != ''
+  if resolved_error_text != blank
     assign has_error = true
   endif
 
   assign help_id = ''
-  if resolved_help_text != '' and input_id != ''
+  if resolved_help_text != blank and input_id != blank
     assign help_id = input_id | append: '-help'
   endif
 
   assign error_id = ''
-  if has_error and input_id != ''
+  if has_error and input_id != blank
     assign error_id = input_id | append: '-error'
   endif
 
   assign describedby = ''
-  if help_id != '' and error_id != ''
+  if help_id != blank and error_id != blank
     assign describedby = help_id | append: ' ' | append: error_id
-  elsif help_id != ''
+  elsif help_id != blank
     assign describedby = help_id
-  elsif error_id != ''
+  elsif error_id != blank
     assign describedby = error_id
   endif
 %}
 
-<div class="c-input-number {{ wrapper_class }}{% if has_error %} c-input-number--error{% endif %}">
+<div class="c-input-number {{ wrapper_class | escape }}{% if has_error %} c-input-number--error{% endif %}">
   {% if has_label %}
     <label
-      {% if input_id != '' %}
-        for="{{ input_id }}"
+      {% if input_id != blank %}
+        for="{{ input_id | escape }}"
       {% endif %}
       class="c-input-number__label"
     >
-      {{ resolved_label }}
+      {{ resolved_label | escape }}
     </label>
   {% endif %}
 
   <div class="c-input-number__box">
-    {% if has_currency and currency_symbol %}
+    {% if has_currency and currency_symbol != blank %}
       <span class="c-input-number__currency">
-        {{ currency_symbol }}
+        {{ currency_symbol | escape }}
       </span>
     {% endif %}
 
     <input
-      {% if input_id != '' %}
-        id="{{ input_id }}"
+      {% if input_id != blank %}
+        id="{{ input_id | escape }}"
       {% endif %}
       class="c-input-number__input"
       type="number"
-      name="{{ name }}"
+      name="{{ name | escape }}"
       {% if value != blank %}
-        value="{{ value }}"
+        value="{{ value | escape }}"
       {% endif %}
       {% if min != blank %}
-        min="{{ min }}"
+        min="{{ min | escape }}"
       {% endif %}
       {% if max != blank %}
-        max="{{ max }}"
+        max="{{ max | escape }}"
       {% endif %}
-      step="{{ step_value }}"
-      inputmode="{{ inputmode_value }}"
-      {% if resolved_placeholder != '' %}
-        placeholder="{{ resolved_placeholder }}"
+      step="{{ step_value | escape }}"
+      inputmode="{{ inputmode_value | escape }}"
+      {% if resolved_placeholder != blank %}
+        placeholder="{{ resolved_placeholder | escape }}"
       {% endif %}
-      {% if data_role %}
-        data-role="{{ data_role }}"
+      {% if data_role != blank %}
+        data-role="{{ data_role | escape }}"
       {% endif %}
       {% if required %}
         required
@@ -140,21 +133,31 @@
       {% if has_error %}
         aria-invalid="true"
       {% endif %}
-      {% if describedby != '' %}
-        aria-describedby="{{ describedby }}"
+      {% if describedby != blank %}
+        aria-describedby="{{ describedby | escape }}"
       {% endif %}
     >
   </div>
 
-  {% if resolved_help_text != '' %}
-    <p id="{{ help_id }}" class="c-input-number__help">
-      {{ resolved_help_text }}
+  {% if resolved_help_text != blank %}
+    <p
+      {% if help_id != blank %}
+        id="{{ help_id | escape }}"
+      {% endif %}
+      class="c-input-number__help"
+    >
+      {{ resolved_help_text | escape }}
     </p>
   {% endif %}
 
-  {% if resolved_error_text != '' %}
-    <p id="{{ error_id }}" class="c-input-number__error">
-      {{ resolved_error_text }}
+  {% if resolved_error_text != blank %}
+    <p
+      {% if error_id != blank %}
+        id="{{ error_id | escape }}"
+      {% endif %}
+      class="c-input-number__error"
+    >
+      {{ resolved_error_text | escape }}
     </p>
   {% endif %}
 </div>
@@ -168,7 +171,7 @@
   }
 
   .c-input-number__label {
-    font-size: 0.85rem;
+    font-size: var(--body-font-size);
     color: rgba(var(--color-foreground), 0.9);
   }
 
@@ -182,14 +185,13 @@
     background-color: transparent;
     border: 1px solid rgba(var(--color-foreground), 0.15);
     color: rgba(var(--color-foreground), 1);
-    font-size: 1.1rem;
+    font-size: var(--body-font-size-large);
     font-weight: 500;
+    line-height: 1.2;
   }
 
   .c-input-number__currency {
     flex-shrink: 0;
-    font-size: 1.1rem;
-    line-height: 1.2;
     transform: translateY(1px);
   }
 
@@ -197,8 +199,10 @@
     background: transparent;
     border: none;
     color: inherit;
-    font-size: 1.1rem;
-    line-height: 1.2;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    line-height: inherit;
     font-weight: inherit;
     outline: none;
     width: 100%;
@@ -228,17 +232,18 @@
     appearance: textfield;
   }
 
-  .c-input-number__help {
+  .c-input-number__help,
+  .c-input-number__error {
     margin-top: 0.25rem;
     margin-bottom: 0;
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
+  }
+
+  .c-input-number__help {
     color: rgba(var(--color-foreground), 0.6);
   }
 
   .c-input-number__error {
-    margin-top: 0.25rem;
-    margin-bottom: 0;
-    font-size: 0.75rem;
     color: rgb(220, 38, 38);
   }
 

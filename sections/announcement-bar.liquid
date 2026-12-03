@@ -1,8 +1,5 @@
-{% comment %} sections/announcement-bar.liquid (was sections/announcement-bar-v2.liquid) {% endcomment %}
-
 {{ 'component-slider.css' | asset_url | stylesheet_tag }}
 
-{% comment %} 设置为56高于am-header，确保popup-pill panel不被am-header遮挡 {% endcomment %}
 <style>
   #shopify-section-{{ section.id }} {
     z-index: {% if section.settings.enable_sticky_header %}
@@ -23,9 +20,9 @@
 </script>
 
 <section
-  class="announcement-bar-v2 color-{{ section.settings.color_scheme }} {{ section.settings.width }}"
+  class="announcement-bar-v2 color-{{ section.settings.color_scheme | escape }} {{ section.settings.width | escape }}"
   role="region"
-  aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
+  aria-label="{{ 'sections.announcements.announcement_bar' | t | escape }}"
   style="--section-padding-block: {{ section.settings.padding_block | default: 0 }}px"
 >
   <div class="announcement-bar-v2__inner">
@@ -33,17 +30,17 @@
       <div
         class="announcement-bar-snaps"
         role="region"
-        aria-label="{{ 'sections.announcements.announcement_bar' | t }}"
+        aria-label="{{ 'sections.announcements.announcement_bar' | t | escape }}"
         data-announcement-snaps
-        data-autoplay="{{ section.settings.auto_rotate }}"
-        data-autoplay-interval="{{ section.settings.change_slides_speed }}"
-        data-loop="{{ section.settings.loop }}"
+        data-autoplay="{{ section.settings.auto_rotate | escape }}"
+        data-autoplay-interval="{{ section.settings.change_slides_speed | escape }}"
+        data-loop="{{ section.settings.loop | escape }}"
       >
         {% if section.settings.show_arrows and section.blocks.size > 1 %}
           <button
             type="button"
             class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--prev"
-            aria-label="{{ 'sections.announcements.previous_announcement' | t }}"
+            aria-label="{{ 'sections.announcements.previous_announcement' | t | escape }}"
           >
             <svg
               class="announcement-bar-snaps__arrow-icon announcement-bar-snaps__arrow-icon--prev"
@@ -70,23 +67,25 @@
               <div
                 class="announcement-bar-snaps__item"
                 role="group"
-                aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
-                aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+                aria-roledescription="{{ 'sections.announcements.announcement' | t | escape }}"
+                aria-label="{{ 'sections.announcements.position' | t: index: forloop.index, total: forloop.length | escape }}"
                 {{ block.shopify_attributes }}
               >
                 {%- if block.settings.text != blank -%}
                   {%- if block.settings.link != blank -%}
                     <a
-                      href="{{ block.settings.link }}"
+                      href="{{ block.settings.link | escape }}"
                       class="announcement-bar__link link link--text focus-inset animate-arrow"
                     >
                   {%- endif -%}
-                  <p class="announcement-bar__message text--{{ section.settings.text_size | default: 'medium' }} leading--tight">
+
+                  <p class="announcement-bar__message text--{{ section.settings.text_size | default: 'medium' | escape }} leading--tight">
                     <span>{{ block.settings.text | escape }}</span>
                     {%- if block.settings.link != blank -%}
                       {{- 'icon-arrow.svg' | inline_asset_content -}}
                     {%- endif -%}
                   </p>
+
                   {%- if block.settings.link != blank -%}
                     </a>
                   {%- endif -%}
@@ -100,7 +99,7 @@
           <button
             type="button"
             class="announcement-bar-snaps__arrow announcement-bar-snaps__arrow--next"
-            aria-label="{{ 'sections.announcements.next_announcement' | t }}"
+            aria-label="{{ 'sections.announcements.next_announcement' | t | escape }}"
           >
             <svg
               class="announcement-bar-snaps__arrow-icon announcement-bar-snaps__arrow-icon--next"
@@ -270,11 +269,8 @@
         items.forEach((item, index) => {
           const active = index === currentIndex;
           item.setAttribute('aria-hidden', String(!active));
-          const label = `${index + 1} of ${items.length}`;
-          item.setAttribute('aria-label', label);
         });
       }
-
       function scrollToIndex(index, smooth = true) {
         if (!hasMultipleItems) {
           currentIndex = 0;
@@ -510,7 +506,7 @@
 
 {% schema %}
 {
-  "name": "Announcement bar",
+  "name": "t:sections.announcement-bar.name",
   "max_blocks": 12,
   "class": "announcement-bar-section announcement-bar-section--v2",
   "enabled_on": {
@@ -519,7 +515,7 @@
   "settings": [
     {
       "type": "header",
-      "content": "Layout"
+      "content": "t:sections.announcement-bar.settings.layout_header.content"
     },
     {
       "type": "select",
@@ -540,13 +536,13 @@
     {
       "type": "checkbox",
       "id": "enable_sticky_header",
-      "label": "Enable sticky header",
+      "label": "t:sections.announcement-bar.settings.enable_sticky_header.label",
       "default": false
     },
     {
       "type": "range",
       "id": "padding_block",
-      "label": "Vertical padding",
+      "label": "t:sections.announcement-bar.settings.padding_block.label",
       "min": 0,
       "max": 100,
       "step": 1,
@@ -555,37 +551,46 @@
     },
     {
       "type": "header",
-      "content": "Colors"
+      "content": "t:sections.announcement-bar.settings.colors_header.content"
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:sections.all.colors.label",
       "default": "scheme-4"
     },
     {
       "type": "header",
-      "content": "Text"
+      "content": "t:sections.announcement-bar.settings.text_header.content"
     },
     {
       "type": "select",
       "id": "text_size",
-      "label": "Text size",
+      "label": "t:sections.all.settings.font_size.text_size.label",
       "options": [
-        { "value": "small", "label": "Small" },
-        { "value": "medium", "label": "Medium" },
-        { "value": "large", "label": "Large" }
+        {
+          "value": "small",
+          "label": "t:sections.all.settings.font_size.tokens.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:sections.all.settings.font_size.tokens.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.all.settings.font_size.tokens.large"
+        }
       ],
       "default": "medium"
     },
     {
       "type": "header",
-      "content": "Carousel settings"
+      "content": "t:sections.announcement-bar.settings.carousel_header.content"
     },
     {
       "type": "checkbox",
       "id": "auto_rotate",
-      "label": "Auto-rotate announcements",
+      "label": "t:sections.announcement-bar.settings.auto_rotate.label",
       "default": false
     },
     {
@@ -595,37 +600,47 @@
       "max": 10,
       "step": 1,
       "unit": "s",
-      "label": "Change announcements every",
+      "label": "t:sections.announcement-bar.settings.change_slides_speed.label",
       "default": 5
     },
     {
       "type": "checkbox",
       "id": "show_arrows",
-      "label": "Show navigation arrows",
+      "label": "t:sections.announcement-bar.settings.show_arrows.label",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "loop",
-      "label": "Loop announcements",
+      "label": "t:sections.announcement-bar.settings.loop.label",
       "default": true
     }
   ],
   "blocks": [
     {
       "type": "announcement",
-      "name": "Announcement",
+      "name": "t:sections.announcement-bar.blocks.announcement.name",
       "settings": [
         {
           "type": "text",
           "id": "text",
-          "label": "Text",
-          "default": "Welcome to our store"
+          "label": "t:sections.announcement-bar.blocks.announcement.settings.text.label",
+          "default": "t:sections.announcement-bar.blocks.announcement.settings.text.default"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "Link"
+          "label": "t:sections.announcement-bar.blocks.announcement.settings.link.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.announcement-bar.presets.name",
+      "blocks": [
+        {
+          "type": "announcement"
         }
       ]
     }

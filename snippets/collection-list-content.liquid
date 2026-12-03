@@ -1,0 +1,195 @@
+{% doc %}
+  Renders a shared collection list.
+
+  @param {object} list_section - Owning section
+  @param {object[]} [collection_items] - Selected collections for non-main sections
+  @param {string} [rendered_items] - Pre-rendered cards for the main collection listing
+  @param {boolean} [is_main] - Render the collection listing page
+
+  @example
+  {% render 'collection-list-content', list_section: section, collection_items: section.settings.collections %}
+  @example
+  {% render 'collection-list-content', list_section: section, rendered_items: rendered_items, is_main: true %}
+{% enddoc %}
+
+{% liquid
+  assign config = list_section.settings
+  assign layout = config.desktop_layout | default: 'carousel'
+
+  if is_main
+    assign layout = 'grid'
+  endif
+%}
+
+<div
+  id="collection-list-v2-{{ list_section.id }}"
+  class="collection-list-v2{% unless is_main %} color-{{ config.color_scheme }} gradient{% endunless %} collection-list-v2--mobile-cols-{{ config.columns_mobile }} collection-list-v2--desktop-{{ layout }}{% if is_main %} collection-list-v2--main{% endif %}"
+  style="--mobile-columns: {{ config.columns_mobile }}; --desktop-columns: {{ config.columns_desktop | default: 4 }};"
+>
+  <div class="collection-list-v2__header">
+    <div class="collection-list-v2__header-text">
+      {% if config.heading != blank %}
+        {% if is_main %}
+          <h1 class="collection-list-v2__heading heading--small u-text-block">
+            {{ config.heading | escape }}
+          </h1>
+        {% else %}
+          <h2 class="collection-list-v2__heading heading--small u-text-block">
+            {{ config.heading | escape }}
+          </h2>
+        {% endif %}
+      {% elsif is_main %}
+        <h1 class="collection-list-v2__heading heading--small u-text-block">
+          {{ 'collections.list.general.title' | t | escape }}
+        </h1>
+      {% endif %}
+
+      {% if config.subheading != blank %}
+        <p class="collection-list-v2__subheading u-text-block">
+          {{ config.subheading | escape }}
+        </p>
+      {% endif %}
+    </div>
+
+    {% unless is_main %}
+      {% if collection_items.size > 0 and config.show_view_all and config.view_all_link != blank %}
+        <a
+          href="{{ config.view_all_link }}"
+          class="button button--secondary collection-list-v2__view-all-button"
+        >
+          {{ 'collections.list.view_all' | t | escape }}
+        </a>
+      {% endif %}
+    {% endunless %}
+  </div>
+
+  {% if is_main %}
+    {% assign items_html = rendered_items %}
+  {% else %}
+    {% capture items_html %}
+      {% for item in collection_items %}
+        {% render 'collection-list-card', item: item %}
+      {% else %}
+        <p class="collection-list-v2__empty">
+          {{ 'collections.list.general.none_selected' | t | escape }}
+        </p>
+      {% endfor %}
+    {% endcapture %}
+  {% endif %}
+
+  {% if is_main %}
+    <div class="collection-list-v2__main-grid">
+      {{ items_html }}
+    </div>
+  {% elsif collection_items.size > 0 %}
+    {% render 'list-layout-wrapper',
+      items_html: items_html,
+      namespace: 'collection-list-v2',
+      section_id: list_section.id,
+      desktop_layout: layout,
+      mobile_columns: config.columns_mobile,
+      enable_autoplay: config.enable_autoplay,
+      autoplay_interval: config.autoplay_interval
+    %}
+  {% else %}
+    {{ items_html }}
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .collection-list-v2 {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 32px 16px;
+  }
+
+  .collection-list-v2__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .collection-list-v2__header-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .collection-list-v2__heading {
+    color: inherit;
+    margin: 0 0 0.35rem;
+    line-height: var(--line-height-heading, 1.2);
+  }
+
+  .collection-list-v2__subheading {
+    color: inherit;
+    opacity: 0.8;
+    max-width: 40rem;
+    margin: 0;
+  }
+
+  .collection-list-v2__view-all-button {
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+
+  .collection-list-v2__carousel {
+    width: 100%;
+  }
+
+  .collection-list-v2__viewport {
+    position: relative;
+  }
+
+  .collection-list-v2__slider {
+    column-gap: 6px;
+  }
+
+  .collection-list-v2:not(.collection-list-v2--main) .collection-list-card {
+    width: min(260px, 70vw);
+  }
+
+  .collection-list-v2__empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .collection-list-v2__main-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--mobile-columns, 1), minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+
+  @media (min-width: 768px) {
+    .collection-list-v2 {
+      padding-block: 64px;
+      padding-inline: 3rem;
+    }
+
+    .collection-list-v2:not(.collection-list-v2--main) .collection-list-card {
+      width: 260px;
+    }
+
+    .collection-list-v2__slider {
+      column-gap: 12px;
+    }
+
+    .collection-list-v2__main-grid {
+      grid-template-columns: repeat(var(--desktop-columns, 4), minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .collection-list-v2__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .collection-list-v2__view-all-button {
+      margin-top: 0.75rem;
+    }
+  }
+{% endstylesheet %}

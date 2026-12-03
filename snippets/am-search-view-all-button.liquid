@@ -12,18 +12,18 @@
 
 <am-search-view-all
   class="am-search-view-all-root"
-  data-base-url="{{ view_all_base_url }}"
+  data-base-url="{{ view_all_base_url | escape }}"
   {% if input_selector %}
-    data-input-selector="{{ input_selector }}"
+    data-input-selector="{{ input_selector | escape }}"
   {% endif %}
 >
   <a
-    href="{{ view_all_base_url }}"
-    class="button button--primary{% if button_class %} {{ button_class }}{% endif %}"
+    href="{{ view_all_base_url | escape }}"
+    class="button button--primary{% if button_class %} {{ button_class | escape }}{% endif %}"
     data-search-view-all-link
     hidden
   >
-    {{ 'search.drawer.view_all_results' | t }}
+    {{ 'search.drawer.view_all_results' | t | escape }}
   </a>
 </am-search-view-all>
 

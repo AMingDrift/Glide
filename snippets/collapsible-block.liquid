@@ -1,38 +1,32 @@
 {% doc %}
-  Collapsible block web component.
+  Renders a collapsible block with a plain-text heading and HTML content.
 
-  @param {string} [heading] - Direct heading text.
-  @param {string} [heading_key] - Translation key for the heading. If provided, it is translated with `t`.
-  @param {string} [icon] - Optional icon type: `shipping`, `returns`, `secure`, `support`, `warranty`, `eco`, or `none`.
-
-  @param {boolean} [open=false] - Whether the block is open by default.
-
-  @param {string} [content] - HTML content for the collapsible body.
-  @param {string} [inner_modifier] - Optional modifier class for the inner container, appended to `collapsible-block__inner`.
-
-  @example
-  {% render 'collapsible-block', heading_key: 'cart.summary.discount_code', icon: 'none', open: false, content: '<p>Content</p>' %}
+  @param {string} [heading] - Heading text.
+  @param {string} [heading_key] - Translation key for the heading.
+  @param {string} [icon] - Icon type.
+  @param {boolean} [open] - Initial expanded state.
+  @param {string} [content] - Body HTML.
+  @param {string} [inner_modifier] - Additional inner classes.
+  @param {block} [block] - Optional settings fallback.
 {% enddoc %}
 
-{%- assign cb_heading = heading | default: block.settings.heading -%}
-{%- assign cb_heading_key = heading_key | default: block.settings.heading_key -%}
-{%- assign cb_icon = icon | default: block.settings.icon | default: 'none' -%}
-{%- assign cb_open = open | default: block.settings.open_by_default -%}
-{%- assign cb_content = content | default: block.settings.content -%}
-{%- assign cb_inner_modifier = inner_modifier | default: '' -%}
+{%- liquid
+  assign cb_heading = heading | default: block.settings.heading
+  assign cb_heading_key = heading_key | default: block.settings.heading_key
+  assign cb_icon = icon | default: block.settings.icon | default: 'none'
+  assign cb_open = open | default: block.settings.open_by_default, allow_false: true
+  assign cb_content = content | default: block.settings.content
+  assign cb_inner_modifier = inner_modifier | default: ''
 
-{%- if cb_heading_key -%}
-  {%- assign cb_heading_translated = cb_heading_key | t -%}
-{%- else -%}
-  {%- assign cb_heading_translated = cb_heading -%}
-{%- endif -%}
+  if cb_heading_key != blank
+    assign cb_heading_translated = cb_heading_key | t
+  else
+    assign cb_heading_translated = cb_heading
+  endif
+-%}
 
 {%- if cb_heading_translated == blank -%}
-  {%- comment -%}
-    没有标题：不渲染可折叠结构，直接输出内容。
-    仍然可以应用 inner_modifier，以保持 footer 等场景的样式一致。
-  {%- endcomment -%}
-  <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier }}{% endif %}">
+  <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier | escape }}{% endif %}">
     <div class="collapsible-block__body collapsible-block__body--static">
       {{ cb_content }}
     </div>
@@ -41,15 +35,15 @@
   <am-collapsible-block
     class="collapsible-block"
     data-collapsible-block
-    data-icon="{{ cb_icon }}"
+    data-icon="{{ cb_icon | escape }}"
     {% if cb_open %}
       data-open="true"
     {% endif %}
   >
-    <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier }}{% endif %}">
+    <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier | escape }}{% endif %}">
       <button class="collapsible-block__summary" type="button">
         <span class="collapsible-block__summary-left">
-          {%- if cb_icon and cb_icon != 'none' -%}
+          {%- if cb_icon != blank and cb_icon != 'none' -%}
             <span class="collapsible-block__summary-icon" aria-hidden="true">
               {%- case cb_icon -%}
                 {%- when 'shipping' -%}
@@ -131,6 +125,7 @@
     background: none;
     cursor: pointer;
     color: rgb(var(--color-foreground));
+    font: inherit;
   }
 
   .collapsible-block__summary-left {
@@ -152,7 +147,6 @@
   }
 
   .collapsible-block__summary-text {
-    font-size: 14.4px;
     font-weight: 600;
     letter-spacing: normal;
   }
@@ -179,7 +173,6 @@
 
   .collapsible-block__body {
     margin-top: 0;
-    font-size: 0.95rem;
     line-height: 1.7;
     letter-spacing: normal;
     height: 0;
@@ -195,12 +188,8 @@
     transform: translateY(0);
   }
 
-  /* 无标题时的静态 body，始终可见且不参与高度动画 */
   .collapsible-block__body--static {
     margin-top: 8px;
-    font-size: 0.95rem;
-    line-height: 1.7;
-    letter-spacing: normal;
     height: auto;
     opacity: 1;
     transform: none;
@@ -210,104 +199,123 @@
 
 {% javascript %}
   (() => {
-    if (window.customElements && !customElements.get('am-collapsible-block')) {
-      class AMCollapsibleBlock extends HTMLElement {
-        constructor() {
-          super();
-          this._isAnimating = false;
+    if (!window.customElements || customElements.get('am-collapsible-block')) return;
+
+    let nextId = 0;
+
+    class AMCollapsibleBlock extends HTMLElement {
+      connectedCallback() {
+        if (this._connected) return;
+
+        this._summary = this.querySelector('.collapsible-block__summary');
+        this._body = this.querySelector('.collapsible-block__body');
+
+        if (!this._summary || !this._body) return;
+
+        this._connected = true;
+        this._onClick = () => this._setExpanded(!this.hasAttribute('open'));
+        this._summary.addEventListener('click', this._onClick);
+
+        if (!this._body.id) {
+          let id;
+
+          do {
+            id = `am-collapsible-panel-${++nextId}`;
+          } while (document.getElementById(id));
+
+          this._body.id = id;
         }
 
-        connectedCallback() {
-          this._summary = this.querySelector('.collapsible-block__summary');
-          this._body = this.querySelector('.collapsible-block__body');
+        this._summary.setAttribute('aria-controls', this._body.id);
 
-          if (!this._summary || !this._body) return;
-
-          if (this.dataset.open === 'true') {
-            this.setAttribute('open', '');
-            this._body.style.height = 'auto';
-            this._body.style.opacity = '1';
-            this._body.style.transform = 'translateY(0)';
-            this._body.setAttribute('aria-hidden', 'false');
-          } else {
-            this._body.style.height = '0px';
-            this._body.setAttribute('aria-hidden', 'true');
+        this._motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this._onMotionChange = () => {
+          if (this._motion.matches) {
+            this._setExpanded(this.hasAttribute('open'), false);
           }
+        };
 
-          this._onSummaryClick = this._onSummaryClick.bind(this);
-          this._summary.addEventListener('click', this._onSummaryClick);
-        }
+        this._motion.addEventListener('change', this._onMotionChange);
 
-        disconnectedCallback() {
-          if (this._summary && this._onSummaryClick) {
-            this._summary.removeEventListener('click', this._onSummaryClick);
-          }
-        }
+        const expanded = this._initialized ? this.hasAttribute('open') : this.dataset.open === 'true';
 
-        _onSummaryClick(event) {
-          event.preventDefault();
-          if (this._isAnimating || !this._body) return;
+        this._initialized = true;
+        this._setExpanded(expanded, false);
+      }
 
-          if (this.hasAttribute('open')) {
-            this._close();
-          } else {
-            this._open();
-          }
-        }
+      disconnectedCallback() {
+        this._cancelAnimation();
+        this._summary?.removeEventListener('click', this._onClick);
+        this._motion?.removeEventListener('change', this._onMotionChange);
+        this._connected = false;
+      }
 
-        _open() {
-          if (this.hasAttribute('open')) return;
-          this._isAnimating = true;
-          this.setAttribute('open', '');
-
-          this._body.style.height = '0px';
-          const endHeight = this._body.scrollHeight;
-
-          requestAnimationFrame(() => {
-            this._body.style.height = endHeight + 'px';
-          });
-
-          const onEnd = (e) => {
-            if (e.propertyName === 'height') {
-              this._body.style.height = 'auto';
-              this._body.style.opacity = '1';
-              this._body.style.transform = 'translateY(0)';
-              this._body.setAttribute('aria-hidden', 'false');
-              this._isAnimating = false;
-              this._body.removeEventListener('transitionend', onEnd);
-            }
-          };
-
-          this._body.addEventListener('transitionend', onEnd);
-        }
-
-        _close() {
-          if (!this.hasAttribute('open')) return;
-          this._isAnimating = true;
-
-          const startHeight = this._body.scrollHeight;
-          this._body.style.height = startHeight + 'px';
-
-          requestAnimationFrame(() => {
-            this._body.style.height = '0px';
-          });
-
-          const onEnd = (e) => {
-            if (e.propertyName === 'height') {
-              this.removeAttribute('open');
-              this._body.style.opacity = '0';
-              this._body.style.transform = 'translateY(-3px)';
-              this._body.setAttribute('aria-hidden', 'true');
-              this._isAnimating = false;
-              this._body.removeEventListener('transitionend', onEnd);
-            }
-          };
-
-          this._body.addEventListener('transitionend', onEnd);
+      _cancelAnimation() {
+        if (this._animation) {
+          this._animation.onfinish = null;
+          this._animation.cancel();
+          this._animation = null;
         }
       }
 
-      customElements.define('am-collapsible-block', AMCollapsibleBlock);
+      _setExpanded(expanded, animate = true) {
+        const body = this._body;
+        const start = body.getBoundingClientRect().height;
+        const current = getComputedStyle(body);
+        const opacity = current.opacity;
+        const transform = current.transform;
+
+        this._cancelAnimation();
+
+        if (!expanded && body.contains(document.activeElement)) {
+          this._summary.focus();
+        }
+
+        this.toggleAttribute('open', expanded);
+        this._summary.setAttribute('aria-expanded', String(expanded));
+
+        body.setAttribute('aria-hidden', String(!expanded));
+        body.inert = !expanded;
+        body.style.transition = 'none';
+        body.style.height = expanded ? 'auto' : '0px';
+        body.style.opacity = expanded ? '1' : '0';
+        body.style.transform = expanded ? 'translateY(0)' : 'translateY(-3px)';
+
+        const end = expanded ? body.getBoundingClientRect().height : 0;
+
+        if (!animate || this._motion.matches || typeof body.animate !== 'function') {
+          return;
+        }
+
+        const animation = body.animate(
+          [
+            {
+              height: `${start}px`,
+              opacity,
+              transform,
+            },
+            {
+              height: `${end}px`,
+              opacity: expanded ? '1' : '0',
+              transform: expanded ? 'translateY(0)' : 'translateY(-3px)',
+            },
+          ],
+          {
+            duration: 180,
+            easing: 'ease-in-out',
+          }
+        );
+
+        this._animation = animation;
+
+        animation.onfinish = () => {
+          if (this._animation === animation) {
+            this._animation = null;
+          }
+        };
+      }
     }
+
+    customElements.define('am-collapsible-block', AMCollapsibleBlock);
   })();
 {% endjavascript %}

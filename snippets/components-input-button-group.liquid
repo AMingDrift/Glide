@@ -49,43 +49,35 @@ Params:
   id: input_button_id,
   input_type: 'email',
   input_name: 'contact[email]',
-  input_placeholder_t: 'footer.newsletter.email_placeholder',
+  input_placeholder_t: 'newsletter.email_placeholder',
   input_autocomplete: 'email',
   input_inputmode: 'email',
   button_type: 'submit',
-  button_label_t: 'footer.newsletter.submit',
+  button_label_t: 'newsletter.button.label',
   wrapper_class: 'am-footer__newsletter-wrapper',
   row_class: 'am-footer__newsletter-fields'
 %}
 {% enddoc %}
 
 {% liquid
-  assign resolved_label = blank
+  assign resolved_label = label
   if label_t != blank
     assign resolved_label = label_t | t
-  else
-    assign resolved_label = label
   endif
 
-  assign resolved_help_text = blank
+  assign resolved_help_text = help_text
   if help_text_t != blank
     assign resolved_help_text = help_text_t | t
-  else
-    assign resolved_help_text = help_text
   endif
 
-  assign resolved_placeholder = blank
+  assign resolved_placeholder = input_placeholder
   if input_placeholder_t != blank
     assign resolved_placeholder = input_placeholder_t | t
-  else
-    assign resolved_placeholder = input_placeholder
   endif
 
-  assign resolved_button_label = blank
+  assign resolved_button_label = button_label
   if button_label_t != blank
     assign resolved_button_label = button_label_t | t
-  else
-    assign resolved_button_label = button_label
   endif
 
   assign help_id = ''
@@ -95,63 +87,68 @@ Params:
 %}
 
 <components-input-button-group
-  class="components-input-button-group {{ wrapper_class }}"
+  class="components-input-button-group {{ wrapper_class | escape }}"
   data-button-type="{{ button_type | default: 'button' | escape }}"
   data-input-type="{{ input_type | default: 'text' | escape }}"
 >
   {% if resolved_label != blank %}
     <label
-      for="{{ id }}"
-      class="components-input-button-group__label"
+      for="{{ id | escape }}"
+      class="components-input-button-group__label{% if label_hidden %} visually-hidden{% endif %}"
     >
-      {{ resolved_label }}
+      {{ resolved_label | escape }}
     </label>
   {% endif %}
 
-  <div class="components-input-button-group__row {{ row_class }}">
+  <div class="components-input-button-group__row {{ row_class | escape }}">
     <input
-      id="{{ id }}"
-      type="{{ input_type | default: 'text' }}"
-      name="{{ input_name }}"
+      id="{{ id | escape }}"
+      type="{{ input_type | default: 'text' | escape }}"
+      name="{{ input_name | escape }}"
       class="components-input-button-group__input"
-      placeholder="{{ resolved_placeholder }}"
-      value="{{ input_value }}"
+      placeholder="{{ resolved_placeholder | escape }}"
+      value="{{ input_value | escape }}"
       {% if input_autocomplete != blank %}
-        autocomplete="{{ input_autocomplete }}"
+        autocomplete="{{ input_autocomplete | escape }}"
       {% endif %}
       {% if input_inputmode != blank %}
-        inputmode="{{ input_inputmode }}"
+        inputmode="{{ input_inputmode | escape }}"
       {% endif %}
       {% if help_id != '' %}
-        aria-describedby="{{ help_id }}"
+        aria-describedby="{{ help_id | escape }}"
       {% endif %}
     >
+
     <button
-      type="{{ button_type | default: 'button' }}"
+      type="{{ button_type | default: 'button' | escape }}"
       class="components-input-button-group__button"
       data-input-button-group-submit
     >
-      {{ resolved_button_label }}
+      {{ resolved_button_label | escape }}
     </button>
   </div>
 
   {% if resolved_help_text != blank %}
-    <p id="{{ help_id }}" class="components-input-button-group__help">
-      {{ resolved_help_text }}
+    <p
+      {% if help_id != '' %}
+        id="{{ help_id | escape }}"
+      {% endif %}
+      class="components-input-button-group__help"
+    >
+      {{ resolved_help_text | escape }}
     </p>
   {% endif %}
 </components-input-button-group>
 
 {% stylesheet %}
   .components-input-button-group {
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     color: rgba(var(--color-foreground), 1);
   }
 
   .components-input-button-group__label {
     display: block;
     margin-bottom: 0.35rem;
-    font-size: 0.875rem;
     color: rgba(var(--color-foreground), 0.75);
   }
 
@@ -159,6 +156,15 @@ Params:
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  /* 表单控件显式继承正文的字体属性，不重复声明全局字体族。 */
+  .components-input-button-group__input,
+  .components-input-button-group__button {
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
   }
 
   .components-input-button-group__input {
@@ -169,7 +175,6 @@ Params:
     border: 1px solid rgba(var(--color-foreground), 0.15);
     background-color: rgba(var(--color-background), 1);
     color: rgba(var(--color-foreground), 1);
-    font-size: 0.875rem;
   }
 
   .components-input-button-group__input::placeholder {
@@ -185,7 +190,6 @@ Params:
   .components-input-button-group__button {
     flex: 0 0 auto;
     white-space: nowrap;
-    font-size: 0.875rem;
     padding: 0.5rem 0.9rem;
     border-radius: 6px;
     border: none;
@@ -202,7 +206,7 @@ Params:
   .components-input-button-group__help {
     margin-top: 0.35rem;
     margin-bottom: 0;
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.6);
   }
 

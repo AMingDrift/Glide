@@ -193,9 +193,7 @@ window.ProductMain = (function () {
 
       var thresholdAttr = stockEl.getAttribute("data-low-stock-threshold");
       var lowThreshold = parseInt(thresholdAttr, 10);
-      if (isNaN(lowThreshold)) {
-        lowThreshold = 5;
-      }
+      if (isNaN(lowThreshold)) lowThreshold = 5;
 
       var hasInventoryManagement = !!variant.inventory_management;
       var inventoryQty =
@@ -206,9 +204,9 @@ window.ProductMain = (function () {
       stockEl.classList.remove("product-stock-status--in", "product-stock-status--low", "product-stock-status--out");
 
       var textEl = stockEl.querySelector(".product-stock-status__text");
-      var textIn = stockEl.getAttribute("data-text-in") || "In stock";
-      var textLow = stockEl.getAttribute("data-text-low") || "Low stock";
-      var textOut = stockEl.getAttribute("data-text-out") || "Out of stock";
+      var textIn = stockEl.getAttribute("data-text-in");
+      var textLow = stockEl.getAttribute("data-text-low");
+      var textOut = stockEl.getAttribute("data-text-out");
       var newText = "";
 
       if (!isAvailable) {
@@ -222,9 +220,7 @@ window.ProductMain = (function () {
         newText = textIn;
       }
 
-      if (textEl && newText) {
-        textEl.textContent = newText;
-      }
+      if (textEl) textEl.textContent = newText || "";
     }
 
     function updatePrice(variant) {

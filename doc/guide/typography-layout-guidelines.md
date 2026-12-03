@@ -1,365 +1,734 @@
-# 字体、对齐、间距与正文排版规范
+# Shopify 主题字体与排版规范
 
-## 一、字体系统与工具类
+## 一、规范目标与适用范围
 
-### 1. 基础变量（在 `base-v2.css` 中）
+统一 Shopify 主题中的字体、字号、行高、文字对齐、块间距及富文本排版，并作为后续 section、snippet 和关联 CSS 整改的依据。
 
-**标题基准字号：** `--heading-base-size: 2rem`
+排版体系分为五个层级：
 
-**正文字号基准：** `--body-base-size: 0.875rem`
+1. 全局排版定义。
+2. 字号与排版工具类。
+3. 文字块级规范。
+4. 组件排版规范。
+5. 富文本规范。
 
-**标题字号层级：**
+本项目通过配置中的 `body_scale`、`heading_scale` 控制全局字号缩放，由 `theme.liquid` 输出缩放变量，`base-v2.css` 接入缩放变量。
 
-- `--heading-font-size-small`
-- `--heading-font-size-medium`
-- `--heading-font-size-large`
-- `--heading-font-size-extra-large`
+通过统一的字号变量、工具类与排版容器收拢富文本排版，作为新组件和后续整改的统一标准。
 
-**正文字号层级：**
+### 文件职责
 
-- `--body-font-size`
-- `--body-font-size-small`
-- `--body-font-size-x-small`
-- `--body-font-size-xx-small`
-- `--body-font-size-large`
+| 文件 | 职责 |
+| --- | --- |
+| `assets/base-v2.css` | 接入缩放变量，定义字号基准、档位、移动端缩放、基础排版、工具类及统一富文本规则 |
+| `layout/theme.liquid` | 字体加载，根据主题设置输出字体属性及全局字号缩放变量 |
+| `assets/base-dawn.css` | Dawn 原有基础样式，保留现有兼容，按整改范围逐步检查和迁移 |
+| `section / snippet / 组件 CSS` | 组件专属排版与布局 |
 
-**行高：**
+核心原则：能继承就继承，能复用工具类就复用，必要时引用变量，最后才考虑特殊值。保留合理的组件差异。
 
-- 标题：`--line-height-heading`
-- 正文：`--line-height-body`
+字体重构不等于将所有数值机械地替换成 CSS 变量，而是统一字号来源、减少重复定义，并保留合理的组件差异。
 
-这些变量通过 `--mobile-scale-heading-font` / `--mobile-scale-body-font` 做整体缩放，移动端再调 `--mobile-scale-*`。
+## 二、字号体系与全局缩放规则
 
-### 2. 标题大小类（`heading--*`）
+### 1. 缩放划分
 
-所有"设置里可选的标题大小"统一用这几个类：
+`body_scale`、`heading_scale` 分别控制全局正文和标题缩放。
 
-| 类名                    | 对应变量                          |
-| ----------------------- | --------------------------------- |
-| `.heading--small`       | `--heading-font-size-small`       |
-| `.heading--medium`      | `--heading-font-size-medium`      |
-| `.heading--large`       | `--heading-font-size-large`       |
-| `.heading--extra-large` | `--heading-font-size-extra-large` |
+- `body_scale`：正文缩放
+- `heading_scale`：标题缩放
 
-**用法示例：**
+`base-v2.css` 将基准字号接入缩放：将主基准值转为 CSS 变量，档位以缩放后的值进行计算。
+组件字号优先使用变量，继承字号，或使用工具类、自定义字号变量进行推导。
+组件不直接读取 `scale` 设置，而是读取 `theme.liquid` 已输出的 CSS 自定义属性。
 
-rich-text-v2 的 heading block：
+### 2. 全局缩放变量
 
-```liquid
-class="heading--{{ block.settings.heading_size }}"
+以下为当前主题设置与缩放变量的计算关系：
+
+| 变量 | 计算方式 |
+| --- | --- |
+| `--font-body-scale` | `body_scale / 100` |
+| `--font-heading-scale` | `heading_scale / body_scale` |
+
+使用说明：
+
+- 保留这两个变量，兼容 Dawn 原有代码。
+- 当前自定义字号体系沿用 `theme.liquid` 输出的这两个缩放变量。
+- `--font-heading-scale` 表示标题设置相对于正文设置的比例，不是独立的标题百分比。
+- `base-v2.css` 在标题基准中同时乘以正文比例和标题相对比例，最终等效于 `2rem × heading_scale / 100`，使标题字号独立于正文设置。
+- 新组件与整改组件使用计算后的字号变量或工具类，不直接引用这两个缩放变量。
+- 不在计算后的字号上再次叠加全局缩放比例，避免重复缩放。
+
+
+### 3. 基准与档位推导
+
+```
+--body-base-size: 0.875rem × --font-body-scale
+--heading-base-size: 2rem × --font-body-scale × --font-heading-scale
 ```
 
-am-main-article 的主标题：
+默认配置下，缩放等于 1，等效 `scale = 100`。
 
-```liquid
-class="... heading--{{ section.settings.heading_size | default: 'large' }}"
-```
+补充说明：
+- 按当前 theme.liquid 的输出，标题基准最终等效于 2rem × heading_scale / 100。正文比例在计算中被约掉，因此标题设置与正文设置仍独立控制最终字号。
 
-### 3. 正文字号类（`text--*`）
 
-正文相关统一用这三档：
+注意：
 
-| 类名            | 对应变量                       |
-| --------------- | ------------------------------ |
-| `.text--small`  | `--body-font-size-small`       |
-| `.text--medium` | `--body-font-size`（默认正文） |
-| `.text--large`  | `--body-font-size-large`       |
+- `scale` 是百分比，是配置项，不是比例；支持设置。
+- 根据基准 × 全局缩放再做档位计算，否则交互设置变化会影响档位。
+- 标题基准不能和正文基准互相覆盖。
+- 当两个都设为 100% 时，标题基准为 2rem，正文基准为 0.875rem。
 
-**用法示例：**
+### 4. 使用要求
 
-rich-text-v2 caption / 文本：
+- 新增组件优先使用缩放后的字号变量。
+- 需要精细调整时，使用变量，不再硬写固定字号。
+- 导航、按钮、表单等可直接引用自定义字号变量。
+- 缩放统一在基准字号中接入。
+- 不将自定义缩放与 Dawn 缩放重复相乘。
+- Dawn 原有代码保留原有逻辑，按整改范围逐步迁移。
+- 不能假设所有组件均已接入缩放变量。
 
-```liquid
-class="... text--{{ block.settings.text_size }}"
-```
+### 5. 区分字号缩放与字体加载
 
-am-main-article 正文：
+采用自定义字号体系，不等于删除 `theme.liquid` 中的字体功能。
 
-```liquid
-class="... text--{{ section.settings.text_size | default: 'medium' }}"
-```
+以下内容可以继续保留：
 
-### 4. 通用文字行为类（`u-text-block`）
+- 字体文件声明。
+- 字体预加载。
+- 正文和标题字体族。
+- 字体样式与字重变量。
+- 字体加载与设置。
 
-统一控制"文字的换行与字距"：
+字体加载与设置机制参考 Shopify 字体文档。
 
-```css
-.u-text-block {
-  word-break: break-word;
-  letter-spacing: normal;
-}
-```
+## 三、全局排版定义
 
-**使用规范：**
+### 1. 基础字号与行高变量
 
-所有真正的文本节点（标题、段落、span、time 等）都叠加 `u-text-block`：
+以下变量定义于 `base-v2.css`，当计算完成后：
 
-rich-text-v2：
+| 变量名 | 当前默认（计算后） | 用途 |
+| --- | --- | --- |
+| `--heading-base-size` | `2rem × --font-body-scale × --font-heading-scale` | 应用全局标题设置后的基准字号 |
+| `--body-base-size` | `0.875rem × --font-body-scale` | 应用全局正文设置后的基准字号 |
+| `--line-height-heading` | `1.4` | 可供组件使用的标题行高 |
+| `--line-height-body` | `1.6` | `body` 默认行高 |
+| `--line-height-button` | `1.4` | 可供按钮组件使用的行高 |
 
-```liquid
-<h2 ... u-text-block>
-<p ... u-text-block>
-<div class="rich-text-section__text ... u-text-block">
-```
+根元素字号默认为 `16px`。
 
-am-main-article：
+注意：
 
-```liquid
-<h1 ... u-text-block>
-<span class="am-main-article__author u-text-block">
-<time class="am-main-article__date u-text-block">
-<article ... u-text-block>
-```
+- `--line-height-heading` 不会自动应用到标题工具类。
+- `--line-height-button` 需要按钮组件主动使用。
+- 不为整改单个组件而擅自修改全局基准变量。
+- 最终生效值仍需结合其他样式覆盖检查。
 
----
+### 2. 字体属性变量
 
-## 二、对齐（Alignment）规范
+以下变量由 `theme.liquid` 根据主题设置输出：
 
-### 1. 工具类（`base-v2.css` 中）
+| 变量名 | 来源 | 用途 |
+| --- | --- | --- |
+| `--font-body-family` | `settings.type_body_font` | 正文字体族及回退字体 |
+| `--font-body-style` | `settings.type_body_font` | 正文字体样式 |
+| `--font-body-weight` | `settings.type_body_font` | 正文字重 |
+| `--font-body-weight-bold` | 正文字重加 300，最大 1000 | 供现有样式引用的加粗字重值 |
+| `--font-heading-family` | `settings.type_header_font` | 标题字体族及回退字体 |
+| `--font-heading-style` | `settings.type_header_font` | 标题字体样式 |
+| `--font-heading-weight` | `settings.type_header_font` | 标题字重 |
 
-**文本对齐：**
+当前默认值仅为默认（如在 `snippet` 中直接加载）。
 
-| 类名             | 对应样式             |
-| ---------------- | -------------------- |
-| `.u-text-left`   | `text-align: left`   |
-| `.u-text-center` | `text-align: center` |
-| `.u-text-right`  | `text-align: right`  |
+> 
+> 注意：`settings` 默认不等于当前店铺已经保存的配置，实际值以主题当前设置为准。
 
-**Flex 容器对齐（横向）：**
+### 3. 字体应用与继承
 
-| 类名                     | 对应样式                                     |
-| ------------------------ | -------------------------------------------- |
-| `.u-flex-justify-left`   | `display: flex; justify-content: flex-start` |
-| `.u-flex-justify-center` | `display: flex; justify-content: center`     |
-| `.u-flex-justify-right`  | `display: flex; justify-content: flex-end`   |
+- `base-v2.css` 中依靠 `body` 主动引用正文字体族、样式和字重变量。
+- 普通文字优先继承全局字体。
+- 标题字体变量只负责将字体应用到标题。
+- 自定义标题变量不负责应用标题族、样式或字重。
+- 是否需要独立标题字体，需结合组件和实际需求确认。
 
-### 2. rich-text-v2 的对齐逻辑
+对于图标：
 
-**Schema 中有：**
+- 不强制图标必须继承正文字体。
+- 如果图标是字体图标，应显式设置字体族。
+- 使用 `font-family: iconfont`、`system-ui`、`font-sans`、`font-serif` 的场景需要隔离。
+- 若图标已经脱离字体，控件也会继承缩放，应结合高位检查。
+- 如果 `base-liquid` 通过 `font-face` 请求字体，应放到 `header` 尽早加载。
 
-`content_alignment`（类型：`text_alignment`，值：`left` / `center` / `right`）
+### 4. 字体加载
 
-**顶部 Liquid 映射：**
+当前 `theme.liquid` 通过 `@font-face` 请求输出：
 
-根据 `section.settings.content_alignment` 计算：
+- 正文所选字体。
+- 正文 bold 变体。
+- 正文 italic 变体。
+- 正文 bold italic 变体。
+- 标题所选字体。
+- 对非系统正文、标题字体分别设置所选字体的预加载。
 
-- `text_align_class` → `u-text-left` / `u-text-center` / `u-text-right`
-- `flex_align_class` → `u-flex-justify-left` / `u-flex-justify-center` / `u-flex-justify-right`
+注意：
 
-**HTML 用法：**
+- 声明字体不等于加载字体文件。
+- 字体加载能否输出，取决于所选字体是否提供对应变体。
+- `font-weight: bold` 不代表已经精确匹配字体实际加粗后的字重。
+- 不因确定字体体系而删除字体加载功能。
+- 当前没有单独声明标题 bold、italic 或 bold italic 变体。是否补充，应根据实际使用需求另行确认。
+- 字体变体能否输出，取决于所选字体是否提供对应变体。声明的字体变体不等于全部都会被浏览器下载使用。
 
-整个 section 的文本对齐：
+### 5. 移动端响应式变量
 
-```liquid
-<section class="... {{ text_align_class }}">
-```
+| 变量 | 默认值 |  当前移动端值，≤749px |
+| --- | --- | --- |
+| `--mobile-scale-heading-font` | 1 | 1，未覆盖 |
+| `--mobile-scale-body-font` | 1 | 0.9 |
+| `--mobile-scale-section-padding` | 1 | 0.5 |
+| `--mobile-scale-block-spacing` | 1 | 0.8 |
 
-需要 flex 对齐的容器：
+注意：
 
-```liquid
-heading wrapper：class="rich-text-section__heading-wrapper {{ flex_align_class }} ..." 
+- 当前字号采用 rem 基准 × 缩放变量，不是移动端全部使用 px。
+- 正文缩放为端正文字比例缩放。
+- 标题工具类在保持链式主动引用时才会生效。
+- 间距变量只有保持链式主动引用时才会生效。
+- 不应宣称当前实现可以完全避免系统文字设置或浏览器缩放的影响。
+- 上表是当前代码中的取值，不代表可配置范围或最小值。
+- 普通标题工具类已接入移动端标题比例，但当前比例保持为 1；富文本内部标题尚未接入该比例。
+- 移动端间距变量只有被具体计算引用时才生效。
 
-text wrapper：class="rich-text-section__text-wrapper rte {{ flex_align_class }} ..." 
+## 四、字号系统与工具类
 
-buttons wrapper：class="rich-text-section__buttons-wrapper {{ flex_align_class }} ..." 
+所有支持选择标题大小的组件，统一使用以下类：
 
-media wrapper：class="rich-text-section__media {{ flex_align_class }} ..."
-```
+| 类名 | 对应变量 | 相对基准 |
+| --- | --- | --- |
+| `.heading--small` | `--heading-font-size-small` | 0.7 |
+| `.heading--medium` | `--heading-font-size-medium` | 1 |
+| `.heading--large` | `--heading-font-size-large` | 1.2 |
+| `.heading--extra-large` | `--heading-font-size-extra-large` | 2.5 |
 
-### 3. am-main-article 的标题对齐逻辑
+计算公式：
 
-**Schema 中新增：**
+> 
+> 实际字号 = 全局设置的基准 × 移动端缩放比例 × 档位比例
 
-`heading_alignment`（类型：`text_alignment`，默认 `left`）
+使用要求：
 
-**顶部 Liquid 映射：**
+- 工具类只负责字号。
+- 不负责字体族、字重、行高、字距、对齐或外部间距。
+- 组件按需控制上述其他属性。
+- 当前已提供上述四个标题字号工具类，但不会因使用标题标签而自动应用，需显式添加。
+- 不因元素使用 `<h2>`、`<h3>` 就假设其自动具有对应字号；当前全局标题字号和字重均设置为继承。最终结果仍需检查其他规则覆盖。
 
-根据 `section.settings.heading_alignment` 计算：
+### 2. 正文工具类
 
-- `heading_text_align_class` → `u-text-left` / `u-text-center` / `u-text-right`
-- `heading_meta_align_class` → `u-flex-justify-left` / `u-flex-justify-center` / `u-flex-justify-right`
+| 类名 | 对应变量 | 相对正文基准 |
+| --- | --- | --- |
+| `.text--small` | `--body-font-size-small` | 0.9 |
+| `.text--medium` | `--body-font-size` | 1 |
+| `.text--large` | `--body-font-size-large` | 1.2 |
 
-**HTML 用法：**
+当前没有定义 --body-font-size-medium，不得引用该变量。
 
-header 容器：
+计算公式：
 
-```liquid
-<header class="am-main-article__header {{ heading_text_align_class }}">
-```
+> 
+> 实际字号 = 全局设置的正文基准 × 移动端比例 × 档位比例
 
-主标题：
+使用要求：
 
-```liquid
-class="am-main-article__title ... u-text-block {{ heading_text_align_class }}"
-```
+- 与父级字号一致时，优先继承，不重复声明。
+- 需要明确指定位置时使用正文工具类。
+- 富文本正文字号由外层工具类或继承决定，内部排版由 `.rte-article-body` 管理。
 
-作者+日期 meta 行，与标题保持一致对齐：
+另保留以下辅助字号变量：
 
-```liquid
-class="am-main-article__meta {{ heading_meta_align_class }}"
-```
+| 变量 | 相对基准 | 使用场景 |
+| --- | --- | --- |
+| `--body-font-size-x-small` | 0.8 | 辅助说明、标签等 |
+| `--body-font-size-xx-small` | 0.7 | 更次要的辅助内容 |
 
-**正文对齐规则：**
+这些辅助字号不得用于主要阅读内容，使用前检查移动可读性。
 
-正文 `<article>` 固定左对齐，不受 `heading_alignment` 影响：
+### 3. 当前默认字号参考
 
-```liquid
-class="am-main-article__content ... u-text-block u-text-left"
-```
+以根字号 `16px`，全局缩放 `scale` 均为 100%、无其他覆盖计算：
 
----
+| 字号档位 | 桌面端 |
+| --- | --- |
+| 正文 x-small | 11.2px |
+| 正文 small | 12.6px |
+| 正文 medium | 14px |
+| 正文 large | 16.8px |
+| 标题 small | 22.4px |
+| 标题 medium | 32px |
+| 标题 large | 38.4px |
+| 标题 extra-large | 80px |
 
-## 三、块间距（Block Spacing）规范
+此表仅用于理解现有体系，不得将这些计算值重写到组件中。
 
-### 1. 工具类：`u-block-stack`
+### 4. 行高工具类
 
-在 `base-v2.css` 中统一定义垂直块间距：
+| 类名 | 值 |
+| --- | --- |
+| `.leading--none` | 1 |
+| `.leading--tight` | 1.25 |
+| `.leading--snug` | 1.375 |
+| `.leading--normal` | 1.5 |
+| `.leading--loose` | 2 |
 
-```css
-.u-block-stack > * {
-  margin-block: var(--block-gap, var(--spacing-block-small));
-}
-/* 首尾元素 margin-top/bottom 归零 */
-```
+按实际排版需求使用，不要求所有组件使用同一种行高。
 
-```css
-.u-block-stack--small > * {
-  /* 使用 --block-gap-small 或 spacing_block_small * 0.6，整体更紧凑 */
-}
-```
+### 5. 文字大小写
 
-### 2. rich-text-v2 中的用法
+`.uppercase` 用于需要大写展示的场景，不全局强制使用。
 
-外层 block 容器：
+## 五、文字块规范：`.u-text-block`
 
-```liquid
-<div class="rich-text-section__inner u-block-stack">...</div>
-```
+### 1. 当前职责
 
-不同 block 类型在 `{% style %}` 中调整各自的 `--block-gap`：
+`.u-text-block` 当前使用：
 
-- heading / buttons：用 `--spacing-between-heading-and-content`
-- caption / text / media：用 `--spacing-block-small`
+- `word-break: normal`
+- `overflow-wrap: anywhere`
 
-**核心思想：** 所有子块间的垂直间距统一由 `u-block-stack` 控制，局部差异用 `--block-gap` 调整。
+用于普通文字块的内容折行。
 
-### 3. am-main-article 中的用法
+它不负责：
 
-标题区域（标题 + meta）：
+- 字号。
+- 行高。
+- 对齐。
+- 内外间距。
+- 列表样式。
 
-```liquid
-<div class="am-main-article__header-wrapper u-block-stack u-block-stack--small">
-```
+代码边界与以上职责保持一致，不将其他样式绑定为文字块工具类。
 
-侧边栏复合块（promotion、tags、sharing）也可使用：
+### 2. 适用场景
 
-```liquid
-<div class="am-main-article__promo u-block-stack u-text-left">
-<div class="am-main-article__tags u-block-stack u-text-left">
-<div class="am-main-article__sharing u-block-stack u-text-left">
-```
+- 标题。
+- 正文段落。
+- 产品描述、说明。
+- 需要防止长单词、长链接撑破布局的文字内容。
 
----
+### 3. 使用限制
 
-## 四、正文内容（am-main-article 内局部规范）
+- 添加在实际需要控制折行的文字容器上。
+- 不默认加到 `<body>`、`<header>` 或大型布局容器上。
+- 不默认与 `<p>`、`<li>` 重复添加。
+- 父级已经具备折行规则时，子元素不重复添加。
+- 不默认用于代码块，以免改变代码的通用行为。
+- 已有 `.u-text-block` 时，先检查其作用范围，不重复叠加相同规则。
 
-这些目前只在 am-main-article 中生效，用来定义「文章正文风格」。
+## 六、对齐规范
 
-### 1. 正文内 h2 / h3 小标题
+### 1. 文本对齐
 
-**h2：**
+| 类名 | 样式 |
+| --- | --- |
+| `.u-text-left` | 左对齐 |
+| `.u-text-center` | 居中 |
+| `.u-text-right` | 右对齐 |
 
-- 字号：`var(--body-font-size-large)`（比正文稍大）
-- 行高：`1.5`
-- 间距：`margin-top: 1.4em; margin-bottom: 0.6em;`
+要求：
 
-**h3：**
+- 添加在需要控制文本对齐的容器上。
+- 利用继承，避免对子元素逐个重复设置。
+- 不让标题 / 段落对外暴露独立对齐的正文。
 
-- 字号：`var(--body-font-size)`（接近正文）
-- 行高：`1.5`
-- 间距：`margin-top: 1.2em; margin-bottom: 0.5em;`
+### 2. Flex 横向对齐
 
-**段落后紧接的小标题：**
+| 类名 | 样式 |
+| --- | --- |
+| `.u-flex-justify-left` | flex + 主轴起始端对齐 |
+| `.u-flex-justify-center` | flex + 主轴居中对齐 |
+| `.u-flex-justify-right` | flex + 主轴末端对齐 |
 
-`p + h2/h3` 顶部间距约 `1.6em`，略大，开一个新小节的感觉。
+这些类会设置 `display: flex;`
 
-### 2. 正文中的 table（覆盖 Dawn 默认样式）
+要求：
 
-**目标：** 只在 `.am-main-article__content` 区域改变 table 样式，不影响全站其他表格。
+- 常用于按钮、标题等容器外部的布局 wrapper。
+- 实际布局在 wrapper 内部对齐。
+- 不直接加到复杂富文本容器。
+- 不为了实现文本居中而把正文容器改为 flex。
 
-**选择器：** `.am-main-article__content table:not([class])`
+### 3. rich-text-v2 接入要求
 
-**覆盖 Dawn 的内容：**
+通过 `content_alignment` 映射：
 
-```css
-.am-main-article__content table:not([class]) {
-  table-layout: auto;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: var(--body-font-size-small);
-  margin: 1.2em 0;
+- 文本对齐：`.u-text-*`。
+- 标题、按钮 wrapper 对齐：`.u-flex-justify-*`。
+- 富文本保持正常文档流。
 
-  /* 外边框 */
-  border: 1px solid rgba(var(--color-foreground), 0.12);
-  border-radius: 10px;
-  overflow: hidden;
+### 4. an-main-article 接入要求
 
-  /* 去掉 Dawn 的阴影 */
-  box-shadow: none;
-}
-```
+通过 `heading_alignment` 控制：
 
-**行级边框：**
+- 文章主标题。
+- 作者、日期等 meta 行。
 
-`tr` 底部加细线，最后一行无底线。
+文章正文固定左对齐，不受标题对齐设置影响。
 
-**单元格：**
+> 
+> 说明：本详细整改是整改目标；需结合实际 section、snippet 和关联 CSS 验证，不代表仅检查基础文件后就已满足。
 
-`th` / `td` 设置 padding，`border: none` 来覆盖 Dawn 的单元格边框。
+## 七、块间距规范
 
-**斑马纹与头部背景：**
+### 1. `.u-block-stack`
 
-- `th` 背景略深
-- 偶数行 `td` 背景更浅一点
+用于控制内容块之间的垂直间距。
 
-**角落圆角兜底：**
+当前实现：
 
-通过首/尾行、首/尾列的 `th` / `td` 加 `border-radius`，兼容某些不裁剪 `overflow` 的浏览器。
+- 类加在父容器上。
+- 对直接子元素设置上下 margin。
+- 使用 `--block-gap`，未设置时回退到 `--spacing-block-small`。
+- 首个直接子元素的上 margin 清零。
+- 最后一个直接子元素的下 margin 清零。
 
----
+当前实现不是 gap。
 
-## 五、未来统一正文富文本（`rte-article-body`）的预留
+注意：
 
-为了以后统一 rich-text-v2 和 am-main-article 的「富文本正文风格」，预留一个标记类：
+- 普通文档流中的相邻 margin 可能折叠。
+- flex / grid 子元素的 margin 不会以相同方式折叠，可能形成双倍间距。
+- 在 flex / grid 中使用时，任意布局中的 margin 还是 gap 管理间距，避免叠加。
+- 不能假设使用该类后，所有布局自动都是相同间距。
 
-**HTML：**
+### 2. `.u-block-stack--small`
 
-am-main-article：
+当前实现：
 
-```liquid
-<article class="am-main-article__content ... u-text-block u-text-left rte-article-body">
-```
+- 使用直接子元素设置上下 margin。
+- 使用 `--block-gap-small`。
+- 同样清除首上 margin 与末下 margin。
+- 回退值为 `spacing-block-small` 的 0.6 倍。
 
-rich-text-v2：
+### 3. 移动端间距缩放
 
-```liquid
-<div class="rich-text-section__text ... u-text-block rte-article-body">
-```
+当前这两个工具类的默认计算没有引用 `--mobile-scale-block-spacing`。
 
-**CSS：**
+因此：
 
-```css
-.rte-article-body {
-  /* 今后统一列表、blockquote、code 等排版 */
-}
-```
+- 不能认定默认间距在移动自动乘以 0.8。
+- 需要移动端缩放时，由具体组件使用变量接入缩放变量。
+- 间距为统一差异而未确认，应明确间距接入行为。
 
-将来如果要"用同样的正文排版风格写一个新 section/snippet"，只要遵守：
+### 4. 间距职责
 
-1. 标题用 `heading--*` + `u-text-block`
-2. 正文用 `text--*` + `u-text-block`
-3. 对齐通过 `text_alignment` → `u-text-*` / `u-flex-justify-*`
-4. 垂直间距用 `u-block-stack`
-5. 正文容器加 `rte-article-body`
+- 外部内容之间的间距优先由统一间距工具类管理。
+- 组件内部间距由组件负责。
+- 组件 margin 与工具类可能叠加，整改时必须检查。
+- `spacer` 不应与块间距功能双重管理。
+- 富文本内部已经由 `.rte-article-body` 管理，不用 `.u-block-stack` 重复接管。
+- 字体整改不应无故改变原有布局间距；发现冲突时单独说明。
 
-就能按这份规范快速写出和 rich-text-v2 / am-main-article 一致的排版。
+## 八、统一富文本规范：`.rte-article-body`
+
+### 1. 基础原则
+
+`.rte-article-body` 只在 `base-v2.css` 中统一实现。
+
+适用：
+
+- `an-main-article` 正文。
+- `rich-text-v2` 正文。
+- 其他需要相同正文风格的富文本内容。
+
+要求：
+
+- 只用于富文本内容容器。
+- 不覆盖 section、导航或交互组件外层。
+- 富文本容器允许直接包含段落、标题、列表等内容，也允许嵌套内容容器。避免在同一份富文本内部重复嵌套 `.rte-article-body` 入口类。
+- 允许内容中存在嵌套容器，但避免重复添加同一富文本入口类。
+- 不适用范围不等于组件已接入，需检查实际所属。
+
+### 2. 正文与内部标题字号
+
+正文：
+
+- 使用 `.text-*` 或继承字号。
+- 如果正文有缩放，跟随全局 `body-scale` 设置。
+
+内部标题：
+
+- 使用 `--h1-font-size` 至 `--h6-font-size`。
+- 由 `--heading-base-size` 和 `--heading-font-scale` 计算。
+- 当前 `--heading-font-scale = 0.75`。
+- 当前 `--h1-font-size` 至 `--h6-font-size` 由标题基准、`--heading-font-scale` 和层级比例计算，尚未引用 `--mobile-scale-heading-font`。
+- 不自动随正文工具类或移动端正文缩放。
+
+内部标题比例：
+
+| 标题 | 比例 |
+| --- | --- |
+| `h1` | `0.75 * 1.75` |
+| `h2` | `0.75 * 1.35` |
+| `h3` | `0.75 * 1.1` |
+| `h4` | `0.75 * 0.95` |
+| `h5` | `0.75 * 0.85` |
+| `h6` | `0.75 * 0.75` |
+
+内部标题的行高、字距、大小写和间距，由全局富文本规则分别定义。
+
+注意：
+
+- 当前富文本标题规则自动和段落跟全局富文本规则对齐。
+- 不将统一外部标题规则同时覆盖富文本内部 `<h2>`、`<h3>`。
+- 富文本内部标题跟随全局标题设置，不跟随正文工具类或移动端正文比例缩放；在当前基础文件中，也不会因移动端标题比例变化而自动调整。
+
+如仍希望将“接入移动端标题比例”保留为目标，应单独标注：
+- 待确认整改项：富文本标题接入已有移动端标题比例；未实施前，不描述为当前行为。
+
+### 3. 段落与列表
+
+| 内容 | 当前实现 |
+| --- | --- |
+| 段落 | 上下 margin 为 `1.1em`，行高为 `1.8` |
+| 普通列表 | 上下 margin 为 `1.1em`，左 margin 为 `1.7em` |
+| 列表项 | 上下 margin 为 `0.5em`，行高为 `1.8` |
+| 段落紧接列表 | 列表上 margin 为 `1.3em` |
+| 列表紧接段落 | 段落上 margin 为 `1.3em` |
+| 同类型嵌套列表 | 上下 margin 为 `0.3em`，左 margin 为 `1.2em` |
+
+补充：
+
+当前专门定义了 ul ul 和 ol ol 的嵌套样式，没有为混合嵌套列表单独定义对应规则。实际间距仍需结合 margin 折叠及其他覆盖检查。
+
+### 4. 首段与嵌入内容
+
+当前没有统一清除富文本首个内容元素的上 margin 或某个内容元素的下 margin。
+
+要求：
+
+- 检查首尾空白与外部间距叠加。
+- 不假设富文本天然没有首尾间距。
+- 如果统一改本，作为整改规则另行确认。
+
+### 5. 图片与嵌入内容
+
+当前：
+
+- 图片最大宽度为 100%。
+- 图片保持比例并以块级显示。
+- 图片具有统一上下间距。
+- iframe 最大宽度为 100%。
+
+注意：
+
+- 当前基线没有为所有视频或 iframe 自动提供固定宽高比。
+- 需要视频、嵌入内容需要响应式比例时，由对应组件补充。
+
+### 6. 表格
+
+统一规则针对 `.rte-article-body table:not([class])`
+
+当前包含：
+
+- 全宽表格。
+- 统一小号正文字号。
+- 表头背景、圆角及单元格内边距。
+- 斑马行。
+- 覆盖相关 Dawn 默认边框和阴影。
+
+注意：
+
+- 带有 `class` 的表格不匹配该入口，不保证使用相同表格样式。
+- 宽度内容、长列以及横向滚动需结合实际内容检查。
+- 表格明确使用 --body-font-size-small，不会随外层 .text--small、.text--medium 或 .text--large 自动切换档位，但会跟随该变量包含的全局正文缩放和移动端正文缩放。
+- 当前没有为该表格单独指定行高，最终行高取决于继承及其他匹配规则。
+- 对 Dawn 原有 table 的最终覆盖效果需结合完整样式检查。
+
+### 7. 链接及其他元素
+
+链接：
+
+- 当前链接规则匹配 `.rte-article-body a`，包括带 class 的链接；通过 ::after 实现 hover / focus-visible 下划线交互。最终效果需检查组件链接样式是否覆盖或复用同一伪元素。
+- 链接 hover / focus 下划线交互。
+- 引用代码。
+- 行内代码。
+- 代码块。
+- 加粗与斜体。
+
+当前代码块使用滚动溢出，不默认强制换行。
+
+### 8. 组件差异
+
+`an-main-article`、`rich-text-v2` 可以保留：
+
+- 外部标题行。
+- 外层间距。
+- 侧边栏等特有内容。
+- meta、作者与标签。
+- 需要的响应式布局差异。
+- 但不得因此破坏富文本内部排版。
+
+## 九、字体重构原则
+
+### 1. 使用优先级
+
+| 优先级 | 方式 | 适用情况 |
+| --- | --- | --- |
+| 1 | 继承字号 | 与父级字号一致 |
+| 2 | 使用字号工具类 | 标题、正文、支持字号设置的内容 |
+| 3 | 组件 CSS 引用变量 | 标题、按钮、文本等特定组件的内容 |
+| 4 | 特殊值 / 新变量 | 现有体系确实无法满足 |
+
+同一元素不要同时通过工具类和组件 CSS 重复控制字号。
+
+### 2. 不需要新增的变量
+
+以下情况不新增字号变量：
+
+- 已能正确继承字号。
+- 已使用标准字号工具类。
+- 行内代码等需要与正文一致。
+- 仅做细微调整且在可接受范围内，使用合理的 `em`。
+- 第三方组件存在不能统一的约束。
+- 如果有保留值，应该能说明用途，不能只为维持历史数值。
+
+### 3. 导航、按钮与表单
+
+可直接引用 `--body-font-size`、`--body-font-size-small`、`--body-font-size-large`。
+不单独为每个控件建立独立字号体系时，应使用适当的继承或统一变量。
+不通过大量选择器独立改写字体或影响其他内容。
+
+### 4. 图标
+
+- SVG 图标使用固定字号。
+- 字体图标可以保留原有字号控制。
+- 字体图标与排版对齐无要求；各按实际使用。
+- 修改图标字号，应确认该无其他依赖。
+
+### 5. 新增变量与删除
+
+新增变量前，先确认：
+
+1. 是否能使用已有变量。
+2. 是否能使用已有工具类。
+3. 是否有可复用、可变更的用途。
+4. 是否只在一处使用；如果只一处，不把硬编码搬到变量定义中。
+
+不为了“整齐”而新增变量；不把已硬编码搬到变量定义中。
+
+## 十、响应式整改原则
+
+1. 优先使用 `base-v2.css` 的响应式字号体系。
+2. 修改默认字号时，同步检查各处的字号覆盖。
+3. 不默认保留、复原、移动逐笔自定义的字号。
+4. 需要独立响应式字号，说明理由并限制作用范围。
+5. 不通过独立大小、字号改写联动换行或排版。
+6. 不通过独立大小、字号改写联动换行或排版。
+7. 检查长标题、长单词、多语言文字及换行文字。
+8. 检查长标题、长单词、多语言文字及按钮文字。
+9. 不重复做两套缩放逻辑。
+10. 不重复做两套缩放逻辑。
+11. 标题缩放和正文缩放是独立的，不要互相串改。
+12. 不将字号与行高、字距写死耦合。
+
+## 十一、样式组织与加载
+
+1. **统一入口**：排版与基础样式统一入口保留在 `assets/base-v2.css`。
+2. 组件文件只保留该组件专属富文本规则。
+3. 字体加载设置写在 `theme.liquid`。
+4. 本项目不使用 CSS `@import` 引入组件工具类。
+5. 不多个 section 或 snippet 引用相同全局工具类。
+6. 独立 CSS 通过 stylesheet_tag 或对应 Liquid 文件中的 <link> 显式加载，不使用 CSS @import。
+7. 检查样式加载顺序和选择器优先级，不依赖 `!important` 解决覆盖问题。
+8. 如果确实需要，局部 `!important` 在 snippet 中增加注释。
+9. 不使用 `@layer`；目前的约定不能解释为 Shopify 必然属性而无法被外部文件覆盖。
+10. 如果要使用 `@layer`，另行确认。
+
+当前主要顺序：
+
+1. `theme.liquid` 内联输出字体声明、主题变量及布局基础样式。
+2. `base-dawn.css`。
+3. `base-v2.css`。
+4. `component-button.css`及其他全局或条件加载的组件 CSS。
+5. section、snippet 相关样式，具体顺序按实际输出检查。
+
+补充：
+
+部分组件样式采用延迟加载。`custom.css` 是否存在、加载位置及最终覆盖关系，须以具体组件为准，不能统一假定最后加载。
+
+## 十二、整改边界与执行步骤
+
+### 1. 整改边界
+
+默认整改：
+
+- 字体、字号来源。
+- 次要内容字号。
+- 与重复冲突的字号与间距问题。
+- 本规范中约定的统一 CSS 问题。
+
+默认不修改：
+
+- 无关布局。
+- JavaScript 交互。
+- 菜单结构。
+- 无关 schema 设置。
+- 如果其他 schema 被指出，不在本次修改范围。
+
+发现与本规范冲突，按整改目标修改。
+
+### 2. 执行步骤
+
+每次执行：
+
+1. 检查 section、snippet 和关联 CSS。
+2. 检查工具类当前相同用法。
+3. 判断字号用途，包括变量查询、内联样式及 Liquid 动态输出。
+4. 判断文本用途：标题、正文、导航、辅助文字或文本块。
+5. 判断实际布局与间距，决定重复覆盖处理方式。
+6. 删除冗余字号与重复变量，处理重复覆盖。
+7. 检查多端字号、行高、字距、内部间距固定。
+8. 检查跨排版与长文本重排。
+9. 对可分离部分做隔离与灰度校验。
+10. 生成可验证清单与最终执行校验。
+
+### 3. 规范与交付约定
+
+以本规范作为基准，以现有代码实现作为依据：
+
+- 以规范作为修改目标，以现有代码作为实现依据。
+- 不强行对齐每一处；全局规范组件行为时优先确认。
+- 不将尚未验证的结果描述为已经完成浏览器测试。
+- 不将尚未验证的结果描述为已经完成浏览器测试。
+
+## 十三、新组件接入检查清单
+
+- 标题使用统一缩放机制。
+- 是否使用统一标题档位。
+- 组件外层没有重复硬编码字号。
+- 组件外层没有重复硬编码字号。
+- 富文本使用统一富文本容器处理。
+- 文本对齐使用统一对齐类。
+- 不为文本对齐硬编码 `text-align: *`。
+- Flex 对齐按需使用 `u-flex-justify-*`。
+- 外层块间距与组件内 `margin` 没有重复叠加。
+- `u-text-block` 仅用于需要折行控制的位置。
+- `u-block-stack` 仅用于需要垂直控制的位置。
+- 媒体查询没有超出只按需覆盖。
+- 已检查跨设备字号。
+- 特殊字号或缩放有明确理由备注。
+- 不改动无关布局交互功能。
+- 不改动无关布局交互功能。
+
+## 十四、后续代码提交说明
+
+提交代码时，统一附上以下要求：
+按字体整改的顺序，所提供修改使 CSS 变量；不是硬写特殊值，也不要为每个位置写特殊变量。
+优先继承；每个新增变量提供使用场景，变更需要单独说明。
+检查覆盖、内部样式以及关联文件中的重复覆盖；保留合理的特殊值，并说明原因。
+检查原有的、内联、块级和组件间距；改动，无需变更 `base-v2.css`。
+提供可直接核对的完整修改区块并简要说明改动。
+如果跨文件、跨组件修改，需要同步确认；如果要调整、变更全局变量或组件行为，请先提出变更并确认。

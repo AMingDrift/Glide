@@ -16,7 +16,7 @@
           "type": "heading",
           "settings": {
             "heading": "Image banner",
-            "heading_size": "h0"
+            "heading_size": "medium"
           }
         },
         "text": {
@@ -93,6 +93,22 @@
         "view_all_link": "shopify://collections"
       }
     },
+    "collection_list_ccMBi4": {
+      "type": "collection-list",
+      "name": "t:featured_collections.name",
+      "settings": {
+        "color_scheme": "scheme-4",
+        "heading": "Collections",
+        "subheading": "Explore our curated collections.",
+        "collections": [],
+        "columns_mobile": "1",
+        "desktop_layout": "carousel",
+        "enable_autoplay": false,
+        "autoplay_interval": 4,
+        "show_view_all": true,
+        "view_all_link": ""
+      }
+    },
     "rich_text_custom": {
       "type": "rich-text",
       "blocks": {
@@ -145,7 +161,7 @@
         "button_QfNBhK",
         "media_mzehxY"
       ],
-      "name": "t:sections.rich-text-v2.presets.name",
+      "name": "t:sections.rich-text.presets.name",
       "settings": {
         "width": "am-page-width",
         "content_alignment": "center",
@@ -157,9 +173,21 @@
     "featured_product_main": {
       "type": "featured-product",
       "blocks": {
+        "sku_barcode_KAeFm9": {
+          "type": "sku_barcode",
+          "settings": {
+            "show_sku": true,
+            "show_barcode": true
+          }
+        },
         "vendor_TNHgQn": {
           "type": "vendor",
-          "settings": {}
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "open_in_new_tab": false,
+            "link": ""
+          }
         },
         "title_FkVQcH": {
           "type": "title",
@@ -188,7 +216,18 @@
         },
         "buy_buttons_bBKyi3": {
           "type": "buy_buttons",
-          "settings": {}
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient_form": false
+          }
+        },
+        "description_Na6HxA": {
+          "type": "description",
+          "settings": {
+            "collapsible": true,
+            "open_by_default": true
+          }
         },
         "text_with_icon_xegUd9": {
           "type": "text_with_icon",
@@ -197,21 +236,32 @@
             "text": "<p>Free shipping over $50</p>"
           }
         },
+        "custom_text_beLgNU": {
+          "type": "custom_text",
+          "settings": {
+            "heading": "Heading",
+            "heading_size": "medium",
+            "content": "<p>Content</p>"
+          }
+        },
         "view_details_Wh4niz": {
           "type": "view_details",
           "settings": {
-            "label": "View details"
+            "label": "Show more"
           }
         }
       },
       "block_order": [
+        "sku_barcode_KAeFm9",
         "vendor_TNHgQn",
         "title_FkVQcH",
         "price_cqqkDt",
         "stock_status_CdUA4g",
         "variant_picker_JDb4cT",
         "buy_buttons_bBKyi3",
+        "description_Na6HxA",
         "text_with_icon_xegUd9",
+        "custom_text_beLgNU",
         "view_details_Wh4niz"
       ],
       "name": "Featured product",
@@ -219,11 +269,98 @@
         "product": "the-3p-fulfilled-snowboard",
         "use_custom_color_scheme": false,
         "color_scheme": "scheme-4",
+        "desktop_width": "am-page-width",
         "enable_sticky_columns": true,
         "media_size": "media-size--medium",
         "media_layout": "grid",
+        "image_ratio": "standard",
         "enable_image_zoom": true,
+        "show_sound_control": true,
         "enable_video_looping": true
+      }
+    },
+    "featured_product_4CqcCc": {
+      "type": "featured-product",
+      "blocks": {
+        "vendor_hH8QmD": {
+          "type": "vendor",
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "open_in_new_tab": false,
+            "link": ""
+          }
+        },
+        "title_pxKTNX": {
+          "type": "title",
+          "settings": {
+            "heading_size": "medium"
+          }
+        },
+        "price_4FzcBM": {
+          "type": "price",
+          "settings": {
+            "heading_size": "large"
+          }
+        },
+        "stock_status_8mUFRa": {
+          "type": "stock_status",
+          "settings": {
+            "text_size": "medium"
+          }
+        },
+        "variant_picker_ThFzXK": {
+          "type": "variant_picker",
+          "settings": {
+            "style": "buttons",
+            "enable_color_swatches": false
+          }
+        },
+        "buy_buttons_X799Lk": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient_form": false
+          }
+        },
+        "text_with_icon_enhMy6": {
+          "type": "text_with_icon",
+          "settings": {
+            "icon": "shipping",
+            "text": ""
+          }
+        },
+        "view_details_YQzJCf": {
+          "type": "view_details",
+          "settings": {
+            "label": ""
+          }
+        }
+      },
+      "block_order": [
+        "vendor_hH8QmD",
+        "title_pxKTNX",
+        "price_4FzcBM",
+        "stock_status_8mUFRa",
+        "variant_picker_ThFzXK",
+        "buy_buttons_X799Lk",
+        "text_with_icon_enhMy6",
+        "view_details_YQzJCf"
+      ],
+      "name": "Featured product",
+      "settings": {
+        "product": "gift-card",
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "desktop_width": "am-page-width",
+        "enable_sticky_columns": true,
+        "media_size": "media-size--medium",
+        "media_layout": "carousel",
+        "image_ratio": "standard",
+        "enable_image_zoom": true,
+        "show_sound_control": false,
+        "enable_video_looping": false
       }
     },
     "featured_product_secondary": {
@@ -231,7 +368,12 @@
       "blocks": {
         "vendor_6VHq7E": {
           "type": "vendor",
-          "settings": {}
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "open_in_new_tab": false,
+            "link": ""
+          }
         },
         "title_r8TFC9": {
           "type": "title",
@@ -260,7 +402,11 @@
         },
         "buy_buttons_44dN4K": {
           "type": "buy_buttons",
-          "settings": {}
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient_form": false
+          }
         },
         "text_with_icon_8qhfJA": {
           "type": "text_with_icon",
@@ -291,10 +437,13 @@
         "product": "短袖t恤",
         "use_custom_color_scheme": false,
         "color_scheme": "",
+        "desktop_width": "am-page-width",
         "enable_sticky_columns": true,
         "media_size": "media-size--medium",
         "media_layout": "carousel",
+        "image_ratio": "standard",
         "enable_image_zoom": true,
+        "show_sound_control": false,
         "enable_video_looping": false
       }
     },
@@ -303,7 +452,12 @@
       "blocks": {
         "vendor_wG6Gff": {
           "type": "vendor",
-          "settings": {}
+          "settings": {
+            "link_to_vendor_collection": true,
+            "page": "",
+            "open_in_new_tab": false,
+            "link": ""
+          }
         },
         "title_mzJWBr": {
           "type": "title",
@@ -332,7 +486,11 @@
         },
         "buy_buttons_MVFGD9": {
           "type": "buy_buttons",
-          "settings": {}
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient_form": false
+          }
         },
         "text_with_icon_yzkq9R": {
           "type": "text_with_icon",
@@ -346,6 +504,14 @@
           "settings": {
             "label": "View details"
           }
+        },
+        "custom_text_hMnQJN": {
+          "type": "custom_text",
+          "settings": {
+            "heading": "",
+            "heading_size": "medium",
+            "content": ""
+          }
         }
       },
       "block_order": [
@@ -356,17 +522,21 @@
         "variant_picker_ByinP4",
         "buy_buttons_MVFGD9",
         "text_with_icon_yzkq9R",
-        "view_details_jE9EVz"
+        "view_details_jE9EVz",
+        "custom_text_hMnQJN"
       ],
       "name": "Featured product",
       "settings": {
         "product": "",
         "use_custom_color_scheme": false,
         "color_scheme": "",
+        "desktop_width": "am-page-width",
         "enable_sticky_columns": true,
         "media_size": "media-size--medium",
         "media_layout": "carousel",
+        "image_ratio": "standard",
         "enable_image_zoom": true,
+        "show_sound_control": false,
         "enable_video_looping": false
       }
     },
@@ -397,21 +567,6 @@
         "padding_top": 40,
         "padding_bottom": 0,
         "color_scheme": "scheme-1"
-      }
-    },
-    "featured_collection": {
-      "type": "featured-collection",
-      "settings": {
-        "color_scheme": "scheme-1",
-        "heading": "Featured products",
-        "subheading": "Curated picks for your next session.",
-        "collection": "automated-collection",
-        "products_to_show": 8,
-        "columns_mobile": "2",
-        "desktop_layout": "carousel",
-        "enable_autoplay": false,
-        "autoplay_interval": 4,
-        "show_view_all": false
       }
     },
     "collage": {
@@ -552,12 +707,13 @@
     "image_banner",
     "featured_collection_custom",
     "collection_list",
+    "collection_list_ccMBi4",
     "rich_text_custom",
     "featured_product_main",
+    "featured_product_4CqcCc",
     "featured_product_secondary",
     "featured_product_tertiary",
     "rich_text",
-    "featured_collection",
     "collage",
     "video",
     "multicolumn",

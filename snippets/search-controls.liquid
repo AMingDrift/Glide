@@ -18,16 +18,12 @@
         <span class="search-controls__filter-icon">
           {% render 'icon-filter', class: 'search-controls__filter-icon-svg', width: 16, height: 16 %}
         </span>
-        <span>{{ 'search.controls.filter' | t }}</span>
+        <span>{{ 'search.controls.filter' | t | escape }}</span>
       </button>
 
       <span class="search-controls__result-count">
         {% if search.terms != blank %}
-          {% if search.results_count == 1 %}
-            {{ 'search.results.subtitle_one' | t: terms: search.terms }}
-          {% else %}
-            {{ 'search.results.subtitle_other' | t: terms: search.terms, count: search.results_count }}
-          {% endif %}
+          {{ 'search.results.subtitle' | t: terms: search.terms, count: search.results_count | escape }}
         {% endif %}
       </span>
     </div>
@@ -35,8 +31,15 @@
     <div class="search-controls__top-right">
       {% if search.sort_options.size > 1 %}
         <div class="search-controls__sort-wrapper">
-          <span class="search-controls__sort-prefix">{{ 'search.controls.sort_by' | t }}:</span>
-          {% render 'components-select', name: 'sort_by', label_text: 'search.controls.sort_by', options: search.sort_options, current_value: current_sort_by, popup_alignment: 'end', wrapper_class: 'search-controls__sort' %}
+          <span class="search-controls__sort-prefix">{{ 'search.controls.sort_by' | t | escape }}:</span>
+          {% render 'components-select',
+            name: 'sort_by',
+            label_text: 'search.controls.sort_by',
+            options: search.sort_options,
+            current_value: current_sort_by,
+            popup_alignment: 'end',
+            wrapper_class: 'search-controls__sort'
+          %}
         </div>
       {% endif %}
     </div>
@@ -51,7 +54,7 @@
         {% for filter in search.filters %}
           <div
             class="search-controls__filter controls__filter"
-            data-filter-key="{{ filter.label | handleize }}-{{ filter.type }}"
+            data-filter-key="{{ filter.label | handleize | escape }}-{{ filter.type | escape }}"
           >
             {%- case filter.type -%}
               {%- when 'list' -%}
@@ -75,16 +78,16 @@
               {%- else -%}
                 <div class="search-controls__filter-options search-controls__filter-options--select">
                   <div class="search-controls__select-wrap">
-                    <select name="{{ filter.param_name }}">
-                      <option value="">{{ 'search.controls.filter_all' | t }}</option>
+                    <select name="{{ filter.param_name | escape }}">
+                      <option value="">{{ 'search.controls.filter_all' | t | escape }}</option>
                       {% for filter_value in filter.values %}
                         <option
-                          value="{{ filter_value.value }}"
+                          value="{{ filter_value.value | escape }}"
                           {% if filter_value.active %}
                             selected
                           {% endif %}
                         >
-                          {{ filter_value.label }}
+                          {{ filter_value.label | escape }}
                         </option>
                       {% endfor %}
                     </select>
@@ -111,7 +114,15 @@
           <div class="search-controls__active-facets">
             {% for filter in search.filters %}
               {%- for filter_value in filter.active_values -%}
-                {% render 'components-badge', href: filter_value.url_to_remove, label: filter.label, value: filter_value.label, removable: true, remove_aria_label: 'search.controls.remove_filter', t: filter, variant_class: 'search-controls__badge' %}
+                {% render 'components-badge',
+                  href: filter_value.url_to_remove,
+                  label: filter.label,
+                  value: filter_value.label,
+                  removable: true,
+                  remove_aria_label: 'search.controls.remove_filter',
+                  t: filter,
+                  variant_class: 'search-controls__badge'
+                %}
               {%- endfor -%}
 
               {%- if filter.type == 'price_range' -%}
@@ -130,17 +141,24 @@
                     {%- endif -%}
                   {% endcapture %}
 
-                  {% render 'components-badge', href: filter.url_to_remove, label: filter.label, value: price_range_text, removable: true, remove_aria_label: 'search.controls.remove_price_filter', variant_class: 'search-controls__badge' %}
+                  {% render 'components-badge',
+                    href: filter.url_to_remove,
+                    label: filter.label,
+                    value: price_range_text,
+                    removable: true,
+                    remove_aria_label: 'search.controls.remove_price_filter',
+                    variant_class: 'search-controls__badge'
+                  %}
                 {%- endif -%}
               {%- endif -%}
             {% endfor %}
           </div>
 
           <a
-            href="{{ routes.search_url }}?q={{ search.terms | url_encode }}"
+            href="{{ routes.search_url | escape }}?q={{ search.terms | url_encode | escape }}"
             class="search-controls__clear resource-controls__clear"
           >
-            {{ 'search.controls.clear_all' | t }}
+            {{ 'search.controls.clear_all' | t | escape }}
           </a>
         </div>
       {% endif %}
@@ -185,7 +203,6 @@
   }
 
   .search-controls__result-count {
-    font-size: 0.875rem;
     line-height: 1.4;
     opacity: 0.8;
   }
@@ -197,7 +214,7 @@
   }
 
   .search-controls__sort-prefix {
-    font-size: 0.75rem;
+    font-size: var(--body-font-size-small);
     line-height: 1.4;
     opacity: 0.7;
   }
@@ -233,7 +250,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.875rem;
   }
 
   .search-controls__filter-options--select .search-controls__select-wrap {
@@ -264,7 +280,7 @@
     border: 1px solid rgba(var(--color-foreground), 0.18);
     background-color: rgba(var(--color-background), 1);
     color: rgba(var(--color-foreground), 1);
-    font-size: 0.875rem;
+    font: inherit;
     line-height: 1.4;
     appearance: none;
     -webkit-appearance: none;
@@ -301,7 +317,6 @@
   }
 
   .search-controls__clear {
-    font-size: 0.875rem;
     text-decoration: underline;
     color: rgba(var(--color-link, var(--color-foreground)), 1);
     white-space: nowrap;
@@ -407,51 +422,50 @@
   })();
 {% endjavascript %}
 {% comment %}
+  This file has been rewritten to preserve the original behavior.
 
-This file has been rewritten to preserve the original behavior.
-
----
-Changes:
-- from: |-
-    {%
-                render 'components-select',
-                name: 'sort_by',
-                label_text: 'search.controls.sort_by' | t,
-                options: search.sort_options,
-                current_value: current_sort_by,
-                popup_alignment: 'end',
-                wrapper_class: 'search-controls__sort'
-              %}
-  to: "{% render 'components-select', name: 'sort_by', label_text: 'search.controls.sort_by',
-    options: search.sort_options, current_value: current_sort_by, popup_alignment:
-    'end', wrapper_class: 'search-controls__sort' %}"
-  position: 1440..1654
-- from: |-
-    {%
-                      render 'components-badge',
-                      href: filter_value.url_to_remove,
-                      label: filter.label,
-                      value: filter_value.label,
-                      removable: true,
-                      remove_aria_label: 'search.controls.remove_filter' | t: filter: filter.label, value: filter_value.label,
-                      variant_class: 'search-controls__badge'
-                    %}
-  to: "{% render 'components-badge', href: filter_value.url_to_remove, label: filter.label,
-    value: filter_value.label, removable: true, remove_aria_label: 'search.controls.remove_filter',
-    t: filter, variant_class: 'search-controls__badge' %}"
-  position: 4506..4740
-- from: |-
-    {%
+  ---
+  Changes:
+  - from: |-
+      {%
+                  render 'components-select',
+                  name: 'sort_by',
+                  label_text: 'search.controls.sort_by' | t,
+                  options: search.sort_options,
+                  current_value: current_sort_by,
+                  popup_alignment: 'end',
+                  wrapper_class: 'search-controls__sort'
+                %}
+    to: "{% render 'components-select', name: 'sort_by', label_text: 'search.controls.sort_by',
+      options: search.sort_options, current_value: current_sort_by, popup_alignment:
+      'end', wrapper_class: 'search-controls__sort' %}"
+    position: 1440..1654
+  - from: |-
+      {%
                         render 'components-badge',
-                        href: filter.url_to_remove,
+                        href: filter_value.url_to_remove,
                         label: filter.label,
-                        value: price_range_text | strip,
+                        value: filter_value.label,
                         removable: true,
-                        remove_aria_label: 'search.controls.remove_price_filter' | t,
+                        remove_aria_label: 'search.controls.remove_filter' | t: filter: filter.label, value: filter_value.label,
                         variant_class: 'search-controls__badge'
                       %}
-  to: "{% render 'components-badge', href: filter.url_to_remove, label: filter.label,
-    value: price_range_text, removable: true, remove_aria_label: 'search.controls.remove_price_filter',
-    variant_class: 'search-controls__badge' %}"
-  position: 5477..5698
+    to: "{% render 'components-badge', href: filter_value.url_to_remove, label: filter.label,
+      value: filter_value.label, removable: true, remove_aria_label: 'search.controls.remove_filter',
+      t: filter, variant_class: 'search-controls__badge' %}"
+    position: 4506..4740
+  - from: |-
+      {%
+                          render 'components-badge',
+                          href: filter.url_to_remove,
+                          label: filter.label,
+                          value: price_range_text | strip,
+                          removable: true,
+                          remove_aria_label: 'search.controls.remove_price_filter' | t,
+                          variant_class: 'search-controls__badge'
+                        %}
+    to: "{% render 'components-badge', href: filter.url_to_remove, label: filter.label,
+      value: price_range_text, removable: true, remove_aria_label: 'search.controls.remove_price_filter',
+      variant_class: 'search-controls__badge' %}"
+    position: 5477..5698
 {% endcomment %}

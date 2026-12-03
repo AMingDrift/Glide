@@ -1,16 +1,10 @@
 {% doc %}
-  Reusable pagination snippet.
+  Renders reusable pagination.
 
-  @param {paginate} paginate - Shopify paginate object from a {% paginate %} block.
-  @param {string} [wrapper_class] - Extra class on the nav wrapper.
-  @param {string} [list_class] - Extra class on the <ul> element.
-  @param {string} [anchor_id] - Optional id to append as hash (#id) to all links.
-
-  @example
-  {% paginate collection.products by section.settings.results_per_page %}
-    ...
-    {% render 'am-pagination', paginate: paginate %}
-  {% endpaginate %}
+  @param {paginate} paginate - Shopify pagination object.
+  @param {string} [wrapper_class] - Extra navigation classes.
+  @param {string} [list_class] - Extra list classes.
+  @param {string} [anchor_id] - Anchor ID without the hash.
 {% enddoc %}
 
 {% if paginate.pages > 1 %}
@@ -20,16 +14,17 @@
       assign anchor_suffix = '#' | append: anchor_id
     endif
   %}
+
   <nav
-    class="am-pagination{% if wrapper_class %} {{ wrapper_class }}{% endif %}"
+    class="am-pagination{% if wrapper_class %} {{ wrapper_class | escape }}{% endif %}"
     role="navigation"
-    aria-label="{{ 'general.pagination.label' | t }}"
+    aria-label="{{ 'general.pagination.label' | t | escape }}"
   >
-    <ul class="am-pagination__list{% if list_class %} {{ list_class }}{% endif %}">
+    <ul class="am-pagination__list{% if list_class %} {{ list_class | escape }}{% endif %}">
       {% if paginate.previous %}
         <li class="am-pagination__item am-pagination__item--prev">
           <a
-            href="{{ paginate.previous.url }}{{ anchor_suffix }}"
+            href="{{ paginate.previous.url | append: anchor_suffix | escape }}"
             class="am-pagination__link button--pill"
           >
             <span
@@ -38,7 +33,7 @@
             >
               {% render 'icon-chevron-left', class: 'am-pagination__icon-svg', width: 16, height: 16 %}
             </span>
-            <span>{{ 'general.pagination.previous' | t }}</span>
+            <span>{{ 'general.pagination.previous' | t | escape }}</span>
           </a>
         </li>
       {% endif %}
@@ -47,17 +42,17 @@
         <li class="am-pagination__item">
           {% if part.is_link %}
             <a
-              href="{{ part.url }}{{ anchor_suffix }}"
+              href="{{ part.url | append: anchor_suffix | escape }}"
               class="am-pagination__link button--pill"
             >
-              {{ part.title }}
+              {{ part.title | escape }}
             </a>
           {% else %}
             <span
               class="am-pagination__link button--pill button--pill--active"
               aria-current="page"
             >
-              {{ part.title }}
+              {{ part.title | escape }}
             </span>
           {% endif %}
         </li>
@@ -66,10 +61,10 @@
       {% if paginate.next %}
         <li class="am-pagination__item am-pagination__item--next">
           <a
-            href="{{ paginate.next.url }}{{ anchor_suffix }}"
+            href="{{ paginate.next.url | append: anchor_suffix | escape }}"
             class="am-pagination__link button--pill"
           >
-            <span>{{ 'general.pagination.next' | t }}</span>
+            <span>{{ 'general.pagination.next' | t | escape }}</span>
             <span
               aria-hidden="true"
               class="am-pagination__icon am-pagination__icon--right"

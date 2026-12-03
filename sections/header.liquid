@@ -60,7 +60,7 @@
           <a
             href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
             class="am-header__icon am-header__icon--account small-hide"
-            aria-label="Account"
+            aria-label="{{ 'customer.account.title' | t | escape }}"
           >
             <span class="am-header__icon-inner">
               {% render 'icon-account' %}
@@ -73,7 +73,7 @@
             <button
               type="button"
               class="am-header__icon am-header__icon--search"
-              aria-label="{{ 'search.general.title' | t }}"
+              aria-label="{{ 'search.general.title' | t | escape }}"
             >
               <span class="am-header__icon-inner">
                 {% render 'icon-search' %}
@@ -92,7 +92,7 @@
             <button
               type="button"
               class="am-header__icon am-header__icon--cart"
-              aria-label="{{ 'cart.items.heading' | t }}"
+              aria-label="{{ 'cart.general.title' | t | escape }}"
             >
               <span class="am-header__icon-inner">
                 {% render 'icon-cart' %}
@@ -108,19 +108,15 @@
   </div>
 </header>
 
-{%- comment -%}
-  Header Drawer：使用通用 am-drawer 组件
-{%- endcomment -%}
-
 {% capture header_drawer_body %}
   {% if section.settings.main_menu != blank %}
-  {% render 'am-header-nav-mobile',
-    menu: section.settings.main_menu,
-    enable_country: section.settings.enable_country_selector,
-    enable_language: section.settings.enable_language_selector,
-    show_account_icon: section.settings.show_account_icon
-  %}
-{% endif %}
+    {% render 'am-header-nav-mobile',
+      menu: section.settings.main_menu,
+      enable_country: section.settings.enable_country_selector,
+      enable_language: section.settings.enable_language_selector,
+      show_account_icon: section.settings.show_account_icon
+    %}
+  {% endif %}
 {% endcapture %}
 
 {% render 'am-drawer',
@@ -181,6 +177,10 @@
     cursor: pointer;
     text-decoration: none;
     border: none;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
   }
 
   .am-header__icon-inner {
@@ -235,7 +235,7 @@
   .am-header__drawer-search {
     display: block;
     padding: 0.5rem 0;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size);
     text-decoration: none;
     color: rgba(var(--color-foreground), 0.9);
   }
@@ -331,19 +331,19 @@
 
 {% schema %}
 {
-  "name": "Header",
+  "name": "t:sections.header.name",
   "class": "am-header-section",
   "settings": [
     {
       "type": "checkbox",
       "id": "use_custom_color_scheme",
-      "label": "Use custom color scheme",
+      "label": "t:sections.all.settings.use_custom_color_scheme.label",
       "default": true
     },
     {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "t:sections.all.colors.label",
       "default": "scheme-1",
       "visible_if": "{{ section.settings.use_custom_color_scheme }}"
     },
@@ -366,18 +366,18 @@
     {
       "type": "checkbox",
       "id": "enable_sticky_header",
-      "label": "Enable sticky header",
+      "label": "t:sections.header.settings.enable_sticky_header.label",
       "default": false
     },
     {
       "type": "image_picker",
       "id": "logo",
-      "label": "Logo image"
+      "label": "t:sections.header.settings.logo.label"
     },
     {
       "type": "range",
       "id": "logo_width_desktop",
-      "label": "Desktop logo width",
+      "label": "t:sections.header.settings.logo_width_desktop.label",
       "min": 40,
       "max": 250,
       "step": 5,
@@ -387,7 +387,7 @@
     {
       "type": "range",
       "id": "logo_width_mobile",
-      "label": "Mobile logo width",
+      "label": "t:sections.header.settings.logo_width_mobile.label",
       "min": 40,
       "max": 250,
       "step": 5,
@@ -397,51 +397,51 @@
     {
       "type": "link_list",
       "id": "main_menu",
-      "label": "Main menu"
+      "label": "t:sections.header.settings.main_menu.label"
     },
     {
       "type": "header",
-      "content": "Icons"
+      "content": "t:sections.header.settings.icons_header.content"
     },
     {
       "type": "checkbox",
       "id": "show_search_icon",
-      "label": "Show search icon",
+      "label": "t:sections.header.settings.show_search_icon.label",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_cart_icon",
-      "label": "Show cart icon",
+      "label": "t:sections.header.settings.show_cart_icon.label",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_account_icon",
-      "label": "Show account icon",
+      "label": "t:sections.header.settings.show_account_icon.label",
       "default": true
     },
     {
       "type": "header",
-      "content": "Localization"
+      "content": "t:sections.header.settings.localization_header.content"
     },
     {
       "type": "paragraph",
-      "content": "Configure country and language selectors for the header and mobile menu."
+      "content": "t:sections.header.settings.localization_help.content"
     },
     {
       "type": "checkbox",
       "id": "enable_country_selector",
       "default": false,
-      "label": "Enable country selector",
-      "info": "Show a country selector in the header and mobile menu."
+      "label": "t:sections.header.settings.enable_country_selector.label",
+      "info": "t:sections.header.settings.enable_country_selector.info"
     },
     {
       "type": "checkbox",
       "id": "enable_language_selector",
       "default": false,
-      "label": "Enable language selector",
-      "info": "Show a language selector in the header and mobile menu."
+      "label": "t:sections.header.settings.enable_language_selector.label",
+      "info": "t:sections.header.settings.enable_language_selector.info"
     }
   ],
   "blocks": []

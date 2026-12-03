@@ -1,18 +1,18 @@
-{% comment %} snippets/am-header-nav-desktop.liquid {% endcomment %}
 {% doc %}
-  Desktop navigation for header (multi-level).
+  Renders the desktop header navigation.
 
-  Renders the main navigation menu for desktop, supporting nested links
-  (link.links) up to multiple levels using a recursive item snippet.
+  @param {linklist} menu - The navigation menu to render.
 {% enddoc %}
 
 {% if menu and menu.links.size > 0 %}
-  <nav class="am-header__nav" aria-label="Main navigation">
-    {%- comment -%} 左箭头按钮，使用 icon-chevron-left {%- endcomment -%}
+  <nav
+    class="am-header__nav"
+    aria-label="{{ 'navigation.header.aria_label' | t | escape }}"
+  >
     <button
       type="button"
       class="am-header__scroll-btn am-header__scroll-btn--left"
-      aria-label="Scroll navigation left"
+      aria-label="{{ 'navigation.header.scroll_left' | t | escape }}"
       hidden
     >
       <span aria-hidden="true" class="am-header__scroll-icon">
@@ -20,7 +20,6 @@
       </span>
     </button>
 
-    {%- comment -%} 中间横向可滚动区域 {%- endcomment -%}
     <div class="am-header__center-scroll-area">
       <ul class="am-header__nav-list am-header__nav-list--level-1" role="list">
         {% for link in menu.links %}
@@ -29,11 +28,10 @@
       </ul>
     </div>
 
-    {%- comment -%} 右箭头按钮，使用 icon-chevron-right {%- endcomment -%}
     <button
       type="button"
       class="am-header__scroll-btn am-header__scroll-btn--right"
-      aria-label="Scroll navigation right"
+      aria-label="{{ 'navigation.header.scroll_right' | t | escape }}"
       hidden
     >
       <span aria-hidden="true" class="am-header__scroll-icon">
@@ -83,7 +81,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.25rem;
-      font-size: 0.875rem;
+      font-size: var(--body-font-size);
       padding-block: 0.25rem;
     }
 
@@ -231,7 +229,7 @@
       justify-content: space-between;
       width: 100%;
       padding: 0.25rem 0;
-      font-size: 0.85rem;
+      font-size: var(--body-font-size);
       white-space: nowrap;
       text-decoration: none;
       color: rgba(var(--color-foreground), 0.9);
@@ -243,7 +241,8 @@
       position: relative;
     }
 
-    .am-header__nav-submenu-link[aria-current='page'] .am-header__nav-submenu-link-text {
+    .am-header__nav-submenu-link[aria-current='page'] .am-header__nav-submenu-link-text,
+    .am-header__nav-submenu-link-text[aria-current='page'] {
       font-weight: 600;
     }
 

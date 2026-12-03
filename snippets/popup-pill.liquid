@@ -1,14 +1,17 @@
 {% doc %}
+  TODO: 涉及到翻译key的统一使用_t
   Renders a reusable pill-style popup as a Web Component wrapping <details> and <summary>.
 
   这是一个纯 UI 组件，不关心具体数据。
   建议通过参数 `content` 传入已经渲染好的 HTML/Liquid 内容。
 
   @param {string} [summary_class] - 额外加在 <summary> 上的 class，用于复用通用按钮样式
-  @param {string} summary_label - Accessible label for the summary, used for aria-label.
+  @param {string} [summary_label] - Literal or already-translated summary label.
+  @param {string} [summary_label_t] - Summary translation key. Takes precedence over summary_label.
+  @param {string} [popup_label] - Literal or already-translated popup label.
+  @param {string} [popup_label_t] - Popup translation key. Takes precedence over popup_label.
   @param {string} summary_text - Visible text for the summary button.
   @param {string} [summary_icon] - Optional icon type. Currently supports "globe".
-  @param {string} [popup_label] - Accessible label for the popup content, used on the popup container.
   @param {string} [variant_class] - Extra class name to apply to the root component for styling variants.
   @param {string} [popup_alignment] - Alignment of the popup: "start" or "end". Defaults to "end".
   @param {string} [content] - 已经渲染好的 popup 内容（通过 capture 传入）。
@@ -56,6 +59,19 @@
     endif
   endif
 %}
+
+{% liquid
+  assign resolved_summary_label = summary_label
+  if summary_label_t != blank
+    assign resolved_summary_label = summary_label_t | t
+  endif
+
+  assign resolved_popup_label = popup_label
+  if popup_label_t != blank
+    assign resolved_popup_label = popup_label_t | t
+  endif
+%}
+
 <popup-pill
   class="popup-pill-root{% if variant_class %} {{ variant_class }}{% endif %} popup-pill-root--align-{{ alignment }}"
   data-default-align="{{ alignment }}"
@@ -68,7 +84,7 @@
   <details class="popup-pill" aria-haspopup="dialog">
     <summary
       class="popup-pill__summary{% if summary_class %} {{ summary_class }}{% endif %}"
-      aria-label="{{ summary_label }}"
+      aria-label="{{ resolved_summary_label | escape_once }}"
     >
       {% if summary_icon == 'globe' %}
         <span class="popup-pill__icon" aria-hidden="true">
@@ -101,7 +117,7 @@
     <div
       class="popup-pill__popup am-surface--floating"
       role="dialog"
-      aria-label="{{ popup_label }}"
+      aria-label="{{ resolved_popup_label | escape_once }}"
       style="
         --popup-pill-z-index: {% if is_header %}var(--z-index-header-popup){% else %}var(--z-index-popup){% endif %};
         {% if max_height %}max-height: {{ max_height }}px; overflow-y: auto;{% endif %}
@@ -115,16 +131,18 @@
 {% stylesheet %}
   .popup-pill-root {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
   }
 
   .popup-pill {
     position: relative;
-    display: inline-block;
+    display: block;
   }
 
   .popup-pill__summary {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 0.5rem;
     cursor: pointer;
@@ -176,8 +194,9 @@
   }
 
   .popup-pill__current {
-    font-size: 0.8125rem;
-    line-height: 1.25;
+    font-size: var(--body-font-size-small);
+    line-height: var(--line-height-button);
+    transform: translateY(1px);
   }
 
   .popup-pill__popup {

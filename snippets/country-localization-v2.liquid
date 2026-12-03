@@ -1,21 +1,7 @@
 {% doc %}
-  Renders a reusable country/region selector using the Shopify localization form.
+  Renders a reusable country or region selector.
 
-  This snippet is self-contained: it includes <localization-form> and the
-  {% form 'localization' %} tag, so you can render it directly in any section
-  (announcement bar, footer, header drawer, etc.).
-
-  It delegates the trigger and popup UI to the `popup-pill` snippet. The
-  country list itself is rendered inside the popup and submitted through the
-  localization form.
-
-  Visibility (for example, hiding on small or medium screens) should be
-  handled by the outer container, not inside this snippet.
-
-  @param {string} [id] - Optional id for the localization form. Defaults to "CountryFormDefault".
-
-  @example
-  {% render 'country-localization-v2', id: 'AnnouncementCountryForm' %}
+  @param {string} [id] - The localization form ID. Defaults to CountryFormDefault.
 {% enddoc %}
 
 {% liquid
@@ -26,18 +12,22 @@
   <localization-form class="lan-local-form">
     {%- form 'localization', id: form_id, class: 'lan-local-form__inner' -%}
       {%- capture popup_content -%}
-        <ul class="lan-local__list" role="listbox" aria-label="Country or region">
+        <ul
+          class="lan-local__list"
+          role="listbox"
+          aria-label="{{ 'localization.country_label' | t | escape }}"
+        >
           {% for country in localization.available_countries %}
             <li class="lan-local__item" role="none">
               <button
                 type="submit"
                 name="country_code"
-                value="{{ country.iso_code }}"
+                value="{{ country.iso_code | escape }}"
                 class="lan-local__option{% if country.iso_code == localization.country.iso_code %} lan-local__option--active{% endif %}"
                 role="option"
                 aria-selected="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
               >
-                {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                {{ country.name | escape }} ({{ country.currency.iso_code | escape }} {{ country.currency.symbol | escape }})
               </button>
             </li>
           {% endfor %}
@@ -46,7 +36,17 @@
 
       <span hidden data-popup-content-length="{{ popup_content | strip | size }}"></span>
 
-      {% render 'popup-pill', summary_label: 'Country or region', summary_text: localization.country.name, append: ')', summary_icon: 'globe', popup_label: 'Country or region', popup_alignment: 'end', max_height: 260, elevate_to_body: true, content: popup_content, is_header: true %}
+      {% render 'popup-pill',
+        summary_label_t: 'localization.country_label',
+        summary_text: localization.country.name,
+        summary_icon: 'globe',
+        popup_label_t: 'localization.country_label',
+        popup_alignment: 'end',
+        max_height: 260,
+        elevate_to_body: true,
+        content: popup_content,
+        is_header: true
+      %}
     {%- endform -%}
   </localization-form>
 {%- endif -%}
@@ -67,6 +67,11 @@
     padding: 0.25rem;
     max-height: 12rem;
     overflow-y: auto;
+    font-family: var(--font-body-family);
+    font-size: var(--body-font-size-small);
+    font-style: var(--font-body-style);
+    font-weight: var(--font-body-weight);
+    line-height: var(--line-height-body);
   }
 
   .lan-local__item {
@@ -82,10 +87,12 @@
     width: 100%;
     padding-inline: 0.5rem;
     padding-block: 0.375rem;
-    text-align: left;
-    font-size: 0.8125rem;
-    line-height: 1.25;
-    font-weight: normal;
+    text-align: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    line-height: var(--line-height-button);
     border-radius: 0.375rem;
     background: transparent;
     border: 0;

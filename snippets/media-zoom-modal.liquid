@@ -1,32 +1,20 @@
 {% doc %}
   Fullscreen media zoom modal as a web component.
 
-  Replaces the previous data-attribute + global script implementation
-  with a self-contained <media-zoom-modal> custom element.
-
-  @param {string} section_id - Current section id, usually section.id
-  @param {string} [scheme_id] - Optional color scheme identifier
-  @param {string} [section_scheme_id] - Fallback color scheme when scheme_id is not provided
-  @param {string} [root_selector] - Optional root container selector
-  @param {string} main_media_selector - Selector for the main media wrapper
-  @param {string} media_item_selector - Selector for each media item wrapper
-  @param {string} [thumb_selector] - Selector for thumbnail items
-  @param {string} [zoom_trigger_selector] - Selector for zoom trigger elements
-  @param {string} [media_layout] - Layout type, e.g. 'carousel' or 'grid'
-
-  @example
-  {% render 'media-zoom-modal',
-    section_id: section.id,
-    scheme_id: section.settings.color_scheme,
-    main_media_selector: '[data-main-media]',
-    media_item_selector: '[data-media-item]',
-    thumb_selector: '[data-media-thumb]',
-    zoom_trigger_selector: '[data-media-zoom-trigger]',
-    media_layout: 'grid'
-  %}
+  @param {string} section_id - Current section id
+  @param {string} [scheme_id] - Color scheme
+  @param {string} [section_scheme_id] - Fallback color scheme
+  @param {string} [root_selector] - Root selector
+  @param {string} main_media_selector - Main media selector
+  @param {string} media_item_selector - Media item selector
+  @param {string} [thumb_selector] - Thumbnail selector
+  @param {string} [zoom_trigger_selector] - Zoom trigger selector
+  @param {string} [media_layout] - Media layout
 {% enddoc %}
 
 {%- assign scheme_id_resolved = scheme_id | default: section_scheme_id -%}
+{%- assign previous_image_label = 'products.product.media.previous_image' | t -%}
+{%- assign next_image_label = 'products.product.media.next_image' | t -%}
 
 <media-zoom-modal
   class="media-zoom-modal color-scheme-{{ scheme_id_resolved }}"
@@ -40,11 +28,12 @@
 >
   <dialog class="media-zoom-modal__dialog-root">
     <div class="media-zoom-modal__backdrop" data-media-zoom-modal-close></div>
+
     <div class="media-zoom-modal__dialog">
       <button
         type="button"
         class="media-zoom-modal__close"
-        aria-label="Close"
+        aria-label="{{ 'general.accessibility.close' | t | escape }}"
         data-media-zoom-modal-close
       >
         <svg
@@ -70,20 +59,18 @@
           data-media-zoom-modal-media-container
         ></div>
 
-        {%- comment -%} 左侧：上一张 {%- endcomment -%}
         <div
           class="media-zoom-modal__nav media-zoom-modal__nav--prev"
           data-media-zoom-modal-prev
         >
-          {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: 'Previous image' %}
+          {% render 'ui-circle-arrow-button', direction: 'prev', aria_label: previous_image_label %}
         </div>
 
-        {%- comment -%} 右侧：下一张 {%- endcomment -%}
         <div
           class="media-zoom-modal__nav media-zoom-modal__nav--next"
           data-media-zoom-modal-next
         >
-          {% render 'ui-circle-arrow-button', direction: 'next', aria_label: 'Next image' %}
+          {% render 'ui-circle-arrow-button', direction: 'next', aria_label: next_image_label %}
         </div>
       </div>
     </div>

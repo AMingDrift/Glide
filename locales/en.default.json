@@ -9,6 +9,14 @@
  */
 {
   "general": {
+    "accessibility": {
+      "close_notification": "Close notification",
+      "close": "Close",
+      "breadcrumbs": "Breadcrumbs"
+    },
+    "media": {
+      "video_not_supported": "Your browser does not support the video tag."
+    },
     "password_page": {
       "login_form_heading": "Enter store using password:",
       "login_password_button": "Enter using password",
@@ -20,10 +28,15 @@
       "powered_by_shopify_html": "This shop will be powered by {{ shopify }}"
     },
     "social": {
+      "share_label": "Share:",
+      "follow_label": "Follow us:",
       "alt_text": {
         "share_on_facebook": "Share on Facebook",
         "share_on_twitter": "Share on X",
-        "share_on_pinterest": "Pin on Pinterest"
+        "share_on_pinterest": "Pin on Pinterest",
+        "share_via_email": "Share via email",
+        "share_via_whatsapp": "Share via WhatsApp",
+        "share_via_sms": "Share via SMS"
       },
       "links": {
         "twitter": "X (Twitter)",
@@ -68,13 +81,16 @@
   },
   "newsletter": {
     "label": "Email",
-    "success": "Thanks for subscribing",
-    "button_label": "Subscribe"
+    "success": "Thanks for subscribing!",
+    "button_label": "Subscribe",
+    "email_placeholder": "Your email",
+    "button": {
+      "label": "Subscribe"
+    }
   },
   "accessibility": {
     "skip_to_text": "Skip to content",
     "skip_to_product_info": "Skip to product information",
-    "close": "Close",
     "unit_price_separator": "per",
     "vendor": "Vendor:",
     "error": "Error",
@@ -87,14 +103,23 @@
     "total_reviews": "total reviews",
     "star_reviews_info": "{{ rating_value }} out of {{ rating_max }} stars",
     "collapsible_content_title": "Collapsible content",
-    "complementary_products": "Complementary products",
-    "breadcrumbs": "Breadcrumbs"
+    "complementary_products": "Complementary products"
   },
   "blogs": {
     "article": {
+      "meta": {
+        "by_author": "By {{ author }}"
+      },
+      "sidebar": {
+        "aria_label": "Article sidebar"
+      },
+      "table_of_contents": {
+        "title": "Table of contents"
+      },
       "blog": "Blog",
       "read_more_title": "Read more: {{ title }}",
       "comments": {
+        "title": "Comments",
         "one": "{{ count }} comment",
         "other": "{{ count }} comments"
       },
@@ -127,14 +152,36 @@
   },
   "onboarding": {
     "product_title": "Example product title",
-    "collection_title": "Your collection's name"
+    "collection_title": "Your collection's name",
+    "variant_color": "Color",
+    "variant_size": "Size",
+    "variant_black": "Black",
+    "variant_white": "White",
+    "variant_sand": "Sand",
+    "variant_size_xs": "XS",
+    "variant_size_s": "S",
+    "variant_size_m": "M",
+    "variant_size_l": "L"
   },
   "products": {
     "product": {
+      "description": "Description",
+      "sku_label": "SKU:",
+      "barcode_label": "Barcode:",
+      "view_details": "View details",
+      "placeholder": {
+        "vendor": "Brand name",
+        "title": "Featured product title",
+        "custom_text": {
+          "heading": "Product highlights",
+          "content": "Highlight key benefits, materials, or use cases here to help customers make a confident decision."
+        }
+      },
+      "save_percentage": "SAVE {{ percentage }}%",
+      "buy_it_now": "Buy it now",
       "add_to_cart": "Add to cart",
       "choose_options": "Choose options",
       "choose_product_options": "Choose options for {{ product_name }}",
-      "description": "Description",
       "inventory_in_stock": "In stock",
       "inventory_in_stock_show_count": "{{ quantity }} in stock",
       "inventory_low_stock": "Low stock",
@@ -152,7 +199,14 @@
         "image_available": "Image {{ index }} is now available in gallery view",
         "open_media": "Open media {{ index }} in modal",
         "play_model": "Play 3D Viewer",
-        "play_video": "Play video"
+        "play_video": "Play video",
+        "pause_video": "Pause video",
+        "sound_control": "Video sound control",
+        "thumbnails_label": "Product media thumbnails",
+        "scroll_thumbnails_up": "Scroll thumbnails up",
+        "scroll_thumbnails_down": "Scroll thumbnails down",
+        "previous_image": "Previous image",
+        "next_image": "Next image"
       },
       "nested_label": "{{ title }} for {{ parent_title }}",
       "quantity": {
@@ -242,12 +296,21 @@
     }
   },
   "collections": {
+    "general": {
+      "empty": "No products found in this collection.",
+      "no_context": "No collection context available for this template.",
+      "view_all": "View all products"
+    },
     "controls": {
+      "product_count_all": {
+        "one": "Showing {{ count }} product",
+        "other": "Showing {{ count }} products"
+      },
+      "product_count_partial": {
+        "one": "Showing {{ count }} of {{ total }} products",
+        "other": "Showing {{ count }} of {{ total }} products"
+      },
       "filter": "Filter",
-      "product_count_all_one": "Showing 1 product",
-      "product_count_all_other": "Showing {{ count }} products",
-      "product_count_partial_one": "Showing 1 of {{ total }} products",
-      "product_count_partial_other": "Showing {{ count }} of {{ total }} products",
       "sort_by": "Sort by",
       "view_mode": "View mode",
       "view_list": "List view",
@@ -260,10 +323,43 @@
     "list_filter": {
       "selected_count": "{{ count }} selected",
       "reset": "Reset"
+    },
+    "price_filter": {
+      "title": "Price",
+      "label": "Price filter",
+      "min": "Min",
+      "max": "Max"
+    },
+    "list": {
+      "general": {
+        "title": "Collections",
+        "none_selected": "No collections selected."
+      },
+      "view_all": "View all collections",
+      "product_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      }
     }
   },
+  "collection_listing": {
+    "title": "Collections",
+    "view_all": "View all collections",
+    "empty": "No collections found.",
+    "none_selected": "No collections selected.",
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next"
+  },
   "cart": {
-    "items": {
+    "general": {
+      "title": "Cart"
+    },
+    "items": { 
       "heading": "Cart",
       "empty": "Your cart is currently empty.",
       "continue_shopping": "Continue shopping",
@@ -278,12 +374,12 @@
       "remove": "Remove item",
       "subtotal": "Subtotal",
       "view_cart": "View cart",
-      "checkout": "Checkout"
+      "checkout": "Checkout",
+      "close_drawer": "Close cart"
     },
     "summary": {
       "aria_label": "Cart summary",
       "heading": "Order summary",
-      "subtotal": "Subtotal",
       "discount": "Discount",
       "estimated_total": "Estimated total",
       "taxes_included_and_shipping_at_checkout": "Tax included. Shipping calculated at checkout.",
@@ -295,11 +391,16 @@
       "discount_code_label": "Enter discount code",
       "discount_code_placeholder": "Enter code",
       "discount_code_apply": "Apply",
-      "discount_code_help": "Discounts will be applied at checkout.",
+      "discount_code_help": "Discounts will be applied at checkout."
     },
-    "toast": {
+    "errors": {
       "update_error": "Cart update failed. Please try again.",
-      "quantity_exceeds_stock": "Only %{quantity} items are available in stock."
+      "quantity_exceeds_stock": "Only {{ quantity }} items are available in stock.",
+      "quantity_exceeds_stock_fallback": "The quantity you selected exceeds available stock.",
+      "discount_invalid": "Discount invalid. Please make sure the discount details are correct."
+    },
+    "notification": {
+      "discount_applied": "Discount applied!"
     }
   },
   "footer": {
@@ -307,9 +408,6 @@
       "aria_label": "Footer menu"
     },
     "newsletter": {
-      "success": "Thanks for subscribing!",
-      "email_placeholder": "Your email",
-      "submit": "Subscribe",
       "email_label": "Email address",
       "button": "Subscribe"
     },
@@ -367,6 +465,7 @@
   },
   "sections": {
     "announcements": {
+      "position": "Announcement {{ index }} of {{ total }}",
       "previous_announcement": "Previous announcement",
       "next_announcement": "Next announcement",
       "carousel": "Carousel",
@@ -476,9 +575,9 @@
     }
   },
   "localization": {
-    "country_label": "Country/region",
+    "country_label": "Country or region",
     "language_label": "Language",
-    "language_region_label": "Language & region",
+    "language_region_label": "Language and region",
     "update_language": "Update language",
     "update_country": "Update country/region",
     "search": "Search",
@@ -526,7 +625,7 @@
     },
     "log_in": "Log in",
     "login": {
-      "title": "Log in",
+      "title": "Log in"
     },
     "log_out": "Log out",
     "login_page": {
@@ -612,6 +711,14 @@
       "expiration_date": "Expires {{ expires_on }}",
       "copy_code_success": "Code copied successfully",
       "expired": "Expired"
+    },
+    "recipient": {
+      "checkbox": "I want to send this as a gift",
+      "email_label": "Recipient email",
+      "name_label": "Recipient name (optional)",
+      "message_label": "Message (optional)",
+      "send_on_label": "Send on (optional)",
+      "send_on_help": "Choose a date to email the gift card to the recipient."
     }
   },
   "recipient": {
@@ -635,6 +742,13 @@
     "drawer": {
       "aria_label": "Main navigation",
       "back": "Back"
+    },
+    "header": {
+      "open_menu": "Open menu",
+      "close_menu": "Close menu",
+      "aria_label": "Main navigation",
+      "scroll_left": "Scroll navigation left",
+      "scroll_right": "Scroll navigation right"
     }
   },
   "search": {
@@ -645,10 +759,17 @@
       "clear": "Clear search",
       "close_drawer": "Close search drawer"
     },
+    "tabs": {
+      "products": "Products",
+      "articles": "Blog posts",
+      "pages": "Pages"
+    },
     "results": {
-      "subtitle_one": "Showing 1 result for “{{ terms }}”",
-      "subtitle_other": "Showing {{ count }} results for “{{ terms }}”",
-      "empty": "No results found for your search."
+      "empty": "No results found for your search.",
+      "subtitle": {
+        "one": "Showing {{ count }} result for “{{ terms }}”",
+        "other": "Showing {{ count }} results for “{{ terms }}”"
+      }
     },
     "controls": {
       "filter": "Filter",

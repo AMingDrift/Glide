@@ -75,8 +75,10 @@
   font-size: 16px;
 
   /* 字体基准值 */
-  --heading-base-size: 2rem;
-  --body-base-size: 0.875rem;
+  /* 全局字号缩放由主题设置控制，字号档位及移动端缩放仍由本文件管理。 */
+  /* Dawn 标题比例已除以正文比例，乘回正文比例后得到独立的标题设置比例。 */
+  --heading-base-size: calc(2rem * var(--font-body-scale) * var(--font-heading-scale));
+  --body-base-size: calc(0.875rem * var(--font-body-scale));
 
   /* 容器 padding */
   --padding-content-full-width: 32px;
@@ -88,11 +90,6 @@
 
   /* 文本最大宽度 */
   --max-width-block-text: 950px;
-
-  /* TODO: use {{}} to get font-family from shopify theme.liquid */
-  --body-font-family: "DM Sans", sans-serif;
-  --body-font-style: normal;
-  --body-font-weight: 400;
 
   /* 标题字号（根据基准 + scale 计算） */
   --heading-font-size-small: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 0.7);
@@ -136,10 +133,10 @@
 }
 
 body {
-  font-family: var(--body-font-family);
+  font-family: var(--font-body-family);
   font-size: var(--body-font-size);
-  font-style: var(--body-font-style);
-  font-weight: var(--body-font-weight);
+  font-style: var(--font-body-style);
+  font-weight: var(--font-body-weight);
   line-height: var(--line-height-body);
   overflow-x: hidden;
   overflow-y: scroll; /* 固定纵向滚动条，避免因滚动条出现/消失导致 layout shift */
@@ -253,7 +250,6 @@ ol {
 }
 .text--medium {
   font-size: var(--body-font-size);
-  line-height: 1.6;
 }
 .text--large {
   font-size: var(--body-font-size-large);
@@ -287,8 +283,8 @@ ol {
 /* 用于统一换行与字距，例如在 rich-text / article 等位置复用 */
 
 .u-text-block {
-  word-break: break-word;
-  letter-spacing: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 /* 5.7 导航/重要链接 + RTE 链接：统一的细下划线风格 */
