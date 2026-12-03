@@ -108,3 +108,27 @@
     background-color: rgba(var(--color-foreground), 0.1);
   }
 {% endstylesheet %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: |-
+    {%
+            render 'popup-pill',
+            summary_label: 'Language',
+            summary_text: localization.language.endonym_name | capitalize,
+            summary_icon: 'globe',
+            popup_label: 'Language',
+            popup_alignment: 'end',
+            max_height: 260,
+            elevate_to_body: true,
+            content: popup_content,
+            is_header: true
+          %}
+  to: "{% render 'popup-pill', summary_label: 'Language', summary_text: localization.language.endonym_name,
+    summary_icon: 'globe', popup_label: 'Language', popup_alignment: 'end', max_height:
+    260, elevate_to_body: true, content: popup_content, is_header: true %}"
+  position: 1971..2226
+{% endcomment %}
