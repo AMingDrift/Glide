@@ -55,7 +55,7 @@
       </div>
     {% endif %}
 
-    <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}">
+    <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}{% if has_sidebar and section.settings.sidebar_position == 'left' %} am-main-article__inner--sidebar-left{% endif %}">
       <am-sticky-columns
         data-min-width="1024"
         data-sticky-selectors='
