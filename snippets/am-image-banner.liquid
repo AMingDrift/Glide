@@ -1,43 +1,41 @@
 {% doc %}
-  am-image-banner
+  Renders an image banner with an overlay and optional caption, heading, HTML text, and button.
 
-通用图片 Banner：背景图 + 叠加遮罩 + 文案（caption / heading / text / button）。
-
-Params：
-- desktop_image
-- mobile_image
-- height_px           整个容器高度（px）
-- color_scheme        颜色方案（可选）
-- overlay_opacity     0–100
-- content_alignment   left / center / right（文字对齐）
-- horizontal          left / center / right（内容块水平位置）
-- vertical            top / center / bottom（内容块垂直位置）
-- offset_x / offset_y 内容偏移（px）
-- wrapper_class       外层额外 class
-- caption             小标题
-- heading             主标题
-- text                正文说明（支持 HTML）
-- button_label        按钮文案
-- button_link         按钮链接
-- button_secondary    是否使用 secondary 按钮样式（布尔）
-- content_gap        文案行间距（px），不传则使用全局 var(--spacing-block-small)
+  @param {image} [desktop_image] - The desktop image
+  @param {image} [mobile_image] - The image used on screens up to 749px wide
+  @param {number} [height_px] - The banner height in pixels. Defaults to 480
+  @param {string} [color_scheme] - The color scheme ID
+  @param {number} [overlay_opacity] - The overlay opacity from 0 to 100. Defaults to 20
+  @param {string} [content_alignment] - The text alignment: left, center, or right. Defaults to center
+  @param {string} [horizontal] - The horizontal content position: left, center, or right. Defaults to center
+  @param {string} [vertical] - The vertical content position: top, center, or bottom. Defaults to center
+  @param {number} [offset_x] - The horizontal content offset in pixels. Defaults to 0
+  @param {number} [offset_y] - The vertical content offset in pixels. Defaults to 0
+  @param {string} [wrapper_class] - Additional CSS classes for the outer section
+  @param {string} [caption] - The caption above the heading
+  @param {string} [heading] - The main heading
+  @param {string} [text] - The body content, supporting HTML
+  @param {string} [button_label] - The button label. Omit to hide the button
+  @param {string} [button_link] - The button URL. The button is disabled when blank
+  @param {boolean} [button_secondary] - Whether to use the secondary button style
+  @param {number} [content_gap] - The content spacing in pixels. Falls back to the global spacing variable when omitted
 
   @example
   {% render 'am-image-banner',
-  desktop_image: section.settings.image_desktop,
-  mobile_image: section.settings.image_mobile,
-  height_px: 420,
-  color_scheme: section.settings.color_scheme,
-  overlay_opacity: 20,
-  content_alignment: 'center',
-  horizontal: 'center',
-  vertical: 'center',
-  caption: 'Short subheading',
-  heading: 'Banner heading',
-  text: '<p>Use this banner to highlight promotions or content.</p>',
-  button_label: 'Shop now',
-  button_link: routes.all_products_collection_url
-%}
+    desktop_image: section.settings.image_desktop,
+    mobile_image: section.settings.image_mobile,
+    height_px: 420,
+    color_scheme: section.settings.color_scheme,
+    overlay_opacity: 20,
+    content_alignment: 'center',
+    horizontal: 'center',
+    vertical: 'center',
+    caption: 'Short subheading',
+    heading: 'Banner heading',
+    text: '<p>Use this banner to highlight promotions or content.</p>',
+    button_label: 'Shop now',
+    button_link: routes.all_products_collection_url
+  %}
 {% enddoc %}
 
 {% liquid
