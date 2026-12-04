@@ -1,0 +1,529 @@
+{%- liquid
+  assign align = section.settings.content_alignment
+
+  if align == 'left'
+    assign text_align_class = 'u-text-left'
+    assign flex_align_class = 'u-flex-justify-left'
+  elsif align == 'right'
+    assign text_align_class = 'u-text-right'
+    assign flex_align_class = 'u-flex-justify-right'
+  else
+    assign text_align_class = 'u-text-center'
+    assign flex_align_class = 'u-flex-justify-center'
+  endif
+-%}
+
+<section
+  class="rich-text-section rich-text-section-{{ section.id }} color-{{ section.settings.color_scheme }} {{ section.settings.width }} {{ text_align_class }}"
+  style="
+    --section-padding-top: {{ section.settings.padding_top }}px;
+    --section-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="rich-text-section__inner u-block-stack">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'heading' -%}
+          <div
+            class="rich-text-section__heading-wrapper {{ flex_align_class }} heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <h2 class="rich-text-section__heading block-text--max-width u-text-block">
+              {{ block.settings.heading }}
+            </h2>
+          </div>
+
+        {%- when 'caption' -%}
+          <p
+            class="rich-text-section__caption{% if block.settings.text_style == 'uppercase' %} uppercase{% endif %} text--{{ block.settings.text_size }} leading--tight u-text-block{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            {{ block.settings.caption | escape }}
+          </p>
+
+        {%- when 'text' -%}
+          <div
+            class="rich-text-section__text-wrapper {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <div class="rich-text-section__text block-text--max-width u-text-block rte-article-body">
+              {{ block.settings.text }}
+            </div>
+          </div>
+
+        {%- when 'button' -%}
+          <div
+            class="rich-text-section__buttons-wrapper {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <div
+              class="rich-text-section__buttons {% if block.settings.button_label != blank and block.settings.button_label_2 != blank %} rich-text-section__buttons--stacked{% endif %}"
+            >
+              {%- if block.settings.button_label != blank -%}
+                <a
+                  {% if block.settings.button_link == blank %}
+                    role="link" aria-disabled="true"
+                  {% else %}
+                    href="{{ block.settings.button_link }}"
+                  {% endif %}
+                  class="button{% if block.settings.button_style_secondary %} button--secondary{% else %} button--primary{% endif %}"
+                >
+                  {{- block.settings.button_label | escape -}}
+                </a>
+              {%- endif -%}
+
+              {%- if block.settings.button_label_2 != blank -%}
+                <a
+                  {% if block.settings.button_link_2 == blank %}
+                    role="link" aria-disabled="true"
+                  {% else %}
+                    href="{{ block.settings.button_link_2 }}"
+                  {% endif %}
+                  class="button{% if block.settings.button_style_secondary_2 %} button--secondary{% else %} button--primary{% endif %}"
+                >
+                  {{- block.settings.button_label_2 | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+
+        {%- when 'media' -%}
+          <div
+            class="rich-text-section__media {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <div
+              class="rich-text-section__media-wrapper"
+              style="--media-width: {{ block.settings.media_width }}%;"
+            >
+              {%- if block.settings.video != blank -%}
+                {%- liquid
+                  assign poster_image = block.settings.image | default: block.settings.video.preview_image
+                -%}
+
+                {%- if poster_image != blank -%}
+                  {%- assign poster_url = poster_image | image_url: width: 1500 -%}
+                  {{
+                    block.settings.video
+                    | video_tag:
+                      class: 'rich-text-section__video',
+                      controls: true,
+                      playsinline: true,
+                      preload: 'metadata',
+                      poster: poster_url,
+                      aria-label: block.settings.alt_text
+                  }}
+                {%- else -%}
+                  {{
+                    block.settings.video
+                    | video_tag:
+                      class: 'rich-text-section__video',
+                      controls: true,
+                      playsinline: true,
+                      preload: 'metadata',
+                      aria-label: block.settings.alt_text
+                  }}
+                {%- endif -%}
+
+              {%- elsif block.settings.video_url != blank -%}
+                {%- liquid
+                  assign video_url = block.settings.video_url
+                  assign video_id = ''
+                  assign embed_url = ''
+
+                  if video_url contains 'youtube.com/embed/' or video_url contains 'player.vimeo.com/video/'
+                    assign embed_url = video_url
+                  elsif video_url contains 'youtube.com/watch'
+                    assign video_id = video_url | split: 'v=' | last | split: '&' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'youtu.be/'
+                    assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first
+                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
+                  elsif video_url contains 'vimeo.com/'
+                    assign video_id = video_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | last
+                    assign embed_url = 'https://player.vimeo.com/video/' | append: video_id
+                  endif
+                -%}
+
+                {%- if embed_url != blank -%}
+                  <iframe
+                    class="rich-text-section__video"
+                    src="{{ embed_url }}"
+                    frameborder="0"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    loading="lazy"
+                  ></iframe>
+                {%- endif -%}
+
+              {%- elsif block.settings.image != blank -%}
+                {%- liquid
+                  assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
+                -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1500
+                  | image_tag:
+                    loading: 'lazy',
+                    alt: image_alt,
+                    class: 'rich-text-section__image',
+                    widths: '375, 550, 750, 1100, 1500'
+                }}
+              {%- endif -%}
+            </div>
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{%- style -%}
+  .rich-text-section-{{ section.id }} {
+    padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
+    padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
+  }
+
+  /* 块间距：配合 .u-block-stack 使用，按 block 类型微调 gap 变量 */
+  .rich-text-section__heading-wrapper,
+  .rich-text-section__buttons-wrapper {
+    --block-gap: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
+  }
+
+  .rich-text-section__caption,
+  .rich-text-section__text-wrapper,
+  .rich-text-section__media {
+    --block-gap: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
+  }
+
+  /* 媒体区域与按钮布局等组件级样式 */
+  .rich-text-section__media {
+    width: 100%;
+  }
+
+  .rich-text-section__buttons {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
+  .rich-text-section__media-wrapper {
+    width: var(--media-width, 100%);
+    max-width: 100%;
+  }
+
+  .rich-text-section__video,
+  .rich-text-section__image {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+  }
+
+  .rich-text-section__video {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .rich-text-section__text.rte-article-body {
+    /* TODO: 未来统一正文富文本排版（列表、blockquote、code 等） */
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "t:sections.rich-text.name",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.all.layout"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "options": [
+        {
+          "value": "am-page-width",
+          "label": "t:sections.all.settings.width.options.page.label"
+        },
+        {
+          "value": "am-full-width",
+          "label": "t:sections.all.settings.width.options.full.label"
+        }
+      ],
+      "default": "am-page-width",
+      "label": "t:sections.all.settings.width.label"
+    },
+    {
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "default": "center",
+      "label": "t:sections.rich-text.settings.content_alignment.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.colors.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "t:sections.rich-text.blocks.heading.name",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "t:sections.rich-text.blocks.heading.settings.heading.default",
+          "label": "t:sections.rich-text.blocks.heading.settings.heading.label"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "t:sections.all.settings.font_size.heading_size.label",
+          "default": "large",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.all.settings.font_size.tokens.small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.all.settings.font_size.tokens.medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.all.settings.font_size.tokens.large"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "caption",
+      "name": "t:sections.rich-text.blocks.caption.name",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "caption",
+          "default": "t:sections.rich-text.blocks.caption.settings.caption.default",
+          "label": "t:sections.rich-text.blocks.caption.settings.caption.label"
+        },
+        {
+          "type": "select",
+          "id": "text_style",
+          "options": [
+            {
+              "value": "subtitle",
+              "label": "t:sections.rich-text.blocks.caption.settings.text_style.options.subtitle.label"
+            },
+            {
+              "value": "uppercase",
+              "label": "t:sections.rich-text.blocks.caption.settings.text_style.options.uppercase.label"
+            }
+          ],
+          "default": "subtitle",
+          "label": "t:sections.rich-text.blocks.caption.settings.text_style.label"
+        },
+        {
+          "type": "select",
+          "id": "text_size",
+          "label": "t:sections.all.settings.font_size.text_size.label",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.all.settings.font_size.tokens.small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.all.settings.font_size.tokens.medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.all.settings.font_size.tokens.large"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sections.rich-text.blocks.text.name",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "default": "t:sections.rich-text.blocks.text.settings.text.default",
+          "label": "t:sections.rich-text.blocks.text.settings.text.label"
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "t:sections.rich-text.blocks.button.name",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.rich-text.blocks.button.settings.button_1_header.content"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "default": "t:sections.rich-text.blocks.button.settings.button_label.default",
+          "label": "t:sections.rich-text.blocks.button.settings.button_label.label",
+          "info": "t:sections.rich-text.blocks.button.settings.button_label.info"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:sections.rich-text.blocks.button.settings.button_link.label"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_style_secondary",
+          "default": false,
+          "label": "t:sections.rich-text.blocks.button.settings.button_style_secondary.label"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.rich-text.blocks.button.settings.button_2_header.content"
+        },
+        {
+          "type": "text",
+          "id": "button_label_2",
+          "label": "t:sections.rich-text.blocks.button.settings.button_label_2.label",
+          "info": "t:sections.rich-text.blocks.button.settings.button_label_2.info"
+        },
+        {
+          "type": "url",
+          "id": "button_link_2",
+          "label": "t:sections.rich-text.blocks.button.settings.button_link_2.label"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_style_secondary_2",
+          "default": false,
+          "label": "t:sections.rich-text.blocks.button.settings.button_style_secondary_2.label"
+        }
+      ]
+    },
+    {
+      "type": "media",
+      "name": "t:sections.rich-text.blocks.media.name",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "header",
+          "content": "t:sections.rich-text.blocks.media.settings.media_content_header.content"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.rich-text.blocks.media.settings.image.label",
+          "info": "t:sections.rich-text.blocks.media.settings.image.info"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "t:sections.rich-text.blocks.media.settings.video_url.label",
+          "info": "t:sections.rich-text.blocks.media.settings.video_url.info",
+          "placeholder": "https://www.youtube.com/watch?v=..."
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:sections.rich-text.blocks.media.settings.video.label",
+          "info": "t:sections.rich-text.blocks.media.settings.video.info"
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "t:sections.rich-text.blocks.media.settings.alt_text.label",
+          "info": "t:sections.rich-text.blocks.media.settings.alt_text.info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.rich-text.blocks.media.settings.layout_header.content"
+        },
+        {
+          "type": "range",
+          "id": "media_width",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "label": "t:sections.rich-text.blocks.media.settings.media_width.label",
+          "default": 100
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.rich-text.presets.name",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "button"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
