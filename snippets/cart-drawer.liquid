@@ -36,7 +36,7 @@
                 class="drawer__close"
                 type="button"
                 onclick="this.closest('cart-drawer').close()"
-                aria-label="{{ 'accessibility.close' | t }}"
+                aria-label="{{ 'general.accessibility.close' | t }}"
               >
                 <span class="svg-wrapper">
                   {{- 'icon-close.svg' | inline_asset_content -}}
@@ -67,7 +67,7 @@
           class="drawer__close"
           type="button"
           onclick="this.closest('cart-drawer').close()"
-          aria-label="{{ 'accessibility.close' | t }}"
+          aria-label="{{ 'general.accessibility.close' | t }}"
         >
           <span class="svg-wrapper">
             {{- 'icon-close.svg' | inline_asset_content -}}
@@ -258,7 +258,10 @@
                             {%- endif -%}
 
                             {%- if item.variant.available and item.unit_price_measurement -%}
-                              {% render 'unit-price', price: item.unit_price, measurement: item.unit_price_measurement %}
+                              {% render 'unit-price',
+                                price: item.unit_price,
+                                measurement: item.unit_price_measurement
+                              %}
                             {%- endif -%}
                           </div>
                         </td>
@@ -421,7 +424,7 @@
                                 <button
                                   class="button-close button button--tertiary"
                                   type="button"
-                                  aria-label="{{ 'accessibility.close' | t }}"
+                                  aria-label="{{ 'general.accessibility.close' | t }}"
                                 >
                                   <span class="svg-wrapper">
                                     {{- 'icon-close.svg' | inline_asset_content -}}

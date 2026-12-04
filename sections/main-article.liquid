@@ -14,11 +14,9 @@
 
    本轮仅记录待办，不修改布局、交互或 schema。
 {% endcomment %}
-{% comment %} TODO: settings.color_scheme_announcement 使用错误 {% endcomment %}
 {%- liquid
   assign has_sidebar = section.settings.show_sidebar
   assign heading_align = section.settings.heading_alignment | default: 'left'
-  assign promo_color_scheme = settings.color_scheme_announcement | default: 'scheme-1'
 
   if heading_align == 'left'
     assign heading_text_align_class = 'u-text-left'
@@ -33,7 +31,7 @@
 -%}
 
 <article
-  class="am-main-article-wrapper"
+  class="{% render 'section-color-scheme', section: section, base_class: 'am-main-article-wrapper' %}"
   itemscope
   itemtype="https://schema.org/Article"
 >
@@ -385,6 +383,19 @@
   "name": "t:sections.main-article.name",
   "tag": "section",
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "t:sections.all.settings.use_custom_color_scheme.label",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
     {
       "type": "header",
       "content": "Breadcrumbs"
