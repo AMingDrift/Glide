@@ -197,6 +197,32 @@
     }
   }
 
+  .am-header__icon--cart {
+    position: relative;
+  }
+
+  .am-header__icon-badge {
+    position: absolute;
+    inset-block-start: -0.125rem;
+    inset-inline-end: -0.125rem;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(var(--color-button), var(--alpha-button-background));
+    color: rgb(var(--color-button-text));
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
   /* Header Drawer 内部样式：依赖 am-drawer 提供外壳 */
   .am-main-drawer#am-header-drawer .am-main-drawer__header {
     padding: 0.75rem 1rem;
