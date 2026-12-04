@@ -179,12 +179,13 @@
                     {%- endif -%}
                   {% endcapture %}
 
+                  {% assign remove_filter_label = 'collections.controls.remove_price_filter' | t %}
                   {% render 'components-badge',
                     href: filter.url_to_remove,
                     label: filter.label,
                     value: price_range_text,
                     removable: true,
-                    remove_aria_label: 'collections.controls.remove_price_filter',
+                    remove_aria_label: remove_filter_label,
                     variant_class: 'collection-controls__badge'
                   %}
                 {%- endif -%}
