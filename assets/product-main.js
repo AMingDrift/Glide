@@ -1,7 +1,5 @@
 // assets/product-main.js
 
-// 从cart中点击对应variant进入时，图片也会显示对应图片，如点击的绿色T恤，图片也会显示绿色T恤
-
 window.ProductMain = (function () {
   function getSelectedOptions(variantPickerEl) {
     var options = [];
