@@ -1996,8 +1996,12 @@
         "sidebar_position": {
           "label": "Sidebar position",
           "options": {
-            "left": "Left",
-            "right": "Right"
+            "left": {
+              "label": "Left"
+            },
+            "right": {
+              "label": "Right"
+            }
           }
         },
         "show_author": {
