@@ -1,19 +1,16 @@
 {% doc %}
-  am-article-related
+  Renders related articles in a grid using am-article-card.
+  Prioritizes articles with shared tags, then fills remaining slots with other recent articles from the same blog.
+  Excludes the current article.
 
-渲染当前文章的相关文章列表（简单网格，使用 am-article-card）。
+  @param {article} article - The current article
+  @param {blog} blog - The current blog
+  @param {string} [heading] - The section heading
+  @param {number} max_articles - The maximum number of articles to display
+  @param {string} image_ratio - The image aspect ratio, such as 'square'
 
-Params:
-- article:            当前文章对象（必填）
-- blog:               当前 blog 对象（必填）
-- heading:            区块标题（可选）
-- max_articles:       最多展示篇数（数字，必填）
-- image_ratio:        图片比例字符串（如 'square'，必填）
-
-逻辑：
-- 第一轮优先匹配有相同 tag 的文章。
-- 不足时用同 blog 的其它最新文章补齐。
-- 当前文章本身不会出现在列表中。
+  @example
+  {% render 'am-article-related', article: article, blog: blog, heading: section.settings.related_posts_heading, max_articles: section.settings.related_posts_max, image_ratio: section.settings.related_image_ratio %}
 {% enddoc %}
 
 {% liquid
