@@ -181,12 +181,7 @@
                 {%- endif -%}
 
               {%- when 'buy_buttons' -%}
-                {%- render 'product-main-buy-buttons',
-                  product: product,
-                  block: block,
-                  section: section,
-                  placeholder: is_placeholder
-                -%}
+                {%- render 'product-main-buy-buttons', product: product, block: block, placeholder: is_placeholder -%}
 
               {%- when 'text_with_icon' -%}
                 {%- render 'product-main-text-with-icon', block: block -%}
