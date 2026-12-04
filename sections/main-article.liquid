@@ -451,6 +451,23 @@
       "default": true
     },
     {
+      "type": "select",
+      "id": "sidebar_position",
+      "label": "sections.main-article.settings.sidebar_position",
+      "default": "right",
+      "visible_if": "{{ section.settings.show_sidebar }}",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
       "type": "checkbox",
       "id": "show_author",
       "label": "t:sections.main-article.settings.show_author.label",
