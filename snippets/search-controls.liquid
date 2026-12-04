@@ -114,12 +114,13 @@
           <div class="search-controls__active-facets">
             {% for filter in search.filters %}
               {%- for filter_value in filter.active_values -%}
+                {% assign remove_filter_label = 'search.controls.remove_filter' | t %}
                 {% render 'components-badge',
                   href: filter_value.url_to_remove,
                   label: filter.label,
                   value: filter_value.label,
                   removable: true,
-                  remove_aria_label: 'search.controls.remove_filter',
+                  remove_aria_label: remove_filter_label,
                   variant_class: 'search-controls__badge'
                 %}
               {%- endfor -%}
