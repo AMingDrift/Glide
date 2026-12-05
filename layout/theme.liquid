@@ -256,7 +256,7 @@
       }
     {% endstyle %}
 
-    {% comment %} {{ 'base-dawn.css' | asset_url | stylesheet_tag }} {% endcomment %}
+    {{ 'base-dawn.css' | asset_url | stylesheet_tag }}
     {{ 'base-v2.css' | asset_url | stylesheet_tag }}
     {{ 'component-button.css' | asset_url | stylesheet_tag }}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
