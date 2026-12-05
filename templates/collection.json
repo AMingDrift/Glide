@@ -21,14 +21,6 @@
         "grid_columns_desktop": 4
       }
     },
-    "banner": {
-      "type": "main-collection-banner",
-      "settings": {
-        "show_collection_description": true,
-        "show_collection_image": false,
-        "color_scheme": "scheme-1"
-      }
-    },
     "collection_list": {
       "type": "collection-list",
       "name": "Collection list",
@@ -55,7 +47,6 @@
   },
   "order": [
     "main_collection",
-    "banner",
     "collection_list"
   ]
 }
