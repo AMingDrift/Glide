@@ -18,6 +18,12 @@
   }
 }
 
+.button--secondary,
+.button--tertiary {
+  --color-button: var(--color-secondary-button);
+  --color-button-text: var(--color-secondary-button-text);
+}
+
 .button {
   position: relative;
   overflow: hidden;
