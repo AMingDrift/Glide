@@ -1,156 +1,135 @@
-{%- comment -%}
-  Renders the country picker for the localization form
+{% doc %}
+  Renders a reusable country or region selector.
 
-  Accepts:
-    - localPosition: pass in the position in which the form is coming up to create specific IDs
-{%- endcomment -%}
+  @param {string} [id] - The localization form ID. Defaults to CountryFormDefault.
+{% enddoc %}
 
-{%- liquid
-  assign currencies = localization.available_countries | map: 'currency' | map: 'iso_code' | uniq
-  assign popular_countries = localization.available_countries | where: 'popular?' | sort: 'name'
-
-  assign show_country_filter = false
-  if localization.available_countries.size > 9
-    assign show_country_filter = true
-  endif
-
-  assign show_popular_countries = false
-  if localization.available_countries.size > 9 and popular_countries.size > 1
-    assign show_popular_countries = true
-  endif
-
-  assign show_currencies = false
-  if currencies.size > 1
-    assign show_currencies = true
-  endif
+{% liquid
+  assign form_id = id | default: 'CountryFormDefault'
 %}
 
-<div class="disclosure">
-  <button
-    type="button"
-    class="disclosure__button localization-form__select localization-selector link link--text caption-large"
-    aria-expanded="false"
-    aria-controls="{{ localPosition }}-country-results"
-    aria-describedby="{{ localPosition }}Label"
-  >
-    <span>
-      {{- localization.country.name }} |
-      {{ localization.country.currency.iso_code }}
-      {{ localization.country.currency.symbol -}}
-    </span>
-    {{ 'icon-caret.svg' | inline_asset_content }}
-  </button>
-  <div class="disclosure__list-wrapper country-selector" hidden>
-    <div class="country-filter{% unless show_country_filter %} country-filter--no-padding{% endunless %}">
-      {% if show_country_filter %}
-        <div class="field">
-          <input
-            class="country-filter__input field__input"
-            id="country-filter-input"
-            type="search"
-            name="country_filter"
-            value=""
-            placeholder="{{ 'localization.search' | t }}"
-            role="combobox"
-            aria-owns="country-results"
-            aria-controls="country-results"
-            aria-haspopup="listbox"
-            aria-autocomplete="list"
-            autocorrect="off"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-          >
-          <label class="field__label" for="country-filter-input">{{ 'localization.search' | t }}</label>
-          <button
-            type="reset"
-            class="country-filter__reset-button field__button hidden"
-            aria-label="{{ 'general.search.reset' | t }}"
-          >
-            {{- 'icon-reset.svg' | inline_asset_content -}}
-          </button>
-          <div class="country-filter__search-icon field__button motion-reduce">
-            {{- 'icon-search.svg' | inline_asset_content -}}
-          </div>
-        </div>
-      {% endif %}
-      <button
-        class="country-selector__close-button button--small link"
-        type="button"
-        aria-label="{{ 'general.accessibility.close' | t }}"
-      >
-        {{- 'icon-close.svg' | inline_asset_content -}}
-      </button>
-    </div>
-    <div id="sr-country-search-results" class="visually-hidden" aria-live="polite"></div>
-    <div
-      class="disclosure__list country-selector__list{% if show_currencies %} country-selector__list--with-multiple-currencies{% endif %}"
-      id="{{ localPosition }}-country-results"
-    >
-      {% if show_popular_countries %}
+{%- if localization.available_countries.size > 1 -%}
+  <localization-form class="lan-local-form">
+    {%- form 'localization', id: form_id, class: 'lan-local-form__inner' -%}
+      {%- capture popup_content -%}
         <ul
-          role="list"
-          class="list-unstyled popular-countries"
-          aria-label="{{ 'localization.popular_countries_regions' | t }}"
+          class="lan-local__list"
+          role="listbox"
+          aria-label="{{ 'localization.country_label' | t | escape }}"
         >
-          {%- for country in popular_countries -%}
-            <li class="disclosure__item" tabindex="-1">
-              <a
-                class="link link--text disclosure__link caption-large focus-inset"
-                href="#"
-                {% if country.iso_code == localization.country.iso_code %}
-                  aria-current="true"
-                {% endif %}
-                data-value="{{ country.iso_code }}"
-                id="{{ country.name }}"
+          {% for country in localization.available_countries %}
+            <li class="lan-local__item" role="none">
+              <button
+                type="submit"
+                name="country_code"
+                value="{{ country.iso_code | escape }}"
+                class="lan-local__option{% if country.iso_code == localization.country.iso_code %} lan-local__option--active{% endif %}"
+                role="option"
+                aria-selected="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
               >
-                <span
-                  {% if country.iso_code != localization.country.iso_code %}
-                    class="visibility-hidden"
-                  {% endif %}
-                >
-                  {{- 'icon-checkmark.svg' | inline_asset_content -}}
-                </span>
-                <span class="country">{{- country.name }}</span>
-                <span class="localization-form__currency motion-reduce{% unless show_currencies %} hidden{% endunless %}">
-                  {{ country.currency.iso_code }}
-                  {{ country.currency.symbol -}}
-                </span>
-              </a>
+                {{ country.name | escape }} ({{ country.currency.iso_code | escape }} {{ country.currency.symbol | escape }})
+              </button>
             </li>
-          {%- endfor -%}
+          {% endfor %}
         </ul>
-      {% endif %}
-      <ul role="list" class="list-unstyled countries">
-        {%- for country in localization.available_countries -%}
-          <li class="disclosure__item" tabindex="-1">
-            <a
-              class="link link--text disclosure__link caption-large focus-inset"
-              href="#"
-              {% if country.iso_code == localization.country.iso_code %}
-                aria-current="true"
-              {% endif %}
-              data-value="{{ country.iso_code }}"
-              id="{{ country.name }}"
-            >
-              <span
-                {% if country.iso_code != localization.country.iso_code %}
-                  class="visibility-hidden"
-                {% endif %}
-              >
-                {{- 'icon-checkmark.svg' | inline_asset_content -}}
-              </span>
-              <span class="country">{{- country.name }}</span>
-              <span class="localization-form__currency motion-reduce{% unless show_currencies %} hidden{% endunless %}">
-                {{ country.currency.iso_code }}
-                {{ country.currency.symbol -}}
-              </span>
-            </a>
-          </li>
-        {%- endfor -%}
-      </ul>
-    </div>
-  </div>
-  <div class="country-selector__overlay"></div>
-</div>
-<input type="hidden" name="country_code" value="{{ localization.country.iso_code }}">
+      {%- endcapture -%}
+
+      <span hidden data-popup-content-length="{{ popup_content | strip | size }}"></span>
+
+      {% render 'popup-pill',
+        summary_label_t: 'localization.country_label',
+        summary_text: localization.country.name,
+        summary_icon: 'globe',
+        popup_label_t: 'localization.country_label',
+        popup_alignment: 'end',
+        max_height: 260,
+        elevate_to_body: true,
+        content: popup_content,
+        is_header: true
+      %}
+    {%- endform -%}
+  </localization-form>
+{%- endif -%}
+
+{% stylesheet %}
+  .lan-local-form {
+    display: flex;
+    align-items: center;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .lan-local-form__inner {
+    color: inherit;
+  }
+
+  .lan-local__list {
+    margin: 0;
+    padding: 0.25rem;
+    max-height: 12rem;
+    overflow-y: auto;
+    font-family: var(--font-body-family);
+    font-size: var(--body-font-size-small);
+    font-style: var(--font-body-style);
+    font-weight: var(--font-body-weight);
+    line-height: var(--line-height-body);
+  }
+
+  .lan-local__item {
+    list-style: none;
+  }
+
+  .lan-local__item + .lan-local__item {
+    margin-top: 4px;
+  }
+
+  .lan-local__option {
+    display: block;
+    width: 100%;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    text-align: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    line-height: var(--line-height-button);
+    border-radius: 0.375rem;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .lan-local__option:hover {
+    background-color: rgba(var(--color-foreground), 0.06);
+  }
+
+  .lan-local__option--active {
+    background-color: rgba(var(--color-foreground), 0.1);
+  }
+{% endstylesheet %}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: |-
+    {%
+            render 'popup-pill',
+            summary_label: 'Country or region',
+            summary_text: localization.country.name | append: ' (' | append: localization.country.currency.iso_code | append: ' ' | append: localization.country.currency.symbol | append: ')',
+            summary_icon: 'globe',
+            popup_label: 'Country or region',
+            popup_alignment: 'end',
+            max_height: 260,
+            elevate_to_body: true,
+            content: popup_content,
+            is_header: true
+          %}
+  to: "{% render 'popup-pill', summary_label: 'Country or region', summary_text: localization.country.name,
+    append: ')', summary_icon: 'globe', popup_label: 'Country or region', popup_alignment:
+    'end', max_height: 260, elevate_to_body: true, content: popup_content, is_header:
+    true %}"
+  position: 2016..2293
+{% endcomment %}

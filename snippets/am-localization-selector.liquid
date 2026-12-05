@@ -27,14 +27,14 @@
 {% if show_country or show_language %}
   <div class="am-localization am-localization--{{ context_key | escape }}">
     {% if show_country and show_language %}
-      {% render 'localization-combined-v2', id: combined_id %}
+      {% render 'localization-combined', id: combined_id %}
     {% else %}
       {% if show_country %}
-        {% render 'country-localization-v2', id: country_id %}
+        {% render 'country-localization', id: country_id %}
       {% endif %}
 
       {% if show_language %}
-        {% render 'language-localization-v2', id: language_id %}
+        {% render 'language-localization', id: language_id %}
       {% endif %}
     {% endif %}
   </div>
