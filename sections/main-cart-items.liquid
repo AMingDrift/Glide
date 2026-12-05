@@ -223,6 +223,13 @@
     text-align: center;
   }
 
+  @media (max-width: 1280px) {
+    .am-main-cart-items__content {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+  }
+
   @media (max-width: 768px) {
     .am-main-cart-items__column--price,
     .am-main-cart-items__column--quantity,
@@ -250,11 +257,6 @@
       align-items: flex-end;
       width: 100%;
       gap: 0.25rem;
-    }
-
-    .am-main-cart-items__content {
-      flex-direction: column;
-      gap: 1.5rem;
     }
 
     .am-main-cart-items__summary {
