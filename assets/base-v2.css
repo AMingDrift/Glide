@@ -123,6 +123,24 @@
   }
 }
 
+@media screen and (max-width: 767px) {
+  .small-hide {
+    display: none !important;
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .medium-hide {
+    display: none !important;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .large-up-hide {
+    display: none !important;
+  }
+}
+
 /* =========================================================
    3. 全局 Reset 与基础排版
    ========================================================= */
@@ -168,9 +186,7 @@ ol {
   padding-block: calc(24px * var(--mobile-scale-section-padding));
   margin-inline: auto;
   padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-  max-width: calc(
-    var(--am-page-width) + 2 * var(--padding-content-page-width) * var(--mobile-scale-section-padding)
-  );
+  max-width: calc(var(--am-page-width) + 2 * var(--padding-content-page-width) * var(--mobile-scale-section-padding));
 }
 
 /* 4.2 Full-width 容器：满宽 + 统一上下 padding */
@@ -539,8 +555,8 @@ ol {
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid rgba(var(--color-foreground), 0.12);
-  border-style: solid;   /* 覆盖 Dawn 的 hidden */
-  box-shadow: none;      /* 覆盖 Dawn 的阴影 */
+  border-style: solid; /* 覆盖 Dawn 的 hidden */
+  box-shadow: none; /* 覆盖 Dawn 的阴影 */
 }
 
 .rte-article-body table:not([class]) tr {
@@ -756,7 +772,7 @@ ol {
 /* =========================================================
    8. 全局 Flash Message（提示条）基类
    ========================================================= */
-   
+
 :root {
   --color-success-rgb: 16 162 48;
   --color-success-bg-rgb: 16 162 48;
