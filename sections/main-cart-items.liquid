@@ -234,6 +234,18 @@
       margin-left: 0;
       width: 100%;
     }
+
+    .am-main-cart-items__column--summary,
+    .am-main-cart-items__cell--summary {
+      width: 25%;
+      overflow-wrap: anywhere;
+    }
+
+    /* 仅移动端改变合计对齐，现有工具类没有响应式变体。 */
+    .am-main-cart-items__column--summary,
+    .am-main-cart-items__cell--summary {
+      text-align: right;
+    }
   }
 
   @media (max-width: 768px) {
@@ -248,12 +260,6 @@
 
     .am-main-cart-items__cell {
       padding: 0.75rem 0.5rem;
-    }
-
-    /* 仅移动端改变合计对齐，现有工具类没有响应式变体。 */
-    .am-main-cart-items__column--summary,
-    .am-main-cart-items__cell--summary {
-      text-align: right;
     }
 
     .am-main-cart-items__cell--summary .am-main-cart-items__cell-inner {
@@ -273,12 +279,6 @@
     .am-main-cart-items__column--product,
     .am-main-cart-items__cell--product {
       width: 75%;
-    }
-
-    .am-main-cart-items__column--summary,
-    .am-main-cart-items__cell--summary {
-      width: 25%;
-      overflow-wrap: anywhere;
     }
   }
 {% endstylesheet %}
