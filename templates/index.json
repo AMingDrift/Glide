@@ -541,35 +541,6 @@
         "enable_video_looping": false
       }
     },
-    "rich_text": {
-      "type": "rich-text",
-      "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Talk about your brand",
-            "heading_size": "h1"
-          }
-        },
-        "text": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "heading",
-        "text"
-      ],
-      "settings": {
-        "width": "am-page-width",
-        "content_alignment": "center",
-        "padding_top": 40,
-        "padding_bottom": 0,
-        "color_scheme": "scheme-1"
-      }
-    },
     "collage": {
       "type": "collage",
       "blocks": {
@@ -714,7 +685,6 @@
     "featured_product_4CqcCc",
     "featured_product_secondary",
     "featured_product_tertiary",
-    "rich_text",
     "collage",
     "video",
     "multicolumn",
