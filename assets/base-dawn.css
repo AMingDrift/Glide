@@ -427,24 +427,6 @@ table:not([class]) th {
   border: 0.1rem solid rgba(var(--color-foreground), 0.2);
 }
 
-@media screen and (max-width: 767px) {
-  .small-hide {
-    display: none !important;
-  }
-}
-
-@media screen and (min-width: 768px) and (max-width: 1023px) {
-  .medium-hide {
-    display: none !important;
-  }
-}
-
-@media screen and (min-width: 1024px) {
-  .large-up-hide {
-    display: none !important;
-  }
-}
-
 .left {
   text-align: left;
 }
@@ -1216,13 +1198,11 @@ button.shopify-payment-button__button--unbranded {
   justify-content: center;
   align-items: center;
   border: 0;
-  padding: 0 3rem;
   cursor: pointer;
   font: inherit;
   text-decoration: none;
   color: rgb(var(--color-button-text));
   transition: box-shadow var(--duration-short) ease;
-  -webkit-appearance: none;
   appearance: none;
   background-color: rgba(var(--color-button), var(--alpha-button-background));
 }
