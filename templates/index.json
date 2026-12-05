@@ -541,6 +541,35 @@
         "enable_video_looping": false
       }
     },
+    "rich_text": {
+      "type": "rich-text",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Talk about your brand",
+            "heading_size": "h1"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text"
+      ],
+      "settings": {
+        "width": "am-page-width",
+        "content_alignment": "center",
+        "padding_top": 40,
+        "padding_bottom": 0,
+        "color_scheme": "scheme-1"
+      }
+    },
     "collage": {
       "type": "collage",
       "blocks": {
@@ -646,33 +675,6 @@
         "padding_top": 36,
         "padding_bottom": 36
       }
-    },
-    "17684709426227eb22": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_53ec596_hgenYQ": {
-          "type": "ai_gen_block_53ec596",
-          "settings": {
-            "left_content": "",
-            "right_content": "Theme store requirements\n\nCopy page MD\n\nOur Theme Store is a canvas for creativity, innovation, and merchant expression. We’re looking for unique, original submissions that push design boundaries, offer standout visual quality, and deliver delightful, engaging user experiences. Themes should be visually distinctive, professionally crafted, and empower merchants to tell their brand's story clearly and expressively. We value themes that not only meet merchants' functional business needs, but also actively inspire merchants and their customers, elevating online shopping experiences through thoughtful layouts, bold visuals, purposeful creativity, and intuitive, high-quality usability.\n\nThemes and presets published on the Shopify Theme Store must meet all requirements. If your submission misses any requirement, then it will be rejected and you'll need to make corrections before resubmitting.\n\nTest your theme thoroughly before submitting to ensure it meets functionality and quality standards. Poorly tested themes will be rejected without further review, and repeated issues may lead to suspension or permanent rejection.\n\nLearn about the theme review process and how to submit your theme to the Shopify Theme Store.",
-            "max_width": 1200,
-            "gap": 40,
-            "gap_mobile": 20,
-            "vertical_padding": 40,
-            "horizontal_padding": 20,
-            "sticky_offset": 0,
-            "content_bg_color": "#ffffff",
-            "content_padding": 20,
-            "border_radius": 0,
-            "desktop_width_percent": 100
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_53ec596_hgenYQ"
-      ],
-      "settings": {}
     }
   },
   "order": [
@@ -685,9 +687,9 @@
     "featured_product_4CqcCc",
     "featured_product_secondary",
     "featured_product_tertiary",
+    "rich_text",
     "collage",
     "video",
-    "multicolumn",
-    "17684709426227eb22"
+    "multicolumn"
   ]
 }
