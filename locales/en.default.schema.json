@@ -819,99 +819,6 @@
         "name": "Apps"
       }
     },
-    "collage": {
-      "name": "Collage",
-      "settings": {
-        "heading": {
-          "default": "Multimedia collage",
-          "label": "Heading"
-        },
-        "header_layout": {
-          "content": "Layout"
-        },
-        "desktop_layout": {
-          "label": "Layout",
-          "options__1": {
-            "label": "Large block first"
-          },
-          "options__2": {
-            "label": "Large block last"
-          }
-        },
-        "mobile_layout": {
-          "label": "Mobile layout",
-          "options__1": {
-            "label": "Collage"
-          },
-          "options__2": {
-            "label": "Column"
-          }
-        },
-        "card_styles": {
-          "label": "Card style",
-          "info": "Manage individual card styles in [theme settings](/editor?context=theme&category=product%20cards)",
-          "options__1": {
-            "label": "Use individual card styles"
-          },
-          "options__2": {
-            "label": "Style all as product cards"
-          }
-        }
-      },
-      "blocks": {
-        "image": {
-          "name": "Image",
-          "settings": {
-            "image": {
-              "label": "Image"
-            }
-          }
-        },
-        "product": {
-          "name": "Product",
-          "settings": {
-            "product": {
-              "label": "Product"
-            },
-            "secondary_background": {
-              "label": "Show secondary background"
-            },
-            "second_image": {
-              "label": "Show second image on hover"
-            }
-          }
-        },
-        "collection": {
-          "name": "Collection",
-          "settings": {
-            "collection": {
-              "label": "Collection"
-            }
-          }
-        },
-        "video": {
-          "name": "Video",
-          "settings": {
-            "cover_image": {
-              "label": "Cover image"
-            },
-            "video_url": {
-              "label": "URL",
-              "info": "Video plays in a pop-up if the section contains other blocks.",
-              "placeholder": "Use a YouTube or Vimeo URL"
-            },
-            "description": {
-              "default": "Describe the video",
-              "label": "Video alt text",
-              "info": "Describe the video for customers using screen readers. [Learn more](https://help.shopify.com/manual/online-store/themes/theme-structure/theme-features#video-block)"
-            }
-          }
-        }
-      },
-      "presets": {
-        "name": "Collage"
-      }
-    },
     "collection-list": {
       "name": "Collection list",
       "settings": {
@@ -956,18 +863,6 @@
       "presets": {
         "name": "Collection list",
         "category": "Collection"
-      }
-    },
-    "contact-form": {
-      "name": "Contact Form",
-      "presets": {
-        "name": "Contact form"
-      },
-      "settings": {
-        "title": {
-          "default": "Contact form",
-          "label": "Heading"
-        }
       }
     },
     "custom-liquid": {
