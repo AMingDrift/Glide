@@ -67,11 +67,9 @@
 
   {%- if blog.comments_enabled? -%}
     {% form 'new_comment', article, class: 'am-article-comments__form' %}
-      {% if form.posted_successfully? %}
-        <div data-article-comment-success>
-          {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
-        </div>
-      {% endif %}
+      {%- if form.posted_successfully? -%}
+        {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
+      {%- endif -%}
 
       {% liquid
         assign author_input_id = 'CommentAuthor-' | append: section_id
