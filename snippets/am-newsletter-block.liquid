@@ -61,16 +61,16 @@
       %}
 
       {% if form.posted_successfully? %}
-  {% assign newsletter_open_mobile = true %}
+        {% assign newsletter_open_mobile = true %}
 
-  <div
-    class="am-footer__newsletter-message"
-    tabindex="-1"
-    data-newsletter-result
-  >
-    {% render 'am-flash-success', text_t: 'newsletter.success' %}
-  </div>
-{% endif %}
+        <div
+          class="am-footer__newsletter-message"
+          tabindex="-1"
+          data-newsletter-result
+        >
+          {% render 'am-flash-success', text_t: 'newsletter.success' %}
+        </div>
+      {% endif %}
     {% endform %}
   {% endcapture %}
 
