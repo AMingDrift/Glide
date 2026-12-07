@@ -234,6 +234,12 @@
         --variant-pills-shadow-blur-radius: {{ settings.variant_pills_shadow_blur }}px;
       }
 
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+
       html {
         box-sizing: border-box;
         height: 100%;
