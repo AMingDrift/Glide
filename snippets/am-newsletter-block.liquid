@@ -1,76 +1,88 @@
 {% doc %}
-  Reusable footer newsletter block with mobile collapsible behavior.
+  Renders a footer newsletter with responsive collapsible content.
 
-  Layout:
-  - Heading
-  - Text
-  - Newsletter form
-
-  Mobile:
-  - Collapsible, heading shown only in the summary button.
-
-  Desktop/Tablet:
-  - Static layout with heading above content.
-
-  @param {block} block - The newsletter block object from a section loop.
-  @param {section} section - The parent section object (for unique form IDs).
+  @param {block} block - Newsletter block.
+  @param {section} section - Parent section.
 {% enddoc %}
 
 {% liquid
   assign newsletter_cols_span = block.settings.columns_wide_desktop | default: 1
+  assign newsletter_open_mobile = block.settings.open_by_default_mobile | default: false
 %}
 
-{% capture newsletter_inner_content %}
-  {% if block.settings.subtext != blank %}
-    <div class="am-footer__text rte">
-      {{ block.settings.subtext }}
-    </div>
-  {% endif %}
+{% for variant_index in (1..2) %}
+  {% liquid
+    assign variant = 'mobile'
 
-  {% form 'customer', class: 'am-footer__newsletter-form' %}
-    {{ form.errors | default_errors }}
+    if variant_index == 2
+      assign variant = 'desktop'
+    endif
 
-    {% liquid
-      assign input_button_id = 'FooterEmail-' | append: section.id
-    %}
-    {%
-      render 'components-input-button-group',
-      id: input_button_id,
-      label_t: 'footer.newsletter.email_label',
-      label_hidden: true,
-      input_type: 'email',
-      input_name: 'contact[email]',
-      input_placeholder_t: 'newsletter.email_placeholder',
-      input_autocomplete: 'email',
-      input_inputmode: 'email',
-      button_type: 'submit',
-      button_label_t: 'newsletter.button.label',
-      wrapper_class: 'am-footer__newsletter-wrapper',
-      row_class: 'am-footer__newsletter-fields'
-    %}
+    assign newsletter_form_id = 'FooterNewsletter-' | append: section.id | append: '-' | append: block.id | append: '-' | append: variant
+    assign input_button_id = newsletter_form_id | append: '-Email'
+  %}
 
-    {% comment %} TODO:不要使用toast，参照其他主题实现 {% endcomment %}
-    {% if form.posted_successfully? %}
-      <script>
-        (function () {
-          var msg = {{ 'newsletter.success' | t | json }};
-
-          if (window.showToast && typeof window.showToast === 'function') {
-            window.showToast(msg, { type: 'success', duration: 4000 });
-          }
-
-          try {
-            var url = new URL(window.location.href);
-            url.searchParams.delete('customer_posted');
-            window.history.replaceState({}, '', url.toString());
-          } catch (e) {
-            console.warn('Failed to clean customer_posted param from URL', e);
-          }
-        })();
-      </script>
+  {% capture newsletter_inner_content %}
+    {% if block.settings.subtext != blank %}
+      <div class="am-footer__text rte">
+        {{ block.settings.subtext }}
+      </div>
     {% endif %}
-  {% endform %}
-{% endcapture %}
+
+    {% form 'customer', id: newsletter_form_id, class: 'am-footer__newsletter-form' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+
+      {% if form.errors %}
+        {% assign newsletter_open_mobile = true %}
+
+        <div
+          class="am-footer__newsletter-message"
+          role="alert"
+          tabindex="-1"
+          data-newsletter-result
+        >
+          {{ form.errors | default_errors }}
+        </div>
+      {% endif %}
+
+      {% render 'components-input-button-group',
+        id: input_button_id,
+        label_t: 'footer.newsletter.email_label',
+        label_hidden: true,
+        input_type: 'email',
+        input_name: 'contact[email]',
+        input_placeholder_t: 'newsletter.email_placeholder',
+        input_autocomplete: 'email',
+        input_inputmode: 'email',
+        button_type: 'submit',
+        button_label_t: 'newsletter.button.label',
+        wrapper_class: 'am-footer__newsletter-wrapper',
+        row_class: 'am-footer__newsletter-fields'
+      %}
+
+      {% if form.posted_successfully? %}
+        {% assign newsletter_open_mobile = true %}
+
+        <p
+          class="am-footer__newsletter-message"
+          role="status"
+          tabindex="-1"
+          data-newsletter-result
+        >
+          {{ 'newsletter.success' | t }}
+        </p>
+      {% endif %}
+    {% endform %}
+  {% endcapture %}
+
+  {% liquid
+    if variant_index == 1
+      assign newsletter_mobile_content = newsletter_inner_content
+    else
+      assign newsletter_desktop_content = newsletter_inner_content
+    endif
+  %}
+{% endfor %}
 
 <div
   class="am-footer__block am-footer__block--newsletter"
@@ -79,14 +91,11 @@
   {{ block.shopify_attributes }}
 >
   <div class="am-footer__newsletter-collapsible">
-    {% liquid
-      assign newsletter_open_mobile = block.settings.open_by_default_mobile | default: false
-    %}
     {% render 'collapsible-block',
       heading: block.settings.heading,
       icon: 'none',
       open: newsletter_open_mobile,
-      content: newsletter_inner_content,
+      content: newsletter_mobile_content,
       inner_modifier: 'collapsible-block__inner--flush'
     %}
   </div>
@@ -95,7 +104,8 @@
     {% if block.settings.heading != blank %}
       <h2 class="am-footer__heading">{{ block.settings.heading }}</h2>
     {% endif %}
-    {{ newsletter_inner_content }}
+
+    {{ newsletter_desktop_content }}
   </div>
 </div>
 
@@ -106,11 +116,17 @@
 
   .am-footer__newsletter-form {
     margin-top: 0.75rem;
+    scroll-margin-top: 6rem;
   }
 
   .am-footer__newsletter-fields {
     display: flex;
     gap: 0.5rem;
+  }
+
+  .am-footer__newsletter-message {
+    margin-block: 0.75rem;
+    overflow-wrap: anywhere;
   }
 
   .am-footer__newsletter-collapsible {
@@ -137,3 +153,36 @@
     }
   }
 {% endstylesheet %}
+
+{% javascript %}
+  (() => {
+    function focusNewsletterResult() {
+      if (!window.location.hash.startsWith('#FooterNewsletter-')) return;
+
+      const target = document.getElementById(window.location.hash.slice(1));
+      const block = target?.closest('.am-footer__block--newsletter');
+
+      if (!block) return;
+
+      const results = block.querySelectorAll('[data-newsletter-result]');
+
+      for (const result of results) {
+        if (!result.getClientRects().length) continue;
+
+        result.focus({ preventScroll: true });
+        result.closest('form').scrollIntoView({
+          block: 'center',
+          behavior: 'instant',
+        });
+
+        break;
+      }
+    }
+
+    if (document.readyState === 'complete') {
+      focusNewsletterResult();
+    } else {
+      window.addEventListener('load', focusNewsletterResult, { once: true });
+    }
+  })();
+{% endjavascript %}
