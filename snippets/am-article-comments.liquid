@@ -217,7 +217,7 @@
       const target = document.getElementById(targetId);
       const comments = target?.closest('.am-article-comments');
 
-      if (!comments?.querySelector('[data-article-comment-success]')) return;
+      if (!comments?.querySelector('.am-flash-success')) return;
 
       comments.scrollIntoView({
         block: 'center',
