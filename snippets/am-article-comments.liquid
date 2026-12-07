@@ -201,37 +201,35 @@
   }
 {% endstylesheet %}
 
-{% comment %}
-  {% javascript %}
-    (() => {
-      function scrollToCommentResult() {
-        const hash = window.location.hash;
-        if (!hash) return;
+{% javascript %}
+  (() => {
+    function scrollToCommentResult() {
+      const hash = window.location.hash;
+      if (!hash) return;
 
-        let targetId;
+      let targetId;
 
-        try {
-          targetId = decodeURIComponent(hash.slice(1));
-        } catch {
-          return;
-        }
-
-        const target = document.getElementById(targetId);
-        const comments = target?.closest('.am-article-comments');
-
-        if (!comments?.querySelector('[data-article-comment-success]')) return;
-
-        comments.scrollIntoView({
-          block: 'center',
-          behavior: 'instant',
-        });
+      try {
+        targetId = decodeURIComponent(hash.slice(1));
+      } catch {
+        return;
       }
 
-      if (document.readyState === 'complete') {
-        scrollToCommentResult();
-      } else {
-        window.addEventListener('load', scrollToCommentResult, { once: true });
-      }
-    })();
-  {% endjavascript %}
-{% endcomment %}
+      const target = document.getElementById(targetId);
+      const comments = target?.closest('.am-article-comments');
+
+      if (!comments?.querySelector('[data-article-comment-success]')) return;
+
+      comments.scrollIntoView({
+        block: 'center',
+        behavior: 'instant',
+      });
+    }
+
+    if (document.readyState === 'complete') {
+      scrollToCommentResult();
+    } else {
+      window.addEventListener('load', scrollToCommentResult, { once: true });
+    }
+  })();
+{% endjavascript %}
