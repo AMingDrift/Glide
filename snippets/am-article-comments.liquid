@@ -201,7 +201,6 @@
 
 {% javascript %}
   (() => {
-    console.log(111);
     function scrollToCommentResult() {
       const hash = window.location.hash;
       if (!hash) return;
@@ -216,6 +215,8 @@
 
       const target = document.getElementById(targetId);
       const comments = target?.closest('.am-article-comments');
+
+      console.log(comments);
 
       if (!comments?.querySelector('.am-flash-success')) return;
 
