@@ -212,13 +212,13 @@ Schema 标准配置：
 {
   "type": "checkbox",
   "id": "use_custom_color_scheme",
-  "label": "Use custom color scheme",
+  "label": "t:sections.all.settings.use_custom_color_scheme.label",
   "default": false
 },
 {
   "type": "color_scheme",
   "id": "color_scheme",
-  "label": "Color scheme",
+  "label": "t:sections.all.colors.label",
   "default": "scheme-1",
   "visible_if": "{{ section.settings.use_custom_color_scheme }}"
 }
@@ -246,7 +246,7 @@ Schema 标准配置：
 {
   "type": "color_scheme",
   "id": "color_scheme",
-  "label": "Color scheme",
+  "label": "t:sections.all.colors.label",
   "default": "scheme-3"
 }
 ```
@@ -284,13 +284,13 @@ Schema 标准配置：
   {
     "type": "checkbox",
     "id": "use_custom_color_scheme",
-    "label": "Use custom color scheme",
+    "label": "t:sections.all.settings.use_custom_color_scheme.label",
     "default": false
   },
   {
     "type": "color_scheme",
     "id": "color_scheme",
-    "label": "Color scheme",
+    "label": "t:sections.all.colors.label",
     "default": "scheme-1",
     "visible_if": "{{ section.settings.use_custom_color_scheme }}"
   }
