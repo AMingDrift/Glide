@@ -1,5 +1,6 @@
 {% doc %}
   Fullscreen media zoom modal as a web component.
+  TODO: 外部链接Youtube时不显示
 
   @param {string} section_id - Current section id
   @param {string} [scheme_id] - Color scheme
@@ -9,7 +10,7 @@
   @param {string} media_item_selector - Media item selector
   @param {string} [thumb_selector] - Thumbnail selector
   @param {string} [zoom_trigger_selector] - Zoom trigger selector
-  @param {string} [media_layout] - Media layout {% comment %} TODO: 外部链接Youtube时不显示 {% endcomment %}
+  @param {string} [media_layout] - Media layout
 {% enddoc %}
 
 {%- assign scheme_id_resolved = scheme_id | default: section_scheme_id -%}
