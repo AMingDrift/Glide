@@ -61,7 +61,15 @@
             <shopify-account
               class="am-header__account"
               menu="customer-account-main-menu"
-            ></shopify-account>
+            >
+              <span
+                slot="signed-out-avatar"
+                class="am-header__icon-inner"
+                aria-hidden="true"
+              >
+                {% render 'icon-account' %}
+              </span></shopify-account
+            >
           {% endif %}
         {% endif %}
 
