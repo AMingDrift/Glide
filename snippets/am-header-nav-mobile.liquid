@@ -4,13 +4,11 @@
   @param {linklist} menu - The selected navigation menu.
   @param {boolean} enable_country - Whether to show the country selector.
   @param {boolean} enable_language - Whether to show the language selector.
-  @param {boolean} show_account_icon - Whether to show the account link.
 {% enddoc %}
 
 {% liquid
   assign enable_country = enable_country | default: false
   assign enable_language = enable_language | default: false
-  assign show_account_icon = show_account_icon | default: false
 %}
 
 {% if menu and menu.links and menu.links.size > 0 %}
@@ -54,28 +52,8 @@
         {% endfor %}
       </ul>
 
-      <div class="am-header-drawer-menu__panel-footer medium-hide large-up-hide">
-        {% if show_account_icon %}
-          <div class="am-header-drawer-menu__panel-footer-account">
-            <a
-              href="{% if customer %}{{ routes.account_url | escape }}{% else %}{{ routes.account_login_url | escape }}{% endif %}"
-              class="am-header-drawer-menu__footer-link am-header-drawer-menu__footer-link--account"
-            >
-              <span class="am-header-drawer-menu__footer-link-icon">
-                {% render 'icon-account' %}
-              </span>
-              <span class="am-header-drawer-menu__footer-link-label">
-                {% if customer %}
-                  {{ 'customer.account.title' | t | escape }}
-                {% else %}
-                  {{ 'customer.login.title' | t | escape }}
-                {% endif %}
-              </span>
-            </a>
-          </div>
-        {% endif %}
-
-        {% if enable_country or enable_language %}
+      {% if enable_country or enable_language %}
+        <div class="am-header-drawer-menu__panel-footer medium-hide large-up-hide">
           <div class="am-header-drawer-menu__panel-footer-localization">
             {% render 'am-localization-selector',
               enable_country: enable_country,
@@ -83,8 +61,8 @@
               context: 'drawer'
             %}
           </div>
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
     </div>
 
     {% for link in menu.links %}
