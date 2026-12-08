@@ -157,7 +157,7 @@ body {
   font-weight: var(--font-body-weight);
   line-height: var(--line-height-body);
   overflow-x: clip;
-  overflow-y: scroll;
+  overflow-y: visible;
   max-width: 100vw;
 }
 
