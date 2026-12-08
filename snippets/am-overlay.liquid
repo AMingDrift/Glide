@@ -89,7 +89,7 @@
 
     function lockBodyScroll() {
       if (bodyLockCount === 0) {
-        // document.body.classList.add('am-main-drawer-open');
+        document.body.classList.add('am-main-drawer-open');
       }
       bodyLockCount += 1;
     }
@@ -97,7 +97,7 @@
     function unlockBodyScroll() {
       bodyLockCount = Math.max(0, bodyLockCount - 1);
       if (bodyLockCount === 0) {
-        // document.body.classList.remove('am-main-drawer-open');
+        document.body.classList.remove('am-main-drawer-open');
       }
     }
 
