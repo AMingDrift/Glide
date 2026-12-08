@@ -87,10 +87,6 @@
 
     var bodyLockCount = 0;
 
-    function getScrollbarWidth() {
-      return window.innerWidth - document.documentElement.clientWidth;
-    }
-
     function lockBodyScroll() {
       if (bodyLockCount === 0) {
         document.body.classList.add('am-main-drawer-open');
