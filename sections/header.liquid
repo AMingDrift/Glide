@@ -57,20 +57,18 @@
         {%- endif -%}
 
         {% if shop.customer_accounts_enabled %}
-          {% if section.settings.show_account_icon %}
-            <shopify-account
-              class="am-header__account"
-              menu="customer-account-main-menu"
+          <shopify-account
+            class="am-header__icon am-header__icon--account"
+            menu="customer-account-main-menu"
+          >
+            <span
+              slot="signed-out-avatar"
+              class="am-header__icon-inner"
+              aria-hidden="true"
             >
-              <span
-                slot="signed-out-avatar"
-                class="am-header__icon-inner"
-                aria-hidden="true"
-              >
-                {% render 'icon-account' %}
-              </span></shopify-account
-            >
-          {% endif %}
+              {% render 'icon-account' %}
+            </span>
+          </shopify-account>
         {% endif %}
 
         {% if section.settings.show_search_icon %}
