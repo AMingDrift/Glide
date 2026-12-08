@@ -35,7 +35,6 @@
   <div class="am-header__inner">
     <div class="am-header__main">
       <div class="am-header__left">
-        {{ shop.customer_accounts_enabled }}
         {% render 'am-header-menu-toggle' %}
         {% render 'am-header-logo', section: section %}
       </div>
@@ -57,16 +56,13 @@
           </div>
         {%- endif -%}
 
-        {% if section.settings.show_account_icon %}
-          <a
-            href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
-            class="am-header__icon am-header__icon--account small-hide"
-            aria-label="{{ 'customer.account.title' | t | escape }}"
-          >
-            <span class="am-header__icon-inner">
-              {% render 'icon-account' %}
-            </span>
-          </a>
+        {% if shop.customer_accounts_enabled %}
+          {% if section.settings.show_account_icon %}
+            <shopify-account
+              class="am-header__account"
+              menu="customer-account-main-menu"
+            ></shopify-account>
+          {% endif %}
         {% endif %}
 
         {% if section.settings.show_search_icon %}
