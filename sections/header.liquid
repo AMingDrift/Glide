@@ -194,6 +194,32 @@
     font-size: 0.75rem;
   }
 
+  shopify-account.am-header__account {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: rgba(var(--color-foreground), 0.9);
+    --shopify-account-avatar-size: 2.25rem;
+    --shopify-account-signed-in-avatar-size: 18px;
+    --shopify-account-color-background: rgba(var(--color-background), 1);
+    --shopify-account-color-text: rgba(var(--color-foreground), 1);
+  }
+
+  shopify-account.am-header__account::part(signed-out-avatar) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
   @media (min-width: 768px) {
     .am-header__icon-inner svg {
       width: 18px;
@@ -344,32 +370,6 @@
       flex: 1 1 auto;
       min-width: 0;
     }
-  }
-
-  shopify-account.am-header__account {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: rgba(var(--color-foreground), 0.9);
-    --shopify-account-avatar-size: 2.25rem;
-    --shopify-account-signed-in-avatar-size: 18px;
-    --shopify-account-color-background: rgba(var(--color-background), 1);
-    --shopify-account-color-text: rgba(var(--color-foreground), 1);
-  }
-
-  shopify-account.am-header__account::part(signed-out-avatar) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
   }
 {% endstylesheet %}
 
