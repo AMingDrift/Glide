@@ -235,6 +235,8 @@
       ],
       "name": "Image banner",
       "settings": {
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-4",
         "width": "am-full-width",
         "banner_height": 480,
         "horizontal_alignment": "center",
@@ -242,8 +244,7 @@
         "content_offset_x": 0,
         "content_offset_y": 0,
         "image_desktop": "shopify://shop_images/71c871bedbfbf08ccd62eb04046dc1fd.png",
-        "overlay_opacity": 20,
-        "color_scheme": "scheme-4"
+        "overlay_opacity": 20
       }
     },
     "product_recommendations_BnqFWn": {
@@ -259,11 +260,26 @@
         "enable_autoplay": true,
         "autoplay_interval": 4
       }
+    },
+    "complementary_product_cBpT4K": {
+      "type": "complementary-product",
+      "name": "t:sections.complementary-product.presets.name",
+      "settings": {
+        "color_scheme": "scheme-4",
+        "heading": "Pairs well with",
+        "subheading": "Complete your purchase with these complementary products.",
+        "products_to_show": 3,
+        "columns_mobile": "1",
+        "desktop_layout": "carousel",
+        "enable_autoplay": false,
+        "autoplay_interval": 4
+      }
     }
   },
   "order": [
     "main",
     "image_banner_VTjUPx",
-    "product_recommendations_BnqFWn"
+    "product_recommendations_BnqFWn",
+    "complementary_product_cBpT4K"
   ]
 }
