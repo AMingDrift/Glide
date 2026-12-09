@@ -21,7 +21,7 @@
   @param {number} [content_gap] - The content spacing in pixels. Falls back to the global spacing variable when omitted
 
   @example
-  {% render 'am-image-banner',
+  {% render 'promo-banner',
     desktop_image: section.settings.image_desktop,
     mobile_image: section.settings.image_mobile,
     height_px: 420,
@@ -59,17 +59,17 @@
 %}
 
 <section
-  class="am-image-banner {{ wrapper_class }}{% if color_scheme != blank %} color-{{ color_scheme }}{% endif %} am-image-banner--content-align-{{ content_alignment }}"
+  class="promo-banner {{ wrapper_class }}{% if color_scheme != blank %} color-{{ color_scheme }}{% endif %} promo-banner--content-align-{{ content_alignment }}"
   style="
-    --am-image-banner-height: {{ height_px }}px;
-    --am-image-banner-offset-x: {{ offset_x }}px;
-    --am-image-banner-offset-y: {{ offset_y }}px;
-    {% if content_gap != blank %}--am-image-banner-gap: {{ content_gap }}px;{% endif %}
+    --promo-banner-height: {{ height_px }}px;
+    --promo-banner-offset-x: {{ offset_x }}px;
+    --promo-banner-offset-y: {{ offset_y }}px;
+    {% if content_gap != blank %}--promo-banner-gap: {{ content_gap }}px;{% endif %}
   "
 >
-  <div class="am-image-banner__inner">
-    <div class="am-image-banner__media">
-      <picture class="am-image-banner__image-wrapper">
+  <div class="promo-banner__inner">
+    <div class="promo-banner__media">
+      <picture class="promo-banner__image-wrapper">
         {% if mobile_image %}
           <source
             srcset="{{ mobile_image | image_url: width: 900 }}"
@@ -84,52 +84,52 @@
             loading="lazy"
             width="{{ desktop_image.width }}"
             height="{{ desktop_image.height }}"
-            class="am-image-banner__image"
+            class="promo-banner__image"
           >
         {% else %}
-          <div class="am-image-banner__placeholder"></div>
+          <div class="promo-banner__placeholder"></div>
         {% endif %}
       </picture>
 
       {% if overlay_opacity_value > 0 %}
         <div
-          class="am-image-banner__overlay"
+          class="promo-banner__overlay"
           style="opacity: {{ overlay_opacity_value }};"
         ></div>
       {% endif %}
     </div>
 
     <div
-      class="am-image-banner__content-outer am-image-banner__content-outer--horizontal_{{ horizontal }} am-image-banner__content-outer--vertical_{{ vertical }}"
+      class="promo-banner__content-outer promo-banner__content-outer--horizontal_{{ horizontal }} promo-banner__content-outer--vertical_{{ vertical }}"
     >
-      <div class="am-image-banner__content-inner">
+      <div class="promo-banner__content-inner">
         {% if caption != blank %}
-          <p class="am-image-banner__caption text--small leading--tight u-text-block">
+          <p class="promo-banner__caption text--small leading--tight u-text-block">
             {{ caption }}
           </p>
         {% endif %}
 
         {% if heading != blank %}
-          <h2 class="am-image-banner__heading heading--medium block-text--max-width u-text-block">
+          <h2 class="promo-banner__heading heading--medium block-text--max-width u-text-block">
             {{ heading }}
           </h2>
         {% endif %}
 
         {% if text != blank %}
-          <div class="am-image-banner__text rte block-text--max-width u-text-block">
+          <div class="promo-banner__text rte block-text--max-width u-text-block">
             {{ text }}
           </div>
         {% endif %}
 
         {% if has_button %}
-          <div class="am-image-banner__buttons-wrapper">
+          <div class="promo-banner__buttons-wrapper">
             <a
               {% if button_link == blank %}
                 role="link" aria-disabled="true"
               {% else %}
                 href="{{ button_link }}"
               {% endif %}
-              class="am-image-banner__button button{% if button_secondary %} button--secondary{% else %} button--primary{% endif %}"
+              class="promo-banner__button button{% if button_secondary %} button--secondary{% else %} button--primary{% endif %}"
             >
               {{- button_label -}}
             </a>
@@ -141,143 +141,143 @@
 </section>
 
 {% stylesheet %}
-  .am-image-banner {
+  .promo-banner {
     position: relative;
   }
 
-  .am-image-banner__inner {
+  .promo-banner__inner {
     position: relative;
     overflow: hidden;
     border-radius: var(--section-page-radius);
-    min-height: var(--am-image-banner-height);
+    min-height: var(--promo-banner-height);
   }
 
-  .am-image-banner__media {
+  .promo-banner__media {
     position: absolute;
     inset: 0;
     z-index: 1;
   }
 
-  .am-image-banner__image-wrapper {
+  .promo-banner__image-wrapper {
     width: 100%;
     height: 100%;
   }
 
-  .am-image-banner__image {
+  .promo-banner__image {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
 
-  .am-image-banner__placeholder {
+  .promo-banner__placeholder {
     width: 100%;
     height: 100%;
     background: #e5e5e5;
   }
 
-  .am-image-banner__overlay {
+  .promo-banner__overlay {
     position: absolute;
     inset: 0;
     background: #000;
     pointer-events: none;
   }
 
-  .am-image-banner__content-outer {
+  .promo-banner__content-outer {
     position: relative;
     z-index: 2;
     display: grid;
-    min-height: var(--am-image-banner-height);
+    min-height: var(--promo-banner-height);
   }
 
-  .am-image-banner__content-inner {
+  .promo-banner__content-inner {
     padding: 2rem 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: var(--am-image-banner-gap, var(--spacing-block-small));
+    gap: var(--promo-banner-gap, var(--spacing-block-small));
     max-width: 40rem;
-    transform: translate(var(--am-image-banner-offset-x, 0px), var(--am-image-banner-offset-y, 0px));
+    transform: translate(var(--promo-banner-offset-x, 0px), var(--promo-banner-offset-y, 0px));
   }
 
-  .am-image-banner__content-outer--horizontal_left {
+  .promo-banner__content-outer--horizontal_left {
     justify-content: flex-start;
   }
 
-  .am-image-banner__content-outer--horizontal_center {
+  .promo-banner__content-outer--horizontal_center {
     justify-content: center;
   }
 
-  .am-image-banner__content-outer--horizontal_right {
+  .promo-banner__content-outer--horizontal_right {
     justify-content: flex-end;
   }
 
-  .am-image-banner__content-outer--vertical_top {
+  .promo-banner__content-outer--vertical_top {
     align-items: flex-start;
   }
 
-  .am-image-banner__content-outer--vertical_center {
+  .promo-banner__content-outer--vertical_center {
     align-items: center;
   }
 
-  .am-image-banner__content-outer--vertical_bottom {
+  .promo-banner__content-outer--vertical_bottom {
     align-items: flex-end;
   }
 
-  .am-image-banner--content-align-left .am-image-banner__content-inner {
+  .promo-banner--content-align-left .promo-banner__content-inner {
     align-items: flex-start;
     text-align: left;
   }
 
-  .am-image-banner--content-align-center .am-image-banner__content-inner {
+  .promo-banner--content-align-center .promo-banner__content-inner {
     align-items: center;
     text-align: center;
   }
 
-  .am-image-banner--content-align-right .am-image-banner__content-inner {
+  .promo-banner--content-align-right .promo-banner__content-inner {
     align-items: flex-end;
     text-align: right;
   }
 
-  .am-image-banner__caption {
+  .promo-banner__caption {
     margin: 0;
     opacity: 0.9;
     letter-spacing: 0.04em;
   }
 
-  .am-image-banner__heading {
+  .promo-banner__heading {
     margin: 0;
   }
 
-  .am-image-banner__text {
+  .promo-banner__text {
     margin: 0;
   }
 
-  .am-image-banner__buttons-wrapper {
+  .promo-banner__buttons-wrapper {
     margin: 0;
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  .am-image-banner__button {
+  .promo-banner__button {
     align-self: flex-start;
   }
 
   @media screen and (max-width: 749px) {
-    .am-image-banner__content-inner {
+    .promo-banner__content-inner {
       padding: 1.75rem 1.25rem;
       max-width: 100%;
     }
 
-    .am-image-banner__content-outer--horizontal_left,
-    .am-image-banner__content-outer--horizontal_center,
-    .am-image-banner__content-outer--horizontal_right {
+    .promo-banner__content-outer--horizontal_left,
+    .promo-banner__content-outer--horizontal_center,
+    .promo-banner__content-outer--horizontal_right {
       justify-content: center;
     }
 
-    .am-image-banner__content-outer--vertical_top,
-    .am-image-banner__content-outer--vertical_center,
-    .am-image-banner__content-outer--vertical_bottom {
+    .promo-banner__content-outer--vertical_top,
+    .promo-banner__content-outer--vertical_center,
+    .promo-banner__content-outer--vertical_bottom {
       align-items: center;
     }
   }
