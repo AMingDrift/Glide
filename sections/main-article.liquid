@@ -267,16 +267,13 @@
   }
 
   .am-main-article__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 40px;
+    row-gap: 30px;
+    align-items: start;
     width: 100%;
     margin-inline: auto;
-    display: grid;
-    column-gap: 40px;
-    align-items: flex-start;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  }
-
-  .am-main-article__inner--no-sidebar {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .am-main-article__inner > am-sticky-columns {
@@ -285,7 +282,8 @@
 
   .am-main-article__main,
   .am-main-article__sidebar {
-    align-self: flex-start;
+    min-width: 0;
+    align-self: start;
   }
 
   .am-main-article__header-wrapper {
@@ -345,35 +343,17 @@
     margin: 0;
   }
 
-  @media screen and (min-width: 1024px) {
-    .am-main-article__main,
-    .am-main-article__sidebar {
-      align-self: flex-start;
-    }
-
-    .am-main-article__column--sticky {
-      position: sticky;
-    }
-  }
-
-  @media screen and (max-width: 1023px) {
-    .am-main-article__inner {
-      grid-template-columns: 1fr;
-      row-gap: 30px;
-    }
-
-    .am-main-article__main,
-    .am-main-article__sidebar {
-      position: static;
-    }
-  }
-
   .am-article-related .article-card {
     width: 100%;
     max-width: none;
   }
 
   @media screen and (min-width: 1024px) {
+    .am-main-article__inner {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+      row-gap: 0;
+    }
+
     .am-main-article__inner--sidebar-left {
       grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
     }
@@ -387,16 +367,20 @@
       grid-column: 1;
       grid-row: 1;
     }
-  }
 
-  .am-main-article__main,
-  .am-main-article__sidebar {
-    min-width: 0;
+    .am-main-article__inner--no-sidebar {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .am-main-article__column--sticky {
+      position: sticky;
+    }
   }
 
   @media screen and (max-width: 1023px) {
-    .am-main-article__inner {
-      grid-template-columns: minmax(0, 1fr);
+    .am-main-article__main,
+    .am-main-article__sidebar {
+      position: static;
     }
   }
 {% endstylesheet %}
