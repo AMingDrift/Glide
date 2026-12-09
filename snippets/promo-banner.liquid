@@ -69,27 +69,11 @@
 >
   <div class="promo-banner__inner">
     <div class="promo-banner__media">
-      <picture class="promo-banner__image-wrapper">
-        {% if mobile_image %}
-          <source
-            srcset="{{ mobile_image | image_url: width: 900 }}"
-            media="(max-width: 749px)"
-          >
-        {% endif %}
-
-        {% if desktop_image %}
-          <img
-            src="{{ desktop_image | image_url: width: 1800 }}"
-            alt="{{ desktop_image.alt | escape }}"
-            loading="lazy"
-            width="{{ desktop_image.width }}"
-            height="{{ desktop_image.height }}"
-            class="promo-banner__image"
-          >
-        {% else %}
-          <div class="promo-banner__placeholder"></div>
-        {% endif %}
-      </picture>
+      {% if desktop_image != blank %}
+        {% render 'am-banner-picture', image_desktop: desktop_image, image_mobile: mobile_image %}
+      {% else %}
+        <div class="promo-banner__placeholder"></div>
+      {% endif %}
 
       {% if overlay_opacity_value > 0 %}
         <div
