@@ -9,7 +9,7 @@
 
 {% schema %}
 {
-  "name": "t:sections.product-recommendations.name",
+  "name": "t:sections.related-product.name",
   "tag": "section",
   "enabled_on": {
     "templates": ["product"]
@@ -24,19 +24,19 @@
     {
       "type": "text",
       "id": "heading",
-      "label": "t:sections.product-recommendations.settings.heading.label",
-      "default": "t:sections.product-recommendations.settings.heading.default"
+      "label": "t:sections.related-product.settings.heading.label",
+      "default": "t:sections.related-product.settings.heading.default"
     },
     {
       "type": "text",
       "id": "subheading",
-      "label": "t:sections.product-recommendations.settings.subheading.label",
-      "default": "t:sections.product-recommendations.settings.subheading.default"
+      "label": "t:sections.related-product.settings.subheading.label",
+      "default": "t:sections.related-product.settings.subheading.default"
     },
     {
       "type": "range",
       "id": "products_to_show",
-      "label": "t:sections.product-recommendations.settings.products_to_show.label",
+      "label": "t:sections.related-product.settings.products_to_show.label",
       "min": 2,
       "max": 12,
       "step": 1,
@@ -45,15 +45,15 @@
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "t:sections.product-recommendations.settings.columns_mobile.label",
+      "label": "t:sections.related-product.settings.columns_mobile.label",
       "options": [
         {
           "value": "1",
-          "label": "t:sections.product-recommendations.settings.columns_mobile.options.one.label"
+          "label": "t:sections.related-product.settings.columns_mobile.options.one.label"
         },
         {
           "value": "2",
-          "label": "t:sections.product-recommendations.settings.columns_mobile.options.two.label"
+          "label": "t:sections.related-product.settings.columns_mobile.options.two.label"
         }
       ],
       "default": "1"
@@ -61,15 +61,15 @@
     {
       "type": "select",
       "id": "desktop_layout",
-      "label": "t:sections.product-recommendations.settings.desktop_layout.label",
+      "label": "t:sections.related-product.settings.desktop_layout.label",
       "options": [
         {
           "value": "carousel",
-          "label": "t:sections.product-recommendations.settings.desktop_layout.options.carousel.label"
+          "label": "t:sections.related-product.settings.desktop_layout.options.carousel.label"
         },
         {
           "value": "grid",
-          "label": "t:sections.product-recommendations.settings.desktop_layout.options.grid.label"
+          "label": "t:sections.related-product.settings.desktop_layout.options.grid.label"
         }
       ],
       "default": "carousel"
@@ -77,13 +77,13 @@
     {
       "type": "checkbox",
       "id": "enable_autoplay",
-      "label": "t:sections.product-recommendations.settings.enable_autoplay.label",
+      "label": "t:sections.related-product.settings.enable_autoplay.label",
       "default": false
     },
     {
       "type": "range",
       "id": "autoplay_interval",
-      "label": "t:sections.product-recommendations.settings.autoplay_interval.label",
+      "label": "t:sections.related-product.settings.autoplay_interval.label",
       "min": 2,
       "max": 10,
       "step": 1,
@@ -92,8 +92,8 @@
   ],
   "presets": [
     {
-      "name": "t:sections.product-recommendations.presets.name",
-      "category": "t:sections.product-recommendations.presets.category"
+      "name": "t:sections.related-product.presets.name",
+      "category": "t:sections.related-product.presets.category"
     }
   ]
 }
