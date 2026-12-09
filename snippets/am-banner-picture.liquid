@@ -20,7 +20,14 @@
       >
     {% endif %}
 
-    {{ image_desktop | image_url: width: 1800 | image_tag: loading: 'lazy' }}
+    {{
+      image_desktop
+      | image_url: width: 1800
+      | image_tag:
+        loading: 'lazy',
+        class: 'image-banner-section__image',
+        style: 'object-position: var(--banner-focal-position);'
+    }}
   </picture>
 {% endif %}
 
