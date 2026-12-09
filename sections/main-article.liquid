@@ -388,6 +388,17 @@
       grid-row: 1;
     }
   }
+
+  .am-main-article__main,
+  .am-main-article__sidebar {
+    min-width: 0;
+  }
+
+  @media screen and (max-width: 1023px) {
+    .am-main-article__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
