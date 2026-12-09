@@ -1,0 +1,54 @@
+{% doc %}
+  Renders desktop and optional mobile banner images.
+
+  @param {image} image_desktop - Desktop image
+  @param {image} [image_mobile] - Mobile image
+{% enddoc %}
+
+{% if image_desktop != blank %}
+  <picture
+    class="image-banner-section__image-wrapper"
+    style="
+      --banner-focal-desktop: {{ image_desktop.presentation.focal_point | default: '50% 50%' }};
+      --banner-focal-mobile: {{ image_mobile.presentation.focal_point | default: image_desktop.presentation.focal_point | default: '50% 50%' }};
+    "
+  >
+    {% if image_mobile != blank %}
+      <source
+        srcset="{{ image_mobile | image_url: width: 900 | escape }}"
+        media="(max-width: 749px)"
+      >
+    {% endif %}
+
+    {{
+      image_desktop
+      | image_url: width: 1800
+      | image_tag:
+        loading: 'lazy',
+        class: 'image-banner-section__image',
+        style: 'object-position: var(--banner-focal-position);'
+    }}
+  </picture>
+{% endif %}
+
+{% stylesheet %}
+  .image-banner-section__image-wrapper {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .image-banner-section__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    --banner-focal-position: var(--banner-focal-desktop, 50% 50%);
+  }
+
+  @media screen and (max-width: 749px) {
+    .image-banner-section__image {
+      --banner-focal-position: var(--banner-focal-mobile, 50% 50%);
+    }
+  }
+{% endstylesheet %}
