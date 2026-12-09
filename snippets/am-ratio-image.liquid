@@ -45,9 +45,13 @@
 
   <figure class="{{ outer_class | escape }}">
     {% if shared_large_image %}
-      {{ image | image_url: width: img_width | image_tag: loading: 'eager', decoding: 'async', srcset: null }}
+      {{
+        image
+        | image_url: width: img_width
+        | image_tag: loading: 'eager', decoding: 'async', class: img_class, srcset: null
+      }}
     {% else %}
-      {{ image | image_url: width: img_width | image_tag: loading: 'lazy' }}
+      {{ image | image_url: width: img_width | image_tag: loading: 'lazy', class: img_class }}
     {% endif %}
   </figure>
 {% endif %}
