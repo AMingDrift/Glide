@@ -191,62 +191,6 @@
         "enable_video_looping": true
       }
     },
-    "image_banner_VTjUPx": {
-      "type": "image-banner",
-      "blocks": {
-        "caption_GUtDWQ": {
-          "type": "caption",
-          "settings": {
-            "caption": "Short subheading",
-            "text_style": "subtitle",
-            "text_size": "medium"
-          }
-        },
-        "heading_3tcq36": {
-          "type": "heading",
-          "settings": {
-            "heading": "Image banner heading",
-            "heading_size": "large"
-          }
-        },
-        "text_diNwWi": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>"
-          }
-        },
-        "buttons_CiDAKF": {
-          "type": "buttons",
-          "settings": {
-            "button_label": "Shop now",
-            "button_link": "",
-            "button_style_secondary": false,
-            "button_label_2": "Learn more",
-            "button_link_2": "",
-            "button_style_secondary_2": true
-          }
-        }
-      },
-      "block_order": [
-        "caption_GUtDWQ",
-        "heading_3tcq36",
-        "text_diNwWi",
-        "buttons_CiDAKF"
-      ],
-      "name": "Image banner",
-      "settings": {
-        "use_custom_color_scheme": true,
-        "color_scheme": "scheme-4",
-        "width": "am-full-width",
-        "banner_height": 480,
-        "horizontal_alignment": "center",
-        "vertical_alignment": "center",
-        "content_offset_x": 0,
-        "content_offset_y": 0,
-        "image_desktop": "shopify://shop_images/71c871bedbfbf08ccd62eb04046dc1fd.png",
-        "overlay_opacity": 20
-      }
-    },
     "product_recommendations_BnqFWn": {
       "type": "related-product",
       "name": "Related product recommendations",
@@ -278,7 +222,6 @@
   },
   "order": [
     "main",
-    "image_banner_VTjUPx",
     "product_recommendations_BnqFWn",
     "complementary_product_cBpT4K"
   ]
