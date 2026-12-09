@@ -2039,6 +2039,54 @@
         "category": "Product"
       }
     },
+    "complementary-product": {
+      "name": "Complementary products",
+      "settings": {
+        "heading": {
+          "label": "Heading",
+          "default": "Pairs well with"
+        },
+        "subheading": {
+          "label": "Subheading",
+          "default": "Complete your purchase with these complementary products."
+        },
+        "products_to_show": {
+          "label": "Products to show"
+        },
+        "columns_mobile": {
+          "label": "Mobile columns",
+          "options": {
+            "one": {
+              "label": "1"
+            },
+            "two": {
+              "label": "2"
+            }
+          }
+        },
+        "desktop_layout": {
+          "label": "Desktop layout",
+          "options": {
+            "carousel": {
+              "label": "Carousel"
+            },
+            "grid": {
+              "label": "Grid"
+            }
+          }
+        },
+        "enable_autoplay": {
+          "label": "Enable auto-play"
+        },
+        "autoplay_interval": {
+          "label": "Auto-play interval (seconds)"
+        }
+      },
+      "presets": {
+        "name": "Complementary products",
+        "category": "Product"
+      }
+    },
     "rich-text": {
       "name": "Rich text",
       "settings": {
