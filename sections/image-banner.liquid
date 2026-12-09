@@ -34,14 +34,11 @@
         {% endif %}
 
         {% if section.settings.image_desktop != blank %}
-          <img
-            src="{{ section.settings.image_desktop | image_url: width: 1800 | escape }}"
-            alt="{{ section.settings.image_desktop.alt | escape }}"
-            loading="lazy"
-            width="{{ section.settings.image_desktop.width }}"
-            height="{{ section.settings.image_desktop.height }}"
-            class="image-banner-section__image"
-          >
+          {{
+            section.settings.image_desktop
+            | image_url: width: 1800
+            | image_tag: loading: 'lazy', class: 'image-banner-section__image'
+          }}
         {% else %}
           <div class="image-banner-section__placeholder"></div>
         {% endif %}
