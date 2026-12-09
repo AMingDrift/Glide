@@ -43,6 +43,12 @@
     assign img_width = width | default: 1600
   %}
 
+  <pre>
+Image URL: {{ image | image_url: width: 600 | escape }}
+Focal point: [{{ image.presentation.focal_point | escape }}]
+Focal X: [{{ image.presentation.focal_point.x }}]
+Focal Y: [{{ image.presentation.focal_point.y }}]
+</pre>
   <figure class="{{ outer_class | escape }}">
     {% if shared_large_image %}
       {{
