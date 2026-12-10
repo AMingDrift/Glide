@@ -42,16 +42,13 @@
       {% endif %}
 
       {% if pickup_location.available %}
-        <button
-          type="button"
-          class="product-pickup__trigger"
-          data-pickup-drawer-trigger
-          data-location-id="{{ pickup_location.location.id }}"
-          data-variant-id="{{ variant.id }}"
-          disabled
-        >
-          {{ 'products.pickup.view_store_information' | t | escape }}
-        </button>
+        {% capture pickup_drawer_id %}PickupDrawer-{{ section.id }}-{{ instance_id }}-{{ variant.id }}{% endcapture %}
+
+        {% render 'product-pickup-drawer',
+          availability: pickup_location,
+          variant: variant,
+          drawer_id: pickup_drawer_id
+        %}
       {% endif %}
     </div>
   </div>
