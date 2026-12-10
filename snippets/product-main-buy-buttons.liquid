@@ -322,7 +322,15 @@
       </am-cart-drawer-form>
 
       {% if block.settings.show_pickup_availability %}
-        {% render 'product-main-pickup-availability', variant: current_variant, instance_id: block.id %}
+        <div
+          id="PickupRegion-{{ section.id }}-{{ block.id }}"
+          data-pickup-region
+          data-section-id="{{ section.id }}"
+          data-product-url="{{ product.url | escape }}"
+          data-rendered-variant-id="{{ current_variant.id }}"
+        >
+          {% render 'product-main-pickup-availability', variant: current_variant, instance_id: block.id %}
+        </div>
       {% endif %}
     </div>
   {% endif %}
