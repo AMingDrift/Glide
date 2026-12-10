@@ -41,16 +41,18 @@
         </p>
       {% endif %}
 
-      <button
-        type="button"
-        class="product-pickup__trigger"
-        data-pickup-drawer-trigger
-        data-location-id="{{ pickup_location.location.id }}"
-        data-variant-id="{{ variant.id }}"
-        disabled
-      >
-        {{ 'products.pickup.view_store_information' | t | escape }}
-      </button>
+      {% if pickup_location.available %}
+        <button
+          type="button"
+          class="product-pickup__trigger"
+          data-pickup-drawer-trigger
+          data-location-id="{{ pickup_location.location.id }}"
+          data-variant-id="{{ variant.id }}"
+          disabled
+        >
+          {{ 'products.pickup.view_store_information' | t | escape }}
+        </button>
+      {% endif %}
     </div>
   </div>
 {% endif %}
