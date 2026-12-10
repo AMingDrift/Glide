@@ -321,7 +321,9 @@
         {% endform %}
       </am-cart-drawer-form>
 
-      {{ block.settings.show_pickup_availability }}
+      {% if block.settings.show_pickup_availability %}
+        {% render 'product-main-pickup-availability', variant: product.selected_or_first_available_variant %}
+      {% endif %}
     </div>
   {% endif %}
 {% endif %}
