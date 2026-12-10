@@ -131,6 +131,21 @@
 
     syncToggleButton();
 
+    var desktopQuery = window.matchMedia('(min-width: 1024px)');
+
+    function closeHeaderDrawerOnDesktop() {
+      if (
+        desktopQuery.matches &&
+        drawer.classList.contains('am-main-drawer--open') &&
+        typeof drawer.close === 'function'
+      ) {
+        drawer.close();
+      }
+    }
+
+    desktopQuery.addEventListener('change', closeHeaderDrawerOnDesktop);
+    closeHeaderDrawerOnDesktop();
+
     window.addEventListener('resize', function () {
       if (drawer.classList.contains('am-main-drawer--open')) {
         prepareHeaderDrawer();
