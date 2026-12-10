@@ -86,7 +86,12 @@
               </span>
             </button>
             <div class="am-header-drawer-menu__title">
-              {{ link.title | escape }}
+              <a
+                href="{{ link.url | escape }}"
+                class="am-header-drawer-menu__title-link"
+              >
+                {{ link.title | escape }}
+              </a>
             </div>
           </header>
 
