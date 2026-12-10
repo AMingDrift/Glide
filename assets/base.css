@@ -776,6 +776,8 @@ ol {
 :root {
   --color-success-rgb: 16 162 48;
   --color-success-bg-rgb: 16 162 48;
+  --color-error-rgb: 220 38 38;
+  --color-error-bg-rgb: 220 38 38;
   --radius-flash-message: 4px;
 }
 
@@ -792,4 +794,9 @@ ol {
 .flash-message--success {
   background-color: rgba(var(--color-success-bg-rgb) / 0.1);
   color: rgba(var(--color-success-rgb) / 1);
+}
+
+.flash-message--error {
+  background-color: rgb(var(--color-error-bg-rgb) / 0.1);
+  color: rgb(var(--color-error-rgb) / 1);
 }
