@@ -303,268 +303,356 @@
 
 {% javascript %}
   (function () {
-    var CLOSE_DELAY = 0; // ms
-    var DETACH_DELAY = 160; // ms
-    var VIEWPORT_PADDING = 16;
+    var sequence = 0;
 
     function initNav(nav) {
       if (nav.dataset.amNavEnhanced === 'true') return;
       nav.dataset.amNavEnhanced = 'true';
 
-      var rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      var gapY = rootFontSize * 0.5; // 对应原来 0.5rem
-      var dropdownOffsetX = rootFontSize * 0.75; // 对应原来 0.75rem
-      var flyoutOffsetX = rootFontSize * 1.4; // 对应原来 1.4rem
-
+      var controller = new AbortController();
+      var signal = controller.signal;
+      var desktop = window.matchMedia('(min-width: 1024px)');
       var groups = [];
-      var openGroups = [];
+      var logicalLinks = Array.from(nav.querySelectorAll('a[href], button:not([hidden])'));
 
-      var triggerLis = nav.querySelectorAll(
-        '.am-header__nav-item--has-children, .am-header__nav-submenu-item--has-children'
-      );
+      function listen(target, type, callback, options) {
+        target.addEventListener(type, callback, Object.assign({}, options, { signal: signal }));
+      }
 
-      triggerLis.forEach(function (li) {
-        var submenu = li.querySelector(':scope > .am-header__nav-submenu');
-        if (!submenu) return;
+      nav
+        .querySelectorAll('.am-header__nav-item--has-children, .am-header__nav-submenu-item--has-children')
+        .forEach(function (li) {
+          var submenu = li.querySelector(':scope > .am-header__nav-submenu');
+          var wrapper = li.querySelector(':scope > .am-header__nav-parent, :scope > .am-header__nav-submenu-link');
+          var link = wrapper && wrapper.querySelector('a');
 
-        var trigger =
-          li.querySelector(':scope > .am-header__nav-parent') ||
-          li.querySelector(':scope > .am-header__nav-submenu-link');
-        var triggerLink = trigger ? trigger.querySelector('a') : null;
+          if (!submenu || !link) return;
 
-        groups.push({
-          li: li,
-          submenu: submenu,
-          triggerLink: triggerLink,
-          isDropdown: submenu.classList.contains('am-header__nav-submenu--level-2'),
-          placeholder: null,
-          open: false,
-          closeTimer: null,
-          detachTimer: null,
-          parent: null,
-          children: [],
+          var anchor = document.createElement('template');
+          submenu.before(anchor);
+
+          submenu.id = submenu.id || 'am-nav-panel-' + ++sequence;
+
+          link.setAttribute('aria-controls', submenu.id);
+          link.setAttribute('aria-expanded', 'false');
+
+          groups.push({
+            li: li,
+            submenu: submenu,
+            link: link,
+            anchor: anchor,
+            parent: null,
+            open: false,
+            timer: null,
+            touchOpen: null,
+          });
         });
-      });
 
       groups.forEach(function (g) {
-        var parent = null;
         groups.forEach(function (other) {
-          if (other === g) return;
-          if (other.submenu.contains(g.li)) {
-            if (!parent || parent.submenu.contains(other.li)) {
-              parent = other;
-            }
+          if (other !== g && other.submenu.contains(g.li) && (!g.parent || g.parent.submenu.contains(other.li))) {
+            g.parent = other;
           }
         });
-        g.parent = parent;
-        if (parent) parent.children.push(g);
       });
 
-      function attachToBody(g) {
-        window.clearTimeout(g.detachTimer);
-        g.detachTimer = null;
-        if (g.submenu.parentNode === document.body) return;
-
-        if (!g.placeholder) {
-          g.placeholder = document.createComment('am-nav-submenu-anchor');
-        }
-        g.submenu.parentNode.insertBefore(g.placeholder, g.submenu);
-        document.body.appendChild(g.submenu);
-        g.submenu.classList.add('am-header__nav-submenu--detached');
-      }
-
-      function detachFromBody(g) {
-        if (g.submenu.parentNode !== document.body) return;
-
-        if (g.placeholder && g.placeholder.parentNode) {
-          g.placeholder.parentNode.insertBefore(g.submenu, g.placeholder);
-          g.placeholder.remove();
-        } else {
-          g.li.appendChild(g.submenu);
+      function descendant(g, ancestor) {
+        for (var current = g; current; current = current.parent) {
+          if (current === ancestor) return true;
         }
 
-        g.submenu.classList.remove('am-header__nav-submenu--detached');
-        g.submenu.style.top = '';
-        g.submenu.style.left = '';
-        g.submenu.style.right = '';
-        g.submenu.style.bottom = '';
+        return false;
       }
 
-      function updatePosition(g) {
-        var submenu = g.submenu;
-        var anchorRect = g.li.getBoundingClientRect();
-        var viewportWidth = window.innerWidth || document.documentElement.clientWidth;
-        var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-
-        submenu.style.top = '';
-        submenu.style.left = '';
-        submenu.style.right = '';
-        submenu.style.bottom = '';
-
-        var prevVisibility = submenu.style.visibility;
-        submenu.style.visibility = 'hidden';
-
-        if (g.isDropdown) {
-          submenu.style.top = anchorRect.bottom + gapY + 'px';
-          submenu.style.left = anchorRect.left - dropdownOffsetX + 'px';
-
-          var rect = submenu.getBoundingClientRect();
-
-          if (rect.right > viewportWidth - VIEWPORT_PADDING) {
-            submenu.style.left = Math.max(VIEWPORT_PADDING, viewportWidth - VIEWPORT_PADDING - rect.width) + 'px';
-            rect = submenu.getBoundingClientRect();
-          }
-          if (rect.left < VIEWPORT_PADDING) {
-            submenu.style.left = VIEWPORT_PADDING + 'px';
-          }
-        } else {
-          submenu.style.top = anchorRect.top - gapY + 'px';
-          submenu.style.left = anchorRect.right + flyoutOffsetX + 'px';
-
-          var flyoutRect = submenu.getBoundingClientRect();
-
-          if (flyoutRect.right > viewportWidth - VIEWPORT_PADDING) {
-            submenu.style.left = '';
-            submenu.style.right = viewportWidth - anchorRect.left + flyoutOffsetX + 'px';
-            flyoutRect = submenu.getBoundingClientRect();
-          }
-
-          if (flyoutRect.bottom > viewportHeight - VIEWPORT_PADDING) {
-            submenu.style.top =
-              Math.max(VIEWPORT_PADDING, viewportHeight - VIEWPORT_PADDING - flyoutRect.height) + 'px';
-          }
-        }
-
-        submenu.style.visibility = prevVisibility;
+      function contains(g, target) {
+        return (
+          target instanceof Node &&
+          (g.li.contains(target) ||
+            g.submenu.contains(target) ||
+            groups.some(function (child) {
+              return child.open && descendant(child, g) && child.submenu.contains(target);
+            }))
+        );
       }
 
-      function setExpanded(g, expanded) {
-        if (g.triggerLink) {
-          g.triggerLink.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-        }
-      }
-
-      function openGroup(g) {
-        window.clearTimeout(g.closeTimer);
-        g.closeTimer = null;
-
-        if (g.parent) openGroup(g.parent);
-
-        if (g.open) {
-          updatePosition(g);
-          return;
-        }
-
-        g.open = true;
-        setExpanded(g, true);
-        attachToBody(g);
-
-        if (openGroups.indexOf(g) === -1) openGroups.push(g);
-
-        window.requestAnimationFrame(function () {
-          updatePosition(g);
-          g.submenu.classList.add('am-header__nav-submenu--visible');
-        });
-      }
-
-      function closeGroup(g) {
+      function position(g) {
         if (!g.open) return;
-        g.open = false;
-        setExpanded(g, false);
 
-        g.children.forEach(function (child) {
-          window.clearTimeout(child.closeTimer);
-          child.closeTimer = null;
-          closeGroup(child);
-        });
+        var box = g.li.getBoundingClientRect();
+        var panel = g.submenu;
+        var padding = 16;
+        var width = document.documentElement.clientWidth;
+        var height = window.innerHeight;
+        var rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        var dropdown = !g.parent;
 
-        g.submenu.classList.remove('am-header__nav-submenu--visible');
+        panel.style.maxWidth = Math.max(0, width - padding * 2) + 'px';
+        panel.style.maxHeight = Math.max(0, height - padding * 2) + 'px';
+        panel.style.overflow = 'auto';
+        panel.style.boxSizing = 'border-box';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
 
-        var idx = openGroups.indexOf(g);
-        if (idx !== -1) openGroups.splice(idx, 1);
+        var panelWidth = panel.getBoundingClientRect().width;
+        var panelHeight = panel.getBoundingClientRect().height;
+        var left = dropdown ? box.left - rootSize * 0.75 : box.right + rootSize * 1.4;
 
-        window.clearTimeout(g.detachTimer);
-        g.detachTimer = window.setTimeout(function () {
-          detachFromBody(g);
-        }, DETACH_DELAY);
+        if (!dropdown && left + panelWidth > width - padding) {
+          left = box.left - rootSize * 1.4 - panelWidth;
+        }
+
+        var top = dropdown ? box.bottom + rootSize * 0.5 : box.top - rootSize * 0.5;
+
+        if (dropdown) {
+          panel.style.maxHeight = Math.max(0, height - top - padding) + 'px';
+        } else {
+          top = Math.max(padding, Math.min(top, height - panelHeight - padding));
+        }
+
+        panel.style.left = Math.max(padding, Math.min(left, width - panelWidth - padding)) + 'px';
+
+        panel.style.top = top + 'px';
       }
 
-      function scheduleClose(g) {
-        window.clearTimeout(g.closeTimer);
-        g.closeTimer = window.setTimeout(function () {
-          if (isPointerWithinGroup(g)) {
-            g.closeTimer = null;
+      function close(g) {
+        clearTimeout(g.timer);
+
+        groups.forEach(function (child) {
+          if (child.parent === g) close(child);
+        });
+
+        g.open = false;
+        g.link.setAttribute('aria-expanded', 'false');
+
+        g.submenu.classList.remove('am-header__nav-submenu--visible', 'am-header__nav-submenu--detached');
+
+        g.anchor.after(g.submenu);
+
+        ['top', 'left', 'right', 'bottom', 'max-width', 'max-height', 'overflow', 'box-sizing'].forEach(function (
+          property
+        ) {
+          g.submenu.style.removeProperty(property);
+        });
+      }
+
+      function open(g) {
+        if (!desktop.matches) return;
+
+        if (g.parent) open(g.parent);
+
+        groups.forEach(function (other) {
+          if (other !== g && other.parent === g.parent && other.open) {
+            close(other);
+          }
+        });
+
+        for (var current = g; current; current = current.parent) {
+          clearTimeout(current.timer);
+        }
+
+        if (!g.open) {
+          g.open = true;
+          document.body.appendChild(g.submenu);
+
+          g.submenu.classList.add('am-header__nav-submenu--detached', 'am-header__nav-submenu--visible');
+
+          g.link.setAttribute('aria-expanded', 'true');
+        }
+
+        position(g);
+      }
+
+      function closeAll() {
+        groups.forEach(function (g) {
+          if (!g.parent) close(g);
+        });
+      }
+
+      groups.forEach(function (g) {
+        [g.li, g.submenu].forEach(function (element) {
+          listen(element, 'pointerenter', function (event) {
+            if (event.pointerType !== 'mouse') return;
+            open(g);
+          });
+
+          listen(element, 'pointerleave', function (event) {
+            if (event.pointerType !== 'mouse') return;
+
+            clearTimeout(g.timer);
+
+            g.timer = setTimeout(function () {
+              var hovered = groups.some(function (other) {
+                return (
+                  other.open && descendant(other, g) && (other.li.matches(':hover') || other.submenu.matches(':hover'))
+                );
+              });
+
+              if (!hovered && !contains(g, document.activeElement)) {
+                close(g);
+              }
+            }, 220);
+          });
+        });
+
+        listen(g.link, 'pointerdown', function (event) {
+          g.touchOpen = event.pointerType !== 'mouse' ? g.open : null;
+        });
+
+        listen(g.link, 'pointercancel', function () {
+          g.touchOpen = null;
+        });
+
+        listen(g.link, 'click', function (event) {
+          if (
+            !desktop.matches ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
             return;
           }
-          closeGroup(g);
-          closeChainIfAbandoned(g.parent);
-        }, CLOSE_DELAY);
-      }
 
-      function closeChainIfAbandoned(g) {
-        var current = g;
-        while (current) {
-          if (!current.open) {
-            current = current.parent;
-            continue;
+          var wasOpen = g.touchOpen === null ? g.open : g.touchOpen;
+          g.touchOpen = null;
+
+          var href = g.link.getAttribute('href');
+
+          if (!wasOpen) {
+            event.preventDefault();
+            open(g);
+          } else if (!href || href === '#') {
+            event.preventDefault();
+            close(g);
           }
-          if (isPointerWithinGroup(current)) {
-            break;
-          }
-          closeGroup(current);
-          current = current.parent;
-        }
-      }
-
-      function safeMatchesHover(el) {
-        if (!el || !el.matches) return false;
-        try {
-          return el.matches(':hover');
-        } catch (e) {
-          return false;
-        }
-      }
-
-      function isPointerWithinGroup(g) {
-        if (safeMatchesHover(g.li) || safeMatchesHover(g.submenu)) return true;
-        return g.children.some(function (child) {
-          return child.open && isPointerWithinGroup(child);
-        });
-      }
-
-      groups.forEach(function (g) {
-        [g.li, g.submenu].forEach(function (el) {
-          el.addEventListener('mouseenter', function () {
-            openGroup(g);
-          });
-          el.addEventListener('mouseleave', function () {
-            scheduleClose(g);
-          });
         });
       });
 
-      var repositionRafId = null;
-      function repositionOpenGroups() {
-        if (repositionRafId || openGroups.length === 0) return;
-        repositionRafId = window.requestAnimationFrame(function () {
-          repositionRafId = null;
-          openGroups.forEach(updatePosition);
+      listen(document, 'pointerdown', function (event) {
+        if (
+          !nav.contains(event.target) &&
+          !groups.some(function (g) {
+            return g.open && contains(g, event.target);
+          })
+        ) {
+          closeAll();
+        }
+      });
+
+      listen(document, 'keydown', function (event) {
+        if (!desktop.matches) return;
+
+        var active = document.activeElement;
+        var trigger = groups.find(function (g) {
+          return g.link === active;
+        });
+
+        var owner = groups
+          .filter(function (g) {
+            return g.open && contains(g, active);
+          })
+          .sort(function (a, b) {
+            return descendant(a, b) ? -1 : 1;
+          })[0];
+
+        if (event.key === 'Escape' && owner) {
+          event.preventDefault();
+          close(owner);
+          owner.link.focus();
+        } else if (event.key === 'ArrowDown' && trigger) {
+          event.preventDefault();
+          open(trigger);
+
+          var first = trigger.submenu.querySelector('a[href]');
+          if (first) first.focus();
+        } else if (
+          event.key === 'Tab' &&
+          groups.some(function (g) {
+            return g.open;
+          }) &&
+          (nav.contains(active) || owner)
+        ) {
+          var index = logicalLinks.indexOf(active);
+          var next = logicalLinks[index + (event.shiftKey ? -1 : 1)];
+
+          if (index !== -1 && next) {
+            event.preventDefault();
+
+            groups.forEach(function (g) {
+              if (g.submenu.contains(next)) open(g);
+            });
+
+            next.focus();
+          } else {
+            closeAll();
+          }
+        }
+      });
+
+      listen(document, 'focusin', function (event) {
+        if (
+          !nav.contains(event.target) &&
+          !groups.some(function (g) {
+            return g.open && contains(g, event.target);
+          })
+        ) {
+          closeAll();
+        }
+      });
+
+      var raf = null;
+
+      function reposition() {
+        if (raf !== null) return;
+
+        raf = requestAnimationFrame(function () {
+          raf = null;
+          groups.forEach(position);
         });
       }
 
-      window.addEventListener('scroll', repositionOpenGroups, true);
-      window.addEventListener('resize', repositionOpenGroups);
+      listen(window, 'scroll', reposition, {
+        capture: true,
+        passive: true,
+      });
+
+      listen(window, 'resize', reposition);
+
+      listen(desktop, 'change', function () {
+        if (!desktop.matches) closeAll();
+      });
+
+      listen(document, 'shopify:section:unload', function (event) {
+        if (!event.target.contains(nav)) return;
+
+        closeAll();
+
+        if (raf !== null) cancelAnimationFrame(raf);
+
+        controller.abort();
+      });
     }
 
-    function init() {
-      document.querySelectorAll('.am-header__nav').forEach(initNav);
+    function init(root) {
+      root.querySelectorAll('.am-header__nav').forEach(initNav);
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
+      document.addEventListener(
+        'DOMContentLoaded',
+        function () {
+          init(document);
+        },
+        { once: true }
+      );
     } else {
-      init();
+      init(document);
     }
+
+    document.addEventListener('shopify:section:load', function (event) {
+      init(event.target);
+    });
   })();
 
   /* ========= 新增：横向滚动 + 箭头 ========= */
