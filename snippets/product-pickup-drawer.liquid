@@ -74,17 +74,23 @@
 
   .pickup-drawer__status {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 8px;
+  }
+
+  .pickup-drawer__status p {
+    margin: 0;
+    min-width: 0;
   }
 
   .pickup-drawer__icon {
     display: inline-flex;
     flex: 0 0 20px;
-    color: rgb(var(--color-success-rgb) / 1);
+    color: inherit;
   }
 
   .pickup-drawer__icon svg {
+    display: block;
     width: 20px;
     height: 20px;
   }
