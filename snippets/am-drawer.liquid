@@ -33,15 +33,23 @@
         </div>
       {% else %}
         <header class="am-main-drawer__header">
-          {% if title != blank %}
-            <h2 class="am-main-drawer__title heading--small u-text-block">
-              {{ title | escape }}
-            </h2>
-          {% elsif title_t != blank %}
-            <h2 class="am-main-drawer__title heading--small u-text-block">
-              {{ title_t | t | escape }}
-            </h2>
-          {% endif %}
+          <div class="am-main-drawer__heading">
+            {% if title != blank %}
+              <h2 class="am-main-drawer__title heading--small u-text-block">
+                {{ title | escape }}
+              </h2>
+            {% elsif title_t != blank %}
+              <h2 class="am-main-drawer__title heading--small u-text-block">
+                {{ title_t | t | escape }}
+              </h2>
+            {% endif %}
+
+            {% if subtitle != blank %}
+              <p class="am-main-drawer__subtitle">
+                {{ subtitle | escape }}
+              </p>
+            {% endif %}
+          </div>
           <button
             type="button"
             class="am-main-drawer__close"
