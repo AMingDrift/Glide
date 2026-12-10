@@ -305,6 +305,11 @@
   (function () {
     var sequence = 0;
 
+    function resetPanelOverflow(panel) {
+      panel.style.removeProperty('overflow');
+      panel.style.removeProperty('max-height');
+    }
+
     function initNav(nav) {
       if (nav.dataset.amNavEnhanced === 'true') return;
       nav.dataset.amNavEnhanced = 'true';
@@ -380,6 +385,8 @@
 
         var box = g.li.getBoundingClientRect();
         var panel = g.submenu;
+
+        resetPanelOverflow(panel);
         var padding = 16;
         var width = document.documentElement.clientWidth;
         var height = window.innerHeight;
@@ -387,7 +394,6 @@
         var dropdown = !g.parent;
 
         panel.style.maxWidth = Math.max(0, width - padding * 2) + 'px';
-        panel.style.overflow = 'auto';
         panel.style.boxSizing = 'border-box';
         panel.style.right = 'auto';
         panel.style.bottom = 'auto';
