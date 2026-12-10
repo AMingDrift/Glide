@@ -322,7 +322,7 @@
       </am-cart-drawer-form>
 
       {% if block.settings.show_pickup_availability %}
-        {% render 'product-main-pickup-availability', variant: product.selected_or_first_available_variant %}
+        {% render 'product-main-pickup-availability', variant: current_variant, instance_id: block.id %}
       {% endif %}
     </div>
   {% endif %}
