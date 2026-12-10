@@ -15,25 +15,16 @@
     data-pickup-availability
     data-variant-id="{{ variant.id }}"
   >
-    <svg
-      class="product-pickup__icon{% if pickup_location.available %} product-pickup__icon--available{% endif %}"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+    <span
+      class="product-pickup__icon {% if pickup_location.available %}product-pickup__icon--available{% else %}product-pickup__icon--unavailable{% endif %}"
       aria-hidden="true"
-      focusable="false"
     >
       {% if pickup_location.available %}
-        <path d="m5 12 4 4L19 6" />
+        {% render 'icon-true' %}
       {% else %}
-        <path d="m6 6 12 12M18 6 6 18" />
+        {% render 'icon-false' %}
       {% endif %}
-    </svg>
+    </span>
 
     <div class="product-pickup__content">
       <p class="product-pickup__title">
