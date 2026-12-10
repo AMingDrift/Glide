@@ -97,6 +97,67 @@ window.ProductMain = (function () {
     });
   }
 
+  function setupPickupUpdates(rootEl) {
+    var pickupRequest = null;
+
+    async function updatePickupAvailability(variant) {
+      var region = rootEl.querySelector("[data-pickup-region]");
+      if (!region) return;
+
+      if (pickupRequest) pickupRequest.abort();
+
+      var controller = new AbortController();
+      pickupRequest = controller;
+
+      if (region.dataset.renderedVariantId === String(variant.id) && !region.hidden) {
+        return;
+      }
+
+      region.querySelectorAll("am-drawer.am-main-drawer--open").forEach(function (drawer) {
+        if (typeof drawer.close === "function") drawer.close();
+      });
+
+      region.hidden = true;
+
+      try {
+        var url = new URL(region.dataset.productUrl, window.location.origin);
+        url.searchParams.set("section_id", region.dataset.sectionId);
+        url.searchParams.set("variant", String(variant.id));
+
+        var response = await fetch(url.toString(), {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("Pickup section request failed: " + response.status);
+        }
+
+        var html = await response.text();
+
+        if (controller.signal.aborted || !region.isConnected) return;
+
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var nextRegion = doc.getElementById(region.id);
+
+        if (!nextRegion || nextRegion.dataset.renderedVariantId !== String(variant.id)) {
+          throw new Error("Pickup region missing or variant mismatch");
+        }
+
+        region.innerHTML = nextRegion.innerHTML;
+        region.dataset.renderedVariantId = String(variant.id);
+        region.hidden = false;
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("[product-main] pickup update failed", error);
+        }
+      } finally {
+        if (pickupRequest === controller) pickupRequest = null;
+      }
+    }
+
+    return updatePickupAvailability;
+  }
+
   function init(rootEl, options) {
     if (!rootEl) return;
 
