@@ -380,10 +380,10 @@ _如果有 `am-header-group.json`, `am-footer-group.json`, `header-group-v2.json
       - "name": "Main product v2" → "name": "Main product"；
       - 保留该实例的 blocks、block_order 与 settings（包括 use_custom_color_scheme 等）不变，仍作为 product 模板唯一主 section 使用。
 
-17. Product recommendations (from product-recommendations-v2)
-    - sections/product-recommendations.liquid: 由 sections/product-recommendations-v2.liquid 拷贝而来，仅在文件顶部添加来源注释；保留原有 Liquid 结构（product-recommendations-v2 类名、懒加载 JS、CSS）、schema、enabled_on 与所有 settings 不变，schema 中 "name" 与 presets 中 "name" 已规范为 "Product recommendations"。
+17. Product recommendations (from product-recommendations)
+    - sections/product-recommendations.liquid: 由 sections/product-recommendations.liquid 拷贝而来，仅在文件顶部添加来源注释；保留原有 Liquid 结构（product-recommendations 类名、懒加载 JS、CSS）、schema、enabled_on 与所有 settings 不变，schema 中 "name" 与 presets 中 "name" 已规范为 "Product recommendations"。
     - templates/product.json：
-      - 原 "product_recommendations_v2_hDc6Ee" 的 "type": "product-recommendations-v2" → "type": "product-recommendations"；
+      - 原 "product_recommendations_v2_hDc6Ee" 的 "type": "product-recommendations" → "type": "product-recommendations"；
       - 实例键规范为 "product_recommendations"，并在 sections 与 order 中同步更新；
       - "name": "Product recommendations" 与 settings（如 color_scheme, heading, subheading, products_to_show 等）保持不变；
       - 同时在该文件中，配合已有第 13 条规范，将原 "featured_product_v2_JLj9Kn" 实例更新为 "featured_product_product_page"，"type": "featured-product-v2" → "type": "featured-product"，"name": "Featured product v2" → "name": "Featured product"，其 blocks 与 settings 结构保持不变。
