@@ -20,33 +20,23 @@
     </button>
 
     {% capture pickup_body %}
-      <div class="pickup-drawer__content">
-        <h3>{{ variant.product.title | escape }}</h3>
+        <div class="pickup-drawer__content">
+            <h3>{{ availability.location.name | escape }}</h3>
 
-        {% unless variant.product.has_only_default_variant %}
-          <p>{{ variant.title | escape }}</p>
-        {% endunless %}
+            <div class="pickup-drawer__status flash-message flash-message--success">
+            <span class="pickup-drawer__icon" aria-hidden="true">
+                {% render 'icon-true' %}
+            </span>
 
-        <h3>{{ availability.location.name | escape }}</h3>
+            <p>
+                {{ 'products.pickup.available_at' | t: location: availability.location.name | escape }}{% if availability.pick_up_time != blank %} · {{ availability.pick_up_time | escape }}{% endif %}
+            </p>
+            </div>
 
-        <div class="pickup-drawer__status">
-          <span class="pickup-drawer__icon">
-            {% render 'icon-true' %}
-          </span>
-
-          <p>
-            {{ 'products.pickup.available_at' | t: location: availability.location.name | escape }}
-          </p>
+            <div class="pickup-drawer__address">
+            {{ availability.location.address | format_address }}
+            </div>
         </div>
-
-        {% if availability.pick_up_time != blank %}
-          <p>{{ availability.pick_up_time | escape }}</p>
-        {% endif %}
-
-        <div class="pickup-drawer__address">
-          {{ availability.location.address | format_address }}
-        </div>
-      </div>
     {% endcapture %}
 
     {% capture pickup_subtitle %}
