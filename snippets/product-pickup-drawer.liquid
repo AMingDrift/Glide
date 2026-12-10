@@ -33,15 +33,11 @@
             </p>
             </div>
 
-       <div class="pickup-drawer__address">
+           <div class="pickup-drawer__address">
             {{ availability.location.address | format_address }}
 
             {% if availability.location.address.phone != blank %}
-                <p class="pickup-drawer__phone">
-                <a href="tel:{{ availability.location.address.phone | remove: ' ' | remove: '(' | remove: ')' | remove: '-' | escape }}">
-                    {{ availability.location.address.phone | escape }}
-                </a>
-                </p>
+                <p>{{ availability.location.address.phone | escape }}</p>
             {% endif %}
             </div>
         </div>
