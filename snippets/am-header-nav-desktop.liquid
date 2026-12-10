@@ -310,6 +310,18 @@
       panel.style.removeProperty('max-height');
     }
 
+    function bindNavWrapper(g, listen) {
+      var wrapper = g.link.parentElement;
+
+      listen(wrapper, 'click', function (event) {
+        if (event.target.closest('a, button')) return;
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        g.touchOpen = null;
+        g.link.click();
+      });
+    }
+
     function initNav(nav) {
       if (nav.dataset.amNavEnhanced === 'true') return;
       nav.dataset.amNavEnhanced = 'true';
