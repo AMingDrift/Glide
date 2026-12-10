@@ -5,13 +5,6 @@
   @param {string} instance_id - Unique purchase block identifier
 {% enddoc %}
 
-{% if request.design_mode %}
-  <pre data-pickup-variant-debug>Passed variant ID: {{ variant.id | json | escape }}
-Passed variant title: {{ variant.title | json | escape }}
-Passed variant options: {{ variant.options | json | escape }}
-Product selected variant ID: {{ variant.product.selected_or_first_available_variant.id | json | escape }}</pre>
-{% endif %}
-
 {% liquid
   assign pickup_locations = variant.store_availabilities | where: 'pick_up_enabled', true
   assign pickup_location = pickup_locations.first
