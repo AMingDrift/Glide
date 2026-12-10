@@ -49,9 +49,18 @@
       </div>
     {% endcapture %}
 
+    {% capture pickup_subtitle %}
+        {%- unless variant.product.has_only_default_variant -%}
+            {%- for option in variant.options -%}
+            {{- variant.product.options[forloop.index0] -}}: {{ option }}{% unless forloop.last %}, {% endunless %}
+            {%- endfor -%}
+        {%- endunless -%}
+    {% endcapture %}
+
     {% render 'am-drawer',
       id: drawer_id,
       title: variant.product.title,
+      subtitle: pickup_subtitle,
       close_label_t: 'products.pickup.close_drawer',
       body: pickup_body
     %}
