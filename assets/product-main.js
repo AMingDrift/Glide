@@ -161,6 +161,8 @@ window.ProductMain = (function () {
   function init(rootEl, options) {
     if (!rootEl) return;
 
+    var updatePickupAvailability = setupPickupUpdates(rootEl);
+
     // variant picker 容器
     var variantPickerEl = rootEl.querySelector("[data-variant-picker]");
     if (!variantPickerEl) return;
@@ -356,6 +358,7 @@ window.ProductMain = (function () {
       markUnavailableValues(variantPickerEl, variants);
       updateStockStatus(matchedVariant);
       updatePrice(matchedVariant);
+      updatePickupAvailability(matchedVariant);
     }
 
     // 监听 dropdown 变体选择
