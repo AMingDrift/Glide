@@ -121,11 +121,25 @@
     justify-content: space-between;
     align-items: center;
     flex-shrink: 0;
+    gap: 16px;
+  }
+
+  .am-main-drawer__heading {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .am-main-drawer__title {
     font-weight: 600;
     margin: 0;
+  }
+
+  .am-main-drawer__subtitle {
+    margin: 4px 0 0;
+    font-size: var(--body-font-size-small, 0.875rem);
+    line-height: 1.5;
+    color: rgba(var(--color-foreground), 0.6);
+    overflow-wrap: anywhere;
   }
 
   .am-main-drawer__close {
@@ -136,6 +150,7 @@
     line-height: 1;
     cursor: pointer;
     color: rgba(var(--color-foreground), 0.9);
+    flex-shrink: 0;
   }
 
   .am-main-drawer__close svg {
