@@ -484,6 +484,7 @@
       }
 
       groups.forEach(function (g) {
+        bindNavWrapper(g, listen);
         [g.li, g.submenu].forEach(function (element) {
           listen(element, 'pointerenter', function (event) {
             if (event.pointerType !== 'mouse') return;
