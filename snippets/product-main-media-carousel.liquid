@@ -26,6 +26,7 @@
 <product-main-media-carousel
   class="product-main-media-carousel"
   data-enable-video-looping="{{ enable_video_looping }}"
+  data-initial-media-id="{{ product.selected_or_first_available_variant.featured_media.id | default: product.featured_media.id }}"
 >
   <div class="product-main__viewer">
     <div class="product-main__thumbs" aria-label="{{ 'products.product.media.thumbnails_label' | t | escape }}">
@@ -454,8 +455,8 @@
 
       this.initThumbCarousel();
       this.initThumbClickHandlers();
-      this.initVariantSync();
       this.handleMediaPlayback(-1, this.currentIndex);
+      this.initVariantSync();
     }
 
     disconnectedCallback() {
@@ -681,7 +682,18 @@
     initVariantSync() {
       const productMain = this.closest('.product-main');
       if (!productMain) return;
+
       productMain.addEventListener('product:variant-change', this.boundHandleVariantChange);
+
+      const initialMediaId = this.dataset.initialMediaId;
+
+      if (initialMediaId) {
+        this.handleVariantChange({
+          detail: {
+            featuredMediaId: initialMediaId,
+          },
+        });
+      }
     }
 
     handleVariantChange(event) {
