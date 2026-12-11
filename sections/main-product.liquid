@@ -5,6 +5,9 @@
   data-has-variants
   data-section-id="{{ section.id }}"
   data-product-url="{{ product.url | escape }}"
+  data-variant-unavailable-text="{{ 'products.variant_updates.unavailable' | t | escape }}"
+  data-variant-error-text="{{ 'products.variant_updates.error' | t | escape }}"
+  data-update-variant-url="true"
   data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
 >
   {%- if section.settings.show_breadcrumbs -%}
