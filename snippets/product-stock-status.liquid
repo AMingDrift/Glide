@@ -25,22 +25,20 @@
 %}
 
 {% if product != blank or is_placeholder %}
-  <div data-product-update-region="stock">
-    <p
-      class="product-stock-status product-stock-status--{{ stock_state }}"
-      data-product-stock
-      role="status"
-      aria-atomic="true"
-    >
-      <span class="product-stock-status__indicator" aria-hidden="true">
-        <span class="product-stock-status__dot"></span>
-      </span>
+  <p
+    class="product-stock-status product-stock-status--{{ stock_state }}"
+    data-product-stock
+    role="status"
+    aria-atomic="true"
+  >
+    <span class="product-stock-status__indicator" aria-hidden="true">
+      <span class="product-stock-status__dot"></span>
+    </span>
 
-      <span class="product-stock-status__text">
-        {{ stock_text_key | t | escape }}
-      </span>
-    </p>
-  </div>
+    <span class="product-stock-status__text">
+      {{ stock_text_key | t | escape }}
+    </span>
+  </p>
 {% endif %}
 
 {% stylesheet %}
