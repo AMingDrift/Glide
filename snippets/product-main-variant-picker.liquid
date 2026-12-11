@@ -233,7 +233,7 @@
                 {%- else -%}
                   <button
                     type="button"
-                    class="variant-picker__value{% if is_selected %} is-selected{% endif %}"
+                    class="variant-picker__value{% if is_selected %} is-selected{% endif %}{% unless value.variant.available %} is-unavailable{% endunless %}"
                     data-option-value="{{ value | escape }}"
                     role="listitem"
                   >
