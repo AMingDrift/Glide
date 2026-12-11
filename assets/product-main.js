@@ -324,6 +324,17 @@ window.ProductMain = (function () {
       }
     }
 
+    root.addEventListener(
+      "submit",
+      (event) => {
+        if (root.dataset.variantLoading !== "true") return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      true,
+    );
+
     root.addEventListener("change", (event) => {
       const picker = event.target.closest("[data-variant-picker]");
 
