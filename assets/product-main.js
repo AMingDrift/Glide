@@ -35,6 +35,18 @@ window.ProductMain = (function () {
       if (loading) {
         root.setAttribute("aria-busy", "true");
 
+        root.querySelectorAll(".product-main__buy").forEach((region) => {
+          if (!purchaseStates.has(region)) {
+            purchaseStates.set(region, {
+              inert: region.inert,
+              busy: region.getAttribute("aria-busy"),
+            });
+          }
+
+          region.inert = true;
+          region.setAttribute("aria-busy", "true");
+        });
+
         root.querySelectorAll("[data-add-to-cart]").forEach((button) => {
           if (!disabledStates.has(button)) {
             disabledStates.set(button, button.disabled);
@@ -44,6 +56,18 @@ window.ProductMain = (function () {
         });
       } else {
         root.removeAttribute("aria-busy");
+
+        purchaseStates.forEach((state, region) => {
+          region.inert = state.inert;
+
+          if (state.busy === null) {
+            region.removeAttribute("aria-busy");
+          } else {
+            region.setAttribute("aria-busy", state.busy);
+          }
+        });
+
+        purchaseStates.clear();
 
         disabledStates.forEach((disabled, button) => {
           if (button.isConnected) button.disabled = disabled;
