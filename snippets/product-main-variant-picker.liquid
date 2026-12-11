@@ -213,9 +213,9 @@
                 {%- if block.settings.enable_color_swatches and is_color_option -%}
                   <button
                     type="button"
-                    class="variant-picker__value variant-picker__value--swatch{% if is_selected %} is-selected{% endif %}"
+                    class="variant-picker__value variant-picker__value--swatch{% if is_selected %} is-selected{% endif %}{% unless value.variant.available %} is-unavailable{% endunless %}"
                     data-option-value="{{ value | escape }}"
-                    role="listitem"
+                    aria-pressed="{{ is_selected }}"
                   >
                     <span
                       class="variant-picker__swatch"
