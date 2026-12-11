@@ -9,16 +9,20 @@
     data-product-update-region="sticky-atc-{{ section.id }}"
   >
     <div class="product-sticky-atc__pill">
-      {%- if product != blank and product.featured_image -%}
+      {% liquid
+        assign current_variant = product.selected_or_first_available_variant
+        assign sticky_image = current_variant.featured_image | default: product.featured_image
+      %}
+
+      {% if sticky_image != blank %}
         <div class="product-sticky-atc__thumb">
           {{
-            product.featured_image
-            | image_url: width: 64, height: 64, crop: 'center'
+            sticky_image
+            | image_url: width: 128, height: 128, crop: 'center'
             | image_tag: class: 'product-sticky-atc__thumb-img', loading: 'lazy', data-sticky-atc-thumb: true
           }}
         </div>
-      {%- endif -%}
-
+      {% endif %}
       <div class="product-sticky-atc__info">
         {%- if product != blank -%}
           <div class="product-sticky-atc__title u-text-block" data-sticky-atc-title>
