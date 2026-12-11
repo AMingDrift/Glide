@@ -3,6 +3,8 @@
 <section
   class="product-main {{ section.settings.desktop_width }}"
   data-has-variants
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url | escape }}"
   data-enable-sticky-columns="{{ section.settings.enable_sticky_columns }}"
 >
   {%- if section.settings.show_breadcrumbs -%}
