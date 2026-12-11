@@ -4,7 +4,10 @@
 >
   <div class="product-sticky-atc__backdrop"></div>
 
-  <div class="product-sticky-atc__inner">
+  <div
+    class="product-sticky-atc__inner"
+    data-product-update-region="sticky-atc-{{ section.id }}"
+  >
     <div class="product-sticky-atc__pill">
       {%- if product != blank and product.featured_image -%}
         <div class="product-sticky-atc__thumb">
