@@ -118,7 +118,7 @@ window.ProductMain = (function () {
           const maximum = field.max || field.dataset.quantityMax;
           const max = maximum ? Number(maximum) : Infinity;
 
-          let value = Math.max(min, Number(saved.value) || min);
+          let value = min;
 
           value = min + Math.floor((value - min) / increment) * increment;
 
