@@ -1,397 +1,340 @@
-// assets/product-main.js
-
 window.ProductMain = (function () {
-  function getSelectedOptions(variantPickerEl) {
-    var options = [];
-    var optionFieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
+  function init(root) {
+    if (!root || root.dataset.variantControllerReady === "true") return;
 
-    optionFieldsets.forEach(function (fieldset) {
-      var position = parseInt(fieldset.getAttribute("data-option-position"), 10) || 0;
-      var selectedValue = null;
+    const data = root.querySelector("[data-product-main-variants]");
+    if (!data) return;
 
-      var select = fieldset.querySelector(".variant-picker__select");
-      if (select) {
-        selectedValue = select.value;
+    let variants;
+
+    try {
+      variants = JSON.parse(data.textContent);
+    } catch (error) {
+      console.error(error);
+      return;
+    }
+
+    if (!Array.isArray(variants)) return;
+
+    root.dataset.variantControllerReady = "true";
+
+    let request;
+    let revision = 0;
+
+    const disabledStates = new Map();
+    const status = document.createElement("p");
+
+    status.setAttribute("role", "status");
+    status.hidden = true;
+    root.append(status);
+
+    function setLoading(loading) {
+      root.dataset.variantLoading = String(loading);
+
+      if (loading) {
+        root.setAttribute("aria-busy", "true");
+
+        root.querySelectorAll("[data-add-to-cart]").forEach((button) => {
+          if (!disabledStates.has(button)) {
+            disabledStates.set(button, button.disabled);
+          }
+
+          button.disabled = true;
+        });
       } else {
-        var selectedButton = fieldset.querySelector(".variant-picker__value.is-selected");
-        if (selectedButton) {
-          selectedValue = selectedButton.getAttribute("data-option-value");
-        }
-      }
+        root.removeAttribute("aria-busy");
 
-      if (position > 0) {
-        options[position - 1] = selectedValue;
-      }
-    });
-
-    return options;
-  }
-
-  function findVariantByOptions(variants, selectedOptions) {
-    return (
-      variants.find(function (variant) {
-        if (!variant.options || variant.options.length !== selectedOptions.length) {
-          return false;
-        }
-
-        for (var i = 0; i < selectedOptions.length; i += 1) {
-          if (variant.options[i] !== selectedOptions[i]) {
-            return false;
-          }
-        }
-
-        return true;
-      }) || null
-    );
-  }
-
-  function markUnavailableValues(variantPickerEl, variants) {
-    var fieldsets = variantPickerEl.querySelectorAll("[data-variant-option]");
-    if (!fieldsets.length) return;
-
-    var currentSelection = getSelectedOptions(variantPickerEl);
-
-    fieldsets.forEach(function (fieldset) {
-      var position = parseInt(fieldset.getAttribute("data-option-position"), 10) || 0;
-      if (!position) return;
-      var index = position - 1;
-
-      var buttons = fieldset.querySelectorAll(".variant-picker__value");
-      if (!buttons.length) return;
-
-      buttons.forEach(function (button) {
-        var value = button.getAttribute("data-option-value");
-
-        button.classList.remove("is-unavailable");
-
-        var simulatedOptions = currentSelection.slice();
-        simulatedOptions[index] = value;
-
-        var hasUnselected = simulatedOptions.some(function (opt) {
-          return typeof opt === "undefined" || opt === null;
-        });
-        if (hasUnselected) {
-          return;
-        }
-
-        var hasAvailable = variants.some(function (variant) {
-          if (!variant.options || typeof variant.available === "undefined") {
-            return false;
-          }
-          if (!variant.available) return false;
-          if (variant.options.length !== simulatedOptions.length) return false;
-
-          for (var i = 0; i < simulatedOptions.length; i += 1) {
-            if (variant.options[i] !== simulatedOptions[i]) {
-              return false;
-            }
-          }
-
-          return true;
+        disabledStates.forEach((disabled, button) => {
+          if (button.isConnected) button.disabled = disabled;
         });
 
-        if (!hasAvailable) {
-          button.classList.add("is-unavailable");
+        disabledStates.clear();
+      }
+    }
+
+    function selectedOptions(picker) {
+      const values = [];
+
+      picker.querySelectorAll("[data-variant-option]").forEach((fieldset) => {
+        const index = Number(fieldset.dataset.optionPosition) - 1;
+        const select = fieldset.querySelector(".variant-picker__select");
+        const button = fieldset.querySelector(".variant-picker__value.is-selected");
+
+        values[index] = select ? select.value : button?.dataset.optionValue;
+      });
+
+      return values;
+    }
+
+    function saveInputs(region) {
+      return Array.from(region.querySelectorAll("input, textarea, select"))
+        .filter((field) => field.name === "quantity" || field.name?.startsWith("properties["))
+        .map((field) => ({
+          name: field.name,
+          value: field.value,
+          checked: field.checked,
+          type: field.type,
+        }));
+    }
+
+    function restoreInputs(region, fields) {
+      const inputs = Array.from(region.querySelectorAll("input, textarea, select"));
+
+      fields.forEach((saved) => {
+        const field = inputs.find((input) => input.name === saved.name && input.type === saved.type);
+
+        if (!field) return;
+
+        if (saved.name === "quantity") {
+          const min = Number(field.min || field.dataset.quantityMin || 1);
+
+          const increment = Number(field.step || field.dataset.quantityIncrement || 1);
+
+          const maximum = field.max || field.dataset.quantityMax;
+          const max = maximum ? Number(maximum) : Infinity;
+
+          let value = Math.max(min, Number(saved.value) || min);
+
+          value = min + Math.floor((value - min) / increment) * increment;
+
+          const alignedMax = Number.isFinite(max) ? min + Math.floor((max - min) / increment) * increment : Infinity;
+
+          field.value = String(Math.max(min, Math.min(value, alignedMax)));
+        } else {
+          field.value = saved.value;
+
+          if (saved.type === "checkbox" || saved.type === "radio") {
+            field.checked = saved.checked;
+          }
         }
       });
-    });
-  }
+    }
 
-  function setupPickupUpdates(rootEl) {
-    var pickupRequest = null;
+    function syncGiftState(container) {
+      container.querySelectorAll(".product-main__gift-recipient").forEach((recipient) => {
+        const toggle = recipient.querySelector('[name="properties[Send as a gift]__toggle"]');
 
-    async function updatePickupAvailability(variant) {
-      var region = rootEl.querySelector("[data-pickup-region]");
+        if (!toggle) return;
+
+        const fields = recipient.querySelector(".product-main__gift-recipient-fields");
+
+        if (fields) {
+          fields.hidden = !toggle.checked;
+
+          fields.querySelectorAll("input, textarea, select").forEach((field) => {
+            field.disabled = !toggle.checked;
+          });
+        }
+
+        const checkout = recipient.closest("form")?.querySelector("[data-dynamic-checkout]");
+
+        if (checkout) checkout.hidden = toggle.checked;
+      });
+    }
+
+    function captureFocus() {
+      const active = document.activeElement;
+
+      if (!root.contains(active)) return null;
+
+      const region = active.closest("[data-product-update-region]");
+
+      if (!region) return null;
+
+      return {
+        key: region.dataset.productUpdateRegion,
+        position: active.closest("[data-variant-option]")?.dataset.optionPosition,
+        value: active.dataset.optionValue,
+        id: active.id,
+        name: active.name,
+        select: active.matches(".variant-picker__select"),
+      };
+    }
+
+    function restoreFocus(focus) {
+      if (!focus) return;
+
+      const region = Array.from(root.querySelectorAll("[data-product-update-region]")).find(
+        (el) => el.dataset.productUpdateRegion === focus.key,
+      );
+
       if (!region) return;
 
-      if (pickupRequest) pickupRequest.abort();
+      const target = Array.from(region.querySelectorAll("button, input, select, textarea, a[href]")).find((el) => {
+        if (focus.position) {
+          if (el.closest("[data-variant-option]")?.dataset.optionPosition !== focus.position) {
+            return false;
+          }
 
-      var controller = new AbortController();
-      pickupRequest = controller;
+          return focus.select ? el.matches(".variant-picker__select") : el.dataset.optionValue === focus.value;
+        }
 
-      if (region.dataset.renderedVariantId === String(variant.id) && !region.hidden) {
+        return focus.id ? el.id === focus.id : focus.name && el.name === focus.name;
+      });
+
+      target?.focus({ preventScroll: true });
+    }
+
+    async function renderSelection(picker) {
+      const version = ++revision;
+
+      request?.abort();
+
+      const controller = new AbortController();
+      request = controller;
+
+      const values = selectedOptions(picker);
+
+      const variant = variants.find(
+        (item) =>
+          item.options?.length === values.length && item.options.every((value, index) => value === values[index]),
+      );
+
+      status.hidden = true;
+      setLoading(true);
+
+      if (!variant) {
+        status.textContent = root.dataset.variantUnavailableText;
+        status.hidden = false;
         return;
       }
 
-      region.querySelectorAll("am-drawer.am-main-drawer--open").forEach(function (drawer) {
-        if (typeof drawer.close === "function") drawer.close();
-      });
-
-      region.hidden = true;
-
       try {
-        var url = new URL(region.dataset.productUrl, window.location.origin);
-        url.searchParams.set("section_id", region.dataset.sectionId);
+        const url = new URL(root.dataset.productUrl, window.location.origin);
+
+        url.searchParams.set("section_id", root.dataset.sectionId);
         url.searchParams.set("variant", String(variant.id));
 
-        var response = await fetch(url.toString(), {
+        const response = await fetch(url, {
           signal: controller.signal,
         });
 
         if (!response.ok) {
-          throw new Error("Pickup section request failed: " + response.status);
+          throw new Error("Section request failed: " + response.status);
         }
 
-        var html = await response.text();
+        const html = await response.text();
 
-        if (controller.signal.aborted || !region.isConnected) return;
+        if (version !== revision || !root.isConnected) return;
 
-        var doc = new DOMParser().parseFromString(html, "text/html");
-        var nextRegion = doc.getElementById(region.id);
+        const doc = new DOMParser().parseFromString(html, "text/html");
 
-        if (!nextRegion || nextRegion.dataset.renderedVariantId !== String(variant.id)) {
-          throw new Error("Pickup region missing or variant mismatch");
+        const nextRoot = Array.from(doc.querySelectorAll(".product-main")).find(
+          (el) => el.dataset.sectionId === root.dataset.sectionId,
+        );
+
+        if (!nextRoot) {
+          throw new Error("Product section missing");
         }
 
-        region.innerHTML = nextRegion.innerHTML;
-        region.dataset.renderedVariantId = String(variant.id);
-        region.hidden = false;
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          console.error("[product-main] pickup update failed", error);
-        }
-      } finally {
-        if (pickupRequest === controller) pickupRequest = null;
-      }
-    }
+        const nextRegions = new Map(
+          Array.from(nextRoot.querySelectorAll("[data-product-update-region]")).map((el) => [
+            el.dataset.productUpdateRegion,
+            el,
+          ]),
+        );
 
-    return updatePickupAvailability;
-  }
+        const pairs = Array.from(root.querySelectorAll("[data-product-update-region]")).map((region) => {
+          const next = nextRegions.get(region.dataset.productUpdateRegion);
 
-  function init(rootEl, options) {
-    if (!rootEl) return;
+          if (!next) {
+            throw new Error("Update region missing: " + region.dataset.productUpdateRegion);
+          }
 
-    var updatePickupAvailability = setupPickupUpdates(rootEl);
-
-    // variant picker 容器
-    var variantPickerEl = rootEl.querySelector("[data-variant-picker]");
-    if (!variantPickerEl) return;
-
-    // 获取变体数据
-    var variants = (options && options.variants) || null;
-    if (!variants) {
-      var variantsScript = rootEl.querySelector("script[data-product-main-variants]");
-      if (!variantsScript) return;
-
-      try {
-        variants = JSON.parse(variantsScript.textContent);
-      } catch (error) {
-        console.error("Error parsing product variants JSON", error);
-        return;
-      }
-    }
-
-    if (!Array.isArray(variants) || !variants.length) return;
-
-    var form = rootEl.querySelector(".product-main__form");
-    if (!form) return;
-
-    var idInput = form.querySelector('input[name="id"]');
-    if (!idInput) return;
-
-    // 新增：获取库存隐藏字段
-    var inventoryInput = form.querySelector('input[name="inventory_quantity"]');
-
-    var addToCartButton = form.querySelector(".product-main__add-to-cart");
-    if (!addToCartButton) return;
-
-    var dynamicCheckout = rootEl.querySelector("[data-dynamic-checkout]");
-
-    var quantityComponent = form.querySelector("am-quantity-input");
-    if (!quantityComponent) return;
-
-    var quantityInput = quantityComponent.querySelector("[data-quantity-input]");
-    if (!quantityInput) return;
-
-    function applyQuantityRuleForVariant(variant) {
-      if (!variant || !variant.quantity_rule) return;
-
-      var rule = variant.quantity_rule;
-      var min = typeof rule.min === "number" ? rule.min : 1;
-      if (min < 1) min = 1;
-
-      var max = typeof rule.max === "number" ? rule.max : null;
-      var increment = typeof rule.increment === "number" ? rule.increment : 1;
-      if (increment < 1) increment = 1;
-
-      var normalizedRule = {
-        min: min,
-        max: max,
-        increment: increment,
-      };
-
-      // 优先使用组件 API（组件已准备好时）
-      if (quantityComponent && typeof quantityComponent.applyRule === "function") {
-        quantityComponent.applyRule(normalizedRule, { resetToMin: true });
-        return;
-      }
-
-      // 组件尚未初始化完成时的兜底逻辑：
-      // 这里不是兼容旧 layout，而是处理“实例上暂时还没有 applyRule”这种时序。
-      if (!quantityInput) return;
-
-      quantityInput.setAttribute("data-quantity-min", String(min));
-      quantityInput.setAttribute("data-quantity-max", max !== null ? String(max) : "");
-      quantityInput.setAttribute("data-quantity-increment", String(increment));
-
-      quantityInput.min = String(min);
-      quantityInput.step = String(increment);
-      if (max !== null) {
-        quantityInput.max = String(max);
-      } else {
-        quantityInput.removeAttribute("max");
-      }
-
-      // 当前策略：变体切换时重置到最小值
-      quantityInput.value = String(min);
-    }
-
-    function updateStockStatus(variant) {
-      if (!variant) return;
-
-      var stockEl = rootEl.querySelector("[data-product-stock]");
-      if (!stockEl) return;
-
-      var thresholdAttr = stockEl.getAttribute("data-low-stock-threshold");
-      var lowThreshold = parseInt(thresholdAttr, 10);
-      if (isNaN(lowThreshold)) lowThreshold = 5;
-
-      var hasInventoryManagement = !!variant.inventory_management;
-      var inventoryQty =
-        hasInventoryManagement && typeof variant.inventory_quantity === "number" ? variant.inventory_quantity : null;
-
-      var isAvailable = !!variant.available;
-
-      stockEl.classList.remove("product-stock-status--in", "product-stock-status--low", "product-stock-status--out");
-
-      var textEl = stockEl.querySelector(".product-stock-status__text");
-      var textIn = stockEl.getAttribute("data-text-in");
-      var textLow = stockEl.getAttribute("data-text-low");
-      var textOut = stockEl.getAttribute("data-text-out");
-      var newText = "";
-
-      if (!isAvailable) {
-        stockEl.classList.add("product-stock-status--out");
-        newText = textOut;
-      } else if (inventoryQty !== null && inventoryQty > 0 && inventoryQty <= lowThreshold) {
-        stockEl.classList.add("product-stock-status--low");
-        newText = textLow;
-      } else {
-        stockEl.classList.add("product-stock-status--in");
-        newText = textIn;
-      }
-
-      if (textEl) textEl.textContent = newText || "";
-    }
-
-    function updatePrice(variant) {
-      if (!variant) return;
-
-      var priceWrapper = rootEl.querySelector("[data-product-price]");
-      if (!priceWrapper) return;
-
-      var target = rootEl.querySelector('[data-product-price-for-variant-id="' + variant.id + '"]');
-      if (!target) return;
-
-      priceWrapper.innerHTML = target.innerHTML;
-    }
-
-    function updateForSelection() {
-      console.log("[product-main] updateForSelection");
-      var selectedOptions = getSelectedOptions(variantPickerEl);
-      if (!selectedOptions.length) return;
-
-      var matchedVariant = findVariantByOptions(variants, selectedOptions);
-      if (!matchedVariant) return;
-
-      // 更新表单中的变体 id
-      idInput.value = matchedVariant.id;
-
-      // 新增：同步更新库存隐藏字段
-      if (inventoryInput) {
-        if (typeof matchedVariant.inventory_quantity === "number") {
-          inventoryInput.value = String(matchedVariant.inventory_quantity);
-        } else {
-          inventoryInput.value = "";
-        }
-      }
-
-      // 广播变体变更事件，携带 featured_media_id
-      try {
-        var variantChangeEvent = new CustomEvent("product:variant-change", {
-          detail: {
-            variantId: matchedVariant.id,
-            featuredMediaId: matchedVariant.featured_media_id || null,
-          },
-          bubbles: true,
+          return { region, next };
         });
-        rootEl.dispatchEvent(variantChangeEvent);
-      } catch (e) {
-        // IE 等不支持 CustomEvent 的环境可以忽略或做降级（视需求而定）
-      }
 
-      var defaultLabel = addToCartButton.getAttribute("data-default-label") || addToCartButton.textContent;
-      var soldOutLabel = addToCartButton.getAttribute("data-sold-out-label") || defaultLabel;
+        const focus = captureFocus();
 
-      addToCartButton.setAttribute("data-default-label", defaultLabel);
+        pairs.forEach(({ region }) => {
+          region.querySelectorAll("am-drawer.am-main-drawer--open").forEach((drawer) => drawer.close?.());
+        });
 
-      if (matchedVariant.available === false) {
-        addToCartButton.disabled = true;
-        addToCartButton.textContent = soldOutLabel;
-        addToCartButton.classList.add("is-sold-out");
-        if (dynamicCheckout) {
-          dynamicCheckout.style.display = "none";
+        pairs.forEach(({ region, next }) => {
+          const saved = saveInputs(region);
+
+          region.replaceChildren(...Array.from(next.childNodes).map((node) => document.importNode(node, true)));
+
+          restoreInputs(region, saved);
+        });
+
+        syncGiftState(root);
+        setLoading(false);
+        restoreFocus(focus);
+
+        if (root.dataset.updateVariantUrl === "true") {
+          const address = new URL(window.location.href);
+          address.searchParams.set("variant", String(variant.id));
+
+          window.history.replaceState(window.history.state, "", address);
         }
-      } else {
-        addToCartButton.disabled = false;
-        addToCartButton.textContent = defaultLabel;
-        addToCartButton.classList.remove("is-sold-out");
-        if (dynamicCheckout) {
-          dynamicCheckout.style.display = "";
+
+        root.dispatchEvent(
+          new CustomEvent("product:variant-change", {
+            bubbles: true,
+            detail: {
+              variantId: variant.id,
+              featuredMediaId: variant.featured_media_id || null,
+            },
+          }),
+        );
+
+        root.dispatchEvent(
+          new CustomEvent("product:rendered", {
+            bubbles: true,
+            detail: {
+              variantId: variant.id,
+            },
+          }),
+        );
+      } catch (error) {
+        if (error.name === "AbortError" || version !== revision) {
+          return;
         }
+
+        console.error("[product-main]", error);
+
+        status.textContent = root.dataset.variantErrorText;
+        status.hidden = false;
       }
-
-      // TODO: // 某种联动逻辑里：更新规则，但尽量保留当前数量（只 clamp）
-      // applyQuantityRuleForVariant(matchedVariant, { resetToMin: false });
-
-      applyQuantityRuleForVariant(matchedVariant, { resetToMin: true });
-      markUnavailableValues(variantPickerEl, variants);
-      updateStockStatus(matchedVariant);
-      updatePrice(matchedVariant);
-      updatePickupAvailability(matchedVariant);
     }
 
-    // 监听 dropdown 变体选择
-    variantPickerEl.addEventListener("change", function (event) {
-      if (!event.target.classList.contains("variant-picker__select")) return;
-      updateForSelection();
+    root.addEventListener("change", (event) => {
+      const picker = event.target.closest("[data-variant-picker]");
+
+      if (picker && event.target.matches(".variant-picker__select")) {
+        renderSelection(picker);
+      }
+
+      if (event.target.name === "properties[Send as a gift]__toggle") {
+        syncGiftState(root);
+      }
     });
 
-    // 监听按钮式变体选择
-    variantPickerEl.addEventListener("click", function (event) {
-      var button = event.target.closest(".variant-picker__value");
-      if (!button) return;
+    root.addEventListener("click", (event) => {
+      const button = event.target.closest(".variant-picker__value");
 
-      var fieldset = button.closest("[data-variant-option]");
-      if (!fieldset) return;
+      if (!button || button.disabled) return;
 
-      var buttons = fieldset.querySelectorAll(".variant-picker__value");
-      buttons.forEach(function (btn) {
-        btn.classList.remove("is-selected");
+      const picker = button.closest("[data-variant-picker]");
+      const fieldset = button.closest("[data-variant-option]");
+
+      if (!picker || !fieldset) return;
+
+      fieldset.querySelectorAll(".variant-picker__value").forEach((el) => {
+        const selected = el === button;
+
+        el.classList.toggle("is-selected", selected);
+        el.setAttribute("aria-pressed", String(selected));
       });
 
-      button.classList.add("is-selected");
-      updateForSelection();
+      renderSelection(picker);
     });
 
-    // 初始化一次
-    // TODO: 需要继续测试，进入不同变体时，是否更新为对应变体的图片
-    setTimeout(function () {
-      updateForSelection();
-    }, 0);
+    syncGiftState(root);
+
+    return true;
   }
 
-  return {
-    init: init,
-  };
+  return { init: init };
 })();
