@@ -22,6 +22,7 @@ window.ProductMain = (function () {
     let revision = 0;
 
     const disabledStates = new Map();
+    const purchaseStates = new Map();
     const status = document.createElement("p");
 
     status.setAttribute("role", "status");
