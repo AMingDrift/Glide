@@ -391,32 +391,3 @@
     flex: 1 1 auto;
   }
 {% endstylesheet %}
-
-{% javascript %}
-  document.addEventListener('DOMContentLoaded', () => {
-    var productSections = document.querySelectorAll('.product-main');
-
-    productSections.forEach(function (section) {
-      var giftToggle = section.querySelector('[name="properties[Send as a gift]__toggle"]');
-      if (!giftToggle) return;
-
-      var giftFields = section.querySelector('.product-main__gift-recipient-fields');
-      var dynamicCheckout = section.querySelector('.product-main__dynamic-checkout');
-
-      function updateGiftState() {
-        var checked = giftToggle.checked;
-
-        if (giftFields) {
-          giftFields.hidden = !checked;
-        }
-
-        if (dynamicCheckout) {
-          dynamicCheckout.hidden = checked;
-        }
-      }
-
-      giftToggle.addEventListener('change', updateGiftState);
-      updateGiftState();
-    });
-  });
-{% endjavascript %}
