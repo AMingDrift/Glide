@@ -1,92 +1,106 @@
-// assets/sticky-add-to-cart.js
 (function () {
-  var buyAnchor = document.querySelector("[data-sticky-atc-anchor]");
-  var footer = document.querySelector("[data-sticky-atc-footer]");
-  var stickyBar = document.querySelector("[data-sticky-atc]");
+  if (window.productStickyAtcInitialized) return;
+  window.productStickyAtcInitialized = true;
 
-  if (!buyAnchor || !footer || !stickyBar) return;
+  const instances = new Map();
 
-  var isFooterVisible = false;
+  function init(root) {
+    if (instances.has(root)) return;
 
-  function getViewport() {
-    var scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-    return { scrollY: scrollY, vh: vh };
-  }
+    const sticky = root.querySelector("[data-sticky-atc]");
+    if (!sticky) return;
 
-  function getStickyOffset() {
-    var stickySections = Array.from(document.querySelectorAll('.shopify-section[data-am-sticky-enabled="true"]'));
-    var total = 0;
-    stickySections.forEach(function (section) {
-      total += section.offsetHeight || 0;
-    });
-    return total;
-  }
+    const controller = new AbortController();
+    const signal = controller.signal;
+    let frame = 0;
 
-  function isBuyVisibleWithOffset() {
-    var rect = buyAnchor.getBoundingClientRect();
-    var viewport = getViewport();
-    var stickyOffset = getStickyOffset();
+    function update() {
+      frame = 0;
 
-    var topVisible = rect.top < viewport.vh;
-    var bottomVisible = rect.bottom > stickyOffset;
+      const anchor = root.querySelector("[data-sticky-atc-anchor]");
+      const footer = document.querySelector("[data-sticky-atc-footer]");
 
-    return topVisible && bottomVisible;
-  }
+      if (!anchor || !footer) {
+        sticky.classList.remove("product-sticky-atc--visible");
+        return;
+      }
 
-  function computeInRange() {
-    var viewport = getViewport();
-    var buyRect = buyAnchor.getBoundingClientRect();
-    var footerRect = footer.getBoundingClientRect();
+      const height = window.innerHeight;
 
-    var buyTopAbs = viewport.scrollY + buyRect.top;
-    var footerTopAbs = viewport.scrollY + footerRect.top;
-    var stickyOffset = getStickyOffset();
+      const offset = Array.from(document.querySelectorAll('.shopify-section[data-am-sticky-enabled="true"]')).reduce(
+        (sum, element) => sum + element.offsetHeight,
+        0,
+      );
 
-    // 有效“视口中心”往下偏移 sticky 区域高度，避免被 header 遮挡
-    var effectiveCenter = viewport.scrollY + viewport.vh / 2 + stickyOffset;
+      const buyRect = anchor.getBoundingClientRect();
+      const footerRect = footer.getBoundingClientRect();
+      const center = height / 2 + offset;
 
-    return effectiveCenter >= buyTopAbs && effectiveCenter < footerTopAbs;
-  }
+      const inRange = center >= buyRect.top && center < footerRect.top;
 
-  function updateState() {
-    var inRange = computeInRange();
-    var isBuyVisible = isBuyVisibleWithOffset();
-    var showSticky = inRange && !isBuyVisible && !isFooterVisible;
+      const buyVisible = buyRect.top < height && buyRect.bottom > offset;
 
-    if (showSticky) {
-      stickyBar.classList.add("product-sticky-atc--visible");
-    } else {
-      stickyBar.classList.remove("product-sticky-atc--visible");
+      const footerVisible = footerRect.top < height && footerRect.bottom > 0;
+
+      sticky.classList.toggle("product-sticky-atc--visible", inRange && !buyVisible && !footerVisible);
     }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    window.addEventListener("scroll", schedule, {
+      passive: true,
+      signal,
+    });
+
+    window.addEventListener("resize", schedule, { signal });
+
+    root.addEventListener("product:rendered", schedule, { signal });
+
+    root.addEventListener("load", schedule, {
+      capture: true,
+      signal,
+    });
+
+    const observer = new ResizeObserver(schedule);
+
+    observer.observe(root);
+
+    const footer = document.querySelector("[data-sticky-atc-footer]");
+    if (footer) observer.observe(footer);
+
+    instances.set(root, function () {
+      controller.abort();
+      observer.disconnect();
+
+      if (frame) cancelAnimationFrame(frame);
+    });
+
+    schedule();
   }
 
-  var observer = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.target === footer) {
-          isFooterVisible = entry.isIntersecting;
-        }
-      });
-      updateState();
-    },
-    {
-      root: null,
-      threshold: 0.01,
-    },
-  );
+  function scan() {
+    document.querySelectorAll(".product-main").forEach(init);
+  }
 
-  observer.observe(footer);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", scan, {
+      once: true,
+    });
+  } else {
+    scan();
+  }
 
-  window.addEventListener(
-    "scroll",
-    function () {
-      updateState();
-    },
-    { passive: true },
-  );
+  document.addEventListener("shopify:section:load", scan);
+  document.addEventListener("shopify:section:reorder", scan);
 
-  window.addEventListener("resize", updateState);
-
-  updateState();
+  document.addEventListener("shopify:section:unload", (event) => {
+    instances.forEach((destroy, root) => {
+      if (event.target === root || event.target.contains(root)) {
+        destroy();
+        instances.delete(root);
+      }
+    });
+  });
 })();
