@@ -49,6 +49,22 @@
       <div class="product-main__info-column" data-slot="right">
         <div class="product-main__info u-block-stack">
           {%- for block in section.blocks -%}
+            {% liquid
+              assign updates_with_variant = false
+
+              case block.type
+                when 'price', 'stock_status', 'variant_picker', 'buy_buttons', 'sku_barcode'
+                  assign updates_with_variant = true
+              endcase
+            %}
+
+            {% if updates_with_variant %}
+              <div
+                class="product-main__variant-region"
+                data-product-update-region="{{ block.id }}"
+              >
+            {% endif %}
+
             {%- case block.type -%}
               {%- when 'vendor' -%}
                 {%- if is_placeholder -%}
@@ -318,6 +334,10 @@
                   {%- render block -%}
                 {%- endunless -%}
             {%- endcase -%}
+
+            {% if updates_with_variant %}
+              </div>
+            {% endif %}
           {%- endfor -%}
         </div>
       </div>
