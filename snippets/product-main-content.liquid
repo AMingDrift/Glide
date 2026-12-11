@@ -587,11 +587,11 @@
 
   .product-main__info.u-block-stack > .product-main__vendor,
   .product-main__info.u-block-stack > .product-main__title,
-  .product-main__info.u-block-stack > .product-main__price,
-  .product-main__info.u-block-stack > .product-main__stock-status,
-  .product-main__info.u-block-stack > .product-main__sku,
-  .product-main__info.u-block-stack > .product-main__variant-picker,
-  .product-main__info.u-block-stack > .product-main__buy {
+  .product-main__info.u-block-stack > .product-main__variant-region > .product-main__price,
+  .product-main__info.u-block-stack > .product-main__variant-region > .product-main__stock-status,
+  .product-main__info.u-block-stack > .product-main__variant-region > .product-main__sku,
+  .product-main__info.u-block-stack > .product-main__variant-region > .product-main__variant-picker,
+  .product-main__info.u-block-stack > .product-main__variant-region > .product-main__buy {
     margin-top: 0;
   }
 
@@ -600,12 +600,15 @@
     margin-bottom: 20px !important;
   }
 
-  .product-main__info.u-block-stack > * + * {
+  .product-main__info.u-block-stack > :not(.product-main__variant-region) + :not(.product-main__variant-region),
+  .product-main__info.u-block-stack > .product-main__variant-region + :not(.product-main__variant-region),
+  .product-main__info.u-block-stack > * + .product-main__variant-region > * {
     margin-top: 16px;
   }
 
   .product-main__info.u-block-stack > .product-main__spacer,
-  .product-main__info.u-block-stack > .product-main__spacer + * {
+  .product-main__info.u-block-stack > .product-main__spacer + :not(.product-main__variant-region),
+  .product-main__info.u-block-stack > .product-main__spacer + .product-main__variant-region > * {
     margin-block: 0;
     margin-top: 0;
   }
@@ -629,9 +632,9 @@
 
   .product-main__info.u-block-stack > .product-main__vendor,
   .product-main__info.u-block-stack > .product-main__title,
-  .product-main__info.u-block-stack > .product-main__price,
-  .product-main__info.u-block-stack > .product-main__stock-status,
-  .product-main__info.u-block-stack > .product-main__sku {
+  .product-main__info.u-block-stack > .product-main__variant-region > .product-main__price,
+  .product-main__info.u-block-stack > .product-main__variant-region > .product-main__stock-status,
+  .product-main__info.u-block-stack > .product-main__variant-region > .product-main__sku {
     margin-block: 0;
     margin-top: 0;
   }
