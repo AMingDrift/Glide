@@ -213,7 +213,7 @@
                 {%- if block.settings.enable_color_swatches and is_color_option -%}
                   <button
                     type="button"
-                    class="variant-picker__value variant-picker__value--swatch{% if is_selected %} is-selected{% endif %}{% unless value.variant.available %} is-unavailable{% endunless %}"
+                    class="variant-picker__value variant-picker__value--swatch{% if is_selected %} is-selected{% endif %}{% unless value.available %} is-unavailable{% endunless %}"
                     data-option-value="{{ value | escape }}"
                     aria-pressed="{{ is_selected }}"
                   >
@@ -233,9 +233,9 @@
                 {%- else -%}
                   <button
                     type="button"
-                    class="variant-picker__value{% if is_selected %} is-selected{% endif %}{% unless value.variant.available %} is-unavailable{% endunless %}"
+                    class="variant-picker__value{% if is_selected %} is-selected{% endif %}{% unless value.available %} is-unavailable{% endunless %}"
                     data-option-value="{{ value | escape }}"
-                    role="listitem"
+                    aria-pressed="{{ is_selected }}"
                   >
                     {{ value | escape }}
                   </button>
