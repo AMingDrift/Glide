@@ -26,6 +26,7 @@
   data-thumb-selector="{{ thumb_selector | default: '' }}"
   data-zoom-trigger-selector="{{ zoom_trigger_selector | default: '' }}"
   data-media-layout="{{ media_layout | default: '' }}"
+  data-enable-video-autoplay="{{ section.settings.enable_video_autoplay | default: true, allow_false: true }}"
 >
   <dialog class="media-zoom-modal__dialog-root">
     <div class="media-zoom-modal__backdrop" data-media-zoom-modal-close></div>
