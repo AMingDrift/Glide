@@ -265,6 +265,12 @@
       "duties_and_taxes_included": "Duties and taxes included.",
       "shipping_policy_html": "<a href=\"{{ link }}\">Shipping</a> calculated at checkout."
     },
+    "media_zoom": {
+      "dialog_label": "Product media gallery",
+      "previous_media": "Previous media",
+      "next_media": "Next media",
+      "position": "Media {{ current }} of {{ total }}"
+    },
     "modal": {
       "label": "Media gallery"
     },
@@ -310,12 +316,6 @@
       "to": "To",
       "clear_filter": "Remove filter"
     }
-  },
-  "media_zoom": {
-    "dialog_label": "Product media gallery",
-    "previous_media": "Previous media",
-    "next_media": "Next media",
-    "position": "Media {{ current }} of {{ total }}"
   },
   "collections": {
     "general": {
