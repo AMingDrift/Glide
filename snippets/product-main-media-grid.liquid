@@ -60,6 +60,7 @@
         {% render 'product-main-external-video', media: media %}
       {% elsif media.media_type == 'model' %}
         {% render 'product-main-model', media: media %}
+        {% render 'product-main-xr', media: media, product_title: product.title %}
       {% else %}
         {{
           media
