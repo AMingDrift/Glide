@@ -38,12 +38,7 @@
       class="product-main__media-grid-item"
       data-media-id="{{ media.id }}"
     >
-      <div
-        class="product-main__hotspot{% if section.settings.enable_image_zoom %} product-main__hotspot--zoom{% endif %}"
-        {% if section.settings.enable_image_zoom %}
-          data-product-main-zoom-area
-        {% endif %}
-      ></div>
+      {% render 'product-media-zoom-trigger', media: media, enabled: section.settings.enable_image_zoom %}
 
       {% if media.media_type == 'image' %}
         {% render 'am-ratio-image',
