@@ -11,7 +11,7 @@
   if product == blank
     assign product = section.settings.product
   endif
-
+  assign video_should_autoplay = section.settings.enable_video_autoplay | default: true, allow_false: true
   assign video_should_loop = enable_video_looping | default: section.settings.enable_video_looping, allow_false: true | default: false, allow_false: true
   assign ratio_key = image_ratio | default: section.settings.image_ratio | default: 'standard'
 
@@ -54,7 +54,7 @@
           media: media,
           media_index: forloop.index0,
           enable_video_looping: video_should_loop,
-          autoplay: true
+          autoplay: video_should_autoplay
         %}
       {% elsif media.media_type == 'external_video' %}
         {% render 'product-main-external-video', media: media %}
