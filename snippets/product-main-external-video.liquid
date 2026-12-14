@@ -7,6 +7,7 @@
 <product-main-external-video
   class="product-main-external-video"
   data-host="{{ media.host | escape }}"
+  data-enable-video-autoplay="{{ section.settings.enable_video_autoplay | default: true, allow_false: true }}"
 >
   {% if media.host == 'youtube' %}
     {{
