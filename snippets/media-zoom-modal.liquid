@@ -25,7 +25,7 @@
 >
   <dialog
     class="media-zoom-modal__dialog-root"
-    aria-label="{{ 'media_zoom.dialog_label' | t | escape }}"
+    aria-label="{{ 'products.media_zoom.dialog_label' | t | escape }}"
   >
     <button
       type="button"
@@ -88,7 +88,7 @@
       type="button"
       class="media-zoom-modal__nav media-zoom-modal__nav--prev"
       data-zoom-prev
-      aria-label="{{ 'media_zoom.previous_media' | t | escape }}"
+      aria-label="{{ 'products.media_zoom.previous_media' | t | escape }}"
     >
       <span aria-hidden="true">‹</span>
     </button>
@@ -97,7 +97,7 @@
       type="button"
       class="media-zoom-modal__nav media-zoom-modal__nav--next"
       data-zoom-next
-      aria-label="{{ 'media_zoom.next_media' | t | escape }}"
+      aria-label="{{ 'products.media_zoom.next_media' | t | escape }}"
     >
       <span aria-hidden="true">›</span>
     </button>
@@ -107,7 +107,7 @@
       data-zoom-status
       aria-live="polite"
       aria-atomic="true"
-      data-format="{{ 'media_zoom.position' | t: current: '__CURRENT__', total: '__TOTAL__' | escape }}"
+      data-format="{{ 'products.media_zoom.position' | t: current: '__CURRENT__', total: '__TOTAL__' | escape }}"
     ></span>
   </dialog>
 </media-zoom-modal>
