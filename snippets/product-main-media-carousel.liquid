@@ -560,6 +560,13 @@
 
         toggleBtn?.classList.toggle('is-active', index === currIdx);
 
+        const externalPlayer = container.querySelector('product-main-external-video');
+
+        if (index === currIdx) {
+          externalPlayer?.activate();
+        } else {
+          externalPlayer?.pause();
+        }
         if (!video) return;
 
         video.loop = this.enableVideoLooping;
