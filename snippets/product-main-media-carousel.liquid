@@ -432,6 +432,7 @@
 
       const enableVideoLoopingAttr = this.dataset.enableVideoLooping;
       this.enableVideoLooping = enableVideoLoopingAttr === 'true' || enableVideoLoopingAttr === '1';
+      this.enableVideoAutoplay = this.dataset.enableVideoAutoplay !== 'false';
 
       if (!this.viewer || !this.thumbs.length || !this.mediaContainers.length) {
         return;
