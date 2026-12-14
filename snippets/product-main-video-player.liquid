@@ -232,7 +232,7 @@
         if (!this.video || !this.toggleBtn) return;
 
         this.shouldLoop = this.dataset.loop === 'true';
-        this.shouldAutoplay = this.dataset.autoplay === 'true';
+        this.shouldAutoplay = this.dataset.autoplay === 'true' && !this.closest('product-main-media-carousel');
 
         this.video.loop = this.shouldLoop;
         this.video.muted = true;
