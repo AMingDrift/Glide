@@ -1,26 +1,51 @@
 {% doc %}
-  Renders a controllable external product video.
+  Renders a controllable YouTube or Vimeo video.
 
-  @param {external_video} media - YouTube or Vimeo media
+  @param {external_video} [media] - Product external media
+  @param {string} [video_host] - youtube or vimeo
+  @param {string} [video_id] - Provider video ID
+  @param {boolean} [autoplay] - Whether to attempt autoplay
+  @param {boolean} [enable_video_looping] - Whether to loop
+  @param {string} [video_title] - Accessible iframe title
 {% enddoc %}
+
+{%- liquid
+  assign resolved_host = video_host | default: media.host
+  assign resolved_id = video_id | default: media.external_id
+  assign resolved_autoplay = autoplay | default: section.settings.enable_video_autoplay, allow_false: true | default: true, allow_false: true
+  assign resolved_loop = enable_video_looping | default: false, allow_false: true
+  assign frame_title = video_title | default: media.alt
+
+  if frame_title == blank
+    assign frame_title = 'products.product.media.play_video' | t
+  endif
+
+  assign safe_id = resolved_id | url_encode
+-%}
 
 <product-main-external-video
   class="product-main-external-video"
-  data-host="{{ media.host | escape }}"
-  data-enable-video-autoplay="{{ section.settings.enable_video_autoplay | default: true, allow_false: true }}"
+  data-host="{{ resolved_host | escape }}"
+  data-enable-video-autoplay="{{ resolved_autoplay }}"
 >
-  {% if media.host == 'youtube' %}
-    {{
-      media
-      | external_video_url: autoplay: 0, controls: 1, enablejsapi: 1, playsinline: 1
-      | external_video_tag: class: 'product-main-external-video__frame', loading: 'lazy'
-    }}
-  {% elsif media.host == 'vimeo' %}
-    {{
-      media
-      | external_video_url: autoplay: 0, controls: 1, playsinline: 1
-      | external_video_tag: class: 'product-main-external-video__frame', loading: 'lazy'
-    }}
+  {% if resolved_host == 'youtube' %}
+    <iframe
+      class="product-main-external-video__frame"
+      src="https://www.youtube.com/embed/{{ safe_id }}?autoplay=0&amp;controls=1&amp;enablejsapi=1&amp;playsinline=1{% if resolved_loop %}&amp;loop=1&amp;playlist={{ safe_id }}{% endif %}"
+      title="{{ frame_title | escape }}"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen
+      loading="lazy"
+    ></iframe>
+  {% elsif resolved_host == 'vimeo' %}
+    <iframe
+      class="product-main-external-video__frame"
+      src="https://player.vimeo.com/video/{{ safe_id }}?autoplay=0&amp;controls=1&amp;playsinline=1{% if resolved_loop %}&amp;loop=1{% endif %}"
+      title="{{ frame_title | escape }}"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen
+      loading="lazy"
+    ></iframe>
   {% endif %}
 </product-main-external-video>
 
