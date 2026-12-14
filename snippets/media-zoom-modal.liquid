@@ -451,6 +451,43 @@
       }
     }
 
+    prepareSlide(index) {
+      let slide = this.slides.get(index);
+
+      if (slide) return slide;
+
+      slide = document.createElement('div');
+      slide.className = 'media-zoom-modal__slide';
+
+      slide.dataset.mediaType = this.templates[index].dataset.mediaType;
+
+      slide.hidden = true;
+
+      slide.append(this.templates[index].content.cloneNode(true));
+
+      this.slides.set(index, slide);
+      this.stage.append(slide);
+
+      return slide;
+    }
+
+    async waitForSlideImage(index) {
+      if (this.templates[index].dataset.mediaType !== 'image') {
+        return;
+      }
+
+      const slide = this.prepareSlide(index);
+      const image = slide.querySelector('img');
+
+      if (!image) return;
+
+      try {
+        await image.decode();
+      } catch (error) {
+        return;
+      }
+    }
+
     showMedia(index) {
       this.cancelDrag?.();
       this.dragEvents?.abort();
@@ -466,19 +503,7 @@
 
       this.index = index;
 
-      let slide = this.slides.get(index);
-
-      if (!slide) {
-        slide = document.createElement('div');
-        slide.className = 'media-zoom-modal__slide';
-
-        slide.dataset.mediaType = this.templates[index].dataset.mediaType;
-
-        slide.append(this.templates[index].content.cloneNode(true));
-
-        this.slides.set(index, slide);
-        this.stage.append(slide);
-      }
+      const slide = this.prepareSlide(index);
 
       slide.hidden = false;
 
@@ -535,8 +560,10 @@
       let timer;
       let previews = [];
       let settling = false;
+      let revision = 0;
 
       const reset = () => {
+        revision++;
         clearTimeout(timer);
 
         const active = drag;
@@ -651,7 +678,19 @@
           slide.releasePointerCapture(drag.id);
         }
 
-        timer = setTimeout(() => {
+        const currentRevision = revision;
+
+        const nextIndex = (this.index + direction + this.templates.length) % this.templates.length;
+
+        const imageReady = shouldSwitch ? this.waitForSlideImage(nextIndex) : Promise.resolve();
+
+        timer = setTimeout(async () => {
+          await imageReady;
+
+          if (revision !== currentRevision || !this.session) {
+            return;
+          }
+
           reset();
 
           if (shouldSwitch) {
