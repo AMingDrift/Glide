@@ -660,12 +660,9 @@
       if (prev < 0) prev = this.thumbs.length - 1;
       return prev;
     }
-
     initThumbClickHandlers() {
-      this.thumbs.forEach((btn, index) => {
-        btn.addEventListener('click', () => {
-          this.setActive(index);
-        });
+      this.thumbs.forEach((button, index) => {
+        button.addEventListener('click', () => this.setActive(index), { signal: this._events.signal });
       });
     }
 
