@@ -415,7 +415,6 @@
 
     connectedCallback() {
       if (this.dataset.productMainMediaInitialized === 'true') return;
-      this.dataset.productMainMediaInitialized = 'true';
 
       this.viewer = this.querySelector('.product-main__viewer');
       this.thumbs = Array.from(this.querySelectorAll('.product-main__thumb'));
@@ -431,6 +430,8 @@
       if (!this.viewer || !this.thumbs.length || !this.mediaContainers.length) {
         return;
       }
+      this._events = new AbortController();
+      this.dataset.productMainMediaInitialized = 'true';
 
       this.initThumbCarousel();
       this.initThumbClickHandlers();
@@ -439,10 +440,18 @@
     }
 
     disconnectedCallback() {
-      const productMain = this.closest('.product-main');
-      if (productMain) {
-        productMain.removeEventListener('product:variant-change', this.boundHandleVariantChange);
-      }
+      this._events?.abort();
+      this._events = null;
+
+      this.productMain?.removeEventListener('product:variant-change', this.boundHandleVariantChange);
+
+      this.mediaContainers.forEach((container) => {
+        container.querySelectorAll('video').forEach((video) => {
+          video.pause();
+        });
+      });
+
+      delete this.dataset.productMainMediaInitialized;
     }
 
     updateThumbArrows() {
