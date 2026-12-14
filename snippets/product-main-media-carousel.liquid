@@ -153,7 +153,8 @@
             {%- render 'product-main-video-player',
               media: media,
               media_index: forloop.index0,
-              enable_video_looping: enable_video_looping
+              enable_video_looping: enable_video_looping,
+              autoplay: false
             -%}
           {% elsif media.media_type == 'external_video' %}
             {% render 'product-main-external-video', media: media %}
