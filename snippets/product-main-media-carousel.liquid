@@ -660,6 +660,7 @@
       if (prev < 0) prev = this.thumbs.length - 1;
       return prev;
     }
+
     initThumbClickHandlers() {
       this.thumbs.forEach((button, index) => {
         button.addEventListener('click', () => this.setActive(index), { signal: this._events.signal });
@@ -667,10 +668,13 @@
     }
 
     initVariantSync() {
-      const productMain = this.closest('.product-main');
-      if (!productMain) return;
+      this.productMain = this.closest('.product-main');
 
-      productMain.addEventListener('product:variant-change', this.boundHandleVariantChange);
+      if (!this.productMain) return;
+
+      this.productMain.addEventListener('product:variant-change', this.boundHandleVariantChange, {
+        signal: this._events.signal,
+      });
 
       const initialMediaId = this.dataset.initialMediaId;
 
