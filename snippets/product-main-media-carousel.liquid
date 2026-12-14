@@ -555,29 +555,33 @@
 
     handleMediaPlayback(prevIdx, currIdx) {
       this.mediaContainers.forEach((container, index) => {
+        const active = index === currIdx;
+        const externalPlayer = container.querySelector('product-main-external-video');
+
+        if (externalPlayer) {
+          if (active) {
+            externalPlayer.activate();
+          } else {
+            externalPlayer.pause();
+          }
+        }
+
         const video = container.querySelector('.product-main__video');
         const toggleBtn = container.querySelector('[data-video-toggle]');
 
-        toggleBtn?.classList.toggle('is-active', index === currIdx);
+        toggleBtn?.classList.toggle('is-active', active);
 
-        const externalPlayer = container.querySelector('product-main-external-video');
-
-        if (index === currIdx) {
-          externalPlayer?.activate();
-        } else {
-          externalPlayer?.pause();
-        }
         if (!video) return;
 
         video.loop = this.enableVideoLooping;
         video.playsInline = true;
 
-        if (index === currIdx) {
+        const player = container.querySelector('product-main-video-player');
+
+        if (active) {
           const promise = video.play();
 
-          promise?.catch(() => {
-            container.querySelector('product-main-video-player')?.syncPlaybackState();
-          });
+          promise?.catch(() => player?.syncPlaybackState());
         } else {
           video.pause();
 
@@ -586,7 +590,7 @@
           } catch {}
         }
 
-        container.querySelector('product-main-video-player')?.syncPlaybackState();
+        player?.syncPlaybackState();
       });
     }
 
