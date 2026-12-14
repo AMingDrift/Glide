@@ -592,16 +592,18 @@
 
         const player = container.querySelector('product-main-video-player');
 
-        if (active) {
+        if (active && this.enableVideoAutoplay) {
           const promise = video.play();
 
           promise?.catch(() => player?.syncPlaybackState());
         } else {
           video.pause();
 
-          try {
-            video.currentTime = 0;
-          } catch {}
+          if (!active) {
+            try {
+              video.currentTime = 0;
+            } catch {}
+          }
         }
 
         player?.syncPlaybackState();
