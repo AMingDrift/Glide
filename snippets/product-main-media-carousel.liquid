@@ -482,6 +482,14 @@
         signal: this._events.signal,
       };
 
+      this.thumbsViewport.addEventListener(
+        'dragstart',
+        (event) => {
+          event.preventDefault();
+        },
+        options
+      );
+
       this.thumbsArrowUp.addEventListener(
         'click',
         () => {
