@@ -512,6 +512,13 @@
         player.activate?.();
       });
 
+      if (this.dataset.enableVideoAutoplay !== 'false') {
+        slide.querySelectorAll('video').forEach((video) => {
+          video.muted = true;
+          video.play()?.catch(() => {});
+        });
+      }
+
       this.initDrag(slide);
     }
 
