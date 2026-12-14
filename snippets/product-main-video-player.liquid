@@ -12,6 +12,11 @@
 {%- assign media_index = media_index | default: 0 -%}
 {%- assign should_loop = enable_video_looping | default: false, allow_false: true -%}
 {%- assign should_autoplay = autoplay | default: true, allow_false: true -%}
+{%- assign resolved_sound_control = show_sound_control
+  | default: section.settings.show_sound_control, allow_false: true
+-%}
+{%- assign resolved_poster = poster_image | default: media.preview_image -%}
+{%- assign poster_url = resolved_poster | image_url: width: 2400 -%}
 
 <product-main-video-player
   class="product-main-video-player"
@@ -24,6 +29,7 @@
     | video_tag:
       class: 'product-main__image-inner product-main__video',
       image_size: '2400x',
+      poster: poster_url,
       autoplay: should_autoplay,
       loop: should_loop,
       muted: true,
@@ -32,8 +38,7 @@
       controls: false
   }}
 
-  {% # theme-check-disable-next-line UndefinedObject %}
-  {% if section.settings.show_sound_control %}
+  {% if resolved_sound_control %}
     <button
       type="button"
       class="product-main__sound-toggle"
