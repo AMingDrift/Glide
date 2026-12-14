@@ -56,14 +56,23 @@
       if (!this.frame) return;
 
       this._events = new AbortController();
+      this._pauseRequested = true;
 
       this.frame.addEventListener(
         'load',
         () => {
-          if (this._pauseRequested) this.pause();
+          if (this._pauseRequested) {
+            this.pause();
+          }
         },
-        { signal: this._events.signal }
+        {
+          signal: this._events.signal,
+        }
       );
+
+      if (!this.closest('product-main-media-carousel, media-zoom-modal')) {
+        this.activate();
+      }
     }
 
     disconnectedCallback() {
@@ -83,13 +92,35 @@
       const origin = new URL(frame.src, window.location.href).origin;
 
       const message =
-        this.dataset.host === 'youtube' ? { event: 'command', func: 'pauseVideo', args: [] } : { method: 'pause' };
+        this.dataset.host === 'youtube'
+          ? {
+              event: 'command',
+              func: 'pauseVideo',
+              args: [],
+            }
+          : {
+              method: 'pause',
+            };
 
       frame.contentWindow.postMessage(JSON.stringify(message), origin);
     }
 
     activate() {
       this._pauseRequested = false;
+
+      if (this.dataset.enableVideoAutoplay === 'false') return;
+
+      const frame = this.frame || this.querySelector('iframe');
+
+      if (!frame) return;
+
+      const url = new URL(frame.src, window.location.href);
+
+      url.searchParams.set('autoplay', '1');
+
+      url.searchParams.set(this.dataset.host === 'youtube' ? 'mute' : 'muted', '1');
+
+      frame.src = url.href;
     }
   }
 
