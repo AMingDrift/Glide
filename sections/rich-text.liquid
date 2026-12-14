@@ -130,7 +130,6 @@
     padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
   }
 
-  /* 块间距：配合 .u-block-stack 使用，按 block 类型微调 gap 变量 */
   .rich-text-section__heading-wrapper,
   .rich-text-section__buttons-wrapper {
     --block-gap: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
@@ -142,32 +141,9 @@
     --block-gap: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
   }
 
-  /* 媒体区域与按钮布局等组件级样式 */
-  .rich-text-section__media {
-    width: 100%;
-  }
-
   .rich-text-section__buttons {
     display: inline-flex;
     gap: 0.5rem;
-  }
-
-  .rich-text-section__media-wrapper {
-    width: var(--media-width, 100%);
-    max-width: 100%;
-  }
-
-  .rich-text-section__video,
-  .rich-text-section__image {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 10px;
-  }
-
-
-  .rich-text-section__text.rte-article-body {
-    /* TODO: 未来统一正文富文本排版（列表、blockquote、code 等） */
   }
 {%- endstyle -%}
 
