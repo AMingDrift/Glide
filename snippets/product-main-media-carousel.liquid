@@ -385,18 +385,6 @@
     object-fit: cover;
   }
 
-  .product-main__hotspot {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  .product-main__hotspot--zoom {
-    cursor: zoom-in;
-    pointer-events: auto;
-  }
-
   @media (hover: none), (pointer: coarse) {
     .product-main__viewer {
       cursor: auto;
@@ -405,10 +393,6 @@
     .product-main__thumbs {
       max-height: calc(100% - 16px);
     }
-  }
-
-  .product-main .product-main__hotspot {
-    display: block;
   }
 {% endstylesheet %}
 
