@@ -14,8 +14,8 @@
 {% enddoc %}
 
 {%- assign scheme_id_resolved = scheme_id | default: section_scheme_id -%}
-{%- assign previous_image_label = 'products.product.media.previous_image' | t -%}
-{%- assign next_image_label = 'products.product.media.next_image' | t -%}
+{%- assign previous_image_label = 'products.media_zoom.previous_media' | t -%}
+{%- assign next_image_label = 'products.media_zoom.next_media' | t -%}
 
 <media-zoom-modal
   class="media-zoom-modal color-scheme-{{ scheme_id_resolved }}"
