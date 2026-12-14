@@ -538,36 +538,30 @@
     handleMediaPlayback(prevIdx, currIdx) {
       this.mediaContainers.forEach((container, index) => {
         const video = container.querySelector('.product-main__video');
-        const toggleBtn = this.querySelector('.product-main__video-toggle[data-media-index="' + index + '"]');
+        const toggleBtn = container.querySelector('[data-video-toggle]');
 
-        if (toggleBtn) {
-          if (index === currIdx && video) {
-            toggleBtn.classList.add('is-active');
-          } else {
-            toggleBtn.classList.remove('is-active');
-            toggleBtn.classList.remove('is-playing');
-          }
-        }
+        toggleBtn?.classList.toggle('is-active', index === currIdx);
 
         if (!video) return;
 
-        try {
-          if (index === currIdx) {
-            // video.muted = true;
-            video.playsInline = true;
-            video.loop = !!this.enableVideoLooping;
-            const playPromise = video.play();
-            if (playPromise && playPromise.catch) {
-              playPromise.catch(() => {});
-            }
-            if (toggleBtn) toggleBtn.classList.add('is-playing');
-          } else {
-            video.loop = !!this.enableVideoLooping;
-            video.pause();
+        video.loop = this.enableVideoLooping;
+        video.playsInline = true;
+
+        if (index === currIdx) {
+          const promise = video.play();
+
+          promise?.catch(() => {
+            container.querySelector('product-main-video-player')?.syncPlaybackState();
+          });
+        } else {
+          video.pause();
+
+          try {
             video.currentTime = 0;
-            if (toggleBtn) toggleBtn.classList.remove('is-playing');
-          }
-        } catch (e) {}
+          } catch {}
+        }
+
+        container.querySelector('product-main-video-player')?.syncPlaybackState();
       });
     }
 
