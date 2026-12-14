@@ -573,6 +573,14 @@
 
         toggleBtn?.classList.toggle('is-active', active);
 
+        const modelPlayer = container.querySelector('product-main-model');
+
+        if (index === currIdx) {
+          modelPlayer?.activate();
+        } else {
+          modelPlayer?.pause();
+        }
+
         if (!video) return;
 
         video.loop = this.enableVideoLooping;
