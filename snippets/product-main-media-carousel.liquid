@@ -467,44 +467,52 @@
     }
 
     initThumbCarousel() {
-      if (!this.thumbsViewport || !this.thumbsArrowUp || !this.thumbsArrowDown) return;
+      if (!this.thumbsViewport || !this.thumbsArrowUp || !this.thumbsArrowDown) {
+        return;
+      }
 
-      if (this.thumbs.length) {
-        const firstThumbRect = this.thumbs[0].getBoundingClientRect();
-        if (firstThumbRect.height) {
-          this.thumbScrollStep = firstThumbRect.height + 6;
+      const options = {
+        signal: this._events.signal,
+      };
+
+      this.thumbsArrowUp.addEventListener(
+        'click',
+        () => {
+          if (this.thumbsArrowUp.classList.contains('is-disabled')) return;
+          this.setActive(this.prevIndex());
+        },
+        options
+      );
+
+      this.thumbsArrowDown.addEventListener(
+        'click',
+        () => {
+          if (this.thumbsArrowDown.classList.contains('is-disabled')) return;
+          this.setActive(this.nextIndex());
+        },
+        options
+      );
+
+      this.thumbsViewport.addEventListener(
+        'wheel',
+        (event) => {
+          if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            return;
+          }
+
+          event.preventDefault();
+
+          this.thumbsViewport.scrollBy({
+            top: event.deltaY,
+            left: 0,
+            behavior: 'auto',
+          });
+        },
+        {
+          ...options,
+          passive: false,
         }
-      }
-
-      this.thumbsArrowUp.addEventListener('click', () => {
-        if (this.thumbsArrowUp.classList.contains('is-disabled')) return;
-        this.setActive(this.prevIndex());
-      });
-
-      this.thumbsArrowDown.addEventListener('click', () => {
-        if (this.thumbsArrowDown.classList.contains('is-disabled')) return;
-        this.setActive(this.nextIndex());
-      });
-
-      const isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-      if (isDesktop) {
-        this.thumbsViewport.addEventListener(
-          'wheel',
-          (event) => {
-            event.preventDefault();
-            this.thumbsViewport.scrollBy({
-              top: event.deltaY,
-              left: 0,
-              behavior: 'auto',
-            });
-          },
-          { passive: false }
-        );
-      }
-
-      this.thumbsViewport.addEventListener('scroll', () => this.updateThumbArrows());
-      window.addEventListener('resize', () => this.updateThumbArrows());
+      );
 
       this.updateThumbArrows();
     }
