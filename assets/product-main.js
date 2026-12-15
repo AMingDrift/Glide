@@ -188,6 +188,37 @@ window.ProductMain = (function () {
       target?.focus({ preventScroll: true });
     }
 
+    function syncStickyPresentation(region, next) {
+      if (!region.closest("[data-sticky-atc]")) return;
+
+      const pill = region.querySelector(".product-sticky-atc__pill");
+      const nextPill = next.querySelector(".product-sticky-atc__pill");
+
+      if (!pill || !nextPill) {
+        throw new Error("Sticky purchase content missing");
+      }
+
+      const thumb = pill.querySelector(".product-sticky-atc__thumb");
+      const nextThumb = nextPill.querySelector(".product-sticky-atc__thumb");
+
+      if (thumb && nextThumb) {
+        thumb.replaceWith(document.importNode(nextThumb, true));
+      } else if (thumb) {
+        thumb.remove();
+      } else if (nextThumb) {
+        pill.prepend(document.importNode(nextThumb, true));
+      }
+
+      const info = pill.querySelector(".product-sticky-atc__info");
+      const nextInfo = nextPill.querySelector(".product-sticky-atc__info");
+
+      if (!info || !nextInfo) {
+        throw new Error("Sticky product information missing");
+      }
+
+      info.replaceWith(document.importNode(nextInfo, true));
+    }
+
     function syncPurchaseRegion(region, next) {
       const form = region.querySelector("form");
       const nextForm = next.querySelector("form");
@@ -354,6 +385,7 @@ window.ProductMain = (function () {
         pairs.forEach(({ region, next }) => {
           if (region.querySelector(".product-main__buy form")) {
             variantInputs.push(syncPurchaseRegion(region, next));
+            syncStickyPresentation(region, next);
             return;
           }
 
