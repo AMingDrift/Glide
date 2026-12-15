@@ -1,5 +1,5 @@
-(function () {
-  if (!window.customElements || customElements.get("am-cart-drawer-form")) return;
+(() => {
+  if (customElements.get("am-cart-drawer-form")) return;
 
   class AmCartDrawerForm extends HTMLElement {
     connectedCallback() {
@@ -26,7 +26,14 @@
 
       event.preventDefault();
 
-      if (this.submitting || this.closest('[data-variant-loading="true"]')) {
+      const productRoot = this.closest(".product-main");
+
+      if (
+        this.submitting ||
+        productRoot?.dataset.productSubmitting === "true" ||
+        productRoot?.dataset.variantLoading === "true" ||
+        productRoot?.dataset.purchaseBlocked === "true"
+      ) {
         return;
       }
 
@@ -35,21 +42,34 @@
       if (button?.disabled || !form.reportValidity()) return;
 
       const formData = new FormData(form);
+
       formData.set("sections", "cart-drawer");
       formData.set("sections_url", window.location.pathname);
 
       const utils = window.themeUtils;
       const previousDisabled = button?.disabled;
+      const previousBusy = form.getAttribute("aria-busy");
+      const locked = new Map();
 
       this.submitting = true;
-      form.setAttribute("aria-busy", "true");
 
-      if (button) {
-        button.disabled = true;
-        utils?.showButtonSpinner?.(button);
+      if (productRoot) {
+        productRoot.dataset.productSubmitting = "true";
+
+        productRoot.querySelectorAll("[data-variant-picker], .product-main__buy").forEach((element) => {
+          locked.set(element, element.inert);
+          element.inert = true;
+        });
       }
 
+      form.setAttribute("aria-busy", "true");
+
       try {
+        if (button) {
+          button.disabled = true;
+          utils?.showButtonSpinner?.(button);
+        }
+
         const root = window.Shopify?.routes?.root || "/";
 
         const response = await fetch(root + "cart/add.js", {
@@ -84,11 +104,27 @@
         }
       } finally {
         this.submitting = false;
-        form.removeAttribute("aria-busy");
+
+        if (productRoot) {
+          delete productRoot.dataset.productSubmitting;
+        }
+
+        const blocked =
+          productRoot?.dataset.variantLoading === "true" || productRoot?.dataset.purchaseBlocked === "true";
+
+        locked.forEach((inert, element) => {
+          element.inert = inert || (blocked && element.matches(".product-main__buy"));
+        });
+
+        if (previousBusy === null) {
+          form.removeAttribute("aria-busy");
+        } else {
+          form.setAttribute("aria-busy", previousBusy);
+        }
 
         if (button) {
+          button.disabled = previousDisabled || blocked;
           utils?.hideButtonSpinner?.(button);
-          button.disabled = previousDisabled;
         }
       }
     }
