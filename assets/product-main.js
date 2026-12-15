@@ -79,20 +79,6 @@ window.ProductMain = (function () {
       }
     }
 
-    function selectedOptions(picker) {
-      const values = [];
-
-      picker.querySelectorAll("[data-variant-option]").forEach((fieldset) => {
-        const index = Number(fieldset.dataset.optionPosition) - 1;
-        const select = fieldset.querySelector(".variant-picker__select");
-        const button = fieldset.querySelector(".variant-picker__value.is-selected");
-
-        values[index] = select ? select.value : button?.dataset.optionValue;
-      });
-
-      return values;
-    }
-
     function saveInputs(region) {
       return Array.from(region.querySelectorAll("input, textarea, select"))
         .filter((field) => field.name === "quantity" || field.name?.startsWith("properties["))
@@ -290,15 +276,13 @@ window.ProductMain = (function () {
       return { input: idInput, value: nextIdInput.value };
     }
 
-    async function renderSelection(picker) {
+    async function renderSelection(values) {
       const version = ++revision;
 
       request?.abort();
 
       const controller = new AbortController();
       request = controller;
-
-      const values = selectedOptions(picker);
 
       const variant = variants.find(
         (item) =>
@@ -460,36 +444,24 @@ window.ProductMain = (function () {
       true,
     );
 
+    root.addEventListener("product:option-change", (event) => {
+      const picker = event.target;
+
+      if (!(picker instanceof Element)) return;
+      if (!picker.matches("am-variant-picker[data-variant-picker]")) return;
+      if (picker.closest(".product-main") !== root) return;
+
+      const values = event.detail?.options;
+
+      if (!Array.isArray(values)) return;
+
+      renderSelection(values);
+    });
+
     root.addEventListener("change", (event) => {
-      const picker = event.target.closest("[data-variant-picker]");
-
-      if (picker && event.target.matches(".variant-picker__select")) {
-        renderSelection(picker);
-      }
-
       if (event.target.name === "properties[Send as a gift]__toggle") {
         syncGiftState(root);
       }
-    });
-
-    root.addEventListener("click", (event) => {
-      const button = event.target.closest(".variant-picker__value");
-
-      if (!button || button.disabled) return;
-
-      const picker = button.closest("[data-variant-picker]");
-      const fieldset = button.closest("[data-variant-option]");
-
-      if (!picker || !fieldset) return;
-
-      fieldset.querySelectorAll(".variant-picker__value").forEach((el) => {
-        const selected = el === button;
-
-        el.classList.toggle("is-selected", selected);
-        el.setAttribute("aria-pressed", String(selected));
-      });
-
-      renderSelection(picker);
     });
 
     syncGiftState(root);
