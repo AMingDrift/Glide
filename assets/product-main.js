@@ -123,28 +123,6 @@ window.ProductMain = (function () {
       });
     }
 
-    function syncGiftState(container) {
-      container.querySelectorAll(".product-main__gift-recipient").forEach((recipient) => {
-        const toggle = recipient.querySelector('[name="properties[Send as a gift]__toggle"]');
-
-        if (!toggle) return;
-
-        const fields = recipient.querySelector(".product-main__gift-recipient-fields");
-
-        if (fields) {
-          fields.hidden = !toggle.checked;
-
-          fields.querySelectorAll("input, textarea, select").forEach((field) => {
-            field.disabled = !toggle.checked;
-          });
-        }
-
-        const checkout = recipient.closest("form")?.querySelector("[data-dynamic-checkout]");
-
-        if (checkout) checkout.hidden = toggle.checked;
-      });
-    }
-
     function captureFocus() {
       const active = document.activeElement;
 
@@ -307,6 +285,12 @@ window.ProductMain = (function () {
       return { input: idInput, value: nextIdInput.value };
     }
 
+    function syncBuyButtons(root) {
+      root.querySelectorAll("am-product-buy-buttons").forEach((component) => {
+        component.syncGiftState?.();
+      });
+    }
+
     async function renderSelection(values) {
       if (root.dataset.productSubmitting === "true") return;
 
@@ -406,7 +390,7 @@ window.ProductMain = (function () {
           input.setAttribute("value", value);
         });
 
-        syncGiftState(root);
+        syncBuyButtons(root);
         root.dataset.purchaseBlocked = "false";
         setLoading(false);
 
@@ -502,13 +486,7 @@ window.ProductMain = (function () {
       renderSelection(values);
     });
 
-    root.addEventListener("change", (event) => {
-      if (event.target.name === "properties[Send as a gift]__toggle") {
-        syncGiftState(root);
-      }
-    });
-
-    syncGiftState(root);
+    syncBuyButtons(root);
 
     return true;
   }
