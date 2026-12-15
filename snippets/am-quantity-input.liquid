@@ -265,132 +265,109 @@
 
     class AmQuantityInput extends HTMLElement {
       connectedCallback() {
-        if (this._initialized) return;
-        this._initialized = true;
+        if (this._events) return;
 
-        this._input = this.querySelector('[data-quantity-input]');
-        if (!this._input) return;
+        const input = this.querySelector('[data-quantity-input]');
+        if (!input) return;
 
-        // 根据传入规则应用 min/max/step，并根据 options 决定如何处理当前值
-        this.applyRule = (rule, options) => {
-          const input = this._input;
-          if (!input || !rule) return;
+        this._input = input;
+        this._events = new AbortController();
+        const { signal } = this._events;
 
-          // 默认最小 1，但允许外部显式传入 0（Cart 场景）
-          let min = typeof rule.min === 'number' ? rule.min : 1;
-          if (min < 0) min = 0;
+        this.applyRule(this.getRules(), { clampCurrent: true });
 
-          let max = typeof rule.max === 'number' ? rule.max : null;
-          let increment = typeof rule.increment === 'number' ? rule.increment : 1;
-          if (increment < 1) increment = 1;
+        input.addEventListener(
+          'blur',
+          () => {
+            this.applyRule(this.getRules(), { clampCurrent: true });
+          },
+          { signal }
+        );
 
-          input.setAttribute('data-quantity-min', String(min));
-          input.setAttribute('data-quantity-max', max !== null ? String(max) : '');
-          input.setAttribute('data-quantity-increment', String(increment));
+        input.addEventListener(
+          'change',
+          () => {
+            this.applyRule(this.getRules(), { clampCurrent: true });
+          },
+          { signal }
+        );
 
-          input.min = String(min);
-          input.step = String(increment);
-          if (max !== null) {
-            input.max = String(max);
-          } else {
-            input.removeAttribute('max');
-          }
+        this.addEventListener(
+          'click',
+          (event) => {
+            if (!(event.target instanceof Element)) return;
 
-          const opts = options || {};
-          const resetToMin = opts.resetToMin === true;
-          const clampCurrent = opts.clampCurrent === true;
+            const button = event.target.closest('[data-quantity-delta]');
+            if (!button || button.closest('am-quantity-input') !== this) return;
+            if (button.disabled || input.disabled || this.getAttribute('aria-disabled') === 'true') return;
 
-          if (resetToMin) {
-            input.value = String(min);
-          } else if (clampCurrent) {
-            let currentValue = parseInt(input.value || String(min), 10);
-            if (Number.isNaN(currentValue) || currentValue < min) currentValue = min;
-            if (max !== null && currentValue > max) currentValue = max;
-            input.value = String(currentValue);
-          }
-        };
+            const direction = button.dataset.quantityDelta;
+            if (direction !== 'increase' && direction !== 'decrease') return;
 
-        // 从 DOM 属性获取当前规则（min/max/increment）
-        const getRules = () => {
-          const input = this._input;
+            const rules = this.getRules();
+            const step = direction === 'increase' ? rules.increment : -rules.increment;
+            let current = parseInt(input.value, 10);
+            if (!Number.isFinite(current)) current = rules.min;
 
-          const minAttr = input.getAttribute('data-quantity-min');
-          let min = minAttr !== null ? parseInt(minAttr, 10) : 1;
-          if (Number.isNaN(min)) min = 1;
-          if (min < 0) min = 0;
+            let next = Math.max(rules.min, current + step);
+            if (rules.max !== null) next = Math.min(next, rules.max);
 
-          const maxAttr = input.getAttribute('data-quantity-max');
-          let max = maxAttr ? parseInt(maxAttr, 10) : null;
-          if (max !== null && Number.isNaN(max)) max = null;
+            input.value = String(next);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+          },
+          { signal }
+        );
+      }
 
-          let increment = parseInt(input.getAttribute('data-quantity-increment') || '1', 10);
-          if (Number.isNaN(increment) || increment < 1) increment = 1;
+      disconnectedCallback() {
+        this._events?.abort();
+        this._events = null;
+        this._input = null;
+      }
 
-          return { min, max, increment };
-        };
-
-        // 初始化：根据当前 DOM 上的 min/max/increment 规则，夹一遍当前值
-        const initializeInput = () => {
-          const rules = getRules();
-          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
-        };
-
-        initializeInput();
-
-        // ========= 新增：对“手动输入”的校验 =========
+      getRules() {
         const input = this._input;
+        const minValue = parseInt(input?.getAttribute('data-quantity-min') || '1', 10);
+        const maxValue = parseInt(input?.getAttribute('data-quantity-max') || '', 10);
+        const incrementValue = parseInt(input?.getAttribute('data-quantity-increment') || '1', 10);
 
-        // 当用户结束输入（失焦）时，按规则修正值
-        input.addEventListener('blur', () => {
-          const rules = getRules();
-          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
-        });
+        return {
+          min: Number.isFinite(minValue) ? Math.max(0, minValue) : 1,
+          max: Number.isFinite(maxValue) ? maxValue : null,
+          increment: Number.isFinite(incrementValue) ? Math.max(1, incrementValue) : 1,
+        };
+      }
 
-        // 当触发原生 change 时（比如按回车、表单提交前），也修正一次
-        input.addEventListener('change', () => {
-          const rules = getRules();
-          this.applyRule(rules, { resetToMin: false, clampCurrent: true });
-        });
-        // ========= 手动输入校验结束 =========
+      applyRule(rule, options = {}) {
+        const input = this._input;
+        if (!input || !rule) return;
 
-        // 点击 + / - 按钮的逻辑
-        this.addEventListener('click', (event) => {
-          const input = this._input;
-          if (!input) return;
+        const min = Number.isFinite(rule.min) ? Math.max(0, rule.min) : 1;
+        const max = Number.isFinite(rule.max) ? rule.max : null;
+        const increment = Number.isFinite(rule.increment) ? Math.max(1, rule.increment) : 1;
 
-          const button = event.target.closest('[data-quantity-delta]');
-          if (!button || button.disabled) return;
+        input.dataset.quantityMin = String(min);
+        input.dataset.quantityIncrement = String(increment);
+        input.min = String(min);
+        input.step = String(increment);
 
-          const rules = getRules();
-          const delta = button.getAttribute('data-quantity-delta');
-          const step = delta === 'increase' ? rules.increment : -rules.increment;
+        if (max === null) {
+          delete input.dataset.quantityMax;
+          input.removeAttribute('max');
+        } else {
+          input.dataset.quantityMax = String(max);
+          input.max = String(max);
+        }
 
-          let currentValue = parseInt(input.value || String(rules.min), 10);
-          if (Number.isNaN(currentValue)) currentValue = rules.min;
-
-          let nextValue = currentValue + step;
-          if (nextValue < rules.min) nextValue = rules.min;
-          if (rules.max !== null && nextValue > rules.max) nextValue = rules.max;
-
-          input.value = String(nextValue);
-
-          let inputEvent;
-          let changeEvent;
-
-          try {
-            inputEvent = new Event('input', { bubbles: true });
-            changeEvent = new Event('change', { bubbles: true });
-          } catch (e) {
-            inputEvent = document.createEvent('Event');
-            inputEvent.initEvent('input', true, true);
-
-            changeEvent = document.createEvent('Event');
-            changeEvent.initEvent('change', true, true);
-          }
-
-          input.dispatchEvent(inputEvent);
-          input.dispatchEvent(changeEvent);
-        });
+        if (options.resetToMin === true) {
+          input.value = String(min);
+        } else if (options.clampCurrent === true) {
+          let current = parseInt(input.value, 10);
+          if (!Number.isFinite(current) || current < min) current = min;
+          if (max !== null && current > max) current = max;
+          input.value = String(current);
+        }
       }
     }
 
