@@ -165,7 +165,7 @@
   %}
 
   {% if ctx == 'sticky' %}
-    <div class="product-main__buy">
+    <am-product-buy-buttons class="product-main__buy">
       <am-cart-drawer-form>
         {% form 'product', product, class: 'product-main__form', novalidate: 'novalidate' %}
           <input
@@ -204,9 +204,9 @@
           </div>
         {% endform %}
       </am-cart-drawer-form>
-    </div>
+    </am-product-buy-buttons>
   {% else %}
-    <div class="product-main__buy" {{ block.shopify_attributes }} data-sticky-atc-anchor>
+    <am-product-buy-buttons class="product-main__buy" {{ block.shopify_attributes }} data-sticky-atc-anchor>
       <am-cart-drawer-form>
         {% form 'product', product, class: 'product-main__form', novalidate: 'novalidate' %}
           <input
@@ -337,7 +337,7 @@
           {% render 'product-main-pickup-availability', variant: current_variant, instance_id: block.id %}
         </div>
       {% endif %}
-    </div>
+    </am-product-buy-buttons>
   {% endif %}
 {% endif %}
 
