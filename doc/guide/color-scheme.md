@@ -199,7 +199,7 @@
 **使用 Snippet + 标准 Schema**
 
 - 产品/集合主展示区
-  - main-product-v2、featured-product-v2、商品网格、推荐商品
+  - main-product-v2、featured-product、商品网格、推荐商品
 - 强运营模块
   - hero、slideshow、公告条、促销条、全屏订阅、营销区块
 - 结构性容器

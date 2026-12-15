@@ -106,17 +106,17 @@
 
 ## Iteration 3（M2 上半月）
 
-**主题：** featured-product-v2 + product-recommendations
+**主题：** featured-product + product-recommendations
 
 **目标**
 
-- 首页/其他页面可以用 featured-product-v2 展示单个主推产品
+- 首页/其他页面可以用 featured-product 展示单个主推产品
 - 产品页底部有 product-recommendations 区块（简单版）
 
 **任务列表**
 
-- ✅ featured-product-v2 section
-  - [ ] 创建 sections/featured-product-v2.liquid
+- ✅ featured-product section
+  - [ ] 创建 sections/featured-product.liquid
   - [ ] Schema：
     - [ ] settings.product（类型 product）
     - [ ] 布局设置：Enable sticky columns
@@ -131,10 +131,10 @@
   - [ ] 渲染推荐产品列表（使用现有 product-card）
   - [ ] 调整 product.json，在 main-product-v2 下方加入 product-recommendations
 - ⭐ 首页组合验证
-  - [ ] 在首页添加 featured-product-v2 和已有 featured-collection-v2/collection-list-v2 一起测试视觉节奏
+  - [ ] 在首页添加 featured-product 和已有 featured-collection-v2/collection-list-v2 一起测试视觉节奏
   - [ ] 设计合理的 presets（例如首页包含 banner/featured-product/collections 等）
 - 🕒 Backlog：
-  - [ ] 在 featured-product-v2 中支持「轻量 Add to cart」
+  - [ ] 在 featured-product 中支持「轻量 Add to cart」
   - [ ] 不同布局 presets（简约/大图/卡片式）
 
 ## Iteration 4（M2 下半月）
@@ -824,7 +824,7 @@
     - [ ] 使用方式（如何安装、如何配置主要模板）
   - [ ] 在 /docs/ 目录补充：
     - [ ] main-product-v2.md
-    - [ ] featured-product-v2.md
+    - [ ] featured-product.md
     - [ ] am-main-collection.md 等
 - ✅ Demo & Presets
   - [ ] 为首页/产品页/集合页等设置合理的默认 Preset

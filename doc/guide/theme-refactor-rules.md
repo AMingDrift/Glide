@@ -356,9 +356,9 @@ _如果有 `am-header-group.json`, `am-footer-group.json`, `header-group-v2.json
     - `sections/featured-collection.liquid`: 由 `featured-collection-v2.liquid` 拷贝而来，仅在文件顶部添加来源注释；保留原有 Liquid、CSS、schema 结构，只将 schema `"name"` 与 presets `"name"` 从 `"Featured collection V2"` 规范为 `"Featured collection"`。
     - `templates/index.json`: 原 `"featured_collection_v2_qCN8EJ"` section 的 `"type": "featured-collection-v2"` → `"type": "featured-collection"`，`"name": "Featured collection V2"` → `"name": "Featured collection"`，并将实例 key 规范为 `"featured_collection_custom"`（在 `sections` 与 `order` 中统一更新），settings 原样保留。
 
-13. Featured product (from featured-product-v2)
-    - `sections/featured-product.liquid`: 由 `featured-product-v2.liquid` 拷贝而来，仅在文件顶部添加来源注释；schema 与 blocks 结构保持不变，仅将 `"name": "Featured product v2"` 和 presets `"name"` 规范为 `"Featured product"`。
-    - `templates/index.json`: 所有 `"type": "featured-product-v2"` 的实例统一改为 `"type": "featured-product"`，`"name": "Featured product v2"` → `"name": "Featured product"`；同时将实例 key 从 `featured_product_v2_...` 规范为语义化的 `"featured_product_main"`, `"featured_product_secondary"`, `"featured_product_tertiary"`，并在 `order` 数组中同步更新这些 key。
+13. Featured product (from featured-product)
+    - `sections/featured-product.liquid`: 由 `featured-product.liquid` 拷贝而来，仅在文件顶部添加来源注释；schema 与 blocks 结构保持不变，仅将 `"name": "Featured product v2"` 和 presets `"name"` 规范为 `"Featured product"`。
+    - `templates/index.json`: 所有 `"type": "featured-product"` 的实例统一改为 `"type": "featured-product"`，`"name": "Featured product v2"` → `"name": "Featured product"`；同时将实例 key 从 `featured_product_v2_...` 规范为语义化的 `"featured_product_main"`, `"featured_product_secondary"`, `"featured_product_tertiary"`，并在 `order` 数组中同步更新这些 key。
 
 14. Rich text (from rich-text-v2)
     - `sections/rich-text.liquid`: 由 `rich-text-v2.liquid` 拷贝而来，仅在文件顶部添加来源注释；schema 中的翻译 key（例如 `"t:sections.rich-text-v2.*"`）全部保留，不做 `-v2` 替换。
@@ -386,4 +386,4 @@ _如果有 `am-header-group.json`, `am-footer-group.json`, `header-group-v2.json
       - 原 "product_recommendations_v2_hDc6Ee" 的 "type": "product-recommendations" → "type": "product-recommendations"；
       - 实例键规范为 "product_recommendations"，并在 sections 与 order 中同步更新；
       - "name": "Product recommendations" 与 settings（如 color_scheme, heading, subheading, products_to_show 等）保持不变；
-      - 同时在该文件中，配合已有第 13 条规范，将原 "featured_product_v2_JLj9Kn" 实例更新为 "featured_product_product_page"，"type": "featured-product-v2" → "type": "featured-product"，"name": "Featured product v2" → "name": "Featured product"，其 blocks 与 settings 结构保持不变。
+      - 同时在该文件中，配合已有第 13 条规范，将原 "featured_product_v2_JLj9Kn" 实例更新为 "featured_product_product_page"，"type": "featured-product" → "type": "featured-product"，"name": "Featured product v2" → "name": "Featured product"，其 blocks 与 settings 结构保持不变。
