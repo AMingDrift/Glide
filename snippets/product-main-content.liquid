@@ -153,6 +153,14 @@
                           {{ current_variant.price | money }}
                         </span>
                       {%- endif -%}
+                      {%- if current_variant.unit_price_measurement -%}
+                        <div class="product-main__unit-price">
+                          {{
+                            current_variant.unit_price
+                            | unit_price_with_measurement: current_variant.unit_price_measurement
+                          }}
+                        </div>
+                      {%- endif -%}
                     </div>
                   {%- endif -%}
                 </div>
@@ -175,6 +183,11 @@
                           <span class="product-main__price-current">
                             {{ v.price | money }}
                           </span>
+                        {%- endif -%}
+                        {%- if v.unit_price_measurement -%}
+                          <div class="product-main__unit-price">
+                            {{ v.unit_price | unit_price_with_measurement: v.unit_price_measurement }}
+                          </div>
                         {%- endif -%}
                       </div>
                     {%- endfor -%}
