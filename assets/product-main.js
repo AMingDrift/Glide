@@ -200,6 +200,94 @@ window.ProductMain = (function () {
       target?.focus({ preventScroll: true });
     }
 
+    function syncPurchaseRegion(region, next) {
+      const form = region.querySelector("form");
+      const nextForm = next.querySelector("form");
+      const idInput = form?.querySelector('input[name="id"]');
+      const nextIdInput = nextForm?.querySelector('input[name="id"]');
+
+      if (!form || !nextForm || !idInput || !nextIdInput) {
+        throw new Error("Product purchase form missing");
+      }
+
+      const button = form.querySelector("[data-add-to-cart]");
+      const nextButton = nextForm.querySelector("[data-add-to-cart]");
+
+      if (button && nextButton) {
+        button.textContent = nextButton.textContent;
+        button.disabled = nextButton.disabled;
+        disabledStates.set(button, nextButton.disabled);
+      }
+
+      const inventory = form.querySelector('input[name="inventory_quantity"]');
+      const nextInventory = nextForm.querySelector('input[name="inventory_quantity"]');
+
+      if (inventory && nextInventory) {
+        inventory.value = nextInventory.value;
+        inventory.setAttribute("value", nextInventory.value);
+      }
+
+      const quantity = form.querySelector('input[name="quantity"]');
+      const nextQuantity = nextForm.querySelector('input[name="quantity"]');
+
+      if (quantity && nextQuantity) {
+        const rule = {
+          min: Number(nextQuantity.dataset.quantityMin || nextQuantity.min || nextQuantity.value || 1),
+          max:
+            nextQuantity.dataset.quantityMax || nextQuantity.max
+              ? Number(nextQuantity.dataset.quantityMax || nextQuantity.max)
+              : null,
+          increment: Number(nextQuantity.dataset.quantityIncrement || nextQuantity.step || 1),
+        };
+
+        const component = quantity.closest("am-quantity-input");
+
+        if (component && typeof component.applyRule === "function") {
+          component.applyRule(rule, { resetToMin: true });
+        } else {
+          quantity.value = String(rule.min);
+          quantity.min = String(rule.min);
+          quantity.step = String(rule.increment);
+          quantity.dataset.quantityMin = String(rule.min);
+          quantity.dataset.quantityIncrement = String(rule.increment);
+
+          if (rule.max === null) {
+            quantity.removeAttribute("max");
+            delete quantity.dataset.quantityMax;
+          } else {
+            quantity.max = String(rule.max);
+            quantity.dataset.quantityMax = String(rule.max);
+          }
+        }
+
+        quantity.setAttribute("value", String(rule.min));
+      }
+
+      const checkout = form.querySelector("[data-dynamic-checkout]");
+      const nextCheckout = nextForm.querySelector("[data-dynamic-checkout]");
+
+      if (checkout && nextCheckout) {
+        checkout.hidden = false;
+      } else if (checkout) {
+        checkout.hidden = true;
+      } else if (nextCheckout) {
+        form.append(document.importNode(nextCheckout, true));
+      }
+
+      const pickup = region.querySelector("[data-pickup-region]");
+      const nextPickup = next.querySelector("[data-pickup-region]");
+
+      if (pickup && nextPickup) {
+        pickup.replaceWith(document.importNode(nextPickup, true));
+      } else if (pickup) {
+        pickup.remove();
+      } else if (nextPickup) {
+        region.querySelector(".product-main__buy")?.append(document.importNode(nextPickup, true));
+      }
+
+      return { input: idInput, value: nextIdInput.value };
+    }
+
     async function renderSelection(picker) {
       const version = ++revision;
 
