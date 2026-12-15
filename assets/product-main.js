@@ -363,7 +363,14 @@ window.ProductMain = (function () {
           region.querySelectorAll("am-drawer.am-main-drawer--open").forEach((drawer) => drawer.close?.());
         });
 
+        const variantInputs = [];
+
         pairs.forEach(({ region, next }) => {
+          if (region.querySelector(".product-main__buy form")) {
+            variantInputs.push(syncPurchaseRegion(region, next));
+            return;
+          }
+
           const saved = saveInputs(region);
 
           region.replaceChildren(...Array.from(next.childNodes).map((node) => document.importNode(node, true)));
@@ -371,8 +378,20 @@ window.ProductMain = (function () {
           restoreInputs(region, saved);
         });
 
+        variantInputs.forEach(({ input, value }) => {
+          input.value = value;
+          input.setAttribute("value", value);
+        });
+
         syncGiftState(root);
         setLoading(false);
+
+        variantInputs.forEach(({ input }) => {
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+
+        window.Shopify?.PaymentButton?.init?.();
+
         restoreFocus(focus);
 
         if (root.dataset.updateVariantUrl === "true") {
