@@ -383,3 +383,82 @@
     opacity: 0.4;
   }
 {% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('am-variant-picker')) {
+    class AmVariantPicker extends HTMLElement {
+      connectedCallback() {
+        if (this.controller) return;
+
+        this.controller = new AbortController();
+
+        const { signal } = this.controller;
+
+        this.addEventListener(
+          'click',
+          (event) => {
+            if (!(event.target instanceof Element)) return;
+
+            const button = event.target.closest('.variant-picker__value');
+
+            if (!button || button.closest('am-variant-picker') !== this) return;
+            if (button.matches(':disabled')) return;
+
+            const fieldset = button.closest('[data-variant-option]');
+
+            if (!fieldset) return;
+
+            fieldset.querySelectorAll('.variant-picker__value').forEach((element) => {
+              const selected = element === button;
+
+              element.classList.toggle('is-selected', selected);
+              element.setAttribute('aria-pressed', String(selected));
+            });
+
+            this.emitSelection();
+          },
+          { signal }
+        );
+
+        this.addEventListener(
+          'change',
+          (event) => {
+            if (!(event.target instanceof Element)) return;
+            if (event.target.closest('am-variant-picker') !== this) return;
+            if (!event.target.matches('.variant-picker__select')) return;
+            if (event.target.matches(':disabled')) return;
+
+            this.emitSelection();
+          },
+          { signal }
+        );
+      }
+
+      disconnectedCallback() {
+        this.controller?.abort();
+        this.controller = null;
+      }
+
+      emitSelection() {
+        const options = [];
+
+        this.querySelectorAll('[data-variant-option]').forEach((fieldset) => {
+          const index = Number(fieldset.dataset.optionPosition) - 1;
+          const select = fieldset.querySelector('.variant-picker__select');
+          const button = fieldset.querySelector('.variant-picker__value.is-selected');
+
+          options[index] = select ? select.value : button?.dataset.optionValue;
+        });
+
+        this.dispatchEvent(
+          new CustomEvent('product:option-change', {
+            bubbles: true,
+            detail: { options },
+          })
+        );
+      }
+    }
+
+    customElements.define('am-variant-picker', AmVariantPicker);
+  }
+{% endjavascript %}
