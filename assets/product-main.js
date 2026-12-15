@@ -474,7 +474,13 @@ window.ProductMain = (function () {
     root.addEventListener(
       "submit",
       (event) => {
-        if (root.dataset.variantLoading !== "true") return;
+        if (
+          root.dataset.variantLoading !== "true" &&
+          root.dataset.purchaseBlocked !== "true" &&
+          root.dataset.productSubmitting !== "true"
+        ) {
+          return;
+        }
 
         event.preventDefault();
         event.stopImmediatePropagation();
