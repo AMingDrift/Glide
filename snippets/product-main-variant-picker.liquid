@@ -11,7 +11,7 @@
 %}
 
 {%- if is_placeholder or product != blank -%}
-  <div
+  <am-variant-picker
     class="product-main__variant-picker"
     data-variant-picker
     {{ block.shopify_attributes }}
@@ -246,7 +246,7 @@
         </fieldset>
       {%- endfor -%}
     {%- endif -%}
-  </div>
+  </am-variant-picker>
 {%- endif -%}
 
 {% stylesheet %}
