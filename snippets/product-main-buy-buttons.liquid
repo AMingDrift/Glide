@@ -396,3 +396,60 @@
     flex: 1 1 auto;
   }
 {% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('am-product-buy-buttons')) {
+    class AmProductBuyButtons extends HTMLElement {
+      connectedCallback() {
+        if (this.controller) return;
+
+        this.controller = new AbortController();
+
+        this.addEventListener(
+          'change',
+          (event) => {
+            if (!(event.target instanceof Element)) return;
+            if (event.target.closest('am-product-buy-buttons') !== this) return;
+            if (event.target.getAttribute('name') !== 'properties[Send as a gift]__toggle') {
+              return;
+            }
+
+            this.syncGiftState();
+          },
+          { signal: this.controller.signal }
+        );
+
+        this.syncGiftState();
+      }
+
+      disconnectedCallback() {
+        this.controller?.abort();
+        this.controller = null;
+      }
+
+      syncGiftState() {
+        this.querySelectorAll('.product-main__gift-recipient').forEach((recipient) => {
+          const toggle = recipient.querySelector('[name="properties[Send as a gift]__toggle"]');
+
+          if (!toggle) return;
+
+          const fields = recipient.querySelector('.product-main__gift-recipient-fields');
+
+          if (fields) {
+            fields.hidden = !toggle.checked;
+
+            fields.querySelectorAll('input, textarea, select').forEach((field) => {
+              field.disabled = !toggle.checked;
+            });
+          }
+
+          const checkout = recipient.closest('form')?.querySelector('[data-dynamic-checkout]');
+
+          if (checkout) checkout.hidden = toggle.checked;
+        });
+      }
+    }
+
+    customElements.define('am-product-buy-buttons', AmProductBuyButtons);
+  }
+{% endjavascript %}
