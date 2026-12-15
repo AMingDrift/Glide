@@ -124,6 +124,14 @@
           {%- endif -%}
         {%- endif -%}
       </div>
+
+      {% assign unit_price_variant = product.variants | sort: 'price' | first %}
+
+      {% if unit_price_variant.unit_price_measurement %}
+        <div class="product-card__unit-price">
+          {{ unit_price_variant.unit_price | unit_price_with_measurement: unit_price_variant.unit_price_measurement }}
+        </div>
+      {% endif %}
     </div>
   </article>
 {% endif %}
@@ -304,6 +312,13 @@
   }
 
   .product-card__price--regular {
+    color: inherit;
+  }
+
+  .product-card__unit-price {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
     color: inherit;
   }
 {% endstylesheet %}
