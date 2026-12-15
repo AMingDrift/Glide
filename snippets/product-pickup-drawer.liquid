@@ -101,106 +101,64 @@
 {% endstylesheet %}
 
 {% javascript %}
-  if (!customElements.get('am-pickup-drawer')) {
+  (() => {
+    if (customElements.get('am-pickup-drawer')) return;
+
     customElements.define(
       'am-pickup-drawer',
       class extends HTMLElement {
         connectedCallback() {
-          this.controller = new AbortController();
+          if (this._controller) return;
 
-          const signal = this.controller.signal;
+          const controller = new AbortController();
+          this._controller = controller;
+
+          const { signal } = controller;
           const trigger = this.querySelector('[data-pickup-drawer-trigger]');
           const drawer = this.querySelector('am-drawer');
 
           if (!trigger || !drawer) return;
 
-          drawer.setAttribute('role', 'dialog');
-          drawer.setAttribute('aria-modal', 'true');
+          const sync = () => {
+            trigger.setAttribute('aria-expanded', String(drawer.hasAttribute('open')));
+          };
 
-          const title = drawer.querySelector('.am-main-drawer__title');
+          sync();
 
-          if (title) {
-            title.id = drawer.id + '-title';
-            drawer.setAttribute('aria-labelledby', title.id);
-          }
-
-          drawer.inert = !drawer.classList.contains('am-main-drawer--open');
-
-          const focusables = () =>
-            Array.from(drawer.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')).filter(
-              (element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length
-            );
+          drawer.addEventListener(
+            'am-drawer:change',
+            (event) => {
+              if (event.target === drawer) sync();
+            },
+            { signal }
+          );
 
           trigger.addEventListener(
             'click',
             async () => {
               await customElements.whenDefined('am-drawer');
 
-              if (!this.isConnected) return;
-
-              drawer.inert = false;
-              drawer.open();
-
-              trigger.setAttribute('aria-expanded', 'true');
-              focusables()[0]?.focus({ preventScroll: true });
-            },
-            { signal }
-          );
-
-          drawer.addEventListener(
-            'keydown',
-            (event) => {
-              if (event.key !== 'Tab') return;
-
-              const items = focusables();
-              const first = items[0];
-              const last = items[items.length - 1];
-
-              if (!first) {
-                event.preventDefault();
+              if (
+                signal.aborted ||
+                !this.isConnected ||
+                !trigger.isConnected ||
+                !drawer.isConnected ||
+                trigger.closest('am-pickup-drawer') !== this ||
+                drawer.closest('am-pickup-drawer') !== this
+              )
                 return;
-              }
 
-              if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-              } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-              }
+              drawer.open(trigger);
             },
             { signal }
           );
-
-          this.observer = new MutationObserver(() => {
-            const open = drawer.classList.contains('am-main-drawer--open');
-            const wasOpen = trigger.getAttribute('aria-expanded') === 'true';
-
-            drawer.inert = !open;
-            trigger.setAttribute('aria-expanded', String(open));
-
-            if (!open && wasOpen) {
-              trigger.focus({ preventScroll: true });
-            }
-          });
-
-          this.observer.observe(drawer, {
-            attributes: true,
-            attributeFilter: ['class'],
-          });
         }
 
         disconnectedCallback() {
-          const drawer = this.querySelector('am-drawer');
-
-          if (drawer?.classList.contains('am-main-drawer--open')) {
-            drawer.close();
-          }
-
-          this.controller?.abort();
-          this.observer?.disconnect();
+          this._controller?.abort();
+          this._controller = null;
         }
       }
     );
-  }
+  })();
 {% endjavascript %}
