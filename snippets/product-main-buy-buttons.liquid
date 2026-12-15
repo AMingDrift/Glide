@@ -177,6 +177,11 @@
             type="hidden"
             name="quantity"
             value="{{ qty_initial }}"
+            data-quantity-min="{{ qty_min }}"
+            data-quantity-increment="{{ qty_increment }}"
+            {% if qty_max != blank %}
+              data-quantity-max="{{ qty_max }}"
+            {% endif %}
           >
 
           <div class="product-main__actions-row">
