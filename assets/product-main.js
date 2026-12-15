@@ -407,6 +407,7 @@ window.ProductMain = (function () {
         });
 
         syncGiftState(root);
+        root.dataset.purchaseBlocked = "false";
         setLoading(false);
 
         variantInputs.forEach(({ input }) => {
