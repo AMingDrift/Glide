@@ -1,3 +1,5 @@
+// product-main.js
+
 window.ProductMain = (function () {
   function init(root) {
     if (!root || root.dataset.variantControllerReady === "true") return;
