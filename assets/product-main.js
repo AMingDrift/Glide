@@ -308,6 +308,9 @@ window.ProductMain = (function () {
     }
 
     async function renderSelection(values) {
+      if (root.dataset.productSubmitting === "true") return;
+
+      root.dataset.purchaseBlocked = "true";
       const version = ++revision;
 
       request?.abort();
