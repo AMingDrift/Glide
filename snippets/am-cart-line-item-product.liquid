@@ -45,6 +45,12 @@
       </div>
     {% endif %}
 
+    {% if item.unit_price_measurement %}
+      <div class="am-cart-line-item__measurement-price u-text-block">
+        {{ item.unit_price | money_with_currency | unit_price_with_measurement: item.unit_price_measurement }}
+      </div>
+    {% endif %}
+
     {% comment %} 行级折扣标签 {% endcomment %}
     {% if item.line_level_discount_allocations.size > 0 %}
       <div class="am-cart-line-item__discounts">
@@ -263,6 +269,13 @@
   .am-cart-line-item__unit-price--current,
   .am-cart-line-item__price--current {
     font-weight: 500;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  .am-cart-line-item__measurement-price {
+    font-size: var(--body-font-size-small, 0.875rem);
+    font-weight: 400;
+    line-height: 1.4;
     color: rgba(var(--color-foreground), 1);
   }
 
