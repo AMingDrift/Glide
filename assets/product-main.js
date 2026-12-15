@@ -348,7 +348,9 @@ window.ProductMain = (function () {
 
         const html = await response.text();
 
-        if (version !== revision || !root.isConnected) return;
+        if (version !== revision || !root.isConnected || root.dataset.productSubmitting === "true") {
+          return;
+        }
 
         const doc = new DOMParser().parseFromString(html, "text/html");
 
