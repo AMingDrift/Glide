@@ -1,3 +1,5 @@
+// product-main-init.js
+
 (function () {
   if (window.productMainInitRegistered) return;
   window.productMainInitRegistered = true;
