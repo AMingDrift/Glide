@@ -313,11 +313,27 @@ window.ProductMain = (function () {
           }),
         );
       } catch (error) {
-        if (error.name === "AbortError" || version !== revision) {
+        if (error.name === "AbortError" || version !== revision || !root.isConnected) {
           return;
         }
 
         console.error("[product-main]", error);
+
+        setLoading(false);
+
+        root.querySelectorAll(".product-main__buy").forEach((region) => {
+          purchaseStates.set(region, {
+            inert: region.inert,
+            busy: region.getAttribute("aria-busy"),
+          });
+
+          region.inert = true;
+        });
+
+        root.querySelectorAll("[data-add-to-cart]").forEach((button) => {
+          disabledStates.set(button, button.disabled);
+          button.disabled = true;
+        });
 
         status.textContent = root.dataset.variantErrorText;
         status.hidden = false;
