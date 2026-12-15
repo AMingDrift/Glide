@@ -1,35 +1,44 @@
 {% doc %}
-  Renders a shared modal drawer.
+  Renders a shared drawer with optional header and footer HTML.
 
-  @param {string} id - Unique drawer ID.
-  @param {string} body - Body HTML.
-  @param {string} [title] - Plain text title.
-  @param {string} [subtitle] - Plain text subtitle.
-  @param {string} [title_t] - Title translation key.
-  @param {string} [close_label_t] - Close translation key.
+  @param {string} id - The drawer DOM ID.
+  @param {string} body - The drawer body HTML.
+  @param {string} [title] - Plain text drawer title, taking precedence over title_t.
+  @param {string} [subtitle] - Plain text displayed below the title in the default header.
+  @param {string} [title_t] - The default header title translation key.
+  @param {string} [close_label_t] - The default header close button translation key.
   @param {string} [header] - Custom header HTML.
-  @param {boolean} [hide_header] - Hide header.
-  @param {string} [footer] - Footer HTML.
-  @param {boolean} [data_no_overlay] - Hide overlay.
-  @param {boolean} [data_overlay_below_header] - Place overlay below header.
+  @param {boolean} [hide_header] - Whether to hide the header.
+  @param {string} [footer] - Custom footer HTML.
+  @param {boolean} [data_no_overlay] - Whether to disable the overlay.
+  @param {boolean} [data_overlay_below_header] - Whether to position the overlay below the header.
+
+  TODO：完善 drawer 生命周期，为商品信息区整体替换做准备。
+
+  1. 生命周期 - 检查 connectedCallback 是否防止重复初始化。 - disconnectedCallback
+  清理所有本地及全局监听、observer、定时器和动画帧。 - 节点断开时释放遮罩及自身持有的滚动锁。 -
+  清理后重置引用，支持同一节点重新连接。 - 异步操作完成前检查连接状态及本次连接是否已失效。
+
+  2. 打开与关闭 - open 和 close 应支持重复调用，不重复获取或释放资源。 - 统一管理打开状态、aria-hidden 和 inert。 -
+  卸载清理不依赖 transitionend 或其他动画结束事件。 - 释放滚动锁时，不影响其他仍打开的弹层。
+
+  3. 无障碍与焦点 - 基础组件统一管理 dialog 语义、可访问名称和模态状态。 - 打开时保存触发焦点，并将焦点移入 drawer。 -
+  统一处理 Escape、Tab 和 Shift+Tab。 - 无可聚焦子元素时，提供 drawer 自身的焦点落点。 -
+  正常关闭时，仅向仍连接且可用的触发器恢复焦点。 - 因 DOM 替换而卸载时，不向即将删除的触发器恢复焦点。 - 协调多个
+  drawer，避免重复处理键盘事件或抢夺焦点。
+
+  4. pickup 包装组件 - 基础 drawer 完成上述能力后，删除 pickup 中重复的焦点及 ARIA 逻辑。 - 保留 pickup 触发器与
+  aria-expanded 的状态同步。 - 等待 customElements.whenDefined 后检查 signal.aborted，防止旧连接继续打开 drawer。 -
+  卸载时先断开状态 observer，再执行关闭清理。
+
+  5. 验收与 ProductMain 清理 - 测试普通关闭、重复开关、移除后重新连接。 -
+  测试打开状态下直接删除组件及切换变体替换自提区域。 - 确认无残留遮罩、滚动锁、监听和控制台错误。 - 确认其他 drawer
+  不受影响。 - 验证通过后，再删除 ProductMain 中替换前主动关闭 drawer 的适配代码。
 {% enddoc %}
 
-{% liquid
-  assign resolved_title = title
-  if resolved_title == blank and title_t != blank
-    assign resolved_title = title_t | t
-  endif
-  assign close_key = close_label_t | default: 'general.accessibility.close'
-%}
-
 <am-drawer
-  id="{{ id | escape }}"
   class="am-main-drawer"
-  role="dialog"
-  aria-label="{{ resolved_title | default: shop.name | escape }}"
-  aria-hidden="true"
-  tabindex="-1"
-  inert
+  id="{{ id | escape }}"
   data-lock-scroll="true"
   {% if data_no_overlay %}
     data-no-overlay="true"
@@ -37,17 +46,24 @@
   {% if data_overlay_below_header %}
     data-overlay-below-header="true"
   {% endif %}
+  aria-hidden="true"
 >
   <div class="am-main-drawer__inner">
     {% unless hide_header %}
-      <header class="am-main-drawer__header">
-        {% if header != blank %}
+      {% if header %}
+        <div class="am-main-drawer__header">
           {{ header }}
-        {% else %}
+        </div>
+      {% else %}
+        <header class="am-main-drawer__header">
           <div class="am-main-drawer__heading">
-            {% if resolved_title != blank %}
+            {% if title != blank %}
               <h2 class="am-main-drawer__title heading--small u-text-block">
-                {{ resolved_title | escape }}
+                {{ title | escape }}
+              </h2>
+            {% elsif title_t != blank %}
+              <h2 class="am-main-drawer__title heading--small u-text-block">
+                {{ title_t | t | escape }}
               </h2>
             {% endif %}
 
@@ -57,24 +73,25 @@
               </p>
             {% endif %}
           </div>
-
           <button
             type="button"
             class="am-main-drawer__close"
             data-am-drawer-close
-            aria-label="{{ close_key | t | escape }}"
+            {% if close_label_t %}
+              aria-label="{{ close_label_t | t | escape }}"
+            {% endif %}
           >
-            <span aria-hidden="true">×</span>
+            {% render 'icon-close' %}
           </button>
-        {% endif %}
-      </header>
+        </header>
+      {% endif %}
     {% endunless %}
 
     <div class="am-main-drawer__body">
       {{ body }}
     </div>
 
-    {% if footer != blank %}
+    {% if footer %}
       <footer class="am-main-drawer__footer">
         {{ footer }}
       </footer>
@@ -83,25 +100,35 @@
 </am-drawer>
 
 {% stylesheet %}
+  body.am-main-drawer-open {
+    overflow: hidden;
+  }
+
   .am-main-drawer {
     position: fixed;
-    inset: 1.5rem 1.5rem 1.5rem auto;
-    width: min(420px, calc(100% - 3rem));
-    z-index: var(--am-drawer-layer, var(--z-index-drawer, 60));
+    top: 1.5rem;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: min(420px, 100% - 3rem);
+    z-index: var(--z-index-drawer);
     background: rgba(var(--color-background), 1);
-    color: rgba(var(--color-foreground), 1);
-    box-shadow: 0 18px 45px rgb(0 0 0 / 28%);
-    border: 1px solid rgba(var(--color-foreground), 0.08);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
     border-radius: 16px;
     overflow: hidden;
-    visibility: hidden;
+    display: flex;
+    flex-direction: column;
+
+    /* 关闭态的 transform 统一用一个 CSS 变量控制 */
     --am-drawer-transform-closed: translate3d(calc(100% + 1.5rem), 0, 0);
     transform: var(--am-drawer-transform-closed);
-    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.4s;
+
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+    border: 1px solid rgba(var(--color-foreground), 0.08);
+    touch-action: none;
+    will-change: transform;
   }
 
   .am-main-drawer--open {
-    visibility: visible;
     transform: translate3d(0, 0, 0);
   }
 
@@ -109,391 +136,179 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    min-height: 0;
   }
 
   .am-main-drawer__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
     padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     flex-shrink: 0;
+    gap: 16px;
   }
 
   .am-main-drawer__heading {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
   }
 
   .am-main-drawer__title {
-    margin: 0;
     font-weight: 600;
+    margin: 0;
   }
 
   .am-main-drawer__subtitle {
     margin: 4px 0 0;
-    font-size: 0.875rem;
+    font-size: var(--body-font-size-small, 0.875rem);
     line-height: 1.5;
+    color: rgba(var(--color-foreground), 0.6);
     overflow-wrap: anywhere;
   }
 
   .am-main-drawer__close {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font-size: 1.75rem;
+    background: none;
+    border: none;
+    /* 保留原字号以维持关闭按钮行盒高度；SVG 尺寸独立控制。 */
+    font-size: 1.5rem;
+    line-height: 1;
     cursor: pointer;
+    color: rgba(var(--color-foreground), 0.9);
+    flex-shrink: 0;
+  }
+
+  .am-main-drawer__close svg {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .am-main-drawer__body {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    flex: 1;
-    min-height: 0;
     padding: 1rem 1.25rem;
     gap: 1rem;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     border-top: 1px solid rgba(var(--color-foreground), 0.08);
   }
 
   .am-main-drawer__footer {
     padding: 0.75rem 1.25rem 1.25rem;
-    flex-shrink: 0;
     border-top: 1px solid rgba(var(--color-foreground), 0.08);
+    flex-shrink: 0;
   }
 
   @media (max-width: 768px) {
     .am-main-drawer {
-      inset: auto 0 0;
-      height: calc(100dvh - 1.5rem);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      height: calc(100% - 1.5rem);
       width: 100%;
       border-radius: 16px 16px 0 0;
+
+      /* 移动端改成从底部上来，只改变量，不改逻辑 */
       --am-drawer-transform-closed: translate3d(0, calc(100% + 1.5rem), 0);
+
+      border: 0;
+      border-top: 1px solid rgba(var(--color-foreground), 0.08);
+    }
+
+    .am-main-drawer.am-main-drawer--open {
+      transform: translate3d(0, 0, 0);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (hover: hover) and (pointer: fine) {
     .am-main-drawer {
-      transition: none;
+      user-select: none;
     }
   }
 {% endstylesheet %}
 
 {% javascript %}
-  (() => {
-    if (customElements.get('am-drawer')) return;
-
-    const stack = [];
-    const savedInert = new Map();
-    const savedLayers = new Map();
-
-    let globalController;
-    let redirecting = false;
-
-    function top() {
-      return stack[stack.length - 1];
-    }
-
-    function usable(element) {
-      return (
-        element instanceof HTMLElement &&
-        element.isConnected &&
-        !element.closest('[inert], [hidden], [aria-hidden="true"]') &&
-        !element.matches(':disabled') &&
-        element.getClientRects().length > 0 &&
-        getComputedStyle(element).visibility === 'visible'
-      );
-    }
-
-    function items(drawer) {
-      return Array.from(
-        drawer.querySelectorAll('a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]')
-      ).filter((element) => element.tabIndex >= 0 && usable(element));
-    }
-
-    function focusInside(drawer) {
-      if (!drawer?.isConnected || !drawer._opened) return;
-
-      (items(drawer)[0] || drawer).focus({ preventScroll: true });
-    }
-
-    function syncEnvironment() {
-      savedInert.forEach((value, element) => {
-        element.inert = value;
-      });
-      savedInert.clear();
-
-      savedLayers.forEach((value, element) => {
-        if (value) {
-          element.style.setProperty('--am-drawer-layer', value);
-        } else {
-          element.style.removeProperty('--am-drawer-layer');
-        }
-      });
-      savedLayers.clear();
-
-      stack.forEach((drawer, index) => {
-        savedLayers.set(drawer, drawer.style.getPropertyValue('--am-drawer-layer'));
-
-        drawer.style.setProperty('--am-drawer-layer', String(1000 + index));
-
-        drawer.removeAttribute('aria-modal');
-      });
-
-      const active = top();
-      if (!active) return;
-
-      active.setAttribute('aria-modal', 'true');
-
-      let branch = active;
-
-      while (branch.parentElement) {
-        for (const sibling of branch.parentElement.children) {
-          if (sibling === branch || sibling.matches('am-overlay, script, style, link')) continue;
-
-          if (!(sibling instanceof HTMLElement)) continue;
-
-          savedInert.set(sibling, sibling.inert);
-          sibling.inert = true;
-        }
-
-        branch = branch.parentElement;
-
-        if (branch === document.body) break;
-      }
-    }
-
-    function listen() {
-      if (globalController) return;
-
-      globalController = new AbortController();
-
-      const options = {
-        capture: true,
-        signal: globalController.signal,
-      };
-
-      document.addEventListener(
-        'keydown',
-        (event) => {
-          const drawer = top();
-
-          if (!drawer || event.isComposing) return;
-
-          if (event.key === 'Escape') {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            drawer.close();
-          } else if (event.key === 'Tab') {
-            const elements = items(drawer);
-            const index = elements.indexOf(document.activeElement);
-
-            if (
-              !elements.length ||
-              index === -1 ||
-              (!event.shiftKey && index === elements.length - 1) ||
-              (event.shiftKey && index === 0)
-            ) {
-              event.preventDefault();
-
-              const destination = event.shiftKey ? elements[elements.length - 1] : elements[0];
-
-              (destination || drawer).focus({ preventScroll: true });
-            }
-          }
-        },
-        options
-      );
-
-      document.addEventListener(
-        'focusin',
-        (event) => {
-          const drawer = top();
-
-          if (!drawer || drawer.contains(event.target) || redirecting) return;
-
-          redirecting = true;
-          focusInside(drawer);
-          redirecting = false;
-        },
-        options
-      );
-    }
+  (function () {
+    if (!window.customElements || customElements.get('am-drawer')) return;
 
     class AmDrawerElement extends HTMLElement {
-      static get observedAttributes() {
-        return ['open'];
+      constructor() {
+        super();
+        this.handleInternalClick = this.handleInternalClick.bind(this);
+        this.handleKeydown = this.handleKeydown.bind(this);
       }
 
       connectedCallback() {
-        if (this._controller) return;
+        if (this._initialized) return;
+        this._initialized = true;
 
-        this._controller = new AbortController();
-        this.__amClose = () => this.close();
-
-        this.addEventListener(
-          'click',
-          (event) => {
-            const button = event.target instanceof Element ? event.target.closest('[data-am-drawer-close]') : null;
-
-            if (button?.closest('am-drawer') === this) {
-              this.close();
-            }
-          },
-          { signal: this._controller.signal }
-        );
-
+        this.setAttribute('aria-hidden', this.hasAttribute('open') ? 'false' : 'true');
         if (this.hasAttribute('open')) {
-          this._activate();
-        } else {
-          this._sync(false);
+          this.classList.add('am-main-drawer--open');
         }
-      }
 
-      attributeChangedCallback() {
-        if (!this._controller || !this.isConnected) return;
+        this.addEventListener('click', this.handleInternalClick);
+        this.addEventListener('keydown', this.handleKeydown);
 
-        if (this.hasAttribute('open')) {
-          this._activate();
-        } else {
-          this._deactivate(true);
-        }
+        // 提供给 overlay 调用
+        this.__amClose = this.close.bind(this);
       }
 
       disconnectedCallback() {
-        this._controller?.abort();
-        this._controller = null;
-
-        this._deactivate(false);
-        this.removeAttribute('open');
-        this.__amClose = null;
+        this.removeEventListener('click', this.handleInternalClick);
+        this.removeEventListener('keydown', this.handleKeydown);
       }
 
-      open(trigger) {
-        if (!this.isConnected || !this._controller || this._opened) return;
+      handleInternalClick(event) {
+        var closeBtn = event.target.closest('[data-am-drawer-close]');
+        if (!closeBtn || !this.contains(closeBtn)) return;
+        this.close();
+      }
 
-        this._trigger = trigger instanceof HTMLElement ? trigger : document.activeElement;
+      handleKeydown(event) {
+        if (event.key === 'Escape') {
+          this.close();
+        }
+      }
 
-        this.setAttribute('open', '');
+      open() {
+        var alreadyOpen = this.classList.contains('am-main-drawer--open');
+
+        this.classList.add('am-main-drawer--open');
+        this.setAttribute('aria-hidden', 'false');
+
+        if (!alreadyOpen) {
+          var noOverlay = this.getAttribute('data-no-overlay') === 'true';
+
+          // 只有在没有 data-no-overlay 时才调用全局 Overlay
+          if (!noOverlay && window.AmOverlay && window.AmOverlay.show) {
+            window.AmOverlay.show(this);
+          }
+
+          // 滚动锁仍然照常使用 data-lock-scroll 控制
+          if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+            window.AmScrollLock.lock();
+          }
+        }
       }
 
       close() {
-        if (this.hasAttribute('open')) {
-          this.removeAttribute('open');
-        } else {
-          this._deactivate(true);
-        }
-      }
+        var wasOpen = this.classList.contains('am-main-drawer--open');
 
-      _sync(opened) {
-        this.classList.toggle('am-main-drawer--open', opened);
-        this.inert = !opened;
-        this.setAttribute('aria-hidden', String(!opened));
+        this.classList.remove('am-main-drawer--open');
+        this.setAttribute('aria-hidden', 'true');
 
-        if (!opened) {
-          this.removeAttribute('aria-modal');
-        }
-      }
+        if (wasOpen) {
+          var noOverlay = this.getAttribute('data-no-overlay') === 'true';
 
-      _activate() {
-        if (this._opened) return;
-
-        this._opened = true;
-        this._trigger ||= document.activeElement;
-
-        this._sync(true);
-        stack.push(this);
-
-        listen();
-        syncEnvironment();
-
-        this._lockService = window.AmScrollLock;
-
-        if (this.getAttribute('data-lock-scroll') !== 'false' && this._lockService) {
-          this._lockService.lock(this);
-          this._ownsLock = true;
-        }
-
-        this._overlayService = window.AmOverlay;
-
-        if (this.getAttribute('data-no-overlay') !== 'true' && this._overlayService) {
-          this._overlayService.show(this);
-          this._ownsOverlay = true;
-        }
-
-        focusInside(this);
-
-        this.dispatchEvent(
-          new CustomEvent('am-drawer:change', {
-            bubbles: true,
-            detail: { open: true },
-          })
-        );
-      }
-
-      _deactivate(restoreFocus) {
-        if (!this._opened) {
-          this._sync(false);
-          return;
-        }
-
-        this._opened = false;
-
-        const wasTop = top() === this;
-        const trigger = this._trigger;
-        this._trigger = null;
-
-        const index = stack.indexOf(this);
-
-        if (index !== -1) {
-          stack.splice(index, 1);
-        }
-
-        if (this._ownsOverlay) {
-          this._overlayService.hide(this);
-        }
-
-        if (this._ownsLock) {
-          this._lockService.unlock(this);
-        }
-
-        this._ownsOverlay = false;
-        this._ownsLock = false;
-        this._overlayService = null;
-        this._lockService = null;
-
-        syncEnvironment();
-
-        if (!stack.length) {
-          globalController?.abort();
-          globalController = null;
-        }
-
-        if (restoreFocus && wasTop) {
-          if (usable(trigger) && (!top() || top().contains(trigger))) {
-            trigger.focus({ preventScroll: true });
-          } else if (top()) {
-            focusInside(top());
-          } else if (this.contains(document.activeElement)) {
-            document.activeElement.blur();
+          if (!noOverlay && window.AmOverlay && window.AmOverlay.hide) {
+            window.AmOverlay.hide(this);
+          }
+          if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+            window.AmScrollLock.unlock();
           }
         }
-
-        this._sync(false);
-
-        this.dispatchEvent(
-          new CustomEvent('am-drawer:change', {
-            bubbles: true,
-            detail: { open: false },
-          })
-        );
       }
     }
 
