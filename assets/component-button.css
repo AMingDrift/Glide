@@ -53,7 +53,7 @@ button,
 }
 
 .gravity-button {
-  --gravity-button-border-radius: var(--button-border-radius);
+  --gravity-button-border-radius: var(--button-border-radius) !important;
 }
 
 /* ============================================
