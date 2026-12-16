@@ -1,0 +1,19 @@
+{% doc %}
+  Renders the official Follow on Shop button when available.
+
+  @param {boolean} enabled - Whether to display the button
+{% enddoc %}
+
+{% if enabled and shop.features.follow_on_shop? %}
+  <div class="am-footer__follow-on-shop">
+    {{ shop | login_button: action: 'follow' }}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .am-footer__follow-on-shop {
+    display: flex;
+    justify-content: flex-start;
+    padding-block: 1rem;
+  }
+{% endstylesheet %}
