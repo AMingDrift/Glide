@@ -328,3 +328,8 @@ popup-pill[open] .button--pill:focus-visible {
   transform: translateY(0);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
 }
+
+shopify-accelerated-checkout,
+shopify-accelerated-checkout-cart {
+  --shopify-accelerated-checkout-button-border-radius: var(--button-border-radius, 6px);
+}
