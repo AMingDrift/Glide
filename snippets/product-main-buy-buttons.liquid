@@ -318,6 +318,10 @@
             </button>
           </div>
 
+          <div class="product-main__payment-terms">
+            {{ form | payment_terms }}
+          </div>
+
           {% if current_variant.available and show_dynamic_checkout %}
             <div class="product-main__dynamic-checkout" data-dynamic-checkout>
               {{ form | payment_button }}
