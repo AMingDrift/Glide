@@ -102,7 +102,7 @@
       {% comment %}theme-check-enable AssetPreload{% endcomment %}
     {%- endunless -%}
 
-    {{ 'template-giftcard.css' | asset_url | stylesheet_tag }}
+    {% comment %} {{ 'template-giftcard.css' | asset_url | stylesheet_tag }} {% endcomment %}
   </head>
 
   <body class="gradient gift-card">
