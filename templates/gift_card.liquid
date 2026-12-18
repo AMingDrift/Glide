@@ -102,7 +102,21 @@
       {% comment %}theme-check-enable AssetPreload{% endcomment %}
     {%- endunless -%}
 
-    {% comment %} {{ 'template-giftcard.css' | asset_url | stylesheet_tag }} {% endcomment %}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'component-button.css' | asset_url | stylesheet_tag }}
+
+    {% style %}
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        color: rgb(var(--color-foreground));
+        background: rgb(var(--color-background));
+      }
+    {% endstyle %}
   </head>
 
   <body class="gradient gift-card">
