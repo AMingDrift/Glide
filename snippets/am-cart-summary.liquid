@@ -160,6 +160,15 @@
     color: rgba(var(--color-foreground), 0.6);
   }
 
+  .am-main-cart-items__payment-terms {
+    color: inherit;
+    font-size: 0.875rem;
+  }
+
+  .am-main-cart-items__payment-terms:not(:has(shopify-payment-terms)) {
+    display: none;
+  }
+
   @media (max-width: 768px) {
     .am-main-cart-items__summary-box {
       padding: 1.1rem 1rem 1.35rem;
