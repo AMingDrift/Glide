@@ -44,15 +44,26 @@
 
 {% capture cart_footer %}
   {% unless cart == empty %}
-    <div class="am-main-cart-drawer__footer-inner">
+    {% form 'cart', cart,
+      id: 'am-main-cart-drawer-form',
+      class: 'am-main-cart-drawer__footer-inner'
+    %}
       <div class="am-main-cart-drawer__totals text--medium">
         <span class="am-main-cart-drawer__totals-label">
           {{ 'cart.items.subtotal' | t | escape }}
         </span>
 
-        <span class="am-main-cart-drawer__totals-value" data-cart-total>
+        <span
+          class="am-main-cart-drawer__totals-value"
+          data-cart-total
+          data-cart-subtotal
+        >
           {{ cart.total_price | money_with_currency }}
         </span>
+      </div>
+
+      <div class="am-main-cart-drawer__payment-terms">
+        {{ form | payment_terms }}
       </div>
 
       <div class="am-main-cart-drawer__actions">
@@ -63,11 +74,7 @@
           {{ 'cart.items.view_cart' | t | escape }}
         </a>
 
-        <form
-          action="{{ routes.cart_url | escape }}"
-          method="post"
-          class="am-main-cart-drawer__checkout"
-        >
+        <div class="am-main-cart-drawer__checkout">
           <button
             type="submit"
             name="checkout"
@@ -75,9 +82,9 @@
           >
             {{ 'cart.items.checkout' | t | escape }}
           </button>
-        </form>
+        </div>
       </div>
-    </div>
+    {% endform %}
   {% endunless %}
 {% endcapture %}
 
