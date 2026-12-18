@@ -1,0 +1,155 @@
+{% liquid
+  assign form_id = 'ContactForm-' | append: section.id
+  assign name_id = 'ContactName-' | append: section.id
+  assign email_id = 'ContactEmail-' | append: section.id
+  assign phone_id = 'ContactPhone-' | append: section.id
+  assign body_id = 'ContactBody-' | append: section.id
+%}
+
+<div class="am-contact-form">
+  {% if section.settings.show_heading %}
+    <h2 class="am-contact-form__heading u-text-block u-text-left heading--small">
+      {{ 'contact.form.title' | t | escape }}
+    </h2>
+  {% endif %}
+
+  {% form 'contact', id: form_id, class: 'am-contact-form__form' %}
+    {% if form.posted_successfully? %}
+      <div role="status" class="am-contact-form__feedback">
+        {% render 'am-flash-success', text_t: 'contact.form.success' %}
+      </div>
+    {% endif %}
+
+    {% if form.errors %}
+      <div role="alert" class="am-contact-form__feedback">
+        {{ form.errors | default_errors }}
+      </div>
+    {% endif %}
+
+    {% liquid
+      assign email_error = ''
+      if form.errors contains 'email'
+        assign email_error = form.errors.messages.email
+      endif
+
+      assign name_value = form.name | default: customer.name
+      assign email_value = form.email | default: customer.email
+      assign phone_value = form.phone | default: customer.phone
+    %}
+
+    <div class="am-contact-form__fields">
+      {% render 'components-input',
+        id: name_id,
+        name: 'contact[name]',
+        label_t: 'contact.form.name',
+        value: name_value,
+        autocomplete: 'name',
+        wrapper_class: 'am-contact-form__field'
+      %}
+
+      {% render 'components-input',
+        id: email_id,
+        name: 'contact[email]',
+        type: 'email',
+        label_t: 'contact.form.email',
+        value: email_value,
+        autocomplete: 'email',
+        wrapper_class: 'am-contact-form__field',
+        error_text: email_error,
+        required: true
+      %}
+
+      {% render 'components-input',
+        id: phone_id,
+        name: 'contact[phone]',
+        type: 'tel',
+        label_t: 'contact.form.phone',
+        value: phone_value,
+        autocomplete: 'tel',
+        wrapper_class: 'am-contact-form__field am-contact-form__field--full'
+      %}
+
+      {% render 'components-textarea',
+        id: body_id,
+        name: 'contact[body]',
+        label_t: 'contact.form.message',
+        value: form.body,
+        rows: 6,
+        wrapper_class: 'am-contact-form__field am-contact-form__field--full',
+        required: true
+      %}
+    </div>
+
+    <button type="submit" class="button button--primary">
+      {{ 'contact.form.send' | t | escape }}
+    </button>
+  {% endform %}
+</div>
+
+{% stylesheet %}
+  .am-contact-form {
+    width: min(100% - 2rem, 50rem);
+    margin-inline: auto;
+    padding-block: 2rem;
+  }
+
+  .am-contact-form__heading {
+    margin: 0 0 1rem;
+  }
+
+  .am-contact-form__feedback {
+    margin-bottom: 1rem;
+  }
+
+  .am-contact-form__fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .am-contact-form__field {
+    min-width: 0;
+  }
+
+  .am-contact-form__field label {
+    display: block;
+    font-size: var(--body-font-size-small);
+    margin-bottom: 0.25rem;
+  }
+
+  .am-contact-form__field textarea.components-input__field {
+    resize: vertical;
+    max-width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .am-contact-form__fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .am-contact-form__field--full {
+      grid-column: 1 / -1;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.am_contact_form.name",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "t:sections.am_contact_form.show_heading",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.am_contact_form.name"
+    }
+  ]
+}
+{% endschema %}
