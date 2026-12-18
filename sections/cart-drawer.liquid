@@ -183,6 +183,15 @@
     width: 100%;
   }
 
+  .am-main-cart-drawer__payment-terms {
+    color: rgba(var(--color-foreground), 0.8);
+    font-size: var(--body-font-size-small);
+  }
+
+  .am-main-cart-drawer__payment-terms:not(:has(shopify-payment-terms)) {
+    display: none;
+  }
+
   @media (max-width: 768px) {
     .am-main-cart-drawer__empty-state {
       padding: 1.5rem 1.25rem;
