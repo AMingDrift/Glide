@@ -35,6 +35,28 @@
         --gc-heading-weight: {{ settings.type_header_font.weight }};
       }
     {% endstyle %}
+
+    {{ 'component-button.css' | asset_url | stylesheet_tag }}
+
+    {% liquid
+      assign card_scheme_id = settings.default_color_scheme | default: 'scheme-1'
+      assign card_scheme = settings.color_schemes[card_scheme_id]
+    %}
+
+    {% style %}
+      :root {
+        --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-body-style: {{ settings.type_body_font.style }};
+        --body-font-size: 1rem;
+        --line-height-button: 1.5;
+
+        --color-button: {{ card_scheme.settings.button.red | default: 32 }}, {{ card_scheme.settings.button.green | default: 32 }}, {{ card_scheme.settings.button.blue | default: 32 }};
+        --color-button-text: {{ card_scheme.settings.button_label.red | default: 255 }}, {{ card_scheme.settings.button_label.green | default: 255 }}, {{ card_scheme.settings.button_label.blue | default: 255 }};
+
+        --color-secondary-button: {{ card_scheme.settings.background.red | default: 255 }}, {{ card_scheme.settings.background.green | default: 255 }}, {{ card_scheme.settings.background.blue | default: 255 }};
+        --color-secondary-button-text: {{ card_scheme.settings.secondary_button_label.red | default: 32 }}, {{ card_scheme.settings.secondary_button_label.green | default: 32 }}, {{ card_scheme.settings.secondary_button_label.blue | default: 32 }};
+      }
+    {% endstyle %}
   </head>
 
   <body class="gift-card-page">
