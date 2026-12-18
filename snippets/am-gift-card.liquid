@@ -63,19 +63,19 @@
 
   <div class="am-gift-card__actions">
     <a
-      class="am-gift-card__button"
+      class="button button--primary"
       href="{{ shop.url }}{{ routes.root_url }}"
     >
-      {{ 'gift_cards.card.continue_shopping' | t | escape }}
+      <span>{{ 'gift_cards.card.continue_shopping' | t | escape }}</span>
     </a>
 
     <button
-      class="am-gift-card__button am-gift-card__button--secondary"
+      class="button button--secondary"
       type="button"
       data-gift-card-print
       hidden
     >
-      {{ 'gift_cards.card.print' | t | escape }}
+      <span>{{ 'gift_cards.card.print' | t | escape }}</span>
     </button>
   </div>
 </main>
