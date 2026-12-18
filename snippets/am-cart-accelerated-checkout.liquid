@@ -1,0 +1,24 @@
+{% doc %}
+  Renders available accelerated checkout buttons for the cart.
+
+  @example
+  {% render 'am-cart-accelerated-checkout' %}
+{% enddoc %}
+
+{% if additional_checkout_buttons %}
+  <div class="am-cart-accelerated-checkout additional-checkout-buttons--vertical">
+    {{ content_for_additional_checkout_buttons }}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .am-cart-accelerated-checkout {
+    width: 100%;
+    margin-block-start: 0.75rem;
+  }
+
+  .am-cart-accelerated-checkout shopify-accelerated-checkout-cart {
+    --shopify-accelerated-checkout-button-block-size: 44px;
+    --shopify-accelerated-checkout-row-gap: 8px;
+  }
+{% endstylesheet %}
