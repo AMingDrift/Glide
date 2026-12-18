@@ -1,23 +1,109 @@
-<style type="text/css">
-  .template-404 .title + * {
-    margin-top: 1rem;
+<div class="am-404">
+  <div class="am-404__content">
+    <p class="am-404__subtext">
+      {{ 'templates.404.subtext' | t }}
+    </p>
+
+    <h1 class="am-404__title">
+      {{ 'templates.404.title' | t }}
+    </h1>
+
+    <a
+      href="{{ routes.all_products_collection_url }}"
+      class="am-404__button"
+    >
+      {{ 'general.continue_shopping' | t }}
+    </a>
+  </div>
+</div>
+
+{% stylesheet %}
+  .am-404 {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-height: 65vh;
+    min-height: 65svh;
+    padding: 72px 24px;
+    color: rgb(var(--color-foreground, 25, 25, 25));
+    text-align: center;
   }
 
-  @media screen and (min-width: 750px) {
-    .template-404 .title + * {
-      margin-top: 2rem;
+  .am-404__content {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .am-404 .am-404__subtext {
+    margin: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: clamp(80px, 16vw, 160px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
+  }
+
+  .am-404 .am-404__title {
+    margin: 24px 0 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .am-404 .am-404__button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    max-width: 100%;
+    margin-top: 32px;
+    padding: 14px 28px;
+    border: 1px solid rgb(var(--color-button, 25, 25, 25));
+    border-radius: 999px;
+    background: rgb(var(--color-button, 25, 25, 25));
+    color: rgb(var(--color-button-text, 255, 255, 255));
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  @media (hover: hover) {
+    .am-404 .am-404__button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgb(var(--color-shadow, 0, 0, 0), 0.12);
     }
   }
-</style>
 
-<div class="template-404 am-page-width page-margin center">
-  <p>
-    {{ 'templates.404.subtext' | t }}
-  </p>
-  <h1 class="title">
-    {{ 'templates.404.title' | t }}
-  </h1>
-  <a href="{{ routes.all_products_collection_url }}" class="button">
-    {{ 'general.continue_shopping' | t }}
-  </a>
-</div>
+  .am-404 .am-404__button:focus-visible {
+    outline: 2px solid rgb(var(--color-foreground, 25, 25, 25));
+    outline-offset: 5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .am-404 .am-404__button {
+      transition: none;
+    }
+
+    .am-404 .am-404__button:hover {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "404",
+  "settings": []
+}
+{% endschema %}
