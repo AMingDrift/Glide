@@ -78,14 +78,16 @@
       </p>
     </div>
 
-    <button
-      type="submit"
-      name="checkout"
-      class="button am-main-cart-items__summary-checkout"
-    >
-      {{ 'cart.summary.checkout' | t | escape }}
-    </button>
-    {% render 'am-cart-accelerated-checkout' %}
+    <div class="am-main-cart-items__summary-checkout-inner">
+      <button
+        type="submit"
+        name="checkout"
+        class="button am-main-cart-items__summary-checkout"
+      >
+        {{ 'cart.summary.checkout' | t | escape }}
+      </button>
+      {% render 'am-cart-accelerated-checkout' %}
+    </div>
   </div>
 </aside>
 
