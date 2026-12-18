@@ -9,6 +9,48 @@
  */
 {
   "sections": {
+    "rich_text_KaQxTy": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_ixrcxE": {
+          "type": "heading",
+          "settings": {
+            "heading": "Talk about your brand",
+            "heading_size": "large"
+          }
+        },
+        "text_zmxE8y": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"
+          }
+        },
+        "button_B6i64Q": {
+          "type": "button",
+          "settings": {
+            "button_label": "Button label",
+            "button_link": "",
+            "button_style_secondary": false,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_ixrcxE",
+        "text_zmxE8y",
+        "button_B6i64Q"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "width": "am-page-width",
+        "content_alignment": "center",
+        "padding_top": 28,
+        "padding_bottom": 28,
+        "color_scheme": "scheme-4"
+      }
+    },
     "form": {
       "type": "contact-form",
       "settings": {
@@ -17,6 +59,7 @@
     }
   },
   "order": [
+    "rich_text_KaQxTy",
     "form"
   ]
 }
