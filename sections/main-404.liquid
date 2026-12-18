@@ -8,12 +8,14 @@
       {{ 'templates.404.title' | t }}
     </h1>
 
-    <a
-      href="{{ routes.all_products_collection_url }}"
-      class="am-404__button"
-    >
-      {{ 'general.continue_shopping' | t }}
-    </a>
+    <div class="am-404__actions">
+      <a
+        href="{{ routes.all_products_collection_url }}"
+        class="button button--primary button--invert-on-hover"
+      >
+        <span>{{ 'general.continue_shopping' | t }}</span>
+      </a>
+    </div>
   </div>
 </div>
 
@@ -32,6 +34,7 @@
   .am-404__content {
     width: 100%;
     max-width: 680px;
+    min-width: 0;
   }
 
   .am-404 .am-404__subtext {
@@ -56,46 +59,28 @@
     overflow-wrap: anywhere;
   }
 
-  .am-404 .am-404__button {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-    max-width: 100%;
+  .am-404__actions {
     margin-top: 32px;
-    padding: 14px 28px;
-    border: 1px solid rgb(var(--color-button, 25, 25, 25));
-    border-radius: 999px;
-    background: rgb(var(--color-button, 25, 25, 25));
-    color: rgb(var(--color-button-text, 255, 255, 255));
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.4;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-    transition: transform 180ms ease, box-shadow 180ms ease;
   }
 
-  @media (hover: hover) {
-    .am-404 .am-404__button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgb(var(--color-shadow, 0, 0, 0), 0.12);
-    }
+  .am-404__actions .button {
+    box-sizing: border-box;
+    min-height: 44px;
+    max-width: 100%;
   }
 
-  .am-404 .am-404__button:focus-visible {
+  .am-404__actions .button:focus-visible {
     outline: 2px solid rgb(var(--color-foreground, 25, 25, 25));
     outline-offset: 5px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .am-404 .am-404__button {
+    .am-404__actions .button,
+    .am-404__actions .button::before {
       transition: none;
     }
 
-    .am-404 .am-404__button:hover {
+    .am-404__actions .button {
       transform: none;
     }
   }
