@@ -2,8 +2,10 @@
   Renders the cart summary inside a cart section providing
   discount data and translations for Ajax updates.
 
+  @param {form} cart_form - The enclosing Liquid cart form.
+
   @example
-  {% render 'am-cart-summary' %}
+  {% render 'am-cart-summary', cart_form: form %}
 {% enddoc %}
 
 {%- capture cart_discount_collapsible_content -%}
@@ -54,7 +56,7 @@
         <span class="am-main-cart-items__summary-label">
           {{ 'cart.summary.estimated_total' | t | escape }}
         </span>
-        <span class="am-main-cart-items__summary-value">
+        <span class="am-main-cart-items__summary-value" data-cart-subtotal>
           {{ cart.total_price | money }}
         </span>
       </div>
