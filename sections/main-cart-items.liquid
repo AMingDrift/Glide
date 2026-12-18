@@ -28,15 +28,16 @@
         </a>
       </div>
     {% else %}
-      <form
-        action="{{ routes.cart_url | escape }}"
-        method="post"
-        novalidate
-        class="am-main-cart-items__form"
-        data-cart-form
-        id="am-main-cart-form"
-        aria-labelledby="MainCartHeading-{{ section.id }}"
-      >
+      {% assign cart_heading_id = 'MainCartHeading-' | append: section.id %}
+
+      {% form 'cart',
+        cart,
+        novalidate: 'novalidate',
+        class: 'am-main-cart-items__form',
+        data-cart-form: '',
+        id: 'am-main-cart-form',
+        aria-labelledby: cart_heading_id
+      %}
         <div class="am-main-cart-items__content">
           <div class="am-main-cart-items__content-main">
             <table
@@ -92,7 +93,7 @@
 
           {% render 'am-cart-summary' %}
         </div>
-      </form>
+      {% endform %}
     {% endif %}
   </div>
 </section>
