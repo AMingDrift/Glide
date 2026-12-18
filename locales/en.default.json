@@ -622,6 +622,19 @@
       "message_label": "Message (optional)",
       "send_on_label": "Send on (optional)",
       "send_on_help": "Choose a date to email the gift card to the recipient."
+    },
+    "card": {
+      "title": "Gift card",
+      "balance": "Available balance",
+      "initial_value": "Original value",
+      "expired": "This gift card has expired.",
+      "disabled": "This gift card is no longer active.",
+      "empty": "This gift card has no remaining balance.",
+      "expiry": "Expiry date: {{ date }}",
+      "code": "Gift card code",
+      "instructions": "Enter this code at checkout to redeem your gift card.",
+      "continue_shopping": "Continue shopping",
+      "print": "Print"
     }
   },
   "recipient": {
