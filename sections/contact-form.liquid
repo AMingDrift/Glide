@@ -9,14 +9,14 @@
 <div class="am-contact-form">
   {% if section.settings.show_heading %}
     <h2 class="am-contact-form__heading u-text-block u-text-left heading--small">
-      {{ 'contact.form.title' | t | escape }}
+      {{ 'templates.contact.form.title' | t | escape }}
     </h2>
   {% endif %}
 
   {% form 'contact', id: form_id, class: 'am-contact-form__form' %}
     {% if form.posted_successfully? %}
       <div role="status" class="am-contact-form__feedback">
-        {% render 'am-flash-success', text_t: 'contact.form.success' %}
+        {% render 'am-flash-success', text_t: 'templates.contact.form.success' %}
       </div>
     {% endif %}
 
@@ -41,7 +41,7 @@
       {% render 'components-input',
         id: name_id,
         name: 'contact[name]',
-        label_t: 'contact.form.name',
+        label_t: 'templates.contact.form.name',
         value: name_value,
         autocomplete: 'name',
         wrapper_class: 'am-contact-form__field'
@@ -51,7 +51,7 @@
         id: email_id,
         name: 'contact[email]',
         type: 'email',
-        label_t: 'contact.form.email',
+        label_t: 'templates.contact.form.email',
         value: email_value,
         autocomplete: 'email',
         wrapper_class: 'am-contact-form__field',
@@ -63,7 +63,7 @@
         id: phone_id,
         name: 'contact[phone]',
         type: 'tel',
-        label_t: 'contact.form.phone',
+        label_t: 'templates.contact.form.phone',
         value: phone_value,
         autocomplete: 'tel',
         wrapper_class: 'am-contact-form__field am-contact-form__field--full'
@@ -72,7 +72,7 @@
       {% render 'components-textarea',
         id: body_id,
         name: 'contact[body]',
-        label_t: 'contact.form.message',
+        label_t: 'templates.contact.form.message',
         value: form.body,
         rows: 6,
         wrapper_class: 'am-contact-form__field am-contact-form__field--full',
@@ -81,7 +81,7 @@
     </div>
 
     <button type="submit" class="button button--primary">
-      {{ 'contact.form.send' | t | escape }}
+      {{ 'templates.contact.form.send' | t | escape }}
     </button>
   {% endform %}
 </div>
