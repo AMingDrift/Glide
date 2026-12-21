@@ -50,7 +50,7 @@
             {% endfor %}
           </select>
         {%- else -%}
-          <div class="variant-picker__value-list" role="list">
+          <div class="variant-picker__value-list">
             {% for color in color_keys %}
               {% assign translation_key = 'onboarding.variant_' | append: color %}
 
@@ -58,7 +58,6 @@
                 type="button"
                 class="variant-picker__value{% if block.settings.enable_color_swatches %} variant-picker__value--swatch{% endif %}{% if forloop.first %} is-selected{% endif %}"
                 data-option-value="{{ color_values[forloop.index0] | escape }}"
-                role="listitem"
                 disabled
               >
                 {% if block.settings.enable_color_swatches %}
@@ -111,7 +110,7 @@
             {% endfor %}
           </select>
         {%- else -%}
-          <div class="variant-picker__value-list" role="list">
+          <div class="variant-picker__value-list">
             {% for size in size_keys %}
               {% assign translation_key = 'onboarding.variant_size_' | append: size %}
 
@@ -119,7 +118,6 @@
                 type="button"
                 class="variant-picker__value{% if size == 's' %} is-selected{% endif %}"
                 data-option-value="{{ size_values[forloop.index0] | escape }}"
-                role="listitem"
                 disabled
               >
                 {{ translation_key | t | escape }}
@@ -178,7 +176,7 @@
               {%- endfor -%}
             </select>
           {%- else -%}
-            <div class="variant-picker__value-list" role="list">
+            <div class="variant-picker__value-list">
               {%- for value in option.values -%}
                 {%- if option.selected_value == value -%}
                   {%- assign is_selected = true -%}
