@@ -1,0 +1,212 @@
+{% doc %}
+  Renders issued gift card information and actions.
+
+  @example
+  {% render 'am-issued-gift-card' %}
+{% enddoc %}
+
+<main class="am-issued-card u-text-center">
+  <p class="u-text-block">{{ shop.name | escape }}</p>
+
+  <h1 class="heading--medium">
+    {{ 'gift_cards.issued.subtext' | t | escape }}
+  </h1>
+
+  <img
+    class="am-issued-card__image"
+    src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
+    alt=""
+    width="570"
+    height="380"
+  >
+
+  <div class="am-issued-card__details">
+    <p class="am-issued-card__balance heading--large">
+      {{ gift_card.balance | money_with_currency }}
+    </p>
+
+    {% if gift_card.enabled == false or gift_card.expired %}
+      <p>{{ 'gift_cards.issued.expired' | t | escape }}</p>
+    {% endif %}
+
+    {% if gift_card.expires_on %}
+      {% assign expiration_date = gift_card.expires_on | date: format: 'date' %}
+      <p>
+        {{ 'gift_cards.issued.expiration_date' | t: expires_on: expiration_date | escape }}
+      </p>
+    {% endif %}
+
+    <p>
+      {{ 'gift_cards.issued.how_to_use_gift_card' | t | escape }}
+    </p>
+
+    <p
+      id="gift-card-code"
+      class="am-issued-card__code"
+      dir="ltr"
+    >
+      {{ gift_card.code | format_code | escape }}
+    </p>
+
+    <div
+      class="gift-card__qr-code am-issued-card__qr"
+      data-identifier="{{ gift_card.qr_identifier | escape }}"
+    ></div>
+
+    {% if gift_card.pass_url %}
+      <a
+        class="am-issued-card__wallet"
+        href="{{ gift_card.pass_url | escape }}"
+      >
+        <img
+          src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
+          width="120"
+          height="40"
+          alt="{{ 'gift_cards.issued.add_to_apple_wallet' | t | escape }}"
+        >
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="am-issued-card__actions">
+    <a
+      class="button button--primary"
+      href="{{ shop.url }}{{ routes.root_url }}"
+    >
+      <span>{{ 'gift_cards.issued.shop_link' | t | escape }}</span>
+    </a>
+
+    <button
+      class="button button--secondary"
+      type="button"
+      data-issued-card-print
+      hidden
+    >
+      <span>{{ 'gift_cards.issued.print' | t | escape }}</span>
+    </button>
+  </div>
+</main>
+
+{% stylesheet %}
+  .am-issued-card {
+    width: min(100% - 2rem, 36rem);
+    margin-inline: auto;
+    padding-block: clamp(2rem, 6vw, 4rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .am-issued-card h1,
+  .am-issued-card__balance {
+    font-family: var(--font-heading-family);
+    font-style: var(--font-heading-style);
+    font-weight: var(--font-heading-weight);
+    line-height: var(--line-height-heading);
+  }
+
+  .am-issued-card__image {
+    display: block;
+    width: min(100%, 25rem);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .am-issued-card__details {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid rgba(var(--color-foreground), 0.16);
+    border-radius: var(--section-page-radius);
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .am-issued-card__code {
+    font-family: monospace;
+    font-size: var(--body-font-size-large);
+    letter-spacing: 0.08em;
+    user-select: all;
+  }
+
+  .am-issued-card__qr:empty {
+    display: none;
+  }
+
+  .am-issued-card__qr {
+    padding: 1rem;
+    background: #fff;
+  }
+
+  .am-issued-card__qr img,
+  .am-issued-card__qr canvas {
+    display: block;
+  }
+
+  .am-issued-card__wallet img {
+    display: block;
+  }
+
+  .am-issued-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .am-issued-card__actions .button {
+    flex: 1 1 12rem;
+    min-height: 48px;
+  }
+
+  .am-issued-card__actions [hidden] {
+    display: none;
+  }
+
+  .am-issued-card a:focus-visible,
+  .am-issued-card button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .am-issued-card .button,
+    .am-issued-card .button::before {
+      transition: none;
+    }
+  }
+
+  @media print {
+    body {
+      background: #fff !important;
+      color: #000 !important;
+    }
+
+    .am-issued-card {
+      width: 100%;
+      max-width: 32rem;
+      padding: 0;
+      gap: 1rem;
+      break-inside: avoid;
+    }
+
+    .am-issued-card__image {
+      max-width: 16rem;
+    }
+
+    .am-issued-card__actions,
+    .am-issued-card__wallet {
+      display: none;
+    }
+
+    .am-issued-card__details {
+      border-color: #000;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  document.querySelectorAll('[data-issued-card-print]').forEach((button) => {
+    button.hidden = false;
+    button.addEventListener('click', () => window.print());
+  });
+{% endjavascript %}

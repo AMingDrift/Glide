@@ -116,68 +116,7 @@
               class="rich-text-section__media-wrapper"
               style="--media-width: {{ block.settings.media_width }}%;"
             >
-              {%- if block.settings.video != blank -%}
-                <video
-                  class="rich-text-section__video"
-                  controls
-                  {% if block.settings.image != blank %}
-                    poster="{{ block.settings.image | image_url: width: 1500 | escape }}"
-                  {% endif %}
-                  {% if block.settings.alt_text != blank %}
-                    aria-label="{{ block.settings.alt_text | escape }}"
-                  {% endif %}
-                >
-                  {%- for source in block.settings.video.sources -%}
-                    <source src="{{ source.url | escape }}" type="{{ source.mime_type | escape }}">
-                  {%- endfor -%}
-                  {{ 'general.media.video_not_supported' | t | escape }}
-                </video>
-
-              {%- elsif block.settings.video_url != blank -%}
-                {%- liquid
-                  assign video_url = block.settings.video_url
-                  assign video_id = ''
-                  assign embed_url = ''
-
-                  if video_url contains 'youtube.com/embed/' or video_url contains 'player.vimeo.com/video/'
-                    assign embed_url = video_url
-                  elsif video_url contains 'youtube.com/watch'
-                    assign video_id = video_url | split: 'v=' | last | split: '&' | first
-                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
-                  elsif video_url contains 'youtu.be/'
-                    assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first
-                    assign embed_url = 'https://www.youtube.com/embed/' | append: video_id
-                  elsif video_url contains 'vimeo.com/'
-                    assign video_id = video_url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | last
-                    assign embed_url = 'https://player.vimeo.com/video/' | append: video_id
-                  endif
-                -%}
-
-                {%- if embed_url != blank -%}
-                  <iframe
-                    class="rich-text-section__video"
-                    src="{{ embed_url }}"
-                    frameborder="0"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowfullscreen
-                    loading="lazy"
-                  ></iframe>
-                {%- endif -%}
-
-              {%- elsif block.settings.image != blank -%}
-                {%- liquid
-                  assign image_alt = block.settings.alt_text | default: block.settings.image.alt | default: ''
-                -%}
-                {{
-                  block.settings.image
-                  | image_url: width: 1500
-                  | image_tag:
-                    loading: 'lazy',
-                    alt: image_alt,
-                    class: 'rich-text-section__image',
-                    widths: '375, 550, 750, 1100, 1500'
-                }}
-              {%- endif -%}
+              {% render 'rich-text-media', block: block %}
             </div>
           </div>
       {%- endcase -%}
@@ -191,7 +130,6 @@
     padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
   }
 
-  /* 块间距：配合 .u-block-stack 使用，按 block 类型微调 gap 变量 */
   .rich-text-section__heading-wrapper,
   .rich-text-section__buttons-wrapper {
     --block-gap: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
@@ -203,35 +141,9 @@
     --block-gap: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
   }
 
-  /* 媒体区域与按钮布局等组件级样式 */
-  .rich-text-section__media {
-    width: 100%;
-  }
-
   .rich-text-section__buttons {
     display: inline-flex;
     gap: 0.5rem;
-  }
-
-  .rich-text-section__media-wrapper {
-    width: var(--media-width, 100%);
-    max-width: 100%;
-  }
-
-  .rich-text-section__video,
-  .rich-text-section__image {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 10px;
-  }
-
-  .rich-text-section__video {
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-  }
-  .rich-text-section__text.rte-article-body {
-    /* TODO: 未来统一正文富文本排版（列表、blockquote、code 等） */
   }
 {%- endstyle -%}
 
@@ -479,6 +391,19 @@
           "id": "alt_text",
           "label": "t:sections.rich-text.blocks.media.settings.alt_text.label",
           "info": "t:sections.rich-text.blocks.media.settings.alt_text.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_video_looping",
+          "label": "t:sections.all.settings.product_media.enable_video_looping.label",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "show_sound_control",
+          "label": "t:sections.all.settings.product_media.show_sound_control.label",
+          "info": "t:sections.all.settings.product_media.show_sound_control.info",
+          "default": true
         },
         {
           "type": "header",

@@ -1,0 +1,34 @@
+<div data-am-predictive-results>
+  {% if predictive_search.performed %}
+    {% render 'am-predictive-search-group',
+      items: predictive_search.resources.queries,
+      type: 'suggestions',
+      label_key: 'search.drawer.suggestions'
+    %}
+
+    {% render 'am-predictive-search-group',
+      items: predictive_search.resources.products,
+      type: 'products',
+      label_key: 'search.drawer.products'
+    %}
+
+    {% render 'am-predictive-search-group',
+      items: predictive_search.resources.pages,
+      type: 'pages',
+      label_key: 'search.drawer.pages'
+    %}
+
+    {% render 'am-predictive-search-group',
+      items: predictive_search.resources.articles,
+      type: 'articles',
+      label_key: 'search.drawer.articles'
+    %}
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.predictive_results.name",
+  "settings": []
+}
+{% endschema %}

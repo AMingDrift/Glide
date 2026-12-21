@@ -2,8 +2,10 @@
   Renders the cart summary inside a cart section providing
   discount data and translations for Ajax updates.
 
+  @param {form} cart_form - The enclosing Liquid cart form.
+
   @example
-  {% render 'am-cart-summary' %}
+  {% render 'am-cart-summary', cart_form: form %}
 {% enddoc %}
 
 {%- capture cart_discount_collapsible_content -%}
@@ -54,9 +56,13 @@
         <span class="am-main-cart-items__summary-label">
           {{ 'cart.summary.estimated_total' | t | escape }}
         </span>
-        <span class="am-main-cart-items__summary-value">
+        <span class="am-main-cart-items__summary-value" data-cart-subtotal>
           {{ cart.total_price | money }}
         </span>
+      </div>
+
+      <div class="am-main-cart-items__payment-terms">
+        {{ cart_form | payment_terms }}
       </div>
 
       <p class="am-main-cart-items__summary-note text--small u-text-block">
@@ -72,13 +78,16 @@
       </p>
     </div>
 
-    <button
-      type="submit"
-      name="checkout"
-      class="button am-main-cart-items__summary-checkout"
-    >
-      {{ 'cart.summary.checkout' | t | escape }}
-    </button>
+    <div class="am-main-cart-items__summary-checkout-inner">
+      <button
+        type="submit"
+        name="checkout"
+        class="button am-main-cart-items__summary-checkout"
+      >
+        {{ 'cart.summary.checkout' | t | escape }}
+      </button>
+      {% render 'am-cart-accelerated-checkout' %}
+    </div>
   </div>
 </aside>
 
@@ -138,9 +147,14 @@
     color: rgba(var(--color-foreground), 0.7);
   }
 
+  .am-main-cart-items__summary-checkout-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
   .am-main-cart-items__summary-checkout {
     width: 100%;
-    margin-top: 0.75rem;
   }
 
   .am-main-cart-items__discount {
@@ -152,6 +166,15 @@
     margin-bottom: 0;
     font-size: var(--body-font-size-small);
     color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .am-main-cart-items__payment-terms {
+    color: rgba(var(--color-foreground), 0.8);
+    font-size: var(--body-font-size-small);
+  }
+
+  .am-main-cart-items__payment-terms:not(:has(shopify-payment-terms)) {
+    display: none;
   }
 
   @media (max-width: 768px) {

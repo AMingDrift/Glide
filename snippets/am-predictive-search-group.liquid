@@ -1,0 +1,171 @@
+{% doc %}
+  Renders one predictive search result group.
+
+  @param {object[]} items - Search resources
+  @param {string} type - Result group type
+  @param {string} label_key - Translation key for the heading
+{% enddoc %}
+
+{% if items.size > 0 %}
+  <div class="am-predictive-search__group" data-search-group="{{ type }}">
+    <div class="am-predictive-search__group-title">
+      {{ label_key | t | escape }}
+    </div>
+
+    <ul
+      class="am-predictive-search__list{% if type == 'suggestions' or type == 'pages' %} am-predictive-search__list--pills{% endif %}"
+      data-search-list="{{ type }}"
+    >
+      {% for item in items %}
+        <li class="am-predictive-search__item">
+          {% if type == 'suggestions' or type == 'pages' %}
+            <button
+              type="button"
+              class="button--pill"
+              data-suggestion-button="true"
+              data-url="{{ item.url | escape }}"
+            >
+              {% if type == 'suggestions' %}
+                {{ item.text | escape }}
+              {% else %}
+                {{ item.title | escape }}
+              {% endif %}
+            </button>
+          {% else %}
+            {% liquid
+              assign result_image = item.image
+
+              if type == 'products'
+                assign result_image = item.featured_media.preview_image
+              endif
+            %}
+
+            <a
+              class="am-predictive-search__item-link"
+              href="{{ item.url | escape }}"
+            >
+              {% if result_image != blank %}
+                <span class="am-predictive-search__item-image-wrapper">
+                  {{
+                    result_image
+                    | image_url: width: 240
+                    | image_tag:
+                      widths: '80, 160, 240',
+                      sizes: '5rem',
+                      loading: 'lazy',
+                      class: 'am-predictive-search__item-image',
+                      alt: ''
+                  }}
+                </span>
+              {% endif %}
+
+              <span class="am-predictive-search__item-main">
+                {% if type == 'products' and item.vendor != blank %}
+                  <span class="am-predictive-search__item-vendor">
+                    {{ item.vendor | escape }}
+                  </span>
+                {% endif %}
+
+                <span class="am-predictive-search__item-title">
+                  {{ item.title | escape }}
+                </span>
+
+                {% if type == 'products' %}
+                  <span class="am-predictive-search__item-price">
+                    {{ item.price | money }}
+                  </span>
+                {% endif %}
+              </span>
+            </a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .am-predictive-search__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .am-predictive-search__group[hidden] {
+    display: none;
+  }
+
+  .am-predictive-search__group-title {
+    font-size: var(--body-font-size-small);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(var(--color-foreground), 0.7);
+  }
+
+  .am-predictive-search__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .am-predictive-search__list--pills {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .am-predictive-search__item {
+    margin: 0;
+  }
+
+  .am-predictive-search__item-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: rgba(var(--color-foreground), 0.9);
+  }
+
+  .am-predictive-search__item-image-wrapper {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 0.4rem;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: rgba(var(--color-foreground), 0.04);
+  }
+
+  .am-predictive-search__item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .am-predictive-search__item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .am-predictive-search__item-vendor {
+    font-size: var(--body-font-size-small);
+    color: rgba(var(--color-foreground), 0.6);
+  }
+
+  .am-predictive-search__item-title {
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .am-predictive-search__item-price {
+    font-size: var(--body-font-size-small);
+    color: rgba(var(--color-foreground), 0.7);
+  }
+{% endstylesheet %}

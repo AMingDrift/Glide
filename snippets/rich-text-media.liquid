@@ -1,0 +1,106 @@
+{% doc %}
+  Renders rich text media without autoplay.
+
+  @param {object} block - Media block
+{% enddoc %}
+
+{%- liquid
+  assign media = block.settings.video
+  assign url = block.settings.video_url | strip
+  assign host = ''
+  assign video_id = ''
+
+  if url contains 'youtube.com/embed/'
+    assign host = 'youtube'
+    assign video_id = url | split: '/embed/' | last | split: '?' | first | split: '/' | first
+  elsif url contains 'youtube.com/watch'
+    assign host = 'youtube'
+    assign video_id = url | split: 'v=' | last | split: '&' | first
+  elsif url contains 'youtu.be/'
+    assign host = 'youtube'
+    assign video_id = url | split: 'youtu.be/' | last | split: '?' | first | split: '/' | first
+  elsif url contains 'player.vimeo.com/video/'
+    assign host = 'vimeo'
+    assign video_id = url | split: '/video/' | last | split: '?' | first | split: '/' | first
+  elsif url contains 'vimeo.com/'
+    assign host = 'vimeo'
+    assign video_id = url | split: 'vimeo.com/' | last | split: '?' | first | split: '/' | first
+  endif
+-%}
+
+{%- if media != blank -%}
+  {% render 'product-main-video-player',
+    media: media,
+    autoplay: false,
+    enable_video_looping: block.settings.enable_video_looping,
+    show_sound_control: block.settings.show_sound_control,
+    poster_image: block.settings.image
+  %}
+
+{%- elsif url != blank -%}
+  {% if host != blank and video_id != blank %}
+    {% render 'product-main-external-video',
+      video_host: host,
+      video_id: video_id,
+      autoplay: false,
+      enable_video_looping: block.settings.enable_video_looping,
+      video_title: block.settings.alt_text
+    %}
+  {% endif %}
+
+{%- elsif block.settings.image != blank -%}
+  {% assign image_alt = block.settings.alt_text | default: block.settings.image.alt %}
+  {{
+    block.settings.image
+    | image_url: width: 1500
+    | image_tag: loading: 'lazy', alt: image_alt, class: 'rich-text-section__image', widths: '375,550,750,1100,1500'
+  }}
+{%- endif -%}
+
+{% stylesheet %}
+  .rich-text-section__media {
+    width: 100%;
+  }
+
+  .rich-text-section__media-wrapper {
+    width: var(--media-width, 100%);
+    max-width: 100%;
+  }
+
+  .rich-text-section__media-wrapper > .rich-text-section__image,
+  .rich-text-section__media-wrapper > product-main-video-player,
+  .rich-text-section__media-wrapper > product-main-external-video {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .rich-text-section__media-wrapper .product-main__video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+
+  .rich-text-section__media-wrapper > product-main-external-video {
+    aspect-ratio: var(--external-video-ratio, 16 / 9);
+  }
+
+  .rich-text-section__media-wrapper .product-main-external-video__frame {
+    width: 100%;
+    height: 100%;
+  }
+
+  .rich-text-section__media-wrapper .product-main__video-toggle {
+    opacity: 0.8;
+    visibility: visible;
+  }
+
+  .rich-text-section__media-wrapper .product-main__video-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+{% endstylesheet %}

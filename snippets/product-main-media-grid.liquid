@@ -11,7 +11,7 @@
   if product == blank
     assign product = section.settings.product
   endif
-
+  assign video_should_autoplay = section.settings.enable_video_autoplay | default: true, allow_false: true
   assign video_should_loop = enable_video_looping | default: section.settings.enable_video_looping, allow_false: true | default: false, allow_false: true
   assign ratio_key = image_ratio | default: section.settings.image_ratio | default: 'standard'
 
@@ -38,12 +38,7 @@
       class="product-main__media-grid-item"
       data-media-id="{{ media.id }}"
     >
-      <div
-        class="product-main__hotspot{% if section.settings.enable_image_zoom %} product-main__hotspot--zoom{% endif %}"
-        {% if section.settings.enable_image_zoom %}
-          data-product-main-zoom-area
-        {% endif %}
-      ></div>
+      {% render 'product-media-zoom-trigger', media: media, enabled: section.settings.enable_image_zoom %}
 
       {% if media.media_type == 'image' %}
         {% render 'am-ratio-image',
@@ -59,8 +54,13 @@
           media: media,
           media_index: forloop.index0,
           enable_video_looping: video_should_loop,
-          autoplay: true
+          autoplay: video_should_autoplay
         %}
+      {% elsif media.media_type == 'external_video' %}
+        {% render 'product-main-external-video', media: media %}
+      {% elsif media.media_type == 'model' %}
+        {% render 'product-main-model', media: media %}
+        {% comment %} {% render 'product-main-xr', media: media, product_title: product.title %} {% endcomment %}
       {% else %}
         {{
           media
@@ -146,17 +146,5 @@
   .product-main__media-grid-item .product-main__video-toggle {
     opacity: 0.8;
     visibility: visible;
-  }
-
-  .product-main__media-grid-item .product-main__hotspot {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  .product-main__media-grid-item .product-main__hotspot--zoom {
-    cursor: zoom-in;
-    pointer-events: auto;
   }
 {% endstylesheet %}

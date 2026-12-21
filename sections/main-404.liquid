@@ -1,23 +1,94 @@
-<style type="text/css">
-  .template-404 .title + * {
-    margin-top: 1rem;
+<div class="am-404">
+  <div class="am-404__content">
+    <p class="am-404__subtext">
+      {{ 'templates.404.subtext' | t }}
+    </p>
+
+    <h1 class="am-404__title">
+      {{ 'templates.404.title' | t }}
+    </h1>
+
+    <div class="am-404__actions">
+      <a
+        href="{{ routes.all_products_collection_url }}"
+        class="button button--primary button--invert-on-hover"
+      >
+        <span>{{ 'general.continue_shopping' | t }}</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .am-404 {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-height: 65vh;
+    min-height: 65svh;
+    padding: 72px 24px;
+    color: rgb(var(--color-foreground, 25, 25, 25));
+    text-align: center;
   }
 
-  @media screen and (min-width: 750px) {
-    .template-404 .title + * {
-      margin-top: 2rem;
+  .am-404__content {
+    width: 100%;
+    max-width: 680px;
+    min-width: 0;
+  }
+
+  .am-404 .am-404__subtext {
+    margin: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: clamp(80px, 16vw, 160px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
+  }
+
+  .am-404 .am-404__title {
+    margin: 24px 0 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .am-404__actions {
+    margin-top: 32px;
+  }
+
+  .am-404__actions .button {
+    box-sizing: border-box;
+    min-height: 44px;
+    max-width: 100%;
+  }
+
+  .am-404__actions .button:focus-visible {
+    outline: 2px solid rgb(var(--color-foreground, 25, 25, 25));
+    outline-offset: 5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .am-404__actions .button,
+    .am-404__actions .button::before {
+      transition: none;
+    }
+
+    .am-404__actions .button {
+      transform: none;
     }
   }
-</style>
+{% endstylesheet %}
 
-<div class="template-404 page-width page-margin center">
-  <p>
-    {{ 'templates.404.subtext' | t }}
-  </p>
-  <h1 class="title">
-    {{ 'templates.404.title' | t }}
-  </h1>
-  <a href="{{ routes.all_products_collection_url }}" class="button">
-    {{ 'general.continue_shopping' | t }}
-  </a>
-</div>
+{% schema %}
+{
+  "name": "404",
+  "settings": []
+}
+{% endschema %}

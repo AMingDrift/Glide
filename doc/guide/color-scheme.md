@@ -199,7 +199,7 @@
 **使用 Snippet + 标准 Schema**
 
 - 产品/集合主展示区
-  - main-product-v2、featured-product-v2、商品网格、推荐商品
+  - main-product-v2、featured-product、商品网格、推荐商品
 - 强运营模块
   - hero、slideshow、公告条、促销条、全屏订阅、营销区块
 - 结构性容器
@@ -212,13 +212,13 @@ Schema 标准配置：
 {
   "type": "checkbox",
   "id": "use_custom_color_scheme",
-  "label": "Use custom color scheme",
+  "label": "t:sections.all.settings.use_custom_color_scheme.label",
   "default": false
 },
 {
   "type": "color_scheme",
   "id": "color_scheme",
-  "label": "Color scheme",
+  "label": "t:sections.all.colors.label",
   "default": "scheme-1",
   "visible_if": "{{ section.settings.use_custom_color_scheme }}"
 }
@@ -246,7 +246,7 @@ Schema 标准配置：
 {
   "type": "color_scheme",
   "id": "color_scheme",
-  "label": "Color scheme",
+  "label": "t:sections.all.colors.label",
   "default": "scheme-3"
 }
 ```
@@ -284,13 +284,13 @@ Schema 标准配置：
   {
     "type": "checkbox",
     "id": "use_custom_color_scheme",
-    "label": "Use custom color scheme",
+    "label": "t:sections.all.settings.use_custom_color_scheme.label",
     "default": false
   },
   {
     "type": "color_scheme",
     "id": "color_scheme",
-    "label": "Color scheme",
+    "label": "t:sections.all.colors.label",
     "default": "scheme-1",
     "visible_if": "{{ section.settings.use_custom_color_scheme }}"
   }

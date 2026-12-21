@@ -1,0 +1,114 @@
+{% doc %}
+  Renders an AR entry for a product model.
+
+  @param {model} media - Product model
+  @param {string} product_title - Product title
+{% enddoc %}
+
+<product-main-xr>
+  <script type="application/json" data-xr-model>
+    [{{ media | json | replace: '<', '\u003c' }}]
+  </script>
+
+  <button
+    type="button"
+    class="product-main-xr__button"
+    data-shopify-xr
+    data-shopify-model3d-id="{{ media.id }}"
+    data-shopify-title="{{ product_title | escape }}"
+    data-shopify-xr-hidden
+  >
+    {{ 'products.product.media.view_in_space' | t }}
+  </button>
+</product-main-xr>
+
+{% stylesheet %}
+  product-main-xr {
+    display: contents;
+  }
+
+  .product-main-xr__button {
+    position: absolute;
+    inset-inline: 12px;
+    bottom: 12px;
+    z-index: 3;
+    min-height: 44px;
+    padding: 12px 16px;
+    border: 1px solid #767676;
+    border-radius: 4px;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .product-main-xr__button[data-shopify-xr-hidden] {
+    display: none;
+  }
+
+  .product-main-xr__button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class ProductMainXR extends HTMLElement {
+    static registeredModels = new Set();
+
+    connectedCallback() {
+      if (this.events) return;
+
+      this.events = new AbortController();
+      const setup = () => this.setup();
+
+      document.addEventListener('shopify_xr_initialized', setup, {
+        signal: this.events.signal,
+      });
+
+      if (window.ShopifyXR) {
+        this.setup();
+        return;
+      }
+
+      window.Shopify.loadFeatures([
+        {
+          name: 'shopify-xr',
+          version: '1.0',
+          onLoad: (errors) => {
+            if (!errors) this.setup();
+          },
+        },
+      ]);
+    }
+
+    disconnectedCallback() {
+      this.events?.abort();
+      this.events = null;
+    }
+
+    setup() {
+      if (!this.isConnected || !window.ShopifyXR) return;
+
+      const data = this.querySelector('[data-xr-model]');
+      if (!data) return;
+
+      const models = JSON.parse(data.textContent);
+      const unregistered = models.filter((model) => !ProductMainXR.registeredModels.has(String(model.id)));
+
+      if (unregistered.length) {
+        window.ShopifyXR.addModels(unregistered);
+
+        unregistered.forEach((model) => {
+          ProductMainXR.registeredModels.add(String(model.id));
+        });
+      }
+
+      window.ShopifyXR.setupXRElements();
+    }
+  }
+
+  if (!customElements.get('product-main-xr')) {
+    customElements.define('product-main-xr', ProductMainXR);
+  }
+{% endjavascript %}

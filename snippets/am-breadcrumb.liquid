@@ -1,96 +1,104 @@
 {% doc %}
-  Renders breadcrumbs for the current resource.
+  Renders breadcrumbs for the current page resource.
 
-  @param {object} [resource] - Optional resource; otherwise inferred from page globals.
+  @param {object} [resource] - Resource to display; defaults to the current page resource.
 
   @example
-  {% render 'am-breadcrumb', resource: product %}
+  {% render 'am-breadcrumb', resource: article %}
 {% enddoc %}
 
 {%- liquid
   assign current_resource = resource
+  assign resource_type = request.page_type
 
-  if current_resource == null
-    if product
-      assign current_resource = product
-    elsif collection
-      assign current_resource = collection
-    elsif article
-      assign current_resource = article
-    elsif blog
-      assign current_resource = blog
-    elsif page
-      assign current_resource = page
-    endif
+  if current_resource == blank
+    case resource_type
+      when 'product'
+        assign current_resource = product
+      when 'collection'
+        assign current_resource = collection
+      when 'article'
+        assign current_resource = article
+      when 'blog'
+        assign current_resource = blog
+      when 'page'
+        assign current_resource = page
+    endcase
   endif
 
-  assign home_title = shop.name
-  assign home_url = routes.root_url
+  assign home_title = 'general.breadcrumbs.home' | t
+  assign parent_resource = blank
+
+  if resource_type == 'article'
+    assign parent_resource = blog
+  elsif resource_type == 'product' and collection != blank
+    assign parent_resource = collection
+  endif
+
+  assign current_position = 2
+
+  if parent_resource != blank
+    assign current_position = 3
+  endif
 -%}
 
-{%- capture breadcrumb_markup -%}
-<nav
-  class="am-breadcrumb u-text-block"
-  role="navigation"
-  aria-label="{{ 'general.accessibility.breadcrumbs' | t | escape }}"
->
-  <ol class="am-breadcrumb__list" itemscope itemtype="https://schema.org/BreadcrumbList">
-    <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-      <a href="{{ home_url | escape }}" class="am-breadcrumb__link u-link-nav" itemprop="item">
-        <span itemprop="name">{{ home_title | escape }}</span>
-      </a>
-      <meta itemprop="position" content="1">
-    </li>
-
-    {%- if current_resource and current_resource.object_type == 'collection' -%}
-      <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title | escape }}</span>
-        <meta itemprop="position" content="2">
+{%- if current_resource != blank -%}
+  <nav
+    class="am-breadcrumb u-text-block"
+    aria-label="{{ 'general.accessibility.breadcrumbs' | t | escape }}"
+  >
+    <ol class="am-breadcrumb__list" itemscope itemtype="https://schema.org/BreadcrumbList">
+      <li
+        class="am-breadcrumb__item"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+      >
+        <a
+          href="{{ routes.root_url | escape }}"
+          class="am-breadcrumb__link u-link-nav"
+          itemprop="item"
+        >
+          <span itemprop="name">{{ home_title | escape }}</span>
+        </a>
+        <meta itemprop="position" content="1">
       </li>
 
-    {%- elsif current_resource and current_resource.object_type == 'product' -%}
-      {%- if collection -%}
-        <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-          <a href="{{ collection.url | escape }}" class="am-breadcrumb__link u-link-nav" itemprop="item">
-            <span itemprop="name">{{ collection.title | escape }}</span>
+      {%- if parent_resource != blank -%}
+        <li
+          class="am-breadcrumb__item"
+          itemprop="itemListElement"
+          itemscope
+          itemtype="https://schema.org/ListItem"
+        >
+          <a
+            href="{{ parent_resource.url | escape }}"
+            class="am-breadcrumb__link u-link-nav"
+            itemprop="item"
+          >
+            <span itemprop="name">{{ parent_resource.title | escape }}</span>
           </a>
-          <meta itemprop="position" content="2">
-        </li>
-        <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-          <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title | escape }}</span>
-          <meta itemprop="position" content="3">
-        </li>
-      {%- else -%}
-        <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-          <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title | escape }}</span>
           <meta itemprop="position" content="2">
         </li>
       {%- endif -%}
 
-    {%- elsif current_resource and current_resource.object_type == 'article' -%}
-      <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        <a href="{{ blog.url | escape }}" class="am-breadcrumb__link u-link-nav" itemprop="item">
-          <span itemprop="name">{{ blog.title | escape }}</span>
-        </a>
-        <meta itemprop="position" content="2">
+      <li
+        class="am-breadcrumb__item"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+      >
+        <span
+          class="am-breadcrumb__current"
+          aria-current="page"
+          itemprop="name"
+        >
+          {{ current_resource.title | escape }}
+        </span>
+        <meta itemprop="position" content="{{ current_position }}">
       </li>
-      <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title | escape }}</span>
-        <meta itemprop="position" content="3">
-      </li>
-
-    {%- elsif current_resource and current_resource.object_type == 'page' -%}
-      <li class="am-breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        <span class="am-breadcrumb__current" aria-current="page" itemprop="name">{{ current_resource.title | escape }}</span>
-        <meta itemprop="position" content="2">
-      </li>
-    {%- endif -%}
-  </ol>
-</nav>
-{%- endcapture -%}
-
-{%- if current_resource -%}
-  {{ breadcrumb_markup }}
+    </ol>
+  </nav>
 {%- endif -%}
 
 {% stylesheet %}

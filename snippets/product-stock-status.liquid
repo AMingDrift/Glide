@@ -1,93 +1,44 @@
 {% doc %}
-  Renders a reusable product stock status indicator.
+  Renders stock status for the selected product variant.
 
   @param {product} product - Product to display
   @param {boolean} [placeholder] - Render an in-stock preview
-
-  @example
-  {% render 'product-stock-status', product: product %}
-  {% render 'product-stock-status', placeholder: true %}
 {% enddoc %}
 
 {% liquid
   assign is_placeholder = placeholder | default: false
+  assign low_threshold = settings.low_stock_threshold | default: 5 | plus: 0
+  assign stock_state = 'in'
+  assign stock_text_key = 'products.product.inventory_in_stock'
+
+  unless is_placeholder
+    assign variant = product.selected_or_first_available_variant
+
+    if variant == blank or variant.available == false
+      assign stock_state = 'out'
+      assign stock_text_key = 'products.product.inventory_out_of_stock'
+    elsif variant.inventory_management != blank and variant.inventory_quantity > 0 and variant.inventory_quantity <= low_threshold
+      assign stock_state = 'low'
+      assign stock_text_key = 'products.product.inventory_low_stock'
+    endif
+  endunless
 %}
 
-{% if product or is_placeholder %}
-  {% assign low_threshold = settings.low_stock_threshold | default: 5 %}
+{% if product != blank or is_placeholder %}
+  <p
+    class="product-stock-status product-stock-status--{{ stock_state }}"
+    data-product-stock
+    role="status"
+    aria-atomic="true"
+  >
+    <span class="product-stock-status__indicator" aria-hidden="true">
+      <span class="product-stock-status__dot"></span>
+    </span>
 
-  {% if is_placeholder %}
-    <p
-      class="product-stock-status product-stock-status--in"
-      data-product-stock
-      data-low-stock-threshold="{{ low_threshold }}"
-      data-text-in="{{ 'products.product.inventory_in_stock' | t | escape }}"
-      data-text-low="{{ 'products.product.inventory_low_stock' | t | escape }}"
-      data-text-out="{{ 'products.product.inventory_out_of_stock' | t | escape }}"
-    >
-      <span class="product-stock-status__indicator" aria-hidden="true">
-        <span class="product-stock-status__dot"></span>
-      </span>
-      <span class="product-stock-status__text">
-        {{ 'products.product.inventory_in_stock' | t | escape }}
-      </span>
-    </p>
-  {% else %}
-    {% assign variant = product.selected_or_first_available_variant %}
-    {% assign inventory_qty = variant.inventory_quantity %}
-
-    {% if product.available == false %}
-      <p
-        class="product-stock-status product-stock-status--out"
-        data-product-stock
-        data-low-stock-threshold="{{ low_threshold }}"
-        data-text-in="{{ 'products.product.inventory_in_stock' | t | escape }}"
-        data-text-low="{{ 'products.product.inventory_low_stock' | t | escape }}"
-        data-text-out="{{ 'products.product.inventory_out_of_stock' | t | escape }}"
-      >
-        <span class="product-stock-status__indicator" aria-hidden="true">
-          <span class="product-stock-status__dot"></span>
-        </span>
-        <span class="product-stock-status__text">
-          {{ 'products.product.inventory_out_of_stock' | t | escape }}
-        </span>
-      </p>
-    {% else %}
-      {% if inventory_qty and inventory_qty > 0 and inventory_qty <= low_threshold %}
-        <p
-          class="product-stock-status product-stock-status--low"
-          data-product-stock
-          data-low-stock-threshold="{{ low_threshold }}"
-          data-text-in="{{ 'products.product.inventory_in_stock' | t | escape }}"
-          data-text-low="{{ 'products.product.inventory_low_stock' | t | escape }}"
-          data-text-out="{{ 'products.product.inventory_out_of_stock' | t | escape }}"
-        >
-          <span class="product-stock-status__indicator" aria-hidden="true">
-            <span class="product-stock-status__dot"></span>
-          </span>
-          <span class="product-stock-status__text">
-            {{ 'products.product.inventory_low_stock' | t | escape }}
-          </span>
-        </p>
-      {% else %}
-        <p
-          class="product-stock-status product-stock-status--in"
-          data-product-stock
-          data-low-stock-threshold="{{ low_threshold }}"
-          data-text-in="{{ 'products.product.inventory_in_stock' | t | escape }}"
-          data-text-low="{{ 'products.product.inventory_low_stock' | t | escape }}"
-          data-text-out="{{ 'products.product.inventory_out_of_stock' | t | escape }}"
-        >
-          <span class="product-stock-status__indicator" aria-hidden="true">
-            <span class="product-stock-status__dot"></span>
-          </span>
-          <span class="product-stock-status__text">
-            {{ 'products.product.inventory_in_stock' | t | escape }}
-          </span>
-        </p>
-      {% endif %}
-    {% endif %}
-  {% endif %}
+    <span class="product-stock-status__text">
+      {{ stock_text_key | t | escape }}
+    </span>
+  </p>
 {% endif %}
 
 {% stylesheet %}

@@ -1,0 +1,206 @@
+{% doc %}
+  Renders a pickup drawer and its trigger.
+
+  @param {store_availability} availability - Pickup location availability
+  @param {variant} variant - Selected variant
+  @param {string} drawer_id - Unique drawer ID
+{% enddoc %}
+
+{% if availability.available %}
+  <am-pickup-drawer>
+    <button
+      type="button"
+      class="product-pickup__trigger"
+      data-pickup-drawer-trigger
+      aria-haspopup="dialog"
+      aria-controls="{{ drawer_id | escape }}"
+      aria-expanded="false"
+    >
+      {{ 'products.pickup.view_store_information' | t | escape }}
+    </button>
+
+    {% capture pickup_body %}
+        <div class="pickup-drawer__content">
+            <h3>{{ availability.location.name | escape }}</h3>
+
+            <div class="pickup-drawer__status flash-message flash-message--success">
+            <span class="pickup-drawer__icon" aria-hidden="true">
+                {% render 'icon-true' %}
+            </span>
+
+            <p>
+                {{ 'products.pickup.available_at' | t: location: availability.location.name | escape }}{% if availability.pick_up_time != blank %} · {{ availability.pick_up_time | escape }}{% endif %}
+            </p>
+            </div>
+
+           <div class="pickup-drawer__address">
+            {{ availability.location.address | format_address }}
+
+            {% if availability.location.address.phone != blank %}
+                <p>{{ availability.location.address.phone | escape }}</p>
+            {% endif %}
+            </div>
+        </div>
+    {% endcapture %}
+
+    {% capture pickup_subtitle %}
+        {%- unless variant.product.has_only_default_variant -%}
+            {%- for option in variant.options -%}
+            {{- variant.product.options[forloop.index0] -}}: {{ option }}{% unless forloop.last %}, {% endunless %}
+            {%- endfor -%}
+        {%- endunless -%}
+    {% endcapture %}
+
+    {% render 'am-drawer',
+      id: drawer_id,
+      title: variant.product.title,
+      subtitle: pickup_subtitle,
+      close_label_t: 'products.pickup.close_drawer',
+      body: pickup_body
+    %}
+  </am-pickup-drawer>
+{% endif %}
+
+{% stylesheet %}
+  am-pickup-drawer {
+    display: block;
+  }
+
+  .pickup-drawer__content {
+    display: grid;
+    gap: 12px;
+  }
+
+  .pickup-drawer__content h3,
+  .pickup-drawer__content p {
+    margin: 0;
+  }
+
+  .pickup-drawer__status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pickup-drawer__status p {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .pickup-drawer__icon {
+    display: inline-flex;
+    flex: 0 0 20px;
+    color: inherit;
+  }
+
+  .pickup-drawer__icon svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('am-pickup-drawer')) {
+    customElements.define(
+      'am-pickup-drawer',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.controller = new AbortController();
+
+          const signal = this.controller.signal;
+          const trigger = this.querySelector('[data-pickup-drawer-trigger]');
+          const drawer = this.querySelector('am-drawer');
+
+          if (!trigger || !drawer) return;
+
+          drawer.setAttribute('role', 'dialog');
+          drawer.setAttribute('aria-modal', 'true');
+
+          const title = drawer.querySelector('.am-main-drawer__title');
+
+          if (title) {
+            title.id = drawer.id + '-title';
+            drawer.setAttribute('aria-labelledby', title.id);
+          }
+
+          drawer.inert = !drawer.classList.contains('am-main-drawer--open');
+
+          const focusables = () =>
+            Array.from(drawer.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')).filter(
+              (element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length
+            );
+
+          trigger.addEventListener(
+            'click',
+            async () => {
+              await customElements.whenDefined('am-drawer');
+
+              if (!this.isConnected) return;
+
+              drawer.inert = false;
+              drawer.open();
+
+              trigger.setAttribute('aria-expanded', 'true');
+              focusables()[0]?.focus({ preventScroll: true });
+            },
+            { signal }
+          );
+
+          drawer.addEventListener(
+            'keydown',
+            (event) => {
+              if (event.key !== 'Tab') return;
+
+              const items = focusables();
+              const first = items[0];
+              const last = items[items.length - 1];
+
+              if (!first) {
+                event.preventDefault();
+                return;
+              }
+
+              if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+              } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+              }
+            },
+            { signal }
+          );
+
+          this.observer = new MutationObserver(() => {
+            const open = drawer.classList.contains('am-main-drawer--open');
+            const wasOpen = trigger.getAttribute('aria-expanded') === 'true';
+
+            drawer.inert = !open;
+            trigger.setAttribute('aria-expanded', String(open));
+
+            if (!open && wasOpen) {
+              trigger.focus({ preventScroll: true });
+            }
+          });
+
+          this.observer.observe(drawer, {
+            attributes: true,
+            attributeFilter: ['class'],
+          });
+        }
+
+        disconnectedCallback() {
+          const drawer = this.querySelector('am-drawer');
+
+          if (drawer?.classList.contains('am-main-drawer--open')) {
+            drawer.close();
+          }
+
+          this.controller?.abort();
+          this.observer?.disconnect();
+        }
+      }
+    );
+  }
+{% endjavascript %}

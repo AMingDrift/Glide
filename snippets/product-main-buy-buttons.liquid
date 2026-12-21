@@ -3,7 +3,6 @@
 
   @param {product} product - Product
   @param {block} block - Block context
-  @param {section} section - Section context
   @param {boolean} [placeholder] - Render a preview
   @param {string} [context] - Render context
 {% enddoc %}
@@ -34,7 +33,7 @@
 
 {% if is_placeholder %}
   {% if ctx == 'sticky' %}
-    <div class="product-main__buy">
+    <am-product-buy-buttons class="product-main__buy">
       <div class="product-main__form">
         <div class="product-main__actions-row">
           <button
@@ -48,9 +47,9 @@
           </button>
         </div>
       </div>
-    </div>
+    </am-product-buy-buttons>
   {% else %}
-    <div class="product-main__buy" {{ block.shopify_attributes }}>
+    <am-product-buy-buttons class="product-main__buy" {{ block.shopify_attributes }}>
       <div class="product-main__form">
         {% if is_gift_card_product and show_gift_card_recipient_form %}
           <div class="product-main__gift-recipient">
@@ -152,7 +151,7 @@
           </div>
         {% endif %}
       </div>
-    </div>
+    </am-product-buy-buttons>
   {% endif %}
 {% else %}
   {% assign current_variant = product.selected_or_first_available_variant %}
@@ -166,7 +165,7 @@
   %}
 
   {% if ctx == 'sticky' %}
-    <div class="product-main__buy">
+    <am-product-buy-buttons class="product-main__buy">
       <am-cart-drawer-form>
         {% form 'product', product, class: 'product-main__form', novalidate: 'novalidate' %}
           <input
@@ -178,6 +177,11 @@
             type="hidden"
             name="quantity"
             value="{{ qty_initial }}"
+            data-quantity-min="{{ qty_min }}"
+            data-quantity-increment="{{ qty_increment }}"
+            {% if qty_max != blank %}
+              data-quantity-max="{{ qty_max }}"
+            {% endif %}
           >
 
           <div class="product-main__actions-row">
@@ -200,9 +204,9 @@
           </div>
         {% endform %}
       </am-cart-drawer-form>
-    </div>
+    </am-product-buy-buttons>
   {% else %}
-    <div class="product-main__buy" {{ block.shopify_attributes }} data-sticky-atc-anchor>
+    <am-product-buy-buttons class="product-main__buy" {{ block.shopify_attributes }} data-sticky-atc-anchor>
       <am-cart-drawer-form>
         {% form 'product', product, class: 'product-main__form', novalidate: 'novalidate' %}
           <input
@@ -314,6 +318,10 @@
             </button>
           </div>
 
+          <div class="product-main__payment-terms">
+            {{ form | payment_terms }}
+          </div>
+
           {% if current_variant.available and show_dynamic_checkout %}
             <div class="product-main__dynamic-checkout" data-dynamic-checkout>
               {{ form | payment_button }}
@@ -321,7 +329,19 @@
           {% endif %}
         {% endform %}
       </am-cart-drawer-form>
-    </div>
+
+      {% if block.settings.show_pickup_availability %}
+        <div
+          id="PickupRegion-{{ section.id }}-{{ block.id }}"
+          data-pickup-region
+          data-section-id="{{ section.id }}"
+          data-product-url="{{ product.url | escape }}"
+          data-rendered-variant-id="{{ current_variant.id }}"
+        >
+          {% render 'product-main-pickup-availability', variant: current_variant, instance_id: block.id %}
+        </div>
+      {% endif %}
+    </am-product-buy-buttons>
   {% endif %}
 {% endif %}
 
@@ -379,33 +399,70 @@
   .product-main__gift-date-input {
     flex: 1 1 auto;
   }
+
+  .product-main__payment-terms {
+    color: rgba(var(--color-foreground), 0.8);
+    font-size: var(--body-font-size-small);
+  }
+
+  .product-main__payment-terms:not(:has(shopify-payment-terms)) {
+    display: none;
+  }
 {% endstylesheet %}
 
 {% javascript %}
-  document.addEventListener('DOMContentLoaded', () => {
-    var productSections = document.querySelectorAll('.product-main');
+  if (!customElements.get('am-product-buy-buttons')) {
+    class AmProductBuyButtons extends HTMLElement {
+      connectedCallback() {
+        if (this.controller) return;
 
-    productSections.forEach(function (section) {
-      var giftToggle = section.querySelector('[name="properties[Send as a gift]__toggle"]');
-      if (!giftToggle) return;
+        this.controller = new AbortController();
 
-      var giftFields = section.querySelector('.product-main__gift-recipient-fields');
-      var dynamicCheckout = section.querySelector('.product-main__dynamic-checkout');
+        this.addEventListener(
+          'change',
+          (event) => {
+            if (!(event.target instanceof Element)) return;
+            if (event.target.closest('am-product-buy-buttons') !== this) return;
+            if (event.target.getAttribute('name') !== 'properties[Send as a gift]__toggle') {
+              return;
+            }
 
-      function updateGiftState() {
-        var checked = giftToggle.checked;
+            this.syncGiftState();
+          },
+          { signal: this.controller.signal }
+        );
 
-        if (giftFields) {
-          giftFields.hidden = !checked;
-        }
-
-        if (dynamicCheckout) {
-          dynamicCheckout.hidden = checked;
-        }
+        this.syncGiftState();
       }
 
-      giftToggle.addEventListener('change', updateGiftState);
-      updateGiftState();
-    });
-  });
+      disconnectedCallback() {
+        this.controller?.abort();
+        this.controller = null;
+      }
+
+      syncGiftState() {
+        this.querySelectorAll('.product-main__gift-recipient').forEach((recipient) => {
+          const toggle = recipient.querySelector('[name="properties[Send as a gift]__toggle"]');
+
+          if (!toggle) return;
+
+          const fields = recipient.querySelector('.product-main__gift-recipient-fields');
+
+          if (fields) {
+            fields.hidden = !toggle.checked;
+
+            fields.querySelectorAll('input, textarea, select').forEach((field) => {
+              field.disabled = !toggle.checked;
+            });
+          }
+
+          const checkout = recipient.closest('form')?.querySelector('[data-dynamic-checkout]');
+
+          if (checkout) checkout.hidden = toggle.checked;
+        });
+      }
+    }
+
+    customElements.define('am-product-buy-buttons', AmProductBuyButtons);
+  }
 {% endjavascript %}

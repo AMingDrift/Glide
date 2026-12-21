@@ -14,6 +14,9 @@
       "close": "Close",
       "breadcrumbs": "Breadcrumbs"
     },
+    "breadcrumbs": {
+      "home": "Home"
+    },
     "media": {
       "video_not_supported": "Your browser does not support the video tag."
     },
@@ -192,6 +195,8 @@
       "on_sale": "Sale",
       "product_variants": "Product variants",
       "media": {
+        "open_image_zoom": "Open image in media viewer",
+        "view_in_space": "View in your space",
         "gallery_viewer": "Gallery Viewer",
         "load_image": "Load image {{ index }} in gallery view",
         "load_model": "Load 3D Model {{ index }} in gallery view",
@@ -205,8 +210,10 @@
         "thumbnails_label": "Product media thumbnails",
         "scroll_thumbnails_up": "Scroll thumbnails up",
         "scroll_thumbnails_down": "Scroll thumbnails down",
-        "previous_image": "Previous image",
-        "next_image": "Next image"
+        "dialog_label": "Product media gallery",
+        "previous_media": "Previous media",
+        "next_media": "Next media",
+        "position": "Media {{ current }} of {{ total }}"
       },
       "nested_label": "{{ title }} for {{ parent_title }}",
       "quantity": {
@@ -262,6 +269,17 @@
     },
     "modal": {
       "label": "Media gallery"
+    },
+    "pickup": {
+      "available_at": "Pickup available at {{ location }}",
+      "unavailable_at": "Pickup currently unavailable at {{ location }}",
+      "view_store_information": "View store information",
+      "drawer_title": "Store information",
+      "close_drawer": "Close store information"
+    },
+    "variant_updates": {
+      "unavailable": "This combination is unavailable. Please select other options.",
+      "error": "Unable to update product options. Please select an option again to retry."
     },
     "facets": {
       "filter_and_operator_subtitle": "Match all",
@@ -359,7 +377,7 @@
     "general": {
       "title": "Cart"
     },
-    "items": { 
+    "items": {
       "heading": "Cart",
       "empty": "Your cart is currently empty.",
       "continue_shopping": "Continue shopping",
@@ -386,7 +404,7 @@
       "taxes_included": "Tax included. Shipping not included.",
       "taxes_and_shipping_at_checkout": "Taxes and shipping calculated at checkout.",
       "taxes_and_shipping": "Taxes and shipping are calculated at checkout.",
-      "checkout": "Check out",
+      "checkout": "Checkout",
       "discount_code": "Discount code",
       "discount_code_label": "Enter discount code",
       "discount_code_placeholder": "Enter code",
@@ -448,14 +466,13 @@
     },
     "contact": {
       "form": {
-        "title": "Contact form",
+        "title": "Contact us",
         "name": "Name",
-        "email": "Email",
-        "phone": "Phone number",
-        "comment": "Comment",
+        "email": "Email (required)",
+        "phone": "Phone",
+        "message": "Comment (required)",
         "send": "Send",
-        "post_success": "Thanks for contacting us. We'll get back to you as soon as possible.",
-        "error_heading": "Please adjust the following:"
+        "success": "Thanks for contacting us. We'll get back to you as soon as possible."
       }
     },
     "404": {
@@ -584,120 +601,6 @@
     "popular_countries_regions": "Popular countries/regions",
     "country_results_count": "{{ count }} countries/regions found"
   },
-  "customer": {
-    "account": {
-      "title": "Account",
-      "details": "Account details",
-      "view_addresses": "View addresses",
-      "return": "Return to Account details"
-    },
-    "account_fallback": "Account",
-    "activate_account": {
-      "title": "Activate account",
-      "subtext": "Create your password to activate your account.",
-      "password": "Password",
-      "password_confirm": "Confirm password",
-      "submit": "Activate account",
-      "cancel": "Decline invitation"
-    },
-    "addresses": {
-      "title": "Addresses",
-      "default": "Default",
-      "add_new": "Add a new address",
-      "edit_address": "Edit address",
-      "first_name": "First name",
-      "last_name": "Last name",
-      "company": "Company",
-      "address1": "Address 1",
-      "address2": "Address 2",
-      "city": "City",
-      "country": "Country/region",
-      "province": "Province",
-      "zip": "Postal/ZIP code",
-      "phone": "Phone",
-      "set_default": "Set as default address",
-      "add": "Add address",
-      "update": "Update address",
-      "cancel": "Cancel",
-      "edit": "Edit",
-      "delete": "Delete",
-      "delete_confirm": "Are you sure you wish to delete this address?"
-    },
-    "log_in": "Log in",
-    "login": {
-      "title": "Log in"
-    },
-    "log_out": "Log out",
-    "login_page": {
-      "cancel": "Cancel",
-      "create_account": "Create account",
-      "email": "Email",
-      "forgot_password": "Forgot your password?",
-      "guest_continue": "Continue",
-      "guest_title": "Continue as a guest",
-      "password": "Password",
-      "title": "Login",
-      "sign_in": "Sign in",
-      "submit": "Submit",
-      "alternate_provider_separator": "or"
-    },
-    "order": {
-      "title": "Order {{ name }}",
-      "date_html": "Placed on {{ date }}",
-      "cancelled_html": "Order Cancelled on {{ date }}",
-      "cancelled_reason": "Reason: {{ reason }}",
-      "billing_address": "Billing Address",
-      "payment_status": "Payment Status",
-      "shipping_address": "Shipping Address",
-      "fulfillment_status": "Fulfillment Status",
-      "discount": "Discount",
-      "shipping": "Shipping",
-      "tax": "Tax",
-      "product": "Product",
-      "sku": "SKU",
-      "price": "Price",
-      "quantity": "Quantity",
-      "total": "Total",
-      "total_refunded": "Refunded",
-      "fulfilled_at_html": "Fulfilled {{ date }}",
-      "track_shipment": "Track shipment",
-      "tracking_url": "Tracking link",
-      "tracking_company": "Carrier",
-      "tracking_number": "Tracking number",
-      "subtotal": "Subtotal",
-      "total_duties": "Duties"
-    },
-    "orders": {
-      "title": "Order history",
-      "order_number": "Order",
-      "order_number_link": "Order number {{ number }}",
-      "date": "Date",
-      "payment_status": "Payment status",
-      "fulfillment_status": "Fulfillment status",
-      "total": "Total",
-      "none": "You haven't placed any orders yet."
-    },
-    "recover_password": {
-      "title": "Reset your password",
-      "subtext": "We will send you an email to reset your password",
-      "success": "We've sent you an email with a link to update your password."
-    },
-    "register": {
-      "title": "Create account",
-      "first_name": "First name",
-      "last_name": "Last name",
-      "email": "Email",
-      "password": "Password",
-      "submit": "Create"
-    },
-    "reset_password": {
-      "title": "Reset account password",
-      "subtext": "Enter a new password",
-      "password": "Password",
-      "password_confirm": "Confirm password",
-      "submit": "Reset password"
-    }
-  },
   "gift_cards": {
     "issued": {
       "how_to_use_gift_card": "Use the gift card code online or QR code in-store",
@@ -710,7 +613,8 @@
       "copy_code": "Copy gift card code",
       "expiration_date": "Expires {{ expires_on }}",
       "copy_code_success": "Code copied successfully",
-      "expired": "Expired"
+      "expired": "Expired",
+      "print": "Print"
     },
     "recipient": {
       "checkbox": "I want to send this as a gift",
@@ -719,6 +623,20 @@
       "message_label": "Message (optional)",
       "send_on_label": "Send on (optional)",
       "send_on_help": "Choose a date to email the gift card to the recipient."
+    },
+    "card": {
+      "title": "Gift card",
+      "balance": "Available balance",
+      "initial_value": "Original value",
+      "expired": "This gift card has expired.",
+      "disabled": "This gift card is no longer active.",
+      "empty": "This gift card has no remaining balance.",
+      "expiry": "Expiry date: {{ date }}",
+      "code": "Gift card code",
+      "instructions": "Enter this code at checkout to redeem your gift card.",
+      "continue_shopping": "Continue shopping",
+      "shop_link": "Continue shopping",
+      "print": "Print"
     }
   },
   "recipient": {

@@ -99,7 +99,7 @@
     <input type="hidden" name="type" value="product">
 
     {% if search.performed and am_products_count > 0 %}
-      {% render 'search-controls', search: search, current_sort_by: current_sort_by, form_id: filters_form_id %}
+      {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
     {% endif %}
   </form>
 
@@ -327,7 +327,6 @@
   }
 
   .am-main-search__filters-wrapper {
-    margin: 0 0 1.5rem;
     padding: 0;
     border: 0;
   }

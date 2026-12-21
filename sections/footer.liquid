@@ -56,6 +56,7 @@
     %}
 
     {% if has_footer_country or has_footer_language or show_footer_social %}
+      {% render 'follow-on-shop', enabled: section.settings.enable_follow_on_shop %}
       <div class="am-footer__secondary">
         {% if has_footer_country or has_footer_language %}
           <div class="am-footer__secondary-left">
@@ -315,6 +316,12 @@
       "id": "show_footer_social_icons",
       "label": "t:sections.footer.settings.show_footer_social_icons.label",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_follow_on_shop",
+      "label": "t:sections.footer.settings.enable_follow_shop.label",
+      "default": true
     },
     {
       "type": "header",

@@ -106,17 +106,17 @@
 
 ## Iteration 3（M2 上半月）
 
-**主题：** featured-product-v2 + product-recommendations-v2
+**主题：** featured-product + product-recommendations
 
 **目标**
 
-- 首页/其他页面可以用 featured-product-v2 展示单个主推产品
-- 产品页底部有 product-recommendations-v2 区块（简单版）
+- 首页/其他页面可以用 featured-product 展示单个主推产品
+- 产品页底部有 product-recommendations 区块（简单版）
 
 **任务列表**
 
-- ✅ featured-product-v2 section
-  - [ ] 创建 sections/featured-product-v2.liquid
+- ✅ featured-product section
+  - [ ] 创建 sections/featured-product.liquid
   - [ ] Schema：
     - [ ] settings.product（类型 product）
     - [ ] 布局设置：Enable sticky columns
@@ -126,15 +126,15 @@
     - [ ] 按钮：先只做「View product」跳转到产品页（Add to cart 留到后面）
   - [ ] 复用 main-product 的 snippets（未来）：
     - [ ] 预留结构，以后用 product-price-v2 等 snippet 统一风格
-- ✅ product-recommendations-v2 section
+- ✅ product-recommendations section
   - [ ] 使用 Shopify 推荐源（recommendations endpoint 或 product_recommendations object）
   - [ ] 渲染推荐产品列表（使用现有 product-card）
-  - [ ] 调整 product.json，在 main-product-v2 下方加入 product-recommendations-v2
+  - [ ] 调整 product.json，在 main-product-v2 下方加入 product-recommendations
 - ⭐ 首页组合验证
-  - [ ] 在首页添加 featured-product-v2 和已有 featured-collection-v2/collection-list-v2 一起测试视觉节奏
+  - [ ] 在首页添加 featured-product 和已有 featured-collection-v2/collection-list-v2 一起测试视觉节奏
   - [ ] 设计合理的 presets（例如首页包含 banner/featured-product/collections 等）
 - 🕒 Backlog：
-  - [ ] 在 featured-product-v2 中支持「轻量 Add to cart」
+  - [ ] 在 featured-product 中支持「轻量 Add to cart」
   - [ ] 不同布局 presets（简约/大图/卡片式）
 
 ## Iteration 4（M2 下半月）
@@ -573,12 +573,12 @@
   - [x] 新增位置控制 (与首页 image banner 类似)：
     - [x] `promotion_horizontal_alignment` (select: left / center / right, default center)
     - [x] `promotion_vertical_alignment` (select: top / center / bottom, default center)
-- [x] **模板改造：改为使用 am-image-banner 渲染**
+- [x] **模板改造：改为使用 promo-banner 渲染**
   - [x] 删除旧的 `.am-main-article__promo` 结构和内联样式
-  - [x] 在 `{% when 'promotion_banner' %}` 中调用 `am-image-banner` snippet，传入图片、overlay_opacity、content_alignment、horizontal、vertical、content_gap 等参数
+  - [x] 在 `{% when 'promotion_banner' %}` 中调用 `promo-banner` snippet，传入图片、overlay_opacity、content_alignment、horizontal、vertical、content_gap 等参数
 - [x] **间距紧凑 & vertical alignment 明显**
-  - [x] 在 `am-image-banner` 中将 caption/heading/text/button 间距统一由 gap 控制
-  - [x] 为 snippet 新增 `content_gap` 参数 (px)，在 `<section>` style 中输出 `--am-image-banner-gap`
+  - [x] 在 `promo-banner` 中将 caption/heading/text/button 间距统一由 gap 控制
+  - [x] 为 snippet 新增 `content_gap` 参数 (px)，在 `<section>` style 中输出 `--promo-banner-gap`
   - [x] sidebar promotion 调用时传 `content_gap: 2`，提升小卡片「紧凑感」和 vertical 对齐效果
 
 #### 5. Article tags (当前文章 tags)
@@ -693,13 +693,13 @@
   - [x] 标题 / meta / 正文使用同一套工具类
   - [x] 正文使用 `.rte-article-body`
 
-#### 12. 通用 Image Banner Snippet: snippets/am-image-banner.liquid
+#### 12. 通用 Image Banner Snippet: snippets/promo-banner.liquid
 
-- [x] **从 am-image-shell 重命名并扩展为 am-image-banner**
+- [x] **从 am-image-shell 重命名并扩展为 promo-banner**
   - [x] 保留原有 image shell 功能 (desktop/mobile, height, overlay, alignment, offset)
   - [x] 新增文案与按钮参数: caption, heading, text, button_label, button_link, button_secondary
 - [x] **结构 & 参数**
-  - [x] 外层 `<section.am-image-banner>`, 支持 `wrapper_class`
+  - [x] 外层 `<section.promo-banner>`, 支持 `wrapper_class`
   - [x] 可选 `color_scheme` (不传则沿用 scheme 类)
   - [x] `horizontal`: left / center / right
   - [x] `vertical`: top / center / bottom
@@ -708,16 +708,16 @@
   - [x] `height_px`: 整体高度 (px)
   - [x] `overlay_opacity`: 0-100 (内部转换为透明度)
 - [x] **排版与间距**
-  - [x] `.am-image-banner__content-inner` 使用 gap 控制竖向间距
+  - [x] `.promo-banner__content-inner` 使用 gap 控制竖向间距
   - [x] 子元素 margin 清零 (caption / heading / text / buttons-wrapper)
   - [x] caption 不再 uppercase, 改小字号 + letter-spacing
 - [x] **自定义内容间距**
   - [x] 新增 `content_gap` 参数, 控制 gap (px)
-  - [x] 在 `<section>` style 中输出 `--am-image-banner-gap`
-  - [x] `.am-image-banner__content-inner` 使用 gap: `var(--am-image-banner-gap, var(--spacing-block-small))`
+  - [x] 在 `<section>` style 中输出 `--promo-banner-gap`
+  - [x] `.promo-banner__content-inner` 使用 gap: `var(--promo-banner-gap, var(--spacing-block-small))`
 - [x] **多场景复用**
   - [x] 首页 image banner 可用默认 gap, 文章 sidebar promotion 传 content_gap: 2
-  - [x] (可选后续) 首页 image-banner-v2 也改为通过 `am-image-banner` 渲染，进一步统一
+  - [x] (可选后续) 首页 image-banner-v2 也改为通过 `promo-banner` 渲染，进一步统一
 
 #### 13. Image Banner V2 (sections/image-banner-v2.liquid) 简化与对齐
 
@@ -824,7 +824,7 @@
     - [ ] 使用方式（如何安装、如何配置主要模板）
   - [ ] 在 /docs/ 目录补充：
     - [ ] main-product-v2.md
-    - [ ] featured-product-v2.md
+    - [ ] featured-product.md
     - [ ] am-main-collection.md 等
 - ✅ Demo & Presets
   - [ ] 为首页/产品页/集合页等设置合理的默认 Preset

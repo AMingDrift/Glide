@@ -2,6 +2,7 @@
   Fullscreen media zoom modal as a web component.
 
   @param {string} section_id - Current section id
+  @param {product} product - Product containing media
   @param {string} [scheme_id] - Color scheme
   @param {string} [section_scheme_id] - Fallback color scheme
   @param {string} [root_selector] - Root selector
@@ -13,8 +14,8 @@
 {% enddoc %}
 
 {%- assign scheme_id_resolved = scheme_id | default: section_scheme_id -%}
-{%- assign previous_image_label = 'products.product.media.previous_image' | t -%}
-{%- assign next_image_label = 'products.product.media.next_image' | t -%}
+{%- assign previous_image_label = 'products.product.media.previous_media' | t -%}
+{%- assign next_image_label = 'products.product.media.next_media' | t -%}
 
 <media-zoom-modal
   class="media-zoom-modal color-scheme-{{ scheme_id_resolved }}"
@@ -25,6 +26,7 @@
   data-thumb-selector="{{ thumb_selector | default: '' }}"
   data-zoom-trigger-selector="{{ zoom_trigger_selector | default: '' }}"
   data-media-layout="{{ media_layout | default: '' }}"
+  data-enable-video-autoplay="{{ section.settings.enable_video_autoplay | default: true, allow_false: true }}"
 >
   <dialog class="media-zoom-modal__dialog-root">
     <div class="media-zoom-modal__backdrop" data-media-zoom-modal-close></div>
@@ -75,6 +77,7 @@
       </div>
     </div>
   </dialog>
+  {% render 'zoom-media-templates', product: product %}
 </media-zoom-modal>
 
 {% stylesheet %}
@@ -294,131 +297,102 @@
   .media-zoom-modal__slide .product-main-video-player .product-main__video {
     background: transparent;
   }
+
+  .media-zoom-modal__slide[hidden],
+  .media-zoom-modal__nav[hidden] {
+    display: none;
+  }
+
+  .media-zoom-modal__slide {
+    touch-action: auto;
+    cursor: auto;
+  }
+
+  .media-zoom-modal__slide[data-media-type='image'],
+  .media-zoom-modal__slide[data-media-type='video'] {
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .media-zoom-modal__slide > product-main-external-video,
+  .media-zoom-modal__slide > product-main-model {
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    media-zoom-modal > dialog.media-zoom-modal__dialog-root,
+    .media-zoom-modal__dialog {
+      transition: none;
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
   class MediaZoomModalElement extends HTMLElement {
-    constructor() {
-      super();
-
-      this.modalIndex = 0;
-      this.borrowedPlayer = null;
-      this.mediaLayout = '';
-
-      this._scrollLocked = false;
-      this._dragVersion = 0;
-    }
-
     connectedCallback() {
       if (this._events) return;
 
-      this.modal = this.querySelector('dialog.media-zoom-modal__dialog-root');
+      this.modal = this.querySelector('dialog');
 
-      this.modalMediaContainer = this.querySelector('[data-media-zoom-modal-media-container]');
+      this.stage = this.querySelector('[data-media-zoom-modal-media-container]');
 
-      if (!this.modal || !this.modalMediaContainer) return;
+      this.templates = Array.from(this.querySelectorAll('[data-zoom-template]'));
 
-      const rootSelector = this.dataset.rootSelector;
+      this.root = this.dataset.rootSelector ? this.closest(this.dataset.rootSelector) : null;
 
-      this.rootElement = rootSelector ? this.closest(rootSelector) : null;
+      this.root ||= document.getElementById(`shopify-section-${this.dataset.sectionId}`);
 
-      if (!this.rootElement && this.dataset.sectionId) {
-        this.rootElement = document.getElementById('shopify-section-' + this.dataset.sectionId);
+      if (!this.modal || !this.stage || !this.root || !this.templates.length) {
+        return;
       }
 
-      if (!this.rootElement) return;
-
-      const mainSelector = this.dataset.mainMediaSelector;
-      const itemSelector = this.dataset.mediaItemSelector;
-
-      if (!mainSelector || !itemSelector) return;
-
-      const mainWrapper = this.rootElement.querySelector(mainSelector);
-
-      if (!mainWrapper) return;
-
-      this.mediaContainers = Array.from(mainWrapper.querySelectorAll(itemSelector));
-
-      if (!this.mediaContainers.length) return;
-
-      this.mediaLayout = this.dataset.mediaLayout || '';
-
-      this.thumbs = this.dataset.thumbSelector
-        ? Array.from(this.rootElement.querySelectorAll(this.dataset.thumbSelector))
-        : [];
-
+      this.index = 0;
+      this.slides = new Map();
       this._events = new AbortController();
 
-      const options = {
-        signal: this._events.signal,
+      const on = (node, name, fn) => {
+        node?.addEventListener(name, fn, {
+          signal: this._events.signal,
+        });
       };
 
-      const triggerSelector = this.dataset.zoomTriggerSelector;
+      on(this.root, 'click', (event) => {
+        if (!(event.target instanceof Element) || !this.dataset.zoomTriggerSelector) {
+          return;
+        }
 
-      if (triggerSelector) {
-        this.rootElement.querySelectorAll(triggerSelector).forEach((trigger) => {
-          trigger.addEventListener(
-            'click',
-            () => {
-              const mediaId = this.mediaLayout === 'grid' ? trigger.closest('[data-media-id]')?.dataset.mediaId : null;
+        const trigger = event.target.closest(this.dataset.zoomTriggerSelector);
 
-              this.open(mediaId);
-            },
-            options
-          );
-        });
-      }
+        if (!trigger || !this.root.contains(trigger)) return;
 
-      this.querySelectorAll('[data-media-zoom-modal-close]').forEach((button) => {
-        button.addEventListener('click', () => this.close(), options);
+        const id = trigger.closest('[data-media-id]')?.dataset.mediaId;
+
+        this.open(id, trigger);
       });
 
-      this.querySelector('[data-media-zoom-modal-prev]')?.addEventListener(
-        'click',
-        (event) => {
-          event.stopPropagation();
-          this.changeMedia(-1);
-        },
-        options
-      );
+      this.querySelectorAll('[data-media-zoom-modal-close]').forEach((button) => {
+        on(button, 'click', () => this.close());
+      });
 
-      this.querySelector('[data-media-zoom-modal-next]')?.addEventListener(
-        'click',
-        (event) => {
-          event.stopPropagation();
-          this.changeMedia(1);
-        },
-        options
-      );
+      on(this.querySelector('[data-media-zoom-modal-prev]'), 'click', () => this.changeMedia(-1));
 
-      this.modal.addEventListener(
-        'cancel',
-        (event) => {
-          event.preventDefault();
-          this.close();
-        },
-        options
-      );
+      on(this.querySelector('[data-media-zoom-modal-next]'), 'click', () => this.changeMedia(1));
 
-      this.modal.addEventListener(
-        'close',
-        () => {
-          if (!this.modal.open) {
-            this.finishClose();
-          }
-        },
-        options
-      );
+      on(this.modal, 'cancel', (event) => {
+        event.preventDefault();
+        this.close();
+      });
 
-      document.addEventListener(
-        'keydown',
-        (event) => {
-          if (this.isOpen && event.key === 'Escape') {
-            this.close();
-          }
-        },
-        options
-      );
+      on(this.modal, 'close', () => {
+        if (!this.modal.open) {
+          this.finishClose();
+        }
+      });
+
+      this.querySelectorAll('[data-media-zoom-modal-prev], [data-media-zoom-modal-next]').forEach((node) => {
+        node.hidden = this.templates.length < 2;
+      });
     }
 
     disconnectedCallback() {
@@ -428,176 +402,134 @@
       this._events = null;
     }
 
-    get isOpen() {
-      return this.hasAttribute('open');
+    pauseMedia(container) {
+      container?.querySelectorAll('video').forEach((video) => {
+        video.pause();
+      });
+
+      container?.querySelectorAll('product-main-external-video, product-main-model').forEach((player) => {
+        player.pause?.();
+      });
     }
 
-    getCurrentIndex(mediaId) {
-      if (this.mediaLayout === 'carousel') {
-        const index = this.thumbs.findIndex((thumb) => {
-          return thumb.classList.contains('is-active');
+    open(id, trigger) {
+      if (!this._events || this.modal.open) return;
+
+      const index = this.templates.findIndex((template) => {
+        return template.dataset.mediaId === String(id);
+      });
+
+      if (index < 0) return;
+
+      this.opener = trigger;
+
+      try {
+        this.modal.showModal();
+        this.session = true;
+
+        this.previousOverflow = document.documentElement.style.overflow;
+
+        document.documentElement.style.overflow = 'hidden';
+
+        this.backgroundStates = new Map();
+
+        const main = this.root.querySelector(this.dataset.mainMediaSelector);
+
+        main?.querySelectorAll('video').forEach((video) => {
+          this.backgroundStates.set(video, !video.paused && !video.ended);
         });
 
-        return index < 0 ? 0 : index;
-      }
+        this.pauseMedia(main);
+        this.showMedia(index);
 
-      const index = this.mediaContainers.findIndex((item) => {
-        return item.dataset.mediaId === String(mediaId);
-      });
-
-      return index < 0 ? 0 : index;
-    }
-
-    createImageElement(container) {
-      const sourceImg = container.querySelector('img');
-
-      if (!sourceImg) return null;
-
-      const source = sourceImg.currentSrc || sourceImg.src;
-
-      if (!source) return null;
-
-      const img = document.createElement('img');
-
-      img.className = 'media-zoom-modal__image';
-      img.alt = sourceImg.alt || '';
-      img.decoding = 'async';
-      img.src = source;
-
-      return img;
-    }
-
-    pauseBackgroundVideos() {
-      if (this._videoPlaybackStates) return;
-
-      this._videoPlaybackStates = new Map();
-
-      this.mediaContainers.forEach((container) => {
-        container.querySelectorAll('video').forEach((video) => {
-          if (this._videoPlaybackStates.has(video)) return;
-
-          this._videoPlaybackStates.set(video, {
-            wasPaused: video.paused,
-            wasEnded: video.ended,
-          });
-
-          video.pause();
+        this.frame = requestAnimationFrame(() => {
+          if (this.session) {
+            this.setAttribute('open', '');
+          }
         });
-      });
-    }
-
-    restoreBackgroundVideos() {
-      const states = this._videoPlaybackStates;
-      this._videoPlaybackStates = null;
-
-      if (!states) return;
-
-      states.forEach((state, video) => {
-        if (!video.isConnected || state.wasPaused || state.wasEnded) {
-          video.pause();
-        } else {
-          this.tryPlay(video);
-        }
-      });
-    }
-
-    borrowVideoPlayer(container) {
-      const player = container.querySelector('product-main-video-player');
-      const video = player?.querySelector('video');
-
-      if (!player || !video) return null;
-
-      const marker = document.createComment('media-zoom-video-position');
-      const parent = player.parentNode;
-      const state = this._videoPlaybackStates?.get(video);
-
-      parent.insertBefore(marker, player);
-
-      this.borrowedPlayer = {
-        player,
-        video,
-        marker,
-        parent,
-        nextSibling: player.nextSibling,
-        wasPaused: state ? state.wasPaused : video.paused,
-        wasEnded: state ? state.wasEnded : video.ended,
-      };
-
-      return player;
-    }
-
-    restoreVideoPlayer() {
-      const record = this.borrowedPlayer;
-
-      if (!record) return;
-
-      this.borrowedPlayer = null;
-
-      const { player, video, marker, parent, nextSibling } = record;
-
-      video.pause();
-
-      if (marker.parentNode) {
-        marker.replaceWith(player);
-      } else if (parent) {
-        parent.insertBefore(player, nextSibling?.parentNode === parent ? nextSibling : null);
-      }
-
-      video.pause();
-    }
-
-    tryPlay(video) {
-      const promise = video.play();
-
-      if (promise) {
-        promise.catch(() => {});
+      } catch (error) {
+        this.close();
       }
     }
 
-    updateModalMedia() {
-      this._dragVersion++;
+    prepareSlide(index) {
+      let slide = this.slides.get(index);
 
-      this.restoreVideoPlayer();
-      this.modalMediaContainer.replaceChildren();
+      if (slide) return slide;
 
-      const container = this.mediaContainers[this.modalIndex];
-
-      if (!container) return;
-
-      const media = container.querySelector('video')
-        ? this.borrowVideoPlayer(container)
-        : this.createImageElement(container);
-
-      if (!media) return;
-
-      const slide = document.createElement('div');
+      slide = document.createElement('div');
       slide.className = 'media-zoom-modal__slide';
 
-      slide.appendChild(media);
-      this.modalMediaContainer.appendChild(slide);
+      slide.dataset.mediaType = this.templates[index].dataset.mediaType;
 
-      if (this.borrowedPlayer) {
-        const record = this.borrowedPlayer;
+      slide.hidden = true;
 
-        if (this.mediaLayout === 'carousel' || (!record.wasPaused && !record.wasEnded)) {
-          this.tryPlay(record.video);
-        }
+      slide.append(this.templates[index].content.cloneNode(true));
+
+      this.slides.set(index, slide);
+      this.stage.append(slide);
+
+      return slide;
+    }
+
+    async waitForSlideImage(index) {
+      if (this.templates[index].dataset.mediaType !== 'image') {
+        return;
       }
 
-      this.initModalDrag(slide);
+      const slide = this.prepareSlide(index);
+      const image = slide.querySelector('img');
+
+      if (!image) return;
+
+      try {
+        await image.decode();
+      } catch (error) {
+        return;
+      }
+    }
+
+    showMedia(index) {
+      this.cancelDrag?.();
+      this.dragEvents?.abort();
+
+      this.stage.querySelectorAll('.media-zoom-modal__slide--preview').forEach((node) => {
+        node.remove();
+      });
+
+      this.slides.forEach((slide) => {
+        this.pauseMedia(slide);
+        slide.hidden = true;
+      });
+
+      this.index = index;
+
+      const slide = this.prepareSlide(index);
+
+      slide.hidden = false;
+
+      slide.querySelectorAll('product-main-external-video, product-main-model').forEach((player) => {
+        player.activate?.();
+      });
+
+      if (this.dataset.enableVideoAutoplay !== 'false') {
+        slide.querySelectorAll('video').forEach((video) => {
+          video.muted = true;
+          video.play()?.catch(() => {});
+        });
+      }
+
+      this.initDrag(slide);
     }
 
     changeMedia(direction) {
-      if (!this.isOpen || !this.mediaContainers.length) return;
+      if (!this.session || this.templates.length < 2) return;
 
-      this.modalIndex = (this.modalIndex + direction + this.mediaContainers.length) % this.mediaContainers.length;
-
-      this.updateModalMedia();
+      this.showMedia((this.index + direction + this.templates.length) % this.templates.length);
     }
 
-    createDragPreview(index) {
-      const container = this.mediaContainers[index];
-      if (!container) return null;
+    createPreview(index) {
+      const source = this.templates[index].dataset.preview;
 
       const slide = document.createElement('div');
 
@@ -605,84 +537,74 @@
 
       slide.setAttribute('aria-hidden', 'true');
 
-      const video = container.querySelector('video');
-      let image;
+      if (source) {
+        const image = document.createElement('img');
 
-      if (video) {
-        const poster =
-          video.poster || container.querySelector('img')?.currentSrc || container.querySelector('img')?.src;
+        image.className = 'media-zoom-modal__image';
+        image.alt = '';
+        image.draggable = false;
+        image.src = source;
 
-        if (poster) {
-          image = document.createElement('img');
-          image.className = 'media-zoom-modal__image';
-          image.alt = '';
-          image.decoding = 'async';
-          image.src = poster;
-        }
-      } else {
-        image = this.createImageElement(container);
-      }
-
-      if (image) {
-        slide.appendChild(image);
+        slide.append(image);
       }
 
       return slide;
     }
 
-    initModalDrag(slide) {
-      if (this.mediaContainers.length <= 1) return;
+    initDrag(slide) {
+      if (!['image', 'video'].includes(slide.dataset.mediaType) || this.templates.length < 2) {
+        return;
+      }
 
-      const version = this._dragVersion;
-      const count = this.mediaContainers.length;
+      this.dragEvents = new AbortController();
 
-      let pointerId = null;
-      let startX = 0;
-      let distance = 0;
-      let width = 0;
-
-      let previousPreview = null;
-      let nextPreview = null;
-      let settling = false;
-
-      const removePreviews = () => {
-        previousPreview?.remove();
-        nextPreview?.remove();
-
-        previousPreview = null;
-        nextPreview = null;
+      const on = (name, fn) => {
+        slide.addEventListener(name, fn, {
+          signal: this.dragEvents.signal,
+        });
       };
+
+      let drag = null;
+      let timer;
+      let previews = [];
+      let settling = false;
+      let revision = 0;
+
+      const reset = () => {
+        revision++;
+        clearTimeout(timer);
+
+        const active = drag;
+
+        drag = null;
+        settling = false;
+
+        previews.forEach((node) => node.remove());
+        previews = [];
+
+        slide.classList.remove('is-dragging');
+        slide.style.transform = '';
+        slide.style.transition = '';
+
+        if (active && slide.hasPointerCapture(active.id)) {
+          slide.releasePointerCapture(active.id);
+        }
+      };
+
+      this.cancelDrag = reset;
 
       const paint = (offset) => {
         slide.style.transform = `translateX(${offset}px)`;
 
-        if (previousPreview) {
-          previousPreview.style.transform = `translateX(${offset - width}px)`;
-        }
+        previews.forEach((node, i) => {
+          const position = offset + (i === 0 ? -drag.width : drag.width);
 
-        if (nextPreview) {
-          nextPreview.style.transform = `translateX(${offset + width}px)`;
-        }
+          node.style.transform = `translateX(${position}px)`;
+        });
       };
 
-      const setTransition = (value) => {
-        slide.style.transition = value;
-
-        if (previousPreview) {
-          previousPreview.style.transition = value;
-        }
-
-        if (nextPreview) {
-          nextPreview.style.transition = value;
-        }
-      };
-
-      slide.addEventListener('pointerdown', (event) => {
-        if (settling || pointerId !== null || version !== this._dragVersion) {
-          return;
-        }
-
-        if (event.pointerType === 'mouse' && event.button !== 0) {
+      on('pointerdown', (event) => {
+        if (settling || drag || !event.isPrimary || event.button !== 0) {
           return;
         }
 
@@ -693,46 +615,42 @@
           return;
         }
 
-        width = this.modalMediaContainer.clientWidth;
+        const width = this.stage.clientWidth;
+
         if (!width) return;
 
-        pointerId = event.pointerId;
-        startX = event.clientX;
-        distance = 0;
+        drag = {
+          id: event.pointerId,
+          x: event.clientX,
+          distance: 0,
+          width,
+        };
 
-        removePreviews();
+        const count = this.templates.length;
 
-        previousPreview = this.createDragPreview((this.modalIndex - 1 + count) % count);
+        previews = [this.createPreview((this.index - 1 + count) % count), this.createPreview((this.index + 1) % count)];
 
-        nextPreview = this.createDragPreview((this.modalIndex + 1) % count);
+        this.stage.append(...previews);
 
-        if (previousPreview) {
-          this.modalMediaContainer.appendChild(previousPreview);
-        }
-
-        if (nextPreview) {
-          this.modalMediaContainer.appendChild(nextPreview);
-        }
-
-        setTransition('none');
+        slide.style.transition = 'none';
         paint(0);
 
         slide.classList.add('is-dragging');
-        slide.setPointerCapture(pointerId);
+        slide.setPointerCapture(event.pointerId);
 
         if (event.cancelable) {
           event.preventDefault();
         }
       });
 
-      slide.addEventListener('pointermove', (event) => {
-        if (event.pointerId !== pointerId || version !== this._dragVersion) {
+      on('pointermove', (event) => {
+        if (!drag || event.pointerId !== drag.id || settling) {
           return;
         }
 
-        distance = event.clientX - startX;
+        drag.distance = event.clientX - drag.x;
 
-        paint(distance);
+        paint(drag.distance);
 
         if (event.cancelable) {
           event.preventDefault();
@@ -740,116 +658,113 @@
       });
 
       const finish = (event, cancelled = false) => {
-        if (event.pointerId !== pointerId) return;
-
-        const id = pointerId;
-        pointerId = null;
-
-        if (slide.hasPointerCapture(id)) {
-          slide.releasePointerCapture(id);
+        if (!drag || event.pointerId !== drag.id || settling) {
+          return;
         }
-
-        slide.classList.remove('is-dragging');
-
-        if (version !== this._dragVersion) return;
 
         settling = true;
 
-        const direction = distance < 0 ? 1 : -1;
+        const direction = drag.distance < 0 ? 1 : -1;
 
-        const nextIndex = (this.modalIndex + direction + count) % count;
+        const shouldSwitch = !cancelled && Math.abs(drag.distance) > 5;
 
-        const shouldSwitch = !cancelled && Math.abs(distance) > 5;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const duration = shouldSwitch ? 300 : 180;
+        const duration = reduced ? 0 : shouldSwitch ? 300 : 180;
 
         void slide.offsetWidth;
 
-        setTransition(`transform ${duration}ms ease-out`);
-        paint(shouldSwitch ? -direction * width : 0);
+        [slide, ...previews].forEach((node) => {
+          node.style.transition = `transform ${duration}ms ease-out`;
+        });
 
-        window.setTimeout(() => {
-          if (version !== this._dragVersion) return;
+        paint(shouldSwitch ? -direction * drag.width : 0);
+
+        slide.classList.remove('is-dragging');
+
+        if (slide.hasPointerCapture(drag.id)) {
+          slide.releasePointerCapture(drag.id);
+        }
+
+        const currentRevision = revision;
+
+        const nextIndex = (this.index + direction + this.templates.length) % this.templates.length;
+
+        const imageReady = shouldSwitch ? this.waitForSlideImage(nextIndex) : Promise.resolve();
+
+        timer = setTimeout(async () => {
+          await imageReady;
+
+          if (revision !== currentRevision || !this.session) {
+            return;
+          }
+
+          reset();
 
           if (shouldSwitch) {
-            this.modalIndex = nextIndex;
-            this.updateModalMedia();
-          } else {
-            removePreviews();
-
-            slide.style.transition = '';
-            slide.style.transform = '';
-
-            settling = false;
+            this.changeMedia(direction);
           }
         }, duration);
       };
 
-      slide.addEventListener('pointerup', (event) => {
+      on('pointerup', (event) => {
         finish(event);
       });
 
-      slide.addEventListener('pointercancel', (event) => {
+      on('pointercancel', (event) => {
         finish(event, true);
       });
 
-      slide.addEventListener('lostpointercapture', (event) => {
+      on('lostpointercapture', (event) => {
         finish(event, true);
       });
 
-      slide.addEventListener('dragstart', (event) => {
+      on('dragstart', (event) => {
         event.preventDefault();
       });
     }
 
-    open(mediaId) {
-      if (!this.modal || !this._events || this.isOpen) return;
-
-      this.modalIndex = this.getCurrentIndex(mediaId);
-
-      this.rootElement.querySelectorAll('media-zoom-modal[open]').forEach((other) => {
-        if (other !== this && typeof other.close === 'function') {
-          other.close();
-        }
-      });
-
-      try {
-        this.modal.showModal();
-        this.setAttribute('open', '');
-
-        this._previousOverflow = document.documentElement.style.overflow;
-        document.documentElement.style.overflow = 'hidden';
-        this._scrollLocked = true;
-
-        this.pauseBackgroundVideos();
-        this.updateModalMedia();
-      } catch (error) {
-        this.close();
-      }
-    }
-
     finishClose() {
-      this._dragVersion++;
+      if (!this.session) return;
 
-      this.restoreVideoPlayer();
-      this.modalMediaContainer?.replaceChildren();
+      this.session = false;
+
+      cancelAnimationFrame(this.frame);
+
+      this.cancelDrag?.();
+      this.dragEvents?.abort();
+
+      this.slides.forEach((slide) => {
+        this.pauseMedia(slide);
+      });
 
       this.removeAttribute('open');
 
-      this.restoreBackgroundVideos();
+      document.documentElement.style.overflow = this.previousOverflow;
 
-      if (this._scrollLocked) {
-        document.documentElement.style.overflow = this._previousOverflow;
-        this._scrollLocked = false;
+      this.backgroundStates?.forEach((playing, video) => {
+        if (playing && video.isConnected) {
+          video.play()?.catch(() => {});
+        }
+      });
+
+      this.backgroundStates = null;
+
+      if (this.opener?.isConnected) {
+        this.opener.focus({
+          preventScroll: true,
+        });
       }
+
+      this.opener = null;
     }
 
     close() {
-      this.finishClose();
-
       if (this.modal?.open) {
         this.modal.close();
       }
+
+      this.finishClose();
     }
   }
 

@@ -152,13 +152,13 @@
           <div class="collection-controls__active-facets">
             {% for filter in collection.filters %}
               {%- for filter_value in filter.active_values -%}
+                {% assign remove_filter_label = 'collections.controls.remove_filter' | t %}
                 {% render 'components-badge',
                   href: filter_value.url_to_remove,
                   label: filter.label,
                   value: filter_value.label,
                   removable: true,
-                  remove_aria_label: 'collections.controls.remove_filter',
-                  t: filter,
+                  remove_aria_label: remove_filter_label,
                   variant_class: 'collection-controls__badge'
                 %}
               {%- endfor -%}
@@ -179,12 +179,13 @@
                     {%- endif -%}
                   {% endcapture %}
 
+                  {% assign remove_filter_label = 'collections.controls.remove_price_filter' | t %}
                   {% render 'components-badge',
                     href: filter.url_to_remove,
                     label: filter.label,
                     value: price_range_text,
                     removable: true,
-                    remove_aria_label: 'collections.controls.remove_price_filter',
+                    remove_aria_label: remove_filter_label,
                     variant_class: 'collection-controls__badge'
                   %}
                 {%- endif -%}

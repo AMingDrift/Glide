@@ -43,15 +43,17 @@
         "button"
       ],
       "settings": {
-        "width": "am-page-width",
-        "banner_height": 480,
+        "use_custom_color_scheme": true,
+        "color_scheme": "scheme-3",
+        "width": "am-full-width",
+        "banner_height": 300,
         "horizontal_alignment": "center",
         "vertical_alignment": "center",
         "content_offset_x": 0,
         "content_offset_y": 0,
         "image_desktop": "shopify://shop_images/71c871bedbfbf08ccd62eb04046dc1fd.png",
-        "overlay_opacity": 20,
-        "color_scheme": "scheme-3"
+        "image_mobile": "shopify://shop_images/45.png",
+        "overlay_opacity": 20
       }
     },
     "featured_collection_custom": {
@@ -144,12 +146,15 @@
             "button_style_secondary_2": false
           }
         },
-        "media_mzehxY": {
+        "media_7QQdTK": {
           "type": "media",
           "settings": {
-            "image": "shopify://shop_images/9022a705161ff42b7879d88f1fd6d0e8_87b445b9-4908-487a-8120-c28d0b06367a.png",
+            "image": "shopify://shop_images/71c871bedbfbf08ccd62eb04046dc1fd.png",
             "video_url": "",
+            "video": "shopify://files/videos/3月27日(1).mp4",
             "alt_text": "",
+            "enable_video_looping": true,
+            "show_sound_control": true,
             "media_width": 55
           }
         }
@@ -159,7 +164,7 @@
         "caption_hAUHBA",
         "text_WgbgEn",
         "button_QfNBhK",
-        "media_mzehxY"
+        "media_7QQdTK"
       ],
       "name": "t:sections.rich-text.presets.name",
       "settings": {
@@ -219,7 +224,8 @@
           "settings": {
             "show_quantity_selector": true,
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient_form": false
+            "show_gift_card_recipient_form": false,
+            "show_pickup_availability": true
           }
         },
         "description_Na6HxA": {
@@ -266,7 +272,7 @@
       ],
       "name": "Featured product",
       "settings": {
-        "product": "the-3p-fulfilled-snowboard",
+        "product": "新疆棉t恤",
         "use_custom_color_scheme": false,
         "color_scheme": "scheme-4",
         "desktop_width": "am-page-width",
@@ -276,6 +282,7 @@
         "image_ratio": "standard",
         "enable_image_zoom": true,
         "show_sound_control": true,
+        "enable_video_autoplay": true,
         "enable_video_looping": true
       }
     },
@@ -321,7 +328,8 @@
           "settings": {
             "show_quantity_selector": true,
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient_form": false
+            "show_gift_card_recipient_form": false,
+            "show_pickup_availability": true
           }
         },
         "text_with_icon_enhMy6": {
@@ -360,6 +368,7 @@
         "image_ratio": "standard",
         "enable_image_zoom": true,
         "show_sound_control": false,
+        "enable_video_autoplay": true,
         "enable_video_looping": false
       }
     },
@@ -405,7 +414,8 @@
           "settings": {
             "show_quantity_selector": true,
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient_form": false
+            "show_gift_card_recipient_form": false,
+            "show_pickup_availability": true
           }
         },
         "text_with_icon_8qhfJA": {
@@ -444,6 +454,7 @@
         "image_ratio": "standard",
         "enable_image_zoom": true,
         "show_sound_control": false,
+        "enable_video_autoplay": true,
         "enable_video_looping": false
       }
     },
@@ -489,7 +500,8 @@
           "settings": {
             "show_quantity_selector": true,
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient_form": false
+            "show_gift_card_recipient_form": false,
+            "show_pickup_availability": true
           }
         },
         "text_with_icon_yzkq9R": {
@@ -537,170 +549,9 @@
         "image_ratio": "standard",
         "enable_image_zoom": true,
         "show_sound_control": false,
+        "enable_video_autoplay": true,
         "enable_video_looping": false
       }
-    },
-    "rich_text": {
-      "type": "rich-text",
-      "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Talk about your brand",
-            "heading_size": "h1"
-          }
-        },
-        "text": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "heading",
-        "text"
-      ],
-      "settings": {
-        "width": "am-page-width",
-        "content_alignment": "center",
-        "padding_top": 40,
-        "padding_bottom": 0,
-        "color_scheme": "scheme-1"
-      }
-    },
-    "collage": {
-      "type": "collage",
-      "blocks": {
-        "collection-0": {
-          "type": "collection",
-          "settings": {
-            "collection": ""
-          }
-        },
-        "product": {
-          "type": "product",
-          "settings": {
-            "product": "",
-            "second_image": false
-          }
-        },
-        "collection-1": {
-          "type": "collection",
-          "settings": {
-            "collection": ""
-          }
-        }
-      },
-      "block_order": [
-        "collection-0",
-        "product",
-        "collection-1"
-      ],
-      "settings": {
-        "heading": "Multimedia collage",
-        "heading_size": "h2",
-        "desktop_layout": "left",
-        "mobile_layout": "collage",
-        "card_styles": "product-card-wrapper",
-        "color_scheme": "scheme-1",
-        "padding_top": 36,
-        "padding_bottom": 36
-      }
-    },
-    "video": {
-      "type": "video",
-      "settings": {
-        "heading": "",
-        "heading_size": "h1",
-        "enable_video_looping": false,
-        "video_url": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
-        "description": "",
-        "full_width": false,
-        "color_scheme": "scheme-1",
-        "padding_top": 36,
-        "padding_bottom": 36
-      }
-    },
-    "multicolumn": {
-      "type": "multicolumn",
-      "blocks": {
-        "column1": {
-          "type": "column",
-          "settings": {
-            "title": "Column",
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>",
-            "link_label": "",
-            "link": ""
-          }
-        },
-        "column2": {
-          "type": "column",
-          "settings": {
-            "title": "Column",
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>",
-            "link_label": "",
-            "link": ""
-          }
-        },
-        "column3": {
-          "type": "column",
-          "settings": {
-            "title": "Column",
-            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.</p>",
-            "link_label": "",
-            "link": ""
-          }
-        }
-      },
-      "block_order": [
-        "column1",
-        "column2",
-        "column3"
-      ],
-      "settings": {
-        "title": "",
-        "heading_size": "h1",
-        "image_width": "third",
-        "image_ratio": "adapt",
-        "button_label": "",
-        "button_link": "",
-        "columns_desktop": 3,
-        "column_alignment": "center",
-        "background_style": "none",
-        "color_scheme": "scheme-1",
-        "columns_mobile": "1",
-        "swipe_on_mobile": false,
-        "padding_top": 36,
-        "padding_bottom": 36
-      }
-    },
-    "17684709426227eb22": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_53ec596_hgenYQ": {
-          "type": "ai_gen_block_53ec596",
-          "settings": {
-            "left_content": "",
-            "right_content": "Theme store requirements\n\nCopy page MD\n\nOur Theme Store is a canvas for creativity, innovation, and merchant expression. We’re looking for unique, original submissions that push design boundaries, offer standout visual quality, and deliver delightful, engaging user experiences. Themes should be visually distinctive, professionally crafted, and empower merchants to tell their brand's story clearly and expressively. We value themes that not only meet merchants' functional business needs, but also actively inspire merchants and their customers, elevating online shopping experiences through thoughtful layouts, bold visuals, purposeful creativity, and intuitive, high-quality usability.\n\nThemes and presets published on the Shopify Theme Store must meet all requirements. If your submission misses any requirement, then it will be rejected and you'll need to make corrections before resubmitting.\n\nTest your theme thoroughly before submitting to ensure it meets functionality and quality standards. Poorly tested themes will be rejected without further review, and repeated issues may lead to suspension or permanent rejection.\n\nLearn about the theme review process and how to submit your theme to the Shopify Theme Store.",
-            "max_width": 1200,
-            "gap": 40,
-            "gap_mobile": 20,
-            "vertical_padding": 40,
-            "horizontal_padding": 20,
-            "sticky_offset": 0,
-            "content_bg_color": "#ffffff",
-            "content_padding": 20,
-            "border_radius": 0,
-            "desktop_width_percent": 100
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_53ec596_hgenYQ"
-      ],
-      "settings": {}
     }
   },
   "order": [
@@ -712,11 +563,6 @@
     "featured_product_main",
     "featured_product_4CqcCc",
     "featured_product_secondary",
-    "featured_product_tertiary",
-    "rich_text",
-    "collage",
-    "video",
-    "multicolumn",
-    "17684709426227eb22"
+    "featured_product_tertiary"
   ]
 }

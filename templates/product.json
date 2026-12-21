@@ -77,12 +77,27 @@
             "enable_color_swatches": true
           }
         },
+        "subscriptions_app_block_hDJgET": {
+          "type": "shopify://apps/subscriptions/blocks/app-block/a3bfe9ec-96f8-4508-a003-df608a36d2ad",
+          "settings": {
+            "widget_style": "card",
+            "widget_style_card_selector": "radio_button",
+            "subscription_policy_url": "",
+            "color_text_body": "#6D7175",
+            "dividers_color": "#8F8D8D",
+            "background_color": "#FFFFFF",
+            "border_thickness": 1,
+            "border_radius": 0,
+            "product": "{{product}}"
+          }
+        },
         "buy_buttons_xDC46N": {
           "type": "buy_buttons",
           "settings": {
             "show_quantity_selector": true,
             "show_dynamic_checkout": true,
-            "show_gift_card_recipient_form": true
+            "show_gift_card_recipient_form": true,
+            "show_pickup_availability": true
           }
         },
         "text_with_icon_gGABgA": {
@@ -165,6 +180,7 @@
         "stock_status_GjnGKz",
         "spacer_Ke6HaU",
         "variant_picker_jPrJfL",
+        "subscriptions_app_block_hDJgET",
         "buy_buttons_xDC46N",
         "text_with_icon_gGABgA",
         "text_with_icon_7j8QYK",
@@ -184,71 +200,17 @@
         "enable_sticky_columns": true,
         "enable_sticky_add_to_cart": true,
         "media_size": "media-size--medium",
-        "media_layout": "grid",
+        "media_layout": "carousel",
         "image_ratio": "standard",
         "enable_image_zoom": true,
         "show_sound_control": true,
+        "enable_video_autoplay": true,
         "enable_video_looping": true
       }
     },
-    "image_banner_VTjUPx": {
-      "type": "image-banner",
-      "blocks": {
-        "caption_GUtDWQ": {
-          "type": "caption",
-          "settings": {
-            "caption": "Short subheading",
-            "text_style": "subtitle",
-            "text_size": "medium"
-          }
-        },
-        "heading_3tcq36": {
-          "type": "heading",
-          "settings": {
-            "heading": "Image banner heading",
-            "heading_size": "large"
-          }
-        },
-        "text_diNwWi": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Use this section to highlight promotions, collections, or important content on your store.</p>"
-          }
-        },
-        "buttons_CiDAKF": {
-          "type": "buttons",
-          "settings": {
-            "button_label": "Shop now",
-            "button_link": "",
-            "button_style_secondary": false,
-            "button_label_2": "Learn more",
-            "button_link_2": "",
-            "button_style_secondary_2": true
-          }
-        }
-      },
-      "block_order": [
-        "caption_GUtDWQ",
-        "heading_3tcq36",
-        "text_diNwWi",
-        "buttons_CiDAKF"
-      ],
-      "name": "Image banner",
-      "settings": {
-        "width": "am-full-width",
-        "banner_height": 480,
-        "horizontal_alignment": "center",
-        "vertical_alignment": "center",
-        "content_offset_x": 0,
-        "content_offset_y": 0,
-        "image_desktop": "shopify://shop_images/71c871bedbfbf08ccd62eb04046dc1fd.png",
-        "overlay_opacity": 20,
-        "color_scheme": "scheme-4"
-      }
-    },
     "product_recommendations_BnqFWn": {
-      "type": "product-recommendations",
-      "name": "Product recommendations",
+      "type": "related-product",
+      "name": "Related product recommendations",
       "settings": {
         "color_scheme": "scheme-4",
         "heading": "You may also like",
@@ -259,11 +221,25 @@
         "enable_autoplay": true,
         "autoplay_interval": 4
       }
+    },
+    "complementary_product_cBpT4K": {
+      "type": "complementary-product",
+      "name": "t:sections.complementary-product.presets.name",
+      "settings": {
+        "color_scheme": "scheme-4",
+        "heading": "Pairs well with",
+        "subheading": "Complete your purchase with these complementary products.",
+        "products_to_show": 10,
+        "columns_mobile": "1",
+        "desktop_layout": "carousel",
+        "enable_autoplay": false,
+        "autoplay_interval": 4
+      }
     }
   },
   "order": [
     "main",
-    "image_banner_VTjUPx",
-    "product_recommendations_BnqFWn"
+    "product_recommendations_BnqFWn",
+    "complementary_product_cBpT4K"
   ]
 }

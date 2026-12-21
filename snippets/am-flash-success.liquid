@@ -1,15 +1,12 @@
 {% doc %}
-  am-flash-success
+  Renders a reusable success message using the global flash-message and flash-message--success styles.
+  Uses the translation key when provided; otherwise, uses the plain text.
 
-通用成功提示条（基于全局 .flash-message + .flash-message--success 风格）。
+  @param {string} [text_t] - The translation key for the success message (recommended)
+  @param {string} [text] - The fallback message when no translation key is provided
 
-Params:
-- text_t: 翻译 key（推荐）
-- text:   原始文案（fallback）
-
-用法示例：
-
-{% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
+  @example
+  {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
 {% enddoc %}
 
 {% liquid

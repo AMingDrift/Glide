@@ -12,33 +12,9 @@
     "main": {
       "type": "main-cart-items",
       "settings": {}
-    },
-    "cart-footer": {
-      "type": "main-cart-footer",
-      "blocks": {
-        "subtotal_7Xt8Me": {
-          "type": "subtotal",
-          "settings": {}
-        },
-        "buttons_3DHDga": {
-          "type": "buttons",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "subtotal_7Xt8Me",
-        "buttons_3DHDga"
-      ],
-      "disabled": true,
-      "settings": {
-        "color_scheme": "scheme-4",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
     }
   },
   "order": [
-    "main",
-    "cart-footer"
+    "main"
   ]
 }

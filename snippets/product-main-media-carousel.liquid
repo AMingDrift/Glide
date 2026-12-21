@@ -26,6 +26,8 @@
 <product-main-media-carousel
   class="product-main-media-carousel"
   data-enable-video-looping="{{ enable_video_looping }}"
+  data-enable-video-autoplay="{{ section.settings.enable_video_autoplay }}"
+  data-initial-media-id="{{ product.selected_or_first_available_variant.featured_media.id | default: product.featured_media.id }}"
 >
   <div class="product-main__viewer">
     <div class="product-main__thumbs" aria-label="{{ 'products.product.media.thumbnails_label' | t | escape }}">
@@ -134,12 +136,7 @@
           data-media-index="{{ forloop.index0 }}"
           data-media-id="{{ media.id }}"
         >
-          <div
-            class="product-main__hotspot{% if enable_image_zoom %} product-main__hotspot--zoom{% endif %}"
-            {% if enable_image_zoom %}
-              data-product-main-zoom-area
-            {% endif %}
-          ></div>
+          {% render 'product-media-zoom-trigger', media: media, enabled: enable_image_zoom %}
 
           {% if media.media_type == 'image' %}
             {%- assign image_alt = media.alt | default: product.title -%}
@@ -157,8 +154,14 @@
             {%- render 'product-main-video-player',
               media: media,
               media_index: forloop.index0,
-              enable_video_looping: enable_video_looping
+              enable_video_looping: enable_video_looping,
+              autoplay: false
             -%}
+          {% elsif media.media_type == 'external_video' %}
+            {% render 'product-main-external-video', media: media %}
+          {% elsif media.media_type == 'model' %}
+            {% render 'product-main-model', media: media %}
+            {% comment %} {% render 'product-main-xr', media: media, product_title: product.title %} {% endcomment %}
           {% else %}
             {{
               media
@@ -389,18 +392,6 @@
     object-fit: cover;
   }
 
-  .product-main__hotspot {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  .product-main__hotspot--zoom {
-    cursor: zoom-in;
-    pointer-events: auto;
-  }
-
   @media (hover: none), (pointer: coarse) {
     .product-main__viewer {
       cursor: auto;
@@ -410,10 +401,6 @@
       max-height: calc(100% - 16px);
     }
   }
-
-  .product-main .product-main__hotspot {
-    display: block;
-  }
 {% endstylesheet %}
 
 {% javascript %}
@@ -422,7 +409,6 @@
       super();
       this.currentIndex = 0;
       this.transitionToken = 0;
-      this.thumbScrollStep = 60;
       this.enableVideoLooping = false;
       this.viewer = null;
       this.thumbs = [];
@@ -435,7 +421,6 @@
 
     connectedCallback() {
       if (this.dataset.productMainMediaInitialized === 'true') return;
-      this.dataset.productMainMediaInitialized = 'true';
 
       this.viewer = this.querySelector('.product-main__viewer');
       this.thumbs = Array.from(this.querySelectorAll('.product-main__thumb'));
@@ -447,22 +432,33 @@
 
       const enableVideoLoopingAttr = this.dataset.enableVideoLooping;
       this.enableVideoLooping = enableVideoLoopingAttr === 'true' || enableVideoLoopingAttr === '1';
+      this.enableVideoAutoplay = this.dataset.enableVideoAutoplay !== 'false';
 
       if (!this.viewer || !this.thumbs.length || !this.mediaContainers.length) {
         return;
       }
+      this._events = new AbortController();
+      this.dataset.productMainMediaInitialized = 'true';
 
       this.initThumbCarousel();
       this.initThumbClickHandlers();
-      this.initVariantSync();
       this.handleMediaPlayback(-1, this.currentIndex);
+      this.initVariantSync();
     }
 
     disconnectedCallback() {
-      const productMain = this.closest('.product-main');
-      if (productMain) {
-        productMain.removeEventListener('product:variant-change', this.boundHandleVariantChange);
-      }
+      this._events?.abort();
+      this._events = null;
+
+      this.productMain?.removeEventListener('product:variant-change', this.boundHandleVariantChange);
+
+      this.mediaContainers.forEach((container) => {
+        container.querySelectorAll('video').forEach((video) => {
+          video.pause();
+        });
+      });
+
+      delete this.dataset.productMainMediaInitialized;
     }
 
     updateThumbArrows() {
@@ -478,44 +474,60 @@
     }
 
     initThumbCarousel() {
-      if (!this.thumbsViewport || !this.thumbsArrowUp || !this.thumbsArrowDown) return;
+      if (!this.thumbsViewport || !this.thumbsArrowUp || !this.thumbsArrowDown) {
+        return;
+      }
 
-      if (this.thumbs.length) {
-        const firstThumbRect = this.thumbs[0].getBoundingClientRect();
-        if (firstThumbRect.height) {
-          this.thumbScrollStep = firstThumbRect.height + 6;
+      const options = {
+        signal: this._events.signal,
+      };
+
+      this.thumbsViewport.addEventListener(
+        'dragstart',
+        (event) => {
+          event.preventDefault();
+        },
+        options
+      );
+
+      this.thumbsArrowUp.addEventListener(
+        'click',
+        () => {
+          if (this.thumbsArrowUp.classList.contains('is-disabled')) return;
+          this.setActive(this.prevIndex());
+        },
+        options
+      );
+
+      this.thumbsArrowDown.addEventListener(
+        'click',
+        () => {
+          if (this.thumbsArrowDown.classList.contains('is-disabled')) return;
+          this.setActive(this.nextIndex());
+        },
+        options
+      );
+
+      this.thumbsViewport.addEventListener(
+        'wheel',
+        (event) => {
+          if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            return;
+          }
+
+          event.preventDefault();
+
+          this.thumbsViewport.scrollBy({
+            top: event.deltaY,
+            left: 0,
+            behavior: 'auto',
+          });
+        },
+        {
+          ...options,
+          passive: false,
         }
-      }
-
-      this.thumbsArrowUp.addEventListener('click', () => {
-        if (this.thumbsArrowUp.classList.contains('is-disabled')) return;
-        this.setActive(this.prevIndex());
-      });
-
-      this.thumbsArrowDown.addEventListener('click', () => {
-        if (this.thumbsArrowDown.classList.contains('is-disabled')) return;
-        this.setActive(this.nextIndex());
-      });
-
-      const isDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-      if (isDesktop) {
-        this.thumbsViewport.addEventListener(
-          'wheel',
-          (event) => {
-            event.preventDefault();
-            this.thumbsViewport.scrollBy({
-              top: event.deltaY,
-              left: 0,
-              behavior: 'auto',
-            });
-          },
-          { passive: false }
-        );
-      }
-
-      this.thumbsViewport.addEventListener('scroll', () => this.updateThumbArrows());
-      window.addEventListener('resize', () => this.updateThumbArrows());
+      );
 
       this.updateThumbArrows();
     }
@@ -557,37 +569,52 @@
 
     handleMediaPlayback(prevIdx, currIdx) {
       this.mediaContainers.forEach((container, index) => {
-        const video = container.querySelector('.product-main__video');
-        const toggleBtn = this.querySelector('.product-main__video-toggle[data-media-index="' + index + '"]');
+        const active = index === currIdx;
+        const externalPlayer = container.querySelector('product-main-external-video');
 
-        if (toggleBtn) {
-          if (index === currIdx && video) {
-            toggleBtn.classList.add('is-active');
+        if (externalPlayer) {
+          if (active) {
+            externalPlayer.activate();
           } else {
-            toggleBtn.classList.remove('is-active');
-            toggleBtn.classList.remove('is-playing');
+            externalPlayer.pause();
           }
+        }
+
+        const video = container.querySelector('.product-main__video');
+        const toggleBtn = container.querySelector('[data-video-toggle]');
+
+        toggleBtn?.classList.toggle('is-active', active);
+
+        const modelPlayer = container.querySelector('product-main-model');
+
+        if (index === currIdx) {
+          modelPlayer?.activate();
+        } else {
+          modelPlayer?.pause();
         }
 
         if (!video) return;
 
-        try {
-          if (index === currIdx) {
-            // video.muted = true;
-            video.playsInline = true;
-            video.loop = !!this.enableVideoLooping;
-            const playPromise = video.play();
-            if (playPromise && playPromise.catch) {
-              playPromise.catch(() => {});
-            }
-            if (toggleBtn) toggleBtn.classList.add('is-playing');
-          } else {
-            video.loop = !!this.enableVideoLooping;
-            video.pause();
-            video.currentTime = 0;
-            if (toggleBtn) toggleBtn.classList.remove('is-playing');
+        video.loop = this.enableVideoLooping;
+        video.playsInline = true;
+
+        const player = container.querySelector('product-main-video-player');
+
+        if (active && this.enableVideoAutoplay) {
+          const promise = video.play();
+
+          promise?.catch(() => player?.syncPlaybackState());
+        } else {
+          video.pause();
+
+          if (!active) {
+            try {
+              video.currentTime = 0;
+            } catch {}
           }
-        } catch (e) {}
+        }
+
+        player?.syncPlaybackState();
       });
     }
 
@@ -671,17 +698,29 @@
     }
 
     initThumbClickHandlers() {
-      this.thumbs.forEach((btn, index) => {
-        btn.addEventListener('click', () => {
-          this.setActive(index);
-        });
+      this.thumbs.forEach((button, index) => {
+        button.addEventListener('click', () => this.setActive(index), { signal: this._events.signal });
       });
     }
 
     initVariantSync() {
-      const productMain = this.closest('.product-main');
-      if (!productMain) return;
-      productMain.addEventListener('product:variant-change', this.boundHandleVariantChange);
+      this.productMain = this.closest('.product-main');
+
+      if (!this.productMain) return;
+
+      this.productMain.addEventListener('product:variant-change', this.boundHandleVariantChange, {
+        signal: this._events.signal,
+      });
+
+      const initialMediaId = this.dataset.initialMediaId;
+
+      if (initialMediaId) {
+        this.handleVariantChange({
+          detail: {
+            featuredMediaId: initialMediaId,
+          },
+        });
+      }
     }
 
     handleVariantChange(event) {

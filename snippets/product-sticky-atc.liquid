@@ -1,21 +1,30 @@
-<div
+<am-product-sticky-atc
   class="product-sticky-atc"
   data-sticky-atc
+  inert
+  aria-hidden="true"
 >
   <div class="product-sticky-atc__backdrop"></div>
 
-  <div class="product-sticky-atc__inner">
+  <div
+    class="product-sticky-atc__inner"
+    data-product-update-region="sticky-atc-{{ section.id }}"
+  >
     <div class="product-sticky-atc__pill">
-      {%- if product != blank and product.featured_image -%}
+      {% liquid
+        assign current_variant = product.selected_or_first_available_variant
+        assign sticky_image = current_variant.featured_image | default: product.featured_image
+      %}
+
+      {% if sticky_image != blank %}
         <div class="product-sticky-atc__thumb">
           {{
-            product.featured_image
-            | image_url: width: 64, height: 64, crop: 'center'
+            sticky_image
+            | image_url: width: 128, height: 128, crop: 'center'
             | image_tag: class: 'product-sticky-atc__thumb-img', loading: 'lazy', data-sticky-atc-thumb: true
           }}
         </div>
-      {%- endif -%}
-
+      {% endif %}
       <div class="product-sticky-atc__info">
         {%- if product != blank -%}
           <div class="product-sticky-atc__title u-text-block" data-sticky-atc-title>
@@ -29,17 +38,11 @@
       </div>
 
       <div class="product-sticky-atc__actions">
-        {%- render 'product-main-buy-buttons',
-          product: product,
-          block: null,
-          section: section,
-          placeholder: false,
-          context: 'sticky'
-        -%}
+        {%- render 'product-main-buy-buttons', product: product, block: null, placeholder: false, context: 'sticky' -%}
       </div>
     </div>
   </div>
-</div>
+</am-product-sticky-atc>
 
 {% stylesheet %}
   .product-sticky-atc {
@@ -147,48 +150,110 @@
 
 {% javascript %}
   (() => {
-    const sticky = document.querySelector('[data-sticky-atc]');
-    if (!sticky) return;
-    const productMain = sticky.closest('.product-main');
-    if (!productMain) return;
+    if (customElements.get('am-product-sticky-atc')) return;
 
-    const titleEl = sticky.querySelector('[data-sticky-atc-title]');
-    const priceEl = sticky.querySelector('[data-sticky-atc-price]');
-    const thumbImg = sticky.querySelector('[data-sticky-atc-thumb]');
+    class AmProductStickyAtc extends HTMLElement {
+      connectedCallback() {
+        if (this.controller) return;
 
-    function updateThumbFromActiveMedia() {
-      if (!thumbImg) return;
+        this.root = this.closest('.product-main');
+        if (!this.root) return;
 
-      const activeMediaImg = productMain.querySelector(
-        '[data-product-main-main-media] .product-main__image.is-active img'
-      );
+        this.controller = new AbortController();
+        this.frame = 0;
 
-      if (!activeMediaImg) return;
+        const { signal } = this.controller;
+        const schedule = () => this.schedule();
 
-      thumbImg.src = activeMediaImg.currentSrc || activeMediaImg.src;
-      if (activeMediaImg.srcset) thumbImg.srcset = activeMediaImg.srcset;
-      if (activeMediaImg.sizes) thumbImg.sizes = activeMediaImg.sizes;
-      thumbImg.alt = activeMediaImg.alt || '';
+        window.addEventListener('scroll', schedule, {
+          passive: true,
+          signal,
+        });
+
+        window.addEventListener('resize', schedule, { signal });
+
+        this.root.addEventListener('product:rendered', schedule, {
+          signal,
+        });
+
+        this.root.addEventListener('load', schedule, {
+          capture: true,
+          signal,
+        });
+
+        document.addEventListener('shopify:section:reorder', schedule, {
+          signal,
+        });
+
+        this.observer = new ResizeObserver(schedule);
+        this.observer.observe(this.root);
+
+        const footer = document.querySelector('[data-sticky-atc-footer]');
+        if (footer) this.observer.observe(footer);
+
+        this.setVisible(false);
+        this.schedule();
+      }
+
+      disconnectedCallback() {
+        this.controller?.abort();
+        this.observer?.disconnect();
+
+        if (this.frame) cancelAnimationFrame(this.frame);
+
+        this.controller = null;
+        this.observer = null;
+        this.frame = 0;
+        this.root = null;
+
+        this.setVisible(false);
+      }
+
+      schedule() {
+        if (!this.controller || this.frame) return;
+
+        this.frame = requestAnimationFrame(() => {
+          this.frame = 0;
+          this.update();
+        });
+      }
+
+      setVisible(visible) {
+        this.classList.toggle('product-sticky-atc--visible', visible);
+        this.inert = !visible;
+        this.setAttribute('aria-hidden', String(!visible));
+      }
+
+      update() {
+        if (!this.isConnected || !this.root) return;
+
+        const anchor = this.root.querySelector('[data-sticky-atc-anchor]');
+        const footer = document.querySelector('[data-sticky-atc-footer]');
+
+        if (!anchor || !footer) {
+          this.setVisible(false);
+          return;
+        }
+
+        const height = window.innerHeight;
+
+        const offset = Array.from(document.querySelectorAll('.shopify-section[data-am-sticky-enabled="true"]')).reduce(
+          (sum, element) => sum + element.offsetHeight,
+          0
+        );
+
+        const buyRect = anchor.getBoundingClientRect();
+        const footerRect = footer.getBoundingClientRect();
+        const center = height / 2 + offset;
+
+        const inRange = center >= buyRect.top && center < footerRect.top;
+        const buyVisible = buyRect.top < height && buyRect.bottom > offset;
+        const footerVisible = footerRect.top < height && footerRect.bottom > 0;
+
+        this.setVisible(inRange && !buyVisible && !footerVisible);
+      }
     }
 
-    function updatePriceFromMain() {
-      if (!priceEl) return;
-
-      const activePriceInner = productMain.querySelector('[data-product-price] .product-main__price-inner');
-
-      if (!activePriceInner) return;
-
-      priceEl.innerHTML = activePriceInner.innerHTML;
-    }
-
-    function handleVariantChange(event) {
-      updateThumbFromActiveMedia();
-      updatePriceFromMain();
-    }
-
-    productMain.addEventListener('product:variant-change', handleVariantChange);
-
-    updateThumbFromActiveMedia();
-    updatePriceFromMain();
+    customElements.define('am-product-sticky-atc', AmProductStickyAtc);
   })();
 {% endjavascript %}

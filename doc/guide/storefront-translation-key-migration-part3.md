@@ -293,7 +293,7 @@
 | `sections/main-article.liquid` | 迁移作者文案与侧栏无障碍标签 Key；添加 `escape` | 用户确认本次源码及网页测试通过 |
 | `snippets/am-article-toc.liquid` | 将目录无障碍标签的硬编码兜底文案迁移为翻译 Key | 用户确认本次源码及网页测试通过 |
 | `am-article-toc` 内的 JavaScript | 检查固定界面文案及翻译传递需求 | 原记录为无需修改；未新增单独复核记录 |
-| `snippets/am-image-banner.liquid` | 检查固定前台文案及翻译引用 | 原记录为无需修改；未新增单独复核记录 |
+| `snippets/promo-banner.liquid` | 检查固定前台文案及翻译引用 | 原记录为无需修改；未新增单独复核记录 |
 | `snippets/am-article-comments.liquid` | 迁移评论标题 Key；标题与提交按钮添加 `escape` | 用户确认本次源码及网页测试通过 |
 | `snippets/am-article-related.liquid` | 检查固定前台文案及翻译引用 | 原记录为无需修改；未新增单独复核记录 |
 | `snippets/am-article-card.liquid` | 用户曾确认此前已重构 | 保留历史确认；未新增单独核查记录 |
@@ -351,7 +351,7 @@
 - 保留目录生成、滚动定位、活动项标记和主题编辑器事件逻辑。
 - CSS 未单独记录核查结果。
 
-### Am-image-banner
+### promo-banner
 
 以下沿用历史核查结论，不扩展为所有调用方均已核查：
 
@@ -403,7 +403,7 @@
 | --- | --- |
 | `snippets/am-ratio-image.liquid` | 本记录中未提供源码，未单独核查 |
 | `snippets/am-article-toc.liquid` | 本轮迁移已由用户确认源码及网页测试通过；JavaScript 结论沿用原记录 |
-| `snippets/am-image-banner.liquid` | 原记录无需翻译修改；其他调用方未完成核查 |
+| `snippets/promo-banner.liquid` | 原记录无需翻译修改；其他调用方未完成核查 |
 | `snippets/am-social-icons.liquid` | 本记录中未提供源码，未单独核查 |
 | `snippets/am-article-comments.liquid` | 本轮迁移已由用户确认源码及网页测试通过 |
 | `snippets/am-pagination.liquid` | 本条记录范围内未单独核查 |

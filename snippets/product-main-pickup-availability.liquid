@@ -1,0 +1,122 @@
+{% doc %}
+  Renders pickup availability for the selected variant.
+
+  @param {variant} variant - Selected product variant
+  @param {string} instance_id - Unique purchase block identifier
+{% enddoc %}
+
+{% liquid
+  assign pickup_locations = variant.store_availabilities | where: 'pick_up_enabled', true
+  assign pickup_location = pickup_locations.first
+%}
+
+{% if pickup_location != blank %}
+  <div
+    class="product-pickup"
+    data-pickup-availability
+    data-variant-id="{{ variant.id }}"
+  >
+    <span
+      class="product-pickup__icon {% if pickup_location.available %}product-pickup__icon--available{% else %}product-pickup__icon--unavailable{% endif %}"
+      aria-hidden="true"
+    >
+      {% if pickup_location.available %}
+        {% render 'icon-true' %}
+      {% else %}
+        {% render 'icon-false' %}
+      {% endif %}
+    </span>
+
+    <div class="product-pickup__content">
+      <p class="product-pickup__title">
+        {% if pickup_location.available %}
+          {{ 'products.pickup.available_at' | t: location: pickup_location.location.name | escape }}
+        {% else %}
+          {{ 'products.pickup.unavailable_at' | t: location: pickup_location.location.name | escape }}
+        {% endif %}
+      </p>
+
+      {% if pickup_location.available and pickup_location.pick_up_time != blank %}
+        <p class="product-pickup__time">
+          {{ pickup_location.pick_up_time | escape }}
+        </p>
+      {% endif %}
+
+      {% if pickup_location.available %}
+        {% capture pickup_drawer_id %}PickupDrawer-{{ section.id }}-{{ instance_id }}-{{ variant.id }}{% endcapture %}
+
+        {% render 'product-pickup-drawer',
+          availability: pickup_location,
+          variant: variant,
+          drawer_id: pickup_drawer_id
+        %}
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .product-pickup {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .product-pickup__icon {
+    display: inline-flex;
+    flex: 0 0 20px;
+    margin-top: 2px;
+  }
+
+  .product-pickup__icon svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .product-pickup__icon--available {
+    color: rgb(var(--color-success-rgb) / 1);
+  }
+
+  .product-pickup__icon--unavailable {
+    color: rgb(var(--color-error-rgb) / 1);
+  }
+
+  .product-pickup__content {
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .product-pickup__title,
+  .product-pickup__time {
+    margin: 0;
+  }
+
+  .product-pickup__time {
+    margin-top: 4px;
+  }
+
+  .product-pickup__trigger {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .product-pickup__trigger:disabled {
+    cursor: default;
+  }
+
+  .product-pickup__trigger:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+{% endstylesheet %}

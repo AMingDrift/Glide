@@ -1,0 +1,185 @@
+{% doc %}
+  Renders a controllable external video.
+
+  @param {external_video} [media] - Product external media
+  @param {string} [video_host] - Video provider
+  @param {string} [video_id] - Provider video ID
+  @param {boolean} [autoplay] - Enable autoplay
+  @param {boolean} [enable_video_looping] - Enable looping
+  @param {string} [video_title] - Accessible title
+{% enddoc %}
+
+{%- liquid
+  assign resolved_host = video_host | default: media.host
+  assign resolved_id = video_id | default: media.external_id
+  assign resolved_autoplay = autoplay | default: section.settings.enable_video_autoplay, allow_false: true | default: true, allow_false: true
+  assign resolved_loop = enable_video_looping | default: false, allow_false: true
+
+  assign loop_value = 0
+  if resolved_loop
+    assign loop_value = 1
+  endif
+
+  assign frame_title = video_title | default: media.alt
+  if frame_title == blank
+    assign frame_title = 'products.product.media.play_video' | t
+  endif
+
+  assign safe_id = resolved_id | url_encode
+-%}
+
+<product-main-external-video
+  class="product-main-external-video"
+  data-host="{{ resolved_host | escape }}"
+  data-enable-video-autoplay="{{ resolved_autoplay }}"
+>
+  {% if media != blank %}
+    {% if resolved_host == 'youtube' %}
+      {% if resolved_loop %}
+        {{
+          media
+          | external_video_url: autoplay: 0, controls: 1, enablejsapi: 1, playsinline: 1, loop: 1, playlist: resolved_id
+          | external_video_tag: class: 'product-main-external-video__frame', loading: 'lazy', title: frame_title
+        }}
+      {% else %}
+        {{
+          media
+          | external_video_url: autoplay: 0, controls: 1, enablejsapi: 1, playsinline: 1
+          | external_video_tag: class: 'product-main-external-video__frame', loading: 'lazy', title: frame_title
+        }}
+      {% endif %}
+
+    {% elsif resolved_host == 'vimeo' %}
+      {{
+        media
+        | external_video_url: autoplay: 0, controls: 1, playsinline: 1, loop: loop_value
+        | external_video_tag: class: 'product-main-external-video__frame', loading: 'lazy', title: frame_title
+      }}
+    {% endif %}
+
+  {% elsif resolved_host == 'youtube' and resolved_id != blank %}
+    <iframe
+      class="product-main-external-video__frame"
+      src="https://www.youtube.com/embed/{{ safe_id }}?autoplay=0&amp;controls=1&amp;enablejsapi=1&amp;playsinline=1{% if resolved_loop %}&amp;loop=1&amp;playlist={{ safe_id }}{% endif %}"
+      title="{{ frame_title | escape }}"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen
+      loading="lazy"
+    ></iframe>
+
+  {% elsif resolved_host == 'vimeo' and resolved_id != blank %}
+    <iframe
+      class="product-main-external-video__frame"
+      src="https://player.vimeo.com/video/{{ safe_id }}?autoplay=0&amp;controls=1&amp;playsinline=1&amp;loop={{ loop_value }}"
+      title="{{ frame_title | escape }}"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen
+      loading="lazy"
+    ></iframe>
+  {% endif %}
+</product-main-external-video>
+
+{% stylesheet %}
+  .product-main-external-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .product-main-external-video__frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .product-main__media-grid-item > .product-main-external-video {
+    position: absolute;
+    inset: 0;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class ProductMainExternalVideoElement extends HTMLElement {
+    connectedCallback() {
+      if (this._events) return;
+
+      this.frame = this.querySelector('iframe');
+
+      if (!this.frame) return;
+
+      this._events = new AbortController();
+      this._pauseRequested = true;
+
+      this.frame.addEventListener(
+        'load',
+        () => {
+          if (this._pauseRequested) {
+            this.pause();
+          }
+        },
+        {
+          signal: this._events.signal,
+        }
+      );
+
+      if (!this.closest('product-main-media-carousel, media-zoom-modal')) {
+        this.activate();
+      }
+    }
+
+    disconnectedCallback() {
+      this.pause();
+
+      this._events?.abort();
+      this._events = null;
+    }
+
+    pause() {
+      this._pauseRequested = true;
+
+      const frame = this.frame || this.querySelector('iframe');
+
+      if (!frame?.contentWindow) return;
+
+      const origin = new URL(frame.src, window.location.href).origin;
+
+      const message =
+        this.dataset.host === 'youtube'
+          ? {
+              event: 'command',
+              func: 'pauseVideo',
+              args: [],
+            }
+          : {
+              method: 'pause',
+            };
+
+      frame.contentWindow.postMessage(JSON.stringify(message), origin);
+    }
+
+    activate() {
+      this._pauseRequested = false;
+
+      if (this.dataset.enableVideoAutoplay === 'false') return;
+
+      const frame = this.frame || this.querySelector('iframe');
+
+      if (!frame) return;
+
+      const url = new URL(frame.src, window.location.href);
+
+      url.searchParams.set('autoplay', '1');
+
+      url.searchParams.set(this.dataset.host === 'youtube' ? 'mute' : 'muted', '1');
+
+      frame.src = url.href;
+    }
+  }
+
+  if (!customElements.get('product-main-external-video')) {
+    customElements.define('product-main-external-video', ProductMainExternalVideoElement);
+  }
+{% endjavascript %}

@@ -1,7 +1,8 @@
 {% doc %}
-  am-article-toc
-- Renders the article table of contents for am-main-article
-- Includes its own CSS and JS (Web Component)
+  Renders the article table of contents for am-main-article.
+  Includes its own CSS and JavaScript as a Web Component.
+
+  @param {block} block - The table of contents block containing heading and heading-level settings
 
   @example
   {% render 'am-article-toc', block: block %}
@@ -98,7 +99,7 @@
       var offset = 0;
       var selectors = [
         '.am-header-section[data-am-sticky-enabled="true"]',
-        '.announcement-bar-section--v2[data-am-sticky-enabled="true"]',
+        '.announcement-bar-section[data-am-sticky-enabled="true"]',
       ];
 
       selectors.forEach(function (selector) {

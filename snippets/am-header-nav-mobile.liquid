@@ -4,13 +4,11 @@
   @param {linklist} menu - The selected navigation menu.
   @param {boolean} enable_country - Whether to show the country selector.
   @param {boolean} enable_language - Whether to show the language selector.
-  @param {boolean} show_account_icon - Whether to show the account link.
 {% enddoc %}
 
 {% liquid
   assign enable_country = enable_country | default: false
   assign enable_language = enable_language | default: false
-  assign show_account_icon = show_account_icon | default: false
 %}
 
 {% if menu and menu.links and menu.links.size > 0 %}
@@ -54,28 +52,8 @@
         {% endfor %}
       </ul>
 
-      <div class="am-header-drawer-menu__panel-footer medium-hide large-up-hide">
-        {% if show_account_icon %}
-          <div class="am-header-drawer-menu__panel-footer-account">
-            <a
-              href="{% if customer %}{{ routes.account_url | escape }}{% else %}{{ routes.account_login_url | escape }}{% endif %}"
-              class="am-header-drawer-menu__footer-link am-header-drawer-menu__footer-link--account"
-            >
-              <span class="am-header-drawer-menu__footer-link-icon">
-                {% render 'icon-account' %}
-              </span>
-              <span class="am-header-drawer-menu__footer-link-label">
-                {% if customer %}
-                  {{ 'customer.account.title' | t | escape }}
-                {% else %}
-                  {{ 'customer.login.title' | t | escape }}
-                {% endif %}
-              </span>
-            </a>
-          </div>
-        {% endif %}
-
-        {% if enable_country or enable_language %}
+      {% if enable_country or enable_language %}
+        <div class="am-header-drawer-menu__panel-footer medium-hide large-up-hide">
           <div class="am-header-drawer-menu__panel-footer-localization">
             {% render 'am-localization-selector',
               enable_country: enable_country,
@@ -83,8 +61,8 @@
               context: 'drawer'
             %}
           </div>
-        {% endif %}
-      </div>
+        </div>
+      {% endif %}
     </div>
 
     {% for link in menu.links %}
@@ -108,7 +86,12 @@
               </span>
             </button>
             <div class="am-header-drawer-menu__title">
-              {{ link.title | escape }}
+              <a
+                href="{{ link.url | escape }}"
+                class="am-header-drawer-menu__title-link"
+              >
+                {{ link.title | escape }}
+              </a>
             </div>
           </header>
 
@@ -163,7 +146,12 @@
                   </span>
                 </button>
                 <div class="am-header-drawer-menu__title">
-                  {{ child_link.title | escape }}
+                  <a
+                    href="{{ child_link.url | escape }}"
+                    class="am-header-drawer-menu__title-link"
+                  >
+                    {{ child_link.title | escape }}
+                  </a>
                 </div>
               </header>
 
@@ -272,32 +260,6 @@
     gap: 0.5rem;
   }
 
-  .am-header-drawer-menu__footer-link {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    text-decoration: none;
-    color: rgba(var(--color-foreground), 0.9);
-    font-size: var(--body-font-size);
-  }
-
-  .am-header-drawer-menu__footer-link-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .am-header-drawer-menu__footer-link-icon svg {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .am-header-drawer-menu__footer-link-label {
-    line-height: 1.2;
-  }
-
   .am-header-drawer-menu__item {
     margin: 0;
   }
@@ -335,6 +297,14 @@
 
   .am-header__nav-parent-chevron--back .icon-chevron {
     transform: rotate(90deg);
+  }
+
+  .am-header-drawer-menu__title-link {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
   }
 
   @media (min-width: 768px) {

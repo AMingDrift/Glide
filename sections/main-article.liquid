@@ -2,10 +2,6 @@
   Default blog post
    TODO: 字体整改完成后单独实施并验收
 
-   1. Breadcrumbs
-      - 在文章主标题区域添加面包屑导航。
-      - 检查链接、移动端换行及与标题的间距。(Sports and Fitness没有反应到am-breadcrumb上)
-
    2. Sidebar 位置设置
       - 在主题编辑器中增加侧栏位于左侧或右侧的选项。
       - 默认保持当前右侧布局。
@@ -14,11 +10,9 @@
 
    本轮仅记录待办，不修改布局、交互或 schema。
 {% endcomment %}
-{% comment %} TODO: settings.color_scheme_announcement 使用错误 {% endcomment %}
 {%- liquid
   assign has_sidebar = section.settings.show_sidebar
   assign heading_align = section.settings.heading_alignment | default: 'left'
-  assign promo_color_scheme = settings.color_scheme_announcement | default: 'scheme-1'
 
   if heading_align == 'left'
     assign heading_text_align_class = 'u-text-left'
@@ -33,7 +27,7 @@
 -%}
 
 <article
-  class="am-main-article-wrapper"
+  class="{% render 'section-color-scheme', section: section, base_class: 'am-main-article-wrapper' %}"
   itemscope
   itemtype="https://schema.org/Article"
 >
@@ -61,13 +55,13 @@
       </div>
     {% endif %}
 
-    <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}">
+    <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}{% if has_sidebar and section.settings.sidebar_position == 'left' %} am-main-article__inner--sidebar-left{% endif %}">
       <am-sticky-columns
         data-min-width="1024"
         data-sticky-selectors='
           [
             ".am-header-section[data-am-sticky-enabled=\"true\"]",
-            ".announcement-bar-section--v2[data-am-sticky-enabled=\"true\"]"
+            ".announcement-bar-section[data-am-sticky-enabled=\"true\"]"
           ]
         '
         data-sticky-class="am-main-article__column--sticky"
@@ -136,7 +130,7 @@
                         assign promo_content_alignment = promo_horizontal
                       %}
 
-                      {% render 'am-image-banner',
+                      {% render 'promo-banner',
                         desktop_image: block.settings.promotion_image,
                         mobile_image: block.settings.promotion_image,
                         height_px: 240,
@@ -273,16 +267,13 @@
   }
 
   .am-main-article__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 40px;
+    row-gap: 30px;
+    align-items: start;
     width: 100%;
     margin-inline: auto;
-    display: grid;
-    column-gap: 40px;
-    align-items: flex-start;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  }
-
-  .am-main-article__inner--no-sidebar {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .am-main-article__inner > am-sticky-columns {
@@ -291,7 +282,8 @@
 
   .am-main-article__main,
   .am-main-article__sidebar {
-    align-self: flex-start;
+    min-width: 0;
+    align-self: start;
   }
 
   .am-main-article__header-wrapper {
@@ -351,10 +343,33 @@
     margin: 0;
   }
 
+  .am-article-related .article-card {
+    width: 100%;
+    max-width: none;
+  }
+
   @media screen and (min-width: 1024px) {
-    .am-main-article__main,
-    .am-main-article__sidebar {
-      align-self: flex-start;
+    .am-main-article__inner {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+      row-gap: 0;
+    }
+
+    .am-main-article__inner--sidebar-left {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
+
+    .am-main-article__inner--sidebar-left .am-main-article__main {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .am-main-article__inner--sidebar-left .am-main-article__sidebar {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .am-main-article__inner--no-sidebar {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .am-main-article__column--sticky {
@@ -363,20 +378,10 @@
   }
 
   @media screen and (max-width: 1023px) {
-    .am-main-article__inner {
-      grid-template-columns: 1fr;
-      row-gap: 30px;
-    }
-
     .am-main-article__main,
     .am-main-article__sidebar {
       position: static;
     }
-  }
-
-  .am-article-related .article-card {
-    width: 100%;
-    max-width: none;
   }
 {% endstylesheet %}
 
@@ -386,13 +391,26 @@
   "tag": "section",
   "settings": [
     {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "t:sections.all.settings.use_custom_color_scheme.label",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
       "type": "header",
       "content": "Breadcrumbs"
     },
     {
       "type": "checkbox",
       "id": "show_breadcrumbs",
-      "label": "Show breadcrumbs",
+      "label": "t:sections.all.settings.show_breadcrumbs.label",
       "default": true
     },
     {
@@ -442,6 +460,23 @@
       "id": "show_sidebar",
       "label": "t:sections.main-article.settings.show_sidebar.label",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "sidebar_position",
+      "label": "t:sections.main-article.settings.sidebar_position.label",
+      "default": "right",
+      "visible_if": "{{ section.settings.show_sidebar }}",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:sections.main-article.settings.sidebar_position.options.left.label"
+        },
+        {
+          "value": "right",
+          "label": "t:sections.main-article.settings.sidebar_position.options.right.label"
+        }
+      ]
     },
     {
       "type": "checkbox",

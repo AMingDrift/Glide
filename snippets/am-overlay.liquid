@@ -87,17 +87,9 @@
 
     var bodyLockCount = 0;
 
-    function getScrollbarWidth() {
-      return window.innerWidth - document.documentElement.clientWidth;
-    }
-
     function lockBodyScroll() {
       if (bodyLockCount === 0) {
-        var scrollBarWidth = getScrollbarWidth();
         document.body.classList.add('am-main-drawer-open');
-        if (scrollBarWidth > 0) {
-          document.body.style.paddingRight = scrollBarWidth + 'px';
-        }
       }
       bodyLockCount += 1;
     }
@@ -106,7 +98,6 @@
       bodyLockCount = Math.max(0, bodyLockCount - 1);
       if (bodyLockCount === 0) {
         document.body.classList.remove('am-main-drawer-open');
-        document.body.style.paddingRight = '';
       }
     }
 

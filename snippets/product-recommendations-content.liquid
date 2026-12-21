@@ -1,0 +1,212 @@
+{% doc %}
+  Renders a shared product recommendations component.
+
+  @param {object} section - Section configuration.
+  @param {product} product - Current product.
+  @param {object} recommendations - Recommendation results.
+  @param {string} intent - Recommendation intent.
+{% enddoc %}
+
+{% liquid
+  assign products_to_show = section.settings.products_to_show | default: 4 | at_most: 10
+%}
+
+{% if product != blank %}
+  <theme-product-recommendations
+    id="product-recommendations-{{ section.id }}"
+    class="product-recommendations color-{{ section.settings.color_scheme }} product-recommendations--mobile-cols-{{ section.settings.columns_mobile }} product-recommendations--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
+    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id | url_encode }}&amp;product_id={{ product.id }}&amp;limit={{ products_to_show }}&amp;intent={{ intent | escape }}"
+  >
+    {% if recommendations.performed? and recommendations.products_count > 0 %}
+      <div
+        class="product-recommendations__container"
+        data-recommendations-content
+      >
+        {% if section.settings.heading != blank or section.settings.subheading != blank %}
+          <div class="product-recommendations__header">
+            <div class="product-recommendations__header-text u-text-block">
+              {% if section.settings.heading != blank %}
+                <h2 class="product-recommendations__heading heading--small">
+                  {{ section.settings.heading | escape }}
+                </h2>
+              {% endif %}
+
+              {% if section.settings.subheading != blank %}
+                <p class="product-recommendations__subheading">
+                  {{ section.settings.subheading | escape }}
+                </p>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% capture carousel_items %}
+          {% for recommended_product in recommendations.products limit: products_to_show %}
+            {% render 'product-card',
+              product: recommended_product,
+              wrapper_class: 'carousel-core__item'
+            %}
+          {% endfor %}
+        {% endcapture %}
+
+        {% render 'list-layout-wrapper',
+          items_html: carousel_items,
+          namespace: 'product-recommendations',
+          section_id: section.id,
+          desktop_layout: section.settings.desktop_layout,
+          mobile_columns: section.settings.columns_mobile,
+          enable_autoplay: section.settings.enable_autoplay,
+          autoplay_interval: section.settings.autoplay_interval
+        %}
+      </div>
+    {% endif %}
+  </theme-product-recommendations>
+{% endif %}
+
+{% stylesheet %}
+  theme-product-recommendations.product-recommendations {
+    display: block;
+    width: 100%;
+  }
+
+  theme-product-recommendations.product-recommendations:empty {
+    display: none;
+  }
+
+  .product-recommendations__container {
+    padding: 32px 16px;
+  }
+
+  .product-recommendations__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .product-recommendations__header-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .product-recommendations__heading {
+    color: inherit;
+    margin: 0 0 0.35rem;
+  }
+
+  .product-recommendations__subheading {
+    color: inherit;
+    opacity: 0.8;
+    max-width: 40rem;
+    margin: 0;
+  }
+
+  .product-recommendations__carousel {
+    width: 100%;
+  }
+
+  .product-recommendations__viewport {
+    position: relative;
+  }
+
+  .product-recommendations__slider {
+    column-gap: 6px;
+  }
+
+  .product-recommendations .product-card {
+    width: min(260px, 70vw);
+  }
+
+  @media (min-width: 768px) {
+    .product-recommendations__container {
+      padding: 64px 3rem;
+    }
+
+    .product-recommendations__slider {
+      column-gap: 12px;
+    }
+
+    .product-recommendations .product-card {
+      width: 280px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .product-recommendations__header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('theme-product-recommendations')) {
+    customElements.define(
+      'theme-product-recommendations',
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.querySelector('[data-recommendations-content]') || this.loaded || this.loading) {
+            return;
+          }
+
+          if (this.observer) this.observer.disconnect();
+
+          if ('IntersectionObserver' in window) {
+            this.observer = new IntersectionObserver(
+              (entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return;
+
+                this.observer.disconnect();
+                this.load();
+              },
+              { rootMargin: '0px 0px 200px 0px' }
+            );
+
+            this.observer.observe(this);
+          } else {
+            this.load();
+          }
+        }
+
+        disconnectedCallback() {
+          this.observer?.disconnect();
+        }
+
+        async load() {
+          if (this.loading || this.loaded || !this.dataset.url) return;
+
+          this.loading = true;
+
+          try {
+            const response = await fetch(this.dataset.url);
+
+            if (!response.ok) {
+              throw new Error(String(response.status));
+            }
+
+            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+
+            const replacement = html.getElementById(this.id);
+            const content = replacement?.querySelector('[data-recommendations-content]');
+
+            if (!this.isConnected) return;
+
+            this.loaded = true;
+
+            if (!content) {
+              this.hidden = true;
+              return;
+            }
+
+            this.replaceChildren(content);
+          } catch {
+            if (this.isConnected) this.hidden = true;
+          } finally {
+            this.loading = false;
+          }
+        }
+      }
+    );
+  }
+{% endjavascript %}

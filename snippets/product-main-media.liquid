@@ -22,6 +22,7 @@
 
     {%- if section.settings.enable_image_zoom -%}
       {%- render 'media-zoom-modal',
+        product: product,
         section_id: section.id,
         scheme_id: section.settings.color_scheme,
         root_selector: '.product-main',
@@ -41,6 +42,7 @@
 
     {%- if section.settings.enable_image_zoom -%}
       {%- render 'media-zoom-modal',
+        product: product,
         section_id: section.id,
         scheme_id: section.settings.color_scheme,
         root_selector: '.product-main',

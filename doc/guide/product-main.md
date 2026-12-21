@@ -2,7 +2,7 @@
 
 - 统一使用 product-main 作为产品主信息区组件的根 class：
   - section 外壳：<section class="product-main main-product-v2 page-width-v2" ...>
-  - 其它 section 可以通过组合语义类扩展：product-main featured-product-v2 page-width-v2。
+  - 其它 section 可以通过组合语义类扩展：product-main featured-product page-width-v2。
 
 - 内容结构与样式由 snippets/product-main-content.liquid 提供：
   - 布局：.product-main**inner + .product-main**media-column + .product-main**info-column + .product-main**column--sticky

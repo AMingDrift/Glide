@@ -1,0 +1,32 @@
+{% doc %}
+  Renders lazy modal media templates.
+
+  @param {product} product - Product
+{% enddoc %}
+
+{% for media in product.media %}
+  <template
+    data-zoom-template
+    data-media-id="{{ media.id }}"
+    data-media-type="{{ media.media_type }}"
+    data-preview="{{ media.preview_image | image_url: width: 1600 }}"
+  >
+    {% case media.media_type %}
+      {% when 'image' %}
+        {{
+          media
+          | image_url: width: 2400
+          | image_tag: class: 'media-zoom-modal__image', loading: 'eager', draggable: 'false'
+        }}
+
+      {% when 'video' %}
+        {% render 'product-main-video-player', media: media, media_index: forloop.index0, autoplay: false %}
+
+      {% when 'external_video' %}
+        {% render 'product-main-external-video', media: media %}
+
+      {% when 'model' %}
+        {% render 'product-main-model', media: media %}
+    {% endcase %}
+  </template>
+{% endfor %}

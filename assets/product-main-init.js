@@ -1,43 +1,36 @@
-// assets/product-main-init.js
+// product-main-init.js
 
 (function () {
-  function initProductMainSections() {
-    // 选中所有带 data-has-variants 的 product-main section
-    var sections = document.querySelectorAll(".product-main[data-has-variants]");
-    if (!sections.length) return;
+  if (window.productMainInitRegistered) return;
+  window.productMainInitRegistered = true;
 
-    sections.forEach(function (sectionEl) {
-      // 避免重复初始化
-      if (sectionEl.dataset.productMainInitialized === "true") {
-        return;
-      }
+  function initializeSections() {
+    if (typeof window.ProductMain?.init !== "function") return;
 
-      // 调用全局 ProductMain.init 做变体切换、价格更新等逻辑
-      if (window.ProductMain && typeof window.ProductMain.init === "function") {
-        try {
-          window.ProductMain.init(sectionEl);
-        } catch (e) {
-          console.error("Error initializing product main section", e);
+    document.querySelectorAll(".product-main[data-has-variants]").forEach((root) => {
+      if (root.dataset.productMainInitialized === "true") return;
+
+      try {
+        if (window.ProductMain.init(root) === true) {
+          root.dataset.productMainInitialized = "true";
         }
+      } catch (error) {
+        console.error("[product-main] initialization failed", error);
       }
-
-      sectionEl.dataset.productMainInitialized = "true";
     });
   }
 
-  // 首次加载
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initProductMainSections);
+    document.addEventListener("DOMContentLoaded", initializeSections, { once: true });
   } else {
-    initProductMainSections();
+    initializeSections();
   }
 
-  // Theme Editor 中 section 相关事件
-  document.addEventListener("shopify:section:load", function () {
-    initProductMainSections();
+  window.addEventListener("load", initializeSections, {
+    once: true,
   });
 
-  document.addEventListener("shopify:section:reorder", function () {
-    initProductMainSections();
-  });
+  document.addEventListener("shopify:section:load", initializeSections);
+
+  document.addEventListener("shopify:section:reorder", initializeSections);
 })();
