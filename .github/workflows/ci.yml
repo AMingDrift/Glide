@@ -37,3 +37,13 @@ jobs:
           client_secret: ${{ secrets.SHOP_CLIENT_SECRET }}
           store: ${{ secrets.SHOP_STORE }}
           password: ${{ secrets.SHOP_PASSWORD }}
+          lhci_github_token: ${{ secrets.GITHUB_TOKEN }}
+          # 如果想先让当前 0.87 分的产品页通过 CI，可开启下方这一行：
+          # lhci_min_score_accessibility: 0.85
+
+      - name: Upload Lighthouse Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
