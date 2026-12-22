@@ -185,6 +185,11 @@
                         {%- if v.compare_at_price > v.price -%}
                           <span class="product-main__price-current">
                             {{ v.price | money }}
+                            {% if cart.taxes_included %}
+                              <span class="product-main__tax-note">
+                                {{- 'products.product.taxes_included' | t | escape -}}
+                              </span>
+                            {% endif %}
                           </span>
                           <span class="product-main__price-compare">
                             {{ v.compare_at_price | money }}
@@ -192,6 +197,11 @@
                         {%- else -%}
                           <span class="product-main__price-current">
                             {{ v.price | money }}
+                            {% if cart.taxes_included %}
+                              <span class="product-main__tax-note">
+                                {{- 'products.product.taxes_included' | t | escape -}}
+                              </span>
+                            {% endif %}
                           </span>
                         {%- endif -%}
                         {%- if v.unit_price_measurement -%}
