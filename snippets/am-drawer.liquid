@@ -123,14 +123,18 @@
     --am-drawer-transform-closed: translate3d(calc(100% + 1.5rem), 0, 0);
     transform: var(--am-drawer-transform-closed);
 
-    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
     border: 1px solid rgba(var(--color-foreground), 0.08);
     touch-action: none;
     will-change: transform;
+
+    visibility: hidden;
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.4s;
   }
 
   .am-main-drawer--open {
     transform: translate3d(0, 0, 0);
+    visibility: visible;
+    transition-delay: 0s, 0s;
   }
 
   .am-main-drawer__inner {
