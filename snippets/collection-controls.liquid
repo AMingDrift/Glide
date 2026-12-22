@@ -214,8 +214,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem 1rem;
     align-items: center;
+    gap: 0.75rem 1rem;
   }
 
   .collection-controls__top-left,
@@ -226,16 +226,18 @@
     gap: 1.5rem;
   }
 
-  .collection-controls__filter-icon {
+  .collection-controls__filter-icon,
+  .collection-controls__view-button,
+  .collection-controls__view-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
   .collection-controls__filter-icon-svg {
+    display: block;
     width: 1rem;
     height: 1rem;
-    display: block;
   }
 
   .collection-controls__product-count {
@@ -266,25 +268,12 @@
     gap: 0.25rem;
   }
 
-  .collection-controls__view-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
   .collection-controls__view-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 1rem;
     height: 1rem;
   }
 
-  .collection-controls__view-button[aria-pressed='true'] {
-    background-color: rgba(var(--color-foreground), 0.08);
-    color: rgba(var(--color-button, var(--color-foreground)), 1);
-  }
-
+  .collection-controls__view-button[aria-pressed='true'],
   .collection-controls__view-button[aria-pressed='true']:hover {
     background-color: rgba(var(--color-foreground), 0.08);
     color: rgba(var(--color-button, var(--color-foreground)), 1);
@@ -302,9 +291,10 @@
 
   .collection-controls__filters {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
-    gap: 0.75rem 1rem;
     align-items: flex-start;
+    gap: 0.75rem 1rem;
   }
 
   .collection-controls__filters--collapsed {
@@ -312,8 +302,8 @@
   }
 
   .collection-controls__filter {
-    flex: 0 0 auto;
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: stretch;
   }
 
@@ -334,7 +324,6 @@
   .collection-controls__filter-options--select .collection-controls__select-wrap::after {
     content: '';
     position: absolute;
-    pointer-events: none;
     right: 0.85rem;
     width: 0.6rem;
     height: 0.35rem;
@@ -343,20 +332,19 @@
     border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.7);
     border-radius: 0 0 0.15rem 0.15rem;
     transform: translateY(-10%);
+    pointer-events: none;
   }
 
   .collection-controls__filter-options--select select {
     min-width: 180px;
     padding: 0.35rem 2.1rem 0.35rem 0.8rem;
-    border-radius: 999px;
     border: 1px solid rgba(var(--color-foreground), 0.18);
+    border-radius: 999px;
     background-color: rgba(var(--color-background), 1);
     color: rgba(var(--color-foreground), 1);
     font-size: var(--body-font-size);
     line-height: 1.4;
     appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
     cursor: pointer;
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
@@ -404,11 +392,6 @@
     .collection-controls__top-right {
       gap: 1rem;
     }
-
-    .collection-controls__filter {
-      flex: 1 1 45%;
-      max-width: none;
-    }
   }
 
   @media (max-width: 767px) {
@@ -417,38 +400,8 @@
     }
 
     .collection-controls__top-row {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.5rem;
-    }
-
-    .collection-controls__top-left,
-    .collection-controls__top-right {
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .collection-controls__view-toggle {
-      display: none;
-    }
-
-    .collection-controls__filter {
-      flex: 1 1 auto;
-      width: 100%;
-      max-width: 100%;
-    }
-
-    .collection-controls__active-facets-row {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .collection-controls__top-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
       gap: 0.5rem;
     }
 
@@ -465,9 +418,10 @@
     .collection-controls__top-right {
       grid-column: 2;
       grid-row: 1;
-      justify-content: flex-end;
       flex-wrap: nowrap;
+      justify-content: flex-end;
       min-width: 0;
+      gap: 0.75rem;
     }
 
     .collection-controls__product-count {
@@ -475,20 +429,14 @@
       grid-row: 2;
       justify-self: start;
     }
-  }
 
-  @media (max-width: 1024px) {
-    .collection-controls__filters {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 0.75rem 1rem;
+    .collection-controls__view-toggle {
+      display: none;
     }
 
-    .collection-controls__filter {
-      flex: 0 0 auto;
-      width: auto;
-      max-width: none;
+    .collection-controls__active-facets-row {
+      flex-direction: column;
+      align-items: flex-start;
     }
   }
 {% endstylesheet %}
