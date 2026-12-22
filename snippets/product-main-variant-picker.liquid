@@ -218,9 +218,11 @@
                     <span
                       class="variant-picker__swatch"
                       {% if swatch_image != blank %}
-                        style="background-image: url({{ swatch_image | file_url }}); background-size: cover; background-position: center;"
+                        style="background-image: url('{{ swatch_image | file_url | escape }}'); background-size: cover; background-position: center;"
                       {% elsif swatch_color != blank %}
-                        style="background-color: {{ swatch_color }};"
+                        style="background-color: {{ swatch_color | escape }};"
+                      {% elsif product.featured_image != blank %}
+                        style="background-image: url('{{ product.featured_image | image_url: width: 160 | escape }}'); background-size: cover; background-position: center;"
                       {% endif %}
                       aria-hidden="true"
                     ></span>
