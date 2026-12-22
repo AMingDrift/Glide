@@ -197,11 +197,6 @@
                         {%- else -%}
                           <span class="product-main__price-current">
                             {{ v.price | money }}
-                            {% if cart.taxes_included %}
-                              <span class="product-main__tax-note">
-                                {{- 'products.product.taxes_included' | t | escape -}}
-                              </span>
-                            {% endif %}
                           </span>
                         {%- endif -%}
                         {%- if v.unit_price_measurement -%}
@@ -209,6 +204,7 @@
                             {{ v.unit_price | unit_price_with_measurement: v.unit_price_measurement }}
                           </div>
                         {%- endif -%}
+                        {% render 'product-price-tax-note' %}
                       </div>
                     {%- endfor -%}
                   </div>
