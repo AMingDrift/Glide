@@ -30,102 +30,104 @@
   data-initial-media-id="{{ product.selected_or_first_available_variant.featured_media.id | default: product.featured_media.id }}"
 >
   <div class="product-main__viewer">
-    <div class="product-main__thumbs" aria-label="{{ 'products.product.media.thumbnails_label' | t | escape }}">
-      <button
-        type="button"
-        class="product-main__thumbs-arrow product-main__thumbs-arrow--up"
-        data-product-main-thumbs-arrow-up
-        aria-label="{{ 'products.product.media.scroll_thumbnails_up' | t | escape }}"
-      >
-        <svg
-          class="product-main__thumbs-arrow-icon product-main__thumbs-arrow-icon--up"
-          width="100%"
-          height="100%"
-          viewBox="0 0 6 14"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+    {% if product.media.size > 1 %}
+      <div class="product-main__thumbs" aria-label="{{ 'products.product.media.thumbnails_label' | t | escape }}">
+        <button
+          type="button"
+          class="product-main__thumbs-arrow product-main__thumbs-arrow--up"
+          data-product-main-thumbs-arrow-up
+          aria-label="{{ 'products.product.media.scroll_thumbnails_up' | t | escape }}"
         >
-          <path
-            d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          ></path>
-        </svg>
-      </button>
+          <svg
+            class="product-main__thumbs-arrow-icon product-main__thumbs-arrow-icon--up"
+            width="100%"
+            height="100%"
+            viewBox="0 0 6 14"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </button>
 
-      <div
-        class="product-main__thumbs-viewport"
-        data-product-main-thumbs-viewport
-      >
-        <div class="product-main__thumbs-track">
-          {%- for media in product.media -%}
-            {%- assign thumbnail_alt = media.alt | default: product.title -%}
+        <div
+          class="product-main__thumbs-viewport"
+          data-product-main-thumbs-viewport
+        >
+          <div class="product-main__thumbs-track">
+            {%- for media in product.media -%}
+              {%- assign thumbnail_alt = media.alt | default: product.title -%}
 
-            <button
-              type="button"
-              class="product-main__thumb{% if forloop.first %} is-active{% endif %}"
-              data-media-index="{{ forloop.index0 }}"
-              data-media-id="{{ media.id }}"
-              aria-label="{{ thumbnail_alt | escape }}"
-            >
-              <span class="product-main__thumb-inner">
-                {% if media.media_type == 'image' %}
-                  {{
-                    media
-                    | image_url: width: 160
-                    | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: thumbnail_alt
-                  }}
-                {% else %}
-                  {{
-                    media.preview_image
-                    | image_url: width: 160
-                    | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: thumbnail_alt
-                  }}
+              <button
+                type="button"
+                class="product-main__thumb{% if forloop.first %} is-active{% endif %}"
+                data-media-index="{{ forloop.index0 }}"
+                data-media-id="{{ media.id }}"
+                aria-label="{{ thumbnail_alt | escape }}"
+              >
+                <span class="product-main__thumb-inner">
+                  {% if media.media_type == 'image' %}
+                    {{
+                      media
+                      | image_url: width: 160
+                      | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: thumbnail_alt
+                    }}
+                  {% else %}
+                    {{
+                      media.preview_image
+                      | image_url: width: 160
+                      | image_tag: class: 'product-main__thumb-image', loading: 'lazy', alt: thumbnail_alt
+                    }}
 
-                  {% if media.media_type == 'video' %}
-                    <span class="product-main__thumb-play" aria-hidden="true">
-                      <svg
-                        class="product-main__thumb-play-icon"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path d="M8 5.5C8 4.59 8.99 4.05 9.75 4.56l9.5 6.5c0.67 0.46 0.67 1.42 0 1.88l-9.5 6.5C8.99 19.95 8 19.41 8 18.5V5.5z"/>
-                      </svg>
-                    </span>
+                    {% if media.media_type == 'video' %}
+                      <span class="product-main__thumb-play" aria-hidden="true">
+                        <svg
+                          class="product-main__thumb-play-icon"
+                          viewBox="0 0 24 24"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path d="M8 5.5C8 4.59 8.99 4.05 9.75 4.56l9.5 6.5c0.67 0.46 0.67 1.42 0 1.88l-9.5 6.5C8.99 19.95 8 19.41 8 18.5V5.5z"/>
+                        </svg>
+                      </span>
+                    {% endif %}
                   {% endif %}
-                {% endif %}
-              </span>
-            </button>
-          {%- endfor -%}
+                </span>
+              </button>
+            {%- endfor -%}
+          </div>
         </div>
-      </div>
 
-      <button
-        type="button"
-        class="product-main__thumbs-arrow product-main__thumbs-arrow--down"
-        data-product-main-thumbs-arrow-down
-        aria-label="{{ 'products.product.media.scroll_thumbnails_down' | t | escape }}"
-      >
-        <svg
-          class="product-main__thumbs-arrow-icon product-main__thumbs-arrow-icon--down"
-          width="100%"
-          height="100%"
-          viewBox="0 0 6 14"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+        <button
+          type="button"
+          class="product-main__thumbs-arrow product-main__thumbs-arrow--down"
+          data-product-main-thumbs-arrow-down
+          aria-label="{{ 'products.product.media.scroll_thumbnails_down' | t | escape }}"
         >
-          <path
-            d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          ></path>
-        </svg>
-      </button>
-    </div>
+          <svg
+            class="product-main__thumbs-arrow-icon product-main__thumbs-arrow-icon--down"
+            width="100%"
+            height="100%"
+            viewBox="0 0 6 14"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M0.800293 12.7998L4.80029 6.7998L0.800293 0.799805"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </button>
+      </div>
+    {% endif %}
 
     <div class="product-main__image-wrapper {{ ratio_class }}" data-product-main-main-media>
       {%- for media in product.media -%}
