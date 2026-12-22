@@ -144,11 +144,6 @@
                       {%- if current_variant.compare_at_price > current_variant.price -%}
                         <span class="product-main__price-current">
                           {{ current_variant.price | money }}
-                          {% if cart.taxes_included %}
-                            <span class="product-main__tax-note">
-                              {{- 'products.product.taxes_included' | t | escape -}}
-                            </span>
-                          {% endif %}
                         </span>
                         <span class="product-main__price-compare">
                           {{ current_variant.compare_at_price | money }}
@@ -156,11 +151,6 @@
                       {%- else -%}
                         <span class="product-main__price-current">
                           {{ current_variant.price | money }}
-                          {% if cart.taxes_included %}
-                            <span class="product-main__tax-note">
-                              {{- 'products.product.taxes_included' | t | escape -}}
-                            </span>
-                          {% endif %}
                         </span>
                       {%- endif -%}
                       {%- if current_variant.unit_price_measurement -%}
@@ -171,6 +161,7 @@
                           }}
                         </div>
                       {%- endif -%}
+                      {% render 'product-price-tax-note' %}
                     </div>
                   {%- endif -%}
                 </div>
@@ -185,11 +176,6 @@
                         {%- if v.compare_at_price > v.price -%}
                           <span class="product-main__price-current">
                             {{ v.price | money }}
-                            {% if cart.taxes_included %}
-                              <span class="product-main__tax-note">
-                                {{- 'products.product.taxes_included' | t | escape -}}
-                              </span>
-                            {% endif %}
                           </span>
                           <span class="product-main__price-compare">
                             {{ v.compare_at_price | money }}
