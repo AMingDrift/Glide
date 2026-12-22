@@ -482,6 +482,21 @@
       justify-self: start;
     }
   }
+
+  @media (max-width: 1024px) {
+    .collection-controls__filters {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.75rem 1rem;
+    }
+
+    .collection-controls__filter {
+      flex: 0 0 auto;
+      width: auto;
+      max-width: none;
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
