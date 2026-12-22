@@ -200,6 +200,13 @@
       {% endif %}
     </div>
   {% endif %}
+  {% assign collection_drawer_id = 'CollectionFiltersDrawer-'
+    | append: section.id
+    | append: '-'
+    | append: collection.id
+  %}
+
+  {% render 'collection-filter-drawer', drawer_id: collection_drawer_id, collection: collection %}
 </collection-controls>
 
 {% stylesheet %}
