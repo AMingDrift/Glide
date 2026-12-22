@@ -321,12 +321,12 @@
     },
     "controls": {
       "product_count_all": {
-        "one": "Showing {{ count }} product",
-        "other": "Showing {{ count }} products"
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
       },
       "product_count_partial": {
-        "one": "Showing {{ count }} of {{ total }} products",
-        "other": "Showing {{ count }} of {{ total }} products"
+        "one": "{{ count }} of {{ total }} products",
+        "other": "{{ count }} of {{ total }} products"
       },
       "filter": "Filter",
       "sort_by": "Sort by",
