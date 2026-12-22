@@ -144,6 +144,11 @@
                       {%- if current_variant.compare_at_price > current_variant.price -%}
                         <span class="product-main__price-current">
                           {{ current_variant.price | money }}
+                          {% if cart.taxes_included %}
+                            <span class="product-main__tax-note">
+                              {{- 'products.product.taxes_included' | t | escape -}}
+                            </span>
+                          {% endif %}
                         </span>
                         <span class="product-main__price-compare">
                           {{ current_variant.compare_at_price | money }}
