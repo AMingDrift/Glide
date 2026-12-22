@@ -456,6 +456,43 @@
       align-items: flex-start;
     }
   }
+  .collection-controls > .am-main-drawer {
+    display: none;
+  }
+
+  @media (width < 768px) {
+    .collection-controls > .am-main-drawer {
+      display: flex;
+      touch-action: pan-y;
+    }
+
+    .collection-controls__top-left > .collection-controls__product-count {
+      display: none;
+    }
+
+    .collection-controls .collection-controls__view-toggle {
+      display: inline-flex;
+    }
+
+    .collection-controls [data-collection-drawer-slot] .collection-controls__filters--collapsed {
+      display: flex;
+    }
+
+    .collection-controls [data-collection-drawer-slot] .collection-controls__filters-wrapper {
+      gap: 1rem;
+    }
+
+    .collection-controls .am-main-drawer__close {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .collection-controls > .am-main-drawer {
+      transition: none;
+    }
+  }
 {% endstylesheet %}
 
 {% javascript %}
