@@ -187,7 +187,12 @@
             {% endif %}
           >
 
-          {% render 'am-flash-error' %}
+          <div
+            data-cart-form-error
+            data-fallback="{{ 'products.product.add_to_cart_error' | t | escape }}"
+          >
+            {% render 'am-flash-error' %}
+          </div>
           <div class="product-main__actions-row">
             <button
               {% if is_gift_card_product %}
@@ -235,7 +240,12 @@
             {% render 'product-gift-recipient', form: form, instance_id: recipient_instance_id %}
           {% endif %}
 
-          {% render 'am-flash-error' %}
+          <div
+            data-cart-form-error
+            data-fallback="{{ 'products.product.add_to_cart_error' | t | escape }}"
+          >
+            {% render 'am-flash-error' %}
+          </div>
           <div class="product-main__actions-row">
             {% if show_quantity_selector %}
               {% render 'am-quantity-input',
