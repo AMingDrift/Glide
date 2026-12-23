@@ -93,6 +93,9 @@
     {% if inputmode != blank %}
       inputmode="{{ inputmode | escape }}"
     {% endif %}
+    {% if maxlength != blank %}
+      maxlength="{{ maxlength | escape }}"
+    {% endif %}
     {% if has_error %}
       aria-invalid="true"
     {% endif %}
