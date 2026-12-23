@@ -117,10 +117,10 @@
       form.setAttribute("aria-busy", "true");
 
       try {
-        if (button) {
-          button.disabled = true;
-          utils?.showButtonSpinner?.(button);
-        }
+        loadingButtons.forEach((item) => {
+          item.disabled = true;
+          utils?.showButtonSpinner?.(item);
+        });
 
         const root = window.Shopify?.routes?.root || "/";
 
@@ -177,10 +177,10 @@
           form.setAttribute("aria-busy", previousBusy);
         }
 
-        if (button) {
-          button.disabled = previousDisabled || blocked;
-          utils?.hideButtonSpinner?.(button);
-        }
+        previousDisabledStates.forEach((disabled, item) => {
+          utils?.hideButtonSpinner?.(item);
+          item.disabled = disabled || blocked;
+        });
       }
     }
   }
