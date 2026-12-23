@@ -1,15 +1,25 @@
 {% doc %}
-  Renders an initially hidden error message for an Ajax product form.
+  Renders a reusable error message. Empty messages are initially hidden.
+
+  @param {string} [text_t] - Translation key for the message
+  @param {string} [text] - Plain text used when no translation key is provided
 {% enddoc %}
+
+{% liquid
+  assign resolved_text = text
+  if text_t != blank
+    assign resolved_text = text_t | t
+  endif
+%}
 
 <div
   class="am-flash-error flash-message flash-message--error"
-  data-cart-form-error
-  data-fallback="{{ 'products.product.add_to_cart_error' | t | escape }}"
   role="alert"
   aria-atomic="true"
   tabindex="-1"
-  hidden
+  {% if resolved_text == blank %}
+    hidden
+  {% endif %}
 >
   <span class="am-flash-error__icon" aria-hidden="true">
     <svg
@@ -25,10 +35,9 @@
     </svg>
   </span>
 
-  <p
-    class="am-flash-error__text u-text-block"
-    data-cart-form-error-text
-  ></p>
+  <p class="am-flash-error__text u-text-block">
+    {{ resolved_text | escape }}
+  </p>
 </div>
 
 {% stylesheet %}
