@@ -78,6 +78,8 @@
 
       const button = event.submitter || form.querySelector("[data-add-to-cart]");
 
+      this.clearError(form);
+
       if (button?.disabled || !form.reportValidity()) return;
 
       const formData = new FormData(form);
