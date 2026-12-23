@@ -137,11 +137,13 @@
       } catch (error) {
         console.error("Add to cart failed", error);
 
-        const fallback = form.querySelector("[data-cart-form-error]").dataset.fallback;
+        const fallback = form.querySelector("[data-cart-form-error]")?.dataset.fallback;
 
         this.showError(
           form,
-          error instanceof TypeError || error instanceof SyntaxError ? fallback : error.message || fallback,
+          fallback && (error instanceof TypeError || error instanceof SyntaxError)
+            ? fallback
+            : error.message || fallback || "",
         );
       } finally {
         this.submitting = false;
