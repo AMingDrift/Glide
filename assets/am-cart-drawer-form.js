@@ -181,6 +181,23 @@
           utils?.hideButtonSpinner?.(item);
           item.disabled = disabled || blocked;
         });
+
+        const errorRegion = form.querySelector("[data-cart-form-error] .am-flash-error:not([hidden])");
+
+        if (
+          errorRegion &&
+          productRoot?.querySelector("[data-gift-main-submit]") &&
+          form.closest("[data-sticky-atc-anchor]")
+        ) {
+          form.scrollIntoView({
+            block: "center",
+            behavior: "auto",
+          });
+
+          errorRegion.focus({
+            preventScroll: true,
+          });
+        }
       }
     }
   }
