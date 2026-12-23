@@ -28,9 +28,25 @@
 </am-search-view-all>
 
 {% stylesheet %}
-  .am-search-view-all-root .button {
+  .am-search-view-all-root {
+    display: block;
     width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .am-search-view-all-root .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     text-align: center;
+  }
+
+  .am-search-view-all-root .button[hidden] {
+    display: none !important;
   }
 {% endstylesheet %}
 
