@@ -1,0 +1,134 @@
+{% doc %}
+  Renders gift card recipient fields inside a product form.
+
+  @param {form} form - Product form
+  @param {string} instance_id - Unique field ID prefix
+{% enddoc %}
+
+{% liquid
+  assign recipient_checked = false
+  if form.email != blank or form.name != blank or form.message != blank
+    assign recipient_checked = true
+  endif
+%}
+
+<div class="product-main__gift-recipient">
+  <label class="checkbox-item product-main__gift-toggle">
+    <input
+      type="checkbox"
+      class="checkbox-item__input"
+      name="properties[__shopify_send_gift_card_to_recipient]"
+      value="true"
+      {% if recipient_checked %}
+        checked
+      {% endif %}
+    >
+    <span class="checkbox-item__text">
+      {{ 'gift_cards.recipient.checkbox' | t | escape }}
+    </span>
+  </label>
+
+  <fieldset
+    class="product-main__gift-recipient-fields"
+    {% unless recipient_checked %}
+      hidden
+      disabled
+    {% endunless %}
+  >
+    <legend class="product-main__gift-legend">
+      {{ 'gift_cards.recipient.checkbox' | t | escape }}
+    </legend>
+
+    <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
+      <div class="components-input">
+        <label class="components-input__label" for="{{ instance_id | escape }}-email">
+          {{ 'gift_cards.recipient.email_label' | t | escape }}
+        </label>
+
+        <input
+          class="components-input__field"
+          id="{{ instance_id | escape }}-email"
+          type="email"
+          name="properties[Recipient email]"
+          value="{{ form.email | escape }}"
+          autocomplete="email"
+          required
+        >
+      </div>
+
+      <div class="components-input">
+        <label class="components-input__label" for="{{ instance_id | escape }}-name">
+          {{ 'gift_cards.recipient.name_label' | t | escape }}
+        </label>
+
+        <input
+          class="components-input__field"
+          id="{{ instance_id | escape }}-name"
+          type="text"
+          name="properties[Recipient name]"
+          value="{{ form.name | escape }}"
+          autocomplete="name"
+          maxlength="255"
+        >
+      </div>
+    </div>
+
+    <div class="product-main__gift-recipient-row components-input">
+      <label class="components-input__label" for="{{ instance_id | escape }}-date">
+        {{ 'gift_cards.recipient.send_on_label' | t | escape }}
+      </label>
+
+      <input
+        class="components-input__field product-main__gift-date-input"
+        id="{{ instance_id | escape }}-date"
+        type="date"
+        name="properties[Send on]"
+        aria-describedby="{{ instance_id | escape }}-date-help"
+      >
+
+      <p class="components-input__help" id="{{ instance_id | escape }}-date-help">
+        {{ 'gift_cards.recipient.send_on_help' | t | escape }}
+      </p>
+    </div>
+
+    <div class="product-main__gift-recipient-row components-input">
+      <label class="components-input__label" for="{{ instance_id | escape }}-message">
+        {{ 'gift_cards.recipient.message_label' | t | escape }}
+      </label>
+
+      <textarea
+        class="components-input__field components-input__field--textarea"
+        id="{{ instance_id | escape }}-message"
+        name="properties[Message]"
+        rows="3"
+        maxlength="200"
+      >{{ form.message | escape }}</textarea>
+    </div>
+
+    <input
+      type="hidden"
+      name="properties[__shopify_offset]"
+      value=""
+      data-gift-offset
+    >
+  </fieldset>
+</div>
+
+{% stylesheet %}
+  fieldset.product-main__gift-recipient-fields {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .product-main__gift-legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+{% endstylesheet %}
