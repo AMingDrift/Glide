@@ -31,6 +31,10 @@
   assign placeholder_product_title = 'onboarding.product_title' | t
 %}
 
+{% if is_gift_card_product and show_gift_card_recipient_form %}
+  {% assign show_dynamic_checkout = false %}
+{% endif %}
+
 {% if is_placeholder %}
   {% if ctx == 'sticky' %}
     <am-product-buy-buttons class="product-main__buy">
