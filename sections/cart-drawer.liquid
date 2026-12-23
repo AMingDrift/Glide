@@ -1,8 +1,5 @@
 {% comment %}
-  TODO:添加gift_card send as gift后cart出现
-  添加
-  __shopify_send_gift_card_to_recipient:
-  __shopify_offset:
+  TODO:购物车显示内部属性 __shopify_send_gift_card_to_recipient 和 __shopify_offset 是正常提交所需的内部字段，不要从提交数据中删除。需要修改购物车的属性展示逻辑：隐藏所有以 _ 开头的属性，同时保留收件人邮箱、留言、发送日期等公开信息。购物车抽屉和购物车页面都要检查。
 {% endcomment %}
 
 {% capture cart_body %}
