@@ -17,6 +17,45 @@
       this.controller = null;
     }
 
+    clearError(form) {
+      const region = form.querySelector("[data-cart-form-error]");
+
+      if (!region) return;
+
+      region.hidden = true;
+      region.querySelector("[data-cart-form-error-text]").textContent = "";
+    }
+
+    showError(form, message) {
+      const region = form.querySelector("[data-cart-form-error]");
+
+      if (!region) return;
+
+      region.querySelector("[data-cart-form-error-text]").textContent = message;
+      region.hidden = false;
+    }
+
+    getErrorMessage(data) {
+      const messages = [];
+
+      const collect = (value, label = "") => {
+        if (typeof value === "string" && value.trim()) {
+          messages.push(label ? `${label}: ${value}` : value);
+        } else if (Array.isArray(value)) {
+          value.forEach((item) => collect(item, label));
+        } else if (value && typeof value === "object") {
+          Object.entries(value).forEach(([key, item]) => collect(item, key));
+        }
+      };
+
+      collect(data?.errors);
+      collect(data?.description);
+
+      if (!messages.length) collect(data?.message);
+
+      return [...new Set(messages)].join("\n");
+    }
+
     async onSubmit(event) {
       const form = event.target;
 
