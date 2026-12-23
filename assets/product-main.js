@@ -31,6 +31,7 @@ window.ProductMain = (function () {
     status.hidden = true;
     root.append(status);
 
+    // TODO: gift card send as a gift没有调用
     function setLoading(loading) {
       root.dataset.variantLoading = String(loading);
 
