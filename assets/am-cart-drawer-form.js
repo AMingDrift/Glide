@@ -83,6 +83,7 @@
       if (button?.disabled || !form.reportValidity()) return;
 
       const formData = new FormData(form);
+      formData.delete("inventory_quantity");
 
       formData.set("sections", "cart-drawer");
       formData.set("sections_url", window.location.pathname);
