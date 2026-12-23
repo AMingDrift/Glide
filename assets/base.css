@@ -738,6 +738,7 @@ ol {
   display: inline-flex; /* 或 flex，根据按钮本身布局需求调整 */
   align-items: center;
   justify-content: center;
+  column-gap: 0.5rem;
 }
 
 /* 6.4 按钮左侧 inline loading spinner */
