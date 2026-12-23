@@ -31,7 +31,6 @@ window.ProductMain = (function () {
     status.hidden = true;
     root.append(status);
 
-    // TODO: Sticky 按钮没有 loading 目前它代理主表单提交，loading 加在主表单按钮上，没有同步到 sticky。后续同步两个按钮的 loading 和禁用状态即可
     function setLoading(loading) {
       root.dataset.variantLoading = String(loading);
 
