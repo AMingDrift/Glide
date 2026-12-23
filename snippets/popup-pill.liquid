@@ -478,8 +478,33 @@
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
         var anchorSelector = this.dataset.anchorSelector;
 
-        // 非 portal + 无 anchor：完全交给文档流
-        if (!elevate && keepOpenOnScroll && !anchorSelector) {
+        if (!elevate && !anchorSelector) {
+          var defaultAlign = this.dataset.defaultAlign === 'start' ? 'start' : 'end';
+          var startClass = 'popup-pill-root--align-start';
+          var endClass = 'popup-pill-root--align-end';
+          var padding = 16;
+          var viewportWidth = document.documentElement.clientWidth;
+
+          this.classList.toggle(startClass, defaultAlign === 'start');
+          this.classList.toggle(endClass, defaultAlign === 'end');
+
+          var rect = this.popup.getBoundingClientRect();
+          var overflow = Math.max(0, padding - rect.left) + Math.max(0, rect.right - viewportWidth + padding);
+
+          if (overflow > 0) {
+            this.classList.toggle(startClass, defaultAlign !== 'start');
+            this.classList.toggle(endClass, defaultAlign !== 'end');
+
+            var alternateRect = this.popup.getBoundingClientRect();
+            var alternateOverflow =
+              Math.max(0, padding - alternateRect.left) + Math.max(0, alternateRect.right - viewportWidth + padding);
+
+            if (alternateOverflow >= overflow) {
+              this.classList.toggle(startClass, defaultAlign === 'start');
+              this.classList.toggle(endClass, defaultAlign === 'end');
+            }
+          }
+
           return;
         }
 
