@@ -52,65 +52,9 @@
     <am-product-buy-buttons class="product-main__buy" {{ block.shopify_attributes }}>
       <div class="product-main__form">
         {% if is_gift_card_product and show_gift_card_recipient_form %}
-          <div class="product-main__gift-recipient">
-            {% render 'components-checkbox',
-              name: 'gift_recipient_toggle_placeholder',
-              value: 'yes',
-              label: gift_checkbox_label,
-              wrapper_class: 'product-main__gift-toggle'
-            %}
+          {% capture recipient_instance_id %}GiftRecipient-{{ section.id }}-{{ block.id }}-{{ product.id }}{% endcapture %}
 
-            <div class="product-main__gift-recipient-fields" hidden>
-              <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
-                {% render 'components-input',
-                  id: 'gift-recipient-email-placeholder',
-                  name: 'gift_recipient_email_placeholder',
-                  type: 'email',
-                  label: gift_email_label,
-                  wrapper_class: 'product-main__gift-input-wrapper'
-                %}
-
-                {% render 'components-input',
-                  id: 'gift-recipient-name-placeholder',
-                  name: 'gift_recipient_name_placeholder',
-                  type: 'text',
-                  label: gift_name_label,
-                  wrapper_class: 'product-main__gift-input-wrapper'
-                %}
-              </div>
-
-              <div class="product-main__gift-recipient-row">
-                <div class="product-main__gift-date">
-                  <label class="components-input__label" for="gift-recipient-send-on-placeholder">
-                    {{ 'gift_cards.recipient.send_on_label' | t | escape }}
-                  </label>
-
-                  <div class="product-main__gift-date-inner">
-                    <input
-                      id="gift-recipient-send-on-placeholder"
-                      type="date"
-                      class="components-input__field product-main__gift-date-input"
-                      disabled
-                    >
-                  </div>
-
-                  <p class="components-input__help">
-                    {{ 'gift_cards.recipient.send_on_help' | t | escape }}
-                  </p>
-                </div>
-              </div>
-
-              <div class="product-main__gift-recipient-row">
-                {% render 'components-textarea',
-                  id: 'gift-recipient-message-placeholder',
-                  name: 'gift_recipient_message_placeholder',
-                  label: gift_message_label,
-                  rows: 3,
-                  wrapper_class: 'product-main__gift-textarea-wrapper'
-                %}
-              </div>
-            </div>
-          </div>
+          {% render 'product-gift-recipient', form: form, instance_id: recipient_instance_id %}
         {% endif %}
 
         <div class="product-main__actions-row">
