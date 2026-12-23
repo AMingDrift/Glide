@@ -20,6 +20,7 @@
   @param {boolean} [elevate_to_body] - 是否将 popup 提升到 <body> 下进行定位（portal）。默认 false。
   @param {boolean} [keep_open_on_scroll] - 滚动/resize 时是否保持打开并更新位置。 - 若 elevate_to_body 为 true，则默认 false（滚动时关闭） - 若 elevate_to_body 为 false，则默认 true（滚动时保持打开）
   @param {string} [anchor_selector] - 可选，自定义定位锚点的 CSS 选择器。 若传入，则 JS 会以该元素为锚点计算 popup 位置，而不是 summary。
+  @param {string} [outside_click_ignore_selector] - 可选，表示不触发外部点击关闭的元素选择器
 
   @example
   {% capture popup_content %}
@@ -79,6 +80,9 @@
   data-keep-open-on-scroll="{{ keep_open_flag }}"
   {% if anchor_selector %}
     data-anchor-selector="{{ anchor_selector }}"
+  {% endif %}
+  {% if outside_click_ignore_selector != blank %}
+    data-outside-click-ignore-selector="{{ outside_click_ignore_selector | escape }}"
   {% endif %}
 >
   <details class="popup-pill" aria-haspopup="dialog">
@@ -705,28 +709,24 @@
       if (!document.documentElement.contains(event.target)) return;
 
       var target = event.target;
-      var pills = document.querySelectorAll('popup-pill');
 
-      pills.forEach(function (pill) {
+      document.querySelectorAll('popup-pill').forEach(function (pill) {
         var details = pill.querySelector('details.popup-pill');
         if (!details || !details.open) return;
 
         var popup = pill.popup || pill.querySelector('.popup-pill__popup');
-        var clickedInsideHost = pill.contains(target);
-        var clickedInsidePopup = popup && popup.contains(target);
-        var clickedInsideSearchAnchor = false;
 
-        if (pill.classList.contains('popup-pill-root--search')) {
-          var section = pill.closest('[data-section-type="am-main-search"]');
-          var anchorSelector = pill.dataset.anchorSelector;
-          var anchor = section && anchorSelector ? section.querySelector(anchorSelector) : null;
+        if (pill.contains(target) || (popup && popup.contains(target))) return;
 
-          clickedInsideSearchAnchor = Boolean(anchor && anchor.contains(target));
+        var selector = pill.dataset.outsideClickIgnoreSelector;
+
+        if (selector && target instanceof Element) {
+          try {
+            if (target.closest(selector)) return;
+          } catch (error) {}
         }
 
-        if (!clickedInsideHost && !clickedInsidePopup && !clickedInsideSearchAnchor) {
-          pill.open = false;
-        }
+        pill.open = false;
       });
     });
   })();
