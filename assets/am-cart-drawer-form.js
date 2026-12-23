@@ -113,7 +113,7 @@
 
         const root = window.Shopify?.routes?.root || "/";
 
-        const response = await fetch(root + "cart/add.js", {
+        const response = await fetch(root + "cart/add", {
           method: "POST",
           headers: {
             Accept: "application/json",
