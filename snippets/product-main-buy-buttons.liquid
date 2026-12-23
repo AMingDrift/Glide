@@ -189,7 +189,12 @@
 
           <div class="product-main__actions-row">
             <button
-              type="submit"
+              {% if is_gift_card_product and show_gift_card_recipient_form %}
+                type="button"
+                data-gift-main-submit
+              {% else %}
+                type="submit"
+              {% endif %}
               class="product-main__add-to-cart button button--invert-on-hover"
               data-default-label="{{ 'products.product.add_to_cart' | t | escape }}"
               data-sold-out-label="{{ 'products.product.sold_out' | t | escape }}"
