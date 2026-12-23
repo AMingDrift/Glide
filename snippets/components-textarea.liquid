@@ -86,6 +86,9 @@
     class="components-input__field components-input__field--textarea"
     rows="{{ textarea_rows | escape }}"
     placeholder="{{ resolved_placeholder | escape }}"
+    {% if maxlength != blank %}
+      maxlength="{{ maxlength | escape }}"
+    {% endif %}
     {% if has_error %}
       aria-invalid="true"
     {% endif %}
