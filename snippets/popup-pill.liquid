@@ -701,21 +701,31 @@
     customElements.define('popup-pill', PopupPillElement);
 
     document.addEventListener('click', function (event) {
+      if (!(event.target instanceof Node)) return;
       if (!document.documentElement.contains(event.target)) return;
 
       var target = event.target;
       var pills = document.querySelectorAll('popup-pill');
+
       pills.forEach(function (pill) {
         var details = pill.querySelector('details.popup-pill');
-        var popup = pill.popup || pill.querySelector('.popup-pill__popup');
+        if (!details || !details.open) return;
 
+        var popup = pill.popup || pill.querySelector('.popup-pill__popup');
         var clickedInsideHost = pill.contains(target);
         var clickedInsidePopup = popup && popup.contains(target);
+        var clickedInsideSearchAnchor = false;
 
-        if (!clickedInsideHost && !clickedInsidePopup) {
-          if (details && details.open) {
-            pill.open = false;
-          }
+        if (pill.classList.contains('popup-pill-root--search')) {
+          var section = pill.closest('[data-section-type="am-main-search"]');
+          var anchorSelector = pill.dataset.anchorSelector;
+          var anchor = section && anchorSelector ? section.querySelector(anchorSelector) : null;
+
+          clickedInsideSearchAnchor = Boolean(anchor && anchor.contains(target));
+        }
+
+        if (!clickedInsideHost && !clickedInsidePopup && !clickedInsideSearchAnchor) {
+          pill.open = false;
         }
       });
     });
