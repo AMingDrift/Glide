@@ -367,19 +367,60 @@
 
         this.controller = new AbortController();
 
+        const options = {
+          signal: this.controller.signal,
+        };
+
         this.addEventListener(
           'change',
           (event) => {
-            if (!(event.target instanceof Element)) return;
-            if (event.target.closest('am-product-buy-buttons') !== this) return;
-            if (event.target.getAttribute('name') !== 'properties[Send as a gift]__toggle') {
+            if (event.target?.name === 'properties[__shopify_send_gift_card_to_recipient]') {
+              this.syncGiftState();
+            }
+          },
+          options
+        );
+
+        this.addEventListener(
+          'click',
+          (event) => {
+            const button = event.target.closest('[data-gift-main-submit]');
+
+            if (!button || button.disabled) return;
+
+            const mainForm = this.closest('.product-main')?.querySelector('[data-sticky-atc-anchor] form');
+
+            const mainButton = mainForm?.querySelector('[data-add-to-cart]');
+
+            if (!mainForm || !mainButton || mainButton.disabled) return;
+
+            this.updateDates(mainForm);
+
+            const invalid = Array.from(mainForm.elements).find((field) => field.willValidate && !field.validity.valid);
+
+            if (invalid) {
+              mainForm.scrollIntoView({
+                block: 'center',
+                behavior: 'auto',
+              });
+
+              invalid.focus({
+                preventScroll: true,
+              });
+
+              mainForm.reportValidity();
               return;
             }
 
-            this.syncGiftState();
+            mainForm.requestSubmit(mainButton);
           },
-          { signal: this.controller.signal }
+          options
         );
+
+        this.addEventListener('submit', (event) => this.updateDates(event.target), {
+          ...options,
+          capture: true,
+        });
 
         this.syncGiftState();
       }
@@ -389,25 +430,40 @@
         this.controller = null;
       }
 
+      updateDates(root) {
+        const format = (date) =>
+          `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(
+            2,
+            '0'
+          )}`;
+
+        const today = new Date();
+        const latest = new Date(today);
+
+        latest.setDate(latest.getDate() + 90);
+
+        root.querySelectorAll('[name="properties[Send on]"]').forEach((input) => {
+          input.min = format(today);
+          input.max = format(latest);
+        });
+
+        root.querySelectorAll('[data-gift-offset]').forEach((input) => {
+          input.value = String(today.getTimezoneOffset());
+        });
+      }
+
       syncGiftState() {
         this.querySelectorAll('.product-main__gift-recipient').forEach((recipient) => {
-          const toggle = recipient.querySelector('[name="properties[Send as a gift]__toggle"]');
+          const toggle = recipient.querySelector('[name="properties[__shopify_send_gift_card_to_recipient]"]');
 
-          if (!toggle) return;
+          const fields = recipient.querySelector('fieldset');
 
-          const fields = recipient.querySelector('.product-main__gift-recipient-fields');
+          if (!toggle || !fields) return;
 
-          if (fields) {
-            fields.hidden = !toggle.checked;
+          fields.hidden = !toggle.checked;
+          fields.disabled = !toggle.checked;
 
-            fields.querySelectorAll('input, textarea, select').forEach((field) => {
-              field.disabled = !toggle.checked;
-            });
-          }
-
-          const checkout = recipient.closest('form')?.querySelector('[data-dynamic-checkout]');
-
-          if (checkout) checkout.hidden = toggle.checked;
+          this.updateDates(recipient);
         });
       }
     }
