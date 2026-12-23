@@ -123,8 +123,10 @@
 
         const data = await response.json();
 
-        if (!response.ok || Number(data.status) >= 400) {
-          throw new Error(this.getErrorMessage(data) || form.querySelector("[data-cart-form-error]").dataset.fallback);
+        if (!response.ok || Number(data?.status) >= 400) {
+          const fallback = form.querySelector("[data-cart-form-error]")?.dataset.fallback;
+
+          throw new Error(this.getErrorMessage(data) || fallback || response.statusText);
         }
 
         if (data.sections?.["cart-drawer"] && typeof window.updateCartDrawerFromSections === "function") {
