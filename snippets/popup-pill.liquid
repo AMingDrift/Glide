@@ -602,23 +602,23 @@
       handleScrollOrResize(event) {
         if (!this.details || !this.details.open) return;
 
+        if (event && event.type === 'resize') {
+          this.updatePosition();
+          return;
+        }
+
         var elevate = this.dataset.elevateToBody === 'true';
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
         var anchorSelector = this.dataset.anchorSelector;
 
-        // 非 portal + 有 anchor：只在打开时算一次位置，滚动不更新、不关闭
-        if (!elevate && anchorSelector) {
-          return;
-        }
+        if (!elevate && anchorSelector) return;
 
         if (event && event.type === 'scroll') {
           var target = event.target;
           var isPageScroll =
             target === document || target === document.documentElement || target === document.body || target === window;
 
-          if (!isPageScroll) {
-            return;
-          }
+          if (!isPageScroll) return;
         }
 
         if (keepOpenOnScroll) {
