@@ -25,6 +25,13 @@
       {{ gift_card.balance | money_with_currency }}
     </p>
 
+    {% if gift_card.send_on != blank %}
+      {% assign send_on_date = gift_card.send_on | date: format: 'date' %}
+      <p>
+        {{ 'gift_cards.issued.scheduled_send_date' | t: date: send_on_date | escape }}
+      </p>
+    {% endif %}
+
     {% if gift_card.enabled == false or gift_card.expired %}
       <p>{{ 'gift_cards.issued.expired' | t | escape }}</p>
     {% endif %}
