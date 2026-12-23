@@ -135,12 +135,12 @@
       } catch (error) {
         console.error("Add to cart failed", error);
 
-        if (typeof window.showToast === "function") {
-          window.showToast(error.message, {
-            type: "error",
-            duration: 4000,
-          });
-        }
+        const fallback = form.querySelector("[data-cart-form-error]").dataset.fallback;
+
+        this.showError(
+          form,
+          error instanceof TypeError || error instanceof SyntaxError ? fallback : error.message || fallback,
+        );
       } finally {
         this.submitting = false;
 
