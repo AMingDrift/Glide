@@ -93,7 +93,13 @@
       formData.set("sections_url", window.location.pathname);
 
       const utils = window.themeUtils;
-      const previousDisabled = button?.disabled;
+      const loadingButtons = new Set([button, ...(productRoot?.querySelectorAll("[data-gift-main-submit]") || [])]);
+
+      loadingButtons.delete(null);
+      loadingButtons.delete(undefined);
+
+      const previousDisabledStates = new Map(Array.from(loadingButtons, (item) => [item, item.disabled]));
+
       const previousBusy = form.getAttribute("aria-busy");
       const locked = new Map();
 
