@@ -23,6 +23,9 @@
 
   assign show_gift_card_recipient_form = block.settings.show_gift_card_recipient_form | default: false
   assign is_gift_card_product = product.gift_card?
+  if is_gift_card_product and show_gift_card_recipient_form
+    assign show_dynamic_checkout = false
+  endif
 
   assign gift_checkbox_label = 'gift_cards.recipient.checkbox' | t
   assign gift_email_label = 'gift_cards.recipient.email_label' | t
@@ -30,10 +33,6 @@
   assign gift_message_label = 'gift_cards.recipient.message_label' | t
   assign placeholder_product_title = 'onboarding.product_title' | t
 %}
-
-{% if is_gift_card_product and show_gift_card_recipient_form %}
-  {% assign show_dynamic_checkout = false %}
-{% endif %}
 
 {% if is_placeholder %}
   {% if ctx == 'sticky' %}
