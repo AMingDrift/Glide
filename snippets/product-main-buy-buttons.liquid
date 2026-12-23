@@ -234,6 +234,7 @@
             {% render 'product-gift-recipient', form: form, instance_id: recipient_instance_id %}
           {% endif %}
 
+          {% render 'am-flash-error' %}
           <div class="product-main__actions-row">
             {% if show_quantity_selector %}
               {% render 'am-quantity-input',
