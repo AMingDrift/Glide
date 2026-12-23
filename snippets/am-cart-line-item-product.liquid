@@ -84,7 +84,9 @@
       {% endif %}
 
       {% for property in item.properties %}
-        {% if property.first == 'Send as a gift' %}
+        {% assign property_first_char = property.first | slice: 0, 1 %}
+
+        {% if property_first_char == '_' or property.first == 'Send as a gift' %}
           {% continue %}
         {% endif %}
 
