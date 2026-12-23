@@ -18,21 +18,25 @@
     }
 
     clearError(form) {
-      const region = form.querySelector("[data-cart-form-error]");
+      const container = form.querySelector("[data-cart-form-error]");
+      const region = container?.querySelector(".am-flash-error");
+      const text = region?.querySelector(".am-flash-error__text");
 
-      if (!region) return;
+      if (!region || !text) return;
 
       region.hidden = true;
-      region.querySelector("[data-cart-form-error-text]").textContent = "";
+      text.textContent = "";
     }
 
     showError(form, message) {
-      const region = form.querySelector("[data-cart-form-error]");
+      const container = form.querySelector("[data-cart-form-error]");
+      const region = container?.querySelector(".am-flash-error");
+      const text = region?.querySelector(".am-flash-error__text");
 
-      if (!region) return;
+      if (!region || !text) return;
 
-      region.querySelector("[data-cart-form-error-text]").textContent = message;
-      region.hidden = false;
+      text.textContent = message;
+      region.hidden = !message;
     }
 
     getErrorMessage(data) {
