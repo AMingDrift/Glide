@@ -1,17 +1,19 @@
 {% doc %}
-  Resolves and renders a native swatch or a custom fallback.
+  Renders a swatch with an optional variant image override.
 
   @param {product_option_value} value - Option value
-  @param {boolean} allow_custom - Allow custom mapping
-
-  @example
-  {% render 'product-option-swatch', value: value, allow_custom: true %}
+  @param {boolean} allow_custom - Allow custom mappings
+  @param {boolean} [use_variant_images] - Prefer variant images
 {% enddoc %}
 
 {%- liquid
   assign swatch_image = value.swatch.image
   assign swatch_color = value.swatch.color
   assign custom_image = blank
+
+  if use_variant_images and value.variant.featured_image != blank
+    assign swatch_image = value.variant.featured_image
+  endif
 
   if swatch_image == blank and swatch_color == blank and allow_custom
     assign value_key = value.name | downcase | strip
@@ -37,11 +39,6 @@
   endif
 -%}
 
-{%- liquid
-  if allow_custom and swatch_image == blank and swatch_color == blank and custom_image == blank
-    assign swatch_image = value.variant.featured_image
-  endif
--%}
 {%- if swatch_image != blank -%}
   <span
     class="variant-picker__swatch"
