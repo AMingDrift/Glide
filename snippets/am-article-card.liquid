@@ -37,9 +37,9 @@
           {% endif %}
         </div>
 
-        <p class="article-card__excerpt">
-          {{ article.excerpt_or_content | strip_html | truncatewords: 30 | escape }}
-        </p>
+        <am-article-excerpt class="article-card__excerpt">
+          {{- article.excerpt_or_content | strip_html | escape -}}
+        </am-article-excerpt>
       </div>
     </a>
   </article>
@@ -130,3 +130,22 @@
     opacity: 0.6;
   }
 {% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('am-article-excerpt')) {
+    customElements.define(
+      'am-article-excerpt',
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.dataset.decoded === 'true') return;
+
+          const decoder = document.createElement('textarea');
+          decoder.innerHTML = this.textContent;
+
+          this.textContent = decoder.value;
+          this.dataset.decoded = 'true';
+        }
+      }
+    );
+  }
+{% endjavascript %}
