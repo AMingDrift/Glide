@@ -1,9 +1,21 @@
 {% doc %}
-  Renders a swatch with an optional variant image override.
+  渲染商品选项色块，显示优先级由高到低：
 
-  @param {product_option_value} value - Option value
-  @param {boolean} allow_custom - Allow custom mappings
-  @param {boolean} [use_variant_images] - Prefer variant images
+  1. Variant image：仅当 use_variant_images、allow_custom 均开启，
+     且当前选项关联的 variant 存在图片时优先使用。
+  2. Shopify 原生 swatch image。
+  3. Shopify 原生 swatch color。
+  4. 自定义颜色或图片：仅当 allow_custom 开启，
+     且没有可用的上述图片和颜色时，读取自定义映射。
+  5. Text：以上均不可用时，本 snippet 不输出色块，
+     由父级 snippet 显示选项文字。
+
+  自定义图片仅支持 Shopify Files 文件名，不支持完整 URL。
+  此优先级适用于按钮色块模式，不影响 dropdown。
+
+  @param {product_option_value} value - 商品选项值
+  @param {boolean} allow_custom - 是否允许自定义映射及变体图片覆盖
+  @param {boolean} [use_variant_images] - 是否优先使用变体图片
 {% enddoc %}
 
 {%- liquid
