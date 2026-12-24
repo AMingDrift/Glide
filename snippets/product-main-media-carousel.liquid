@@ -28,6 +28,7 @@
   data-enable-video-looping="{{ enable_video_looping }}"
   data-enable-video-autoplay="{{ section.settings.enable_video_autoplay }}"
   data-initial-media-id="{{ product.selected_or_first_available_variant.featured_media.id | default: product.featured_media.id }}"
+  data-default-media-id="{{ product.featured_media.id }}"
 >
   <div class="product-main__viewer">
     {% if product.media.size > 1 %}
