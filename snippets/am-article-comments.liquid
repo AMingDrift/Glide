@@ -68,8 +68,8 @@
           {% capture error_separator %}
         {% endcapture %}
           {% capture comment_errors %}
-          {{ form.errors | default_errors | replace: '</li>', error_separator | strip_html | strip }}
-        {% endcapture %}
+            {{ form.errors | default_errors | replace: '</li>', error_separator | strip_html | strip }}
+          {% endcapture %}
 
           {% render 'am-flash-error', text: comment_errors %}
         {% endif %}
