@@ -139,6 +139,7 @@ window.ProductMain = (function () {
         id: active.id,
         name: active.name,
         select: active.matches(".variant-picker__select"),
+        customSelect: active.matches("product-variant-select summary"),
       };
     }
 
