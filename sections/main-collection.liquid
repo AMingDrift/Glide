@@ -24,20 +24,6 @@
         style="--animation-order: 2;"
       {% endif %}
     >
-      <header class="am-main-collection__header">
-        <div class="am-main-collection__title-area">
-          <h1 class="am-main-collection__title heading--small u-text-block">
-            {{ collection.title | escape }}
-          </h1>
-
-          {% if section.settings.show_description and collection.description != blank %}
-            <div class="am-main-collection__description rte-article-body u-text-block">
-              {{ collection.description }}
-            </div>
-          {% endif %}
-        </div>
-      </header>
-
       {% render 'collection-controls', collection: collection, current_sort_by: current_sort_by %}
     </form>
 
@@ -102,15 +88,6 @@
     margin: 0 0 1.5rem;
     padding: 0;
     border: 0;
-  }
-
-  .am-main-collection__header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-bottom: 1rem;
-    align-items: flex-start;
   }
 
   .am-main-collection__title-area {
@@ -185,11 +162,6 @@
   @media (max-width: 767px) {
     .am-main-collection {
       padding-inline: 16px;
-    }
-
-    .am-main-collection__header {
-      flex-direction: column;
-      align-items: stretch;
     }
 
     .am-main-collection--view-list .am-main-collection__grid {
