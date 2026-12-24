@@ -11,123 +11,117 @@
 {% enddoc %}
 
 {% liquid
-  if article == null or blog == null or section_id == blank
-    echo ''
-    break
-  endif
-
-  assign comments_per_page = comments_per_page | default: 5 | plus: 0
-  if comments_per_page < 1
-    assign comments_per_page = 5
-  endif
+  assign comments_per_page = comments_per_page | default: 5 | plus: 0 | at_least: 1 | at_most: 50
 %}
 
-<section
-  id="am-article-comments-{{ section_id }}"
-  class="am-article-comments"
-  aria-labelledby="am-article-comments-title-{{ section_id }}"
->
-  <h2
-    id="am-article-comments-title-{{ section_id }}"
-    class="am-article-comments__heading u-text-block u-text-left heading--small"
+{% if article != blank and blog != blank and section_id != blank %}
+  <section
+    id="am-article-comments-{{ section_id }}"
+    class="am-article-comments"
+    aria-labelledby="am-article-comments-title-{{ section_id }}"
   >
-    {{ 'blogs.article.comments.title' | t | escape }}
-  </h2>
+    <h2
+      id="am-article-comments-title-{{ section_id }}"
+      class="am-article-comments__heading u-text-block u-text-left heading--small"
+    >
+      {{ 'blogs.article.comments.title' | t | escape }}
+    </h2>
 
-  {%- paginate article.comments by comments_per_page -%}
-    {%- if article.comments_count > 0 -%}
-      <ol class="am-article-comments__list">
-        {%- for comment in article.comments -%}
-          <li class="am-article-comments__item">
-            <div class="am-article-comments__meta">
-              <span class="am-article-comments__author u-text-block">
-                {{ comment.author }}
-              </span>
-              <span class="am-article-comments__date u-text-block">
-                {{ comment.created_at | date: format: 'date' }}
-              </span>
-            </div>
-            <div class="am-article-comments__body rte-article-body">
-              {{ comment.content }}
-            </div>
-          </li>
-        {%- endfor -%}
-      </ol>
+    {%- paginate article.comments by comments_per_page -%}
+      {%- if article.comments_count > 0 -%}
+        <ol class="am-article-comments__list">
+          {%- for comment in article.comments -%}
+            <li class="am-article-comments__item">
+              <div class="am-article-comments__meta">
+                <span class="am-article-comments__author u-text-block">
+                  {{ comment.author }}
+                </span>
+                <span class="am-article-comments__date u-text-block">
+                  {{ comment.created_at | date: format: 'date' }}
+                </span>
+              </div>
+              <div class="am-article-comments__body rte-article-body">
+                {{ comment.content }}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ol>
 
-      {% liquid
-        assign comments_anchor_id = 'am-article-comments-' | append: section_id
-      %}
-      {% render 'am-pagination',
-        paginate: paginate,
-        wrapper_class: 'am-article-comments__pagination',
-        anchor_id: comments_anchor_id
-      %}
-    {%- endif -%}
-  {%- endpaginate -%}
-
-  {%- if blog.comments_enabled? -%}
-    {% form 'new_comment', article, class: 'am-article-comments__form' %}
-      {%- if form.posted_successfully? -%}
-        {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
+        {% liquid
+          assign comments_anchor_id = 'am-article-comments-' | append: section_id
+        %}
+        {% render 'am-pagination',
+          paginate: paginate,
+          wrapper_class: 'am-article-comments__pagination',
+          anchor_id: comments_anchor_id
+        %}
       {%- endif -%}
+    {%- endpaginate -%}
 
-      {% liquid
-        assign author_input_id = 'CommentAuthor-' | append: section_id
-        assign email_input_id = 'CommentEmail-' | append: section_id
-        assign body_input_id = 'CommentBody-' | append: section_id
+    {%- if blog.comments_enabled? -%}
+      {% form 'new_comment', article, class: 'am-article-comments__form' %}
+        {%- if form.posted_successfully? -%}
+          {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
+        {%- endif -%}
 
-        assign author_error = ''
-        if form.errors contains 'author'
-          assign author_error = form.errors.messages.author
-        endif
+        {% liquid
+          assign author_input_id = 'CommentAuthor-' | append: section_id
+          assign email_input_id = 'CommentEmail-' | append: section_id
+          assign body_input_id = 'CommentBody-' | append: section_id
 
-        assign email_error = ''
-        if form.errors contains 'email'
-          assign email_error = form.errors.messages.email
-        endif
-      %}
+          assign author_error = ''
+          if form.errors contains 'author'
+            assign author_error = form.errors.messages.author
+          endif
 
-      <div class="am-article-comments__fields">
-        {%- render 'components-input',
-          id: author_input_id,
-          name: 'comment[author]',
-          label_t: 'blogs.article.name',
-          value: form.author,
-          autocomplete: 'name',
-          wrapper_class: 'am-article-comments__field',
-          error_text: author_error,
-          required: true
-        -%}
+          assign email_error = ''
+          if form.errors contains 'email'
+            assign email_error = form.errors.messages.email
+          endif
+        %}
 
-        {%- render 'components-input',
-          id: email_input_id,
-          name: 'comment[email]',
-          type: 'email',
-          label_t: 'blogs.article.email',
-          value: form.email,
-          autocomplete: 'email',
-          wrapper_class: 'am-article-comments__field',
-          error_text: email_error,
-          required: true
-        -%}
+        <div class="am-article-comments__fields">
+          {%- render 'components-input',
+            id: author_input_id,
+            name: 'comment[author]',
+            label_t: 'blogs.article.name',
+            value: form.author,
+            autocomplete: 'name',
+            wrapper_class: 'am-article-comments__field',
+            error_text: author_error,
+            required: true
+          -%}
 
-        {%- render 'components-textarea',
-          id: body_input_id,
-          name: 'comment[body]',
-          label_t: 'blogs.article.message',
-          value: form.body,
-          rows: 4,
-          wrapper_class: 'am-article-comments__field am-article-comments__field--full',
-          required: true
-        -%}
-      </div>
+          {%- render 'components-input',
+            id: email_input_id,
+            name: 'comment[email]',
+            type: 'email',
+            label_t: 'blogs.article.email',
+            value: form.email,
+            autocomplete: 'email',
+            wrapper_class: 'am-article-comments__field',
+            error_text: email_error,
+            required: true
+          -%}
 
-      <button type="submit" class="button button--primary">
-        {{ 'blogs.article.post' | t | escape }}
-      </button>
-    {% endform %}
-  {%- endif -%}
-</section>
+          {%- render 'components-textarea',
+            id: body_input_id,
+            name: 'comment[body]',
+            label_t: 'blogs.article.message',
+            value: form.body,
+            rows: 4,
+            wrapper_class: 'am-article-comments__field am-article-comments__field--full',
+            required: true
+          -%}
+        </div>
+
+        <button type="submit" class="button button--primary">
+          {{ 'blogs.article.post' | t | escape }}
+        </button>
+      {% endform %}
+    {%- endif -%}
+  </section>
+{% endif %}
 
 {% stylesheet %}
   .am-article-comments {
