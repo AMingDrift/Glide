@@ -4,8 +4,7 @@
   @param {product_option_value} value - Option value to inspect
 {% enddoc %}
 
-{% if request.design_mode %}
-  <pre class="variant-value-debug">
+<pre class="variant-value-debug">
 value: {{ value | json | escape }}
 name: {{ value.name | json | escape }}
 id: {{ value.id | json | escape }}
@@ -21,4 +20,3 @@ variant.title: {{ value.variant.title | json | escape }}
 variant.featured_image: {{ value.variant.featured_image | json | escape }}
 variant.featured_media: {{ value.variant.featured_media | json | escape }}
   </pre>
-{% endif %}
