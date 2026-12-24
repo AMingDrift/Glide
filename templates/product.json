@@ -74,7 +74,8 @@
           "type": "variant_picker",
           "settings": {
             "style": "buttons",
-            "enable_color_swatches": true
+            "enable_color_swatches": true,
+            "use_variant_images": true
           }
         },
         "subscriptions_app_block_hDJgET": {
@@ -83,9 +84,9 @@
             "widget_style": "card",
             "widget_style_card_selector": "radio_button",
             "subscription_policy_url": "",
-            "color_text_body": "#6D7175",
-            "dividers_color": "#8F8D8D",
-            "background_color": "#FFFFFF",
+            "color_text_body": "#6d7175",
+            "dividers_color": "#8f8d8d",
+            "background_color": "#ffffff",
             "border_thickness": 1,
             "border_radius": 0,
             "product": "{{product}}"
@@ -164,9 +165,7 @@
         },
         "social_share_MzhGrw": {
           "type": "social_share",
-          "settings": {
-            "show_label": true
-          }
+          "settings": {}
         }
       },
       "block_order": [
