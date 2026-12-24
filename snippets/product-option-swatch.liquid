@@ -1,0 +1,58 @@
+{% doc %}
+  Resolves and renders a native swatch or a custom fallback.
+
+  @param {product_option_value} value - Option value
+  @param {boolean} allow_custom - Allow custom mapping
+
+  @example
+  {% render 'product-option-swatch', value: value, allow_custom: true %}
+{% enddoc %}
+
+{%- liquid
+  assign swatch_image = value.swatch.image
+  assign swatch_color = value.swatch.color
+  assign custom_image = blank
+
+  if swatch_image == blank and swatch_color == blank and allow_custom
+    assign value_key = value.name | downcase | strip
+    assign mapping_lines = settings.product_swatches_values | newline_to_br | split: '<br />'
+
+    for line in mapping_lines
+      assign parts = line | split: ':'
+      assign mapping_key = parts.first | downcase | strip
+
+      if mapping_key == value_key
+        assign mapping_value = parts.last | strip
+        assign extension = mapping_value | split: '.' | last | downcase
+
+        if extension == 'png' or extension == 'jpg' or extension == 'jpeg' or extension == 'webp' or extension == 'avif' or extension == 'gif'
+          assign custom_image = mapping_value | file_url
+        else
+          assign swatch_color = mapping_value
+        endif
+
+        break
+      endif
+    endfor
+  endif
+-%}
+
+{%- if swatch_image != blank -%}
+  <span
+    class="variant-picker__swatch"
+    style="--swatch-image: url('{{ swatch_image | image_url: width: 96 | escape }}');"
+    aria-hidden="true"
+  ></span>
+{%- elsif swatch_color != blank -%}
+  <span
+    class="variant-picker__swatch"
+    style="--swatch-color: {{ swatch_color | escape }};"
+    aria-hidden="true"
+  ></span>
+{%- elsif custom_image != blank -%}
+  <span
+    class="variant-picker__swatch"
+    style="--swatch-image: url('{{ custom_image | escape }}');"
+    aria-hidden="true"
+  ></span>
+{%- endif -%}
