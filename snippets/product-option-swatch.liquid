@@ -11,7 +11,7 @@
   assign swatch_color = value.swatch.color
   assign custom_image = blank
 
-  if use_variant_images and value.variant.featured_image != blank
+  if use_variant_images and allow_custom and value.variant.featured_image != blank
     assign swatch_image = value.variant.featured_image
   endif
 
