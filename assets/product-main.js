@@ -159,6 +159,9 @@ window.ProductMain = (function () {
               return false;
             }
 
+            if (focus.customSelect) {
+              return el.matches("product-variant-select summary");
+            }
             return focus.select ? el.matches(".variant-picker__select") : el.dataset.optionValue === focus.value;
           }
 
