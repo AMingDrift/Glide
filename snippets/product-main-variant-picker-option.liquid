@@ -56,7 +56,11 @@
 
         {%- if block.settings.enable_color_swatches -%}
           {%- capture swatch_markup -%}
-            {%- render 'product-option-swatch', value: value, allow_custom: allow_custom -%}
+            {%- render 'product-option-swatch',
+                value: value,
+                allow_custom: allow_custom,
+                use_variant_images: block.settings.use_variant_images
+            -%}
           {%- endcapture -%}
 
           {%- assign swatch_markup = swatch_markup | strip -%}
