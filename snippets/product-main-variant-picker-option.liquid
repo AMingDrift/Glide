@@ -1,0 +1,95 @@
+{% doc %}
+  Renders a product option with native swatches and optional custom mappings.
+
+  @param {product_option} option - Product option
+  @param {block} block - Picker settings
+
+  @example
+  {% render 'product-main-variant-picker-option', option: option, block: block %}
+{% enddoc %}
+
+{%- liquid
+  assign option_key = option.name | downcase | strip
+  assign custom_names = settings.product_swatches_option_names | default: 'Color' | downcase | split: ';'
+  assign allow_custom = false
+
+  for custom_name in custom_names
+    assign normalized_name = custom_name | strip
+
+    if normalized_name != blank and normalized_name == option_key
+      assign allow_custom = true
+      break
+    endif
+  endfor
+-%}
+
+<fieldset
+  class="variant-picker__option"
+  data-variant-option
+  data-option-position="{{ option.position }}"
+>
+  <legend class="variant-picker__option-label">
+    {{ option.name | escape }}
+  </legend>
+
+  {%- if block.settings.style == 'dropdown' -%}
+    <select
+      class="variant-picker__select"
+      name="options[{{ option.name | escape }}]"
+      aria-label="{{ option.name | escape }}"
+    >
+      {%- for value in option.values -%}
+        <option
+          value="{{ value.name | escape }}"
+          {% if value.selected %}
+            selected
+          {% endif %}
+        >
+          {{ value.name | escape }}
+        </option>
+      {%- endfor -%}
+    </select>
+  {%- else -%}
+    <div class="variant-picker__value-list">
+      {%- for value in option.values -%}
+        {%- assign swatch_markup = '' -%}
+
+        {%- if block.settings.enable_color_swatches -%}
+          {%- capture swatch_markup -%}
+            {%- render 'product-option-swatch', value: value, allow_custom: allow_custom -%}
+          {%- endcapture -%}
+
+          {%- assign swatch_markup = swatch_markup | strip -%}
+        {%- endif -%}
+
+        <button
+          type="button"
+          class="variant-picker__value{% if swatch_markup != blank %} variant-picker__value--swatch{% endif %}{% if value.selected %} is-selected{% endif %}{% unless value.available %} is-unavailable{% endunless %}"
+          data-option-value="{{ value.name | escape }}"
+          aria-pressed="{{ value.selected }}"
+        >
+          {{ swatch_markup }}
+
+          <span class="variant-picker__label">
+            {{ value.name | escape }}
+          </span>
+        </button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</fieldset>
+
+{% stylesheet %}
+  .product-main .variant-picker__value .variant-picker__swatch {
+    background-color: var(--swatch-color, rgb(var(--color-background, 0, 0, 0)));
+    background-image: var(--swatch-image, none);
+    background-size: cover;
+    background-position: center;
+  }
+
+  .product-main .variant-picker__value:focus-visible,
+  .product-main .variant-picker__select:focus-visible {
+    outline: 2px solid rgb(var(--color-foreground, 255, 255, 255));
+    outline-offset: 3px;
+  }
+{% endstylesheet %}
