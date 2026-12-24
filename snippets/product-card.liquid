@@ -49,6 +49,7 @@
               <span class="product-card__badge product-card__badge--sold-out">
                 {{- 'products.product.sold_out' | t | upcase | escape -}}
               </span>
+            {% elsif has_compare_price %}
               <span class="product-card__badge product-card__badge--discount">
                 {{- 'products.product.sale' | t | escape -}}
               </span>
