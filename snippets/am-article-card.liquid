@@ -25,10 +25,6 @@
           {{ article.title | escape }}
         </h2>
 
-        <p class="article-card__excerpt">
-          {{ article.excerpt_or_content | strip_html | truncatewords: 30 | escape }}
-        </p>
-
         <div class="article-card__meta">
           {% if article.author %}
             <span class="article-card__meta-author">{{ article.author | escape }}</span>
@@ -40,6 +36,10 @@
             </time>
           {% endif %}
         </div>
+
+        <p class="article-card__excerpt">
+          {{ article.excerpt_or_content | strip_html | truncatewords: 30 | escape }}
+        </p>
       </div>
     </a>
   </article>
@@ -113,6 +113,10 @@
     margin: 0.35rem 0 0;
     line-height: 1.6;
     overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 
   .article-card__meta {
