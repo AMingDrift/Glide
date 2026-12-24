@@ -70,13 +70,16 @@
           type="button"
           class="variant-picker__value{% if swatch_markup != blank %} variant-picker__value--swatch{% endif %}{% if value.selected %} is-selected{% endif %}{% unless value.available %} is-unavailable{% endunless %}"
           data-option-value="{{ value.name | escape }}"
+          aria-label="{{ value.name | escape }}"
           aria-pressed="{{ value.selected }}"
         >
           {{ swatch_markup }}
 
-          <span class="variant-picker__label">
-            {{ value.name | escape }}
-          </span>
+          {%- if swatch_markup == blank -%}
+            <span class="variant-picker__label">
+              {{ value.name | escape }}
+            </span>
+          {%- endif -%}
         </button>
         {% comment %} {% render 'variant-value-debug', value: value %} {% endcomment %}
       {%- endfor -%}
