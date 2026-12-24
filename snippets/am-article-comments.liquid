@@ -34,7 +34,7 @@
             <li class="am-article-comments__item">
               <div class="am-article-comments__meta">
                 <span class="am-article-comments__author u-text-block">
-                  {{ comment.author }}
+                  {{ comment.author | escape }}
                 </span>
                 <span class="am-article-comments__date u-text-block">
                   {{ comment.created_at | date: format: 'date' }}
@@ -63,6 +63,12 @@
         {%- if form.posted_successfully? -%}
           {% render 'am-flash-success', text_t: 'blogs.article.comment_posted' %}
         {%- endif -%}
+
+        {% if form.errors %}
+          <div class="am-article-comments__feedback" role="alert">
+            {{ form.errors | default_errors }}
+          </div>
+        {% endif %}
 
         {% liquid
           assign author_input_id = 'CommentAuthor-' | append: section_id
