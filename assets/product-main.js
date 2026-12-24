@@ -152,17 +152,19 @@ window.ProductMain = (function () {
 
       if (!region) return;
 
-      const target = Array.from(region.querySelectorAll("button, input, select, textarea, a[href]")).find((el) => {
-        if (focus.position) {
-          if (el.closest("[data-variant-option]")?.dataset.optionPosition !== focus.position) {
-            return false;
+      const target = Array.from(region.querySelectorAll("button, input, select, textarea, a[href], summary")).find(
+        (el) => {
+          if (focus.position) {
+            if (el.closest("[data-variant-option]")?.dataset.optionPosition !== focus.position) {
+              return false;
+            }
+
+            return focus.select ? el.matches(".variant-picker__select") : el.dataset.optionValue === focus.value;
           }
 
-          return focus.select ? el.matches(".variant-picker__select") : el.dataset.optionValue === focus.value;
-        }
-
-        return focus.id ? el.id === focus.id : focus.name && el.name === focus.name;
-      });
+          return focus.id ? el.id === focus.id : focus.name && el.name === focus.name;
+        },
+      );
 
       target?.focus({ preventScroll: true });
     }
