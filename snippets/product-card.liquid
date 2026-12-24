@@ -15,10 +15,18 @@
     {% assign is_sold_out = true %}
   {% endif %}
 
-  {% assign has_compare_price = false %}
-  {% if product.compare_at_price_max > product.price %}
-    {% assign has_compare_price = true %}
-  {% endif %}
+  {% liquid
+    assign has_compare_price = false
+
+    for variant in product.variants
+      if variant.compare_at_price > variant.price
+        assign has_compare_price = true
+        break
+      endif
+    endfor
+
+    assign price_variant = product.variants | sort: 'price' | first
+  %}
 
   {% assign animation_order = index | default: 1 %}
 
