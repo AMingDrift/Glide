@@ -1,0 +1,230 @@
+{% doc %}
+  Renders a product variant dropdown using popup-pill.
+
+  @param {product_option} option - Product option
+{% enddoc %}
+
+{% capture popup_content %}
+  <ul class="components-select-popup__list">
+    {% for value in option.values %}
+      <li class="components-select-popup__item">
+        <button
+          type="button"
+          class="components-select-popup__option{% if value.selected %} components-select-popup__option--active{% endif %}"
+          data-variant-select-value="{{ value.name | escape }}"
+          aria-pressed="{{ value.selected }}"
+        >
+          {{ value.name | escape }}
+        </button>
+      </li>
+    {% endfor %}
+  </ul>
+{% endcapture %}
+
+<product-variant-select class="components-select-popup">
+  {% render 'popup-pill',
+    summary_label: option.name,
+    summary_text: option.selected_value,
+    popup_label: option.name,
+    popup_alignment: 'start',
+    summary_class: 'button--pill',
+    content: popup_content
+  %}
+
+  <select
+    class="variant-picker__select"
+    name="options[{{ option.name | escape }}]"
+    aria-label="{{ option.name | escape }}"
+    hidden
+  >
+    {% for value in option.values %}
+      <option
+        value="{{ value.name | escape }}"
+        {% if value.selected %}
+          selected
+        {% endif %}
+      >
+        {{ value.name | escape }}
+      </option>
+    {% endfor %}
+  </select>
+</product-variant-select>
+
+{% stylesheet %}
+  product-variant-select {
+    display: inline-flex;
+    color: rgba(var(--color-foreground), 1);
+  }
+
+  product-variant-select select[hidden] {
+    display: none !important;
+  }
+
+  product-variant-select .components-select-popup__list {
+    margin: 0;
+    padding: 0.25rem;
+    max-height: 12rem;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  product-variant-select .components-select-popup__item + .components-select-popup__item {
+    margin-top: 4px;
+  }
+
+  product-variant-select .components-select-popup__option {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    font: inherit;
+    font-size: var(--body-font-size-small);
+    line-height: 1.25;
+    border-radius: 0.375rem;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+    text-align: start;
+  }
+
+  product-variant-select .components-select-popup__option:hover {
+    background: rgba(var(--color-foreground), 0.06);
+  }
+
+  product-variant-select .components-select-popup__option--active {
+    background: rgba(var(--color-foreground), 0.1);
+  }
+
+  product-variant-select :is(summary, button):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('product-variant-select')) {
+    class ProductVariantSelect extends HTMLElement {
+      connectedCallback() {
+        if (this.controller) return;
+
+        this.controller = new AbortController();
+
+        const { signal } = this.controller;
+
+        this.addEventListener(
+          'click',
+          (event) => {
+            if (!(event.target instanceof Element)) return;
+
+            const button = event.target.closest('[data-variant-select-value]');
+
+            if (!button || button.closest('product-variant-select') !== this) {
+              return;
+            }
+
+            const select = this.querySelector('select');
+
+            if (!select || select.disabled) return;
+
+            const changed = select.value !== button.dataset.variantSelectValue;
+
+            select.value = button.dataset.variantSelectValue;
+
+            this.querySelectorAll('[data-variant-select-value]').forEach((item) => {
+              const selected = item.dataset.variantSelectValue === select.value;
+
+              item.classList.toggle('components-select-popup__option--active', selected);
+
+              item.setAttribute('aria-pressed', String(selected));
+            });
+
+            const label = this.querySelector('.popup-pill__current');
+
+            if (label) {
+              label.textContent = select.selectedOptions[0]?.textContent.trim() || '';
+            }
+
+            this.closePopup();
+
+            if (changed) {
+              select.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          },
+          { signal }
+        );
+
+        this.addEventListener(
+          'keydown',
+          (event) => {
+            const pill = this.querySelector('popup-pill');
+            const summary = this.querySelector('summary');
+
+            if (!pill) return;
+
+            if (event.key === 'Escape' && pill.open) {
+              event.preventDefault();
+              event.stopPropagation();
+              this.closePopup();
+              return;
+            }
+
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+              return;
+            }
+
+            const buttons = Array.from(this.querySelectorAll('[data-variant-select-value]'));
+
+            if (!buttons.length) return;
+
+            let index = buttons.indexOf(event.target);
+
+            if (event.target !== summary && index < 0) return;
+
+            event.preventDefault();
+
+            if (event.target === summary) {
+              pill.open = true;
+
+              index = buttons.findIndex((button) => button.getAttribute('aria-pressed') === 'true');
+
+              if (index < 0) index = 0;
+            } else if (event.key === 'Home') {
+              index = 0;
+            } else if (event.key === 'End') {
+              index = buttons.length - 1;
+            } else {
+              index = (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+            }
+
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                if (this.isConnected && pill.open) {
+                  buttons[index]?.focus();
+                }
+              });
+            });
+          },
+          { signal }
+        );
+      }
+
+      closePopup() {
+        const pill = this.querySelector('popup-pill');
+
+        if (pill) pill.open = false;
+
+        this.querySelector('summary')?.focus({
+          preventScroll: true,
+        });
+      }
+
+      disconnectedCallback() {
+        this.controller?.abort();
+        this.controller = null;
+      }
+    }
+
+    customElements.define('product-variant-select', ProductVariantSelect);
+  }
+{% endjavascript %}
