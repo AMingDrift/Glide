@@ -73,7 +73,7 @@
                 id="am-main-article-title-{{ section.id }}"
                 class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width u-text-block {{ heading_text_align_class }}"
               >
-                {{ article.title }}
+                {{ article.title | escape }}
               </h1>
 
               <div class="am-main-article__meta {{ heading_meta_align_class }}">
