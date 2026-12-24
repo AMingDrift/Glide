@@ -727,16 +727,15 @@
     }
 
     handleVariantChange(event) {
-      if (!event.detail || !event.detail.featuredMediaId) return;
-      const targetId = String(event.detail.featuredMediaId);
-      let targetIndex = -1;
+      if (!event.detail) return;
 
-      this.mediaContainers.forEach((container, index) => {
-        const mediaId = container.getAttribute('data-media-id');
-        if (mediaId && String(mediaId) === targetId) {
-          targetIndex = index;
-        }
-      });
+      const targetId = event.detail.featuredMediaId || this.dataset.defaultMediaId;
+
+      if (!targetId) return;
+
+      const targetIndex = this.mediaContainers.findIndex(
+        (container) => container.getAttribute('data-media-id') === String(targetId)
+      );
 
       if (targetIndex >= 0) {
         this.setActive(targetIndex);
