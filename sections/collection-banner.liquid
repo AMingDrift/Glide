@@ -1,0 +1,150 @@
+{% if collection %}
+  <div class="{% render 'section-color-scheme', section: section, base_class: 'am-collection-banner' %}">
+    <div class="am-collection-banner__inner">
+      {% if collection.image %}
+        <div class="am-collection-banner__media-container">
+          {% render 'am-ratio-image',
+            image: collection.image,
+            ratio: section.settings.image_ratio,
+            wrapper_class: 'am-collection-banner__image',
+            width: 2000
+          %}
+        </div>
+      {% endif %}
+
+      <header class="am-collection-banner__header">
+        <h1 class="am-collection-banner__title heading--small">
+          {{ collection.title | escape }}
+        </h1>
+
+        {% if section.settings.show_description and collection.description != blank %}
+          <div class="am-collection-banner__description rte-article-body">
+            {{ collection.description }}
+          </div>
+        {% endif %}
+      </header>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .am-collection-banner {
+    padding: 32px 16px 0;
+  }
+
+  .am-collection-banner__inner {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .am-collection-banner__media-container {
+    width: 100%;
+    margin: 0 auto 24px;
+  }
+
+  .am-collection-banner .am-collection-banner__image {
+    margin: 0;
+    width: 100%;
+  }
+
+  .am-collection-banner__header {
+    min-width: 0;
+  }
+
+  .am-collection-banner__title {
+    margin: 0;
+    display: block;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-line-clamp: unset;
+  }
+
+  .am-collection-banner__description {
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .am-collection-banner__description > :first-child {
+    margin-top: 0;
+  }
+
+  .am-collection-banner__description > :last-child {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    .am-collection-banner {
+      padding: 48px 3rem 0;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.am_collection_banner.name",
+  "tag": "section",
+  "class": "am-collection-banner-section",
+  "enabled_on": {
+    "templates": ["collection"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_custom_color_scheme",
+      "label": "t:sections.all.settings.use_custom_color_scheme.label",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1",
+      "visible_if": "{{ section.settings.use_custom_color_scheme }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:sections.main-collection.settings.show_description.label",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:sections.all.settings.image_ratio.label",
+      "default": "wide",
+      "options": [
+        {
+          "value": "natural",
+          "label": "t:sections.all.settings.image_ratio.options.natural.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.all.settings.image_ratio.options.square.label"
+        },
+        {
+          "value": "standard",
+          "label": "t:sections.all.settings.image_ratio.options.standard.label"
+        },
+        {
+          "value": "landscape",
+          "label": "t:sections.all.settings.image_ratio.options.landscape.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.all.settings.image_ratio.options.portrait.label"
+        },
+        {
+          "value": "wide",
+          "label": "t:sections.all.settings.image_ratio.options.wide.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.am_collection_banner.name"
+    }
+  ]
+}
+{% endschema %}
