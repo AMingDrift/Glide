@@ -37,6 +37,11 @@
   endif
 -%}
 
+{%- liquid
+  if allow_custom and swatch_image == blank and swatch_color == blank and custom_image == blank
+    assign swatch_image = value.variant.featured_image
+  endif
+-%}
 {%- if swatch_image != blank -%}
   <span
     class="variant-picker__swatch"
