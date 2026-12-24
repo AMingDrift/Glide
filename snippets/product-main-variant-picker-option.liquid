@@ -74,6 +74,7 @@
             {{ value.name | escape }}
           </span>
         </button>
+        {% render 'variant-value-debug', value: value %}
       {%- endfor -%}
     </div>
   {%- endif -%}
