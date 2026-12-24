@@ -65,9 +65,13 @@
         {%- endif -%}
 
         {% if form.errors %}
-          <div class="am-article-comments__feedback" role="alert">
-            {{ form.errors | default_errors }}
-          </div>
+          {% capture error_separator %}
+        {% endcapture %}
+          {% capture comment_errors %}
+          {{ form.errors | default_errors | replace: '</li>', error_separator | strip_html | strip }}
+        {% endcapture %}
+
+          {% render 'am-flash-error', text: comment_errors %}
         {% endif %}
 
         {% liquid
