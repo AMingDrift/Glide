@@ -1,5 +1,6 @@
 (() => {
   const api = window.AmCartErrors || {};
+  let waitingForConnection = false;
 
   function readTranslations(sectionId) {
     const element = document.getElementById(`cart-translations-${sectionId}`);
@@ -45,6 +46,27 @@
       error.status !== 408;
 
     const beforeRequest = error?.phase === "before";
+
+    if (!rejected && !beforeRequest && navigator.onLine === false) {
+      Array.from(options.allQtyInputs || []).forEach((input) => {
+        const form = input.closest("form");
+
+        if (form) form.inert = true;
+      });
+
+      if (!waitingForConnection) {
+        waitingForConnection = true;
+
+        window.addEventListener("online", () => window.location.reload(), { once: true });
+      }
+
+      buildCartErrorHandler({
+        ...options,
+        previousQuantity: undefined,
+      })(error);
+
+      return;
+    }
 
     buildCartErrorHandler({
       ...options,
