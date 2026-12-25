@@ -657,10 +657,10 @@
       handleToggle() {
         if (!this.details || !this.popup) return;
 
+        this._cancelOpenFrame();
+
         if (this.details.open) {
           this.setAttribute('open', '');
-
-          var self = this;
 
           this.popup.classList.remove(
             'popup-pill__popup--animate-in',
@@ -671,22 +671,27 @@
 
           this.attachPopupToBody();
 
-          window.requestAnimationFrame(function () {
+          var self = this;
+
+          this._openFrame = window.requestAnimationFrame(function () {
+            self._openFrame = null;
+
+            if (!self.isConnected || !self.details.open) return;
+
             self.updatePosition();
 
-            var skipAnimate = self.dataset.skipNextPopupAnimate === 'true';
-            if (skipAnimate) {
+            if (self.dataset.skipNextPopupAnimate === 'true') {
               self.removeAttribute('data-skip-next-popup-animate');
               self.popup.classList.add('popup-pill__popup--visible', 'popup-pill__popup--immediate-in');
             } else {
-              self.popup.classList.add('popup-pill__popup--visible');
-              self.popup.classList.add('popup-pill__popup--animate-in');
+              self.popup.classList.add('popup-pill__popup--visible', 'popup-pill__popup--animate-in');
             }
           });
 
           this._addGlobalListeners();
         } else {
           this.removeAttribute('open');
+
           this.popup.classList.remove(
             'popup-pill__popup--animate-in',
             'popup-pill__popup--immediate-in',
