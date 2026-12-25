@@ -199,7 +199,6 @@ button[disabled],
     box-shadow 150ms ease;
 }
 
-/* 去掉默认 outline，由下面的 focus-visible 来接管 */
 .button--pill:focus {
   outline: none;
   box-shadow:
