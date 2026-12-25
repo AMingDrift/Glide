@@ -20,53 +20,82 @@
 
   // ===== Section 注册中心 =====
   if (!window.themeSectionRegistry) {
-    window.themeSectionRegistry = {
-      types: {},
-      register: function (type, hooks) {
+    const instances = new WeakMap();
+    const selector = "[data-section-type]";
+
+    const collect = (root = document) => {
+      const containers = Array.from(root.querySelectorAll(selector));
+
+      if (root instanceof Element && root.matches(selector)) {
+        containers.unshift(root);
+      }
+
+      return containers;
+    };
+
+    const registry = {
+      types: Object.create(null),
+
+      register(type, hooks) {
         this.types[type] = hooks || {};
       },
-      init: function (container) {
-        if (!container) return;
-        var type = container.getAttribute("data-section-type");
-        if (!type) return;
-        var hooks = this.types[type];
-        if (hooks && typeof hooks.onLoad === "function") {
+
+      init(container) {
+        if (!container || instances.has(container)) return;
+
+        const hooks = this.types[container.getAttribute("data-section-type")];
+
+        if (!hooks || typeof hooks.onLoad !== "function") return;
+
+        instances.set(container, hooks);
+
+        try {
           hooks.onLoad(container);
+        } catch (error) {
+          instances.delete(container);
+          console.error("Section initialization failed", error);
         }
       },
-      unload: function (container) {
-        if (!container) return;
-        var type = container.getAttribute("data-section-type");
-        if (!type) return;
-        var hooks = this.types[type];
-        if (hooks && typeof hooks.onUnload === "function") {
-          hooks.onUnload(container);
+
+      unload(container) {
+        const hooks = instances.get(container);
+        if (!hooks) return;
+
+        instances.delete(container);
+
+        try {
+          hooks.onUnload?.(container);
+        } catch (error) {
+          console.error("Section cleanup failed", error);
         }
       },
-      initAll: function (root) {
-        var scope = root || document;
-        var containers = scope.querySelectorAll("[data-section-type]");
-        for (var i = 0; i < containers.length; i++) {
-          this.init(containers[i]);
-        }
+
+      initAll(root = document) {
+        collect(root).forEach((container) => this.init(container));
+      },
+
+      unloadAll(root = document) {
+        collect(root)
+          .reverse()
+          .forEach((container) => this.unload(container));
       },
     };
 
-    document.addEventListener("shopify:section:load", function (event) {
-      var container = event.target.querySelector("[data-section-type]");
-      if (!container) return;
-      window.themeSectionRegistry.init(container);
+    window.themeSectionRegistry = registry;
+
+    document.addEventListener("shopify:section:load", (event) => {
+      registry.initAll(event.target);
     });
 
-    document.addEventListener("shopify:section:unload", function (event) {
-      var container = event.target.querySelector("[data-section-type]");
-      if (!container) return;
-      window.themeSectionRegistry.unload(container);
+    document.addEventListener("shopify:section:unload", (event) => {
+      registry.unloadAll(event.target);
     });
 
-    document.addEventListener("DOMContentLoaded", function () {
-      window.themeSectionRegistry.initAll();
-    });
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => registry.initAll(), { once: true });
+    } else {
+      registry.initAll();
+    }
   }
 
   // ===== 通用：Section loading 状态 =====
@@ -95,13 +124,14 @@
   }
 
   // ===== 通用：Section Rendering API =====
+  var sectionRequests = new WeakMap();
+
   function fetchAndReplaceSection(config) {
     if (!config) return;
 
     var url = config.url;
     var currentSectionEl = config.currentSectionEl;
     var sectionTypeSelector = config.sectionTypeSelector;
-
     if (!url || !currentSectionEl || !sectionTypeSelector) return;
 
     var onBeforeReplace = config.onBeforeReplace || function () {};
@@ -112,162 +142,182 @@
         window.location.assign(fallbackUrl);
       };
 
+    var previousRequest = sectionRequests.get(currentSectionEl);
+    if (previousRequest) previousRequest.controller.abort();
+
     var sectionId = currentSectionEl.getAttribute("data-section-id");
     if (!sectionId) {
+      sectionRequests.delete(currentSectionEl);
       onErrorFallback(url.toString());
       return;
     }
 
-    var targetUrl = new URL(url.toString());
-    targetUrl.searchParams.set("section_id", sectionId);
+    var request = { controller: new AbortController() };
+    sectionRequests.set(currentSectionEl, request);
 
-    onBeforeReplace();
+    function isCurrentRequest() {
+      return sectionRequests.get(currentSectionEl) === request && !request.controller.signal.aborted;
+    }
 
-    fetch(targetUrl.toString(), {
-      method: "GET",
-      headers: {
-        "X-Requested-With": "XMLHttpRequest",
-      },
-    })
+    return Promise.resolve()
+      .then(function () {
+        if (!isCurrentRequest() || !currentSectionEl.isConnected) return;
+
+        var targetUrl = new URL(url.toString(), window.location.origin);
+        targetUrl.searchParams.set("section_id", sectionId);
+        onBeforeReplace();
+
+        return fetch(targetUrl.toString(), {
+          method: "GET",
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+          signal: request.controller.signal,
+        });
+      })
       .then(function (response) {
+        if (!response || !isCurrentRequest()) return;
         if (!response.ok) throw new Error("Network response was not ok");
         return response.text();
       })
       .then(function (html) {
+        if (typeof html !== "string" || !isCurrentRequest() || !currentSectionEl.isConnected) return;
+
         var temp = document.createElement("div");
         temp.innerHTML = html;
-
         var newSection = temp.querySelector(sectionTypeSelector);
-        if (!newSection) return;
+        if (!newSection) throw new Error("Section was not found in the response");
 
         var parent = currentSectionEl.parentNode;
         if (!parent) return;
-
         parent.replaceChild(newSection, currentSectionEl);
-
         window.history.replaceState({}, "", url.toString());
-
         onAfterReplace(newSection);
       })
       .catch(function (error) {
+        if (!isCurrentRequest() || error.name === "AbortError") return;
         console.error("Section AJAX error:", error);
         onErrorFallback(url.toString());
+      })
+      .finally(function () {
+        if (sectionRequests.get(currentSectionEl) === request) {
+          sectionRequests.delete(currentSectionEl);
+        }
       });
   }
 
   // ===== Cart 专用：通过 Cart Ajax 刷新 sections =====
-  function updateCartSections(config) {
-    if (!config) return;
+  async function updateCartSections(config) {
+    if (!config) return null;
 
-    var endpoint = config.endpoint || "/cart/change.js";
-    var payload = config.payload || {};
-    var sectionWrappers = config.sectionWrappers || [];
+    const endpoint = config.endpoint || `${window.Shopify?.routes?.root || "/"}cart/change.js`;
+    const payload = config.payload || {};
+    const items = config.sectionWrappers || [];
 
-    var onBeforeUpdate = config.onBeforeUpdate || function () {};
-    var onAfterUpdate = config.onAfterUpdate || function () {};
-    var onErrorFallback =
-      config.onErrorFallback ||
-      function () {
-        window.location.reload();
+    let data = null;
+    let status = 0;
+    let phase = "before";
+    let mutationConfirmed = false;
+
+    try {
+      await config.onBeforeUpdate?.();
+
+      phase = "request";
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      status = response.status;
+      data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error("Cart request failed");
+      }
+
+      mutationConfirmed = true;
+      phase = "render";
+
+      if (!data || !data.sections) {
+        throw new Error("Missing cart sections");
+      }
+
+      const updates = items.filter(Boolean).map((item) => {
+        const id = item.sectionId;
+        const wrapperEl = item.wrapperEl;
+        const html = data.sections[id];
+
+        if (!id || !wrapperEl?.isConnected || typeof html !== "string" || !html.trim()) {
+          throw new Error("Cart section is unavailable");
+        }
+
+        const newRoot = document.createElement("div");
+        newRoot.innerHTML = html;
+
+        const incomingWrapper = Array.from(newRoot.children).find((element) => element.id === `shopify-section-${id}`);
+
+        if (!incomingWrapper) {
+          throw new Error("Missing Shopify section wrapper");
+        }
+
+        return { item, wrapperEl, newRoot, incomingWrapper };
+      });
+
+      for (const update of updates) {
+        const { item, wrapperEl, newRoot, incomingWrapper } = update;
+
+        if (typeof item.patchHandler === "function") {
+          await item.patchHandler({ wrapperEl, newRoot, data });
+        } else {
+          await item.onBeforeReplace?.(wrapperEl, data);
+
+          window.themeSectionRegistry?.unloadAll?.(wrapperEl);
+
+          wrapperEl.replaceChildren(...Array.from(incomingWrapper.childNodes));
+
+          await item.onReinit?.(wrapperEl, data);
+
+          window.themeSectionRegistry?.initAll?.(wrapperEl);
+        }
+      }
+
+      phase = "after";
+
+      if (Number.isInteger(data.item_count) && data.item_count >= 0) {
+        document.dispatchEvent(
+          new CustomEvent("cart:updated", {
+            detail: {
+              itemCount: data.item_count,
+              cart: data,
+            },
+          }),
+        );
+      }
+
+      await config.onAfterUpdate?.(data);
+
+      return data;
+    } catch (rawError) {
+      const error = {
+        status,
+        data,
+        rawError,
+        phase,
+        mutationConfirmed,
       };
 
-    onBeforeUpdate();
+      if (typeof config.onErrorFallback === "function") {
+        await config.onErrorFallback(error);
+      } else {
+        window.location.reload();
+      }
 
-    fetch(endpoint, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    })
-      .then(function (response) {
-        return response
-          .json()
-          .catch(function () {
-            return null;
-          })
-          .then(function (data) {
-            if (!response.ok) {
-              throw {
-                status: response.status,
-                data: data,
-                rawError: null,
-              };
-            }
-
-            if (!data || !data.sections) {
-              throw {
-                status: response.status,
-                data: data,
-                rawError: new Error("Missing sections in response"),
-              };
-            }
-
-            return {
-              response: response,
-              data: data,
-            };
-          });
-      })
-      .then(function (result) {
-        if (!result) return;
-        var data = result.data;
-
-        sectionWrappers.forEach(function (item) {
-          if (!item) return;
-
-          var id = item.sectionId;
-          var wrapperEl = item.wrapperEl;
-          var onReinit = item.onReinit || function () {};
-          var patchHandler = item.patchHandler;
-
-          if (!id || !wrapperEl || !data.sections[id]) return;
-
-          if (typeof patchHandler === "function") {
-            var temp = document.createElement("div");
-            temp.innerHTML = data.sections[id];
-
-            patchHandler({
-              wrapperEl: wrapperEl,
-              newRoot: temp,
-              data: data,
-            });
-          } else {
-            wrapperEl.innerHTML = data.sections[id];
-            onReinit(wrapperEl);
-          }
-        });
-
-        onAfterUpdate(data);
-
-        if (Number.isInteger(data.item_count) && data.item_count >= 0) {
-          document.dispatchEvent(
-            new CustomEvent("cart:updated", {
-              detail: {
-                itemCount: data.item_count,
-                cart: data,
-              },
-            }),
-          );
-        }
-      })
-      .catch(function (error) {
-        if (typeof onErrorFallback === "function") {
-          if (error && (typeof error.status !== "undefined" || error.data || error.rawError)) {
-            onErrorFallback(error);
-          } else {
-            onErrorFallback({
-              status: 0,
-              data: null,
-              rawError: error,
-            });
-          }
-        } else {
-          console.error("Cart AJAX error:", error);
-          window.location.reload();
-        }
-      });
+      return null;
+    }
   }
 
   // ===== UI 工具：按钮 spinner =====
