@@ -312,6 +312,12 @@
           return;
         }
 
+        const allQtyInputs = Array.from(row.querySelectorAll('[data-quantity-input]'));
+
+        const previousQuantity = Number(allQtyInputs[0]?.defaultValue);
+
+        const translations = window.AmCartErrors?.readTranslations(sectionId) || {};
+
         const focused = document.activeElement;
         const restoreFocus = row.contains(focused);
         const wasRemove = Boolean(focused?.closest('[data-remove-line]'));
