@@ -427,15 +427,31 @@
       };
     }
 
-    // 注册到 section registry
-    window.themeSectionRegistry?.register(SECTION_TYPE, {
-      onLoad(container) {
-        initCartDrawerSection(container);
-      },
-      onUnload(_container) {
-        // 如有需要可以在此处清理事件
-      },
-    });
+    function registerCartDrawerSection() {
+      const registry = window.themeSectionRegistry;
+
+      if (!registry) {
+        console.error('Cart drawer section registry is unavailable');
+        return;
+      }
+
+      registry.register(SECTION_TYPE, {
+        onLoad(container) {
+          initCartDrawerSection(container);
+        },
+        onUnload() {},
+      });
+
+      document.querySelectorAll('[data-section-type="main-cart-drawer"]').forEach((container) => {
+        registry.init(container);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', registerCartDrawerSection, { once: true });
+    } else {
+      registerCartDrawerSection();
+    }
   })();
 {% endjavascript %}
 
