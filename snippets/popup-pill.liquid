@@ -376,18 +376,26 @@
 
       disconnectedCallback() {
         this._cancelOpenFrame();
+
         if (this.details) {
           this.details.removeEventListener('toggle', this.handleToggle);
+          this.details.open = false;
         }
 
+        this.removeAttribute('open');
         this._removeGlobalListeners();
+        this.detachPopupFromBody();
 
-        // 组件被移除时，panel 可能仍挂在 portalRoot 里，统一清理
-        if (this.popup && (isInPortalRoot(this.popup) || this.popup.parentNode === document.body)) {
-          this.popup.remove();
+        if (this.popup) {
+          this.popup.classList.remove(
+            'popup-pill__popup--animate-in',
+            'popup-pill__popup--immediate-in',
+            'popup-pill__popup--visible',
+            'popup-pill__popup--drop-up'
+          );
         }
 
-        if (this._placeholder && this._placeholder.parentNode) {
+        if (this._placeholder) {
           this._placeholder.remove();
           this._placeholder = null;
         }
