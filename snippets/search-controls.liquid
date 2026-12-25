@@ -9,17 +9,19 @@
 <search-controls class="search-controls">
   <div class="search-controls__top-row">
     <div class="search-controls__top-left">
-      <button
-        type="button"
-        class="search-controls__filter-toggle button--pill-toggle"
-        data-search-filters-toggle
-        aria-expanded="true"
-      >
-        <span class="search-controls__filter-icon">
-          {% render 'icon-filter', class: 'search-controls__filter-icon-svg', width: 16, height: 16 %}
-        </span>
-        <span>{{ 'search.controls.filter' | t | escape }}</span>
-      </button>
+      {% if search.filters.size > 0 %}
+        <button
+          type="button"
+          class="search-controls__filter-toggle button--pill-toggle"
+          data-search-filters-toggle
+          aria-expanded="true"
+        >
+          <span class="search-controls__filter-icon">
+            {% render 'icon-filter', class: 'search-controls__filter-icon-svg', width: 16, height: 16 %}
+          </span>
+          <span>{{ 'search.controls.filter' | t | escape }}</span>
+        </button>
+      {% endif %}
 
       <span class="search-controls__result-count">
         {% if search.terms != blank %}
