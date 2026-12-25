@@ -488,12 +488,33 @@
       });
     }
 
-    window.themeSectionRegistry?.register('am-main-cart-items', {
-      onLoad(container) {
-        initCartSection(container);
-      },
-      onUnload() {},
-    });
+    function registerCartSection() {
+      const registry = window.themeSectionRegistry;
+
+      if (!registry) {
+        console.error('Cart section registry is unavailable');
+        return;
+      }
+
+      registry.register('am-main-cart-items', {
+        onLoad(container) {
+          initCartSection(container);
+        },
+        onUnload() {},
+      });
+
+      document
+        .querySelectorAll('[data-section-type="am-main-cart-items"]')
+        .forEach((container) => registry.init(container));
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', registerCartSection, {
+        once: true,
+      });
+    } else {
+      registerCartSection();
+    }
   })();
 {% endjavascript %}
 
