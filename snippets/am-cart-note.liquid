@@ -18,7 +18,12 @@
     {{ 'cart_note.save' | t }}
   </button>
 
-  <p role="status" aria-live="polite" data-note-status></p>
+  <p
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-note-status
+  ></p>
 
   <template data-note-success>{{ 'cart_note.saved' | t }}</template>
   <template data-note-error>{{ 'cart_note.error' | t }}</template>
@@ -36,7 +41,13 @@
   }
 
   .am-cart-note [data-note-status]:empty {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 {% endstylesheet %}
 
@@ -46,78 +57,95 @@
       'am-cart-note',
       class extends HTMLElement {
         connectedCallback() {
-          if (this.bound) return;
-          this.bound = true;
+          if (this.controller) return;
 
           const input = this.querySelector('textarea');
           const button = this.querySelector('[data-note-save]');
           const status = this.querySelector('[data-note-status]');
-          let saving = false;
+          const form = this.closest('form');
 
-          input.addEventListener('input', () => {
-            status.textContent = '';
-          });
+          if (!input || !button || !status || !form) return;
 
-          button.addEventListener('click', async () => {
-            if (saving) return;
+          const controller = new AbortController();
+          this.controller = controller;
 
-            const form = this.closest('form');
+          const options = { signal: controller.signal };
 
-            if (!form || form.getAttribute('aria-busy') === 'true') return;
+          const current = () => this.isConnected && this.controller === controller && this.closest('form') === form;
 
-            saving = true;
+          input.addEventListener(
+            'input',
+            () => {
+              status.textContent = '';
+            },
+            options
+          );
 
-            const controls = Array.from(form.querySelectorAll('input, button, select, textarea'));
-            const disabled = controls.map((control) => control.disabled);
-            const accelerated = form.querySelector('.am-cart-accelerated-checkout');
-            const wasInert = accelerated?.inert;
-            const note = input.value;
+          form.addEventListener(
+            'submit',
+            (event) => {
+              if (form.getAttribute('aria-busy') === 'true') {
+                event.preventDefault();
+              }
+            },
+            options
+          );
 
-            form.setAttribute('aria-busy', 'true');
+          button.addEventListener(
+            'click',
+            async () => {
+              if (!current()) return;
 
-            controls.forEach((control) => {
-              control.disabled = true;
-            });
+              const acquire = window.themeUtils?.acquireCartFormLock;
+              if (typeof acquire !== 'function') return;
 
-            if (accelerated) accelerated.inert = true;
+              const release = acquire(form);
+              if (!release) return;
 
-            status.textContent = '';
+              const note = input.value;
+              const success = this.querySelector('[data-note-success]')?.content.textContent || '';
+              const failure = this.querySelector('[data-note-error]')?.content.textContent || '';
 
-            try {
-              const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/update.js`, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                  Accept: 'application/json',
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ note }),
-              });
+              let message = failure;
+              status.textContent = '';
 
-              const data = await response.json();
+              try {
+                const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/update.js`, {
+                  method: 'POST',
+                  credentials: 'same-origin',
+                  headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({ note }),
+                });
 
-              if (!response.ok || (data.note || '') !== note) {
-                throw new Error('Cart note save failed');
+                const data = await response.json();
+
+                if (!response.ok || !data || (data.note ?? '') !== note) {
+                  throw new Error('Cart note save failed');
+                }
+
+                message = success;
+              } catch {
+                message = failure;
+              } finally {
+                release();
               }
 
-              status.textContent = this.querySelector('[data-note-success]').content.textContent;
-            } catch (error) {
-              status.textContent = this.querySelector('[data-note-error]').content.textContent;
-            } finally {
-              saving = false;
-              form.removeAttribute('aria-busy');
-
-              controls.forEach((control, index) => {
-                control.disabled = disabled[index];
+              requestAnimationFrame(() => {
+                if (current() && input.value === note && form.getAttribute('aria-busy') !== 'true') {
+                  status.textContent = message;
+                }
               });
+            },
+            options
+          );
+        }
 
-              if (accelerated) accelerated.inert = wasInert;
-            }
-          });
-
-          this.closest('form')?.addEventListener('submit', (event) => {
-            if (saving) event.preventDefault();
-          });
+        disconnectedCallback() {
+          this.controller?.abort();
+          this.controller = null;
         }
       }
     );
