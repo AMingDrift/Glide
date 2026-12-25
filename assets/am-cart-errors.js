@@ -13,21 +13,13 @@
   }
 
   function buildCartErrorHandler(options = {}) {
-    const translations = options.translations || {};
-    const generic = translations.update_error || "";
-
     return (error) => {
       console.error("Cart update error", error);
 
-      let message = generic;
-      const raw = error?.data?.description || error?.data?.message;
-      const match = typeof raw === "string" ? raw.match(/Only\s+(\d+)\s+items?/i) : null;
-
-      if (match) {
-        const template = translations.quantity_exceeds_stock || translations.quantity_exceeds_stock_fallback || generic;
-
-        message = template.replace(/%\{quantity\}/g, match[1]);
-      }
+      const data = error?.data;
+      const message = [data?.description, data?.message, options.translations?.update_error].find(
+        (value) => typeof value === "string" && value.trim(),
+      );
 
       if (message) {
         window.showToast?.(message, {
