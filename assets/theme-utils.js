@@ -271,17 +271,17 @@
         const { item, wrapperEl, newRoot, incomingWrapper } = update;
 
         if (typeof item.patchHandler === "function") {
-          await item.patchHandler({
-            wrapperEl,
-            newRoot,
-            data,
-          });
+          await item.patchHandler({ wrapperEl, newRoot, data });
         } else {
           await item.onBeforeReplace?.(wrapperEl, data);
+
+          window.themeSectionRegistry?.unloadAll?.(wrapperEl);
 
           wrapperEl.replaceChildren(...Array.from(incomingWrapper.childNodes));
 
           await item.onReinit?.(wrapperEl, data);
+
+          window.themeSectionRegistry?.initAll?.(wrapperEl);
         }
       }
 
