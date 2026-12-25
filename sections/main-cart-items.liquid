@@ -320,29 +320,28 @@
 
 {% javascript %}
   (() => {
-    const initializedForms = new WeakSet();
-
-    function reinitializeCart(wrapper, initialize) {
-      window.themeSectionRegistry?.initAll?.(wrapper);
-
-      const container = wrapper.querySelector('[data-cart-section]');
-      if (!container) throw new Error('Missing cart container');
-
-      initialize(container);
-    }
+    const TYPE = 'am-main-cart-items';
+    const instances = new WeakMap();
 
     function initCartSection(container) {
+      if (instances.has(container)) return;
+
       window.defineAmCartLineItemElement?.();
 
       const form = container.querySelector('[data-cart-form]');
-      if (!form || initializedForms.has(form)) return;
+      if (!form) return;
 
-      initializedForms.add(form);
+      const controller = new AbortController();
+      const state = {
+        controller,
+        busy: false,
+        release: null,
+      };
 
-      let busy = false;
+      instances.set(container, state);
 
       async function updateQuantity(input, requestedQuantity) {
-        if (busy) return;
+        if (state.busy || !container.isConnected) return;
 
         const row = input.closest('[data-cart-item]');
         const wrapper = container.closest('.shopify-section');
@@ -371,23 +370,46 @@
         const translations = window.AmCartErrors?.readTranslations(sectionId) || {};
 
         const focused = document.activeElement;
+
         const restoreQuantityFocus = focused === input || focused?.closest('[data-cart-item]') === row;
 
-        const inputPosition = Array.from(row.querySelectorAll('[data-quantity-input]')).indexOf(input);
-
+        const inputPosition = allQtyInputs.indexOf(input);
         const savedNote = form.querySelector('[name="note"]')?.value;
-
-        busy = true;
-        form.setAttribute('aria-busy', 'true');
-        row.classList.add('is-loading');
+        const previousBusy = form.getAttribute('aria-busy');
 
         const controls = Array.from(form.querySelectorAll('input, button, select, textarea'));
 
         const disabledStates = controls.map((control) => control.disabled);
+        const wasLoading = row.classList.contains('is-loading');
+
+        state.busy = true;
+        form.setAttribute('aria-busy', 'true');
+        row.classList.add('is-loading');
 
         controls.forEach((control) => {
           control.disabled = true;
         });
+
+        function release() {
+          if (state.release !== release) return;
+
+          state.release = null;
+          state.busy = false;
+
+          if (previousBusy === null) {
+            form.removeAttribute('aria-busy');
+          } else {
+            form.setAttribute('aria-busy', previousBusy);
+          }
+
+          row.classList.toggle('is-loading', wasLoading);
+
+          controls.forEach((control, index) => {
+            control.disabled = disabledStates[index];
+          });
+        }
+
+        state.release = release;
 
         try {
           await updater({
@@ -403,7 +425,7 @@
                 wrapperEl: wrapper,
                 sectionId,
                 onReinit(updatedWrapper) {
-                  const updatedContainer = updatedWrapper.querySelector('[data-cart-section]');
+                  const updatedContainer = updatedWrapper.querySelector('[data-section-type="am-main-cart-items"]');
 
                   if (!updatedContainer) {
                     throw new Error('Missing cart container');
@@ -414,8 +436,6 @@
                   if (note && savedNote !== undefined) {
                     note.value = savedNote;
                   }
-
-                  reinitializeCart(updatedWrapper, initCartSection);
 
                   if (!restoreQuantityFocus) return;
 
@@ -439,6 +459,11 @@
               },
             ],
             onErrorFallback(error) {
+              if (!container.isConnected) {
+                window.location.reload();
+                return;
+              }
+
               if (typeof window.AmCartErrors?.handleUpdateError !== 'function') {
                 window.location.reload();
                 return;
@@ -452,51 +477,55 @@
             },
           });
         } catch (error) {
+          console.error('Cart quantity update failed', error);
           window.location.reload();
         } finally {
-          busy = false;
-
-          if (form.isConnected) {
-            form.removeAttribute('aria-busy');
-            row.classList.remove('is-loading');
-
-            controls.forEach((control, index) => {
-              control.disabled = disabledStates[index];
-            });
-          }
+          release();
         }
       }
 
-      form.addEventListener('change', (event) => {
-        if (!(event.target instanceof Element)) return;
+      form.addEventListener(
+        'change',
+        (event) => {
+          if (!(event.target instanceof Element)) return;
 
-        const input = event.target.closest('[data-quantity-input]');
+          const input = event.target.closest('[data-quantity-input]');
 
-        if (input) {
-          updateQuantity(input, input.value);
-        }
-      });
+          if (input) {
+            void updateQuantity(input, input.value);
+          }
+        },
+        { signal: controller.signal }
+      );
 
-      form.addEventListener('click', (event) => {
-        if (!(event.target instanceof Element)) return;
+      form.addEventListener(
+        'click',
+        (event) => {
+          if (!(event.target instanceof Element)) return;
 
-        const button = event.target.closest('[data-remove-line]');
-        if (!button) return;
+          const button = event.target.closest('[data-remove-line]');
+          if (!button) return;
 
-        event.preventDefault();
-
-        const input = button.closest('[data-cart-item]')?.querySelector('[data-quantity-input]');
-
-        if (input) {
-          updateQuantity(input, 0);
-        }
-      });
-
-      form.addEventListener('submit', (event) => {
-        if (busy) {
           event.preventDefault();
-        }
-      });
+
+          const input = button.closest('[data-cart-item]')?.querySelector('[data-quantity-input]');
+
+          if (input) {
+            void updateQuantity(input, 0);
+          }
+        },
+        { signal: controller.signal }
+      );
+
+      form.addEventListener(
+        'submit',
+        (event) => {
+          if (state.busy) {
+            event.preventDefault();
+          }
+        },
+        { signal: controller.signal }
+      );
     }
 
     function registerCartSection() {
@@ -507,11 +536,16 @@
         return;
       }
 
-      registry.register('am-main-cart-items', {
-        onLoad(container) {
-          initCartSection(container);
+      registry.register(TYPE, {
+        onLoad: initCartSection,
+        onUnload(container) {
+          const state = instances.get(container);
+          if (!state) return;
+
+          state.controller.abort();
+          state.release?.();
+          instances.delete(container);
         },
-        onUnload() {},
       });
 
       document
