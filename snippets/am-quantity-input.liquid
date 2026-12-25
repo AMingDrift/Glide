@@ -287,20 +287,10 @@
               const row = input.closest('[data-cart-item]');
               const inputs = Array.from(row.querySelectorAll('[data-quantity-input]'));
               const previousQuantity = Number(input.defaultValue);
-              const wrapper = input.closest('.shopify-section');
-              const sectionId = wrapper?.id.replace(/^shopify-section-/, '');
-              const translations = window.AmCartErrors?.readTranslations(sectionId) || {};
 
               inputs.forEach((element) => {
                 element.value = String(previousQuantity);
               });
-
-              if (translations.update_error) {
-                window.showToast?.(translations.update_error, {
-                  type: 'error',
-                  duration: 5000,
-                });
-              }
             }
 
             return;
