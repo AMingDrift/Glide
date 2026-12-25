@@ -140,7 +140,7 @@
                       data-product-price-for-variant-id="{{ current_variant.id }}"
                     >
                       {%- if current_variant.compare_at_price > current_variant.price -%}
-                        <span class="product-main__price-current">
+                        <span class="product-main__price-current product-main__price-current--sale">
                           {{ current_variant.price | money }}
                         </span>
                         <span class="product-main__price-compare">
