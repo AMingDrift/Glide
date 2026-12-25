@@ -80,6 +80,22 @@
           .forEach((container) => this.unload(container));
       },
     };
+
+    window.themeSectionRegistry = registry;
+
+    document.addEventListener("shopify:section:load", (event) => {
+      registry.initAll(event.target);
+    });
+
+    document.addEventListener("shopify:section:unload", (event) => {
+      registry.unloadAll(event.target);
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => registry.initAll(), { once: true });
+    } else {
+      registry.initAll();
+    }
   }
 
   // ===== 通用：Section loading 状态 =====
