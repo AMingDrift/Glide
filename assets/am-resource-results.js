@@ -26,6 +26,8 @@
   }
 
   function saveViewMode(mode) {
+    if (isMobileView()) return;
+
     try {
       window.localStorage.setItem(STORAGE_KEY, mode);
     } catch (e) {}
