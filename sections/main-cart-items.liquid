@@ -402,20 +402,13 @@
 
         const inputPosition = allQtyInputs.indexOf(input);
         const savedNote = form.querySelector('[name="note"]')?.value;
-        const previousBusy = form.getAttribute('aria-busy');
+        const unlockForm = window.themeUtils?.acquireCartFormLock?.(form);
+        if (!unlockForm) return;
 
-        const controls = Array.from(form.querySelectorAll('input, button, select, textarea'));
-
-        const disabledStates = controls.map((control) => control.disabled);
         const wasLoading = row.classList.contains('is-loading');
 
         state.busy = true;
-        form.setAttribute('aria-busy', 'true');
         row.classList.add('is-loading');
-
-        controls.forEach((control) => {
-          control.disabled = true;
-        });
 
         function release() {
           if (state.release !== release) return;
@@ -423,17 +416,8 @@
           state.release = null;
           state.busy = false;
 
-          if (previousBusy === null) {
-            form.removeAttribute('aria-busy');
-          } else {
-            form.setAttribute('aria-busy', previousBusy);
-          }
-
           row.classList.toggle('is-loading', wasLoading);
-
-          controls.forEach((control, index) => {
-            control.disabled = disabledStates[index];
-          });
+          unlockForm();
         }
 
         state.release = release;
