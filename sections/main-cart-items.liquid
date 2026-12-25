@@ -345,222 +345,175 @@
 
 {% javascript %}
   (() => {
-    const SECTION_TYPE = 'am-main-cart-items';
+    const initializedForms = new WeakSet();
 
-    function createCartPatchHandler({ row, lineKey, quantity, lineIndex }) {
-      return function patchHandler({ wrapperEl, newRoot }) {
-        try {
-          if (quantity === 0) {
-            // 数量为 0，确实应该删除这一行
-            row.remove();
-          } else {
-            let newRow = null;
+    function reinitializeCart(wrapper, initialize) {
+      window.themeSectionRegistry?.initAll?.(wrapper);
 
-            // 1) 优先尝试用旧的 lineKey 匹配（如果 key 没变化，这是最精确的）
-            if (lineKey) {
-              const newRowCartLineItem = newRoot.querySelector(`am-cart-line-item[data-line-key="${lineKey}"]`);
-              if (newRowCartLineItem) {
-                newRow = newRowCartLineItem.closest('[data-cart-item]');
-              }
-            }
+      const container = wrapper.querySelector('[data-cart-section]');
+      if (!container) throw new Error('Missing cart container');
 
-            // 2) 如果 key 匹配不到，fallback 到 lineIndex（1-based）
-            if (!newRow && lineIndex != null) {
-              const newTbody = newRoot.querySelector('[data-cart-section] tbody');
-              if (newTbody && newTbody.children.length >= lineIndex) {
-                newRow = newTbody.children[lineIndex - 1];
-              }
-            }
-
-            if (newRow) {
-              // ---- 同你原来的逻辑：同步行小计、数量等 ----
-              const newLinePrice = newRow.querySelector('[data-line-price]');
-              const currentLinePrice = row.querySelector('[data-line-price]');
-
-              if (newLinePrice && currentLinePrice) {
-                currentLinePrice.innerHTML = newLinePrice.innerHTML;
-              }
-
-              const newQtyInput = newRow.querySelector('[data-quantity-input]');
-              const currentQtyInput = row.querySelector('[data-quantity-input]');
-              if (newQtyInput && currentQtyInput) {
-                currentQtyInput.value = newQtyInput.value;
-              }
-
-              // 如有需要，也可以在这里同步 data-line-key 到旧 DOM 的 am-cart-line-item 上
-              const newLineItemEl = newRow.querySelector('am-cart-line-item');
-              const currentLineItemEl = row.querySelector('am-cart-line-item');
-              if (newLineItemEl && currentLineItemEl) {
-                const newKey = newLineItemEl.getAttribute('data-line-key');
-                if (newKey) {
-                  currentLineItemEl.setAttribute('data-line-key', newKey);
-                }
-              }
-            } else {
-              // 3) 既没有通过 key 找到，也没有通过 index 找到，
-              //    说明这一行在新 cart 里确实不存在了（比如被后端合并或删除）
-              row.remove();
-            }
-          }
-
-          // 下面这块是你原来的：更新总价 & 空状态逻辑，不变
-          const newTotal = newRoot.querySelector('[data-cart-total]');
-          const currentTotal = wrapperEl.querySelector('[data-cart-total]');
-          if (newTotal && currentTotal) {
-            currentTotal.innerHTML = newTotal.innerHTML;
-          }
-
-          const newTbody = newRoot.querySelector('[data-cart-section] tbody');
-          const currentTbody = wrapperEl.querySelector('[data-cart-section] tbody');
-          const newIsEmpty = !newTbody || newTbody.children.length === 0;
-
-          if (newIsEmpty && currentTbody) {
-            const newSectionInner = newRoot.querySelector('[data-cart-section]');
-            const currentSectionInner = wrapperEl.querySelector('[data-cart-section]');
-            if (newSectionInner && currentSectionInner) {
-              currentSectionInner.innerHTML = newSectionInner.innerHTML;
-            }
-          }
-        } finally {
-          row.classList.remove('is-loading');
-        }
-      };
-    }
-
-    // 从 <script type="application/json"> 读取翻译
-    function getCartTranslations(sectionId) {
-      var el = document.getElementById('cart-translations-' + sectionId);
-      if (!el) return {};
-      try {
-        var jsonText = el.textContent || el.innerText || '{}';
-        return JSON.parse(jsonText);
-      } catch (e) {
-        console.error('Failed to parse cart translations JSON:', e);
-        return {};
-      }
+      initialize(container);
     }
 
     function initCartSection(container) {
-      if (window.defineAmCartLineItemElement) {
-        window.defineAmCartLineItemElement();
-      }
+      window.defineAmCartLineItemElement?.();
 
       const form = container.querySelector('[data-cart-form]');
-      if (!form) return;
+      if (!form || initializedForms.has(form)) return;
 
-      const sectionWrapper = container.closest('.shopify-section');
-      const sectionDomId = sectionWrapper ? sectionWrapper.id : null;
-      const sectionId = sectionDomId ? sectionDomId.replace('shopify-section-', '') : null;
+      initializedForms.add(form);
 
-      // 读取多语言翻译文本
-      const translations = sectionId ? getCartTranslations(sectionId) : {};
+      let busy = false;
 
-      form.addEventListener('change', (event) => {
-        const input = event.target.closest('[data-quantity-input]');
-        if (!input) return;
-        handleQuantityChange(input);
-      });
+      async function updateQuantity(input, requestedQuantity) {
+        if (busy) return;
 
-      const removeButtons = container.querySelectorAll('[data-remove-line]');
-      removeButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-          const row = button.closest('[data-cart-item]');
-          if (!row) return;
-          const input = row.querySelector('[data-quantity-input]');
-          if (!input) return;
-          input.value = '0';
-          handleQuantityChange(input);
-        });
-      });
-
-      function handleQuantityChange(input) {
         const row = input.closest('[data-cart-item]');
-        if (!row) return;
+        const wrapper = container.closest('.shopify-section');
+        const sectionId = wrapper?.id.replace(/^shopify-section-/, '');
+        const rows = Array.from(form.querySelectorAll('[data-cart-item]'));
+        const line = rows.indexOf(row) + 1;
+        const quantity = Number(requestedQuantity);
+        const updater = window.themeUtils?.updateCartSections;
 
-        const tbody = row.parentElement;
-        if (!tbody) return;
+        if (!row || !wrapper || !sectionId || line < 1) return;
 
-        const lineIndex = Array.from(tbody.children).indexOf(row) + 1;
-        const quantity = parseInt(input.value || '0', 10);
-        if (Number.isNaN(quantity) || lineIndex < 1) return;
-
-        if (!sectionId || !sectionWrapper) {
+        if (!Number.isSafeInteger(quantity) || quantity < 0) {
           window.location.reload();
           return;
         }
 
-        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
-        let previousQuantity = null;
-
-        if (allQtyInputs.length) {
-          const firstInput = allQtyInputs[0];
-          const prev = parseInt(firstInput.value || firstInput.getAttribute('value') || '0', 10);
-          if (!Number.isNaN(prev)) {
-            previousQuantity = prev;
-          }
+        if (typeof updater !== 'function') {
+          window.location.reload();
+          return;
         }
 
+        const focused = document.activeElement;
+        const restoreQuantityFocus = focused === input || focused?.closest('[data-cart-item]') === row;
+
+        const inputPosition = Array.from(row.querySelectorAll('[data-quantity-input]')).indexOf(input);
+
+        const savedNote = form.querySelector('[name="note"]')?.value;
+
+        busy = true;
+        form.setAttribute('aria-busy', 'true');
         row.classList.add('is-loading');
 
-        if (!window.themeUtils || typeof window.themeUtils.updateCartSections !== 'function') {
-          window.location.reload();
-          return;
-        }
+        const controls = Array.from(form.querySelectorAll('input, button, select, textarea'));
 
-        const payload = {
-          line: lineIndex,
-          quantity,
-          sections: [sectionId],
-          sections_url: window.location.pathname,
-        };
+        const disabledStates = controls.map((control) => control.disabled);
 
-        const cartLineItemEl = row.querySelector('am-cart-line-item');
-        const lineKey = cartLineItemEl ? cartLineItemEl.getAttribute('data-line-key') : null;
-
-        window.themeUtils.updateCartSections({
-          payload,
-          sectionWrappers: [
-            {
-              wrapperEl: sectionWrapper,
-              sectionId,
-              patchHandler: createCartPatchHandler({
-                row,
-                lineKey,
-                quantity,
-                lineIndex,
-              }),
-            },
-          ],
-          onAfterUpdate(data) {
-            if (cartLineItemEl) {
-              cartLineItemEl.setAttribute('data-line-quantity', String(quantity));
-            }
-          },
-          onErrorFallback(error) {
-            if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
-              const handler = window.AmCartErrors.buildCartErrorHandler({
-                translations,
-                previousQuantity,
-                allQtyInputs,
-              });
-              handler(error);
-            } else {
-              console.error('Cart update error:', error);
-              window.location.reload();
-            }
-
-            // main cart 这里还需要单独去掉 loading 状态
-            row.classList.remove('is-loading');
-          },
+        controls.forEach((control) => {
+          control.disabled = true;
         });
+
+        try {
+          await updater({
+            endpoint: `${window.Shopify?.routes?.root || '/'}cart/change.js`,
+            payload: {
+              line,
+              quantity,
+              sections: [sectionId],
+              sections_url: window.location.pathname + window.location.search,
+            },
+            sectionWrappers: [
+              {
+                wrapperEl: wrapper,
+                sectionId,
+                onReinit(updatedWrapper) {
+                  const updatedContainer = updatedWrapper.querySelector('[data-cart-section]');
+
+                  if (!updatedContainer) {
+                    throw new Error('Missing cart container');
+                  }
+
+                  const note = updatedContainer.querySelector('[name="note"]');
+
+                  if (note && savedNote !== undefined) {
+                    note.value = savedNote;
+                  }
+
+                  reinitializeCart(updatedWrapper, initCartSection);
+
+                  if (!restoreQuantityFocus) return;
+
+                  const updatedRows = updatedContainer.querySelectorAll('[data-cart-item]');
+
+                  const targetRow = updatedRows[Math.min(line - 1, updatedRows.length - 1)];
+
+                  const inputs = targetRow?.querySelectorAll('[data-quantity-input]');
+
+                  const focusTarget = inputs?.[Math.max(0, inputPosition)];
+
+                  if (focusTarget && focusTarget.getClientRects().length) {
+                    focusTarget.focus({ preventScroll: true });
+                  } else {
+                    const heading = updatedContainer.querySelector('h1');
+
+                    heading?.setAttribute('tabindex', '-1');
+                    heading?.focus({ preventScroll: true });
+                  }
+                },
+              },
+            ],
+            onErrorFallback() {
+              window.location.reload();
+            },
+          });
+        } catch (error) {
+          window.location.reload();
+        } finally {
+          busy = false;
+
+          if (form.isConnected) {
+            form.removeAttribute('aria-busy');
+            row.classList.remove('is-loading');
+
+            controls.forEach((control, index) => {
+              control.disabled = disabledStates[index];
+            });
+          }
+        }
       }
+
+      form.addEventListener('change', (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        const input = event.target.closest('[data-quantity-input]');
+
+        if (input) {
+          updateQuantity(input, input.value);
+        }
+      });
+
+      form.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        const button = event.target.closest('[data-remove-line]');
+        if (!button) return;
+
+        event.preventDefault();
+
+        const input = button.closest('[data-cart-item]')?.querySelector('[data-quantity-input]');
+
+        if (input) {
+          updateQuantity(input, 0);
+        }
+      });
+
+      form.addEventListener('submit', (event) => {
+        if (busy) {
+          event.preventDefault();
+        }
+      });
     }
 
-    window.themeSectionRegistry?.register(SECTION_TYPE, {
+    window.themeSectionRegistry?.register('am-main-cart-items', {
       onLoad(container) {
         initCartSection(container);
       },
-      onUnload(_container) {},
+      onUnload() {},
     });
   })();
 {% endjavascript %}
