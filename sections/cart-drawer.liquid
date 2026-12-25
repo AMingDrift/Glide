@@ -216,218 +216,276 @@
 
 {% javascript %}
   (() => {
-    const SECTION_TYPE = 'main-cart-drawer';
+    const TYPE = 'main-cart-drawer';
+    const SELECTOR = '[data-section-type="main-cart-drawer"]';
+    const instances = new WeakMap();
 
-    function initCartDrawerSection(container) {
-      // container: data-cart-section 的节点
-      // Drawer 根节点：<am-drawer ...>（自定义元素）
-      const drawerRoot = container.closest('am-drawer');
-      if (!drawerRoot) return;
+    function getParts(container) {
+      const drawer = container?.closest('am-drawer');
+      const wrapper = drawer?.closest('.shopify-section');
+      const sectionId = wrapper?.id.replace(/^shopify-section-/, '');
 
-      const sectionWrapper = drawerRoot.closest('.shopify-section');
-      if (!sectionWrapper) return;
-
-      const sectionDomId = sectionWrapper.id; // e.g. "shopify-section-am-cart-drawer"
-      const sectionId = sectionDomId.replace('shopify-section-', ''); // "am-cart-drawer"
-
-      const list = container.querySelector('.am-main-cart-drawer__list');
-
-      const translations = getCartTranslations(sectionId);
-
-      let isUpdating = false;
-
-      list?.addEventListener('change', (event) => {
-        const input = event.target.closest('[data-quantity-input]');
-        if (!input) return;
-        handleQuantityChange(input);
-      });
-
-      list?.addEventListener('click', (event) => {
-        const removeBtn = event.target.closest('[data-remove-line]');
-        if (!removeBtn) return;
-
-        const row = removeBtn.closest('[data-cart-item]');
-        if (!row) return;
-
-        const input = row.querySelector('[data-quantity-input]');
-        if (!input) return;
-
-        input.value = '0';
-        handleQuantityChange(input);
-      });
-
-      function getCartTranslations(sectionId) {
-        var el = document.getElementById('cart-translations-' + sectionId);
-        if (!el) return {};
-        try {
-          var jsonText = el.textContent || el.innerText || '{}';
-          return JSON.parse(jsonText);
-        } catch (e) {
-          console.error('Failed to parse cart translations JSON:', e);
-          return {};
-        }
+      if (!drawer || !wrapper || !sectionId) {
+        throw new Error('Missing cart drawer structure');
       }
 
-      async function handleQuantityChange(input) {
-        const row = input.closest('[data-cart-item]');
-        if (!row) return;
+      return { drawer, wrapper, sectionId };
+    }
 
-        const lineIndex = Array.from(list.children).indexOf(row) + 1;
-        const quantity = parseInt(input.value || '0', 10);
-        if (Number.isNaN(quantity) || lineIndex < 1) return;
+    function patchDrawer(container, root) {
+      const { drawer, sectionId } = getParts(container);
+      const incoming = root.querySelector('am-drawer');
+      const nextContainer = incoming?.querySelector(SELECTOR);
+      const registry = window.themeSectionRegistry;
 
-        // 和 main cart 一样，记录当前行所有数量 input 和之前的数量
-        const allQtyInputs = row.querySelectorAll('[data-quantity-input]');
-        let previousQuantity = null;
-
-        if (allQtyInputs.length) {
-          const firstInput = allQtyInputs[0];
-          const prev = parseInt(firstInput.getAttribute('value') || firstInput.value || '0', 10);
-          if (!Number.isNaN(prev)) {
-            previousQuantity = prev;
-          }
-        }
-
-        row.classList.add('is-loading');
-
-        try {
-          await updateDrawerCartLine({
-            line: lineIndex,
-            quantity,
-            sectionId,
-            translations,
-            previousQuantity,
-            allQtyInputs,
-            row,
-          });
-        } finally {
-          row.classList.remove('is-loading');
-        }
+      if (!container.isConnected || !incoming || incoming.id !== drawer.id || !nextContainer || !registry) {
+        throw new Error('Invalid cart drawer update');
       }
 
-      async function updateDrawerCartLine({
-        line,
-        quantity,
-        sectionId,
-        translations,
-        previousQuantity,
-        allQtyInputs,
-        row,
-      }) {
-        if (isUpdating) return;
-        isUpdating = true;
+      const count = Number(nextContainer.dataset.cartItemCount);
 
-        try {
-          const payload = {
-            line,
-            quantity,
-            sections: [sectionId],
-            sections_url: window.location.pathname,
-          };
-
-          const response = await fetch(window.Shopify.routes.root + 'cart/change.js', {
-            method: 'POST',
-            headers: {
-              Accept: 'application/json',
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload),
-          });
-
-          const data = await response.json().catch(() => null);
-
-          if (!response.ok) {
-            // 使用通用错误处理逻辑：提示 + 回滚数量
-            if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
-              const onError = window.AmCartErrors.buildCartErrorHandler({
-                translations,
-                previousQuantity,
-                allQtyInputs,
-              });
-              onError({ data: data || {} });
-            } else {
-              console.error('Cart change error', data || response.status);
-            }
-            return;
-          }
-
-          if (!data || !data.sections || !data.sections[sectionId]) {
-            console.error('Cart change: missing section HTML in response');
-            return;
-          }
-
-          applyDrawerSectionHTML(data.sections[sectionId]);
-
-          // 更新完保持 drawer 打开
-          if (typeof drawerRoot.open === 'function') {
-            drawerRoot.open();
-          }
-        } catch (error) {
-          console.error('updateDrawerCartLine error', error);
-
-          // 网络等异常时也走通用错误处理，保持行为一致
-          if (window.AmCartErrors && typeof window.AmCartErrors.buildCartErrorHandler === 'function') {
-            const onError = window.AmCartErrors.buildCartErrorHandler({
-              translations,
-              previousQuantity,
-              allQtyInputs,
-            });
-            onError({ rawError: error });
-          } else {
-            window.location.reload();
-          }
-        } finally {
-          isUpdating = false;
-        }
+      if (!Number.isSafeInteger(count) || count < 0) {
+        throw new Error('Invalid cart count');
       }
 
-      function applyDrawerSectionHTML(sectionHTML) {
-        const temp = document.createElement('div');
-        temp.innerHTML = sectionHTML;
+      const translationId = `cart-translations-${sectionId}`;
+      const currentTranslations = document.getElementById(translationId);
+      const nextTranslations = root.querySelector(`[id="${CSS.escape(translationId)}"]`);
 
-        // 找到新的 am-drawer（仅用于取内部 HTML）
-        const newDrawerRoot = temp.querySelector('am-drawer');
-        if (!newDrawerRoot) {
-          console.error('Cart drawer: <am-drawer> not found in updated section HTML');
-          return;
-        }
+      registry.unloadAll(drawer);
 
-        drawerRoot.innerHTML = newDrawerRoot.innerHTML;
+      drawer.replaceChildren(...Array.from(incoming.childNodes));
 
-        const cartState = newDrawerRoot.querySelector('[data-cart-item-count]');
-        const itemCount = cartState ? Number(cartState.dataset.cartItemCount) : NaN;
-
-        if (Number.isInteger(itemCount) && itemCount >= 0) {
-          document.dispatchEvent(
-            new CustomEvent('cart:updated', {
-              detail: { itemCount },
-            })
-          );
-        }
-
-        // 重新初始化 cart 行为（列表事件等）
-        const newContainer = drawerRoot.querySelector('[data-cart-section]');
-        if (newContainer) {
-          initCartDrawerSection(newContainer);
-        }
+      if (currentTranslations && nextTranslations) {
+        currentTranslations.textContent = nextTranslations.textContent;
       }
 
-      // 对外暴露：通过 sections 数据更新 cart drawer
-      window.updateCartDrawerFromSections = function (sections, targetSectionId) {
-        const targetId = targetSectionId || sectionId;
-        if (!sections || !sections[targetId]) return;
+      registry.initAll(drawer);
 
-        applyDrawerSectionHTML(sections[targetId]);
+      if (!instances.has(nextContainer)) {
+        throw new Error('Cart drawer initialization failed');
+      }
 
-        if (typeof drawerRoot.open === 'function') {
-          drawerRoot.open();
-        } else {
-          console.warn('updateCartDrawerFromSections: drawerRoot has no .open()', drawerRoot);
-        }
+      return {
+        drawer,
+        container: nextContainer,
+        itemCount: count,
       };
     }
 
-    function registerCartDrawerSection() {
+    function init(container) {
+      if (instances.has(container)) return;
+
+      const { drawer, wrapper, sectionId } = getParts(container);
+
+      window.defineAmCartLineItemElement?.();
+
+      const controller = new AbortController();
+      const state = {
+        busy: false,
+        release: null,
+        controller,
+      };
+
+      instances.set(container, state);
+
+      async function changeQuantity(input, requestedQuantity) {
+        if (state.busy || !container.isConnected) return;
+
+        const rows = Array.from(container.querySelectorAll('[data-cart-item]'));
+        const row = input.closest('[data-cart-item]');
+        const line = rows.indexOf(row) + 1;
+        const raw = String(requestedQuantity).trim();
+        const quantity = Number(raw);
+
+        if (!row || line < 1) return;
+
+        if (!raw || !Number.isSafeInteger(quantity) || quantity < 0) {
+          input.value = input.defaultValue;
+          return;
+        }
+
+        const update = window.themeUtils?.updateCartSections;
+
+        if (typeof update !== 'function') {
+          window.location.reload();
+          return;
+        }
+
+        const focused = document.activeElement;
+        const restoreFocus = row.contains(focused);
+        const wasRemove = Boolean(focused?.closest('[data-remove-line]'));
+        const inputIndex = Math.max(0, Array.from(row.querySelectorAll('[data-quantity-input]')).indexOf(input));
+
+        const controls = Array.from(drawer.querySelectorAll('input, button, select, textarea')).filter((control) => {
+          return container.contains(control) || Boolean(control.closest('#am-main-cart-drawer-form'));
+        });
+
+        const disabled = controls.map((control) => control.disabled);
+        const footer = drawer.querySelector('#am-main-cart-drawer-form');
+        const footerInert = footer?.inert;
+        const previousBusy = container.getAttribute('aria-busy');
+
+        state.busy = true;
+        container.setAttribute('aria-busy', 'true');
+        row.classList.add('is-loading');
+
+        controls.forEach((control) => {
+          control.disabled = true;
+        });
+
+        if (footer) footer.inert = true;
+
+        state.release = () => {
+          controls.forEach((control, index) => {
+            control.disabled = disabled[index];
+          });
+
+          if (footer) footer.inert = footerInert;
+
+          if (previousBusy === null) {
+            container.removeAttribute('aria-busy');
+          } else {
+            container.setAttribute('aria-busy', previousBusy);
+          }
+
+          row.classList.remove('is-loading');
+          state.busy = false;
+        };
+
+        try {
+          await update({
+            endpoint: `${window.Shopify?.routes?.root || '/'}cart/change.js`,
+            payload: {
+              line,
+              quantity,
+              sections: [sectionId],
+              sections_url: window.location.pathname + window.location.search,
+            },
+            sectionWrappers: [
+              {
+                wrapperEl: wrapper,
+                sectionId,
+                patchHandler({ newRoot }) {
+                  if (instances.get(container) !== state) {
+                    throw new Error('Cart drawer instance changed');
+                  }
+
+                  const active = document.activeElement;
+                  const shouldFocus = restoreFocus && (active === focused || active === document.body);
+
+                  const result = patchDrawer(container, newRoot);
+
+                  if (!shouldFocus) return;
+
+                  const updatedRows = result.container.querySelectorAll('[data-cart-item]');
+                  const targetRow = updatedRows[Math.min(line - 1, updatedRows.length - 1)];
+
+                  let target = wasRemove ? targetRow?.querySelector('[data-remove-line]') : null;
+
+                  target ||= targetRow?.querySelectorAll('[data-quantity-input]')[inputIndex];
+
+                  if (!target?.getClientRects().length) {
+                    target = result.container.querySelector('a, button') || drawer.querySelector('h1, h2, h3');
+
+                    if (target && !target.matches('a, button, input')) {
+                      target.setAttribute('tabindex', '-1');
+                    }
+                  }
+
+                  target?.focus({ preventScroll: true });
+                },
+              },
+            ],
+            onErrorFallback() {
+              window.location.reload();
+            },
+          });
+        } catch (error) {
+          console.error('Cart drawer update failed', error);
+          window.location.reload();
+        } finally {
+          state.release?.();
+          state.release = null;
+        }
+      }
+
+      container.addEventListener(
+        'change',
+        (event) => {
+          if (!(event.target instanceof Element)) return;
+
+          const input = event.target.closest('[data-quantity-input]');
+
+          if (input) void changeQuantity(input, input.value);
+        },
+        { signal: controller.signal }
+      );
+
+      container.addEventListener(
+        'click',
+        (event) => {
+          if (!(event.target instanceof Element)) return;
+
+          const remove = event.target.closest('[data-remove-line]');
+          if (!remove) return;
+
+          event.preventDefault();
+
+          const input = remove.closest('[data-cart-item]')?.querySelector('[data-quantity-input]');
+
+          if (input) void changeQuantity(input, 0);
+        },
+        { signal: controller.signal }
+      );
+    }
+
+    window.updateCartDrawerFromSections = (sections, targetSectionId) => {
+      try {
+        const container = Array.from(document.querySelectorAll(SELECTOR)).find((element) => {
+          return !targetSectionId || getParts(element).sectionId === targetSectionId;
+        });
+
+        if (!container || instances.get(container)?.busy) {
+          return false;
+        }
+
+        const { sectionId, wrapper } = getParts(container);
+        const html = sections?.[sectionId];
+
+        if (typeof html !== 'string' || !html.trim()) {
+          return false;
+        }
+
+        const root = document.createElement('div');
+        root.innerHTML = html;
+
+        if (!Array.from(root.children).some((element) => element.id === wrapper.id)) {
+          return false;
+        }
+
+        const result = patchDrawer(container, root);
+
+        if (typeof result.drawer.open !== 'function') {
+          return false;
+        }
+
+        result.drawer.open();
+
+        document.dispatchEvent(
+          new CustomEvent('cart:updated', {
+            detail: { itemCount: result.itemCount },
+          })
+        );
+
+        return true;
+      } catch (error) {
+        console.error('Cart drawer rendering failed', error);
+        return false;
+      }
+    };
+
+    function register() {
       const registry = window.themeSectionRegistry;
 
       if (!registry) {
@@ -435,22 +493,31 @@
         return;
       }
 
-      registry.register(SECTION_TYPE, {
-        onLoad(container) {
-          initCartDrawerSection(container);
+      registry.register(TYPE, {
+        onLoad: init,
+        onUnload(container) {
+          const state = instances.get(container);
+
+          state?.controller.abort();
+          state?.release?.();
+
+          if (state) state.release = null;
+
+          instances.delete(container);
         },
-        onUnload() {},
       });
 
-      document.querySelectorAll('[data-section-type="main-cart-drawer"]').forEach((container) => {
+      document.querySelectorAll(SELECTOR).forEach((container) => {
         registry.init(container);
       });
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', registerCartDrawerSection, { once: true });
+      document.addEventListener('DOMContentLoaded', register, {
+        once: true,
+      });
     } else {
-      registerCartDrawerSection();
+      register();
     }
   })();
 {% endjavascript %}
