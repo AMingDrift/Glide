@@ -375,6 +375,7 @@
       }
 
       disconnectedCallback() {
+        console.log('disconnectedCallback');
         this._cancelOpenFrame();
 
         if (this.details) {
