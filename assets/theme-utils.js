@@ -20,53 +20,66 @@
 
   // ===== Section 注册中心 =====
   if (!window.themeSectionRegistry) {
-    window.themeSectionRegistry = {
-      types: {},
-      register: function (type, hooks) {
-        this.types[type] = hooks || {};
-      },
-      init: function (container) {
-        if (!container) return;
-        var type = container.getAttribute("data-section-type");
-        if (!type) return;
-        var hooks = this.types[type];
-        if (hooks && typeof hooks.onLoad === "function") {
-          hooks.onLoad(container);
-        }
-      },
-      unload: function (container) {
-        if (!container) return;
-        var type = container.getAttribute("data-section-type");
-        if (!type) return;
-        var hooks = this.types[type];
-        if (hooks && typeof hooks.onUnload === "function") {
-          hooks.onUnload(container);
-        }
-      },
-      initAll: function (root) {
-        var scope = root || document;
-        var containers = scope.querySelectorAll("[data-section-type]");
-        for (var i = 0; i < containers.length; i++) {
-          this.init(containers[i]);
-        }
-      },
+    const instances = new WeakMap();
+    const selector = "[data-section-type]";
+
+    const collect = (root = document) => {
+      const containers = Array.from(root.querySelectorAll(selector));
+
+      if (root instanceof Element && root.matches(selector)) {
+        containers.unshift(root);
+      }
+
+      return containers;
     };
 
-    document.addEventListener("shopify:section:load", function (event) {
-      var container = event.target.querySelector("[data-section-type]");
-      if (!container) return;
-      window.themeSectionRegistry.init(container);
-    });
+    const registry = {
+      types: Object.create(null),
 
-    document.addEventListener("shopify:section:unload", function (event) {
-      var container = event.target.querySelector("[data-section-type]");
-      if (!container) return;
-      window.themeSectionRegistry.unload(container);
-    });
+      register(type, hooks) {
+        this.types[type] = hooks || {};
+      },
 
-    document.addEventListener("DOMContentLoaded", function () {
-      window.themeSectionRegistry.initAll();
-    });
+      init(container) {
+        if (!container || instances.has(container)) return;
+
+        const hooks = this.types[container.getAttribute("data-section-type")];
+
+        if (!hooks || typeof hooks.onLoad !== "function") return;
+
+        instances.set(container, hooks);
+
+        try {
+          hooks.onLoad(container);
+        } catch (error) {
+          instances.delete(container);
+          console.error("Section initialization failed", error);
+        }
+      },
+
+      unload(container) {
+        const hooks = instances.get(container);
+        if (!hooks) return;
+
+        instances.delete(container);
+
+        try {
+          hooks.onUnload?.(container);
+        } catch (error) {
+          console.error("Section cleanup failed", error);
+        }
+      },
+
+      initAll(root = document) {
+        collect(root).forEach((container) => this.init(container));
+      },
+
+      unloadAll(root = document) {
+        collect(root)
+          .reverse()
+          .forEach((container) => this.unload(container));
+      },
+    };
   }
 
   // ===== 通用：Section loading 状态 =====
