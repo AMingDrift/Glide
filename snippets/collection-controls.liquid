@@ -9,17 +9,19 @@
 <collection-controls class="collection-controls">
   <div class="collection-controls__top-row">
     <div class="collection-controls__top-left">
-      <button
-        type="button"
-        class="collection-controls__filter-toggle button--pill-toggle"
-        data-collection-filters-toggle
-        aria-expanded="true"
-      >
-        <span class="collection-controls__filter-icon">
-          {% render 'icon-filter', class: 'collection-controls__filter-icon-svg', width: 16, height: 16 %}
-        </span>
-        <span>{{ 'collections.controls.filter' | t | escape }}</span>
-      </button>
+      {% if collection.filters.size > 0 %}
+        <button
+          type="button"
+          class="collection-controls__filter-toggle button--pill-toggle"
+          data-collection-filters-toggle
+          aria-expanded="true"
+        >
+          <span class="collection-controls__filter-icon">
+            {% render 'icon-filter', class: 'collection-controls__filter-icon-svg', width: 16, height: 16 %}
+          </span>
+          <span>{{ 'collections.controls.filter' | t | escape }}</span>
+        </button>
+      {% endif %}
 
       <span class="collection-controls__product-count">
         {% if collection.products_count == collection.all_products_count %}
