@@ -199,6 +199,14 @@ button[disabled],
     box-shadow 150ms ease;
 }
 
+/* 去掉默认 outline，由下面的 focus-visible 来接管 */
+.button--pill:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgba(var(--color-background), 1),
+    0 0 0 3px rgba(var(--color-foreground), 0.35);
+}
+
 /* hover：鼠标悬停时稍微亮一点 */
 .button--pill:hover {
   background-color: rgba(var(--color-foreground), 0.1);
