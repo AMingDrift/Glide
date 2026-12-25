@@ -368,6 +368,12 @@
           return;
         }
 
+        const allQtyInputs = Array.from(row.querySelectorAll('[data-quantity-input]'));
+
+        const previousQuantity = Number(allQtyInputs[0]?.defaultValue);
+
+        const translations = window.AmCartErrors?.readTranslations(sectionId) || {};
+
         const focused = document.activeElement;
         const restoreQuantityFocus = focused === input || focused?.closest('[data-cart-item]') === row;
 
