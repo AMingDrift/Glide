@@ -278,15 +278,13 @@
         function handleResize() {
           var nowIsMobile = isMobileView();
           if (nowIsMobile === prevIsMobile) return;
+
           prevIsMobile = nowIsMobile;
 
           if (nowIsMobile) {
             setViewMode("grid");
           } else {
-            var saved = getSavedViewMode();
-            if (saved && saved !== "grid") {
-              setViewMode(saved);
-            }
+            setViewMode(getSavedViewMode() || "list");
           }
         }
 
