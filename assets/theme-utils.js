@@ -176,118 +176,119 @@
   }
 
   // ===== Cart 专用：通过 Cart Ajax 刷新 sections =====
-  function updateCartSections(config) {
-    if (!config) return;
+  async function updateCartSections(config) {
+    if (!config) return null;
 
-    var endpoint = config.endpoint || "/cart/change.js";
-    var payload = config.payload || {};
-    var sectionWrappers = config.sectionWrappers || [];
+    const endpoint = config.endpoint || `${window.Shopify?.routes?.root || "/"}cart/change.js`;
+    const payload = config.payload || {};
+    const items = config.sectionWrappers || [];
 
-    var onBeforeUpdate = config.onBeforeUpdate || function () {};
-    var onAfterUpdate = config.onAfterUpdate || function () {};
-    var onErrorFallback =
-      config.onErrorFallback ||
-      function () {
-        window.location.reload();
+    let data = null;
+    let status = 0;
+    let phase = "before";
+    let mutationConfirmed = false;
+
+    try {
+      await config.onBeforeUpdate?.();
+
+      phase = "request";
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      status = response.status;
+      data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error("Cart request failed");
+      }
+
+      mutationConfirmed = true;
+      phase = "render";
+
+      if (!data || !data.sections) {
+        throw new Error("Missing cart sections");
+      }
+
+      const updates = items.filter(Boolean).map((item) => {
+        const id = item.sectionId;
+        const wrapperEl = item.wrapperEl;
+        const html = data.sections[id];
+
+        if (!id || !wrapperEl?.isConnected || typeof html !== "string" || !html.trim()) {
+          throw new Error("Cart section is unavailable");
+        }
+
+        const newRoot = document.createElement("div");
+        newRoot.innerHTML = html;
+
+        const incomingWrapper = Array.from(newRoot.children).find((element) => element.id === `shopify-section-${id}`);
+
+        if (!incomingWrapper) {
+          throw new Error("Missing Shopify section wrapper");
+        }
+
+        return { item, wrapperEl, newRoot, incomingWrapper };
+      });
+
+      for (const update of updates) {
+        const { item, wrapperEl, newRoot, incomingWrapper } = update;
+
+        if (typeof item.patchHandler === "function") {
+          await item.patchHandler({
+            wrapperEl,
+            newRoot,
+            data,
+          });
+        } else {
+          await item.onBeforeReplace?.(wrapperEl, data);
+
+          wrapperEl.replaceChildren(...Array.from(incomingWrapper.childNodes));
+
+          await item.onReinit?.(wrapperEl, data);
+        }
+      }
+
+      phase = "after";
+
+      if (Number.isInteger(data.item_count) && data.item_count >= 0) {
+        document.dispatchEvent(
+          new CustomEvent("cart:updated", {
+            detail: {
+              itemCount: data.item_count,
+              cart: data,
+            },
+          }),
+        );
+      }
+
+      await config.onAfterUpdate?.(data);
+
+      return data;
+    } catch (rawError) {
+      const error = {
+        status,
+        data,
+        rawError,
+        phase,
+        mutationConfirmed,
       };
 
-    onBeforeUpdate();
+      if (typeof config.onErrorFallback === "function") {
+        await config.onErrorFallback(error);
+      } else {
+        window.location.reload();
+      }
 
-    fetch(endpoint, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    })
-      .then(function (response) {
-        return response
-          .json()
-          .catch(function () {
-            return null;
-          })
-          .then(function (data) {
-            if (!response.ok) {
-              throw {
-                status: response.status,
-                data: data,
-                rawError: null,
-              };
-            }
-
-            if (!data || !data.sections) {
-              throw {
-                status: response.status,
-                data: data,
-                rawError: new Error("Missing sections in response"),
-              };
-            }
-
-            return {
-              response: response,
-              data: data,
-            };
-          });
-      })
-      .then(function (result) {
-        if (!result) return;
-        var data = result.data;
-
-        sectionWrappers.forEach(function (item) {
-          if (!item) return;
-
-          var id = item.sectionId;
-          var wrapperEl = item.wrapperEl;
-          var onReinit = item.onReinit || function () {};
-          var patchHandler = item.patchHandler;
-
-          if (!id || !wrapperEl || !data.sections[id]) return;
-
-          if (typeof patchHandler === "function") {
-            var temp = document.createElement("div");
-            temp.innerHTML = data.sections[id];
-
-            patchHandler({
-              wrapperEl: wrapperEl,
-              newRoot: temp,
-              data: data,
-            });
-          } else {
-            wrapperEl.innerHTML = data.sections[id];
-            onReinit(wrapperEl);
-          }
-        });
-
-        onAfterUpdate(data);
-
-        if (Number.isInteger(data.item_count) && data.item_count >= 0) {
-          document.dispatchEvent(
-            new CustomEvent("cart:updated", {
-              detail: {
-                itemCount: data.item_count,
-                cart: data,
-              },
-            }),
-          );
-        }
-      })
-      .catch(function (error) {
-        if (typeof onErrorFallback === "function") {
-          if (error && (typeof error.status !== "undefined" || error.data || error.rawError)) {
-            onErrorFallback(error);
-          } else {
-            onErrorFallback({
-              status: 0,
-              data: null,
-              rawError: error,
-            });
-          }
-        } else {
-          console.error("Cart AJAX error:", error);
-          window.location.reload();
-        }
-      });
+      return null;
+    }
   }
 
   // ===== UI 工具：按钮 spinner =====
