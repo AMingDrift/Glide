@@ -442,8 +442,17 @@
                 },
               },
             ],
-            onErrorFallback() {
-              window.location.reload();
+            onErrorFallback(error) {
+              if (typeof window.AmCartErrors?.handleUpdateError !== 'function') {
+                window.location.reload();
+                return;
+              }
+
+              window.AmCartErrors.handleUpdateError(error, {
+                translations,
+                previousQuantity,
+                allQtyInputs,
+              });
             },
           });
         } catch (error) {
