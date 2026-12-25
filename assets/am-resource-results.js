@@ -280,7 +280,7 @@
           }
         }
 
-        window.addEventListener("resize", handleResize);
+        container.__amHandleViewResize = handleResize;
       }
     }
 
