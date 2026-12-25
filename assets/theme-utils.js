@@ -279,9 +279,11 @@
 
           wrapperEl.replaceChildren(...Array.from(incomingWrapper.childNodes));
 
-          await item.onReinit?.(wrapperEl, data);
-
-          window.themeSectionRegistry?.initAll?.(wrapperEl);
+          try {
+            await item.onReinit?.(wrapperEl, data);
+          } finally {
+            window.themeSectionRegistry?.initAll?.(wrapperEl);
+          }
         }
       }
 
