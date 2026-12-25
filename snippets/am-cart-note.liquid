@@ -1,0 +1,144 @@
+{% doc %}
+  Renders a cart note editor inside the cart form.
+
+  @param {string} note_id - Unique textarea ID.
+{% enddoc %}
+
+<am-cart-note class="am-cart-note">
+  <label for="{{ note_id | escape }}">
+    {{ 'cart_note.label' | t }}
+  </label>
+
+  <textarea
+    id="{{ note_id | escape }}"
+    name="note"
+    rows="3"
+    aria-describedby="{{ note_id | escape }}-help"
+  >{{ cart.note | escape }}</textarea>
+
+  <p id="{{ note_id | escape }}-help">
+    {{ 'cart_note.help' | t }}
+  </p>
+
+  <button type="button" class="button" data-note-save>
+    {{ 'cart_note.save' | t }}
+  </button>
+
+  <p role="status" aria-live="polite" data-note-status></p>
+
+  <template data-note-success>{{ 'cart_note.saved' | t }}</template>
+  <template data-note-error>{{ 'cart_note.error' | t }}</template>
+</am-cart-note>
+
+{% stylesheet %}
+  .am-cart-note {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .am-cart-note textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 6rem;
+    resize: vertical;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    padding: 0.75rem;
+  }
+
+  .am-cart-note p {
+    margin: 0;
+  }
+
+  .am-cart-note [data-note-status]:empty {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('am-cart-note')) {
+    customElements.define(
+      'am-cart-note',
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.bound) return;
+          this.bound = true;
+
+          const input = this.querySelector('textarea');
+          const button = this.querySelector('[data-note-save]');
+          const status = this.querySelector('[data-note-status]');
+          let saving = false;
+
+          input.addEventListener('input', () => {
+            status.textContent = '';
+          });
+
+          button.addEventListener('click', async () => {
+            if (saving) return;
+
+            const form = this.closest('form');
+
+            if (!form || form.getAttribute('aria-busy') === 'true') return;
+
+            saving = true;
+
+            const controls = Array.from(form.querySelectorAll('input, button, select, textarea'));
+            const disabled = controls.map((control) => control.disabled);
+            const accelerated = form.querySelector('.am-cart-accelerated-checkout');
+            const wasInert = accelerated?.inert;
+            const note = input.value;
+
+            form.setAttribute('aria-busy', 'true');
+
+            controls.forEach((control) => {
+              control.disabled = true;
+            });
+
+            if (accelerated) accelerated.inert = true;
+
+            status.textContent = '';
+
+            try {
+              const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/update.js`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                  Accept: 'application/json',
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ note }),
+              });
+
+              const data = await response.json();
+
+              if (!response.ok || (data.note || '') !== note) {
+                throw new Error('Cart note save failed');
+              }
+
+              status.textContent = this.querySelector('[data-note-success]').content.textContent;
+            } catch (error) {
+              status.textContent = this.querySelector('[data-note-error]').content.textContent;
+            } finally {
+              saving = false;
+              form.removeAttribute('aria-busy');
+
+              controls.forEach((control, index) => {
+                control.disabled = disabled[index];
+              });
+
+              if (accelerated) accelerated.inert = wasInert;
+            }
+          });
+
+          this.closest('form')?.addEventListener('submit', (event) => {
+            if (saving) event.preventDefault();
+          });
+        }
+      }
+    );
+  }
+{% endjavascript %}
