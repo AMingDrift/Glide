@@ -375,6 +375,7 @@
       }
 
       disconnectedCallback() {
+        this._cancelOpenFrame();
         if (this.details) {
           this.details.removeEventListener('toggle', this.handleToggle);
         }
