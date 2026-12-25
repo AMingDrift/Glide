@@ -56,16 +56,8 @@
         return;
       }
 
-      const status = container.querySelector('[data-cart-discount-status]');
-
       const notify = (success) => {
         const message = success ? messages.discount_applied : messages.discount_invalid;
-
-        const currentStatus = wrapper.querySelector('[data-cart-discount-status]');
-
-        if (currentStatus) {
-          currentStatus.textContent = message || '';
-        }
 
         if (message && typeof window.showToast === 'function') {
           window.showToast(message, {
@@ -90,7 +82,6 @@
       });
 
       if (accelerated) accelerated.inert = true;
-      if (status) status.textContent = '';
 
       try {
         const response = await fetch(`${root}cart.js`, {
