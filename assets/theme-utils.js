@@ -410,6 +410,51 @@
     }
   }
 
+  const locks = new WeakMap();
+  function acquireCartFormLock(form) {
+    if (!form?.isConnected || locks.has(form) || form.inert || form.getAttribute("aria-busy") === "true") {
+      return null;
+    }
+
+    const token = {};
+    const previousBusy = form.getAttribute("aria-busy");
+    const controls = Array.from(form.querySelectorAll("input, button, select, textarea"));
+    const disabled = controls.map((control) => control.disabled);
+    const accelerated = Array.from(form.querySelectorAll(".am-cart-accelerated-checkout"));
+    const inert = accelerated.map((element) => element.inert);
+
+    locks.set(form, token);
+    form.setAttribute("aria-busy", "true");
+
+    controls.forEach((control) => {
+      control.disabled = true;
+    });
+
+    accelerated.forEach((element) => {
+      element.inert = true;
+    });
+
+    return function release() {
+      if (locks.get(form) !== token) return;
+
+      locks.delete(form);
+
+      if (previousBusy === null) {
+        form.removeAttribute("aria-busy");
+      } else {
+        form.setAttribute("aria-busy", previousBusy);
+      }
+
+      controls.forEach((control, index) => {
+        control.disabled = disabled[index];
+      });
+
+      accelerated.forEach((element, index) => {
+        element.inert = inert[index];
+      });
+    };
+  }
+
   // 暴露到全局，分“模块”挂在同一个对象下面
   window.themeUtils = {
     // section 相关
@@ -417,6 +462,7 @@
     fetchAndReplaceSection: fetchAndReplaceSection,
     // cart 相关
     updateCartSections: updateCartSections,
+    acquireCartFormLock: acquireCartFormLock,
     // UI 相关
     showButtonSpinner: showButtonSpinner,
     hideButtonSpinner: hideButtonSpinner,
