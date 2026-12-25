@@ -647,6 +647,13 @@
         window.removeEventListener('resize', this._onScrollOrResize);
       }
 
+      _cancelOpenFrame() {
+        if (this._openFrame != null) {
+          window.cancelAnimationFrame(this._openFrame);
+          this._openFrame = null;
+        }
+      }
+
       handleToggle() {
         if (!this.details || !this.popup) return;
 
