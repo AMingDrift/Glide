@@ -144,7 +144,13 @@
         if (data.sections?.["cart-drawer"] && typeof window.updateCartDrawerFromSections === "function") {
           window.updateCartDrawerFromSections(data.sections, "cart-drawer");
         } else {
-          window.location.assign(root + "cart");
+          const rendered =
+            typeof window.updateCartDrawerFromSections === "function" &&
+            window.updateCartDrawerFromSections(data.sections, "cart-drawer");
+
+          if (!rendered) {
+            window.location.assign(root + "cart");
+          }
         }
       } catch (error) {
         console.error("Add to cart failed", error);
