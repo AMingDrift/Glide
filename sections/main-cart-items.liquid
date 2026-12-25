@@ -340,32 +340,32 @@
 
       instances.set(container, state);
 
-      form.addEventListener(
-        'formdata',
-        (event) => {
-          const quantities = Array.from(form.querySelectorAll('[data-cart-item]')).map((row) => {
-            const inputs = Array.from(row.querySelectorAll('[data-quantity-input]'));
+      // form.addEventListener(
+      //   'formdata',
+      //   (event) => {
+      //     const quantities = Array.from(form.querySelectorAll('[data-cart-item]')).map((row) => {
+      //       const inputs = Array.from(row.querySelectorAll('[data-quantity-input]'));
 
-            const input = inputs.find((element) => element.getClientRects().length > 0) || inputs[0];
+      //       const input = inputs.find((element) => element.getClientRects().length > 0) || inputs[0];
 
-            if (!input) return null;
+      //       if (!input) return null;
 
-            const raw = input.value.trim();
-            const quantity = Number(raw);
+      //       const raw = input.value.trim();
+      //       const quantity = Number(raw);
 
-            return raw && Number.isSafeInteger(quantity) && quantity >= 0 ? String(quantity) : input.defaultValue;
-          });
+      //       return raw && Number.isSafeInteger(quantity) && quantity >= 0 ? String(quantity) : input.defaultValue;
+      //     });
 
-          if (quantities.some((quantity) => quantity === null)) return;
+      //     if (quantities.some((quantity) => quantity === null)) return;
 
-          event.formData.delete('updates[]');
+      //     event.formData.delete('updates[]');
 
-          quantities.forEach((quantity) => {
-            event.formData.append('updates[]', quantity);
-          });
-        },
-        { signal: controller.signal }
-      );
+      //     quantities.forEach((quantity) => {
+      //       event.formData.append('updates[]', quantity);
+      //     });
+      //   },
+      //   { signal: controller.signal }
+      // );
 
       async function updateQuantity(input, requestedQuantity) {
         if (state.busy || !container.isConnected) return;
