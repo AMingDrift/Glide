@@ -3,6 +3,14 @@
   var STORAGE_KEY = "facet-product-layout";
   var MOBILE_BREAKPOINT = 767;
 
+  window.addEventListener("resize", function () {
+    document.querySelectorAll('[data-section-type="am-main-collection"]').forEach(function (container) {
+      if (typeof container.__amHandleViewResize === "function") {
+        container.__amHandleViewResize();
+      }
+    });
+  });
+
   function isMobileView() {
     return window.matchMedia("(max-width: " + MOBILE_BREAKPOINT + "px)").matches;
   }
