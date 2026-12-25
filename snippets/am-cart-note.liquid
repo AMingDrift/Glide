@@ -5,20 +5,14 @@
 {% enddoc %}
 
 <am-cart-note class="am-cart-note">
-  <label for="{{ note_id | escape }}">
-    {{ 'cart_note.label' | t }}
-  </label>
-
-  <textarea
-    id="{{ note_id | escape }}"
-    name="note"
-    rows="3"
-    aria-describedby="{{ note_id | escape }}-help"
-  >{{ cart.note | escape }}</textarea>
-
-  <p id="{{ note_id | escape }}-help">
-    {{ 'cart_note.help' | t }}
-  </p>
+  {% render 'components-textare',
+    id: note_id,
+    name: 'note',
+    label_t: 'cart_note.label',
+    help_text_t: 'cart_note.help',
+    value: cart.note,
+    rows: 3
+  %}
 
   <button type="button" class="button" data-note-save>
     {{ 'cart_note.save' | t }}
