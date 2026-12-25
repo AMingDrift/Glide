@@ -95,13 +95,14 @@
   }
 
   // ===== 通用：Section Rendering API =====
+  var sectionRequests = new WeakMap();
+
   function fetchAndReplaceSection(config) {
     if (!config) return;
 
     var url = config.url;
     var currentSectionEl = config.currentSectionEl;
     var sectionTypeSelector = config.sectionTypeSelector;
-
     if (!url || !currentSectionEl || !sectionTypeSelector) return;
 
     var onBeforeReplace = config.onBeforeReplace || function () {};
@@ -112,46 +113,65 @@
         window.location.assign(fallbackUrl);
       };
 
+    var previousRequest = sectionRequests.get(currentSectionEl);
+    if (previousRequest) previousRequest.controller.abort();
+
     var sectionId = currentSectionEl.getAttribute("data-section-id");
     if (!sectionId) {
+      sectionRequests.delete(currentSectionEl);
       onErrorFallback(url.toString());
       return;
     }
 
-    var targetUrl = new URL(url.toString());
-    targetUrl.searchParams.set("section_id", sectionId);
+    var request = { controller: new AbortController() };
+    sectionRequests.set(currentSectionEl, request);
 
-    onBeforeReplace();
+    function isCurrentRequest() {
+      return sectionRequests.get(currentSectionEl) === request && !request.controller.signal.aborted;
+    }
 
-    fetch(targetUrl.toString(), {
-      method: "GET",
-      headers: {
-        "X-Requested-With": "XMLHttpRequest",
-      },
-    })
+    return Promise.resolve()
+      .then(function () {
+        if (!isCurrentRequest() || !currentSectionEl.isConnected) return;
+
+        var targetUrl = new URL(url.toString(), window.location.origin);
+        targetUrl.searchParams.set("section_id", sectionId);
+        onBeforeReplace();
+
+        return fetch(targetUrl.toString(), {
+          method: "GET",
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+          signal: request.controller.signal,
+        });
+      })
       .then(function (response) {
+        if (!response || !isCurrentRequest()) return;
         if (!response.ok) throw new Error("Network response was not ok");
         return response.text();
       })
       .then(function (html) {
+        if (typeof html !== "string" || !isCurrentRequest() || !currentSectionEl.isConnected) return;
+
         var temp = document.createElement("div");
         temp.innerHTML = html;
-
         var newSection = temp.querySelector(sectionTypeSelector);
-        if (!newSection) return;
+        if (!newSection) throw new Error("Section was not found in the response");
 
         var parent = currentSectionEl.parentNode;
         if (!parent) return;
-
         parent.replaceChild(newSection, currentSectionEl);
-
         window.history.replaceState({}, "", url.toString());
-
         onAfterReplace(newSection);
       })
       .catch(function (error) {
+        if (!isCurrentRequest() || error.name === "AbortError") return;
         console.error("Section AJAX error:", error);
         onErrorFallback(url.toString());
+      })
+      .finally(function () {
+        if (sectionRequests.get(currentSectionEl) === request) {
+          sectionRequests.delete(currentSectionEl);
+        }
       });
   }
 
