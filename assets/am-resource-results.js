@@ -298,16 +298,16 @@
 
     if (!filtersForm) return;
 
-    // submit + Enter 阻止默认，在每个 form 自己上绑定（不是全局）
     filtersForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      handleAjaxSubmitFor(container, filtersForm);
-    });
 
-    filtersForm.addEventListener("keydown", function (event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
+      var pendingTimeout = autoSubmitTimeouts.get(filtersForm);
+      if (pendingTimeout) {
+        clearTimeout(pendingTimeout);
+        autoSubmitTimeouts.delete(filtersForm);
       }
+
+      handleAjaxSubmitFor(container, filtersForm);
     });
   }
 
