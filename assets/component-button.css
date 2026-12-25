@@ -199,7 +199,7 @@ button[disabled],
     box-shadow 150ms ease;
 }
 
-.button--pill:focus {
+.button--pill:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 1px rgba(var(--color-background), 1),
