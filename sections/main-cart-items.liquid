@@ -322,27 +322,6 @@
   }
 </script>
 
-<script type="application/json" id="cart-discounts-{{ section.id }}">
-  {
-    "line_level_discounts": [
-    {%- assign first = true -%}
-    {%- for cart_item in cart.items -%}
-      {%- for allocation in cart_item.line_level_discount_allocations -%}
-        {%- assign app = allocation.discount_application -%}
-        {%- if app.type == 'discount_code' and app.title != blank -%}
-          {%- unless first -%},{%- endunless -%}
-          {%- assign first = false -%}
-          {
-            "code": {{ app.title | json }},
-            "type": "discount_code"
-          }
-        {%- endif -%}
-      {%- endfor -%}
-    {%- endfor -%}
-    ]
-  }
-</script>
-
 {% javascript %}
   (() => {
     const initializedForms = new WeakSet();
