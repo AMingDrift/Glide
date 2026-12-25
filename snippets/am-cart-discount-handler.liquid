@@ -1,0 +1,184 @@
+{% doc %}
+  Handles cart discount submissions through delegated events.
+{% enddoc %}
+
+{% javascript %}
+  (() => {
+    let busy = false;
+
+    function codesFromCart(cart) {
+      const codes = [];
+
+      (cart.discount_codes || []).forEach((entry) => {
+        if (entry.code) codes.push(entry.code);
+      });
+
+      const applications = [...(cart.cart_level_discount_applications || [])];
+
+      (cart.items || []).forEach((item) => {
+        (item.line_level_discount_allocations || []).forEach((allocation) => {
+          applications.push(allocation.discount_application);
+        });
+      });
+
+      applications.forEach((application) => {
+        if (application?.type === 'discount_code' && application.title) {
+          codes.push(application.title);
+        }
+      });
+
+      return [...new Map(codes.map((code) => [code.toUpperCase(), code])).values()];
+    }
+
+    document.addEventListener('components-input-button-group:submit', async (event) => {
+      if (!(event.target instanceof Element)) return;
+
+      const field = event.target.closest('.am-main-cart-items__discount');
+      const container = field?.closest('[data-cart-section]');
+      const form = container?.querySelector('[data-cart-form]');
+      const wrapper = container?.closest('.shopify-section');
+      const code = String(event.detail?.value || '').trim();
+
+      if (!field || !form || !wrapper || !code || busy) return;
+      if (form.getAttribute('aria-busy') === 'true') return;
+
+      const update = window.themeUtils?.updateCartSections;
+      if (typeof update !== 'function') return;
+
+      const sectionId = wrapper.id.replace(/^shopify-section-/, '');
+      const translations = document.getElementById(`cart-translations-${sectionId}`);
+
+      let messages = {};
+
+      try {
+        messages = JSON.parse(translations?.textContent || '{}');
+      } catch (error) {
+        return;
+      }
+
+      const status = container.querySelector('[data-cart-discount-status]');
+
+      const notify = (success) => {
+        const message = success ? messages.discount_applied : messages.discount_invalid;
+
+        const currentStatus = wrapper.querySelector('[data-cart-discount-status]');
+
+        if (currentStatus) {
+          currentStatus.textContent = message || '';
+        }
+
+        if (message && typeof window.showToast === 'function') {
+          window.showToast(message, {
+            type: success ? 'success' : 'error',
+          });
+        }
+      };
+
+      const controls = Array.from(form.querySelectorAll('input, button, select, textarea'));
+      const disabled = controls.map((control) => control.disabled);
+      const accelerated = form.querySelector('.am-cart-accelerated-checkout');
+      const previousInert = accelerated?.inert;
+      const focusedId = document.activeElement?.id;
+      const note = form.querySelector('[name="note"]')?.value;
+      const root = window.Shopify?.routes?.root || '/';
+
+      busy = true;
+      form.setAttribute('aria-busy', 'true');
+
+      controls.forEach((control) => {
+        control.disabled = true;
+      });
+
+      if (accelerated) accelerated.inert = true;
+      if (status) status.textContent = '';
+
+      try {
+        const response = await fetch(`${root}cart.js`, {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/json',
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Unable to read cart');
+        }
+
+        const cart = await response.json();
+        const codes = codesFromCart(cart).filter((entry) => entry.toUpperCase() !== code.toUpperCase());
+
+        codes.push(code);
+
+        const payload = {
+          discount: codes.join(','),
+          sections: [sectionId],
+          sections_url: window.location.pathname + window.location.search,
+        };
+
+        if (note !== undefined) payload.note = note;
+
+        await update({
+          endpoint: `${root}cart/update.js`,
+          payload,
+          sectionWrappers: [
+            {
+              wrapperEl: wrapper,
+              sectionId,
+              onReinit(updatedWrapper) {
+                window.themeSectionRegistry?.initAll?.(updatedWrapper);
+              },
+            },
+          ],
+          onAfterUpdate(data) {
+            const normalized = code.toUpperCase();
+            const entries = data.discount_codes || [];
+            const entry = entries.find((item) => item.code?.toUpperCase() === normalized);
+
+            const applied =
+              entry?.applicable === true ||
+              codesFromCart({
+                items: data.items,
+                cart_level_discount_applications: data.cart_level_discount_applications,
+              }).some((item) => item.toUpperCase() === normalized);
+
+            notify(applied);
+
+            if (focusedId) {
+              const focusTarget = document.getElementById(focusedId);
+
+              if (focusTarget?.getClientRects().length) {
+                focusTarget.focus({
+                  preventScroll: true,
+                });
+              }
+            }
+          },
+          onErrorFallback(error) {
+            if (error.mutationConfirmed) {
+              window.location.reload();
+            } else {
+              notify(false);
+            }
+          },
+        });
+      } catch (error) {
+        notify(false);
+      } finally {
+        busy = false;
+
+        if (form.isConnected) {
+          form.removeAttribute('aria-busy');
+
+          controls.forEach((control, index) => {
+            control.disabled = disabled[index];
+          });
+
+          if (accelerated) {
+            accelerated.inert = previousInert;
+          }
+        }
+      }
+    });
+  })();
+{% endjavascript %}
