@@ -1,5 +1,5 @@
 {% doc %}
-  Renders a cart note editor inside the cart form.
+  Renders an automatically saved cart note inside a cart form.
 
   @param {string} note_id - Unique textarea ID.
 {% enddoc %}
@@ -14,16 +14,16 @@
     rows: 3
   %}
 
-  <button type="button" class="button" data-note-save>
-    {{ 'cart_note.save' | t }}
-  </button>
-
   <p
     role="status"
     aria-live="polite"
     aria-atomic="true"
     data-note-status
   ></p>
+
+  <button type="button" class="button" data-note-retry hidden>
+    {{ 'cart_note.retry' | t }}
+  </button>
 
   <template data-note-success>{{ 'cart_note.saved' | t }}</template>
   <template data-note-error>{{ 'cart_note.error' | t }}</template>
@@ -40,11 +40,14 @@
     margin: 0;
   }
 
+  .am-cart-note [hidden] {
+    display: none;
+  }
+
   .am-cart-note [data-note-status]:empty {
     position: absolute;
     width: 1px;
     height: 1px;
-    padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
@@ -57,95 +60,237 @@
       'am-cart-note',
       class extends HTMLElement {
         connectedCallback() {
-          if (this.controller) return;
+          if (this.cleanup) return;
 
           const input = this.querySelector('textarea');
-          const button = this.querySelector('[data-note-save]');
-          const status = this.querySelector('[data-note-status]');
           const form = this.closest('form');
+          const status = this.querySelector('[data-note-status]');
+          const retry = this.querySelector('[data-note-retry]');
 
-          if (!input || !button || !status || !form) return;
+          if (!input || !form || !status || !retry) return;
 
           const controller = new AbortController();
-          this.controller = controller;
-
           const options = { signal: controller.signal };
 
-          const current = () => this.isConnected && this.controller === controller && this.closest('form') === form;
+          const accelerated = Array.from(form.querySelectorAll('.am-cart-accelerated-checkout'));
+
+          const originalInert = this.originalInert || accelerated.map((element) => element.inert);
+
+          this.originalInert = originalInert;
+
+          const connection = {};
+          this.connection = connection;
+
+          let saved = input.defaultValue;
+          let saving = false;
+          let timer;
+          let generation = 0;
+          let pendingCheckout = null;
+
+          const current = () => this.isConnected && this.connection === connection && this.closest('form') === form;
+
+          const dirty = () => input.value !== saved;
+
+          const sync = () => {
+            if (!current()) return;
+
+            accelerated.forEach((element, index) => {
+              element.inert = originalInert[index] || dirty() || saving || form.getAttribute('aria-busy') === 'true';
+            });
+          };
+
+          const announce = (key) => {
+            const version = ++generation;
+            status.textContent = '';
+
+            requestAnimationFrame(() => {
+              if (!current() || version !== generation || form.getAttribute('aria-busy') === 'true') {
+                return;
+              }
+
+              status.textContent = this.querySelector(`[data-note-${key}]`)?.content.textContent || '';
+            });
+          };
+
+          const continueCheckout = () => {
+            if (!pendingCheckout || !current() || dirty() || saving) return;
+
+            const submitter = pendingCheckout;
+            pendingCheckout = null;
+
+            if (!submitter.isConnected || submitter.form !== form || submitter.disabled) {
+              return;
+            }
+
+            form.requestSubmit(submitter);
+          };
+
+          const save = async () => {
+            clearTimeout(timer);
+
+            if (!current() || saving) return;
+
+            if (!dirty()) {
+              sync();
+              continueCheckout();
+              return;
+            }
+
+            const acquire = window.themeUtils?.acquireCartFormLock;
+
+            if (typeof acquire !== 'function') {
+              pendingCheckout = null;
+              retry.hidden = false;
+              announce('error');
+              return;
+            }
+
+            const release = acquire(form);
+
+            if (!release) {
+              timer = setTimeout(save, 150);
+              return;
+            }
+
+            const note = input.value;
+
+            saving = true;
+            retry.hidden = true;
+            status.textContent = '';
+            ++generation;
+            sync();
+
+            let succeeded = false;
+
+            try {
+              const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/update.js`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                  Accept: 'application/json',
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ note }),
+              });
+
+              const data = await response.json();
+
+              if (!response.ok || !data || (data.note ?? '') !== note) {
+                throw new Error('Cart note save failed');
+              }
+
+              succeeded = true;
+            } catch {
+              succeeded = false;
+            } finally {
+              release();
+              saving = false;
+            }
+
+            if (!current()) return;
+
+            if (succeeded) {
+              saved = note;
+              sync();
+
+              if (dirty()) {
+                void save();
+                return;
+              }
+
+              announce('success');
+              continueCheckout();
+            } else {
+              pendingCheckout = null;
+              retry.hidden = false;
+              sync();
+              announce('error');
+            }
+          };
 
           input.addEventListener(
             'input',
             () => {
+              ++generation;
               status.textContent = '';
+              retry.hidden = true;
+              sync();
+            },
+            options
+          );
+
+          input.addEventListener(
+            'blur',
+            () => {
+              timer = setTimeout(save, 0);
+            },
+            options
+          );
+
+          retry.addEventListener(
+            'click',
+            () => {
+              void save();
             },
             options
           );
 
           form.addEventListener(
+            'click',
+            (event) => {
+              const button =
+                event.target instanceof Element
+                  ? event.target.closest('button[name="checkout"], input[name="checkout"]')
+                  : null;
+
+              if (!button || button.form !== form || (!dirty() && !saving)) {
+                return;
+              }
+
+              event.preventDefault();
+              pendingCheckout = button;
+              void save();
+            },
+            { ...options, capture: true }
+          );
+
+          form.addEventListener(
             'submit',
             (event) => {
-              if (form.getAttribute('aria-busy') === 'true') {
-                event.preventDefault();
-              }
-            },
-            options
-          );
+              const submitter = event.submitter;
 
-          button.addEventListener(
-            'click',
-            async () => {
-              if (!current()) return;
-
-              const acquire = window.themeUtils?.acquireCartFormLock;
-              if (typeof acquire !== 'function') return;
-
-              const release = acquire(form);
-              if (!release) return;
-
-              const note = input.value;
-              const success = this.querySelector('[data-note-success]')?.content.textContent || '';
-              const failure = this.querySelector('[data-note-error]')?.content.textContent || '';
-
-              let message = failure;
-              status.textContent = '';
-
-              try {
-                const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/update.js`, {
-                  method: 'POST',
-                  credentials: 'same-origin',
-                  headers: {
-                    Accept: 'application/json',
-                    'Content-Type': 'application/json',
-                  },
-                  body: JSON.stringify({ note }),
-                });
-
-                const data = await response.json();
-
-                if (!response.ok || !data || (data.note ?? '') !== note) {
-                  throw new Error('Cart note save failed');
-                }
-
-                message = success;
-              } catch {
-                message = failure;
-              } finally {
-                release();
+              if (!submitter || submitter.name !== 'checkout' || (!dirty() && !saving)) {
+                return;
               }
 
-              requestAnimationFrame(() => {
-                if (current() && input.value === note && form.getAttribute('aria-busy') !== 'true') {
-                  status.textContent = message;
-                }
-              });
+              event.preventDefault();
+              pendingCheckout = submitter;
+              void save();
             },
-            options
+            { ...options, capture: true }
           );
+
+          const observer = new MutationObserver(sync);
+
+          observer.observe(form, {
+            attributes: true,
+            attributeFilter: ['aria-busy'],
+          });
+
+          this.cleanup = () => {
+            controller.abort();
+            observer.disconnect();
+            clearTimeout(timer);
+            pendingCheckout = null;
+            this.connection = null;
+          };
+
+          sync();
         }
 
         disconnectedCallback() {
-          this.controller?.abort();
-          this.controller = null;
+          this.cleanup?.();
+          this.cleanup = null;
         }
       }
     );
