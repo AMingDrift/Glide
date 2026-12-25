@@ -710,6 +710,32 @@
 
     customElements.define('popup-pill', PopupPillElement);
 
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+
+      var target = event.target;
+      if (!(target instanceof Node)) return;
+
+      var owner = null;
+
+      document.querySelectorAll('popup-pill[open]').forEach(function (pill) {
+        if (!pill.details || !pill.details.open) return;
+
+        if (pill.contains(target) || (pill.popup && pill.popup.contains(target))) {
+          owner = pill;
+        }
+      });
+
+      if (!owner) return;
+
+      event.preventDefault();
+      owner.open = false;
+
+      if (owner.summary && owner.summary.isConnected) {
+        owner.summary.focus({ preventScroll: true });
+      }
+    });
+
     document.addEventListener('click', function (event) {
       if (!(event.target instanceof Node)) return;
       if (!document.documentElement.contains(event.target)) return;
