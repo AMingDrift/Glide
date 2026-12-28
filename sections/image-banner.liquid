@@ -2,8 +2,7 @@
   assign banner_height = section.settings.banner_height | default: 480
   assign overlay_opacity = section.settings.overlay_opacity | default: 20
   assign overlay_opacity_value = overlay_opacity | divided_by: 100.0
-
-  assign content_alignment = section.settings.horizontal_alignment | default: 'center'
+  assign content_alignment = section.settings.content_alignment | default: 'center'
 %}
 
 <section
@@ -328,24 +327,10 @@
       "content": "t:sections.image-banner.settings.desktop_layout_header.content"
     },
     {
-      "type": "select",
-      "id": "horizontal_alignment",
-      "label": "t:sections.image-banner.settings.horizontal_alignment.label",
-      "default": "center",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.image-banner.settings.horizontal_alignment.options.left.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-banner.settings.horizontal_alignment.options.center.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.image-banner.settings.horizontal_alignment.options.right.label"
-        }
-      ]
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "label": "t:sections.rich-text.settings.content_alignment.label",
+      "default": "center"
     },
     {
       "type": "header",
