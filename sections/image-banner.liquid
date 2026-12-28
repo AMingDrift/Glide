@@ -2,11 +2,11 @@
   assign banner_height = section.settings.banner_height | default: 480
   assign overlay_opacity = section.settings.overlay_opacity | default: 20
   assign overlay_opacity_value = overlay_opacity | divided_by: 100.0
-  assign content_alignment = section.settings.content_alignment | default: 'center'
+  assign content_alignment = section.settings.content_alignment
 %}
 
 <section
-  class="{% render 'section-color-scheme', section: section, base_class: 'image-banner-section' %} image-banner-section-{{ section.id }} {{ section.settings.width }} image-banner-section--content-align-{{ content_alignment }}"
+  class="{% render 'section-color-scheme', section: section, base_class: 'image-banner-section' %} image-banner-section-{{ section.id }} {{ section.settings.width }}"
   style="--banner-height: {{ banner_height }}px;"
 >
   <div
