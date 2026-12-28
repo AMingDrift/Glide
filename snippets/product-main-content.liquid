@@ -225,7 +225,8 @@
                           heading: description_heading,
                           icon: 'none',
                           open: block.settings.open_by_default,
-                          content: product.description
+                          content: product.description,
+                          is_richtext: true
                         -%}
                       {%- else -%}
                         <div class="product-main__description-body rte-article-body">
