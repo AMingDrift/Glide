@@ -228,7 +228,7 @@
                           content: product.description
                         -%}
                       {%- else -%}
-                        <div class="product-main__description-body product-main__description-body--clamp rte-article-body">
+                        <div class="product-main__description-body rte-article-body">
                           {{ product.description }}
                         </div>
                       {%- endif -%}
@@ -496,13 +496,6 @@
 
   .product-main__buy {
     margin-top: 24px;
-  }
-
-  .product-main__description-body--clamp {
-    display: -webkit-box;
-    -webkit-line-clamp: 6;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
   .product-main__stock-status {
