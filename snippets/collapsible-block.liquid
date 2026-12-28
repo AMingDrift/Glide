@@ -18,6 +18,11 @@
   assign cb_open = open | default: block.settings.open_by_default, allow_false: true
   assign cb_content = content | default: block.settings.content
   assign cb_inner_modifier = inner_modifier | default: ''
+  assign cb_is_richtext = false
+
+  if is_richtext == true
+    assign cb_is_richtext = true
+  endif
 
   if cb_heading_key != blank
     assign cb_heading_translated = cb_heading_key | t
@@ -28,7 +33,7 @@
 
 {%- if cb_heading_translated == blank -%}
   <div class="collapsible-block__inner{% if cb_inner_modifier != blank %} {{ cb_inner_modifier | escape }}{% endif %}">
-    <div class="collapsible-block__body collapsible-block__body--static">
+    <div class="collapsible-block__body collapsible-block__body--static{% if cb_is_richtext %} rte-article-body{% endif %}">
       {{ cb_content }}
     </div>
   </div>
