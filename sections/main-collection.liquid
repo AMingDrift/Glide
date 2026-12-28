@@ -1,7 +1,7 @@
 {% if collection %}
   <section
     id="am-main-collection-{{ section.id }}"
-    class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection' %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+    class="{% render 'section-color-scheme', section: section, base_class: 'am-main-collection am-full-width' %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
     data-section-id="{{ section.id }}"
     data-section-type="am-main-collection"
     style="--am-grid-columns-desktop: {{ section.settings.grid_columns_desktop | default: 4 }};{% if settings.animations_reveal_on_scroll %} --animation-order: 1;{% endif %}"
