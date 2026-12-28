@@ -367,6 +367,7 @@ ol {
   margin-bottom: 0;
 }
 
+/* TODO: --block-gap-small 无定义 */
 /* 小号间距版本，可叠加在父上或覆盖变量 */
 .u-block-stack--small > * {
   margin-block: var(--block-gap-small, calc(var(--spacing-block-small) * 0.6));
