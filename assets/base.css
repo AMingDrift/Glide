@@ -554,10 +554,6 @@ ol {
   margin-left: 1.2em;
 }
 
-.rte-article-body table {
-  line-height: 2;
-}
-
 /* 图片：防止超宽撑破，统一上下留白 */
 
 .rte-article-body img {
@@ -572,6 +568,14 @@ ol {
 }
 
 /* 表格：覆盖 Dawn 的 table:not([class])，变成卡片风 */
+
+.rte-article-body table {
+  line-height: 2;
+}
+
+.rte-article-body th {
+  text-align: inherit;
+}
 
 .rte-article-body table:not([class]) {
   width: 100%;
