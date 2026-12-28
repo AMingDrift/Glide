@@ -431,6 +431,10 @@ ol {
   --h6-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.75);
 }
 
+.rte-article-body {
+  line-height: 1.7;
+}
+
 /* 标题：h1–h6 递减层级 */
 
 .rte-article-body h1 {
