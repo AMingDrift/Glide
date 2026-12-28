@@ -226,13 +226,6 @@ ol {
   color: rgb(var(--color-foreground, 0, 0, 0));
   border-radius: var(--section-page-radius);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-  padding: 24px;
-}
-
-@media screen and (min-width: 1024px) {
-  .page-card {
-    padding: 32px;
-  }
 }
 
 /* 4.4 通用网格：cards 列表布局 */
