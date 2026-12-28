@@ -433,6 +433,9 @@ ol {
 
 .rte-article-body {
   line-height: 1.7;
+  text-align: left;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 /* 标题：h1–h6 递减层级 */
