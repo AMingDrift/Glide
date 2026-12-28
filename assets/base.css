@@ -80,10 +80,6 @@
   --heading-base-size: calc(2rem * var(--font-body-scale) * var(--font-heading-scale));
   --body-base-size: calc(0.875rem * var(--font-body-scale));
 
-  /* 容器 padding */
-  --padding-content-full-width: 32px;
-  --padding-content-page-width: 32px;
-
   /* 区块间距 */
   --spacing-between-heading-and-content: 26px;
   --spacing-block-small: 12px;
@@ -196,30 +192,42 @@ ol {
    4. 布局容器 & 卡片工具类（Page width / Full width / 卡片）
    ========================================================= */
 
-/* 4.1 页面宽度容器：带左右 padding 与最大宽度控制 */
+:root {
+  --am-container-padding-inline: 32px;
+  --padding-content-page-width: var(--am-container-padding-inline);
+  --padding-content-full-width: var(--am-container-padding-inline);
+}
+
+@media screen and (max-width: 749px) {
+  :root {
+    --am-container-padding-inline: 16px;
+  }
+}
+
+.am-page-width,
+.am-full-width {
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: calc(24px * var(--mobile-scale-section-padding, 1));
+  padding-inline: var(--am-container-padding-inline);
+}
 
 .am-page-width {
-  padding-block: calc(24px * var(--mobile-scale-section-padding));
   margin-inline: auto;
-  padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-  max-width: calc(var(--am-page-width) + 2 * var(--padding-content-page-width) * var(--mobile-scale-section-padding));
+  max-width: calc(var(--am-page-width, 1600px) + 2 * var(--am-container-padding-inline));
 }
-
-/* 4.2 Full-width 容器：满宽 + 统一上下 padding */
 
 .am-full-width {
-  /* 上下内边距与 am-page-width 保持同一视觉节奏 */
-  padding-block: calc(24px * var(--mobile-scale-section-padding));
-
-  /* 完全占满父级宽度 */
-  width: 100%;
-  max-width: 100vw;
-
-  /* 左右 padding：用 full-width 专用变量，且随 scale 缩放 */
-  padding-inline: calc(var(--padding-content-full-width) * var(--mobile-scale-section-padding));
+  max-width: 100%;
 }
 
-/* TODO: am-max-width 没有padding，如header,footer，announcement-bar */
+.am-max-width {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--am-page-width, 1600px);
+  margin-inline: auto;
+  padding: 0;
+}
 
 /* 4.3 通用 page-card：用于 Section 内的卡片背景/圆角/阴影 */
 
