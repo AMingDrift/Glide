@@ -96,7 +96,7 @@
         </span>
       </button>
 
-      <div class="collapsible-block__body" aria-hidden="true">
+      <div class="collapsible-block__body{% if cb_is_richtext %} rte-article-body{% endif %}" aria-hidden="true">
         {{ cb_content }}
       </div>
     </div>
