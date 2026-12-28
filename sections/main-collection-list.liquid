@@ -8,7 +8,7 @@
   assign list_anchor_id = 'collection-list-v2-' | append: section.id
 %}
 
-<div class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-list gradient am-full-width' %}">
+<div class="{% render 'section-color-scheme', section: section, base_class: 'main-collection-list gradient' %}">
   {% paginate collections by per_page %}
     {% capture rendered_items %}
       {% for item in collections %}
