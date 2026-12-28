@@ -3,19 +3,12 @@
   assign overlay_opacity = section.settings.overlay_opacity | default: 20
   assign overlay_opacity_value = overlay_opacity | divided_by: 100.0
 
-  assign content_offset_x = section.settings.content_offset_x | default: 0
-  assign content_offset_y = section.settings.content_offset_y | default: 0
-
   assign content_alignment = section.settings.horizontal_alignment | default: 'center'
 %}
 
 <section
   class="{% render 'section-color-scheme', section: section, base_class: 'image-banner-section' %} image-banner-section-{{ section.id }} {{ section.settings.width }} image-banner-section--content-align-{{ content_alignment }}"
-  style="
-    --banner-height: {{ banner_height }}px;
-    --content-offset-x: {{ content_offset_x }}px;
-    --content-offset-y: {{ content_offset_y }}px;
-  "
+  style="--banner-height: {{ banner_height }}px;"
 >
   <div
     class="image-banner-section__inner{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
@@ -45,7 +38,7 @@
     </div>
 
     <div
-      class="image-banner-section__content-outer image-banner-section__content-outer--horizontal_{{ section.settings.horizontal_alignment }} image-banner-section__content-outer--vertical_{{ section.settings.vertical_alignment }}"
+      class="image-banner-section__content-outer image-banner-section__content-outer--horizontal_{{ section.settings.horizontal_alignment }}"
     >
       <div class="image-banner-section__content-inner u-text-{{ content_alignment }}">
         {% for block in section.blocks %}
