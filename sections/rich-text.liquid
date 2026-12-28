@@ -25,14 +25,14 @@
       {%- case block.type -%}
         {%- when 'heading' -%}
           <div
-            class="rich-text-section__heading-wrapper {{ flex_align_class }} heading--{{ block.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            class="rich-text-section__heading-wrapper {{ flex_align_class }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
             {{ block.shopify_attributes }}
             {% if settings.animations_reveal_on_scroll %}
               data-cascade
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
-            <h2 class="rich-text-section__heading block-text--max-width u-text-block">
+            <h2 class="rich-text-section__heading heading--{{ block.settings.heading_size }} block-text--max-width u-text-block">
               {{ block.settings.heading }}
             </h2>
           </div>
@@ -125,26 +125,27 @@
 </section>
 
 {%- style -%}
-    .rich-text-section-{{ section.id }} {
-      padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
-      padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
-    }
+  .rich-text-section-{{ section.id }} {
+    padding-top: calc(var(--section-padding-top) * var(--mobile-scale-section-padding));
+    padding-bottom: calc(var(--section-padding-bottom) * var(--mobile-scale-section-padding));
+  }
 
-    .rich-text-section__heading-wrapper,
-    .rich-text-section__buttons-wrapper {
-      --block-gap: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
-    }
+  .rich-text-section__heading-wrapper,
+  .rich-text-section__buttons-wrapper {
+    --block-gap: calc(var(--spacing-between-heading-and-content) * var(--mobile-scale-block-spacing));
+  }
 
-    .rich-text-section__caption,
-    .rich-text-section__text-wrapper,
-    .rich-text-section__media {
-      --block-gap: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
-    }
+  .rich-text-section__caption,
+  .rich-text-section__text-wrapper,
+  .rich-text-section__media {
+    --block-gap: calc(var(--spacing-block-small) * var(--mobile-scale-block-spacing));
+  }
 
-    .rich-text-section__buttons {
-      display: inline-flex;
-      gap: 0.5rem;
-    }
+  .rich-text-section__buttons {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
   .rich-text-section__text.rte-article-body {
     text-align: inherit;
   }
