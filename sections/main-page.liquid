@@ -1,5 +1,5 @@
 {%- liquid
-  assign heading_align = section.settings.heading_alignment | default: 'left'
+  assign heading_align = section.settings.heading_alignment
 
   if heading_align == 'left'
     assign heading_text_align_class = 'u-text-left'
