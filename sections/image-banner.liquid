@@ -6,7 +6,7 @@
 %}
 
 <section
-  class="{% render 'section-color-scheme', section: section, base_class: 'image-banner-section' %} image-banner-section-{{ section.id }} {{ section.settings.width }}"
+  class="{% render 'section-color-scheme', section: section, base_class: 'image-banner-section' %} image-banner-section-{{ section.id }} {{ section.settings.width }} u-text-{{ content_alignment }}"
   style="--banner-height: {{ banner_height }}px;"
 >
   <div
