@@ -18,7 +18,7 @@
     {% endif %}
   >
     <div class="image-banner-section__media">
-      <picture class="image-banner-section__image-wrapper">
+      <div class="image-banner-section__image-wrapper">
         {% if section.settings.image_desktop != blank %}
           {% render 'am-banner-picture',
             image_desktop: section.settings.image_desktop,
@@ -27,7 +27,7 @@
         {% else %}
           <div class="image-banner-section__placeholder"></div>
         {% endif %}
-      </picture>
+      </div>
 
       {% if overlay_opacity_value > 0 %}
         <div
