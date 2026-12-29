@@ -29,19 +29,26 @@
         <div class="lan-local-combined">
           {% if localization.available_languages.size > 1 %}
             <div class="lan-local-combined__section">
-              <h3 class="lan-local-combined__label">Language</h3>
-              <ul class="lan-local-combined__list" aria-label="Language">
+              <h3 class="lan-local-combined__label">
+                {{ 'localization.language_label' | t }}
+              </h3>
+
+              <ul
+                class="lan-local-combined__list"
+                aria-label="{{ 'localization.language_label' | t | escape }}"
+              >
                 {% for language in localization.available_languages %}
                   <li class="lan-local-combined__item">
                     <button
                       type="submit"
                       name="language_code"
-                      value="{{ language.iso_code }}"
+                      value="{{ language.iso_code | escape }}"
                       class="lan-local-combined__option{% if language.iso_code == localization.language.iso_code %} lan-local-combined__option--active{% endif %}"
-                      role="option"
-                      aria-current="{% if language.iso_code == localization.language.iso_code %}true{% else %}false{% endif %}"
+                      {% if language.iso_code == localization.language.iso_code %}
+                        aria-current="true"
+                      {% endif %}
                     >
-                      {{ language.endonym_name | capitalize }}
+                      {{ language.endonym_name | capitalize | escape }}
                     </button>
                   </li>
                 {% endfor %}
@@ -51,18 +58,26 @@
 
           {% if localization.available_countries.size > 1 %}
             <div class="lan-local-combined__section">
-              <h3 class="lan-local-combined__label">Country or region</h3>
-              <ul class="lan-local-combined__list" aria-label="Country or region">
+              <h3 class="lan-local-combined__label">
+                {{ 'localization.country_label' | t }}
+              </h3>
+
+              <ul
+                class="lan-local-combined__list"
+                aria-label="{{ 'localization.country_label' | t | escape }}"
+              >
                 {% for country in localization.available_countries %}
                   <li class="lan-local-combined__item">
                     <button
                       type="submit"
                       name="country_code"
-                      value="{{ country.iso_code }}"
+                      value="{{ country.iso_code | escape }}"
                       class="lan-local-combined__option{% if country.iso_code == localization.country.iso_code %} lan-local-combined__option--active{% endif %}"
-                      aria-current="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
+                      {% if country.iso_code == localization.country.iso_code %}
+                        aria-current="true"
+                      {% endif %}
                     >
-                      {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                      {{ country.name | escape }} ({{ country.currency.iso_code | escape }} {{ country.currency.symbol | escape }})
                     </button>
                   </li>
                 {% endfor %}
