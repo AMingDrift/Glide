@@ -30,9 +30,9 @@
           {% if localization.available_languages.size > 1 %}
             <div class="lan-local-combined__section">
               <h3 class="lan-local-combined__label">Language</h3>
-              <ul class="lan-local-combined__list" role="listbox" aria-label="Language">
+              <ul class="lan-local-combined__list" aria-label="Language">
                 {% for language in localization.available_languages %}
-                  <li class="lan-local-combined__item" role="none">
+                  <li class="lan-local-combined__item">
                     <button
                       type="submit"
                       name="language_code"
@@ -52,16 +52,15 @@
           {% if localization.available_countries.size > 1 %}
             <div class="lan-local-combined__section">
               <h3 class="lan-local-combined__label">Country or region</h3>
-              <ul class="lan-local-combined__list" role="listbox" aria-label="Country or region">
+              <ul class="lan-local-combined__list" aria-label="Country or region">
                 {% for country in localization.available_countries %}
-                  <li class="lan-local-combined__item" role="none">
+                  <li class="lan-local-combined__item">
                     <button
                       type="submit"
                       name="country_code"
                       value="{{ country.iso_code }}"
                       class="lan-local-combined__option{% if country.iso_code == localization.country.iso_code %} lan-local-combined__option--active{% endif %}"
-                      role="option"
-                      aria-selected="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
+                      aria-current="{% if country.iso_code == localization.country.iso_code %}true{% else %}false{% endif %}"
                     >
                       {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
                     </button>
