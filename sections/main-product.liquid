@@ -23,6 +23,12 @@
   {%- endif -%}
 </section>
 
+{% if request.page_type == 'product' and product != blank %}
+  <script type="application/ld+json">
+    {{ product | structured_data }}
+  </script>
+{% endif %}
+
 {% schema %}
 {
   "name": "t:sections.main-product.name",
