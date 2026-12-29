@@ -28,8 +28,6 @@
 
 <article
   class="{% render 'section-color-scheme', section: section, base_class: 'am-main-article-wrapper' %}"
-  itemscope
-  itemtype="https://schema.org/Article"
 >
   <section
     id="am-main-article-{{ section.id }}"
@@ -101,7 +99,6 @@
 
           <article
             class="am-main-article__content text--{{ section.settings.text_size }} rte-article-body"
-            itemprop="articleBody"
           >
             {{ article.content }}
           </article>
