@@ -212,6 +212,15 @@
   .am-main-search-drawer__view-all {
     box-sizing: border-box;
   }
+
+  .am-main-drawer .am-main-search-drawer__input:focus-visible {
+    outline: none;
+  }
+
+  .am-main-search-drawer__field-wrapper:has(.am-main-search-drawer__input:focus-visible) {
+    outline: 2px solid rgb(var(--color-foreground));
+    outline-offset: 3px;
+  }
 {% endstylesheet %}
 
 {% javascript %}
