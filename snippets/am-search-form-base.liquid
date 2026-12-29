@@ -48,7 +48,7 @@
     <div class="am-search-form__field {{ wrapper_class | escape }}">
       <input
         id="{{ input_id_value | escape }}"
-        class="{{ input_class | escape }}"
+        class="am-search-form__input {{ input_class | escape }}"
         type="search"
         name="q"
         value="{{ search.terms | escape }}"
@@ -85,6 +85,15 @@
   .am-search-form-root {
     display: block;
     width: 100%;
+  }
+
+  .am-search-form-root .am-search-form__input:focus-visible {
+    outline: none;
+  }
+
+  .am-search-form-root .am-search-form__field:has(.am-search-form__input:focus-visible) {
+    outline: 2px solid rgb(var(--color-foreground));
+    outline-offset: 3px;
   }
 {% endstylesheet %}
 
