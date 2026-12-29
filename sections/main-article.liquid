@@ -217,36 +217,9 @@
   </section>
 </article>
 
-{%- comment -%} Article JSON-LD 结构化数据 {%- endcomment -%}
-{% if article %}
-  {% capture article_ld_json %}
-  {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": "{{ shop.url }}{{ article.url }}"
-    },
-    "headline": {{ article.title | json }}{% if article.excerpt != blank %},
-    "description": {{ article.excerpt | strip_html | strip | json }}{% endif %}{% if article.image %}
-    ,
-    "image": [
-      {{ article.image | image_url: width: 1600 | prepend: 'https:' | json }}
-    ]{% endif %},
-    "datePublished": "{{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' }}",
-    "dateModified": "{{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%:z' }}",
-    "author": {
-      "@type": "Person",
-      "name": {{ article.author | json }}
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": {{ shop.name | json }}
-    }
-  }
-  {% endcapture %}
+{% if request.page_type == 'article' and article != blank %}
   <script type="application/ld+json">
-    {{ article_ld_json | strip }}
+    {{ article | structured_data }}
   </script>
 {% endif %}
 
