@@ -732,6 +732,56 @@
     customElements.define('popup-pill', PopupPillElement);
 
     document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab' || event.defaultPrevented || event.isComposing) return;
+
+      document.querySelectorAll('popup-pill[open]').forEach(function (pill) {
+        if (!pill.details || !pill.details.open || !pill.popup || !pill.summary) return;
+        if (pill.dataset.elevateToBody !== 'true') return;
+
+        var target = event.target;
+        var inPopup = pill.popup.contains(target);
+        if (target !== pill.summary && !inPopup) return;
+
+        var controls = Array.from(
+          pill.popup.querySelectorAll(
+            'a[href], area[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]'
+          )
+        ).filter(function (element) {
+          return (
+            element.tabIndex >= 0 &&
+            !element.matches(':disabled') &&
+            !element.closest('[inert]') &&
+            element.getClientRects().length > 0 &&
+            getComputedStyle(element).visibility === 'visible'
+          );
+        });
+
+        if (target === pill.summary) {
+          if (event.shiftKey || controls.length === 0) {
+            pill.open = false;
+            return;
+          }
+
+          event.preventDefault();
+          controls[0].focus({ preventScroll: true });
+          controls[0].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          return;
+        }
+
+        if (event.shiftKey && target === controls[0]) {
+          event.preventDefault();
+          pill.summary.focus({ preventScroll: true });
+          return;
+        }
+
+        if (!event.shiftKey && target === controls[controls.length - 1]) {
+          pill.open = false;
+          pill.summary.focus({ preventScroll: true });
+        }
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
 
       var target = event.target;
