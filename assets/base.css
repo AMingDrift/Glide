@@ -88,6 +88,7 @@
   --max-width-block-text: 950px;
 
   /* 标题字号（根据基准 + scale 计算） */
+  --heading-font-size-extra-small: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 0.4);
   --heading-font-size-small: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 0.7);
   --heading-font-size-medium: calc(var(--heading-base-size) * var(--mobile-scale-heading-font));
   --heading-font-size-large: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 1.2);
