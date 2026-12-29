@@ -329,3 +329,11 @@ shopify-accelerated-checkout,
 shopify-accelerated-checkout-cart {
   --shopify-accelerated-checkout-button-border-radius: var(--button-border-radius, 6px);
 }
+
+.button:focus-visible,
+.button--pill:focus-visible,
+.button--pill-toggle:focus-visible,
+.button--pill-toggle--invert:focus-visible {
+  outline: 2px solid rgb(var(--color-foreground));
+  outline-offset: 3px;
+}
