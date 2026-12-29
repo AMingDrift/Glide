@@ -39,7 +39,7 @@
                       value="{{ language.iso_code }}"
                       class="lan-local-combined__option{% if language.iso_code == localization.language.iso_code %} lan-local-combined__option--active{% endif %}"
                       role="option"
-                      aria-selected="{% if language.iso_code == localization.language.iso_code %}true{% else %}false{% endif %}"
+                      aria-current="{% if language.iso_code == localization.language.iso_code %}true{% else %}false{% endif %}"
                     >
                       {{ language.endonym_name | capitalize }}
                     </button>
