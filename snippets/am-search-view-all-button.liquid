@@ -66,6 +66,7 @@
           this._link = this.querySelector('[data-search-view-all-link]');
         }
         if (!this._link) return;
+        this._link.hidden = false;
 
         this._resolveInput();
         this._updateLink();
@@ -113,7 +114,7 @@
         }
 
         if (!terms) {
-          this._link.hidden = true;
+          // this._link.hidden = true;
           return;
         }
 
@@ -126,7 +127,7 @@
         url.searchParams.set('options[unavailable_products]', 'last');
 
         this._link.href = url.toString();
-        this._link.hidden = false;
+        // this._link.hidden = false;
       }
     }
 
