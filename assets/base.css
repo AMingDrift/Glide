@@ -288,6 +288,9 @@ ol {
 /* 5.2 标题字号（通过变量控制，不改变 font-weight） */
 /* TODO: line-height 如需单独控制可在此扩展 */
 
+.heading--extra-small {
+  font-size: var(--heading-font-size-extra-small);
+}
 .heading--small {
   font-size: var(--heading-font-size-small);
 }
