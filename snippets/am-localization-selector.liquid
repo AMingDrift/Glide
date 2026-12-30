@@ -7,7 +7,7 @@
 {% enddoc %}
 
 {% liquid
-  assign context_key = context | default: 'header'
+  assign context_key = context
   assign id_context = context_key | handleize
   assign id_prefix = 'LocalizationForm-' | append: id_context
 
