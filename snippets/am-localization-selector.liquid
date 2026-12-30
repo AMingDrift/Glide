@@ -10,7 +10,8 @@
 {% liquid
   assign context_key = context
   assign id_context = context_key | handleize
-  assign form_id = 'LocalizationForm-' | append: id_context | append: '-' | append: instance_id
+  assign section_id = section.id
+  assign form_id = 'LocalizationForm-' | append: id_context | append: '-' | append: section_id
 
   assign show_country = false
   if enable_country and localization.available_countries.size > 1
