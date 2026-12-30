@@ -14,7 +14,7 @@
 {% if product != blank %}
   <theme-product-recommendations
     id="product-recommendations-{{ section.id }}"
-    class="product-recommendations color-{{ section.settings.color_scheme }} product-recommendations--mobile-cols-{{ section.settings.columns_mobile }} product-recommendations--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
+    class="product-recommendations am-full-width color-{{ section.settings.color_scheme }} product-recommendations--mobile-cols-{{ section.settings.columns_mobile }} product-recommendations--desktop-{{ section.settings.desktop_layout | default: 'carousel' }}"
     data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id | url_encode }}&amp;product_id={{ product.id }}&amp;limit={{ products_to_show }}&amp;intent={{ intent | escape }}"
   >
     {% if recommendations.performed? and recommendations.products_count > 0 %}
@@ -74,7 +74,7 @@
   }
 
   .product-recommendations__container {
-    padding: 32px 16px;
+    padding: 32px 0;
   }
 
   .product-recommendations__header {
@@ -120,7 +120,7 @@
 
   @media (min-width: 768px) {
     .product-recommendations__container {
-      padding: 64px 3rem;
+      padding: 64px 0;
     }
 
     .product-recommendations__slider {

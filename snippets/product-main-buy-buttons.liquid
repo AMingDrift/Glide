@@ -23,6 +23,9 @@
 
   assign show_gift_card_recipient_form = block.settings.show_gift_card_recipient_form | default: false
   assign is_gift_card_product = product.gift_card?
+  if is_gift_card_product and show_gift_card_recipient_form
+    assign show_dynamic_checkout = false
+  endif
 
   assign gift_checkbox_label = 'gift_cards.recipient.checkbox' | t
   assign gift_email_label = 'gift_cards.recipient.email_label' | t
@@ -33,7 +36,7 @@
 
 {% if is_placeholder %}
   {% if ctx == 'sticky' %}
-    <am-product-buy-buttons class="product-main__buy">
+    <am-product-buy-buttons class="product-main__buy product-main__buy--sticky">
       <div class="product-main__form">
         <div class="product-main__actions-row">
           <button
@@ -165,7 +168,7 @@
   %}
 
   {% if ctx == 'sticky' %}
-    <am-product-buy-buttons class="product-main__buy">
+    <am-product-buy-buttons class="product-main__buy product-main__buy--sticky">
       <am-cart-drawer-form>
         {% form 'product', product, class: 'product-main__form', novalidate: 'novalidate' %}
           <input
@@ -184,9 +187,20 @@
             {% endif %}
           >
 
+          <div
+            data-cart-form-error
+            data-fallback="{{ 'products.product.add_to_cart_error' | t | escape }}"
+          >
+            {% render 'am-flash-error' %}
+          </div>
           <div class="product-main__actions-row">
             <button
-              type="submit"
+              {% if is_gift_card_product %}
+                type="button"
+                data-gift-main-submit
+              {% else %}
+                type="submit"
+              {% endif %}
               class="product-main__add-to-cart button button--invert-on-hover"
               data-default-label="{{ 'products.product.add_to_cart' | t | escape }}"
               data-sold-out-label="{{ 'products.product.sold_out' | t | escape }}"
@@ -221,70 +235,17 @@
           >
 
           {% if is_gift_card_product and show_gift_card_recipient_form %}
-            <div class="product-main__gift-recipient">
-              {% render 'components-checkbox',
-                name: 'properties[Send as a gift]__toggle',
-                value: 'yes',
-                label: gift_checkbox_label,
-                wrapper_class: 'product-main__gift-toggle'
-              %}
+            {% capture recipient_instance_id %}GiftRecipient-{{ section.id }}-{{ block.id }}-{{ product.id }}{% endcapture %}
 
-              <div class="product-main__gift-recipient-fields" hidden>
-                <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
-                  {% render 'components-input',
-                    id: 'gift-recipient-email',
-                    name: 'properties[Recipient email]',
-                    type: 'email',
-                    label: gift_email_label,
-                    required: true,
-                    autocomplete: 'email',
-                    wrapper_class: 'product-main__gift-input-wrapper'
-                  %}
-
-                  {% render 'components-input',
-                    id: 'gift-recipient-name',
-                    name: 'properties[Recipient name]',
-                    type: 'text',
-                    label: gift_name_label,
-                    autocomplete: 'name',
-                    wrapper_class: 'product-main__gift-input-wrapper'
-                  %}
-                </div>
-
-                <div class="product-main__gift-recipient-row">
-                  <div class="product-main__gift-date">
-                    <label class="components-input__label" for="gift-recipient-send-on">
-                      {{ 'gift_cards.recipient.send_on_label' | t | escape }}
-                    </label>
-
-                    <div class="product-main__gift-date-inner">
-                      <input
-                        id="gift-recipient-send-on"
-                        type="date"
-                        name="properties[Send on]"
-                        class="components-input__field product-main__gift-date-input"
-                      >
-                    </div>
-
-                    <p class="components-input__help">
-                      {{ 'gift_cards.recipient.send_on_help' | t | escape }}
-                    </p>
-                  </div>
-                </div>
-
-                <div class="product-main__gift-recipient-row">
-                  {% render 'components-textarea',
-                    id: 'gift-recipient-message',
-                    name: 'properties[Gift message]',
-                    label: gift_message_label,
-                    rows: 3,
-                    wrapper_class: 'product-main__gift-textarea-wrapper'
-                  %}
-                </div>
-              </div>
-            </div>
+            {% render 'product-gift-recipient', form: form, instance_id: recipient_instance_id %}
           {% endif %}
 
+          <div
+            data-cart-form-error
+            data-fallback="{{ 'products.product.add_to_cart_error' | t | escape }}"
+          >
+            {% render 'am-flash-error' %}
+          </div>
           <div class="product-main__actions-row">
             {% if show_quantity_selector %}
               {% render 'am-quantity-input',
@@ -346,6 +307,11 @@
 {% endif %}
 
 {% stylesheet %}
+  .product-main__buy--sticky .am-flash-error {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
   .product-main__form {
     display: flex;
     flex-direction: column;
@@ -418,19 +384,60 @@
 
         this.controller = new AbortController();
 
+        const options = {
+          signal: this.controller.signal,
+        };
+
         this.addEventListener(
           'change',
           (event) => {
-            if (!(event.target instanceof Element)) return;
-            if (event.target.closest('am-product-buy-buttons') !== this) return;
-            if (event.target.getAttribute('name') !== 'properties[Send as a gift]__toggle') {
+            if (event.target?.name === 'properties[__shopify_send_gift_card_to_recipient]') {
+              this.syncGiftState();
+            }
+          },
+          options
+        );
+
+        this.addEventListener(
+          'click',
+          (event) => {
+            const button = event.target.closest('[data-gift-main-submit]');
+
+            if (!button || button.disabled) return;
+
+            const mainForm = this.closest('.product-main')?.querySelector('[data-sticky-atc-anchor] form');
+
+            const mainButton = mainForm?.querySelector('[data-add-to-cart]');
+
+            if (!mainForm || !mainButton || mainButton.disabled) return;
+
+            this.updateDates(mainForm);
+
+            const invalid = Array.from(mainForm.elements).find((field) => field.willValidate && !field.validity.valid);
+
+            if (invalid) {
+              mainForm.scrollIntoView({
+                block: 'center',
+                behavior: 'auto',
+              });
+
+              invalid.focus({
+                preventScroll: true,
+              });
+
+              mainForm.reportValidity();
               return;
             }
 
-            this.syncGiftState();
+            mainForm.requestSubmit(mainButton);
           },
-          { signal: this.controller.signal }
+          options
         );
+
+        this.addEventListener('submit', (event) => this.updateDates(event.target), {
+          ...options,
+          capture: true,
+        });
 
         this.syncGiftState();
       }
@@ -440,25 +447,40 @@
         this.controller = null;
       }
 
+      updateDates(root) {
+        const format = (date) =>
+          `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(
+            2,
+            '0'
+          )}`;
+
+        const today = new Date();
+        const latest = new Date(today);
+
+        latest.setDate(latest.getDate() + 90);
+
+        root.querySelectorAll('[name="properties[Send on]"]').forEach((input) => {
+          input.min = format(today);
+          input.max = format(latest);
+        });
+
+        root.querySelectorAll('[data-gift-offset]').forEach((input) => {
+          input.value = String(today.getTimezoneOffset());
+        });
+      }
+
       syncGiftState() {
         this.querySelectorAll('.product-main__gift-recipient').forEach((recipient) => {
-          const toggle = recipient.querySelector('[name="properties[Send as a gift]__toggle"]');
+          const toggle = recipient.querySelector('[name="properties[__shopify_send_gift_card_to_recipient]"]');
 
-          if (!toggle) return;
+          const fields = recipient.querySelector('fieldset');
 
-          const fields = recipient.querySelector('.product-main__gift-recipient-fields');
+          if (!toggle || !fields) return;
 
-          if (fields) {
-            fields.hidden = !toggle.checked;
+          fields.hidden = !toggle.checked;
+          fields.disabled = !toggle.checked;
 
-            fields.querySelectorAll('input, textarea, select').forEach((field) => {
-              field.disabled = !toggle.checked;
-            });
-          }
-
-          const checkout = recipient.closest('form')?.querySelector('[data-dynamic-checkout]');
-
-          if (checkout) checkout.hidden = toggle.checked;
+          this.updateDates(recipient);
         });
       }
     }

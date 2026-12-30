@@ -180,9 +180,11 @@
           "content": "Highlight key benefits, materials, or use cases here to help customers make a confident decision."
         }
       },
+      "sale": "Sale",
       "save_percentage": "SAVE {{ percentage }}%",
       "buy_it_now": "Buy it now",
       "add_to_cart": "Add to cart",
+      "add_to_cart_error": "Unable to add this item to your cart. Please try again.",
       "choose_options": "Choose options",
       "choose_product_options": "Choose options for {{ product_name }}",
       "inventory_in_stock": "In stock",
@@ -321,12 +323,12 @@
     },
     "controls": {
       "product_count_all": {
-        "one": "Showing {{ count }} product",
-        "other": "Showing {{ count }} products"
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
       },
       "product_count_partial": {
-        "one": "Showing {{ count }} of {{ total }} products",
-        "other": "Showing {{ count }} of {{ total }} products"
+        "one": "{{ count }} of {{ total }} products",
+        "other": "{{ count }} of {{ total }} products"
       },
       "filter": "Filter",
       "sort_by": "Sort by",
@@ -413,8 +415,6 @@
     },
     "errors": {
       "update_error": "Cart update failed. Please try again.",
-      "quantity_exceeds_stock": "Only {{ quantity }} items are available in stock.",
-      "quantity_exceeds_stock_fallback": "The quantity you selected exceeds available stock.",
       "discount_invalid": "Discount invalid. Please make sure the discount details are correct."
     },
     "notification": {
@@ -429,7 +429,7 @@
       "email_label": "Email address",
       "button": "Subscribe"
     },
-    "footer_copyright": "© {{ year }}, {{ shop_name }}. Powered by Shopify"
+    "footer_copyright": "© {{ year }}, {{ shop_name }}."
   },
   "templates": {
     "search": {
@@ -614,15 +614,16 @@
       "expiration_date": "Expires {{ expires_on }}",
       "copy_code_success": "Code copied successfully",
       "expired": "Expired",
+      "scheduled_send_date": "Scheduled delivery date: {{ date }}",
       "print": "Print"
     },
     "recipient": {
-      "checkbox": "I want to send this as a gift",
+      "checkbox": "Send as a gift",
       "email_label": "Recipient email",
-      "name_label": "Recipient name (optional)",
-      "message_label": "Message (optional)",
-      "send_on_label": "Send on (optional)",
-      "send_on_help": "Choose a date to email the gift card to the recipient."
+      "name_label": "Recipient name",
+      "send_on_label": "Send on",
+      "send_on_help": "Leave blank to send immediately, or choose a date within the next 90 days.",
+      "message_label": "Message"
     },
     "card": {
       "title": "Gift card",
@@ -685,8 +686,8 @@
     "results": {
       "empty": "No results found for your search.",
       "subtitle": {
-        "one": "Showing {{ count }} result for “{{ terms }}”",
-        "other": "Showing {{ count }} results for “{{ terms }}”"
+        "one": "{{ count }} result for “{{ terms }}”",
+        "other": "{{ count }} results for “{{ terms }}”"
       }
     },
     "controls": {
@@ -717,5 +718,8 @@
       "comments_header": "Comments",
       "show_comments": "Show comments"
     }
+  },
+  "cart_note": {
+    "label": "Order note"
   }
 }

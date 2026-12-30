@@ -6,7 +6,7 @@
   assign body_id = 'ContactBody-' | append: section.id
 %}
 
-<div class="am-contact-form">
+<div class="am-contact-form am-page-width">
   {% if section.settings.show_heading %}
     <h2 class="am-contact-form__heading u-text-block u-text-left heading--small">
       {{ 'templates.contact.form.title' | t | escape }}
@@ -88,8 +88,6 @@
 
 {% stylesheet %}
   .am-contact-form {
-    width: min(100% - 2rem, 50rem);
-    margin-inline: auto;
     padding-block: 2rem;
   }
 

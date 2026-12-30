@@ -478,6 +478,11 @@
         "enable_sticky": {
           "label": "Enable sticky positioning"
         },
+        "social_share": {
+          "show_label": {
+            "label": "Show label"
+          }
+        },
         "pagination": {
           "header": {
             "content": "Pagination"
@@ -617,6 +622,10 @@
           },
           "enable_color_swatches": {
             "label": "Enable color swatches"
+          },
+          "use_variant_images": {
+            "label": "Use variant images for color swatches",
+            "info": "Color swatches will use variant featured images if available."
           }
         },
         "product_buy_buttons": {
@@ -678,11 +687,6 @@
             "label": "Open by default"
           }
         },
-        "social_share": {
-          "show_label": {
-            "label": "Show label"
-          }
-        },
         "spacer": {
           "size": {
             "label": "Gap",
@@ -715,6 +719,9 @@
             },
             "full": {
               "label": "Full width"
+            },
+            "max": {
+              "label": "Max width"
             }
           }
         },
@@ -1140,26 +1147,6 @@
             }
           }
         },
-        "vertical_alignment": {
-          "label": "Vertical alignment",
-          "options": {
-            "top": {
-              "label": "Top"
-            },
-            "center": {
-              "label": "Center"
-            },
-            "bottom": {
-              "label": "Bottom"
-            }
-          }
-        },
-        "content_offset_x": {
-          "label": "Content horizontal offset"
-        },
-        "content_offset_y": {
-          "label": "Content vertical offset"
-        },
         "images_header": {
           "content": "Images"
         },
@@ -1250,6 +1237,9 @@
       "presets": {
         "name": "Image banner"
       }
+    },
+    "collection_banner": {
+      "name": "Collection banner"
     },
     "main-article": {
       "name": "Blog post",
@@ -1519,7 +1509,7 @@
       }
     },
     "related-product": {
-      "name": "Related product recommendations",
+      "name": "Related product",
       "settings": {
         "heading": {
           "label": "Heading",

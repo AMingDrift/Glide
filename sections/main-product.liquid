@@ -23,6 +23,12 @@
   {%- endif -%}
 </section>
 
+{% if request.page_type == 'product' and product != blank %}
+  <script type="application/ld+json">
+    {{ product | structured_data }}
+  </script>
+{% endif %}
+
 {% schema %}
 {
   "name": "t:sections.main-product.name",
@@ -323,6 +329,13 @@
           "id": "enable_color_swatches",
           "label": "t:sections.all.settings.product_variant_picker.enable_color_swatches.label",
           "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "use_variant_images",
+          "label": "t:sections.all.settings.product_variant_picker.use_variant_images.label",
+          "info": "t:sections.all.settings.product_variant_picker.use_variant_images.info",
+          "default": false
         }
       ]
     },
@@ -528,14 +541,7 @@
     {
       "type": "social_share",
       "name": "t:sections.all.blocks.social_share.name",
-      "settings": [
-        {
-          "type": "checkbox",
-          "id": "show_label",
-          "label": "t:sections.all.settings.social_share.show_label.label",
-          "default": true
-        }
-      ]
+      "settings": []
     },
     {
       "type": "spacer",

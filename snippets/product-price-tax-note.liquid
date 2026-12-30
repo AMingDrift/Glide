@@ -1,0 +1,19 @@
+{% doc %}
+  Renders the tax-inclusive price notice.
+{% enddoc %}
+
+{% if cart.taxes_included %}
+  <div class="product-main__tax-note">
+    {{ 'products.product.taxes_included' | t | escape }}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .product-main__tax-note {
+    display: block;
+    margin-block-start: 4px;
+    font-size: var(--body-font-size-small);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+{% endstylesheet %}

@@ -21,16 +21,31 @@
     href="{{ view_all_base_url | escape }}"
     class="button button--primary{% if button_class %} {{ button_class | escape }}{% endif %}"
     data-search-view-all-link
-    hidden
   >
     {{ 'search.drawer.view_all_results' | t | escape }}
   </a>
 </am-search-view-all>
 
 {% stylesheet %}
-  .am-search-view-all-root .button {
+  .am-search-view-all-root {
+    display: block;
     width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .am-search-view-all-root .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     text-align: center;
+  }
+
+  .am-search-view-all-root .button[hidden] {
+    display: none !important;
   }
 {% endstylesheet %}
 
@@ -51,6 +66,7 @@
           this._link = this.querySelector('[data-search-view-all-link]');
         }
         if (!this._link) return;
+        this._link.hidden = false;
 
         this._resolveInput();
         this._updateLink();
@@ -98,7 +114,7 @@
         }
 
         if (!terms) {
-          this._link.hidden = true;
+          // this._link.hidden = true;
           return;
         }
 
@@ -111,7 +127,7 @@
         url.searchParams.set('options[unavailable_products]', 'last');
 
         this._link.href = url.toString();
-        this._link.hidden = false;
+        // this._link.hidden = false;
       }
     }
 

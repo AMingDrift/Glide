@@ -1,0 +1,12 @@
+{% doc %}
+  Renders cart-level discount allocations.
+{% enddoc %}
+
+{% for discount in cart.cart_level_discount_applications %}
+  <div class="am-main-cart-items__summary-row">
+    <span class="am-main-cart-items__summary-label">
+      {{ discount.title | escape }}
+    </span>
+    <span class="am-main-cart-items__summary-value"> -{{ discount.total_allocated_amount | money }} </span>
+  </div>
+{% endfor %}

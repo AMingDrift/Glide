@@ -17,6 +17,49 @@
       this.controller = null;
     }
 
+    clearError(form) {
+      const container = form.querySelector("[data-cart-form-error]");
+      const region = container?.querySelector(".am-flash-error");
+      const text = region?.querySelector(".am-flash-error__text");
+
+      if (!region || !text) return;
+
+      region.hidden = true;
+      text.textContent = "";
+    }
+
+    showError(form, message) {
+      const container = form.querySelector("[data-cart-form-error]");
+      const region = container?.querySelector(".am-flash-error");
+      const text = region?.querySelector(".am-flash-error__text");
+
+      if (!region || !text) return;
+
+      text.textContent = message;
+      region.hidden = !message;
+    }
+
+    getErrorMessage(data) {
+      const messages = [];
+
+      const collect = (value, label = "") => {
+        if (typeof value === "string" && value.trim()) {
+          messages.push(label ? `${label}: ${value}` : value);
+        } else if (Array.isArray(value)) {
+          value.forEach((item) => collect(item, label));
+        } else if (value && typeof value === "object") {
+          Object.entries(value).forEach(([key, item]) => collect(item, key));
+        }
+      };
+
+      collect(data?.errors);
+      collect(data?.description);
+
+      if (!messages.length) collect(data?.message);
+
+      return [...new Set(messages)].join("\n");
+    }
+
     async onSubmit(event) {
       const form = event.target;
 
@@ -39,15 +82,24 @@
 
       const button = event.submitter || form.querySelector("[data-add-to-cart]");
 
+      this.clearError(form);
+
       if (button?.disabled || !form.reportValidity()) return;
 
       const formData = new FormData(form);
+      formData.delete("inventory_quantity");
 
       formData.set("sections", "cart-drawer");
       formData.set("sections_url", window.location.pathname);
 
       const utils = window.themeUtils;
-      const previousDisabled = button?.disabled;
+      const loadingButtons = new Set([button, ...(productRoot?.querySelectorAll("[data-gift-main-submit]") || [])]);
+
+      loadingButtons.delete(null);
+      loadingButtons.delete(undefined);
+
+      const previousDisabledStates = new Map(Array.from(loadingButtons, (item) => [item, item.disabled]));
+
       const previousBusy = form.getAttribute("aria-busy");
       const locked = new Map();
 
@@ -65,10 +117,10 @@
       form.setAttribute("aria-busy", "true");
 
       try {
-        if (button) {
-          button.disabled = true;
-          utils?.showButtonSpinner?.(button);
-        }
+        loadingButtons.forEach((item) => {
+          item.disabled = true;
+          utils?.showButtonSpinner?.(item);
+        });
 
         const root = window.Shopify?.routes?.root || "/";
 
@@ -76,32 +128,41 @@
           method: "POST",
           headers: {
             Accept: "application/json",
+            "X-Requested-With": "XMLHttpRequest",
           },
           body: formData,
         });
 
         const data = await response.json();
 
-        if (!response.ok) {
-          const message = typeof data.description === "string" ? data.description : data.message;
+        if (!response.ok || Number(data?.status) >= 400) {
+          const fallback = form.querySelector("[data-cart-form-error]")?.dataset.fallback;
 
-          throw new Error(message || response.statusText);
+          throw new Error(this.getErrorMessage(data) || fallback || response.statusText);
         }
 
         if (data.sections?.["cart-drawer"] && typeof window.updateCartDrawerFromSections === "function") {
           window.updateCartDrawerFromSections(data.sections, "cart-drawer");
         } else {
-          window.location.assign(root + "cart");
+          const rendered =
+            typeof window.updateCartDrawerFromSections === "function" &&
+            window.updateCartDrawerFromSections(data.sections, "cart-drawer");
+
+          if (!rendered) {
+            window.location.assign(root + "cart");
+          }
         }
       } catch (error) {
         console.error("Add to cart failed", error);
 
-        if (typeof window.showToast === "function") {
-          window.showToast(error.message, {
-            type: "error",
-            duration: 4000,
-          });
-        }
+        const fallback = form.querySelector("[data-cart-form-error]")?.dataset.fallback;
+
+        this.showError(
+          form,
+          fallback && (error instanceof TypeError || error instanceof SyntaxError)
+            ? fallback
+            : error.message || fallback || "",
+        );
       } finally {
         this.submitting = false;
 
@@ -122,9 +183,26 @@
           form.setAttribute("aria-busy", previousBusy);
         }
 
-        if (button) {
-          button.disabled = previousDisabled || blocked;
-          utils?.hideButtonSpinner?.(button);
+        previousDisabledStates.forEach((disabled, item) => {
+          utils?.hideButtonSpinner?.(item);
+          item.disabled = disabled || blocked;
+        });
+
+        const errorRegion = form.querySelector("[data-cart-form-error] .am-flash-error:not([hidden])");
+
+        if (
+          errorRegion &&
+          productRoot?.querySelector("[data-gift-main-submit]") &&
+          form.closest("[data-sticky-atc-anchor]")
+        ) {
+          form.scrollIntoView({
+            block: "center",
+            behavior: "auto",
+          });
+
+          errorRegion.focus({
+            preventScroll: true,
+          });
         }
       }
     }

@@ -10,6 +10,8 @@
 {% if paginate.pages > 1 %}
   {% liquid
     assign anchor_suffix = ''
+    assign current_page_title = paginate.current_page | append: ''
+
     if anchor_id != blank
       assign anchor_suffix = '#' | append: anchor_id
     endif
@@ -17,7 +19,6 @@
 
   <nav
     class="am-pagination{% if wrapper_class %} {{ wrapper_class | escape }}{% endif %}"
-    role="navigation"
     aria-label="{{ 'general.pagination.label' | t | escape }}"
   >
     <ul class="am-pagination__list{% if list_class %} {{ list_class | escape }}{% endif %}">
@@ -39,19 +40,27 @@
       {% endif %}
 
       {% for part in paginate.parts %}
+        {% assign part_title = part.title | append: '' %}
+
         <li class="am-pagination__item">
           {% if part.is_link %}
             <a
               href="{{ part.url | append: anchor_suffix | escape }}"
               class="am-pagination__link button--pill"
+              aria-label="{{ 'general.pagination.page' | t: number: part.title | escape }}"
             >
               {{ part.title | escape }}
             </a>
-          {% else %}
+          {% elsif part_title == current_page_title %}
             <span
               class="am-pagination__link button--pill button--pill--active"
               aria-current="page"
+              aria-label="{{ 'general.pagination.page' | t: number: part.title | escape }}"
             >
+              {{ part.title | escape }}
+            </span>
+          {% else %}
+            <span class="am-pagination__ellipsis">
               {{ part.title | escape }}
             </span>
           {% endif %}
@@ -85,11 +94,16 @@
   }
 
   .am-pagination__list {
-    display: inline-flex;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
     list-style: none;
     padding: 0;
     margin: 0;
     gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .am-pagination__link {
@@ -101,6 +115,13 @@
 
   .am-pagination__link[aria-current='page'] {
     font-weight: 600;
+  }
+
+  .am-pagination__ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
   }
 
   .am-pagination__icon {

@@ -125,17 +125,19 @@
 
   <body>
     {% render 'am-issued-gift-card' %}
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.gift-card__qr-code').forEach(function (element) {
+          if (!element.dataset.identifier || typeof QRCode === 'undefined') return;
+
+          new QRCode(element, {
+            text: element.dataset.identifier,
+            width: 120,
+            height: 120,
+            imageAltText: {{ 'gift_cards.issued.qr_image_alt' | t | json }}
+          });
+        });
+      });
+    </script>
   </body>
 </html>
-
-<script>
-  var string = { qrImageAlt: {{ 'gift_cards.issued.qr_image_alt' | t | json }} };
-  document.addEventListener('DOMContentLoaded', function() {
-   new QRCode( document.querySelector('.gift-card__qr-code'), {
-    text: document.querySelector('.gift-card__qr-code').dataset.identifier,
-    width: 72,
-    height: 72,
-    imageAltText: string.qrImageAlt
-    });
-  });
-</script>

@@ -1,0 +1,77 @@
+{% doc %}
+  Renders a cart note that saves silently on blur.
+
+  @param {string} note_id - Unique textarea ID.
+{% enddoc %}
+
+<am-cart-note class="am-cart-note">
+  {% render 'components-textarea', id: note_id, name: 'note', label_t: 'cart_note.label', value: cart.note, rows: 3 %}
+</am-cart-note>
+
+{% stylesheet %}
+  .am-cart-note {
+    display: block;
+    margin-bottom: 1rem;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('am-cart-note')) {
+    customElements.define(
+      'am-cart-note',
+      class extends HTMLElement {
+        connectedCallback() {
+          if (this.controller) return;
+
+          const input = this.querySelector('textarea');
+          const form = this.closest('form');
+
+          if (!input || !form) return;
+
+          const controller = new AbortController();
+          this.controller = controller;
+
+          let saved = input.defaultValue;
+          let queue = Promise.resolve();
+
+          const current = () => this.isConnected && this.controller === controller && this.closest('form') === form;
+
+          input.addEventListener(
+            'blur',
+            () => {
+              const note = input.value;
+
+              queue = queue.then(async () => {
+                if (!current() || note === saved) return;
+
+                try {
+                  const response = await fetch(`${window.Shopify?.routes?.root || '/'}cart/update.js`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                      Accept: 'application/json',
+                      'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ note }),
+                  });
+
+                  const data = await response.json();
+
+                  if (response.ok && data && (data.note ?? '') === note) {
+                    saved = note;
+                  }
+                } catch {}
+              });
+            },
+            { signal: controller.signal }
+          );
+        }
+
+        disconnectedCallback() {
+          this.controller?.abort();
+          this.controller = null;
+        }
+      }
+    );
+  }
+{% endjavascript %}

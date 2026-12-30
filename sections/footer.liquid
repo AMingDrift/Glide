@@ -63,7 +63,7 @@
             {% render 'am-localization-selector',
               enable_country: has_footer_country,
               enable_language: has_footer_language,
-              context: 'Footer'
+              context: 'footer'
             %}
           </div>
         {% endif %}
@@ -83,6 +83,7 @@
       <div class="am-footer__bottom-inner">
         <p class="am-footer__copyright">
           {{ 'footer.footer_copyright' | t: year: current_year, shop_name: shop.name | escape }}
+          <span class="am-footer__powered-by">{{ powered_by_link }}</span>
         </p>
 
         {% if section.settings.show_footer_payment_icons %}
@@ -128,7 +129,7 @@
   }
 
   .am-footer__heading {
-    font-size: var(--body-font-size);
+    font-size: var(--heading-font-size-extra-small);
     font-weight: 600;
     margin: 0 0 0.75rem;
     text-transform: uppercase;

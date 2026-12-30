@@ -250,6 +250,12 @@
     --am-quantity-height: 40px;
   }
 
+  .product__quantity-button:focus-visible,
+  .product__quantity-input:focus-visible {
+    outline: 1px solid rgb(var(--color-foreground));
+    outline-offset: -3px;
+  }
+
   @media (max-width: 768px) {
     .product__quantity--cart {
       --am-quantity-height: 36px;
@@ -276,21 +282,31 @@
 
         this.applyRule(this.getRules(), { clampCurrent: true });
 
-        input.addEventListener(
-          'blur',
-          () => {
-            this.applyRule(this.getRules(), { clampCurrent: true });
-          },
-          { signal }
-        );
+        const normalizeQuantity = (event) => {
+          if (input.closest('[data-cart-item]')) {
+            const raw = input.value.trim();
+            const quantity = Number(raw);
 
-        input.addEventListener(
-          'change',
-          () => {
-            this.applyRule(this.getRules(), { clampCurrent: true });
-          },
-          { signal }
-        );
+            if (!raw || !Number.isSafeInteger(quantity) || quantity < 0) {
+              event.stopImmediatePropagation();
+
+              const row = input.closest('[data-cart-item]');
+              const inputs = Array.from(row.querySelectorAll('[data-quantity-input]'));
+              const previousQuantity = Number(input.defaultValue);
+
+              inputs.forEach((element) => {
+                element.value = String(previousQuantity);
+              });
+            }
+
+            return;
+          }
+
+          this.applyRule(this.getRules(), { clampCurrent: true });
+        };
+
+        input.addEventListener('blur', normalizeQuantity, { signal });
+        input.addEventListener('change', normalizeQuantity, { signal });
 
         this.addEventListener(
           'click',

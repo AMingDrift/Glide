@@ -9,17 +9,19 @@
 <search-controls class="search-controls">
   <div class="search-controls__top-row">
     <div class="search-controls__top-left">
-      <button
-        type="button"
-        class="search-controls__filter-toggle button--pill-toggle"
-        data-search-filters-toggle
-        aria-expanded="true"
-      >
-        <span class="search-controls__filter-icon">
-          {% render 'icon-filter', class: 'search-controls__filter-icon-svg', width: 16, height: 16 %}
-        </span>
-        <span>{{ 'search.controls.filter' | t | escape }}</span>
-      </button>
+      {% if search.filters.size > 0 %}
+        <button
+          type="button"
+          class="search-controls__filter-toggle button--pill-toggle"
+          data-search-filters-toggle
+          aria-expanded="true"
+        >
+          <span class="search-controls__filter-icon">
+            {% render 'icon-filter', class: 'search-controls__filter-icon-svg', width: 16, height: 16 %}
+          </span>
+          <span>{{ 'search.controls.filter' | t | escape }}</span>
+        </button>
+      {% endif %}
 
       <span class="search-controls__result-count">
         {% if search.terms != blank %}
@@ -179,8 +181,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.75rem 1rem;
     align-items: center;
+    gap: 0.75rem 1rem;
   }
 
   .search-controls__top-left,
@@ -198,9 +200,9 @@
   }
 
   .search-controls__filter-icon-svg {
+    display: block;
     width: 1rem;
     height: 1rem;
-    display: block;
   }
 
   .search-controls__result-count {
@@ -232,9 +234,10 @@
 
   .search-controls__filters {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
-    gap: 0.75rem 1rem;
     align-items: flex-start;
+    gap: 0.75rem 1rem;
   }
 
   .search-controls__filters--collapsed {
@@ -242,8 +245,8 @@
   }
 
   .search-controls__filter {
-    flex: 0 0 auto;
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: stretch;
   }
 
@@ -263,7 +266,6 @@
   .search-controls__filter-options--select .search-controls__select-wrap::after {
     content: '';
     position: absolute;
-    pointer-events: none;
     right: 0.85rem;
     width: 0.6rem;
     height: 0.35rem;
@@ -272,20 +274,19 @@
     border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.7);
     border-radius: 0 0 0.15rem 0.15rem;
     transform: translateY(-10%);
+    pointer-events: none;
   }
 
   .search-controls__filter-options--select select {
     min-width: 180px;
     padding: 0.35rem 2.1rem 0.35rem 0.8rem;
-    border-radius: 999px;
     border: 1px solid rgba(var(--color-foreground), 0.18);
+    border-radius: 999px;
     background-color: rgba(var(--color-background), 1);
     color: rgba(var(--color-foreground), 1);
     font: inherit;
     line-height: 1.4;
     appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
     cursor: pointer;
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
@@ -332,11 +333,6 @@
     .search-controls__top-right {
       gap: 1rem;
     }
-
-    .search-controls__filter {
-      flex: 1 1 45%;
-      max-width: none;
-    }
   }
 
   @media (max-width: 767px) {
@@ -345,27 +341,37 @@
     }
 
     .search-controls__top-row {
-      flex-direction: column;
-      align-items: stretch;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 0.5rem;
     }
 
-    .search-controls__top-left,
+    .search-controls__top-left {
+      display: contents;
+    }
+
+    .search-controls__filter-toggle {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+    }
+
     .search-controls__top-right {
-      justify-content: space-between;
+      grid-column: 2;
+      grid-row: 1;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      min-width: 0;
       gap: 0.75rem;
     }
 
-    .search-controls__filters {
-      flex-direction: column;
-      align-items: stretch;
-      row-gap: 0.5rem;
-    }
-
-    .search-controls__filter {
-      flex: 1 1 auto;
-      width: 100%;
-      max-width: 100%;
+    .search-controls__result-count {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: start;
+      min-width: 0;
+      padding: 0.5rem 0;
+      overflow-wrap: anywhere;
     }
 
     .search-controls__active-facets-row {

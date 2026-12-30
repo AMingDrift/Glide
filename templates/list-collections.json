@@ -11,8 +11,19 @@
   "sections": {
     "main": {
       "type": "main-collection-list",
-      "settings": {}
+      "settings": {
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "heading": "",
+        "subheading": "",
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "use_custom_pagination": false,
+        "results_per_page": 12
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }

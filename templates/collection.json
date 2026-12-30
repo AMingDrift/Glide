@@ -9,13 +9,22 @@
  */
 {
   "sections": {
+    "collection_banner_gti7Bq": {
+      "type": "collection-banner",
+      "name": "t:sections.collection_banner.name",
+      "settings": {
+        "use_custom_color_scheme": false,
+        "color_scheme": "",
+        "show_description": true,
+        "image_ratio": "wide"
+      }
+    },
     "main_collection": {
       "type": "main-collection",
       "name": "Product grid",
       "settings": {
         "use_custom_color_scheme": false,
         "color_scheme": "",
-        "show_description": true,
         "use_custom_pagination": false,
         "results_per_page": 4,
         "grid_columns_desktop": 4
@@ -46,6 +55,7 @@
     }
   },
   "order": [
+    "collection_banner_gti7Bq",
     "main_collection",
     "collection_list"
   ]

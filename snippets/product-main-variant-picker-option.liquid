@@ -1,0 +1,112 @@
+{% doc %}
+  Renders a product option with native swatches and optional custom mappings.
+
+  @param {product_option} option - Product option
+  @param {block} block - Picker settings
+
+  @example
+  {% render 'product-main-variant-picker-option', option: option, block: block %}
+{% enddoc %}
+
+{%- liquid
+  assign option_key = option.name | downcase | strip
+  assign custom_names = settings.product_swatches_option_names | default: 'Color' | downcase | split: ';'
+  assign allow_custom = false
+
+  for custom_name in custom_names
+    assign normalized_name = custom_name | strip
+
+    if normalized_name != blank and normalized_name == option_key
+      assign allow_custom = true
+      break
+    endif
+  endfor
+-%}
+
+<fieldset
+  class="variant-picker__option"
+  data-variant-option
+  data-option-position="{{ option.position }}"
+>
+  <legend class="variant-picker__option-label">
+    {{ option.name | escape }}
+  </legend>
+
+  {%- if block.settings.style == 'dropdown' -%}
+    {% render 'product-variant-select', option: option %}
+  {%- else -%}
+    <div class="variant-picker__value-list">
+      {%- for value in option.values -%}
+        {%- assign swatch_markup = '' -%}
+
+        {%- if block.settings.enable_color_swatches -%}
+          {%- capture swatch_markup -%}
+            {%- render 'product-option-swatch',
+                value: value,
+                allow_custom: allow_custom,
+                use_variant_images: block.settings.use_variant_images
+            -%}
+          {%- endcapture -%}
+
+          {%- assign swatch_markup = swatch_markup | strip -%}
+        {%- endif -%}
+
+        <button
+          type="button"
+          class="variant-picker__value{% if swatch_markup != blank %} variant-picker__value--swatch{% endif %}{% if value.selected %} is-selected{% endif %}{% unless value.available %} is-unavailable{% endunless %}"
+          data-option-value="{{ value.name | escape }}"
+          aria-label="{{ value.name | escape }}"
+          aria-pressed="{{ value.selected }}"
+        >
+          {{ swatch_markup }}
+
+          {%- if swatch_markup == blank -%}
+            <span class="variant-picker__label">
+              {{ value.name | escape }}
+            </span>
+          {%- endif -%}
+        </button>
+        {% comment %} {% render 'variant-value-debug', value: value %} {% endcomment %}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</fieldset>
+
+{% stylesheet %}
+  .product-main .variant-picker__value .variant-picker__swatch {
+    background-color: var(--swatch-color, rgb(var(--color-background, 0, 0, 0)));
+    background-image: var(--swatch-image, none);
+    background-size: cover;
+    background-position: center;
+  }
+
+  .product-main .variant-picker__value:focus-visible,
+  .product-main .variant-picker__select:focus-visible {
+    outline: 2px solid rgb(var(--color-foreground, 255, 255, 255));
+    outline-offset: 3px;
+  }
+
+  .product-main .variant-picker__value.variant-picker__value--swatch {
+    width: 40px;
+    height: 40px;
+    padding: 4px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-shrink: 0;
+  }
+
+  .product-main .variant-picker__value--swatch .variant-picker__swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .product-main .variant-picker__value.variant-picker__value--swatch.is-selected {
+    background-color: transparent;
+  }
+{% endstylesheet %}

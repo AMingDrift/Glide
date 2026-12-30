@@ -20,6 +20,7 @@
   @param {boolean} [elevate_to_body] - 是否将 popup 提升到 <body> 下进行定位（portal）。默认 false。
   @param {boolean} [keep_open_on_scroll] - 滚动/resize 时是否保持打开并更新位置。 - 若 elevate_to_body 为 true，则默认 false（滚动时关闭） - 若 elevate_to_body 为 false，则默认 true（滚动时保持打开）
   @param {string} [anchor_selector] - 可选，自定义定位锚点的 CSS 选择器。 若传入，则 JS 会以该元素为锚点计算 popup 位置，而不是 summary。
+  @param {string} [outside_click_ignore_selector] - 可选，表示不触发外部点击关闭的元素选择器
 
   @example
   {% capture popup_content %}
@@ -80,6 +81,9 @@
   {% if anchor_selector %}
     data-anchor-selector="{{ anchor_selector }}"
   {% endif %}
+  {% if outside_click_ignore_selector != blank %}
+    data-outside-click-ignore-selector="{{ outside_click_ignore_selector | escape }}"
+  {% endif %}
 >
   <details class="popup-pill" aria-haspopup="dialog">
     <summary
@@ -88,20 +92,7 @@
     >
       {% if summary_icon == 'globe' %}
         <span class="popup-pill__icon" aria-hidden="true">
-          <svg class="popup-pill__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-            <g clip-path="url(#popup-pill-globe-clip)">
-              <path d="M2 18C2 26.8365 9.16344 34 18 34C26.8365 34 34 26.8365 34 18C34 9.16344 26.8365 2 18 2C9.16344 2 2 9.16344 2 18Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M19.6 2.08C19.6 2.08 24.4 8.4 24.4 18C24.4 27.6 19.6 33.92 19.6 33.92" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M16.4 33.92C16.4 33.92 11.6 27.6 11.6 18C11.6 8.4 16.4 2.08 16.4 2.08" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M3 23.6H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M3 12.4H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-            <defs>
-              <clipPath id="popup-pill-globe-clip">
-                <rect width="36" height="36" fill="none" />
-              </clipPath>
-            </defs>
-          </svg>
+          {% render 'icon-globe', class: 'popup-pill__icon-svg' %}
         </span>
       {% endif %}
 
@@ -203,10 +194,11 @@
     position: absolute;
     top: 100%;
     margin-top: 0.375rem;
-    min-width: 14rem;
+    min-width: 10rem;
     width: max-content;
-    max-width: 16rem;
+    max-width: min(16rem, calc(100vw - 2rem));
     padding: 0.5rem;
+    box-sizing: border-box;
 
     /* 视觉皮肤移交给 .am-surface--floating，不再在这里写 */
     /* background-color, border, border-radius, box-shadow, color 由 am-surface--floating 提供 */
@@ -275,6 +267,11 @@
   .popup-pill__popup--immediate-in {
     opacity: 1;
     transform: translateY(0);
+  }
+
+  popup-pill[data-anchor-selector] .popup-pill__popup {
+    box-sizing: border-box;
+    min-width: 0;
   }
 
   @keyframes popup-pill-fade-in {
@@ -365,18 +362,27 @@
       }
 
       disconnectedCallback() {
+        this._cancelOpenFrame();
+
         if (this.details) {
           this.details.removeEventListener('toggle', this.handleToggle);
+          this.details.open = false;
         }
 
+        this.removeAttribute('open');
         this._removeGlobalListeners();
+        this.detachPopupFromBody();
 
-        // 组件被移除时，panel 可能仍挂在 portalRoot 里，统一清理
-        if (this.popup && (isInPortalRoot(this.popup) || this.popup.parentNode === document.body)) {
-          this.popup.remove();
+        if (this.popup) {
+          this.popup.classList.remove(
+            'popup-pill__popup--animate-in',
+            'popup-pill__popup--immediate-in',
+            'popup-pill__popup--visible',
+            'popup-pill__popup--drop-up'
+          );
         }
 
-        if (this._placeholder && this._placeholder.parentNode) {
+        if (this._placeholder) {
           this._placeholder.remove();
           this._placeholder = null;
         }
@@ -478,8 +484,33 @@
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
         var anchorSelector = this.dataset.anchorSelector;
 
-        // 非 portal + 无 anchor：完全交给文档流
-        if (!elevate && keepOpenOnScroll && !anchorSelector) {
+        if (!elevate && !anchorSelector) {
+          var defaultAlign = this.dataset.defaultAlign === 'start' ? 'start' : 'end';
+          var startClass = 'popup-pill-root--align-start';
+          var endClass = 'popup-pill-root--align-end';
+          var padding = 16;
+          var viewportWidth = document.documentElement.clientWidth;
+
+          this.classList.toggle(startClass, defaultAlign === 'start');
+          this.classList.toggle(endClass, defaultAlign === 'end');
+
+          var rect = this.popup.getBoundingClientRect();
+          var overflow = Math.max(0, padding - rect.left) + Math.max(0, rect.right - viewportWidth + padding);
+
+          if (overflow > 0) {
+            this.classList.toggle(startClass, defaultAlign !== 'start');
+            this.classList.toggle(endClass, defaultAlign !== 'end');
+
+            var alternateRect = this.popup.getBoundingClientRect();
+            var alternateOverflow =
+              Math.max(0, padding - alternateRect.left) + Math.max(0, alternateRect.right - viewportWidth + padding);
+
+            if (alternateOverflow >= overflow) {
+              this.classList.toggle(startClass, defaultAlign === 'start');
+              this.classList.toggle(endClass, defaultAlign === 'end');
+            }
+          }
+
           return;
         }
 
@@ -568,23 +599,23 @@
       handleScrollOrResize(event) {
         if (!this.details || !this.details.open) return;
 
+        if (event && event.type === 'resize') {
+          this.updatePosition();
+          return;
+        }
+
         var elevate = this.dataset.elevateToBody === 'true';
         var keepOpenOnScroll = this.dataset.keepOpenOnScroll === 'true';
         var anchorSelector = this.dataset.anchorSelector;
 
-        // 非 portal + 有 anchor：只在打开时算一次位置，滚动不更新、不关闭
-        if (!elevate && anchorSelector) {
-          return;
-        }
+        if (!elevate && anchorSelector) return;
 
         if (event && event.type === 'scroll') {
           var target = event.target;
           var isPageScroll =
             target === document || target === document.documentElement || target === document.body || target === window;
 
-          if (!isPageScroll) {
-            return;
-          }
+          if (!isPageScroll) return;
         }
 
         if (keepOpenOnScroll) {
@@ -612,13 +643,20 @@
         window.removeEventListener('resize', this._onScrollOrResize);
       }
 
+      _cancelOpenFrame() {
+        if (this._openFrame != null) {
+          window.cancelAnimationFrame(this._openFrame);
+          this._openFrame = null;
+        }
+      }
+
       handleToggle() {
         if (!this.details || !this.popup) return;
 
+        this._cancelOpenFrame();
+
         if (this.details.open) {
           this.setAttribute('open', '');
-
-          var self = this;
 
           this.popup.classList.remove(
             'popup-pill__popup--animate-in',
@@ -629,22 +667,27 @@
 
           this.attachPopupToBody();
 
-          window.requestAnimationFrame(function () {
+          var self = this;
+
+          this._openFrame = window.requestAnimationFrame(function () {
+            self._openFrame = null;
+
+            if (!self.isConnected || !self.details.open) return;
+
             self.updatePosition();
 
-            var skipAnimate = self.dataset.skipNextPopupAnimate === 'true';
-            if (skipAnimate) {
+            if (self.dataset.skipNextPopupAnimate === 'true') {
               self.removeAttribute('data-skip-next-popup-animate');
               self.popup.classList.add('popup-pill__popup--visible', 'popup-pill__popup--immediate-in');
             } else {
-              self.popup.classList.add('popup-pill__popup--visible');
-              self.popup.classList.add('popup-pill__popup--animate-in');
+              self.popup.classList.add('popup-pill__popup--visible', 'popup-pill__popup--animate-in');
             }
           });
 
           this._addGlobalListeners();
         } else {
           this.removeAttribute('open');
+
           this.popup.classList.remove(
             'popup-pill__popup--animate-in',
             'popup-pill__popup--immediate-in',
@@ -675,23 +718,105 @@
 
     customElements.define('popup-pill', PopupPillElement);
 
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab' || event.defaultPrevented || event.isComposing) return;
+
+      document.querySelectorAll('popup-pill[open]').forEach(function (pill) {
+        if (!pill.details || !pill.details.open || !pill.popup || !pill.summary) return;
+        if (pill.dataset.elevateToBody !== 'true') return;
+
+        var target = event.target;
+        var inPopup = pill.popup.contains(target);
+        if (target !== pill.summary && !inPopup) return;
+
+        var controls = Array.from(
+          pill.popup.querySelectorAll(
+            'a[href], area[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]'
+          )
+        ).filter(function (element) {
+          return (
+            element.tabIndex >= 0 &&
+            !element.matches(':disabled') &&
+            !element.closest('[inert]') &&
+            element.getClientRects().length > 0 &&
+            getComputedStyle(element).visibility === 'visible'
+          );
+        });
+
+        if (target === pill.summary) {
+          if (event.shiftKey || controls.length === 0) {
+            pill.open = false;
+            return;
+          }
+
+          event.preventDefault();
+          controls[0].focus({ preventScroll: true });
+          controls[0].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          return;
+        }
+
+        if (event.shiftKey && target === controls[0]) {
+          event.preventDefault();
+          pill.summary.focus({ preventScroll: true });
+          return;
+        }
+
+        if (!event.shiftKey && target === controls[controls.length - 1]) {
+          pill.open = false;
+          pill.summary.focus({ preventScroll: true });
+        }
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+
+      var target = event.target;
+      if (!(target instanceof Node)) return;
+
+      var owner = null;
+
+      document.querySelectorAll('popup-pill[open]').forEach(function (pill) {
+        if (!pill.details || !pill.details.open) return;
+
+        if (pill.contains(target) || (pill.popup && pill.popup.contains(target))) {
+          owner = pill;
+        }
+      });
+
+      if (!owner) return;
+
+      event.preventDefault();
+      owner.open = false;
+
+      if (owner.summary && owner.summary.isConnected) {
+        owner.summary.focus({ preventScroll: true });
+      }
+    });
+
     document.addEventListener('click', function (event) {
+      if (!(event.target instanceof Node)) return;
       if (!document.documentElement.contains(event.target)) return;
 
       var target = event.target;
-      var pills = document.querySelectorAll('popup-pill');
-      pills.forEach(function (pill) {
+
+      document.querySelectorAll('popup-pill').forEach(function (pill) {
         var details = pill.querySelector('details.popup-pill');
+        if (!details || !details.open) return;
+
         var popup = pill.popup || pill.querySelector('.popup-pill__popup');
 
-        var clickedInsideHost = pill.contains(target);
-        var clickedInsidePopup = popup && popup.contains(target);
+        if (pill.contains(target) || (popup && popup.contains(target))) return;
 
-        if (!clickedInsideHost && !clickedInsidePopup) {
-          if (details && details.open) {
-            pill.open = false;
-          }
+        var selector = pill.dataset.outsideClickIgnoreSelector;
+
+        if (selector && target instanceof Element) {
+          try {
+            if (target.closest(selector)) return;
+          } catch (error) {}
         }
+
+        pill.open = false;
       });
     });
   })();

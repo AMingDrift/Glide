@@ -23,7 +23,7 @@
 
 <div
   id="collection-list-v2-{{ list_section.id }}"
-  class="collection-list-v2{% unless is_main %} color-{{ config.color_scheme }} gradient{% endunless %} collection-list-v2--mobile-cols-{{ config.columns_mobile }} collection-list-v2--desktop-{{ layout }}{% if is_main %} collection-list-v2--main{% endif %}"
+  class="collection-list-v2 am-full-width{% unless is_main %} color-{{ config.color_scheme }} gradient{% endunless %} collection-list-v2--mobile-cols-{{ config.columns_mobile }} collection-list-v2--desktop-{{ layout }}{% if is_main %} collection-list-v2--main{% endif %}"
   style="--mobile-columns: {{ config.columns_mobile }}; --desktop-columns: {{ config.columns_desktop | default: 4 }};"
 >
   <div class="collection-list-v2__header">
@@ -100,7 +100,7 @@
   .collection-list-v2 {
     box-sizing: border-box;
     width: 100%;
-    padding: 32px 16px;
+    padding: 32px 0;
   }
 
   .collection-list-v2__header {
@@ -166,7 +166,6 @@
   @media (min-width: 768px) {
     .collection-list-v2 {
       padding-block: 64px;
-      padding-inline: 3rem;
     }
 
     .collection-list-v2:not(.collection-list-v2--main) .collection-list-card {

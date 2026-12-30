@@ -3,6 +3,14 @@
   var STORAGE_KEY = "facet-product-layout";
   var MOBILE_BREAKPOINT = 767;
 
+  window.addEventListener("resize", function () {
+    document.querySelectorAll('[data-section-type="am-main-collection"]').forEach(function (container) {
+      if (typeof container.__amHandleViewResize === "function") {
+        container.__amHandleViewResize();
+      }
+    });
+  });
+
   function isMobileView() {
     return window.matchMedia("(max-width: " + MOBILE_BREAKPOINT + "px)").matches;
   }
@@ -18,6 +26,8 @@
   }
 
   function saveViewMode(mode) {
+    if (isMobileView()) return;
+
     try {
       window.localStorage.setItem(STORAGE_KEY, mode);
     } catch (e) {}
@@ -268,19 +278,17 @@
         function handleResize() {
           var nowIsMobile = isMobileView();
           if (nowIsMobile === prevIsMobile) return;
+
           prevIsMobile = nowIsMobile;
 
           if (nowIsMobile) {
             setViewMode("grid");
           } else {
-            var saved = getSavedViewMode();
-            if (saved && saved !== "grid") {
-              setViewMode(saved);
-            }
+            setViewMode(getSavedViewMode() || "list");
           }
         }
 
-        window.addEventListener("resize", handleResize);
+        container.__amHandleViewResize = handleResize;
       }
     }
 
@@ -298,16 +306,16 @@
 
     if (!filtersForm) return;
 
-    // submit + Enter 阻止默认，在每个 form 自己上绑定（不是全局）
     filtersForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      handleAjaxSubmitFor(container, filtersForm);
-    });
 
-    filtersForm.addEventListener("keydown", function (event) {
-      if (event.key === "Enter") {
-        event.preventDefault();
+      var pendingTimeout = autoSubmitTimeouts.get(filtersForm);
+      if (pendingTimeout) {
+        clearTimeout(pendingTimeout);
+        autoSubmitTimeouts.delete(filtersForm);
       }
+
+      handleAjaxSubmitFor(container, filtersForm);
     });
   }
 

@@ -37,7 +37,7 @@
       if (!drawer || typeof drawer.open !== "function") return;
 
       event.preventDefault();
-      drawer.open();
+      drawer.open(trigger);
     }
   }
 

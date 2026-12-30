@@ -1,21 +1,14 @@
+{% comment %} TODO: 参照rich-text的content_alignment实现方式 {% endcomment %}
 {% liquid
   assign banner_height = section.settings.banner_height | default: 480
   assign overlay_opacity = section.settings.overlay_opacity | default: 20
   assign overlay_opacity_value = overlay_opacity | divided_by: 100.0
-
-  assign content_offset_x = section.settings.content_offset_x | default: 0
-  assign content_offset_y = section.settings.content_offset_y | default: 0
-
-  assign content_alignment = section.settings.horizontal_alignment | default: 'center'
+  assign content_alignment = section.settings.content_alignment
 %}
 
 <section
   class="{% render 'section-color-scheme', section: section, base_class: 'image-banner-section' %} image-banner-section-{{ section.id }} {{ section.settings.width }} image-banner-section--content-align-{{ content_alignment }}"
-  style="
-    --banner-height: {{ banner_height }}px;
-    --content-offset-x: {{ content_offset_x }}px;
-    --content-offset-y: {{ content_offset_y }}px;
-  "
+  style="--banner-height: {{ banner_height }}px;"
 >
   <div
     class="image-banner-section__inner{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
@@ -25,7 +18,7 @@
     {% endif %}
   >
     <div class="image-banner-section__media">
-      <picture class="image-banner-section__image-wrapper">
+      <div class="image-banner-section__image-wrapper">
         {% if section.settings.image_desktop != blank %}
           {% render 'am-banner-picture',
             image_desktop: section.settings.image_desktop,
@@ -34,7 +27,7 @@
         {% else %}
           <div class="image-banner-section__placeholder"></div>
         {% endif %}
-      </picture>
+      </div>
 
       {% if overlay_opacity_value > 0 %}
         <div
@@ -45,7 +38,7 @@
     </div>
 
     <div
-      class="image-banner-section__content-outer image-banner-section__content-outer--horizontal_{{ section.settings.horizontal_alignment }} image-banner-section__content-outer--vertical_{{ section.settings.vertical_alignment }}"
+      class="image-banner-section__content-outer"
     >
       <div class="image-banner-section__content-inner u-text-{{ content_alignment }}">
         {% for block in section.blocks %}
@@ -90,7 +83,7 @@
                     style="--animation-order: {{ forloop.index }};"
                   {% endif %}
                 >
-                  <div class="image-banner-section__text rte-article-body block-text--max-width u-text-block">
+                  <div class="image-banner-section__text rte-article-body block-text--max-width">
                     {{ block.settings.text }}
                   </div>
                 </div>
@@ -194,6 +187,7 @@
     z-index: 2;
     display: grid;
     min-height: var(--banner-height);
+    align-items: center;
   }
 
   .image-banner-section__content-inner {
@@ -201,32 +195,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-block-small);
-    max-width: 40rem;
-    transform: translate(var(--content-offset-x, 0px), var(--content-offset-y, 0px));
-  }
-
-  .image-banner-section__content-outer--horizontal_left {
-    justify-content: flex-start;
-  }
-
-  .image-banner-section__content-outer--horizontal_center {
-    justify-content: center;
-  }
-
-  .image-banner-section__content-outer--horizontal_right {
-    justify-content: flex-end;
-  }
-
-  .image-banner-section__content-outer--vertical_top {
-    align-items: flex-start;
-  }
-
-  .image-banner-section__content-outer--vertical_center {
-    align-items: center;
-  }
-
-  .image-banner-section__content-outer--vertical_bottom {
-    align-items: flex-end;
   }
 
   .image-banner-section__heading {
@@ -237,6 +205,10 @@
 
   .image-banner-section__text {
     margin: 0;
+  }
+
+  .image-banner-section__text.rte-article-body {
+    text-align: inherit;
   }
 
   .image-banner-section__buttons {
@@ -277,18 +249,6 @@
       padding: 1.75rem 1.25rem;
       max-width: 100%;
     }
-
-    .image-banner-section__content-outer--horizontal_left,
-    .image-banner-section__content-outer--horizontal_center,
-    .image-banner-section__content-outer--horizontal_right {
-      justify-content: center;
-    }
-
-    .image-banner-section__content-outer--vertical_top,
-    .image-banner-section__content-outer--vertical_center,
-    .image-banner-section__content-outer--vertical_bottom {
-      align-items: center;
-    }
   }
 {% endstylesheet %}
 
@@ -327,8 +287,8 @@
           "label": "t:sections.all.settings.width.options.page.label"
         },
         {
-          "value": "am-full-width",
-          "label": "t:sections.all.settings.width.options.full.label"
+          "value": "am-max-width",
+          "label": "t:sections.all.settings.width.options.max.label"
         }
       ],
       "default": "am-page-width",
@@ -349,64 +309,10 @@
       "content": "t:sections.image-banner.settings.desktop_layout_header.content"
     },
     {
-      "type": "select",
-      "id": "horizontal_alignment",
-      "label": "t:sections.image-banner.settings.horizontal_alignment.label",
-      "default": "center",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:sections.image-banner.settings.horizontal_alignment.options.left.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-banner.settings.horizontal_alignment.options.center.label"
-        },
-        {
-          "value": "right",
-          "label": "t:sections.image-banner.settings.horizontal_alignment.options.right.label"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "vertical_alignment",
-      "label": "t:sections.image-banner.settings.vertical_alignment.label",
-      "default": "center",
-      "options": [
-        {
-          "value": "top",
-          "label": "t:sections.image-banner.settings.vertical_alignment.options.top.label"
-        },
-        {
-          "value": "center",
-          "label": "t:sections.image-banner.settings.vertical_alignment.options.center.label"
-        },
-        {
-          "value": "bottom",
-          "label": "t:sections.image-banner.settings.vertical_alignment.options.bottom.label"
-        }
-      ]
-    },
-    {
-      "type": "range",
-      "id": "content_offset_x",
-      "label": "t:sections.image-banner.settings.content_offset_x.label",
-      "min": -100,
-      "max": 100,
-      "step": 5,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "content_offset_y",
-      "label": "t:sections.image-banner.settings.content_offset_y.label",
-      "min": -100,
-      "max": 100,
-      "step": 5,
-      "unit": "px",
-      "default": 0
+      "type": "text_alignment",
+      "id": "content_alignment",
+      "label": "t:sections.rich-text.settings.content_alignment.label",
+      "default": "center"
     },
     {
       "type": "header",

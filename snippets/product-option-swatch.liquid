@@ -1,0 +1,72 @@
+{% doc %}
+  渲染商品选项色块，显示优先级由高到低：
+
+  1. Variant image：仅当 use_variant_images、allow_custom 均开启，
+     且当前选项关联的 variant 存在图片时优先使用。
+  2. Shopify 原生 swatch image。
+  3. Shopify 原生 swatch color。
+  4. 自定义颜色或图片：仅当 allow_custom 开启，
+     且没有可用的上述图片和颜色时，读取自定义映射。
+  5. Text：以上均不可用时，本 snippet 不输出色块，
+     由父级 snippet 显示选项文字。
+
+  自定义图片仅支持 Shopify Files 文件名，不支持完整 URL。
+  此优先级适用于按钮色块模式，不影响 dropdown。
+
+  @param {product_option_value} value - 商品选项值
+  @param {boolean} allow_custom - 是否允许自定义映射及变体图片覆盖
+  @param {boolean} [use_variant_images] - 是否优先使用变体图片
+{% enddoc %}
+
+{%- liquid
+  assign swatch_image = value.swatch.image
+  assign swatch_color = value.swatch.color
+  assign custom_image = blank
+
+  if use_variant_images and allow_custom and value.variant.featured_image != blank
+    assign swatch_image = value.variant.featured_image
+  endif
+
+  if swatch_image == blank and swatch_color == blank and allow_custom
+    assign value_key = value.name | downcase | strip
+    assign mapping_lines = settings.product_swatches_values | newline_to_br | split: '<br />'
+
+    for line in mapping_lines
+      assign parts = line | split: ':'
+      assign mapping_key = parts.first | downcase | strip
+
+      if mapping_key == value_key
+        assign mapping_value = parts.last | strip
+        assign extension = mapping_value | split: '.' | last | downcase
+
+        if extension == 'png' or extension == 'jpg' or extension == 'jpeg' or extension == 'webp' or extension == 'avif' or extension == 'gif'
+          assign custom_image = mapping_value | file_url
+        else
+          assign swatch_color = mapping_value
+        endif
+
+        break
+      endif
+    endfor
+  endif
+-%}
+
+{%- if swatch_image != blank -%}
+  <span
+    class="variant-picker__swatch"
+    style="--swatch-image: url('{{ swatch_image | image_url: width: 96 | escape }}');"
+    aria-hidden="true"
+  ></span>
+{%- elsif swatch_color != blank -%}
+  <span
+    class="variant-picker__swatch"
+    style="--swatch-color: {{ swatch_color | escape }};"
+    aria-hidden="true"
+  ></span>
+{%- elsif custom_image != blank -%}
+  <span
+    class="variant-picker__swatch"
+    style="--swatch-image: url('{{ custom_image | escape }}');"
+    aria-hidden="true"
+  ></span>
+{%- endif -%}

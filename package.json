@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "shopify theme dev -e dev",
+    "preview": "shopify theme dev --store am-lighthouse-ci.myshopify.com",
+    "preview:sync": "shopify theme dev --store am-lighthouse-ci.myshopify.com --theme-editor-sync",
     "debug": "shopify theme console",
     "check": "shopify theme check",
     "pkg": "shopify theme package",

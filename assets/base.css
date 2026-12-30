@@ -80,10 +80,6 @@
   --heading-base-size: calc(2rem * var(--font-body-scale) * var(--font-heading-scale));
   --body-base-size: calc(0.875rem * var(--font-body-scale));
 
-  /* 容器 padding */
-  --padding-content-full-width: 32px;
-  --padding-content-page-width: 32px;
-
   /* 区块间距 */
   --spacing-between-heading-and-content: 26px;
   --spacing-block-small: 12px;
@@ -92,6 +88,7 @@
   --max-width-block-text: 950px;
 
   /* 标题字号（根据基准 + scale 计算） */
+  --heading-font-size-extra-small: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 0.5);
   --heading-font-size-small: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 0.7);
   --heading-font-size-medium: calc(var(--heading-base-size) * var(--mobile-scale-heading-font));
   --heading-font-size-large: calc(var(--heading-base-size) * var(--mobile-scale-heading-font) * 1.2);
@@ -167,8 +164,34 @@ h3,
 h4,
 h5,
 h6 {
-  font-size: inherit;
-  font-weight: inherit;
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--line-height-heading);
+}
+
+h1 {
+  font-size: var(--h1-font-size);
+}
+
+h2 {
+  font-size: var(--h2-font-size);
+}
+
+h3 {
+  font-size: var(--h3-font-size);
+}
+
+h4 {
+  font-size: var(--h4-font-size);
+}
+
+h5 {
+  font-size: var(--h5-font-size);
+}
+
+h6 {
+  font-size: var(--h6-font-size);
 }
 
 a {
@@ -181,31 +204,52 @@ ol {
   list-style: none;
 }
 
+.visually-hidden {
+  position: absolute !important;
+  clip: rect(0, 0, 0, 0) !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+
 /* =========================================================
    4. 布局容器 & 卡片工具类（Page width / Full width / 卡片）
    ========================================================= */
 
-/* 4.1 页面宽度容器：带左右 padding 与最大宽度控制 */
-
-.am-page-width {
-  padding-block: calc(24px * var(--mobile-scale-section-padding));
-  margin-inline: auto;
-  padding-inline: calc(var(--padding-content-page-width) * var(--mobile-scale-section-padding));
-  max-width: calc(var(--am-page-width) + 2 * var(--padding-content-page-width) * var(--mobile-scale-section-padding));
+:root {
+  --am-container-padding-inline: 32px;
 }
 
-/* 4.2 Full-width 容器：满宽 + 统一上下 padding */
+@media screen and (max-width: 749px) {
+  :root {
+    --am-container-padding-inline: 16px;
+  }
+}
+
+.am-page-width,
+.am-full-width {
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: calc(24px * var(--mobile-scale-section-padding, 1));
+  padding-inline: var(--am-container-padding-inline);
+}
+
+.am-page-width {
+  margin-inline: auto;
+  max-width: calc(var(--am-page-width, 1600px) + 2 * var(--am-container-padding-inline));
+}
 
 .am-full-width {
-  /* 上下内边距与 am-page-width 保持同一视觉节奏 */
-  padding-block: calc(24px * var(--mobile-scale-section-padding));
+  max-width: 100%;
+}
 
-  /* 完全占满父级宽度 */
+.am-max-width {
+  box-sizing: border-box;
   width: 100%;
-  max-width: 100vw;
-
-  /* 左右 padding：用 full-width 专用变量，且随 scale 缩放 */
-  padding-inline: calc(var(--padding-content-full-width) * var(--mobile-scale-section-padding));
+  max-width: var(--am-page-width, 1600px);
+  margin-inline: auto;
+  padding: 0;
 }
 
 /* 4.3 通用 page-card：用于 Section 内的卡片背景/圆角/阴影 */
@@ -215,13 +259,6 @@ ol {
   color: rgb(var(--color-foreground, 0, 0, 0));
   border-radius: var(--section-page-radius);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-  padding: 24px;
-}
-
-@media screen and (min-width: 1024px) {
-  .page-card {
-    padding: 32px;
-  }
 }
 
 /* 4.4 通用网格：cards 列表布局 */
@@ -249,8 +286,10 @@ ol {
 }
 
 /* 5.2 标题字号（通过变量控制，不改变 font-weight） */
-/* TODO: line-height 如需单独控制可在此扩展 */
 
+.heading--extra-small {
+  font-size: var(--heading-font-size-extra-small);
+}
 .heading--small {
   font-size: var(--heading-font-size-small);
 }
@@ -358,6 +397,7 @@ ol {
   margin-bottom: 0;
 }
 
+/* TODO: --block-gap-small 无定义 */
 /* 小号间距版本，可叠加在父上或覆盖变量 */
 .u-block-stack--small > * {
   margin-block: var(--block-gap-small, calc(var(--spacing-block-small) * 0.6));
@@ -417,6 +457,13 @@ ol {
   --h4-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.95);
   --h5-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.85);
   --h6-font-size: calc(var(--heading-base-size) * var(--heading-font-scale) * 0.75);
+}
+
+.rte-article-body {
+  line-height: 1.7;
+  text-align: left;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 /* 标题：h1–h6 递减层级 */
@@ -550,12 +597,20 @@ ol {
 
 /* 表格：覆盖 Dawn 的 table:not([class])，变成卡片风 */
 
+.rte-article-body table {
+  line-height: 2;
+}
+
+.rte-article-body th {
+  text-align: inherit;
+}
+
 .rte-article-body table:not([class]) {
   width: 100%;
   table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: var(--body-font-size-small);
+  font-size: var(--body-font-size);
   margin: 1.2em 0;
   border-radius: 10px;
   overflow: hidden;
@@ -729,6 +784,7 @@ ol {
   display: inline-flex; /* 或 flex，根据按钮本身布局需求调整 */
   align-items: center;
   justify-content: center;
+  column-gap: 0.5rem;
 }
 
 /* 6.4 按钮左侧 inline loading spinner */

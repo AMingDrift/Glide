@@ -1,6 +1,4 @@
 {% comment %}
-  TODO:
-  social share 改为读取 block.settings.show_label。
   vendor 的新窗口判断与最终采用的链接来源保持一致。
   单独显示 Barcode 时，不输出前导 /。
   占位的 view_details 避免使用 href="#"。
@@ -132,7 +130,7 @@
                       class="product-main__price-inner"
                       data-product-price-for-variant-id="placeholder"
                     >
-                      <span class="product-main__price-current">$99.00</span>
+                      <span class="product-main__price-current product-main__price-current--sale">$99.00</span>
                       <span class="product-main__price-compare">$129.00</span>
                     </div>
                   {%- else -%}
@@ -142,7 +140,7 @@
                       data-product-price-for-variant-id="{{ current_variant.id }}"
                     >
                       {%- if current_variant.compare_at_price > current_variant.price -%}
-                        <span class="product-main__price-current">
+                        <span class="product-main__price-current product-main__price-current--sale">
                           {{ current_variant.price | money }}
                         </span>
                         <span class="product-main__price-compare">
@@ -161,6 +159,7 @@
                           }}
                         </div>
                       {%- endif -%}
+                      {% render 'product-price-tax-note' %}
                     </div>
                   {%- endif -%}
                 </div>
@@ -173,7 +172,7 @@
                         data-product-price-for-variant-id="{{ v.id }}"
                       >
                         {%- if v.compare_at_price > v.price -%}
-                          <span class="product-main__price-current">
+                          <span class="product-main__price-current product-main__price-current--sale">
                             {{ v.price | money }}
                           </span>
                           <span class="product-main__price-compare">
@@ -189,6 +188,7 @@
                             {{ v.unit_price | unit_price_with_measurement: v.unit_price_measurement }}
                           </div>
                         {%- endif -%}
+                        {% render 'product-price-tax-note' %}
                       </div>
                     {%- endfor -%}
                   </div>
@@ -225,10 +225,11 @@
                           heading: description_heading,
                           icon: 'none',
                           open: block.settings.open_by_default,
-                          content: product.description
+                          content: product.description,
+                          is_richtext: true
                         -%}
                       {%- else -%}
-                        <div class="product-main__description-body product-main__description-body--clamp rte-article-body u-text-block">
+                        <div class="product-main__description-body rte-article-body">
                           {{ product.description }}
                         </div>
                       {%- endif -%}
@@ -261,7 +262,7 @@
                     </h2>
 
                     {%- if block.settings.content != blank -%}
-                      <div class="product-main__custom-text-body rte-article-body u-text-block">
+                      <div class="product-main__custom-text-body rte-article-body">
                         {{ block.settings.content }}
                       </div>
                     {%- else -%}
@@ -281,7 +282,7 @@
                     {%- endif -%}
 
                     {%- if block.settings.content != blank -%}
-                      <div class="product-main__custom-text-body rte-article-body u-text-block">
+                      <div class="product-main__custom-text-body rte-article-body">
                         {{ block.settings.content }}
                       </div>
                     {%- endif -%}
@@ -478,6 +479,10 @@
     margin-right: 8px;
   }
 
+  .product-main__price-current--sale {
+    color: #d72c0d;
+  }
+
   .product-main__unit-price {
     font-size: var(--body-font-size-small);
     font-weight: 400;
@@ -492,13 +497,6 @@
 
   .product-main__buy {
     margin-top: 24px;
-  }
-
-  .product-main__description-body--clamp {
-    display: -webkit-box;
-    -webkit-line-clamp: 6;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
   .product-main__stock-status {

@@ -12,7 +12,7 @@
 {% endcomment %}
 {%- liquid
   assign has_sidebar = section.settings.show_sidebar
-  assign heading_align = section.settings.heading_alignment | default: 'left'
+  assign heading_align = section.settings.heading_alignment
 
   if heading_align == 'left'
     assign heading_text_align_class = 'u-text-left'
@@ -26,227 +26,193 @@
   endif
 -%}
 
-<article
-  class="{% render 'section-color-scheme', section: section, base_class: 'am-main-article-wrapper' %}"
-  itemscope
-  itemtype="https://schema.org/Article"
+<section
+  id="am-main-article-{{ section.id }}"
+  class="{% render 'section-color-scheme', section: section, base_class: 'am-main-article-wrapper am-main-article am-page-width' %}"
+  data-section-type="am-main-article"
+  aria-labelledby="am-main-article-title-{{ section.id }}"
 >
-  <section
-    id="am-main-article-{{ section.id }}"
-    class="am-main-article am-page-width"
-    data-section-type="am-main-article"
-    aria-labelledby="am-main-article-title-{{ section.id }}"
-  >
-    {%- if section.settings.show_breadcrumbs -%}
-      <div class="am-main-article__breadcrumbs{% if section.settings.width == 'am-full-width' %} am-page-width{% endif %}">
-        {% render 'am-breadcrumb', resource: article %}
-      </div>
-    {%- endif -%}
+  {%- if section.settings.show_breadcrumbs -%}
+    <div class="am-main-article__breadcrumbs{% if section.settings.width == 'am-full-width' %} am-page-width{% endif %}">
+      {% render 'am-breadcrumb', resource: article %}
+    </div>
+  {%- endif -%}
 
-    {% if article.image %}
-      <div class="am-main-article__media-container">
-        {% render 'am-ratio-image',
-          image: article.image,
-          ratio: section.settings.image_ratio,
-          wrapper_class: 'am-main-article__featured-image',
-          image_class: 'am-main-article__featured-image-media',
-          width: 1600
-        %}
-      </div>
-    {% endif %}
+  {% if article.image %}
+    <div class="am-main-article__media-container">
+      {% render 'am-ratio-image',
+        image: article.image,
+        ratio: section.settings.image_ratio,
+        wrapper_class: 'am-main-article__featured-image',
+        image_class: 'am-main-article__featured-image-media',
+        width: 1600
+      %}
+    </div>
+  {% endif %}
 
-    <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}{% if has_sidebar and section.settings.sidebar_position == 'left' %} am-main-article__inner--sidebar-left{% endif %}">
-      <am-sticky-columns
-        data-min-width="1024"
-        data-sticky-selectors='
-          [
-            ".am-header-section[data-am-sticky-enabled=\"true\"]",
-            ".announcement-bar-section[data-am-sticky-enabled=\"true\"]"
-          ]
-        '
-        data-sticky-class="am-main-article__column--sticky"
-      >
-        <div class="am-main-article__main" data-slot="left">
-          <div class="am-main-article__header-wrapper u-block-stack u-block-stack--small">
-            <header class="am-main-article__header {{ heading_text_align_class }}">
-              <h1
-                id="am-main-article-title-{{ section.id }}"
-                class="am-main-article__title heading--{{ section.settings.heading_size | default: 'large' }} block-text--max-width u-text-block {{ heading_text_align_class }}"
-              >
-                {{ article.title }}
-              </h1>
+  <div class="am-main-article__inner{% unless has_sidebar %} am-main-article__inner--no-sidebar{% endunless %}{% if has_sidebar and section.settings.sidebar_position == 'left' %} am-main-article__inner--sidebar-left{% endif %}">
+    <am-sticky-columns
+      data-min-width="1024"
+      data-sticky-selectors='
+        [
+          ".am-header-section[data-am-sticky-enabled=\"true\"]",
+          ".announcement-bar-section[data-am-sticky-enabled=\"true\"]"
+        ]
+      '
+      data-sticky-class="am-main-article__column--sticky"
+    >
+      <div class="am-main-article__main" data-slot="left">
+        <div class="am-main-article__header-wrapper u-block-stack u-block-stack--small">
+          <header class="am-main-article__header {{ heading_text_align_class }}">
+            <h1
+              id="am-main-article-title-{{ section.id }}"
+              class="am-main-article__title heading--{{ section.settings.heading_size }} block-text--max-width u-text-block {{ heading_text_align_class }}"
+            >
+              {{ article.title | escape }}
+            </h1>
 
-              <div class="am-main-article__meta {{ heading_meta_align_class }}">
-                {% if section.settings.show_author and article.author %}
-                  <span class="am-main-article__author u-text-block">
-                    {{ 'blogs.article.meta.by_author' | t: author: article.author | escape }}
-                  </span>
-                {% endif %}
+            <div class="am-main-article__meta {{ heading_meta_align_class }}">
+              {% if section.settings.show_author and article.author %}
+                <span class="am-main-article__author u-text-block">
+                  {{ 'blogs.article.meta.by_author' | t: author: article.author | escape }}
+                </span>
+              {% endif %}
 
-                {% if section.settings.show_author and section.settings.show_date and article.published_at %}
-                  <span class="am-main-article__meta-separator">•</span>
-                {% endif %}
+              {% if section.settings.show_author and section.settings.show_date and article.published_at %}
+                <span class="am-main-article__meta-separator">•</span>
+              {% endif %}
 
-                {% if section.settings.show_date and article.published_at %}
-                  <time
-                    class="am-main-article__date u-text-block"
-                    datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
-                  >
-                    {{ article.published_at | date: format: 'date' }}
-                  </time>
-                {% endif %}
-              </div>
-            </header>
-          </div>
-
-          <article
-            class="am-main-article__content text--{{ section.settings.text_size | default: 'medium' }} u-text-block u-text-left rte-article-body"
-            itemprop="articleBody"
-          >
-            {{ article.content }}
-          </article>
+              {% if section.settings.show_date and article.published_at %}
+                <time
+                  class="am-main-article__date u-text-block"
+                  datetime="{{ article.published_at | date: '%Y-%m-%d' }}"
+                >
+                  {{ article.published_at | date: format: 'date' }}
+                </time>
+              {% endif %}
+            </div>
+          </header>
         </div>
 
-        {% if has_sidebar %}
-          <aside
-            class="am-main-article__sidebar"
-            data-slot="right"
-            aria-label="{{ 'blogs.article.sidebar.aria_label' | t | escape }}"
-          >
-            {% for block in section.blocks %}
-              <section
-                class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
-                {{ block.shopify_attributes }}
-              >
-                {% case block.type %}
-                  {% when 'table_of_contents' %}
-                    {% render 'am-article-toc', block: block %}
+        <article
+          class="am-main-article__content text--{{ section.settings.text_size }} rte-article-body"
+        >
+          {{ article.content }}
+        </article>
+      </div>
 
-                  {% when 'promotion_banner' %}
-                    {% if block.settings.show_promotion and block.settings.promotion_image %}
-                      {% liquid
-                        assign promo_horizontal = block.settings.promotion_horizontal_alignment | default: 'center'
-                        assign promo_vertical = block.settings.promotion_vertical_alignment | default: 'center'
-                        assign promo_content_alignment = promo_horizontal
-                      %}
+      {% if has_sidebar %}
+        <aside
+          class="am-main-article__sidebar"
+          data-slot="right"
+          aria-label="{{ 'blogs.article.sidebar.aria_label' | t | escape }}"
+        >
+          {% for block in section.blocks %}
+            <section
+              class="am-main-article__sidebar-block am-main-article__sidebar-block--{{ block.type }}"
+              {{ block.shopify_attributes }}
+            >
+              {% case block.type %}
+                {% when 'table_of_contents' %}
+                  {% render 'am-article-toc', block: block %}
 
-                      {% render 'promo-banner',
-                        desktop_image: block.settings.promotion_image,
-                        mobile_image: block.settings.promotion_image,
-                        height_px: 240,
-                        overlay_opacity: block.settings.promotion_overlay_opacity,
-                        content_alignment: promo_content_alignment,
-                        horizontal: promo_horizontal,
-                        vertical: promo_vertical,
-                        offset_x: 0,
-                        offset_y: 0,
-                        content_gap: 2,
-                        wrapper_class: 'am-main-article__promo',
-                        caption: block.settings.promotion_caption,
-                        heading: block.settings.promotion_heading,
-                        text: block.settings.promotion_text,
-                        button_label: block.settings.promotion_link_label,
-                        button_link: block.settings.promotion_link_url,
-                        button_secondary: false
-                      %}
-                    {% endif %}
+                {% when 'promotion_banner' %}
+                  {% if block.settings.show_promotion and block.settings.promotion_image %}
+                    {% liquid
+                      assign promo_horizontal = block.settings.promotion_horizontal_alignment | default: 'center'
+                      assign promo_vertical = block.settings.promotion_vertical_alignment | default: 'center'
+                      assign promo_content_alignment = promo_horizontal
+                    %}
 
-                  {% when 'article_tags' %}
-                    {% if article.tags.size > 0 %}
-                      <div class="am-main-article__tags u-block-stack u-text-left">
-                        {% if block.settings.tags_heading != blank %}
-                          <h2 class="am-main-article__sidebar-heading u-text-block">
-                            {{ block.settings.tags_heading }}
-                          </h2>
-                        {% endif %}
+                    {% render 'promo-banner',
+                      desktop_image: block.settings.promotion_image,
+                      mobile_image: block.settings.promotion_image,
+                      height_px: 240,
+                      overlay_opacity: block.settings.promotion_overlay_opacity,
+                      content_alignment: promo_content_alignment,
+                      horizontal: promo_horizontal,
+                      vertical: promo_vertical,
+                      offset_x: 0,
+                      offset_y: 0,
+                      content_gap: 2,
+                      wrapper_class: 'am-main-article__promo',
+                      caption: block.settings.promotion_caption,
+                      heading: block.settings.promotion_heading,
+                      text: block.settings.promotion_text,
+                      button_label: block.settings.promotion_link_label,
+                      button_link: block.settings.promotion_link_url,
+                      button_secondary: false
+                    %}
+                  {% endif %}
 
-                        <div class="am-main-article__tags-list">
-                          {% for tag in article.tags %}
-                            <a
-                              href="{{ blog.url }}/tagged/{{ tag | handle }}"
-                              class="am-main-article__tag button--pill-toggle--invert"
-                              role="button"
-                            >
-                              {{ tag }}
-                            </a>
-                          {% endfor %}
-                        </div>
-                      </div>
-                    {% endif %}
-
-                  {% when 'social_sharing' %}
-                    <div class="am-main-article__sharing u-block-stack u-text-left">
-                      {% if block.settings.show_label and block.settings.label_text != blank %}
+                {% when 'article_tags' %}
+                  {% if article.tags.size > 0 %}
+                    <div class="am-main-article__tags u-block-stack u-text-left">
+                      {% if block.settings.tags_heading != blank %}
                         <h2 class="am-main-article__sidebar-heading u-text-block">
-                          {{ block.settings.label_text }}
+                          {{ block.settings.tags_heading }}
                         </h2>
                       {% endif %}
 
-                      {% render 'am-social-icons', url: article.url, title: article.title %}
+                      <div class="am-main-article__tags-list">
+                        {% for tag in article.tags %}
+                          <a
+                            href="{{ blog.url }}/tagged/{{ tag | handle }}"
+                            class="am-main-article__tag button--pill-toggle--invert"
+                            role="button"
+                          >
+                            {{ tag }}
+                          </a>
+                        {% endfor %}
+                      </div>
                     </div>
+                  {% endif %}
 
-                  {% else %}
+                {% when 'social_sharing' %}
+                  <div class="am-main-article__sharing u-block-stack u-text-left">
+                    {% if block.settings.show_label and block.settings.label_text != blank %}
+                      <h2 class="am-main-article__sidebar-heading u-text-block">
+                        {{ block.settings.label_text }}
+                      </h2>
+                    {% endif %}
 
-                {% endcase %}
-              </section>
-            {% endfor %}
-          </aside>
-        {% endif %}
-      </am-sticky-columns>
-    </div>
+                    {% render 'am-social-icons', url: article.url, title: article.title %}
+                  </div>
 
-    {% if section.settings.show_comments %}
-      {% render 'am-article-comments',
-        article: article,
-        blog: blog,
-        section_id: section.id,
-        comments_per_page: section.settings.comments_per_page
-      %}
-    {% endif %}
+                {% else %}
 
-    {%- comment -%} 相关文章区块 {%- endcomment -%}
-    {% if section.settings.show_related_posts and blog and blog.articles_count > 1 %}
-      {% render 'am-article-related',
-        article: article,
-        blog: blog,
-        heading: section.settings.related_posts_heading,
-        max_articles: section.settings.related_posts_max,
-        image_ratio: section.settings.related_image_ratio
-      %}
-    {% endif %}
-  </section>
-</article>
+              {% endcase %}
+            </section>
+          {% endfor %}
+        </aside>
+      {% endif %}
+    </am-sticky-columns>
+  </div>
 
-{%- comment -%} Article JSON-LD 结构化数据 {%- endcomment -%}
-{% if article %}
-  {% capture article_ld_json %}
-  {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": "{{ shop.url }}{{ article.url }}"
-    },
-    "headline": {{ article.title | json }}{% if article.excerpt != blank %},
-    "description": {{ article.excerpt | strip_html | strip | json }}{% endif %}{% if article.image %}
-    ,
-    "image": [
-      {{ article.image | image_url: width: 1600 | prepend: 'https:' | json }}
-    ]{% endif %},
-    "datePublished": "{{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' }}",
-    "dateModified": "{{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%:z' }}",
-    "author": {
-      "@type": "Person",
-      "name": {{ article.author | json }}
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": {{ shop.name | json }}
-    }
-  }
-  {% endcapture %}
+  {% if section.settings.show_comments %}
+    {% render 'am-article-comments',
+      article: article,
+      blog: blog,
+      section_id: section.id,
+      comments_per_page: section.settings.comments_per_page
+    %}
+  {% endif %}
+
+  {%- comment -%} 相关文章区块 {%- endcomment -%}
+  {% if section.settings.show_related_posts and blog and blog.articles_count > 1 %}
+    {% render 'am-article-related',
+      article: article,
+      blog: blog,
+      heading: section.settings.related_posts_heading,
+      max_articles: section.settings.related_posts_max,
+      image_ratio: section.settings.related_image_ratio
+    %}
+  {% endif %}
+</section>
+
+{% if request.page_type == 'article' and article != blank %}
   <script type="application/ld+json">
-    {{ article_ld_json | strip }}
+    {{ article | structured_data }}
   </script>
 {% endif %}
 
@@ -301,10 +267,6 @@
     align-items: center;
     font-size: var(--body-font-size);
     opacity: 0.8;
-  }
-
-  .am-main-article__content {
-    line-height: 1.7;
   }
 
   .am-main-article__sidebar {
@@ -541,7 +503,8 @@
           "value": "large",
           "label": "t:sections.all.settings.font_size.tokens.large"
         }
-      ]
+      ],
+      "default": "medium"
     },
     {
       "type": "header",
