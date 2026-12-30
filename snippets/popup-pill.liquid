@@ -88,8 +88,9 @@
 >
   <details class="popup-pill">
     <summary
-      class="popup-pill__summary{% if summary_class %} {{ summary_class }}{% endif %}"
-      aria-label="{{ resolved_summary_label | escape_once }}"
+      class="popup-pill__summary{% if summary_class %} {{ summary_class | escape }}{% endif %}"
+      aria-haspopup="dialog"
+      aria-label="{{ accessible_summary_label | strip | escape }}"
     >
       {% if summary_icon == 'globe' %}
         <span class="popup-pill__icon" aria-hidden="true">
