@@ -96,6 +96,7 @@
   {% if collection.filters.size > 0 %}
     <div class="collection-controls__filters-wrapper">
       <div
+        id="{{ filters_panel_id | escape }}"
         class="collection-controls__filters"
         data-collection-filters-panel
       >
