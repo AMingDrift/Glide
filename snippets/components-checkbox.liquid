@@ -1,5 +1,5 @@
 {% doc %}
-  Renders a checkbox with a plain-text label and optional count.
+  Renders a checkbox with an implicit label and optional count.
 
   @param {string} name - Input name
   @param {string} value - Input value
@@ -7,24 +7,21 @@
   @param {number} [count] - Optional count
   @param {boolean} [checked] - Checked state
   @param {boolean} [disabled] - Disabled state
-  @param {string} [id] - ID seed
+  @param {string} [id] - Optional unique input ID supplied by the caller
   @param {string} [wrapper_class] - Additional wrapper classes
   @param {string} [input_class] - Additional input classes
   @param {string} [text_class] - Additional text classes
 {% enddoc %}
 
-{% liquid
-  assign base_id = id | default: name | append: '-' | append: value
-  assign checkbox_id = base_id | handleize
-%}
-
-<label class="checkbox-item{% if wrapper_class %} {{ wrapper_class | escape }}{% endif %}">
+<label class="checkbox-item{% if wrapper_class != blank %} {{ wrapper_class | escape }}{% endif %}">
   <input
     type="checkbox"
-    id="{{ checkbox_id | escape }}"
+    {% if id != blank %}
+      id="{{ id | escape }}"
+    {% endif %}
     name="{{ name | escape }}"
     value="{{ value | escape }}"
-    class="checkbox-item__input{% if input_class %} {{ input_class | escape }}{% endif %}"
+    class="checkbox-item__input{% if input_class != blank %} {{ input_class | escape }}{% endif %}"
     {% if checked %}
       checked
     {% endif %}
@@ -32,9 +29,9 @@
       disabled
     {% endif %}
   >
-  <span class="checkbox-item__text{% if text_class %} {{ text_class | escape }}{% endif %}">
+  <span class="checkbox-item__text{% if text_class != blank %} {{ text_class | escape }}{% endif %}">
     {{ label | escape }}
-    {% if count %}
+    {% if count != null %}
       ({{ count | escape }})
     {% endif %}
   </span>
