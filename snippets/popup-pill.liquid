@@ -423,6 +423,9 @@
         if (!this.details) return;
         var shouldOpen = Boolean(value);
         this.details.open = shouldOpen;
+        if (this.summary) {
+          this.summary.setAttribute('aria-expanded', String(this.details.open));
+        }
         if (shouldOpen) {
           this.setAttribute('open', '');
         } else {
