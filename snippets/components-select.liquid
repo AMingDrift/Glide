@@ -142,62 +142,75 @@
     var DOCUMENT_CLICK_BOUND = false;
 
     function handleGlobalClick(event) {
+      if (!(event.target instanceof Element)) return;
+
       var button = event.target.closest('[data-components-select-option]');
       if (!button) return;
 
-      // 1. 从按钮向上找到 popup panel（可能在 body 下）
       var popupEl = button.closest('.popup-pill__popup');
-      var ownerComponent = null;
+      var pill = popupEl && popupEl.__popupPillOwner;
 
-      if (popupEl && popupEl.__popupPillOwner) {
-        // 通过 popup-pill 的 owner 找到宿主 DOM
-        ownerComponent = popupEl.__popupPillOwner;
-      } else {
-        // 兼容未 portal 的情况：直接在组件内点击
-        ownerComponent = button.closest('components-select');
+      if (!pill) {
+        pill = button.closest('popup-pill');
       }
 
-      if (!ownerComponent) return;
+      var component = pill ? pill.closest('components-select') : button.closest('components-select');
 
-      // 2. 找到真正的 <components-select> 元素
-      var componentsSelectEl =
-        ownerComponent.closest && ownerComponent.closest('components-select')
-          ? ownerComponent.closest('components-select')
-          : ownerComponent;
+      if (!component) return;
 
-      if (!componentsSelectEl || componentsSelectEl.tagName !== 'COMPONENTS-SELECT'.toUpperCase()) {
-        return;
-      }
+      var nativeSelect = component.querySelector('[data-components-select-native]');
+      if (!nativeSelect || nativeSelect.disabled) return;
 
-      // 3. 读出 name / value
-      var name = button.getAttribute('data-select-name');
       var value = button.getAttribute('data-select-value');
-      if (!name) return;
 
-      // 4. 最近的 form（components-select 在 form 里，或者通过 form attribute）
-      var form = componentsSelectEl.closest('form');
-      if (!form) return;
+      var selectedOption = Array.from(nativeSelect.options).find(function (option) {
+        return option.value === value && !option.disabled;
+      });
 
-      // 5. 找到隐藏的原生 <select>
-      var nativeSelect = componentsSelectEl.querySelector(
-        'select.components-select__native[data-components-select-native][name="' + name + '"]'
-      );
-      if (!nativeSelect) {
-        nativeSelect = form.querySelector('select[name="' + name + '"]');
-      }
-      if (!nativeSelect) return;
+      if (!selectedOption) return;
 
-      // 6. 更新值并触发冒泡的 change 事件，让 am-resource-results.js 捕获
+      var changed = nativeSelect.value !== value;
       nativeSelect.value = value;
 
-      var changeEvent;
-      try {
-        changeEvent = new Event('change', { bubbles: true });
-      } catch (e) {
-        changeEvent = document.createEvent('Event');
-        changeEvent.initEvent('change', true, true);
+      if (popupEl) {
+        popupEl.querySelectorAll('[data-components-select-option]').forEach(function (optionButton) {
+          var active = optionButton.getAttribute('data-select-value') === value;
+
+          optionButton.classList.toggle('components-select-popup__option--active', active);
+
+          if (active) {
+            optionButton.setAttribute('aria-current', 'true');
+          } else {
+            optionButton.removeAttribute('aria-current');
+          }
+        });
       }
-      nativeSelect.dispatchEvent(changeEvent);
+
+      if (pill) {
+        var currentText = pill.querySelector('.popup-pill__current');
+
+        if (currentText) {
+          currentText.textContent = selectedOption.text;
+        }
+
+        var summary = pill.summary || pill.querySelector('summary.popup-pill__summary');
+
+        if (summary) {
+          var purpose = popupEl ? popupEl.getAttribute('aria-label') : '';
+
+          summary.setAttribute('aria-label', purpose ? purpose + ': ' + selectedOption.text : selectedOption.text);
+        }
+
+        pill.open = false;
+
+        if (summary && summary.isConnected) {
+          summary.focus({ preventScroll: true });
+        }
+      }
+
+      if (changed) {
+        nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     }
 
     class ComponentsSelectElement extends HTMLElement {
