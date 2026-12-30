@@ -102,7 +102,7 @@
 {% endstylesheet %}
 
 {% javascript %}
-  (function () {
+  (() => {
     if (!window.customElements || customElements.get('am-search-form')) return;
 
     class AmSearchFormElement extends HTMLElement {
@@ -115,43 +115,30 @@
       }
 
       connectedCallback() {
-        if (!this._input) {
-          this._resolveElements();
-        }
+        this._removeListeners();
+        this._resolveElements();
         this._updateClearVisibility();
       }
 
       disconnectedCallback() {
-        if (this._input) {
-          this._input.removeEventListener('input', this._onInput);
-        }
-        if (this._clearBtn) {
-          this._clearBtn.removeEventListener('click', this._onClearClick);
-        }
+        this._removeListeners();
+        this._input = null;
+        this._clearBtn = null;
+      }
+
+      _removeListeners() {
+        this._input?.removeEventListener('input', this._onInput);
+        this._clearBtn?.removeEventListener('click', this._onClearClick);
       }
 
       _resolveElements() {
-        var inputId = this.getAttribute('data-input-id');
-        var input = null;
+        const inputId = this.getAttribute('data-input-id');
+        this._input = inputId ? this.querySelector('#' + CSS.escape(inputId)) : null;
+        this._input ||= this.querySelector('input[type="search"]');
+        this._clearBtn = this.querySelector('[data-search-clear]');
 
-        if (inputId) {
-          input = this.querySelector('#' + CSS.escape(inputId));
-        }
-        if (!input) {
-          input = this.querySelector('input[type="search"]');
-        }
-
-        var clearBtn = this.querySelector('[data-search-clear]');
-
-        if (!input || !clearBtn) {
-          return;
-        }
-
-        this._input = input;
-        this._clearBtn = clearBtn;
-
-        this._input.addEventListener('input', this._onInput);
-        this._clearBtn.addEventListener('click', this._onClearClick);
+        this._input?.addEventListener('input', this._onInput);
+        this._clearBtn?.addEventListener('click', this._onClearClick);
       }
 
       _onInput() {
@@ -164,33 +151,14 @@
 
         this._input.value = '';
         this._updateClearVisibility();
-
-        var evt;
-        try {
-          evt = new Event('input', { bubbles: true });
-        } catch (e) {
-          evt = document.createEvent('Event');
-          evt.initEvent('input', true, false);
-        }
-        this._input.dispatchEvent(evt);
-
-        try {
-          this._input.focus({ preventScroll: true });
-        } catch (e2) {
-          try {
-            this._input.focus();
-          } catch (e3) {}
-        }
+        this._input.dispatchEvent(new Event('input', { bubbles: true }));
+        this._input.focus({ preventScroll: true });
       }
 
       _updateClearVisibility() {
         if (!this._input || !this._clearBtn) return;
 
-        if ((this._input.value || '').trim() !== '') {
-          this._clearBtn.style.display = 'inline-flex';
-        } else {
-          this._clearBtn.style.display = 'none';
-        }
+        this._clearBtn.style.display = this._input.value.trim() !== '' ? 'inline-flex' : 'none';
       }
     }
 
