@@ -1,0 +1,24 @@
+{% doc %}
+  Outputs a component ID without surrounding whitespace.
+
+  @param {string} prefix - Component name, optionally including placement.
+  @param {string} section_id - Owning section ID.
+  @param {string} [block_id] - Current block ID.
+  @param {string} [suffix] - Additional instance discriminator.
+{% enddoc %}
+
+{%- liquid
+  assign component_id = prefix | strip
+
+  if block_id != blank
+    assign component_id = component_id | append: '-' | append: block_id
+  endif
+
+  assign component_id = component_id | append: '-' | append: section_id
+
+  if suffix != blank
+    assign component_id = component_id | append: '-' | append: suffix
+  endif
+
+  echo component_id
+-%}
