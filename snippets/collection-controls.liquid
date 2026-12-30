@@ -22,6 +22,7 @@
           class="collection-controls__filter-toggle button--pill-toggle"
           data-collection-filters-toggle
           aria-expanded="true"
+          aria-controls="{{ filters_panel_id | escape }}"
         >
           <span class="collection-controls__filter-icon">
             {% render 'icon-filter', class: 'collection-controls__filter-icon-svg', width: 16, height: 16 %}
