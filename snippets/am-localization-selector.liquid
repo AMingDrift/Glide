@@ -3,12 +3,12 @@
 
   @param {boolean} [enable_country] - Whether to enable country selection.
   @param {boolean} [enable_language] - Whether to enable language selection.
-  @param {string} [context] - The placement. Defaults to header.
+  @param {string} context - The placement. Defaults to header.
   @param {string} instance_id - Unique instance identifier. Use section.id; add a placement suffix for repeated calls in the same context.
 {% enddoc %}
 
 {% liquid
-  assign context_key = context | default: 'header'
+  assign context_key = context
   assign id_context = context_key | handleize
   assign form_id = 'LocalizationForm-' | append: id_context | append: '-' | append: instance_id
 
