@@ -42,9 +42,11 @@
       {% if search.sort_options.size > 1 %}
         <div class="search-controls__sort-wrapper">
           <span class="search-controls__sort-prefix">{{ 'search.controls.sort_by' | t | escape }}:</span>
+          {% assign sort_label = 'search.controls.sort_by' | t %}
+
           {% render 'components-select',
             name: 'sort_by',
-            label_text: 'search.controls.sort_by',
+            label_text: sort_label,
             options: search.sort_options,
             current_value: current_sort_by,
             popup_alignment: 'end',
