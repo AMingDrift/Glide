@@ -92,20 +92,7 @@
     >
       {% if summary_icon == 'globe' %}
         <span class="popup-pill__icon" aria-hidden="true">
-          <svg class="popup-pill__icon-svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-            <g clip-path="url(#popup-pill-globe-clip)">
-              <path d="M2 18C2 26.8365 9.16344 34 18 34C26.8365 34 34 26.8365 34 18C34 9.16344 26.8365 2 18 2C9.16344 2 2 9.16344 2 18Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M19.6 2.08C19.6 2.08 24.4 8.4 24.4 18C24.4 27.6 19.6 33.92 19.6 33.92" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M16.4 33.92C16.4 33.92 11.6 27.6 11.6 18C11.6 8.4 16.4 2.08 16.4 2.08" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M3 23.6H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M3 12.4H32.99" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-            <defs>
-              <clipPath id="popup-pill-globe-clip">
-                <rect width="36" height="36" fill="none" />
-              </clipPath>
-            </defs>
-          </svg>
+          {% render 'icon-globe', class: 'popup-pill__icon-svg' %}
         </span>
       {% endif %}
 
