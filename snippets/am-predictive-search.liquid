@@ -11,6 +11,9 @@
   data-predictive-limit="{{ limit | default: 6 | escape }}"
   data-predictive-url="{{ routes.predictive_search_url | escape }}"
   data-search-url="{{ routes.search_url | escape }}"
+  {% if id != blank %}
+    id="{{ id | escape }}"
+  {% endif %}
   aria-live="polite"
 ></div>
 
