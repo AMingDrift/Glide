@@ -2,11 +2,24 @@
 
 {% capture search_body %}
   <div class="am-main-search-drawer" data-search-drawer>
+    {%- capture search_form_id -%}
+      {%- render 'am-component-id',
+        prefix: 'SearchForm',
+        section_id: section.id
+      -%}
+    {%- endcapture -%}
+
+    {%- capture search_input_id -%}
+      {%- render 'am-component-id',
+        prefix: 'SearchInput',
+        section_id: section.id
+      -%}
+    {%- endcapture -%}
     {% render 'am-search-form-base',
-      form_id: 'am-main-search-drawer-form',
+      form_id: search_form_id,
       form_class: 'am-main-search-drawer__form',
       wrapper_class: 'am-main-search-drawer__field-wrapper',
-      input_id: 'SearchDrawer-Input',
+      input_id: search_input_id,
       input_class: 'am-main-search-drawer__input',
       clear_button_class: 'am-main-search-drawer__clear',
       submit_button_class: 'am-main-search-drawer__submit',
