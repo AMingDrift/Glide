@@ -7,10 +7,9 @@
 {% enddoc %}
 
 {% liquid
-  assign context_key = context
+  assign context_key = context | default: 'header'
   assign id_context = context_key | handleize
-  assign section_id = section.id
-  assign form_id = 'LocalizationForm-' | append: id_context | append: '-' | append: section_id
+  assign id_prefix = 'LocalizationForm-' | append: id_context
 
   assign show_country = false
   if enable_country and localization.available_countries.size > 1
@@ -22,6 +21,13 @@
     assign show_language = true
   endif
 %}
+
+{%- capture form_id -%}
+  {%- render 'am-component-id',
+    prefix: id_prefix,
+    section_id: section.id
+  -%}
+{%- endcapture -%}
 
 {% if show_country or show_language %}
   <div class="am-localization am-localization--{{ context_key | escape }}">
