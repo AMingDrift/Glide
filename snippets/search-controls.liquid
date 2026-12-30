@@ -6,6 +6,13 @@
   @param {string} current_sort_by - The current sort_by value
 {% enddoc %}
 
+{%- capture filters_panel_id -%}
+  {%- render 'am-component-id',
+    prefix: 'SearchFiltersPanel',
+    section_id: section.id
+  -%}
+{%- endcapture -%}
+
 <search-controls class="search-controls">
   <div class="search-controls__top-row">
     <div class="search-controls__top-left">
@@ -15,6 +22,7 @@
           class="search-controls__filter-toggle button--pill-toggle"
           data-search-filters-toggle
           aria-expanded="true"
+          aria-controls="{{ filters_panel_id | escape }}"
         >
           <span class="search-controls__filter-icon">
             {% render 'icon-filter', class: 'search-controls__filter-icon-svg', width: 16, height: 16 %}
