@@ -3,11 +3,11 @@
 
   @param {boolean} [enable_country] - Whether to enable country selection.
   @param {boolean} [enable_language] - Whether to enable language selection.
-  @param {string} context - The placement. Defaults to header.
+  @param {string} [context] - The placement. Defaults to header.
 {% enddoc %}
 
 {% liquid
-  assign context_key = context
+  assign context_key = context | default: 'header'
   assign id_context = context_key | handleize
   assign id_prefix = 'LocalizationForm-' | append: id_context
 
