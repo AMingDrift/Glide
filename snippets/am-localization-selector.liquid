@@ -3,15 +3,14 @@
 
   @param {boolean} [enable_country] - Whether to enable country selection.
   @param {boolean} [enable_language] - Whether to enable language selection.
-  @param {string} [context] - The placement: header, drawer, or announcement. Defaults to header.
+  @param {string} [context] - The placement. Defaults to header.
+  @param {string} instance_id - Unique instance identifier. Use section.id; add a placement suffix for repeated calls in the same context.
 {% enddoc %}
 
 {% liquid
   assign context_key = context | default: 'header'
-
-  assign combined_id = context_key | append: 'LocalizationForm'
-  assign country_id = context_key | append: 'CountryForm'
-  assign language_id = context_key | append: 'LanguageForm'
+  assign id_context = context_key | handleize
+  assign form_id = 'LocalizationForm-' | append: id_context | append: '-' | append: instance_id
 
   assign show_country = false
   if enable_country and localization.available_countries.size > 1
@@ -27,14 +26,14 @@
 {% if show_country or show_language %}
   <div class="am-localization am-localization--{{ context_key | escape }}">
     {% if show_country and show_language %}
-      {% render 'localization-combined', id: combined_id %}
+      {% render 'localization-combined', id: form_id %}
     {% else %}
       {% if show_country %}
-        {% render 'country-localization', id: country_id %}
+        {% render 'country-localization', id: form_id %}
       {% endif %}
 
       {% if show_language %}
-        {% render 'language-localization', id: language_id %}
+        {% render 'language-localization', id: form_id %}
       {% endif %}
     {% endif %}
   </div>
