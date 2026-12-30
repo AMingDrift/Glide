@@ -19,11 +19,24 @@
       style="--animation-order: 2;"
     {% endif %}
   >
+    {%- capture search_form_id -%}
+      {%- render 'am-component-id',
+        prefix: 'SearchForm',
+        section_id: section.id
+      -%}
+    {%- endcapture -%}
+
+    {%- capture search_input_id -%}
+      {%- render 'am-component-id',
+        prefix: 'SearchInput',
+        section_id: section.id
+      -%}
+    {%- endcapture -%}
     {% render 'am-search-form-base',
-      form_id: 'am-main-search-form',
+      form_id: search_form_id,
       form_class: 'am-main-search__search-form',
       wrapper_class: 'am-main-search__field-wrapper',
-      input_id: 'MainSearch-Input',
+      input_id: search_input_id,
       input_class: 'am-main-search__input',
       clear_button_class: 'am-main-search__clear',
       submit_button_class: 'am-main-search__submit',
