@@ -41,6 +41,7 @@
                   <li class="lan-local-combined__item">
                     <button
                       type="submit"
+                      form="{{ form_id | escape }}"
                       name="language_code"
                       value="{{ language.iso_code | escape }}"
                       class="lan-local-combined__option{% if language.iso_code == localization.language.iso_code %} lan-local-combined__option--active{% endif %}"
