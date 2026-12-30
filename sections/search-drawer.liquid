@@ -232,12 +232,11 @@
     var drawer = document.getElementById('am-search-drawer');
     if (!drawer || !window.MutationObserver) return;
 
-    var inputId = 'SearchDrawer-Input';
     var predictiveRoot = drawer.querySelector('[data-am-predictive-root]');
     var predictiveInstance = null;
 
     function getInput() {
-      return drawer.querySelector('#' + inputId);
+      return drawer.querySelector('.am-search-form__input');
     }
 
     function focusInput() {
