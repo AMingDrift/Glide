@@ -351,6 +351,18 @@
         // panel 反向指向组件实例，用于 reset 等逻辑
         this.popup.__popupPillOwner = this;
 
+        if (this.summary) {
+          if (!this.popup.id) {
+            do {
+              window.__popupPillId = (window.__popupPillId || 0) + 1;
+              this.popup.id = 'popup-pill-panel-' + window.__popupPillId;
+            } while (document.getElementById(this.popup.id) !== this.popup);
+          }
+
+          this.summary.setAttribute('aria-controls', this.popup.id);
+          this.summary.setAttribute('aria-expanded', String(this.details.open));
+        }
+
         // 记录 formId（在还没 portal 前）
         if (!this.formId) {
           var form = this.closest('form');
