@@ -667,6 +667,10 @@
       handleToggle() {
         if (!this.details || !this.popup) return;
 
+        if (this.summary) {
+          this.summary.setAttribute('aria-expanded', String(this.details.open));
+        }
+
         this._cancelOpenFrame();
 
         if (this.details.open) {
