@@ -51,7 +51,8 @@
             {% render 'am-localization-selector',
               enable_country: section.settings.enable_country_selector,
               enable_language: section.settings.enable_language_selector,
-              context: 'header'
+              context: 'header',
+              instance_id: section.id
             %}
           </div>
         {%- endif -%}
