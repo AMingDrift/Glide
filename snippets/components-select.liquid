@@ -27,14 +27,15 @@
 %}
 
 {%- capture popup_content -%}
-  <ul class="components-select-popup__list" role="listbox" aria-label="{{ label_text | escape }}">
+  <ul class="components-select-popup__list" aria-label="{{ label_text | escape }}">
     {% for option in options %}
-      <li class="components-select-popup__item" role="none">
+      <li class="components-select-popup__item">
         <button
           type="button"
           class="components-select-popup__option u-text-left{% if current_option and option.value == current_option.value %} components-select-popup__option--active{% endif %}"
-          role="option"
-          aria-selected="{% if current_option and option.value == current_option.value %}true{% else %}false{% endif %}"
+          {% if current_option and option.value == current_option.value %}
+            aria-current="true"
+          {% endif %}
           data-components-select-option
           data-select-name="{{ name | escape }}"
           data-select-value="{{ option.value | escape }}"
