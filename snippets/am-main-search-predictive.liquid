@@ -1,13 +1,12 @@
 {% doc %}
   Predictive search popup for main search page.
 
-  @param {string} [id] - Optional id for the predictive root.
   @param {number} [limit] - Predictive results limit (default 6).
 {% enddoc %}
 
 <div class="am-main-search__predictive">
   {% capture main_search_predictive_content %}
-    {% render 'am-predictive-search', id: id, limit: limit %}
+    {% render 'am-predictive-search', limit: limit %}
 
     {% render 'am-search-view-all-button',
       button_class: 'am-main-search__view-all',
