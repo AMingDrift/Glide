@@ -73,6 +73,7 @@
   endif
 %}
 
+{% capture accessible_summary_label %}{% if resolved_summary_label != blank %}{{ resolved_summary_label }}: {% endif %}{{ summary_text }}{% endcapture %}
 <popup-pill
   class="popup-pill-root{% if variant_class %} {{ variant_class }}{% endif %} popup-pill-root--align-{{ alignment }}"
   data-default-align="{{ alignment }}"
