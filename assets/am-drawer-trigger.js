@@ -19,6 +19,7 @@
 
     disconnectedCallback() {
       this.removeEventListener("click", this.handleClick);
+      this._initialized = false;
     }
 
     handleClick(event) {
