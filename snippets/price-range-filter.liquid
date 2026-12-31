@@ -6,6 +6,38 @@
 {% enddoc %}
 
 {% if filter and filter.type == 'price_range' %}
+  {%- assign slider_min_prefix = id_prefix | append: '-PriceSliderMin' -%}
+  {%- assign slider_max_prefix = id_prefix | append: '-PriceSliderMax' -%}
+  {%- assign price_min_prefix = id_prefix | append: '-PriceMin' -%}
+  {%- assign price_max_prefix = id_prefix | append: '-PriceMax' -%}
+
+  {%- capture slider_min_id -%}
+    {%- render 'am-component-id',
+      prefix: slider_min_prefix,
+      section_id: section.id
+    -%}
+  {%- endcapture -%}
+
+  {%- capture slider_max_id -%}
+    {%- render 'am-component-id',
+      prefix: slider_max_prefix,
+      section_id: section.id
+    -%}
+  {%- endcapture -%}
+
+  {%- capture price_min_id -%}
+    {%- render 'am-component-id',
+      prefix: price_min_prefix,
+      section_id: section.id
+    -%}
+  {%- endcapture -%}
+
+  {%- capture price_max_id -%}
+    {%- render 'am-component-id',
+      prefix: price_max_prefix,
+      section_id: section.id
+    -%}
+  {%- endcapture -%}
   {%- assign min_value_cents = filter.min_value.value -%}
   {%- assign max_value_cents = filter.max_value.value -%}
   {%- assign range_max_cents = filter.range_max -%}
@@ -92,6 +124,7 @@
       <div class="price-range-filter__slider">
         <input
           class="price-range-filter__slider-input price-range-filter__slider-input--min"
+          id="{{ slider_min_id | escape }}"
           type="range"
           min="{{ slider_min_units | escape }}"
           max="{{ slider_max_units | escape }}"
@@ -102,6 +135,7 @@
         >
         <input
           class="price-range-filter__slider-input price-range-filter__slider-input--max"
+          id="{{ slider_max_id | escape }}"
           type="range"
           min="{{ slider_min_units | escape }}"
           max="{{ slider_max_units | escape }}"
