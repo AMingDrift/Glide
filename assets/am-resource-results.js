@@ -181,13 +181,18 @@
     if (!container || !form) return;
 
     var prevTimeout = autoSubmitTimeouts.get(form);
-    if (prevTimeout) {
+    if (prevTimeout !== undefined) {
       clearTimeout(prevTimeout);
     }
 
     var timeoutId = setTimeout(function () {
-      handleAjaxSubmitFor(container, form);
       autoSubmitTimeouts.delete(form);
+
+      if (!container.isConnected || !form.isConnected || !container.contains(form)) {
+        return;
+      }
+
+      handleAjaxSubmitFor(container, form);
     }, 450);
 
     autoSubmitTimeouts.set(form, timeoutId);
