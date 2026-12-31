@@ -71,7 +71,7 @@
           >
             {%- case filter.type -%}
               {%- when 'list' -%}
-                {% render 'list-filter', filter: filter %}
+                {% render 'components-list-filter', filter: filter %}
 
               {%- when 'boolean' -%}
                 {% assign filter_index = forloop.index %}
