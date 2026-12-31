@@ -18,20 +18,19 @@
 %}
 
 <div class="product-main__gift-recipient">
-  <label class="checkbox-item product-main__gift-toggle">
-    <input
-      type="checkbox"
-      class="checkbox-item__input"
-      name="properties[__shopify_send_gift_card_to_recipient]"
-      value="true"
-      {% if recipient_checked %}
-        checked
-      {% endif %}
-    >
-    <span class="checkbox-item__text">
-      {{ 'gift_cards.recipient.checkbox' | t | escape }}
-    </span>
-  </label>
+  {% liquid
+    assign recipient_toggle_id = instance_id | append: '-toggle'
+    assign recipient_toggle_label = 'gift_cards.recipient.checkbox' | t
+  %}
+
+  {% render 'components-checkbox',
+    id: recipient_toggle_id,
+    name: 'properties[__shopify_send_gift_card_to_recipient]',
+    value: 'true',
+    label: recipient_toggle_label,
+    checked: recipient_checked,
+    wrapper_class: 'product-main__gift-toggle'
+  %}
 
   <fieldset
     class="product-main__gift-recipient-fields"
