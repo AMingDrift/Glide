@@ -239,30 +239,106 @@
 
 {% javascript %}
   (() => {
-    if (customElements.get('am-drawer')) return;
+    if (!window.customElements || customElements.get('am-drawer')) return;
 
     const stack = [];
     const savedInert = new Map();
     let redirecting = false;
 
-    function topDrawer() {
-      return stack[stack.length - 1];
+    const selector =
+      'a[href], area[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
+
+    const topDrawer = () => stack[stack.length - 1];
+
+    function restoreIsolation() {
+      savedInert.forEach((value, element) => {
+        element.inert = value;
+      });
+
+      savedInert.clear();
     }
 
-    function focusable(drawer) {
-      return Array.from(
-        drawer.querySelectorAll(
-          'a[href], area[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]'
-        )
-      ).filter((element) => {
-        return (
-          element.tabIndex >= 0 &&
-          !element.matches(':disabled, input[type="hidden"]') &&
-          !element.closest('[inert], [hidden]') &&
-          element.getClientRects().length > 0 &&
-          getComputedStyle(element).visibility === 'visible'
-        );
+    function regions(drawer) {
+      const result = [drawer];
+      const extra = drawer.getAttribute('data-interactive-regions');
+
+      if (extra) {
+        try {
+          document.querySelectorAll(extra).forEach((element) => {
+            if (
+              element !== document.body &&
+              element !== document.documentElement &&
+              element.isConnected &&
+              !element.inert
+            ) {
+              result.push(element);
+            }
+          });
+        } catch {}
+      }
+
+      return result;
+    }
+
+    function inside(drawer, element) {
+      return element instanceof Node && regions(drawer).some((region) => region.contains(element));
+    }
+
+    function updateIsolation() {
+      const drawer = topDrawer();
+      if (!drawer) return;
+
+      const allowed = regions(drawer);
+
+      function visit(parent) {
+        Array.from(parent.children).forEach((element) => {
+          if (allowed.includes(element)) return;
+
+          if (allowed.some((region) => element.contains(region))) {
+            visit(element);
+            return;
+          }
+
+          if (element.matches('am-overlay, script, style, link')) return;
+
+          savedInert.set(element, element.inert);
+          element.inert = true;
+        });
+      }
+
+      visit(document.body);
+    }
+
+    function usable(element) {
+      return (
+        element instanceof HTMLElement &&
+        element.isConnected &&
+        !element.closest('[inert], [hidden]') &&
+        !element.matches(':disabled, input[type="hidden"]') &&
+        element.getClientRects().length > 0 &&
+        getComputedStyle(element).visibility === 'visible'
+      );
+    }
+
+    function focusable(drawer, includeRegions = true) {
+      const roots = includeRegions ? regions(drawer) : [drawer];
+      const items = new Set();
+
+      roots.forEach((root) => {
+        if (root.matches(selector)) items.add(root);
+
+        root.querySelectorAll(selector).forEach((element) => {
+          items.add(element);
+        });
       });
+
+      return Array.from(items)
+        .filter((element) => element.tabIndex >= 0 && usable(element))
+        .sort((a, b) => {
+          if (a === b) return 0;
+
+          return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+        });
     }
 
     function focusElement(element) {
@@ -270,97 +346,72 @@
     }
 
     function focusFirst(drawer) {
-      focusElement(focusable(drawer)[0] || drawer);
-    }
-
-    function updateIsolation() {
-      savedInert.forEach((value, element) => {
-        element.inert = value;
-      });
-      savedInert.clear();
-
-      const drawer = topDrawer();
-      if (!drawer) return;
-
-      let branch = drawer;
-
-      while (branch && branch !== document.body) {
-        const parent = branch.parentElement;
-        if (!parent) break;
-
-        Array.from(parent.children).forEach((sibling) => {
-          if (sibling === branch || sibling.matches('am-overlay, script, style, link')) {
-            return;
-          }
-
-          savedInert.set(sibling, sibling.inert);
-          sibling.inert = true;
-        });
-
-        branch = parent;
-      }
+      focusElement(focusable(drawer, false)[0] || drawer);
     }
 
     function handleKeydown(event) {
       const drawer = topDrawer();
-      if (!drawer || event.isComposing) return;
+
+      if (!drawer || event.isComposing || event.defaultPrevented) return;
 
       if (event.key === 'Escape') {
-        if (event.defaultPrevented) return;
-
         event.preventDefault();
         event.stopPropagation();
         drawer.close();
         return;
       }
 
-      if (event.key !== 'Tab' || event.defaultPrevented) return;
+      if (event.key !== 'Tab') return;
 
       const items = focusable(drawer);
-      const first = items[0];
-      const last = items[items.length - 1];
       const active = document.activeElement;
+      const index = items.indexOf(active);
 
-      if (!first) {
+      if (!items.length) {
         event.preventDefault();
         focusElement(drawer);
-      } else if (!drawer.contains(active) || active === drawer || !items.includes(active)) {
+      } else if (index === -1 || (event.shiftKey && index === 0) || (!event.shiftKey && index === items.length - 1)) {
         event.preventDefault();
-        focusElement(event.shiftKey ? last : first);
-      } else if (event.shiftKey && active === first) {
-        event.preventDefault();
-        focusElement(last);
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        focusElement(first);
+        focusElement(event.shiftKey ? items[items.length - 1] : items[0]);
       }
     }
 
     function handleFocusin(event) {
       const drawer = topDrawer();
 
-      if (!drawer || drawer.contains(event.target) || redirecting) {
-        return;
-      }
+      if (!drawer || inside(drawer, event.target) || redirecting) return;
 
       redirecting = true;
-      focusFirst(drawer);
-      redirecting = false;
+
+      try {
+        focusFirst(drawer);
+      } finally {
+        redirecting = false;
+      }
     }
 
     function syncListeners() {
+      document.removeEventListener('keydown', handleKeydown);
+      document.removeEventListener('focusin', handleFocusin);
+
       if (stack.length) {
         document.addEventListener('keydown', handleKeydown);
         document.addEventListener('focusin', handleFocusin);
-      } else {
-        document.removeEventListener('keydown', handleKeydown);
-        document.removeEventListener('focusin', handleFocusin);
       }
+
+      stack.forEach((drawer) => {
+        if (drawer === topDrawer() && regions(drawer).length === 1) {
+          drawer.setAttribute('aria-modal', 'true');
+        } else {
+          drawer.removeAttribute('aria-modal');
+        }
+      });
     }
 
     class AmDrawerElement extends HTMLElement {
       connectedCallback() {
         if (this._initialized) return;
+
         this._initialized = true;
         this._events = new AbortController();
 
@@ -370,7 +421,8 @@
         const title = this.querySelector('.am-main-drawer__title');
 
         if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-labelledby') && title) {
-          if (!title.id) title.id = `${this.id}-title`;
+          if (!title.id) title.id = `${this.id || 'am-drawer'}-title`;
+
           this.setAttribute('aria-labelledby', title.id);
         }
 
@@ -413,24 +465,20 @@
 
         this._returnFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
 
+        restoreIsolation();
+
         this._isOpen = true;
-        stack.push(this);
-
-        updateIsolation();
-
         this.inert = false;
         this.classList.add('am-main-drawer--open');
         this.setAttribute('aria-hidden', 'false');
-        this.setAttribute('aria-modal', 'true');
 
+        stack.push(this);
+
+        updateIsolation();
         syncListeners();
+        this.syncOverlay();
 
-        if (this.getAttribute('data-no-overlay') !== 'true' && window.AmOverlay?.show) {
-          this._overlay = window.AmOverlay;
-          this._overlay.show(this);
-        }
-
-        if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+        if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock?.lock) {
           this._scrollLock = window.AmScrollLock;
           this._scrollLock.lock();
         }
@@ -438,10 +486,26 @@
         focusFirst(this);
       }
 
+      syncOverlay() {
+        if (!this._isOpen) return;
+
+        if (this.getAttribute('data-no-overlay') === 'true') {
+          this._overlay?.hide(this);
+          this._overlay = null;
+        } else if (!this._overlay && window.AmOverlay?.show) {
+          this._overlay = window.AmOverlay;
+          this._overlay.show(this);
+        }
+      }
+
       close({ restoreFocus = true } = {}) {
         if (!this._isOpen) return;
 
         const wasTop = topDrawer() === this;
+        const target = this._returnFocus;
+
+        restoreIsolation();
+
         this._isOpen = false;
 
         const index = stack.indexOf(this);
@@ -453,27 +517,22 @@
         this._scrollLock?.unlock();
         this._scrollLock = null;
 
+        this.classList.remove('am-main-drawer--open');
+        this.removeAttribute('open');
+        this.removeAttribute('aria-modal');
+        this.inert = true;
+
         updateIsolation();
         syncListeners();
 
         const next = topDrawer();
-        const target = this._returnFocus;
 
         if (wasTop) {
-          const usable =
-            restoreFocus &&
-            target instanceof HTMLElement &&
-            target.isConnected &&
-            !this.contains(target) &&
-            !target.closest('[inert], [hidden]') &&
-            !target.matches(':disabled') &&
-            target.getClientRects().length > 0 &&
-            getComputedStyle(target).visibility === 'visible' &&
-            (!next || next.contains(target));
+          if (restoreFocus && usable(target) && !this.contains(target) && (!next || inside(next, target))) {
+            focusElement(target);
+          }
 
-          if (usable) focusElement(target);
-
-          if (next && !next.contains(document.activeElement)) {
+          if (next && !inside(next, document.activeElement)) {
             focusFirst(next);
           }
 
@@ -482,11 +541,7 @@
           }
         }
 
-        this.classList.remove('am-main-drawer--open');
-        this.removeAttribute('open');
-        this.removeAttribute('aria-modal');
         this.setAttribute('aria-hidden', 'true');
-        this.inert = true;
         this._returnFocus = null;
       }
     }
