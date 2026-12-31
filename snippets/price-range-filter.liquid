@@ -323,12 +323,21 @@
         constructor() {
           super();
           this._initialized = false;
+          this._eventController = null;
         }
 
         connectedCallback() {
           if (this._initialized) return;
+
+          this._eventController = new AbortController();
           this._initialized = true;
           this.initialize();
+        }
+
+        disconnectedCallback() {
+          this._eventController?.abort();
+          this._eventController = null;
+          this._initialized = false;
         }
 
         initialize() {
