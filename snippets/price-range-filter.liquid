@@ -394,7 +394,7 @@
             updateSliderRange();
           }
 
-          function syncFromInputs() {
+          function syncFromInputs(event) {
             var minVal = minDisplayInput ? parseFloat(minDisplayInput.value) : defaultMin;
             var maxVal = maxDisplayInput ? parseFloat(maxDisplayInput.value) : defaultMax;
 
@@ -404,17 +404,24 @@
             minVal = clamp(minVal, defaultMin, defaultMax);
             maxVal = clamp(maxVal, defaultMin, defaultMax);
 
-            var raisedMax = minVal > maxVal;
+            var adjustedMin = false;
+            var adjustedMax = false;
 
-            if (raisedMax) {
-              maxVal = minVal;
+            if (minVal > maxVal) {
+              if (event && event.target === maxDisplayInput) {
+                minVal = maxVal;
+                adjustedMin = true;
+              } else {
+                maxVal = minVal;
+                adjustedMax = true;
+              }
             }
 
-            if (minDisplayInput && minDisplayInput.value !== '') {
+            if (minDisplayInput && (minDisplayInput.value !== '' || adjustedMin)) {
               minDisplayInput.value = String(minVal);
             }
 
-            if (maxDisplayInput && (maxDisplayInput.value !== '' || raisedMax)) {
+            if (maxDisplayInput && (maxDisplayInput.value !== '' || adjustedMax)) {
               maxDisplayInput.value = String(maxVal);
             }
 
