@@ -404,10 +404,18 @@
             minVal = clamp(minVal, defaultMin, defaultMax);
             maxVal = clamp(maxVal, defaultMin, defaultMax);
 
-            if (minVal > maxVal) {
-              var temp = minVal;
-              minVal = maxVal;
-              maxVal = temp;
+            var raisedMax = minVal > maxVal;
+
+            if (raisedMax) {
+              maxVal = minVal;
+            }
+
+            if (minDisplayInput && minDisplayInput.value !== '') {
+              minDisplayInput.value = String(minVal);
+            }
+
+            if (maxDisplayInput && (maxDisplayInput.value !== '' || raisedMax)) {
+              maxDisplayInput.value = String(maxVal);
             }
 
             sliderMin.value = String(minVal);
