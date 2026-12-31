@@ -434,6 +434,8 @@
       var target = event.target;
       if (!target) return;
 
+      if (shouldPausePriceChange(target)) return;
+
       var tag = target.tagName;
       if (tag !== "INPUT" && tag !== "SELECT" && tag !== "TEXTAREA") return;
 
