@@ -2,19 +2,38 @@
   Renders a list-style filter as color swatches.
 
   @param {filter} filter - A list-type filter object
+  @param {string} [instance_id] - Additional discriminator when rendered more than once per section
 {% enddoc %}
+
+{% assign filter_id_key = filter.param_name | url_encode %}
 
 <div class="components-swatch-filter" data-components-swatch-filter>
   {% for filter_value in filter.values %}
-    {% assign swatch_color = blank %}
+    {% liquid
+      assign swatch_color = blank
 
-    {% if filter_value.swatch and filter_value.swatch.color %}
-      {% assign swatch_color = filter_value.swatch.color %}
-    {% endif %}
+      if filter_value.swatch and filter_value.swatch.color
+        assign swatch_color = filter_value.swatch.color
+      endif
+    %}
 
-    <label class="components-swatch-filter__option">
+    {% capture checkbox_suffix %}{% if instance_id != blank %}{{ instance_id }}-{% endif %}{{ filter_id_key }}-option-{{ forloop.index }}{% endcapture %}
+
+    {% capture checkbox_id %}
+      {%- render 'am-component-id',
+        prefix: 'SwatchFilterCheckbox',
+        section_id: section.id,
+        suffix: checkbox_suffix
+      -%}
+    {% endcapture %}
+
+    <label
+      class="components-swatch-filter__option"
+      for="{{ checkbox_id | escape }}"
+    >
       <input
         type="checkbox"
+        id="{{ checkbox_id | escape }}"
         name="{{ filter.param_name | escape }}"
         value="{{ filter_value.value | escape }}"
         class="components-swatch-filter__checkbox"
@@ -31,7 +50,7 @@
       ></span>
       <span class="visually-hidden">
         {{ filter_value.label | escape }}
-        {% if filter_value.count %}
+        {% if filter_value.count != null %}
           ({{ filter_value.count | escape }})
         {% endif %}
       </span>
