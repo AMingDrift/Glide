@@ -77,20 +77,15 @@
     %}
 
     <div class="product-main__gift-recipient-row components-input">
-      <label
-        class="components-input__label"
-        for="{{ instance_id | escape }}-message"
-      >
-        {{ 'gift_cards.recipient.message_label' | t | escape }}
-      </label>
-
-      <textarea
-        class="components-input__field components-input__field--textarea"
-        id="{{ instance_id | escape }}-message"
-        name="properties[Message]"
-        rows="3"
-        maxlength="200"
-      >{{ form.message | escape }}</textarea>
+      {% render 'components-textarea',
+        id: message_id,
+        name: 'properties[Message]',
+        label_t: 'gift_cards.recipient.message_label',
+        value: form.message,
+        wrapper_class: 'product-main__gift-recipient-row',
+        rows: 3,
+        maxlength: 200
+      %}
     </div>
 
     <input
