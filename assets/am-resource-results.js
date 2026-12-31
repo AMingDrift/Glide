@@ -193,7 +193,7 @@
       }
 
       handleAjaxSubmitFor(container, form);
-    }, 450);
+    }, 2000);
 
     autoSubmitTimeouts.set(form, timeoutId);
   }
