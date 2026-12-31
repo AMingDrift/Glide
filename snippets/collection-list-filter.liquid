@@ -40,8 +40,6 @@
       {% render 'components-swatch-filter', filter: filter %}
     {% else %}
       {% assign filter_id_key = filter.param_name | url_encode %}
-      {{ filter.param_name }}
-      {{ filter_id_key }}
       {% for filter_value in filter.values %}
         {% capture checkbox_suffix %}{{ filter_id_key }}-option-{{ forloop.index }}{% endcapture %}
 
