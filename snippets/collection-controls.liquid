@@ -107,7 +107,7 @@
           >
             {%- case filter.type -%}
               {%- when 'list' -%}
-                {% render 'list-filter', filter: filter %}
+                {% render 'components-list-filter', filter: filter %}
 
               {%- when 'boolean' -%}
                 <div class="collection-controls__filter-options collection-controls__filter-options--checkboxes">
