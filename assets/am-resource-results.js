@@ -346,6 +346,7 @@
       var container = resourceForm.closest("[data-section-type]");
       if (!container) return;
 
+      console.log("change");
       scheduleAutoSubmitFor(container, resourceForm);
     });
     documentChangeBound = true;
@@ -400,6 +401,8 @@
 
     var container = form.closest("[data-section-type]");
     if (!container) return;
+
+    console.log("input");
 
     scheduleAutoSubmitFor(container, form);
   });
