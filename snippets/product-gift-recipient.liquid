@@ -10,6 +10,10 @@
   if form.email != blank or form.name != blank or form.message != blank
     assign recipient_checked = true
   endif
+
+  assign email_id = instance_id | append: '-email'
+  assign name_id = instance_id | append: '-name'
+  assign date_id = instance_id | append: '-date'
 %}
 
 <div class="product-main__gift-recipient">
@@ -40,59 +44,42 @@
     </legend>
 
     <div class="product-main__gift-recipient-row product-main__gift-recipient-row--two-cols">
-      <div class="components-input">
-        <label class="components-input__label" for="{{ instance_id | escape }}-email">
-          {{ 'gift_cards.recipient.email_label' | t | escape }}
-        </label>
+      {% render 'components-input',
+        id: email_id,
+        type: 'email',
+        name: 'properties[Recipient email]',
+        label_t: 'gift_cards.recipient.email_label',
+        value: form.email,
+        autocomplete: 'email',
+        required: true
+      %}
 
-        <input
-          class="components-input__field"
-          id="{{ instance_id | escape }}-email"
-          type="email"
-          name="properties[Recipient email]"
-          value="{{ form.email | escape }}"
-          autocomplete="email"
-          required
-        >
-      </div>
-
-      <div class="components-input">
-        <label class="components-input__label" for="{{ instance_id | escape }}-name">
-          {{ 'gift_cards.recipient.name_label' | t | escape }}
-        </label>
-
-        <input
-          class="components-input__field"
-          id="{{ instance_id | escape }}-name"
-          type="text"
-          name="properties[Recipient name]"
-          value="{{ form.name | escape }}"
-          autocomplete="name"
-          maxlength="255"
-        >
-      </div>
+      {% render 'components-input',
+        id: name_id,
+        type: 'text',
+        name: 'properties[Recipient name]',
+        label_t: 'gift_cards.recipient.name_label',
+        value: form.name,
+        autocomplete: 'name',
+        maxlength: 255
+      %}
     </div>
 
-    <div class="product-main__gift-recipient-row components-input">
-      <label class="components-input__label" for="{{ instance_id | escape }}-date">
-        {{ 'gift_cards.recipient.send_on_label' | t | escape }}
-      </label>
+    {% render 'components-input',
+      id: date_id,
+      type: 'date',
+      name: 'properties[Send on]',
+      label_t: 'gift_cards.recipient.send_on_label',
+      help_text_t: 'gift_cards.recipient.send_on_help',
+      wrapper_class: 'product-main__gift-recipient-row',
+      input_class: 'product-main__gift-date-input'
+    %}
 
-      <input
-        class="components-input__field product-main__gift-date-input"
-        id="{{ instance_id | escape }}-date"
-        type="date"
-        name="properties[Send on]"
-        aria-describedby="{{ instance_id | escape }}-date-help"
+    <div class="product-main__gift-recipient-row components-input">
+      <label
+        class="components-input__label"
+        for="{{ instance_id | escape }}-message"
       >
-
-      <p class="components-input__help" id="{{ instance_id | escape }}-date-help">
-        {{ 'gift_cards.recipient.send_on_help' | t | escape }}
-      </p>
-    </div>
-
-    <div class="product-main__gift-recipient-row components-input">
-      <label class="components-input__label" for="{{ instance_id | escape }}-message">
         {{ 'gift_cards.recipient.message_label' | t | escape }}
       </label>
 
