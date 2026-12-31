@@ -1,8 +1,13 @@
 {% doc %}
   Renders a list-style filter as color swatches.
 
+  Render each filter only once per section unless a unique instance_id is supplied
+  for each instance. Separate desktop and mobile markup requires distinct instance_id
+  values, even when one instance is hidden with CSS. A single shared structure or
+  moving existing nodes into a drawer does not require instance_id.
+
   @param {filter} filter - A list-type filter object
-  @param {string} [instance_id] - Additional discriminator when rendered more than once per section.
+  @param {string} [instance_id] - Unique discriminator for repeated instances of the same filter within a section
 {% enddoc %}
 
 {% assign filter_id_key = filter.param_name | url_encode %}
