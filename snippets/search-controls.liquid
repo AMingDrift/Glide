@@ -90,8 +90,7 @@
                 </div>
 
               {%- when 'price_range' -%}
-              {%- when 'price_range' -%}
-                {% render 'price-range-filter', filter: filter, context: 'main-search', filter_index: forloop.index %}
+                {% render 'price-range-filter', filter: filter, id_prefix: 'SearchFiltersPanel' %}
             {%- endcase -%}
           </div>
         {% endfor %}
