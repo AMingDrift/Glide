@@ -39,8 +39,13 @@
     {% if has_swatch %}
       {% render 'components-swatch-filter', filter: filter %}
     {% else %}
+      {% capture checkbox_group_id %}CollectionListFilter-{{ section.id }}-{{ filter.param_name | url_encode }}{% endcapture %}
+
       {% for filter_value in filter.values %}
+        {% capture checkbox_id %}{{ checkbox_group_id }}-option-{{ forloop.index }}{% endcapture %}
+
         {% render 'components-checkbox',
+          id: checkbox_id,
           name: filter.param_name,
           value: filter_value.value,
           label: filter_value.label,
