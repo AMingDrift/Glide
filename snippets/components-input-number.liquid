@@ -251,4 +251,10 @@
     border-color: rgb(220, 38, 38);
     box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
   }
+
+  .c-input-number__box:has(.c-input-number__input:focus-visible) {
+    border-color: rgba(var(--color-foreground), 0.4);
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(var(--color-foreground), 0.15);
+  }
 {% endstylesheet %}
