@@ -169,7 +169,15 @@
           >
 
           {% if is_gift_card_product and show_gift_card_recipient_form %}
-            {% capture recipient_instance_id %}GiftRecipient-{{ section.id }}-{{ block.id }}-{{ product.id }}{% endcapture %}
+            {% assign recipient_id_prefix = 'GiftRecipient-' | append: product.id %}
+
+            {%- capture recipient_instance_id -%}
+              {%- render 'am-component-id',
+                prefix: recipient_id_prefix,
+                section_id: section.id,
+                block_id: block.id
+              -%}
+            {%- endcapture -%}
 
             {% render 'product-gift-recipient', form: form, instance_id: recipient_instance_id %}
           {% endif %}
