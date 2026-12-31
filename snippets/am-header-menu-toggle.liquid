@@ -70,6 +70,9 @@
     if (!drawer || !toggleButton) return;
 
     function prepareHeaderDrawer() {
+      drawer.setAttribute('data-interactive-regions', '[data-am-menu-region]');
+      drawer.setAttribute('aria-label', toggleButton.dataset.labelOpen);
+      toggleButton.setAttribute('aria-controls', drawer.id);
       var headerEl = document.querySelector('.am-header');
       var offset = 0;
 
