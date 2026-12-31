@@ -440,14 +440,17 @@
             updateSliderRange();
           }
 
-          sliderMin.addEventListener('input', syncFromSliders);
-          sliderMax.addEventListener('input', syncFromSliders);
+          const signal = this._eventController.signal;
+
+          sliderMin.addEventListener('input', syncFromSliders, { signal });
+          sliderMax.addEventListener('input', syncFromSliders, { signal });
 
           if (minDisplayInput) {
-            minDisplayInput.addEventListener('change', syncFromInputs);
+            minDisplayInput.addEventListener('change', syncFromInputs, { signal });
           }
+
           if (maxDisplayInput) {
-            maxDisplayInput.addEventListener('change', syncFromInputs);
+            maxDisplayInput.addEventListener('change', syncFromInputs, { signal });
           }
 
           // 初始化时从 slider 同步到 input 和 range
