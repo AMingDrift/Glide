@@ -152,6 +152,7 @@
         <div class="price-range-filter__field">
           {% render 'components-input-number',
             label: min_label,
+            input_id: price_min_id,
             name: filter.min_value.param_name,
             value: min_value_units,
             min: slider_min_units,
@@ -169,6 +170,7 @@
         <div class="price-range-filter__field">
           {% render 'components-input-number',
             label: max_label,
+            input_id: price_max_id,
             name: filter.max_value.param_name,
             value: max_value_units,
             min: slider_min_units,
