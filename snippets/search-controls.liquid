@@ -74,9 +74,14 @@
                 {% render 'collection-list-filter', filter: filter %}
 
               {%- when 'boolean' -%}
+                {% assign filter_index = forloop.index %}
+
                 <div class="search-controls__filter-options search-controls__filter-options--checkboxes">
                   {% for filter_value in filter.values %}
+                    {% capture checkbox_id %}{{ filters_panel_id }}-filter-{{ filter_index }}-option-{{ forloop.index }}{% endcapture %}
+
                     {% render 'components-checkbox',
+                      id: checkbox_id,
                       name: filter.param_name,
                       value: filter_value.value,
                       label: filter_value.label,
