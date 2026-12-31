@@ -122,7 +122,7 @@
                 </div>
 
               {%- when 'price_range' -%}
-                {% render 'price-range-filter', filter: filter %}
+                {% render 'price-range-filter', filter: filter, id_prefix: 'CollectionFiltersPanel' %}
             {%- endcase -%}
           </div>
         {% endfor %}
