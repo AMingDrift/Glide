@@ -90,6 +90,7 @@
       } else {
         drawer.removeAttribute('data-no-overlay');
       }
+      if (typeof drawer.syncOverlay === 'function') drawer.syncOverlay();
     }
 
     function syncToggleButton() {
