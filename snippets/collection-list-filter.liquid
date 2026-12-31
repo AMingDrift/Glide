@@ -39,10 +39,18 @@
     {% if has_swatch %}
       {% render 'components-swatch-filter', filter: filter %}
     {% else %}
-      {% capture checkbox_group_id %}CollectionListFilter-{{ section.id }}-{{ filter.param_name | url_encode }}{% endcapture %}
+      {% assign filter_id_key = filter.param_name | url_encode %}
 
       {% for filter_value in filter.values %}
-        {% capture checkbox_id %}{{ checkbox_group_id }}-option-{{ forloop.index }}{% endcapture %}
+        {% capture checkbox_suffix %}{{ filter_id_key }}-option-{{ forloop.index }}{% endcapture %}
+
+        {% capture checkbox_id %}
+          {%- render 'am-component-id',
+            prefix: 'CollectionListFilterCheckbox',
+            section_id: section.id,
+            suffix: checkbox_suffix
+          -%}
+        {% endcapture %}
 
         {% render 'components-checkbox',
           id: checkbox_id,
