@@ -15,6 +15,12 @@
   assign name_id = instance_id | append: '-name'
   assign date_id = instance_id | append: '-date'
   assign message_id = instance_id | append: '-message'
+
+  assign email_label = 'gift_cards.recipient.email_label' | t
+  assign name_label = 'gift_cards.recipient.name_label' | t
+  assign date_label = 'gift_cards.recipient.send_on_label' | t
+  assign date_help = 'gift_cards.recipient.send_on_help' | t
+  assign message_label = 'gift_cards.recipient.message_label' | t
 %}
 
 <div class="product-main__gift-recipient">
@@ -48,7 +54,7 @@
         id: email_id,
         type: 'email',
         name: 'properties[Recipient email]',
-        label_t: 'gift_cards.recipient.email_label',
+        label: email_label,
         value: form.email,
         autocomplete: 'email',
         required: true
@@ -58,7 +64,7 @@
         id: name_id,
         type: 'text',
         name: 'properties[Recipient name]',
-        label_t: 'gift_cards.recipient.name_label',
+        label: name_label,
         value: form.name,
         autocomplete: 'name',
         maxlength: 255
@@ -69,23 +75,21 @@
       id: date_id,
       type: 'date',
       name: 'properties[Send on]',
-      label_t: 'gift_cards.recipient.send_on_label',
-      help_text_t: 'gift_cards.recipient.send_on_help',
+      label: date_label,
+      help_text: date_help,
       wrapper_class: 'product-main__gift-recipient-row',
       input_class: 'product-main__gift-date-input'
     %}
 
-    <div class="product-main__gift-recipient-row">
-      {% render 'components-textarea',
-        id: message_id,
-        name: 'properties[Message]',
-        label_t: 'gift_cards.recipient.message_label',
-        value: form.message,
-        wrapper_class: 'product-main__gift-recipient-row',
-        rows: 3,
-        maxlength: 200
-      %}
-    </div>
+    {% render 'components-textarea',
+      id: message_id,
+      name: 'properties[Message]',
+      label: message_label,
+      value: form.message,
+      wrapper_class: 'product-main__gift-recipient-row',
+      rows: 3,
+      maxlength: 200
+    %}
 
     <input
       type="hidden"
