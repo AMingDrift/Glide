@@ -95,6 +95,7 @@
 
     function syncToggleButton() {
       var isOpen = drawer.classList.contains('am-main-drawer--open');
+      toggleButton.setAttribute('aria-expanded', String(isOpen));
       toggleButton.classList.toggle('is-open', isOpen);
       toggleButton.setAttribute(
         'aria-label',
