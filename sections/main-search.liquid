@@ -111,7 +111,29 @@
 
     <input type="hidden" name="type" value="product">
 
-    {% if search.performed and am_products_count > 0 %}
+    {% liquid
+      assign show_search_controls = false
+
+      if search.performed
+        if am_products_count > 0
+          assign show_search_controls = true
+        else
+          for filter in search.filters
+            if filter.type == 'price_range'
+              if filter.min_value.value != null or filter.max_value.value != null
+                assign show_search_controls = true
+                break
+              endif
+            elsif filter.active_values.size > 0
+              assign show_search_controls = true
+              break
+            endif
+          endfor
+        endif
+      endif
+    %}
+
+    {% if show_search_controls %}
       {% render 'search-controls', search: search, current_sort_by: current_sort_by %}
     {% endif %}
   </form>
