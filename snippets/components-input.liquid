@@ -86,7 +86,7 @@
     id="{{ id | escape }}"
     type="{{ type | default: 'text' | escape }}"
     name="{{ name | escape }}"
-    class="components-input__field"
+    class="components-input__field{% if input_class != blank %} {{ input_class | escape }}{% endif %}"
     placeholder="{{ resolved_placeholder | escape }}"
     value="{{ value | escape }}"
     {% if autocomplete != blank %}
