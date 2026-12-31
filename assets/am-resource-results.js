@@ -385,27 +385,27 @@
     documentResetBound = true;
   }
 
-  document.addEventListener("input", function (event) {
-    var target = event.target;
+  // document.addEventListener("input", function (event) {
+  //   var target = event.target;
 
-    if (!(target instanceof HTMLInputElement)) return;
+  //   if (!(target instanceof HTMLInputElement)) return;
 
-    if (!target.matches('[data-role="price-slider-min"], [data-role="price-slider-max"]')) {
-      return;
-    }
+  //   if (!target.matches('[data-role="price-slider-min"], [data-role="price-slider-max"]')) {
+  //     return;
+  //   }
 
-    if (!target.closest("[data-price-range-filter]")) return;
+  //   if (!target.closest("[data-price-range-filter]")) return;
 
-    var form = target.form;
-    if (!form || !form.matches("form[data-resource-filters]")) return;
+  //   var form = target.form;
+  //   if (!form || !form.matches("form[data-resource-filters]")) return;
 
-    var container = form.closest("[data-section-type]");
-    if (!container) return;
+  //   var container = form.closest("[data-section-type]");
+  //   if (!container) return;
 
-    console.log("input");
+  //   console.log("input");
 
-    scheduleAutoSubmitFor(container, form);
-  });
+  //   scheduleAutoSubmitFor(container, form);
+  // });
 
   // Web Component：每个 section 初始化一次
   if (window.customElements && !customElements.get("am-resource-results")) {
