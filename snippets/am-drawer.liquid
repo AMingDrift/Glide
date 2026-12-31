@@ -203,11 +203,6 @@
     flex-shrink: 0;
   }
 
-  .am-main-drawer:focus-visible {
-    outline: 2px solid rgb(var(--color-foreground));
-    outline-offset: -3px;
-  }
-
   @media (max-width: 768px) {
     .am-main-drawer {
       left: 0;
@@ -238,256 +233,86 @@
 {% endstylesheet %}
 
 {% javascript %}
-  (() => {
-    if (customElements.get('am-drawer')) return;
-
-    const stack = [];
-    const savedInert = new Map();
-    let redirecting = false;
-
-    function topDrawer() {
-      return stack[stack.length - 1];
-    }
-
-    function focusable(drawer) {
-      return Array.from(
-        drawer.querySelectorAll(
-          'a[href], area[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]'
-        )
-      ).filter((element) => {
-        return (
-          element.tabIndex >= 0 &&
-          !element.matches(':disabled, input[type="hidden"]') &&
-          !element.closest('[inert], [hidden]') &&
-          element.getClientRects().length > 0 &&
-          getComputedStyle(element).visibility === 'visible'
-        );
-      });
-    }
-
-    function focusElement(element) {
-      element?.focus({ preventScroll: true });
-    }
-
-    function focusFirst(drawer) {
-      focusElement(focusable(drawer)[0] || drawer);
-    }
-
-    function updateIsolation() {
-      savedInert.forEach((value, element) => {
-        element.inert = value;
-      });
-      savedInert.clear();
-
-      const drawer = topDrawer();
-      if (!drawer) return;
-
-      let branch = drawer;
-
-      while (branch && branch !== document.body) {
-        const parent = branch.parentElement;
-        if (!parent) break;
-
-        Array.from(parent.children).forEach((sibling) => {
-          if (sibling === branch || sibling.matches('am-overlay, script, style, link')) {
-            return;
-          }
-
-          savedInert.set(sibling, sibling.inert);
-          sibling.inert = true;
-        });
-
-        branch = parent;
-      }
-    }
-
-    function handleKeydown(event) {
-      const drawer = topDrawer();
-      if (!drawer || event.isComposing) return;
-
-      if (event.key === 'Escape') {
-        if (event.defaultPrevented) return;
-
-        event.preventDefault();
-        event.stopPropagation();
-        drawer.close();
-        return;
-      }
-
-      if (event.key !== 'Tab' || event.defaultPrevented) return;
-
-      const items = focusable(drawer);
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-
-      if (!first) {
-        event.preventDefault();
-        focusElement(drawer);
-      } else if (!drawer.contains(active) || active === drawer || !items.includes(active)) {
-        event.preventDefault();
-        focusElement(event.shiftKey ? last : first);
-      } else if (event.shiftKey && active === first) {
-        event.preventDefault();
-        focusElement(last);
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        focusElement(first);
-      }
-    }
-
-    function handleFocusin(event) {
-      const drawer = topDrawer();
-
-      if (!drawer || drawer.contains(event.target) || redirecting) {
-        return;
-      }
-
-      redirecting = true;
-      focusFirst(drawer);
-      redirecting = false;
-    }
-
-    function syncListeners() {
-      if (stack.length) {
-        document.addEventListener('keydown', handleKeydown);
-        document.addEventListener('focusin', handleFocusin);
-      } else {
-        document.removeEventListener('keydown', handleKeydown);
-        document.removeEventListener('focusin', handleFocusin);
-      }
-    }
+  (function () {
+    if (!window.customElements || customElements.get('am-drawer')) return;
 
     class AmDrawerElement extends HTMLElement {
+      constructor() {
+        super();
+        this.handleInternalClick = this.handleInternalClick.bind(this);
+        this.handleKeydown = this.handleKeydown.bind(this);
+      }
+
       connectedCallback() {
         if (this._initialized) return;
         this._initialized = true;
-        this._events = new AbortController();
 
-        this.setAttribute('role', 'dialog');
-        this.setAttribute('tabindex', '-1');
-
-        const title = this.querySelector('.am-main-drawer__title');
-
-        if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-labelledby') && title) {
-          if (!title.id) title.id = `${this.id}-title`;
-          this.setAttribute('aria-labelledby', title.id);
+        this.setAttribute('aria-hidden', this.hasAttribute('open') ? 'false' : 'true');
+        if (this.hasAttribute('open')) {
+          this.classList.add('am-main-drawer--open');
         }
 
-        const initiallyOpen = this.hasAttribute('open') || this.classList.contains('am-main-drawer--open');
+        this.addEventListener('click', this.handleInternalClick);
+        this.addEventListener('keydown', this.handleKeydown);
 
-        this.classList.remove('am-main-drawer--open');
-        this.setAttribute('aria-hidden', 'true');
-        this.inert = true;
-
+        // 提供给 overlay 调用
         this.__amClose = this.close.bind(this);
-
-        this.addEventListener(
-          'click',
-          (event) => {
-            const button = event.target instanceof Element ? event.target.closest('[data-am-drawer-close]') : null;
-
-            if (button && button.closest('am-drawer') === this) {
-              event.preventDefault();
-              this.close();
-            }
-          },
-          { signal: this._events.signal }
-        );
-
-        if (initiallyOpen) this.open();
       }
 
       disconnectedCallback() {
-        this._events?.abort();
-        this.close({ restoreFocus: false });
-
-        this._initialized = false;
-        this._events = null;
-        this.__amClose = null;
-        this._returnFocus = null;
+        this.removeEventListener('click', this.handleInternalClick);
+        this.removeEventListener('keydown', this.handleKeydown);
       }
 
-      open(trigger) {
-        if (!this.isConnected || this._isOpen) return;
+      handleInternalClick(event) {
+        var closeBtn = event.target.closest('[data-am-drawer-close]');
+        if (!closeBtn || !this.contains(closeBtn)) return;
+        this.close();
+      }
 
-        this._returnFocus = trigger instanceof HTMLElement ? trigger : document.activeElement;
+      handleKeydown(event) {
+        if (event.key === 'Escape') {
+          this.close();
+        }
+      }
 
-        this._isOpen = true;
-        stack.push(this);
+      open() {
+        var alreadyOpen = this.classList.contains('am-main-drawer--open');
 
-        updateIsolation();
-
-        this.inert = false;
         this.classList.add('am-main-drawer--open');
         this.setAttribute('aria-hidden', 'false');
-        this.setAttribute('aria-modal', 'true');
 
-        syncListeners();
+        if (!alreadyOpen) {
+          var noOverlay = this.getAttribute('data-no-overlay') === 'true';
 
-        if (this.getAttribute('data-no-overlay') !== 'true' && window.AmOverlay?.show) {
-          this._overlay = window.AmOverlay;
-          this._overlay.show(this);
+          // 只有在没有 data-no-overlay 时才调用全局 Overlay
+          if (!noOverlay && window.AmOverlay && window.AmOverlay.show) {
+            window.AmOverlay.show(this);
+          }
+
+          // 滚动锁仍然照常使用 data-lock-scroll 控制
+          if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+            window.AmScrollLock.lock();
+          }
         }
-
-        if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
-          this._scrollLock = window.AmScrollLock;
-          this._scrollLock.lock();
-        }
-
-        focusFirst(this);
       }
 
-      close({ restoreFocus = true } = {}) {
-        if (!this._isOpen) return;
-
-        const wasTop = topDrawer() === this;
-        this._isOpen = false;
-
-        const index = stack.indexOf(this);
-        if (index !== -1) stack.splice(index, 1);
-
-        this._overlay?.hide(this);
-        this._overlay = null;
-
-        this._scrollLock?.unlock();
-        this._scrollLock = null;
-
-        updateIsolation();
-        syncListeners();
-
-        const next = topDrawer();
-        const target = this._returnFocus;
-
-        if (wasTop) {
-          const usable =
-            restoreFocus &&
-            target instanceof HTMLElement &&
-            target.isConnected &&
-            !this.contains(target) &&
-            !target.closest('[inert], [hidden]') &&
-            !target.matches(':disabled') &&
-            target.getClientRects().length > 0 &&
-            getComputedStyle(target).visibility === 'visible' &&
-            (!next || next.contains(target));
-
-          if (usable) focusElement(target);
-
-          if (next && !next.contains(document.activeElement)) {
-            focusFirst(next);
-          }
-
-          if (this.contains(document.activeElement)) {
-            document.activeElement.blur();
-          }
-        }
+      close() {
+        var wasOpen = this.classList.contains('am-main-drawer--open');
 
         this.classList.remove('am-main-drawer--open');
-        this.removeAttribute('open');
-        this.removeAttribute('aria-modal');
         this.setAttribute('aria-hidden', 'true');
-        this.inert = true;
-        this._returnFocus = null;
+
+        if (wasOpen) {
+          var noOverlay = this.getAttribute('data-no-overlay') === 'true';
+
+          if (!noOverlay && window.AmOverlay && window.AmOverlay.hide) {
+            window.AmOverlay.hide(this);
+          }
+          if (this.getAttribute('data-lock-scroll') !== 'false' && window.AmScrollLock) {
+            window.AmScrollLock.unlock();
+          }
+        }
       }
     }
 
