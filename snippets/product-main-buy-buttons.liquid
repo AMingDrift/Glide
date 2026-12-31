@@ -55,8 +55,17 @@
     <am-product-buy-buttons class="product-main__buy" {{ block.shopify_attributes }}>
       <div class="product-main__form">
         {% if is_gift_card_product and show_gift_card_recipient_form %}
+          {% capture gift_recipient_checkbox_id %}
+            {%- render 'am-component-id',
+              prefix: 'GiftRecipientCheckbox',
+              section_id: section.id,
+              block_id: block.id
+            -%}
+          {% endcapture %}
+
           <div class="product-main__gift-recipient">
             {% render 'components-checkbox',
+              id: gift_recipient_checkbox_id,
               name: 'gift_recipient_toggle_placeholder',
               value: 'yes',
               label: gift_checkbox_label,
