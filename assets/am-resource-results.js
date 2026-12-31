@@ -108,6 +108,109 @@
   // 每个 form 自己的自动提交定时器（避免多个 section 相互影响）
   var autoSubmitTimeouts = new WeakMap();
 
+  var priceRangeKeys = new Set([
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+    "Home",
+    "End",
+    "PageUp",
+    "PageDown",
+  ]);
+
+  var heldPriceRangeKeys = new WeakMap();
+
+  function isPriceRangeSlider(target) {
+    return (
+      target instanceof HTMLInputElement &&
+      target.type === "range" &&
+      target.matches('[data-role="price-slider-min"], [data-role="price-slider-max"]') &&
+      !!target.closest("[data-price-range-filter]")
+    );
+  }
+
+  function shouldPausePriceChange(target) {
+    if (!isPriceRangeSlider(target)) return false;
+
+    var keys = heldPriceRangeKeys.get(target);
+    return !!keys && keys.size > 0;
+  }
+
+  function finishPriceRangeKeyboard(target) {
+    if (!isPriceRangeSlider(target)) return;
+
+    var keys = heldPriceRangeKeys.get(target);
+    if (!keys || keys.size === 0) return;
+
+    heldPriceRangeKeys.delete(target);
+
+    var form = target.form;
+    if (!form || !form.matches("form[data-resource-filters]")) return;
+
+    var container = form.closest("[data-section-type]");
+
+    if (container && form.isConnected) {
+      scheduleAutoSubmitFor(container, form);
+    }
+  }
+
+  document.addEventListener("keydown", function (event) {
+    var target = event.target;
+
+    if (!isPriceRangeSlider(target) || !priceRangeKeys.has(event.key)) return;
+
+    var form = target.form;
+    if (!form || !form.matches("form[data-resource-filters]")) return;
+
+    var keys = heldPriceRangeKeys.get(target);
+
+    if (!keys) {
+      keys = new Set();
+      heldPriceRangeKeys.set(target, keys);
+    }
+
+    keys.add(event.key);
+
+    var pending = autoSubmitTimeouts.get(form);
+
+    if (pending !== undefined) {
+      clearTimeout(pending);
+      autoSubmitTimeouts.delete(form);
+    }
+  });
+
+  document.addEventListener("keyup", function (event) {
+    var target = event.target;
+
+    if (!isPriceRangeSlider(target) || !priceRangeKeys.has(event.key)) return;
+
+    var keys = heldPriceRangeKeys.get(target);
+    if (!keys) return;
+
+    keys.delete(event.key);
+    if (keys.size > 0) return;
+
+    heldPriceRangeKeys.delete(target);
+
+    var form = target.form;
+    if (!form || !form.matches("form[data-resource-filters]")) return;
+
+    var container = form.closest("[data-section-type]");
+
+    if (container && form.isConnected) {
+      scheduleAutoSubmitFor(container, form);
+    }
+  });
+
+  document.addEventListener("focusout", function (event) {
+    finishPriceRangeKeyboard(event.target);
+  });
+
+  window.addEventListener("blur", function () {
+    finishPriceRangeKeyboard(document.activeElement);
+  });
+
   function handleAjaxSubmitFor(container, form) {
     if (!container || !form) return;
 
